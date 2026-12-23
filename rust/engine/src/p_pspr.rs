@@ -10,14 +10,14 @@ use crate::s_sound::{s_start_sound, SoundOrigin};
 use crate::sim::Sim;
 use crate::types::MobjRef;
 use crate::types::*;
-pub fn set_psprite(g: &mut Sim, player: PlayerRef, position: usize, mut stnum: statenum_t) {
+pub fn set_psprite(g: &mut Sim, player: PlayerRef, position: usize, mut stnum: Statenum) {
     let psp = position;
     loop {
         if stnum == S_NULL {
             player.get_mut(&mut g.world.roster).psprites[psp].state = StateRef::NONE;
             break;
         } else {
-            let state: state_t = g.info.states[stnum];
+            let state: State = g.info.states[stnum];
             player.get_mut(&mut g.world.roster).psprites[psp].state = StateRef::from_index(stnum);
             player.get_mut(&mut g.world.roster).psprites[psp].tics = state.tics;
             if state.misc1 != 0 {
@@ -53,14 +53,14 @@ pub fn bring_up_weapon(g: &mut Sim, player: PlayerRef) {
             sfx_sawup,
         );
     }
-    let newstate: statenum_t =
+    let newstate: Statenum =
         crate::d_items::WEAPONINFO[player.get(&g.world.roster).pendingweapon].upstate;
     player.get_mut(&mut g.world.roster).pendingweapon = wp_nochange;
     player.get_mut(&mut g.world.roster).psprites[ps_weapon].sy = 128 * FRACUNIT;
     set_psprite(g, player, ps_weapon, newstate);
 }
 pub fn check_ammo(g: &mut Sim, player: PlayerRef) -> bool {
-    let ammo: ammotype_t = crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].ammo;
+    let ammo: Ammotype = crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].ammo;
     let count: i32 = if player.get(&g.world.roster).readyweapon == wp_bfg {
         deh_bfg_cells_per_shot
     } else if player.get(&g.world.roster).readyweapon == wp_supershotgun {
@@ -123,7 +123,7 @@ pub fn fire_weapon(g: &mut Sim, player: PlayerRef) {
         return;
     }
     set_mobj_state(g, player.get(&g.world.roster).mo, S_PLAY_ATK1);
-    let newstate: statenum_t =
+    let newstate: Statenum =
         crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].atkstate;
     set_psprite(g, player, ps_weapon, newstate);
     noise_alert(
@@ -160,7 +160,7 @@ pub fn action_weapon_ready(g: &mut Sim, player: PlayerRef, psp: usize) {
     if player.get(&g.world.roster).pendingweapon != wp_nochange
         || player.get(&g.world.roster).health == 0
     {
-        let newstate: statenum_t =
+        let newstate: Statenum =
             crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].downstate;
         set_psprite(g, player, ps_weapon, newstate);
         return;
@@ -221,7 +221,7 @@ pub fn action_raise(g: &mut Sim, player: PlayerRef, psp: usize) {
         return;
     }
     player.get_mut(&mut g.world.roster).psprites[psp].sy = 32 * FRACUNIT;
-    let newstate: statenum_t =
+    let newstate: Statenum =
         crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].readystate;
     set_psprite(g, player, ps_weapon, newstate);
 }
@@ -350,7 +350,7 @@ pub fn action_saw(g: &mut Sim, player: PlayerRef, _psp: usize) {
         .mobj_mut(player.get(&g.world.roster).mo)
         .flags |= MF_JUSTATTACKED;
 }
-fn decrease_ammo(g: &mut Sim, player: PlayerRef, ammonum: ammotype_t, amount: i32) {
+fn decrease_ammo(g: &mut Sim, player: PlayerRef, ammonum: Ammotype, amount: i32) {
     if ammonum != am_noammo {
         player.get_mut(&mut g.world.roster).ammo[ammonum] -= amount;
     } else {
@@ -385,7 +385,7 @@ pub fn action_fire_plasma(g: &mut Sim, player: PlayerRef, _psp: usize) {
     );
     {
         let stnum = crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].flashstate
-            + (p_random(g) & 1) as statenum_t;
+            + (p_random(g) & 1) as Statenum;
         set_psprite(g, player, ps_flash, stnum);
     }
     spawn_player_missile(g, player.get(&g.world.roster).mo, MT_PLASMA);

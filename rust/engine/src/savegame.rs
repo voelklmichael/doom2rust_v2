@@ -36,7 +36,7 @@ pub struct SaveHeader {
     magic: [u8; 4],
     format: u16,
     pub description: String,
-    pub skill: skill_t,
+    pub skill: Skill,
     pub episode: usize,
     pub map: usize,
     pub playeringame: [bool; 4],
@@ -46,11 +46,11 @@ pub struct SaveHeader {
 /// Everything that changed since the level was loaded.
 #[derive(Serialize, Deserialize)]
 pub struct SaveBody {
-    players: [Option<player_t>; 4],
+    players: [Option<Player>; 4],
     sectors: Vec<SavedSector>,
     lines: Vec<SavedLine>,
     /// In thinker order, which decides the order they act in.
-    mobjs: Vec<mobj_t>,
+    mobjs: Vec<MobjState>,
     specials: Vec<SavedSpecial>,
 }
 
@@ -86,15 +86,15 @@ struct SavedSide {
 enum SavedSpecial {
     /// The only special kept while paused.
     Ceiling {
-        ceiling: ceiling_t,
+        ceiling: CeilingType,
         running: bool,
     },
-    Door(vldoor_t),
-    Floor(floormove_t),
-    Plat(plat_t),
-    LightFlash(lightflash_t),
-    Strobe(strobe_t),
-    Glow(glow_t),
+    Door(VldoorType),
+    Floor(Floormove),
+    Plat(PlatType),
+    LightFlash(Lightflash),
+    Strobe(StrobeType),
+    Glow(GlowType),
 }
 
 /// The whole map units of a height or offset.
@@ -231,7 +231,7 @@ pub fn restore(g: &mut GameState, save: SaveBody) {
     restore_specials(&mut g.sim(), save.specials);
 }
 
-fn restore_players(g: &mut GameState, players: [Option<player_t>; 4]) {
+fn restore_players(g: &mut GameState, players: [Option<Player>; 4]) {
     for (i, player) in players.into_iter().enumerate() {
         if let Some(player) = player {
             // the thing, message and attacker are unset; loading the things sets `mo`
@@ -271,7 +271,7 @@ fn restore_level(g: &mut GameState, sectors: Vec<SavedSector>, lines: Vec<SavedL
     }
 }
 
-fn restore_mobjs(g: &mut GameState, mobjs: Vec<mobj_t>) {
+fn restore_mobjs(g: &mut GameState, mobjs: Vec<MobjState>) {
     // drop the things the level started with
     for i in 0..g.world.thinkers.thinkers.len() {
         let mobj = g.world.thinkers.thinker_mobj(i);
@@ -313,7 +313,7 @@ fn restore_specials(g: &mut Sim, specials: Vec<SavedSpecial>) {
     for special in specials {
         match special {
             SavedSpecial::Ceiling { ceiling, running } => {
-                let handle = add_special::<ceiling_t>(g);
+                let handle = add_special::<CeilingType>(g);
                 *g.world.thinkers.ceiling_mut(handle) = ceiling;
                 ceiling.sector.get_mut(&mut g.world.level).specialdata = handle;
                 if !running {
@@ -322,31 +322,31 @@ fn restore_specials(g: &mut Sim, specials: Vec<SavedSpecial>) {
                 add_active_ceiling(g, handle);
             }
             SavedSpecial::Door(door) => {
-                let handle = add_special::<vldoor_t>(g);
+                let handle = add_special::<VldoorType>(g);
                 *g.world.thinkers.door_mut(handle) = door;
                 door.sector.get_mut(&mut g.world.level).specialdata = handle;
             }
             SavedSpecial::Floor(floor) => {
-                let handle = add_special::<floormove_t>(g);
+                let handle = add_special::<Floormove>(g);
                 *g.world.thinkers.floor_mut(handle) = floor;
                 floor.sector.get_mut(&mut g.world.level).specialdata = handle;
             }
             SavedSpecial::Plat(plat) => {
-                let handle = add_special::<plat_t>(g);
+                let handle = add_special::<PlatType>(g);
                 *g.world.thinkers.plat_mut(handle) = plat;
                 plat.sector.get_mut(&mut g.world.level).specialdata = handle;
                 add_active_plat(g, handle);
             }
             SavedSpecial::LightFlash(flash) => {
-                let handle = add_special::<lightflash_t>(g);
+                let handle = add_special::<Lightflash>(g);
                 *g.world.thinkers.flash_mut(handle) = flash;
             }
             SavedSpecial::Strobe(strobe) => {
-                let handle = add_special::<strobe_t>(g);
+                let handle = add_special::<StrobeType>(g);
                 *g.world.thinkers.strobe_mut(handle) = strobe;
             }
             SavedSpecial::Glow(glow) => {
-                let handle = add_special::<glow_t>(g);
+                let handle = add_special::<GlowType>(g);
                 *g.world.thinkers.glow_mut(handle) = glow;
             }
         }

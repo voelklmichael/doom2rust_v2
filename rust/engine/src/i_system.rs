@@ -2,7 +2,7 @@
 use crate::game::GameState;
 use crate::prelude::*;
 use crate::types::*;
-pub fn at_exit(g: &mut GameState, func: atexit_func_t, run_on_error: bool) {
+pub fn at_exit(g: &mut GameState, func: AtexitFunc, run_on_error: bool) {
     g.i_system.exit_funcs.push((func, run_on_error));
 }
 pub fn print_banner(g: &mut GameState, msg: &str) {
@@ -59,7 +59,7 @@ pub fn memory_value(offset: usize, size: usize) -> u32 {
 }
 
 pub struct ISystemState {
-    pub exit_funcs: Vec<(atexit_func_t, bool)>,
+    pub exit_funcs: Vec<(AtexitFunc, bool)>,
     pub already_quitting: bool,
 }
 impl ISystemState {

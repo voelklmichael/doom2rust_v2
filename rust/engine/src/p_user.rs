@@ -253,7 +253,7 @@ pub fn player_think(g: &mut Sim, player: PlayerRef) {
         player.get_mut(&mut g.world.roster).cmd.buttons = 0;
     }
     if player.get(&g.world.roster).cmd.buttons & BT_CHANGE != 0 {
-        let mut newweapon: weapontype_t = weapon_for_number(
+        let mut newweapon: Weapontype = weapon_for_number(
             (player.get(&g.world.roster).cmd.buttons & BT_WEAPONMASK) >> BT_WEAPONSHIFT,
         );
         if newweapon == wp_fist
@@ -344,7 +344,7 @@ impl PUserState {
 }
 
 /// The weapon of a 3 bit weapon number in the buttons.
-fn weapon_for_number(number: u8) -> weapontype_t {
+fn weapon_for_number(number: u8) -> Weapontype {
     match number {
         0 => wp_fist,
         1 => wp_pistol,

@@ -2,7 +2,7 @@
 use crate::types::*;
 
 pub struct GameRules {
-    pub gameskill: skill_t,
+    pub gameskill: Skill,
     pub respawnmonsters: bool,
     pub gameepisode: usize,
     pub gamemap: usize,

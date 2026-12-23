@@ -2,7 +2,7 @@
 use crate::p_setup::PSetupState;
 use crate::sim::Sim;
 use crate::types::{
-    divline_t, Fixed, MobjRef, SegRef, SubsectorRef, FRACBITS, ML_TWOSIDED, NF_SUBSECTOR,
+    Divline, Fixed, MobjRef, SegRef, SubsectorRef, FRACBITS, ML_TWOSIDED, NF_SUBSECTOR,
 };
 
 /// One line of sight from a looker's eyes to a target, narrowed by the openings it crosses.
@@ -13,7 +13,7 @@ struct SightTrace {
     topslope: Fixed,
     bottomslope: Fixed,
     /// From the looker to the target.
-    line: divline_t,
+    line: Divline,
     /// Target position.
     t2x: Fixed,
     t2y: Fixed,
@@ -22,7 +22,7 @@ struct SightTrace {
 }
 
 /// Which side of `node` the point is on: 0 front, 1 back, 2 on the line.
-fn divline_side(x: Fixed, y: Fixed, node: divline_t) -> i32 {
+fn divline_side(x: Fixed, y: Fixed, node: Divline) -> i32 {
     if node.dx == Fixed(0) {
         if x == node.x {
             return 2;
@@ -56,7 +56,7 @@ fn divline_side(x: Fixed, y: Fixed, node: divline_t) -> i32 {
 }
 
 /// Fraction along `v2` at which `v1` crosses it (0 if parallel).
-fn intercept_vector(v2: divline_t, v1: divline_t) -> Fixed {
+fn intercept_vector(v2: Divline, v1: Divline) -> Fixed {
     let den = (Fixed(v1.dy >> 8) * v2.dx) - (Fixed(v1.dx >> 8) * v2.dy);
     if den == Fixed(0) {
         return Fixed(0);
@@ -88,7 +88,7 @@ impl SightTrace {
             if divline_side(v1.x, v1.y, self.line) == divline_side(v2.x, v2.y, self.line) {
                 continue;
             }
-            let divl = divline_t {
+            let divl = Divline {
                 x: v1.x,
                 y: v1.y,
                 dx: v2.x - v1.x,
@@ -137,7 +137,7 @@ impl SightTrace {
             return self.cross_subsector(level, num as usize);
         }
         let bsp = level.nodes[bspnum as usize];
-        let partition = divline_t {
+        let partition = Divline {
             x: bsp.x,
             y: bsp.y,
             dx: bsp.dx,
@@ -177,7 +177,7 @@ pub fn check_sight(g: &mut Sim, t1: MobjRef, t2: MobjRef) -> bool {
         zstart,
         topslope: target.z + target.height - zstart,
         bottomslope: target.z - zstart,
-        line: divline_t {
+        line: Divline {
             x: looker.x,
             y: looker.y,
             dx: target.x - looker.x,

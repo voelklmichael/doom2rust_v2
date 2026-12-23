@@ -102,7 +102,7 @@ impl SpriteBuilder {
     }
 
     /// The finished sprite; every frame up to the highest must be complete.
-    fn finish(&self) -> Result<spritedef_t, String> {
+    fn finish(&self) -> Result<Spritedef, String> {
         let name = self.name;
         let mut spriteframes = Vec::with_capacity(self.count);
         for (frame, entry) in self.frames[..self.count].iter().enumerate() {
@@ -118,18 +118,18 @@ impl SpriteBuilder {
                     format!("R_InitSprites: Sprite {name} frame {letter} is missing rotations")
                 })?;
             }
-            spriteframes.push(spriteframe_t {
+            spriteframes.push(Spriteframe {
                 rotate,
                 lump,
                 flip: entry.flip,
             });
         }
-        Ok(spritedef_t { spriteframes })
+        Ok(Spritedef { spriteframes })
     }
 }
 
 /// Collects the frames of the sprite `name` from all sprite lumps.
-fn build_sprite(g: &mut GameState, name: &'static str) -> Result<spritedef_t, String> {
+fn build_sprite(g: &mut GameState, name: &'static str) -> Result<Spritedef, String> {
     let mut sprite = SpriteBuilder::new(name);
     let first = g.assets.firstspritelump;
     for l in first..=g.assets.lastspritelump {
@@ -230,7 +230,7 @@ pub fn draw_masked_column(s: &mut Scene, src: Src, col_ofs: usize) {
     }
     s.view.draw.dc_texturemid = basetexturemid;
 }
-pub fn draw_vis_sprite(s: &mut Scene, vis: vissprite_t) {
+pub fn draw_vis_sprite(s: &mut Scene, vis: Vissprite) {
     let lump = vis.patch + s.assets.firstspritelump as usize;
     s.view.draw.dc_colormap = vis.colormap;
     if s.view.draw.dc_colormap == CM_NULL {
@@ -384,7 +384,7 @@ pub fn add_sprites(s: &mut Scene, sec: SectorRef) {
 pub fn draw_p_sprite(s: &mut Scene, psp_index: usize) {
     let psp = s.roster.players[s.view.main.viewplayer].psprites[psp_index];
 
-    let mut vis: vissprite_t = vissprite_s {
+    let mut vis: Vissprite = Vissprite {
         x1: 0,
         x2: 0,
         gx: Fixed(0),
@@ -617,8 +617,8 @@ pub struct RThingsState {
     pub pspritescale: Fixed,
     pub pspriteiscale: Fixed,
     pub spritelights: [usize; 48],
-    pub sprites: Vec<spritedef_t>,
-    pub vissprites: [vissprite_t; 129],
+    pub sprites: Vec<Spritedef>,
+    pub vissprites: [Vissprite; 129],
     pub vissprite_p: usize,
     pub mfloorclip: isize,
     pub mceilingclip: isize,
@@ -633,7 +633,7 @@ impl RThingsState {
             pspriteiscale: Fixed(0),
             spritelights: [0; 48],
             sprites: Vec::new(),
-            vissprites: [vissprite_s {
+            vissprites: [Vissprite {
                 x1: 0,
                 x2: 0,
                 gx: Fixed(0),

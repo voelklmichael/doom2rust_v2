@@ -8,7 +8,7 @@ use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;
 pub fn think_move_ceiling(g: &mut Sim, ceiling: SpecialRef) {
-    let res: result_e;
+    let res: ResultKind;
     match g.world.thinkers.ceiling(ceiling).direction {
         1 => {
             res = think_move_plane(
@@ -104,7 +104,7 @@ pub fn think_move_ceiling(g: &mut Sim, ceiling: SpecialRef) {
         _ => {}
     };
 }
-pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: ceiling_e) -> i32 {
+pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> i32 {
     let mut secnum: Option<SectorRef> = None;
     let mut rtn: i32 = 0;
     if matches!(
@@ -123,7 +123,7 @@ pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: ceiling_e) -> i32 {
             continue;
         }
         rtn = 1;
-        let ceiling: SpecialRef = add_special::<ceiling_t>(g);
+        let ceiling: SpecialRef = add_special::<CeilingType>(g);
         sec.get_mut(&mut g.world.level).specialdata = ceiling;
         g.world.thinkers.ceiling_mut(ceiling).sector = sec;
         g.world.thinkers.ceiling_mut(ceiling).crush = false;

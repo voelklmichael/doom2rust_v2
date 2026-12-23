@@ -30,7 +30,7 @@ use crate::types::*;
 use crate::v_video::v_screen_shot;
 use crate::w_wad::{check_num_for_name, lump_vec_name};
 use crate::wi_stuff::{wi_end, wi_start, wi_ticker};
-fn weapon_selectable(g: &mut GameState, weapon: weapontype_t) -> bool {
+fn weapon_selectable(g: &mut GameState, weapon: Weapontype) -> bool {
     if weapon == wp_supershotgun
         && (if g.doomstat.gamemission == pack_chex {
             doom
@@ -60,7 +60,7 @@ fn weapon_selectable(g: &mut GameState, weapon: weapontype_t) -> bool {
     true
 }
 /// The number key weapon that comes after (`direction` 1) or before (-1) the current one.
-fn g_next_weapon(g: &mut GameState, direction: i32) -> weapontype_t {
+fn g_next_weapon(g: &mut GameState, direction: i32) -> Weapontype {
     let player = &g.world.roster.players[g.rules.consoleplayer];
     let weapon = if player.pendingweapon == wp_nochange {
         player.readyweapon
@@ -81,8 +81,8 @@ fn g_next_weapon(g: &mut GameState, direction: i32) -> weapontype_t {
         }
     }
 }
-pub fn build_ticcmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
-    *cmd = ticcmd_t::zeroed();
+pub fn build_ticcmd(g: &mut GameState, cmd: &mut Ticcmd, maketic: i32) {
+    *cmd = Ticcmd::zeroed();
     cmd.consistancy = g.g_game.consistancy[g.rules.consoleplayer][(maketic % BACKUPTICS) as usize];
     let strafe: bool = g.input.gamekeydown[crate::m_controls::KEY_STRAFE]
         || g.input.mousearray[((crate::m_controls::MOUSEBSTRAFE) + 1) as usize]
@@ -521,9 +521,9 @@ pub fn g_ticker(g: &mut GameState) {
                 }
                 if !!g.world.thinkers.alive(g.world.roster.players[i].mo) {
                     g.g_game.consistancy[i][buf as usize] =
-                        g.world.thinkers.mobj(g.world.roster.players[i].mo).x.0 as byte;
+                        g.world.thinkers.mobj(g.world.roster.players[i].mo).x.0 as Byte;
                 } else {
-                    g.g_game.consistancy[i][buf as usize] = g.m_random.rndindex as byte;
+                    g.g_game.consistancy[i][buf as usize] = g.m_random.rndindex as Byte;
                 }
             }
         }
@@ -593,7 +593,7 @@ pub fn player_reborn(g: &mut GameState, player: usize) {
     let mut maxammo = [0; 4];
     maxammo.copy_from_slice(&crate::p_inter::MAXAMMO[..AMMO_COUNT]);
     let p = &mut g.world.roster.players[player];
-    *p = player_s::zeroed();
+    *p = Player::zeroed();
     p.frags = old.frags;
     p.killcount = old.killcount;
     p.itemcount = old.itemcount;
@@ -609,7 +609,7 @@ pub fn player_reborn(g: &mut GameState, player: usize) {
     p.ammo[am_clip] = deh_initial_bullets;
     p.maxammo = maxammo;
 }
-pub fn check_spot(g: &mut GameState, playernum: usize, mthing: mapthing_t) -> bool {
+pub fn check_spot(g: &mut GameState, playernum: usize, mthing: Mapthing) -> bool {
     if !g.world.thinkers.alive(g.world.roster.players[playernum].mo) {
         for i in 0..playernum {
             if g.world.thinkers.mobj(g.world.roster.players[i].mo).x
@@ -934,7 +934,7 @@ pub fn do_save_game(g: &mut GameState) {
     g.world.roster.players[g.rules.consoleplayer].message = Some("game saved.");
     fill_back_screen(g);
 }
-pub fn defered_init_new(g: &mut GameState, skill: skill_t, episode: usize, map: usize) {
+pub fn defered_init_new(g: &mut GameState, skill: Skill, episode: usize, map: usize) {
     g.g_game.d_skill = skill;
     g.g_game.d_episode = episode;
     g.g_game.d_map = map;
@@ -955,7 +955,7 @@ pub fn do_new_game(g: &mut GameState) {
     init_new(g, g.g_game.d_skill, g.g_game.d_episode, g.g_game.d_map);
     g.requests.gameaction = ga_nothing;
 }
-pub fn init_new(g: &mut GameState, mut skill: skill_t, mut episode: usize, mut map: usize) {
+pub fn init_new(g: &mut GameState, mut skill: Skill, mut episode: usize, mut map: usize) {
     let skytexturename: &str;
     if g.g_game.paused {
         g.g_game.paused = false;
@@ -1036,12 +1036,12 @@ pub fn init_new(g: &mut GameState, mut skill: skill_t, mut episode: usize, mut m
     g.renderer.sky.skytexture = texture_num_for_name(&mut g.sim(), skytexturename);
     do_load_level(g);
 }
-fn demo_read(g: &mut GameState) -> byte {
+fn demo_read(g: &mut GameState) -> Byte {
     let b = g.demo.demobuffer[g.demo.demo_p];
     g.demo.demo_p += 1;
     b
 }
-fn demo_write(g: &mut GameState, b: byte) {
+fn demo_write(g: &mut GameState, b: Byte) {
     g.demo.demobuffer[g.demo.demo_p] = b;
     g.demo.demo_p += 1;
 }
@@ -1075,13 +1075,13 @@ pub fn write_demo_ticcmd(g: &mut GameState, pnum: usize) {
         check_demo_status(g);
     }
     let demo_start: usize = g.demo.demo_p;
-    demo_write(g, cmd.forwardmove as byte);
-    demo_write(g, cmd.sidemove as byte);
+    demo_write(g, cmd.forwardmove as Byte);
+    demo_write(g, cmd.sidemove as Byte);
     if g.demo.longtics {
-        demo_write(g, (cmd.angleturn as i32 & 0xff_i32) as byte);
-        demo_write(g, (cmd.angleturn as i32 >> 8 & 0xff_i32) as byte);
+        demo_write(g, (cmd.angleturn as i32 & 0xff_i32) as Byte);
+        demo_write(g, (cmd.angleturn as i32 >> 8 & 0xff_i32) as Byte);
     } else {
-        demo_write(g, (cmd.angleturn as i32 >> 8) as byte);
+        demo_write(g, (cmd.angleturn as i32 >> 8) as Byte);
     }
     demo_write(g, cmd.buttons);
     g.demo.demo_p = demo_start;
@@ -1120,21 +1120,21 @@ pub fn begin_recording(g: &mut GameState) {
     g.demo.lowres_turn = !g.demo.longtics;
     g.demo.demo_p = 0;
     if g.demo.longtics {
-        demo_write(g, DOOM_191_VERSION as byte);
+        demo_write(g, DOOM_191_VERSION as Byte);
     } else {
-        let v = vanilla_version_code(g) as byte;
+        let v = vanilla_version_code(g) as Byte;
         demo_write(g, v);
     }
-    demo_write(g, g.rules.gameskill as byte);
-    demo_write(g, g.rules.gameepisode as byte);
-    demo_write(g, g.rules.gamemap as byte);
-    demo_write(g, g.rules.deathmatch as byte);
-    demo_write(g, g.d_main.respawnparm as byte);
-    demo_write(g, g.d_main.fastparm as byte);
-    demo_write(g, g.d_main.nomonsters as byte);
-    demo_write(g, g.rules.consoleplayer as byte);
+    demo_write(g, g.rules.gameskill as Byte);
+    demo_write(g, g.rules.gameepisode as Byte);
+    demo_write(g, g.rules.gamemap as Byte);
+    demo_write(g, g.rules.deathmatch as Byte);
+    demo_write(g, g.d_main.respawnparm as Byte);
+    demo_write(g, g.d_main.fastparm as Byte);
+    demo_write(g, g.d_main.nomonsters as Byte);
+    demo_write(g, g.rules.consoleplayer as Byte);
     for i in 0..MAXPLAYERS {
-        demo_write(g, g.world.roster.playeringame[i] as byte);
+        demo_write(g, g.world.roster.playeringame[i] as Byte);
     }
 }
 pub fn defered_play_demo(g: &mut GameState, name: &str) {
@@ -1163,7 +1163,7 @@ pub fn do_play_demo(g: &mut GameState) {
     let defdemo = g.demo.defdemoname.clone();
     let mut lump = lump_vec_name(&g.w_wad, &defdemo);
     // a demo without end marker would read past the lump in vanilla; stop at an appended marker instead
-    lump.push(DEMOMARKER as byte);
+    lump.push(DEMOMARKER as Byte);
     g.demo.demobuffer = lump;
     g.demo.demo_p = 0;
     let demoversion: i32 = demo_read(g) as i32;
@@ -1179,7 +1179,7 @@ pub fn do_play_demo(g: &mut GameState) {
             demo_version_description(demoversion)
         );
     }
-    let skill: skill_t = skill_t::from_i32(demo_read(g) as i32);
+    let skill: Skill = Skill::from_i32(demo_read(g) as i32);
     let episode = demo_read(g) as usize;
     let map = demo_read(g) as usize;
     g.rules.deathmatch = demo_read(g) as i32;
@@ -1245,7 +1245,7 @@ pub fn check_demo_status(g: &mut GameState) -> bool {
         return true;
     }
     if g.demo.demorecording {
-        demo_write(g, DEMOMARKER as byte);
+        demo_write(g, DEMOMARKER as Byte);
         let demo = core::mem::take(&mut g.demo.demobuffer);
         let name = g.demo.demoname.clone();
         m_write_file(g, &name, &demo[..g.demo.demo_p]);
@@ -1257,8 +1257,8 @@ pub fn check_demo_status(g: &mut GameState) -> bool {
 
 pub struct GGameState {
     pub carry: i16,
-    pub oldgamestate: gamestate_t,
-    pub gamestate: gamestate_t,
+    pub oldgamestate: Gamestate,
+    pub gamestate: Gamestate,
     pub paused: bool,
     pub sendpause: bool,
     pub sendsave: bool,
@@ -1273,10 +1273,10 @@ pub struct GGameState {
     pub savegameslot: usize,
     pub savedescription: String,
     pub savename: String,
-    pub d_skill: skill_t,
+    pub d_skill: Skill,
     pub d_episode: usize,
     pub d_map: usize,
-    pub consistancy: [[byte; 128]; 4],
+    pub consistancy: [[Byte; 128]; 4],
 }
 impl GGameState {
     pub const fn new() -> Self {
@@ -1306,50 +1306,50 @@ impl GGameState {
     }
 }
 
-crate::arr_ref!(PlayerRef, player_t, RosterState, players, usize);
+crate::arr_ref!(PlayerRef, Player, RosterState, players, usize);
 impl PlayerRef {
-    pub fn get(self, s: &RosterState) -> &player_t {
+    pub fn get(self, s: &RosterState) -> &Player {
         &s.players[self.index()]
     }
-    pub fn get_mut(self, s: &mut RosterState) -> &mut player_t {
+    pub fn get_mut(self, s: &mut RosterState) -> &mut Player {
         &mut s.players[self.index()]
     }
 }
 
-pub static WEAPON_ORDER_TABLE: [C2RustUnnamed_8f3a1846; 9] = [
-    C2RustUnnamed_8f3a1846 {
+pub static WEAPON_ORDER_TABLE: [WeaponOrder; 9] = [
+    WeaponOrder {
         weapon: wp_fist,
         weapon_num: wp_fist,
     },
-    C2RustUnnamed_8f3a1846 {
+    WeaponOrder {
         weapon: wp_chainsaw,
         weapon_num: wp_fist,
     },
-    C2RustUnnamed_8f3a1846 {
+    WeaponOrder {
         weapon: wp_pistol,
         weapon_num: wp_pistol,
     },
-    C2RustUnnamed_8f3a1846 {
+    WeaponOrder {
         weapon: wp_shotgun,
         weapon_num: wp_shotgun,
     },
-    C2RustUnnamed_8f3a1846 {
+    WeaponOrder {
         weapon: wp_supershotgun,
         weapon_num: wp_shotgun,
     },
-    C2RustUnnamed_8f3a1846 {
+    WeaponOrder {
         weapon: wp_chaingun,
         weapon_num: wp_chaingun,
     },
-    C2RustUnnamed_8f3a1846 {
+    WeaponOrder {
         weapon: wp_missile,
         weapon_num: wp_missile,
     },
-    C2RustUnnamed_8f3a1846 {
+    WeaponOrder {
         weapon: wp_plasma,
         weapon_num: wp_plasma,
     },
-    C2RustUnnamed_8f3a1846 {
+    WeaponOrder {
         weapon: wp_bfg,
         weapon_num: wp_bfg,
     },

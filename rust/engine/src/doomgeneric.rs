@@ -10,7 +10,7 @@ pub fn doomgeneric_create(g: &mut GameState, config: crate::config::Config) {
 }
 
 pub struct DoomgenericState {
-    pub DG_ScreenBuffer: Vec<pixel_t>,
+    pub DG_ScreenBuffer: Vec<Pixel>,
 }
 impl DoomgenericState {
     pub const fn new() -> Self {

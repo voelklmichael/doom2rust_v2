@@ -14,11 +14,11 @@ use crate::tables::slope_div;
 use crate::types::SegRef;
 use crate::types::SubsectorRef;
 use crate::types::{
-    node_t, Angle, Fixed, ANG180, ANG270, ANG90, ANGLETOFINESHIFT, DBITS, DISTMAP, FIELDOFVIEW,
+    Angle, Fixed, Node, ANG180, ANG270, ANG90, ANGLETOFINESHIFT, DBITS, DISTMAP, FIELDOFVIEW,
     FINEANGLES, FRACBITS, FRACUNIT, LIGHTLEVELS, LIGHTSCALESHIFT, LIGHTZSHIFT, MAXLIGHTSCALE,
     MAXLIGHTZ, NF_SUBSECTOR, NUMCOLORMAPS, SCREENHEIGHT, SCREENWIDTH,
 };
-pub fn point_on_side(x: Fixed, y: Fixed, node: &node_t) -> i32 {
+pub fn point_on_side(x: Fixed, y: Fixed, node: &Node) -> i32 {
     if node.dx == Fixed(0) {
         if x <= node.x {
             return (node.dy > Fixed(0)) as i32;

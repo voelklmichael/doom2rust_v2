@@ -8,7 +8,7 @@ use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;
 pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
-    let res: result_e;
+    let res: ResultKind;
     match g.world.thinkers.door(door).direction {
         0 => {
             g.world.thinkers.door_mut(door).topcountdown -= 1;
@@ -137,7 +137,7 @@ pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
         _ => {}
     };
 }
-pub fn ev_do_locked_door(g: &mut Sim, line: LineRef, type_0: vldoor_e, thing: MobjRef) -> i32 {
+pub fn ev_do_locked_door(g: &mut Sim, line: LineRef, type_0: Vldoor, thing: MobjRef) -> i32 {
     let p: PlayerRef = g.world.thinkers.mobj(thing).player;
     if p.is_none() {
         return 0;
@@ -186,7 +186,7 @@ pub fn ev_do_locked_door(g: &mut Sim, line: LineRef, type_0: vldoor_e, thing: Mo
     }
     ev_do_door(g, line, type_0)
 }
-pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: vldoor_e) -> i32 {
+pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: Vldoor) -> i32 {
     let mut secnum: Option<SectorRef> = None;
     let mut rtn: i32 = 0;
     loop {
@@ -199,7 +199,7 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: vldoor_e) -> i32 {
             continue;
         }
         rtn = 1;
-        let door: SpecialRef = add_special::<vldoor_t>(g);
+        let door: SpecialRef = add_special::<VldoorType>(g);
         sec.get_mut(&mut g.world.level).specialdata = door;
         g.world.thinkers.door_mut(door).sector = sec;
         g.world.thinkers.door_mut(door).type_0 = type_0;
@@ -372,7 +372,7 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
             s_start_sound(g, SoundOrigin::sector(sec), sfx_doropn);
         }
     }
-    door = add_special::<vldoor_t>(g);
+    door = add_special::<VldoorType>(g);
     sec.get_mut(&mut g.world.level).specialdata = door;
     g.world.thinkers.door_mut(door).sector = sec;
     g.world.thinkers.door_mut(door).direction = 1;
@@ -401,7 +401,7 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
     g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
 }
 pub fn spawn_door_close_in30(g: &mut Sim, sec: SectorRef) {
-    let door: SpecialRef = add_special::<vldoor_t>(g);
+    let door: SpecialRef = add_special::<VldoorType>(g);
     sec.get_mut(&mut g.world.level).specialdata = door;
     sec.get_mut(&mut g.world.level).special = 0;
     g.world.thinkers.door_mut(door).sector = sec;
@@ -411,7 +411,7 @@ pub fn spawn_door_close_in30(g: &mut Sim, sec: SectorRef) {
     g.world.thinkers.door_mut(door).topcountdown = 30 * TICRATE;
 }
 pub fn spawn_door_raise_in5_mins(g: &mut Sim, sec: SectorRef) {
-    let door: SpecialRef = add_special::<vldoor_t>(g);
+    let door: SpecialRef = add_special::<VldoorType>(g);
     sec.get_mut(&mut g.world.level).specialdata = door;
     sec.get_mut(&mut g.world.level).special = 0;
     g.world.thinkers.door_mut(door).sector = sec;

@@ -24,39 +24,39 @@ pub const MENU_READ2: usize = 5;
 pub const MENU_SOUND: usize = 6;
 pub const MENU_LOAD: usize = 7;
 pub const MENU_SAVE: usize = 8;
-fn main_menu() -> [menuitem_t; 6] {
+fn main_menu() -> [Menuitem; 6] {
     [
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"M_NGAME\0\0\0",
             routine: Some(new_game),
             alphaKey: b'n',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"M_OPTION\0\0",
             routine: Some(m_options),
             alphaKey: b'o',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"M_LOADG\0\0\0",
             routine: Some(m_load_game),
             alphaKey: b'l',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"M_SAVEG\0\0\0",
             routine: Some(m_save_game),
             alphaKey: b's',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"M_RDTHIS\0\0",
             routine: Some(read_this),
             alphaKey: b'r',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"M_QUITG\0\0\0",
             routine: Some(quit_doom),
@@ -64,8 +64,8 @@ fn main_menu() -> [menuitem_t; 6] {
         },
     ]
 }
-fn main_def() -> menu_t {
-    menu_s {
+fn main_def() -> Menu {
+    Menu {
         numitems: main_end,
         prevMenu: None,
         items: main_menu().to_vec(),
@@ -75,27 +75,27 @@ fn main_def() -> menu_t {
         lastOn: 0,
     }
 }
-fn episode_menu() -> [menuitem_t; 4] {
+fn episode_menu() -> [Menuitem; 4] {
     [
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"M_EPI1\0\0\0\0",
             routine: Some(m_episode),
             alphaKey: b'k',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"M_EPI2\0\0\0\0",
             routine: Some(m_episode),
             alphaKey: b't',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"M_EPI3\0\0\0\0",
             routine: Some(m_episode),
             alphaKey: b'i',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"M_EPI4\0\0\0\0",
             routine: Some(m_episode),
@@ -103,8 +103,8 @@ fn episode_menu() -> [menuitem_t; 4] {
         },
     ]
 }
-fn epi_def() -> menu_t {
-    menu_s {
+fn epi_def() -> Menu {
+    Menu {
         numitems: ep_end,
         prevMenu: Some(MENU_MAIN),
         items: episode_menu().to_vec(),
@@ -114,33 +114,33 @@ fn epi_def() -> menu_t {
         lastOn: ep1,
     }
 }
-fn new_game_menu() -> [menuitem_t; 5] {
+fn new_game_menu() -> [Menuitem; 5] {
     [
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"M_JKILL\0\0\0",
             routine: Some(choose_skill),
             alphaKey: b'i',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"M_ROUGH\0\0\0",
             routine: Some(choose_skill),
             alphaKey: b'h',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"M_HURT\0\0\0\0",
             routine: Some(choose_skill),
             alphaKey: b'h',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"M_ULTRA\0\0\0",
             routine: Some(choose_skill),
             alphaKey: b'u',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"M_NMARE\0\0\0",
             routine: Some(choose_skill),
@@ -148,8 +148,8 @@ fn new_game_menu() -> [menuitem_t; 5] {
         },
     ]
 }
-fn new_def() -> menu_t {
-    menu_s {
+fn new_def() -> Menu {
+    Menu {
         numitems: newg_end,
         prevMenu: Some(MENU_EPI),
         items: new_game_menu().to_vec(),
@@ -159,51 +159,51 @@ fn new_def() -> menu_t {
         lastOn: hurtme,
     }
 }
-fn options_menu() -> [menuitem_t; 8] {
+fn options_menu() -> [Menuitem; 8] {
     [
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"M_ENDGAM\0\0",
             routine: Some(end_game),
             alphaKey: b'e',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"M_MESSG\0\0\0",
             routine: Some(change_messages),
             alphaKey: b'm',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"M_DETAIL\0\0",
             routine: Some(change_detail),
             alphaKey: b'g',
         },
-        menuitem_t {
+        Menuitem {
             status: 2,
             name: *b"M_SCRNSZ\0\0",
             routine: Some(size_display),
             alphaKey: b's',
         },
-        menuitem_t {
+        Menuitem {
             status: -1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
             alphaKey: b'\0',
         },
-        menuitem_t {
+        Menuitem {
             status: 2,
             name: *b"M_MSENS\0\0\0",
             routine: Some(change_sensitivity),
             alphaKey: b'm',
         },
-        menuitem_t {
+        Menuitem {
             status: -1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
             alphaKey: b'\0',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"M_SVOL\0\0\0\0",
             routine: Some(m_sound),
@@ -211,8 +211,8 @@ fn options_menu() -> [menuitem_t; 8] {
         },
     ]
 }
-fn options_def() -> menu_t {
-    menu_s {
+fn options_def() -> Menu {
+    Menu {
         numitems: opt_end,
         prevMenu: Some(MENU_MAIN),
         items: options_menu().to_vec(),
@@ -222,16 +222,16 @@ fn options_def() -> menu_t {
         lastOn: 0,
     }
 }
-fn read_menu1() -> [menuitem_t; 1] {
-    [menuitem_t {
+fn read_menu1() -> [Menuitem; 1] {
+    [Menuitem {
         status: 1,
         name: *b"\0\0\0\0\0\0\0\0\0\0",
         routine: Some(read_this2),
         alphaKey: 0,
     }]
 }
-fn read_def1() -> menu_t {
-    menu_s {
+fn read_def1() -> Menu {
+    Menu {
         numitems: read1_end,
         prevMenu: Some(MENU_MAIN),
         items: read_menu1().to_vec(),
@@ -241,16 +241,16 @@ fn read_def1() -> menu_t {
         lastOn: 0,
     }
 }
-fn read_menu2() -> [menuitem_t; 1] {
-    [menuitem_t {
+fn read_menu2() -> [Menuitem; 1] {
+    [Menuitem {
         status: 1,
         name: *b"\0\0\0\0\0\0\0\0\0\0",
         routine: Some(finish_read_this),
         alphaKey: 0,
     }]
 }
-fn read_def2() -> menu_t {
-    menu_s {
+fn read_def2() -> Menu {
+    Menu {
         numitems: read2_end,
         prevMenu: Some(MENU_READ1),
         items: read_menu2().to_vec(),
@@ -260,27 +260,27 @@ fn read_def2() -> menu_t {
         lastOn: 0,
     }
 }
-fn sound_menu() -> [menuitem_t; 4] {
+fn sound_menu() -> [Menuitem; 4] {
     [
-        menuitem_t {
+        Menuitem {
             status: 2,
             name: *b"M_SFXVOL\0\0",
             routine: Some(m_sfx_vol),
             alphaKey: b's',
         },
-        menuitem_t {
+        Menuitem {
             status: -1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
             alphaKey: b'\0',
         },
-        menuitem_t {
+        Menuitem {
             status: 2,
             name: *b"M_MUSVOL\0\0",
             routine: Some(m_music_vol),
             alphaKey: b'm',
         },
-        menuitem_t {
+        Menuitem {
             status: -1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
@@ -288,8 +288,8 @@ fn sound_menu() -> [menuitem_t; 4] {
         },
     ]
 }
-fn sound_def() -> menu_t {
-    menu_s {
+fn sound_def() -> Menu {
+    Menu {
         numitems: sound_end,
         prevMenu: Some(MENU_OPTIONS),
         items: sound_menu().to_vec(),
@@ -299,39 +299,39 @@ fn sound_def() -> menu_t {
         lastOn: 0,
     }
 }
-fn load_menu() -> [menuitem_t; 6] {
+fn load_menu() -> [Menuitem; 6] {
     [
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(load_select),
             alphaKey: b'1',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(load_select),
             alphaKey: b'2',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(load_select),
             alphaKey: b'3',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(load_select),
             alphaKey: b'4',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(load_select),
             alphaKey: b'5',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(load_select),
@@ -339,8 +339,8 @@ fn load_menu() -> [menuitem_t; 6] {
         },
     ]
 }
-fn load_def() -> menu_t {
-    menu_s {
+fn load_def() -> Menu {
+    Menu {
         numitems: load_end,
         prevMenu: Some(MENU_MAIN),
         items: load_menu().to_vec(),
@@ -350,39 +350,39 @@ fn load_def() -> menu_t {
         lastOn: 0,
     }
 }
-fn save_menu() -> [menuitem_t; 6] {
+fn save_menu() -> [Menuitem; 6] {
     [
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(save_select),
             alphaKey: b'1',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(save_select),
             alphaKey: b'2',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(save_select),
             alphaKey: b'3',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(save_select),
             alphaKey: b'4',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(save_select),
             alphaKey: b'5',
         },
-        menuitem_t {
+        Menuitem {
             status: 1,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(save_select),
@@ -390,8 +390,8 @@ fn save_menu() -> [menuitem_t; 6] {
         },
     ]
 }
-fn save_def() -> menu_t {
-    menu_s {
+fn save_def() -> Menu {
+    Menu {
         numitems: load_end,
         prevMenu: Some(MENU_MAIN),
         items: save_menu().to_vec(),
@@ -402,7 +402,7 @@ fn save_def() -> menu_t {
     }
 }
 /// Height of item `row` in a menu.
-fn row_y(menu: &menu_t, row: usize) -> i32 {
+fn row_y(menu: &Menu, row: usize) -> i32 {
     menu.y + LINEHEIGHT * row as i32
 }
 pub fn read_save_strings(g: &mut GameState) {
@@ -701,7 +701,7 @@ pub fn draw_episode(g: &mut GameState) {
     draw_patch_direct(g, 54, 38, w_patch(&g.w_wad, "M_EPISOD"));
 }
 /// The skills in the order of the "new game" menu.
-const MENU_SKILLS: [skill_t; 5] = [sk_baby, sk_easy, sk_medium, sk_hard, sk_nightmare];
+const MENU_SKILLS: [Skill; 5] = [sk_baby, sk_easy, sk_medium, sk_hard, sk_nightmare];
 pub fn verify_nightmare(g: &mut GameState, key: u8) {
     if key != crate::m_controls::KEY_MENU_CONFIRM {
         return;
@@ -1454,7 +1454,7 @@ pub struct MMenuState {
     whichSkull: usize,
 
     currentMenu: usize,
-    menus: Vec<menu_t>,
+    menus: Vec<Menu>,
     epi: usize,
 }
 impl MMenuState {
@@ -1525,9 +1525,9 @@ pub static GAMMAMSG: [&'static str; 5] = [GAMMALVL0, GAMMALVL1, GAMMALVL2, GAMMA
 pub static SKULLNAME: [&'static str; 2] = ["M_SKULL1", "M_SKULL2"];
 pub static DETAILNAMES: [&'static str; 2] = ["M_GDHIGH", "M_GDLOW"];
 pub static MSGNAMES: [&'static str; 2] = ["M_MSGOFF", "M_MSGON"];
-pub static QUITSOUNDS: [sfxenum_t; 8] = [
+pub static QUITSOUNDS: [Sfxenum; 8] = [
     sfx_pldeth, sfx_dmpain, sfx_popain, sfx_slop, sfx_telept, sfx_posit1, sfx_posit3, sfx_sgtatk,
 ];
-pub static QUITSOUNDS2: [sfxenum_t; 8] = [
+pub static QUITSOUNDS2: [Sfxenum; 8] = [
     sfx_vilact, sfx_getpow, sfx_boscub, sfx_slop, sfx_skeswg, sfx_kntdth, sfx_bspact, sfx_sgtatk,
 ];

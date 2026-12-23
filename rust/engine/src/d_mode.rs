@@ -1,6 +1,6 @@
 //! Game mode/mission/language helpers (C: d_mode.c).
 use crate::types::*;
-pub fn game_mission_string(mission: GameMission_t) -> &'static str {
+pub fn game_mission_string(mission: GameMission) -> &'static str {
     match mission {
         doom => "doom",
         doom2 => "doom2",

@@ -26,8 +26,8 @@ pub fn start_finale(g: &mut GameState) {
         change_music(g, mus_read_m, true);
     }
     for i in 0_usize
-        ..::core::mem::size_of::<[textscreen_t; 22]>()
-            .wrapping_div(::core::mem::size_of::<textscreen_t>())
+        ..::core::mem::size_of::<[Textscreen; 22]>()
+            .wrapping_div(::core::mem::size_of::<Textscreen>())
     {
         let screen = &mut g.ui.finale.textscreens[i];
         if g.doomstat.gameversion == exe_chex && screen.mission == doom {
@@ -186,7 +186,7 @@ pub fn cast_ticker(g: &mut Overlay) {
         let st = g.info.states[g.ui.finale.caststate].nextstate;
         g.ui.finale.caststate = st;
         g.ui.finale.castframes += 1;
-        let sfx: sfxenum_t = match st {
+        let sfx: Sfxenum = match st {
             154 => sfx_dshtgn,
             185 => sfx_pistol,
             218 => sfx_shotgn,
@@ -404,15 +404,15 @@ pub fn f_drawer(g: &mut GameState) {
 
 pub struct FFinaleState {
     laststage: i32,
-    finalestage: finalestage_t,
+    finalestage: Finalestage,
     finalecount: u32,
-    textscreens: [textscreen_t; 22],
+    textscreens: [Textscreen; 22],
     finaletext: &'static str,
     finaleflat: &'static str,
 
     castnum: usize,
     casttics: i32,
-    caststate: statenum_t,
+    caststate: Statenum,
     castdeath: bool,
     castframes: i32,
     castonmelee: i32,
@@ -425,154 +425,154 @@ impl FFinaleState {
             finalestage: F_STAGE_TEXT,
             finalecount: 0,
             textscreens: [
-                textscreen_t {
+                Textscreen {
                     mission: doom,
                     episode: 1,
                     level: 8,
                     background: "FLOOR4_8",
                     text: E1TEXT,
                 },
-                textscreen_t {
+                Textscreen {
                     mission: doom,
                     episode: 2,
                     level: 8,
                     background: "SFLR6_1",
                     text: E2TEXT,
                 },
-                textscreen_t {
+                Textscreen {
                     mission: doom,
                     episode: 3,
                     level: 8,
                     background: "MFLR8_4",
                     text: E3TEXT,
                 },
-                textscreen_t {
+                Textscreen {
                     mission: doom,
                     episode: 4,
                     level: 8,
                     background: "MFLR8_3",
                     text: E4TEXT,
                 },
-                textscreen_t {
+                Textscreen {
                     mission: doom2,
                     episode: 1,
                     level: 6,
                     background: "SLIME16",
                     text: C1TEXT,
                 },
-                textscreen_t {
+                Textscreen {
                     mission: doom2,
                     episode: 1,
                     level: 11,
                     background: "RROCK14",
                     text: C2TEXT,
                 },
-                textscreen_t {
+                Textscreen {
                     mission: doom2,
                     episode: 1,
                     level: 20,
                     background: "RROCK07",
                     text: C3TEXT,
                 },
-                textscreen_t {
+                Textscreen {
                     mission: doom2,
                     episode: 1,
                     level: 30,
                     background: "RROCK17",
                     text: C4TEXT,
                 },
-                textscreen_t {
+                Textscreen {
                     mission: doom2,
                     episode: 1,
                     level: 15,
                     background: "RROCK13",
                     text: C5TEXT,
                 },
-                textscreen_t {
+                Textscreen {
                     mission: doom2,
                     episode: 1,
                     level: 31,
                     background: "RROCK19",
                     text: C6TEXT,
                 },
-                textscreen_t {
+                Textscreen {
                     mission: pack_tnt,
                     episode: 1,
                     level: 6,
                     background: "SLIME16",
                     text: T1TEXT,
                 },
-                textscreen_t {
+                Textscreen {
                     mission: pack_tnt,
                     episode: 1,
                     level: 11,
                     background: "RROCK14",
                     text: T2TEXT,
                 },
-                textscreen_t {
+                Textscreen {
                     mission: pack_tnt,
                     episode: 1,
                     level: 20,
                     background: "RROCK07",
                     text: T3TEXT,
                 },
-                textscreen_t {
+                Textscreen {
                     mission: pack_tnt,
                     episode: 1,
                     level: 30,
                     background: "RROCK17",
                     text: T4TEXT,
                 },
-                textscreen_t {
+                Textscreen {
                     mission: pack_tnt,
                     episode: 1,
                     level: 15,
                     background: "RROCK13",
                     text: T5TEXT,
                 },
-                textscreen_t {
+                Textscreen {
                     mission: pack_tnt,
                     episode: 1,
                     level: 31,
                     background: "RROCK19",
                     text: T6TEXT,
                 },
-                textscreen_t {
+                Textscreen {
                     mission: pack_plut,
                     episode: 1,
                     level: 6,
                     background: "SLIME16",
                     text: P1TEXT,
                 },
-                textscreen_t {
+                Textscreen {
                     mission: pack_plut,
                     episode: 1,
                     level: 11,
                     background: "RROCK14",
                     text: P2TEXT,
                 },
-                textscreen_t {
+                Textscreen {
                     mission: pack_plut,
                     episode: 1,
                     level: 20,
                     background: "RROCK07",
                     text: P3TEXT,
                 },
-                textscreen_t {
+                Textscreen {
                     mission: pack_plut,
                     episode: 1,
                     level: 30,
                     background: "RROCK17",
                     text: P4TEXT,
                 },
-                textscreen_t {
+                Textscreen {
                     mission: pack_plut,
                     episode: 1,
                     level: 15,
                     background: "RROCK13",
                     text: P5TEXT,
                 },
-                textscreen_t {
+                Textscreen {
                     mission: pack_plut,
                     episode: 1,
                     level: 31,
@@ -594,76 +594,76 @@ impl FFinaleState {
     }
 }
 
-pub static CASTORDER: [castinfo_t; 18] = [
-    castinfo_t {
+pub static CASTORDER: [Castinfo; 18] = [
+    Castinfo {
         name: CC_ZOMBIE,
         type_0: MT_POSSESSED,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_SHOTGUN,
         type_0: MT_SHOTGUY,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_HEAVY,
         type_0: MT_CHAINGUY,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_IMP,
         type_0: MT_TROOP,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_DEMON,
         type_0: MT_SERGEANT,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_LOST,
         type_0: MT_SKULL,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_CACO,
         type_0: MT_HEAD,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_HELL,
         type_0: MT_KNIGHT,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_BARON,
         type_0: MT_BRUISER,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_ARACH,
         type_0: MT_BABY,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_PAIN,
         type_0: MT_PAIN,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_REVEN,
         type_0: MT_UNDEAD,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_MANCU,
         type_0: MT_FATSO,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_ARCH,
         type_0: MT_VILE,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_SPIDER,
         type_0: MT_SPIDER,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_CYBER,
         type_0: MT_CYBORG,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_HERO,
         type_0: MT_PLAYER,
     },
-    castinfo_t {
+    Castinfo {
         name: "",
         type_0: MT_PLAYER,
     },

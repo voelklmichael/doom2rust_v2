@@ -3,7 +3,7 @@ use crate::action::Action;
 use crate::types::*;
 
 pub struct InfoState {
-    pub states: [state_t; 967],
+    pub states: [State; 967],
     pub mobjinfo: MobjInfos,
 }
 impl InfoState {
@@ -11,7 +11,7 @@ impl InfoState {
         Self {
             states: {
                 [
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 0,
                         tics: -1,
@@ -20,7 +20,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHTG,
                         frame: 4,
                         tics: 0,
@@ -29,7 +29,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PUNG,
                         frame: 0,
                         tics: 1,
@@ -38,7 +38,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PUNG,
                         frame: 0,
                         tics: 1,
@@ -47,7 +47,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PUNG,
                         frame: 0,
                         tics: 1,
@@ -56,7 +56,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PUNG,
                         frame: 1,
                         tics: 4,
@@ -65,7 +65,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PUNG,
                         frame: 2,
                         tics: 4,
@@ -74,7 +74,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PUNG,
                         frame: 3,
                         tics: 5,
@@ -83,7 +83,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PUNG,
                         frame: 2,
                         tics: 4,
@@ -92,7 +92,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PUNG,
                         frame: 1,
                         tics: 5,
@@ -101,7 +101,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PISG,
                         frame: 0,
                         tics: 1,
@@ -110,7 +110,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PISG,
                         frame: 0,
                         tics: 1,
@@ -119,7 +119,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PISG,
                         frame: 0,
                         tics: 1,
@@ -128,7 +128,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PISG,
                         frame: 0,
                         tics: 4,
@@ -137,7 +137,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PISG,
                         frame: 1,
                         tics: 6,
@@ -146,7 +146,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PISG,
                         frame: 2,
                         tics: 4,
@@ -155,7 +155,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PISG,
                         frame: 1,
                         tics: 5,
@@ -164,7 +164,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PISF,
                         frame: 32768,
                         tics: 7,
@@ -173,7 +173,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHTG,
                         frame: 0,
                         tics: 1,
@@ -182,7 +182,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHTG,
                         frame: 0,
                         tics: 1,
@@ -191,7 +191,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHTG,
                         frame: 0,
                         tics: 1,
@@ -200,7 +200,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHTG,
                         frame: 0,
                         tics: 3,
@@ -209,7 +209,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHTG,
                         frame: 0,
                         tics: 7,
@@ -218,7 +218,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHTG,
                         frame: 1,
                         tics: 5,
@@ -227,7 +227,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHTG,
                         frame: 2,
                         tics: 5,
@@ -236,7 +236,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHTG,
                         frame: 3,
                         tics: 4,
@@ -245,7 +245,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHTG,
                         frame: 2,
                         tics: 5,
@@ -254,7 +254,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHTG,
                         frame: 1,
                         tics: 5,
@@ -263,7 +263,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHTG,
                         frame: 0,
                         tics: 3,
@@ -272,7 +272,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHTG,
                         frame: 0,
                         tics: 7,
@@ -281,7 +281,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHTF,
                         frame: 32768,
                         tics: 4,
@@ -290,7 +290,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHTF,
                         frame: 32769,
                         tics: 3,
@@ -299,7 +299,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHT2,
                         frame: 0,
                         tics: 1,
@@ -308,7 +308,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHT2,
                         frame: 0,
                         tics: 1,
@@ -317,7 +317,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHT2,
                         frame: 0,
                         tics: 1,
@@ -326,7 +326,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHT2,
                         frame: 0,
                         tics: 3,
@@ -335,7 +335,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHT2,
                         frame: 0,
                         tics: 7,
@@ -344,7 +344,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHT2,
                         frame: 1,
                         tics: 7,
@@ -353,7 +353,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHT2,
                         frame: 2,
                         tics: 7,
@@ -362,7 +362,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHT2,
                         frame: 3,
                         tics: 7,
@@ -371,7 +371,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHT2,
                         frame: 4,
                         tics: 7,
@@ -380,7 +380,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHT2,
                         frame: 5,
                         tics: 7,
@@ -389,7 +389,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHT2,
                         frame: 6,
                         tics: 6,
@@ -398,7 +398,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHT2,
                         frame: 7,
                         tics: 6,
@@ -407,7 +407,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHT2,
                         frame: 0,
                         tics: 5,
@@ -416,7 +416,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHT2,
                         frame: 1,
                         tics: 7,
@@ -425,7 +425,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHT2,
                         frame: 0,
                         tics: 3,
@@ -434,7 +434,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHT2,
                         frame: 32776,
                         tics: 5,
@@ -443,7 +443,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHT2,
                         frame: 32777,
                         tics: 4,
@@ -452,7 +452,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CHGG,
                         frame: 0,
                         tics: 1,
@@ -461,7 +461,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CHGG,
                         frame: 0,
                         tics: 1,
@@ -470,7 +470,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CHGG,
                         frame: 0,
                         tics: 1,
@@ -479,7 +479,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CHGG,
                         frame: 0,
                         tics: 4,
@@ -488,7 +488,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CHGG,
                         frame: 1,
                         tics: 4,
@@ -497,7 +497,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CHGG,
                         frame: 1,
                         tics: 0,
@@ -506,7 +506,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CHGF,
                         frame: 32768,
                         tics: 5,
@@ -515,7 +515,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CHGF,
                         frame: 32769,
                         tics: 5,
@@ -524,7 +524,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MISG,
                         frame: 0,
                         tics: 1,
@@ -533,7 +533,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MISG,
                         frame: 0,
                         tics: 1,
@@ -542,7 +542,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MISG,
                         frame: 0,
                         tics: 1,
@@ -551,7 +551,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MISG,
                         frame: 1,
                         tics: 8,
@@ -560,7 +560,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MISG,
                         frame: 1,
                         tics: 12,
@@ -569,7 +569,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MISG,
                         frame: 1,
                         tics: 0,
@@ -578,7 +578,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MISF,
                         frame: 32768,
                         tics: 3,
@@ -587,7 +587,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MISF,
                         frame: 32769,
                         tics: 4,
@@ -596,7 +596,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MISF,
                         frame: 32770,
                         tics: 4,
@@ -605,7 +605,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MISF,
                         frame: 32771,
                         tics: 4,
@@ -614,7 +614,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SAWG,
                         frame: 2,
                         tics: 4,
@@ -623,7 +623,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SAWG,
                         frame: 3,
                         tics: 4,
@@ -632,7 +632,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SAWG,
                         frame: 2,
                         tics: 1,
@@ -641,7 +641,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SAWG,
                         frame: 2,
                         tics: 1,
@@ -650,7 +650,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SAWG,
                         frame: 0,
                         tics: 4,
@@ -659,7 +659,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SAWG,
                         frame: 1,
                         tics: 4,
@@ -668,7 +668,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SAWG,
                         frame: 1,
                         tics: 0,
@@ -677,7 +677,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLSG,
                         frame: 0,
                         tics: 1,
@@ -686,7 +686,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLSG,
                         frame: 0,
                         tics: 1,
@@ -695,7 +695,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLSG,
                         frame: 0,
                         tics: 1,
@@ -704,7 +704,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLSG,
                         frame: 0,
                         tics: 3,
@@ -713,7 +713,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLSG,
                         frame: 1,
                         tics: 20,
@@ -722,7 +722,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLSF,
                         frame: 32768,
                         tics: 4,
@@ -731,7 +731,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLSF,
                         frame: 32769,
                         tics: 4,
@@ -740,7 +740,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BFGG,
                         frame: 0,
                         tics: 1,
@@ -749,7 +749,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BFGG,
                         frame: 0,
                         tics: 1,
@@ -758,7 +758,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BFGG,
                         frame: 0,
                         tics: 1,
@@ -767,7 +767,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BFGG,
                         frame: 0,
                         tics: 20,
@@ -776,7 +776,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BFGG,
                         frame: 1,
                         tics: 10,
@@ -785,7 +785,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BFGG,
                         frame: 1,
                         tics: 10,
@@ -794,7 +794,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BFGG,
                         frame: 1,
                         tics: 20,
@@ -803,7 +803,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BFGF,
                         frame: 32768,
                         tics: 11,
@@ -812,7 +812,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BFGF,
                         frame: 32769,
                         tics: 6,
@@ -821,7 +821,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BLUD,
                         frame: 2,
                         tics: 8,
@@ -830,7 +830,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BLUD,
                         frame: 1,
                         tics: 8,
@@ -839,7 +839,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BLUD,
                         frame: 0,
                         tics: 8,
@@ -848,7 +848,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PUFF,
                         frame: 32768,
                         tics: 4,
@@ -857,7 +857,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PUFF,
                         frame: 1,
                         tics: 4,
@@ -866,7 +866,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PUFF,
                         frame: 2,
                         tics: 4,
@@ -875,7 +875,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PUFF,
                         frame: 3,
                         tics: 4,
@@ -884,7 +884,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BAL1,
                         frame: 32768,
                         tics: 4,
@@ -893,7 +893,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BAL1,
                         frame: 32769,
                         tics: 4,
@@ -902,7 +902,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BAL1,
                         frame: 32770,
                         tics: 6,
@@ -911,7 +911,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BAL1,
                         frame: 32771,
                         tics: 6,
@@ -920,7 +920,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BAL1,
                         frame: 32772,
                         tics: 6,
@@ -929,7 +929,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BAL2,
                         frame: 32768,
                         tics: 4,
@@ -938,7 +938,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BAL2,
                         frame: 32769,
                         tics: 4,
@@ -947,7 +947,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BAL2,
                         frame: 32770,
                         tics: 6,
@@ -956,7 +956,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BAL2,
                         frame: 32771,
                         tics: 6,
@@ -965,7 +965,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BAL2,
                         frame: 32772,
                         tics: 6,
@@ -974,7 +974,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLSS,
                         frame: 32768,
                         tics: 6,
@@ -983,7 +983,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLSS,
                         frame: 32769,
                         tics: 6,
@@ -992,7 +992,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLSE,
                         frame: 32768,
                         tics: 4,
@@ -1001,7 +1001,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLSE,
                         frame: 32769,
                         tics: 4,
@@ -1010,7 +1010,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLSE,
                         frame: 32770,
                         tics: 4,
@@ -1019,7 +1019,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLSE,
                         frame: 32771,
                         tics: 4,
@@ -1028,7 +1028,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLSE,
                         frame: 32772,
                         tics: 4,
@@ -1037,7 +1037,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MISL,
                         frame: 32768,
                         tics: 1,
@@ -1046,7 +1046,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BFS1,
                         frame: 32768,
                         tics: 4,
@@ -1055,7 +1055,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BFS1,
                         frame: 32769,
                         tics: 4,
@@ -1064,7 +1064,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BFE1,
                         frame: 32768,
                         tics: 8,
@@ -1073,7 +1073,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BFE1,
                         frame: 32769,
                         tics: 8,
@@ -1082,7 +1082,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BFE1,
                         frame: 32770,
                         tics: 8,
@@ -1091,7 +1091,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BFE1,
                         frame: 32771,
                         tics: 8,
@@ -1100,7 +1100,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BFE1,
                         frame: 32772,
                         tics: 8,
@@ -1109,7 +1109,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BFE1,
                         frame: 32773,
                         tics: 8,
@@ -1118,7 +1118,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BFE2,
                         frame: 32768,
                         tics: 8,
@@ -1127,7 +1127,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BFE2,
                         frame: 32769,
                         tics: 8,
@@ -1136,7 +1136,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BFE2,
                         frame: 32770,
                         tics: 8,
@@ -1145,7 +1145,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BFE2,
                         frame: 32771,
                         tics: 8,
@@ -1154,7 +1154,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MISL,
                         frame: 32769,
                         tics: 8,
@@ -1163,7 +1163,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MISL,
                         frame: 32770,
                         tics: 6,
@@ -1172,7 +1172,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MISL,
                         frame: 32771,
                         tics: 4,
@@ -1181,7 +1181,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TFOG,
                         frame: 32768,
                         tics: 6,
@@ -1190,7 +1190,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TFOG,
                         frame: 32769,
                         tics: 6,
@@ -1199,7 +1199,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TFOG,
                         frame: 32768,
                         tics: 6,
@@ -1208,7 +1208,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TFOG,
                         frame: 32769,
                         tics: 6,
@@ -1217,7 +1217,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TFOG,
                         frame: 32770,
                         tics: 6,
@@ -1226,7 +1226,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TFOG,
                         frame: 32771,
                         tics: 6,
@@ -1235,7 +1235,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TFOG,
                         frame: 32772,
                         tics: 6,
@@ -1244,7 +1244,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TFOG,
                         frame: 32773,
                         tics: 6,
@@ -1253,7 +1253,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TFOG,
                         frame: 32774,
                         tics: 6,
@@ -1262,7 +1262,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TFOG,
                         frame: 32775,
                         tics: 6,
@@ -1271,7 +1271,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TFOG,
                         frame: 32776,
                         tics: 6,
@@ -1280,7 +1280,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TFOG,
                         frame: 32777,
                         tics: 6,
@@ -1289,7 +1289,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_IFOG,
                         frame: 32768,
                         tics: 6,
@@ -1298,7 +1298,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_IFOG,
                         frame: 32769,
                         tics: 6,
@@ -1307,7 +1307,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_IFOG,
                         frame: 32768,
                         tics: 6,
@@ -1316,7 +1316,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_IFOG,
                         frame: 32769,
                         tics: 6,
@@ -1325,7 +1325,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_IFOG,
                         frame: 32770,
                         tics: 6,
@@ -1334,7 +1334,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_IFOG,
                         frame: 32771,
                         tics: 6,
@@ -1343,7 +1343,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_IFOG,
                         frame: 32772,
                         tics: 6,
@@ -1352,7 +1352,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 0,
                         tics: -1,
@@ -1361,7 +1361,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 0,
                         tics: 4,
@@ -1370,7 +1370,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 1,
                         tics: 4,
@@ -1379,7 +1379,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 2,
                         tics: 4,
@@ -1388,7 +1388,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 3,
                         tics: 4,
@@ -1397,7 +1397,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 4,
                         tics: 12,
@@ -1406,7 +1406,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 32773,
                         tics: 6,
@@ -1415,7 +1415,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 6,
                         tics: 4,
@@ -1424,7 +1424,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 6,
                         tics: 4,
@@ -1433,7 +1433,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 7,
                         tics: 10,
@@ -1442,7 +1442,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 8,
                         tics: 10,
@@ -1451,7 +1451,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 9,
                         tics: 10,
@@ -1460,7 +1460,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 10,
                         tics: 10,
@@ -1469,7 +1469,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 11,
                         tics: 10,
@@ -1478,7 +1478,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 12,
                         tics: 10,
@@ -1487,7 +1487,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 13,
                         tics: -1,
@@ -1496,7 +1496,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 14,
                         tics: 5,
@@ -1505,7 +1505,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 15,
                         tics: 5,
@@ -1514,7 +1514,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 16,
                         tics: 5,
@@ -1523,7 +1523,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 17,
                         tics: 5,
@@ -1532,7 +1532,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 18,
                         tics: 5,
@@ -1541,7 +1541,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 19,
                         tics: 5,
@@ -1550,7 +1550,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 20,
                         tics: 5,
@@ -1559,7 +1559,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 21,
                         tics: 5,
@@ -1568,7 +1568,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 22,
                         tics: -1,
@@ -1577,7 +1577,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 0,
                         tics: 10,
@@ -1586,7 +1586,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 1,
                         tics: 10,
@@ -1595,7 +1595,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 0,
                         tics: 4,
@@ -1604,7 +1604,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 0,
                         tics: 4,
@@ -1613,7 +1613,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 1,
                         tics: 4,
@@ -1622,7 +1622,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 1,
                         tics: 4,
@@ -1631,7 +1631,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 2,
                         tics: 4,
@@ -1640,7 +1640,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 2,
                         tics: 4,
@@ -1649,7 +1649,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 3,
                         tics: 4,
@@ -1658,7 +1658,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 3,
                         tics: 4,
@@ -1667,7 +1667,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 4,
                         tics: 10,
@@ -1676,7 +1676,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 5,
                         tics: 8,
@@ -1685,7 +1685,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 4,
                         tics: 8,
@@ -1694,7 +1694,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 6,
                         tics: 3,
@@ -1703,7 +1703,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 6,
                         tics: 3,
@@ -1712,7 +1712,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 7,
                         tics: 5,
@@ -1721,7 +1721,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 8,
                         tics: 5,
@@ -1730,7 +1730,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 9,
                         tics: 5,
@@ -1739,7 +1739,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 10,
                         tics: 5,
@@ -1748,7 +1748,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 11,
                         tics: -1,
@@ -1757,7 +1757,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 12,
                         tics: 5,
@@ -1766,7 +1766,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 13,
                         tics: 5,
@@ -1775,7 +1775,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 14,
                         tics: 5,
@@ -1784,7 +1784,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 15,
                         tics: 5,
@@ -1793,7 +1793,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 16,
                         tics: 5,
@@ -1802,7 +1802,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 17,
                         tics: 5,
@@ -1811,7 +1811,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 18,
                         tics: 5,
@@ -1820,7 +1820,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 19,
                         tics: 5,
@@ -1829,7 +1829,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 20,
                         tics: -1,
@@ -1838,7 +1838,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 10,
                         tics: 5,
@@ -1847,7 +1847,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 9,
                         tics: 5,
@@ -1856,7 +1856,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 8,
                         tics: 5,
@@ -1865,7 +1865,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POSS,
                         frame: 7,
                         tics: 5,
@@ -1874,7 +1874,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 0,
                         tics: 10,
@@ -1883,7 +1883,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 1,
                         tics: 10,
@@ -1892,7 +1892,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 0,
                         tics: 3,
@@ -1901,7 +1901,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 0,
                         tics: 3,
@@ -1910,7 +1910,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 1,
                         tics: 3,
@@ -1919,7 +1919,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 1,
                         tics: 3,
@@ -1928,7 +1928,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 2,
                         tics: 3,
@@ -1937,7 +1937,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 2,
                         tics: 3,
@@ -1946,7 +1946,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 3,
                         tics: 3,
@@ -1955,7 +1955,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 3,
                         tics: 3,
@@ -1964,7 +1964,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 4,
                         tics: 10,
@@ -1973,7 +1973,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 32773,
                         tics: 10,
@@ -1982,7 +1982,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 4,
                         tics: 10,
@@ -1991,7 +1991,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 6,
                         tics: 3,
@@ -2000,7 +2000,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 6,
                         tics: 3,
@@ -2009,7 +2009,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 7,
                         tics: 5,
@@ -2018,7 +2018,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 8,
                         tics: 5,
@@ -2027,7 +2027,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 9,
                         tics: 5,
@@ -2036,7 +2036,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 10,
                         tics: 5,
@@ -2045,7 +2045,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 11,
                         tics: -1,
@@ -2054,7 +2054,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 12,
                         tics: 5,
@@ -2063,7 +2063,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 13,
                         tics: 5,
@@ -2072,7 +2072,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 14,
                         tics: 5,
@@ -2081,7 +2081,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 15,
                         tics: 5,
@@ -2090,7 +2090,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 16,
                         tics: 5,
@@ -2099,7 +2099,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 17,
                         tics: 5,
@@ -2108,7 +2108,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 18,
                         tics: 5,
@@ -2117,7 +2117,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 19,
                         tics: 5,
@@ -2126,7 +2126,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 20,
                         tics: -1,
@@ -2135,7 +2135,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 11,
                         tics: 5,
@@ -2144,7 +2144,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 10,
                         tics: 5,
@@ -2153,7 +2153,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 9,
                         tics: 5,
@@ -2162,7 +2162,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 8,
                         tics: 5,
@@ -2171,7 +2171,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPOS,
                         frame: 7,
                         tics: 5,
@@ -2180,7 +2180,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 0,
                         tics: 10,
@@ -2189,7 +2189,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 1,
                         tics: 10,
@@ -2198,7 +2198,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 0,
                         tics: 2,
@@ -2207,7 +2207,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 0,
                         tics: 2,
@@ -2216,7 +2216,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 1,
                         tics: 2,
@@ -2225,7 +2225,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 1,
                         tics: 2,
@@ -2234,7 +2234,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 2,
                         tics: 2,
@@ -2243,7 +2243,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 2,
                         tics: 2,
@@ -2252,7 +2252,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 3,
                         tics: 2,
@@ -2261,7 +2261,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 3,
                         tics: 2,
@@ -2270,7 +2270,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 4,
                         tics: 2,
@@ -2279,7 +2279,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 4,
                         tics: 2,
@@ -2288,7 +2288,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 5,
                         tics: 2,
@@ -2297,7 +2297,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 5,
                         tics: 2,
@@ -2306,7 +2306,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 32774,
                         tics: 0,
@@ -2315,7 +2315,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 32774,
                         tics: 10,
@@ -2324,7 +2324,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 32775,
                         tics: 8,
@@ -2333,7 +2333,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 32776,
                         tics: 8,
@@ -2342,7 +2342,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 32777,
                         tics: 8,
@@ -2351,7 +2351,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 32778,
                         tics: 8,
@@ -2360,7 +2360,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 32779,
                         tics: 8,
@@ -2369,7 +2369,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 32780,
                         tics: 8,
@@ -2378,7 +2378,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 32781,
                         tics: 8,
@@ -2387,7 +2387,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 32782,
                         tics: 8,
@@ -2396,7 +2396,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 32783,
                         tics: 20,
@@ -2405,7 +2405,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 32794,
                         tics: 10,
@@ -2414,7 +2414,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 32795,
                         tics: 10,
@@ -2423,7 +2423,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 32796,
                         tics: 10,
@@ -2432,7 +2432,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 16,
                         tics: 5,
@@ -2441,7 +2441,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 16,
                         tics: 5,
@@ -2450,7 +2450,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 16,
                         tics: 7,
@@ -2459,7 +2459,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 17,
                         tics: 7,
@@ -2468,7 +2468,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 18,
                         tics: 7,
@@ -2477,7 +2477,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 19,
                         tics: 7,
@@ -2486,7 +2486,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 20,
                         tics: 7,
@@ -2495,7 +2495,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 21,
                         tics: 7,
@@ -2504,7 +2504,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 22,
                         tics: 7,
@@ -2513,7 +2513,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 23,
                         tics: 5,
@@ -2522,7 +2522,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 24,
                         tics: 5,
@@ -2531,7 +2531,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_VILE,
                         frame: 25,
                         tics: -1,
@@ -2540,7 +2540,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32768,
                         tics: 2,
@@ -2549,7 +2549,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32769,
                         tics: 2,
@@ -2558,7 +2558,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32768,
                         tics: 2,
@@ -2567,7 +2567,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32769,
                         tics: 2,
@@ -2576,7 +2576,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32770,
                         tics: 2,
@@ -2585,7 +2585,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32769,
                         tics: 2,
@@ -2594,7 +2594,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32770,
                         tics: 2,
@@ -2603,7 +2603,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32769,
                         tics: 2,
@@ -2612,7 +2612,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32770,
                         tics: 2,
@@ -2621,7 +2621,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32771,
                         tics: 2,
@@ -2630,7 +2630,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32770,
                         tics: 2,
@@ -2639,7 +2639,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32771,
                         tics: 2,
@@ -2648,7 +2648,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32770,
                         tics: 2,
@@ -2657,7 +2657,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32771,
                         tics: 2,
@@ -2666,7 +2666,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32772,
                         tics: 2,
@@ -2675,7 +2675,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32771,
                         tics: 2,
@@ -2684,7 +2684,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32772,
                         tics: 2,
@@ -2693,7 +2693,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32771,
                         tics: 2,
@@ -2702,7 +2702,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32772,
                         tics: 2,
@@ -2711,7 +2711,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32773,
                         tics: 2,
@@ -2720,7 +2720,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32772,
                         tics: 2,
@@ -2729,7 +2729,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32773,
                         tics: 2,
@@ -2738,7 +2738,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32772,
                         tics: 2,
@@ -2747,7 +2747,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32773,
                         tics: 2,
@@ -2756,7 +2756,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32774,
                         tics: 2,
@@ -2765,7 +2765,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32775,
                         tics: 2,
@@ -2774,7 +2774,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32774,
                         tics: 2,
@@ -2783,7 +2783,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32775,
                         tics: 2,
@@ -2792,7 +2792,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32774,
                         tics: 2,
@@ -2801,7 +2801,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32775,
                         tics: 2,
@@ -2810,7 +2810,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PUFF,
                         frame: 1,
                         tics: 4,
@@ -2819,7 +2819,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PUFF,
                         frame: 2,
                         tics: 4,
@@ -2828,7 +2828,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PUFF,
                         frame: 1,
                         tics: 4,
@@ -2837,7 +2837,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PUFF,
                         frame: 2,
                         tics: 4,
@@ -2846,7 +2846,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PUFF,
                         frame: 3,
                         tics: 4,
@@ -2855,7 +2855,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATB,
                         frame: 32768,
                         tics: 2,
@@ -2864,7 +2864,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATB,
                         frame: 32769,
                         tics: 2,
@@ -2873,7 +2873,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FBXP,
                         frame: 32768,
                         tics: 8,
@@ -2882,7 +2882,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FBXP,
                         frame: 32769,
                         tics: 6,
@@ -2891,7 +2891,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FBXP,
                         frame: 32770,
                         tics: 4,
@@ -2900,7 +2900,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 0,
                         tics: 10,
@@ -2909,7 +2909,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 1,
                         tics: 10,
@@ -2918,7 +2918,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 0,
                         tics: 2,
@@ -2927,7 +2927,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 0,
                         tics: 2,
@@ -2936,7 +2936,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 1,
                         tics: 2,
@@ -2945,7 +2945,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 1,
                         tics: 2,
@@ -2954,7 +2954,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 2,
                         tics: 2,
@@ -2963,7 +2963,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 2,
                         tics: 2,
@@ -2972,7 +2972,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 3,
                         tics: 2,
@@ -2981,7 +2981,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 3,
                         tics: 2,
@@ -2990,7 +2990,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 4,
                         tics: 2,
@@ -2999,7 +2999,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 4,
                         tics: 2,
@@ -3008,7 +3008,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 5,
                         tics: 2,
@@ -3017,7 +3017,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 5,
                         tics: 2,
@@ -3026,7 +3026,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 6,
                         tics: 0,
@@ -3035,7 +3035,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 6,
                         tics: 6,
@@ -3044,7 +3044,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 7,
                         tics: 6,
@@ -3053,7 +3053,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 8,
                         tics: 6,
@@ -3062,7 +3062,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 32777,
                         tics: 0,
@@ -3071,7 +3071,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 32777,
                         tics: 10,
@@ -3080,7 +3080,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 10,
                         tics: 10,
@@ -3089,7 +3089,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 10,
                         tics: 10,
@@ -3098,7 +3098,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 11,
                         tics: 5,
@@ -3107,7 +3107,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 11,
                         tics: 5,
@@ -3116,7 +3116,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 11,
                         tics: 7,
@@ -3125,7 +3125,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 12,
                         tics: 7,
@@ -3134,7 +3134,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 13,
                         tics: 7,
@@ -3143,7 +3143,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 14,
                         tics: 7,
@@ -3152,7 +3152,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 15,
                         tics: 7,
@@ -3161,7 +3161,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 16,
                         tics: -1,
@@ -3170,7 +3170,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 16,
                         tics: 5,
@@ -3179,7 +3179,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 15,
                         tics: 5,
@@ -3188,7 +3188,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 14,
                         tics: 5,
@@ -3197,7 +3197,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 13,
                         tics: 5,
@@ -3206,7 +3206,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 12,
                         tics: 5,
@@ -3215,7 +3215,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKEL,
                         frame: 11,
                         tics: 5,
@@ -3224,7 +3224,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MANF,
                         frame: 32768,
                         tics: 4,
@@ -3233,7 +3233,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MANF,
                         frame: 32769,
                         tics: 4,
@@ -3242,7 +3242,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MISL,
                         frame: 32769,
                         tics: 8,
@@ -3251,7 +3251,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MISL,
                         frame: 32770,
                         tics: 6,
@@ -3260,7 +3260,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MISL,
                         frame: 32771,
                         tics: 4,
@@ -3269,7 +3269,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 0,
                         tics: 15,
@@ -3278,7 +3278,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 1,
                         tics: 15,
@@ -3287,7 +3287,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 0,
                         tics: 4,
@@ -3296,7 +3296,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 0,
                         tics: 4,
@@ -3305,7 +3305,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 1,
                         tics: 4,
@@ -3314,7 +3314,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 1,
                         tics: 4,
@@ -3323,7 +3323,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 2,
                         tics: 4,
@@ -3332,7 +3332,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 2,
                         tics: 4,
@@ -3341,7 +3341,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 3,
                         tics: 4,
@@ -3350,7 +3350,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 3,
                         tics: 4,
@@ -3359,7 +3359,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 4,
                         tics: 4,
@@ -3368,7 +3368,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 4,
                         tics: 4,
@@ -3377,7 +3377,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 5,
                         tics: 4,
@@ -3386,7 +3386,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 5,
                         tics: 4,
@@ -3395,7 +3395,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 6,
                         tics: 20,
@@ -3404,7 +3404,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 32775,
                         tics: 10,
@@ -3413,7 +3413,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 8,
                         tics: 5,
@@ -3422,7 +3422,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 6,
                         tics: 5,
@@ -3431,7 +3431,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 32775,
                         tics: 10,
@@ -3440,7 +3440,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 8,
                         tics: 5,
@@ -3449,7 +3449,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 6,
                         tics: 5,
@@ -3458,7 +3458,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 32775,
                         tics: 10,
@@ -3467,7 +3467,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 8,
                         tics: 5,
@@ -3476,7 +3476,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 6,
                         tics: 5,
@@ -3485,7 +3485,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 9,
                         tics: 3,
@@ -3494,7 +3494,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 9,
                         tics: 3,
@@ -3503,7 +3503,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 10,
                         tics: 6,
@@ -3512,7 +3512,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 11,
                         tics: 6,
@@ -3521,7 +3521,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 12,
                         tics: 6,
@@ -3530,7 +3530,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 13,
                         tics: 6,
@@ -3539,7 +3539,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 14,
                         tics: 6,
@@ -3548,7 +3548,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 15,
                         tics: 6,
@@ -3557,7 +3557,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 16,
                         tics: 6,
@@ -3566,7 +3566,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 17,
                         tics: 6,
@@ -3575,7 +3575,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 18,
                         tics: 6,
@@ -3584,7 +3584,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 19,
                         tics: -1,
@@ -3593,7 +3593,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 17,
                         tics: 5,
@@ -3602,7 +3602,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 16,
                         tics: 5,
@@ -3611,7 +3611,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 15,
                         tics: 5,
@@ -3620,7 +3620,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 14,
                         tics: 5,
@@ -3629,7 +3629,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 13,
                         tics: 5,
@@ -3638,7 +3638,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 12,
                         tics: 5,
@@ -3647,7 +3647,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 11,
                         tics: 5,
@@ -3656,7 +3656,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FATT,
                         frame: 10,
                         tics: 5,
@@ -3665,7 +3665,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 0,
                         tics: 10,
@@ -3674,7 +3674,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 1,
                         tics: 10,
@@ -3683,7 +3683,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 0,
                         tics: 3,
@@ -3692,7 +3692,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 0,
                         tics: 3,
@@ -3701,7 +3701,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 1,
                         tics: 3,
@@ -3710,7 +3710,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 1,
                         tics: 3,
@@ -3719,7 +3719,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 2,
                         tics: 3,
@@ -3728,7 +3728,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 2,
                         tics: 3,
@@ -3737,7 +3737,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 3,
                         tics: 3,
@@ -3746,7 +3746,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 3,
                         tics: 3,
@@ -3755,7 +3755,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 4,
                         tics: 10,
@@ -3764,7 +3764,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 32773,
                         tics: 4,
@@ -3773,7 +3773,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 32772,
                         tics: 4,
@@ -3782,7 +3782,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 5,
                         tics: 1,
@@ -3791,7 +3791,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 6,
                         tics: 3,
@@ -3800,7 +3800,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 6,
                         tics: 3,
@@ -3809,7 +3809,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 7,
                         tics: 5,
@@ -3818,7 +3818,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 8,
                         tics: 5,
@@ -3827,7 +3827,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 9,
                         tics: 5,
@@ -3836,7 +3836,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 10,
                         tics: 5,
@@ -3845,7 +3845,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 11,
                         tics: 5,
@@ -3854,7 +3854,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 12,
                         tics: 5,
@@ -3863,7 +3863,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 13,
                         tics: -1,
@@ -3872,7 +3872,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 14,
                         tics: 5,
@@ -3881,7 +3881,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 15,
                         tics: 5,
@@ -3890,7 +3890,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 16,
                         tics: 5,
@@ -3899,7 +3899,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 17,
                         tics: 5,
@@ -3908,7 +3908,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 18,
                         tics: 5,
@@ -3917,7 +3917,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 19,
                         tics: -1,
@@ -3926,7 +3926,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 13,
                         tics: 5,
@@ -3935,7 +3935,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 12,
                         tics: 5,
@@ -3944,7 +3944,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 11,
                         tics: 5,
@@ -3953,7 +3953,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 10,
                         tics: 5,
@@ -3962,7 +3962,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 9,
                         tics: 5,
@@ -3971,7 +3971,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 8,
                         tics: 5,
@@ -3980,7 +3980,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CPOS,
                         frame: 7,
                         tics: 5,
@@ -3989,7 +3989,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 0,
                         tics: 10,
@@ -3998,7 +3998,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 1,
                         tics: 10,
@@ -4007,7 +4007,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 0,
                         tics: 3,
@@ -4016,7 +4016,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 0,
                         tics: 3,
@@ -4025,7 +4025,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 1,
                         tics: 3,
@@ -4034,7 +4034,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 1,
                         tics: 3,
@@ -4043,7 +4043,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 2,
                         tics: 3,
@@ -4052,7 +4052,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 2,
                         tics: 3,
@@ -4061,7 +4061,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 3,
                         tics: 3,
@@ -4070,7 +4070,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 3,
                         tics: 3,
@@ -4079,7 +4079,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 4,
                         tics: 8,
@@ -4088,7 +4088,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 5,
                         tics: 8,
@@ -4097,7 +4097,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 6,
                         tics: 6,
@@ -4106,7 +4106,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 7,
                         tics: 2,
@@ -4115,7 +4115,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 7,
                         tics: 2,
@@ -4124,7 +4124,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 8,
                         tics: 8,
@@ -4133,7 +4133,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 9,
                         tics: 8,
@@ -4142,7 +4142,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 10,
                         tics: 6,
@@ -4151,7 +4151,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 11,
                         tics: 6,
@@ -4160,7 +4160,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 12,
                         tics: -1,
@@ -4169,7 +4169,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 13,
                         tics: 5,
@@ -4178,7 +4178,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 14,
                         tics: 5,
@@ -4187,7 +4187,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 15,
                         tics: 5,
@@ -4196,7 +4196,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 16,
                         tics: 5,
@@ -4205,7 +4205,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 17,
                         tics: 5,
@@ -4214,7 +4214,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 18,
                         tics: 5,
@@ -4223,7 +4223,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 19,
                         tics: 5,
@@ -4232,7 +4232,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 20,
                         tics: -1,
@@ -4241,7 +4241,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 12,
                         tics: 8,
@@ -4250,7 +4250,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 11,
                         tics: 8,
@@ -4259,7 +4259,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 10,
                         tics: 6,
@@ -4268,7 +4268,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 9,
                         tics: 6,
@@ -4277,7 +4277,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TROO,
                         frame: 8,
                         tics: 6,
@@ -4286,7 +4286,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 0,
                         tics: 10,
@@ -4295,7 +4295,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 1,
                         tics: 10,
@@ -4304,7 +4304,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 0,
                         tics: 2,
@@ -4313,7 +4313,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 0,
                         tics: 2,
@@ -4322,7 +4322,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 1,
                         tics: 2,
@@ -4331,7 +4331,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 1,
                         tics: 2,
@@ -4340,7 +4340,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 2,
                         tics: 2,
@@ -4349,7 +4349,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 2,
                         tics: 2,
@@ -4358,7 +4358,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 3,
                         tics: 2,
@@ -4367,7 +4367,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 3,
                         tics: 2,
@@ -4376,7 +4376,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 4,
                         tics: 8,
@@ -4385,7 +4385,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 5,
                         tics: 8,
@@ -4394,7 +4394,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 6,
                         tics: 8,
@@ -4403,7 +4403,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 7,
                         tics: 2,
@@ -4412,7 +4412,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 7,
                         tics: 2,
@@ -4421,7 +4421,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 8,
                         tics: 8,
@@ -4430,7 +4430,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 9,
                         tics: 8,
@@ -4439,7 +4439,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 10,
                         tics: 4,
@@ -4448,7 +4448,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 11,
                         tics: 4,
@@ -4457,7 +4457,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 12,
                         tics: 4,
@@ -4466,7 +4466,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 13,
                         tics: -1,
@@ -4475,7 +4475,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 13,
                         tics: 5,
@@ -4484,7 +4484,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 12,
                         tics: 5,
@@ -4493,7 +4493,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 11,
                         tics: 5,
@@ -4502,7 +4502,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 10,
                         tics: 5,
@@ -4511,7 +4511,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 9,
                         tics: 5,
@@ -4520,7 +4520,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SARG,
                         frame: 8,
                         tics: 5,
@@ -4529,7 +4529,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HEAD,
                         frame: 0,
                         tics: 10,
@@ -4538,7 +4538,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HEAD,
                         frame: 0,
                         tics: 3,
@@ -4547,7 +4547,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HEAD,
                         frame: 1,
                         tics: 5,
@@ -4556,7 +4556,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HEAD,
                         frame: 2,
                         tics: 5,
@@ -4565,7 +4565,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HEAD,
                         frame: 32771,
                         tics: 5,
@@ -4574,7 +4574,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HEAD,
                         frame: 4,
                         tics: 3,
@@ -4583,7 +4583,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HEAD,
                         frame: 4,
                         tics: 3,
@@ -4592,7 +4592,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HEAD,
                         frame: 5,
                         tics: 6,
@@ -4601,7 +4601,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HEAD,
                         frame: 6,
                         tics: 8,
@@ -4610,7 +4610,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HEAD,
                         frame: 7,
                         tics: 8,
@@ -4619,7 +4619,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HEAD,
                         frame: 8,
                         tics: 8,
@@ -4628,7 +4628,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HEAD,
                         frame: 9,
                         tics: 8,
@@ -4637,7 +4637,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HEAD,
                         frame: 10,
                         tics: 8,
@@ -4646,7 +4646,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HEAD,
                         frame: 11,
                         tics: -1,
@@ -4655,7 +4655,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HEAD,
                         frame: 11,
                         tics: 8,
@@ -4664,7 +4664,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HEAD,
                         frame: 10,
                         tics: 8,
@@ -4673,7 +4673,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HEAD,
                         frame: 9,
                         tics: 8,
@@ -4682,7 +4682,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HEAD,
                         frame: 8,
                         tics: 8,
@@ -4691,7 +4691,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HEAD,
                         frame: 7,
                         tics: 8,
@@ -4700,7 +4700,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HEAD,
                         frame: 6,
                         tics: 8,
@@ -4709,7 +4709,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BAL7,
                         frame: 32768,
                         tics: 4,
@@ -4718,7 +4718,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BAL7,
                         frame: 32769,
                         tics: 4,
@@ -4727,7 +4727,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BAL7,
                         frame: 32770,
                         tics: 6,
@@ -4736,7 +4736,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BAL7,
                         frame: 32771,
                         tics: 6,
@@ -4745,7 +4745,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BAL7,
                         frame: 32772,
                         tics: 6,
@@ -4754,7 +4754,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 0,
                         tics: 10,
@@ -4763,7 +4763,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 1,
                         tics: 10,
@@ -4772,7 +4772,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 0,
                         tics: 3,
@@ -4781,7 +4781,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 0,
                         tics: 3,
@@ -4790,7 +4790,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 1,
                         tics: 3,
@@ -4799,7 +4799,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 1,
                         tics: 3,
@@ -4808,7 +4808,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 2,
                         tics: 3,
@@ -4817,7 +4817,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 2,
                         tics: 3,
@@ -4826,7 +4826,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 3,
                         tics: 3,
@@ -4835,7 +4835,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 3,
                         tics: 3,
@@ -4844,7 +4844,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 4,
                         tics: 8,
@@ -4853,7 +4853,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 5,
                         tics: 8,
@@ -4862,7 +4862,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 6,
                         tics: 8,
@@ -4871,7 +4871,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 7,
                         tics: 2,
@@ -4880,7 +4880,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 7,
                         tics: 2,
@@ -4889,7 +4889,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 8,
                         tics: 8,
@@ -4898,7 +4898,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 9,
                         tics: 8,
@@ -4907,7 +4907,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 10,
                         tics: 8,
@@ -4916,7 +4916,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 11,
                         tics: 8,
@@ -4925,7 +4925,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 12,
                         tics: 8,
@@ -4934,7 +4934,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 13,
                         tics: 8,
@@ -4943,7 +4943,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 14,
                         tics: -1,
@@ -4952,7 +4952,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 14,
                         tics: 8,
@@ -4961,7 +4961,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 13,
                         tics: 8,
@@ -4970,7 +4970,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 12,
                         tics: 8,
@@ -4979,7 +4979,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 11,
                         tics: 8,
@@ -4988,7 +4988,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 10,
                         tics: 8,
@@ -4997,7 +4997,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 9,
                         tics: 8,
@@ -5006,7 +5006,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSS,
                         frame: 8,
                         tics: 8,
@@ -5015,7 +5015,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 0,
                         tics: 10,
@@ -5024,7 +5024,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 1,
                         tics: 10,
@@ -5033,7 +5033,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 0,
                         tics: 3,
@@ -5042,7 +5042,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 0,
                         tics: 3,
@@ -5051,7 +5051,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 1,
                         tics: 3,
@@ -5060,7 +5060,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 1,
                         tics: 3,
@@ -5069,7 +5069,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 2,
                         tics: 3,
@@ -5078,7 +5078,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 2,
                         tics: 3,
@@ -5087,7 +5087,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 3,
                         tics: 3,
@@ -5096,7 +5096,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 3,
                         tics: 3,
@@ -5105,7 +5105,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 4,
                         tics: 8,
@@ -5114,7 +5114,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 5,
                         tics: 8,
@@ -5123,7 +5123,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 6,
                         tics: 8,
@@ -5132,7 +5132,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 7,
                         tics: 2,
@@ -5141,7 +5141,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 7,
                         tics: 2,
@@ -5150,7 +5150,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 8,
                         tics: 8,
@@ -5159,7 +5159,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 9,
                         tics: 8,
@@ -5168,7 +5168,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 10,
                         tics: 8,
@@ -5177,7 +5177,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 11,
                         tics: 8,
@@ -5186,7 +5186,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 12,
                         tics: 8,
@@ -5195,7 +5195,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 13,
                         tics: 8,
@@ -5204,7 +5204,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 14,
                         tics: -1,
@@ -5213,7 +5213,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 14,
                         tics: 8,
@@ -5222,7 +5222,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 13,
                         tics: 8,
@@ -5231,7 +5231,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 12,
                         tics: 8,
@@ -5240,7 +5240,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 11,
                         tics: 8,
@@ -5249,7 +5249,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 10,
                         tics: 8,
@@ -5258,7 +5258,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 9,
                         tics: 8,
@@ -5267,7 +5267,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOS2,
                         frame: 8,
                         tics: 8,
@@ -5276,7 +5276,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKUL,
                         frame: 32768,
                         tics: 10,
@@ -5285,7 +5285,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKUL,
                         frame: 32769,
                         tics: 10,
@@ -5294,7 +5294,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKUL,
                         frame: 32768,
                         tics: 6,
@@ -5303,7 +5303,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKUL,
                         frame: 32769,
                         tics: 6,
@@ -5312,7 +5312,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKUL,
                         frame: 32770,
                         tics: 10,
@@ -5321,7 +5321,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKUL,
                         frame: 32771,
                         tics: 4,
@@ -5330,7 +5330,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKUL,
                         frame: 32770,
                         tics: 4,
@@ -5339,7 +5339,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKUL,
                         frame: 32771,
                         tics: 4,
@@ -5348,7 +5348,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKUL,
                         frame: 32772,
                         tics: 3,
@@ -5357,7 +5357,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKUL,
                         frame: 32772,
                         tics: 3,
@@ -5366,7 +5366,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKUL,
                         frame: 32773,
                         tics: 6,
@@ -5375,7 +5375,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKUL,
                         frame: 32774,
                         tics: 6,
@@ -5384,7 +5384,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKUL,
                         frame: 32775,
                         tics: 6,
@@ -5393,7 +5393,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKUL,
                         frame: 32776,
                         tics: 6,
@@ -5402,7 +5402,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKUL,
                         frame: 9,
                         tics: 6,
@@ -5411,7 +5411,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SKUL,
                         frame: 10,
                         tics: 6,
@@ -5420,7 +5420,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 0,
                         tics: 10,
@@ -5429,7 +5429,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 1,
                         tics: 10,
@@ -5438,7 +5438,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 0,
                         tics: 3,
@@ -5447,7 +5447,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 0,
                         tics: 3,
@@ -5456,7 +5456,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 1,
                         tics: 3,
@@ -5465,7 +5465,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 1,
                         tics: 3,
@@ -5474,7 +5474,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 2,
                         tics: 3,
@@ -5483,7 +5483,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 2,
                         tics: 3,
@@ -5492,7 +5492,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 3,
                         tics: 3,
@@ -5501,7 +5501,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 3,
                         tics: 3,
@@ -5510,7 +5510,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 4,
                         tics: 3,
@@ -5519,7 +5519,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 4,
                         tics: 3,
@@ -5528,7 +5528,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 5,
                         tics: 3,
@@ -5537,7 +5537,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 5,
                         tics: 3,
@@ -5546,7 +5546,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 32768,
                         tics: 20,
@@ -5555,7 +5555,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 32774,
                         tics: 4,
@@ -5564,7 +5564,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 32775,
                         tics: 4,
@@ -5573,7 +5573,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 32775,
                         tics: 1,
@@ -5582,7 +5582,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 8,
                         tics: 3,
@@ -5591,7 +5591,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 8,
                         tics: 3,
@@ -5600,7 +5600,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 9,
                         tics: 20,
@@ -5609,7 +5609,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 10,
                         tics: 10,
@@ -5618,7 +5618,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 11,
                         tics: 10,
@@ -5627,7 +5627,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 12,
                         tics: 10,
@@ -5636,7 +5636,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 13,
                         tics: 10,
@@ -5645,7 +5645,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 14,
                         tics: 10,
@@ -5654,7 +5654,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 15,
                         tics: 10,
@@ -5663,7 +5663,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 16,
                         tics: 10,
@@ -5672,7 +5672,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 17,
                         tics: 10,
@@ -5681,7 +5681,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 18,
                         tics: 30,
@@ -5690,7 +5690,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SPID,
                         frame: 18,
                         tics: -1,
@@ -5699,7 +5699,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 0,
                         tics: 10,
@@ -5708,7 +5708,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 1,
                         tics: 10,
@@ -5717,7 +5717,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 0,
                         tics: 20,
@@ -5726,7 +5726,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 0,
                         tics: 3,
@@ -5735,7 +5735,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 0,
                         tics: 3,
@@ -5744,7 +5744,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 1,
                         tics: 3,
@@ -5753,7 +5753,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 1,
                         tics: 3,
@@ -5762,7 +5762,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 2,
                         tics: 3,
@@ -5771,7 +5771,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 2,
                         tics: 3,
@@ -5780,7 +5780,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 3,
                         tics: 3,
@@ -5789,7 +5789,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 3,
                         tics: 3,
@@ -5798,7 +5798,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 4,
                         tics: 3,
@@ -5807,7 +5807,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 4,
                         tics: 3,
@@ -5816,7 +5816,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 5,
                         tics: 3,
@@ -5825,7 +5825,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 5,
                         tics: 3,
@@ -5834,7 +5834,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 32768,
                         tics: 20,
@@ -5843,7 +5843,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 32774,
                         tics: 4,
@@ -5852,7 +5852,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 32775,
                         tics: 4,
@@ -5861,7 +5861,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 32775,
                         tics: 1,
@@ -5870,7 +5870,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 8,
                         tics: 3,
@@ -5879,7 +5879,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 8,
                         tics: 3,
@@ -5888,7 +5888,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 9,
                         tics: 20,
@@ -5897,7 +5897,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 10,
                         tics: 7,
@@ -5906,7 +5906,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 11,
                         tics: 7,
@@ -5915,7 +5915,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 12,
                         tics: 7,
@@ -5924,7 +5924,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 13,
                         tics: 7,
@@ -5933,7 +5933,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 14,
                         tics: 7,
@@ -5942,7 +5942,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 15,
                         tics: -1,
@@ -5951,7 +5951,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 15,
                         tics: 5,
@@ -5960,7 +5960,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 14,
                         tics: 5,
@@ -5969,7 +5969,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 13,
                         tics: 5,
@@ -5978,7 +5978,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 12,
                         tics: 5,
@@ -5987,7 +5987,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 11,
                         tics: 5,
@@ -5996,7 +5996,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 10,
                         tics: 5,
@@ -6005,7 +6005,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSPI,
                         frame: 9,
                         tics: 5,
@@ -6014,7 +6014,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_APLS,
                         frame: 32768,
                         tics: 5,
@@ -6023,7 +6023,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_APLS,
                         frame: 32769,
                         tics: 5,
@@ -6032,7 +6032,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_APBX,
                         frame: 32768,
                         tics: 5,
@@ -6041,7 +6041,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_APBX,
                         frame: 32769,
                         tics: 5,
@@ -6050,7 +6050,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_APBX,
                         frame: 32770,
                         tics: 5,
@@ -6059,7 +6059,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_APBX,
                         frame: 32771,
                         tics: 5,
@@ -6068,7 +6068,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_APBX,
                         frame: 32772,
                         tics: 5,
@@ -6077,7 +6077,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 0,
                         tics: 10,
@@ -6086,7 +6086,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 1,
                         tics: 10,
@@ -6095,7 +6095,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 0,
                         tics: 3,
@@ -6104,7 +6104,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 0,
                         tics: 3,
@@ -6113,7 +6113,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 1,
                         tics: 3,
@@ -6122,7 +6122,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 1,
                         tics: 3,
@@ -6131,7 +6131,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 2,
                         tics: 3,
@@ -6140,7 +6140,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 2,
                         tics: 3,
@@ -6149,7 +6149,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 3,
                         tics: 3,
@@ -6158,7 +6158,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 3,
                         tics: 3,
@@ -6167,7 +6167,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 4,
                         tics: 6,
@@ -6176,7 +6176,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 5,
                         tics: 12,
@@ -6185,7 +6185,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 4,
                         tics: 12,
@@ -6194,7 +6194,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 5,
                         tics: 12,
@@ -6203,7 +6203,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 4,
                         tics: 12,
@@ -6212,7 +6212,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 5,
                         tics: 12,
@@ -6221,7 +6221,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 6,
                         tics: 10,
@@ -6230,7 +6230,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 7,
                         tics: 10,
@@ -6239,7 +6239,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 8,
                         tics: 10,
@@ -6248,7 +6248,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 9,
                         tics: 10,
@@ -6257,7 +6257,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 10,
                         tics: 10,
@@ -6266,7 +6266,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 11,
                         tics: 10,
@@ -6275,7 +6275,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 12,
                         tics: 10,
@@ -6284,7 +6284,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 13,
                         tics: 10,
@@ -6293,7 +6293,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 14,
                         tics: 10,
@@ -6302,7 +6302,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 15,
                         tics: 30,
@@ -6311,7 +6311,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CYBR,
                         frame: 15,
                         tics: -1,
@@ -6320,7 +6320,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 0,
                         tics: 10,
@@ -6329,7 +6329,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 0,
                         tics: 3,
@@ -6338,7 +6338,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 0,
                         tics: 3,
@@ -6347,7 +6347,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 1,
                         tics: 3,
@@ -6356,7 +6356,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 1,
                         tics: 3,
@@ -6365,7 +6365,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 2,
                         tics: 3,
@@ -6374,7 +6374,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 2,
                         tics: 3,
@@ -6383,7 +6383,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 3,
                         tics: 5,
@@ -6392,7 +6392,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 4,
                         tics: 5,
@@ -6401,7 +6401,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 32773,
                         tics: 5,
@@ -6410,7 +6410,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 32773,
                         tics: 0,
@@ -6419,7 +6419,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 6,
                         tics: 6,
@@ -6428,7 +6428,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 6,
                         tics: 6,
@@ -6437,7 +6437,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 32775,
                         tics: 8,
@@ -6446,7 +6446,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 32776,
                         tics: 8,
@@ -6455,7 +6455,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 32777,
                         tics: 8,
@@ -6464,7 +6464,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 32778,
                         tics: 8,
@@ -6473,7 +6473,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 32779,
                         tics: 8,
@@ -6482,7 +6482,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 32780,
                         tics: 8,
@@ -6491,7 +6491,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 12,
                         tics: 8,
@@ -6500,7 +6500,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 11,
                         tics: 8,
@@ -6509,7 +6509,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 10,
                         tics: 8,
@@ -6518,7 +6518,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 9,
                         tics: 8,
@@ -6527,7 +6527,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 8,
                         tics: 8,
@@ -6536,7 +6536,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PAIN,
                         frame: 7,
                         tics: 8,
@@ -6545,7 +6545,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 0,
                         tics: 10,
@@ -6554,7 +6554,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 1,
                         tics: 10,
@@ -6563,7 +6563,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 0,
                         tics: 3,
@@ -6572,7 +6572,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 0,
                         tics: 3,
@@ -6581,7 +6581,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 1,
                         tics: 3,
@@ -6590,7 +6590,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 1,
                         tics: 3,
@@ -6599,7 +6599,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 2,
                         tics: 3,
@@ -6608,7 +6608,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 2,
                         tics: 3,
@@ -6617,7 +6617,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 3,
                         tics: 3,
@@ -6626,7 +6626,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 3,
                         tics: 3,
@@ -6635,7 +6635,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 4,
                         tics: 10,
@@ -6644,7 +6644,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 5,
                         tics: 10,
@@ -6653,7 +6653,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 32774,
                         tics: 4,
@@ -6662,7 +6662,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 5,
                         tics: 6,
@@ -6671,7 +6671,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 32774,
                         tics: 4,
@@ -6680,7 +6680,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 5,
                         tics: 1,
@@ -6689,7 +6689,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 7,
                         tics: 3,
@@ -6698,7 +6698,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 7,
                         tics: 3,
@@ -6707,7 +6707,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 8,
                         tics: 5,
@@ -6716,7 +6716,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 9,
                         tics: 5,
@@ -6725,7 +6725,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 10,
                         tics: 5,
@@ -6734,7 +6734,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 11,
                         tics: 5,
@@ -6743,7 +6743,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 12,
                         tics: -1,
@@ -6752,7 +6752,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 13,
                         tics: 5,
@@ -6761,7 +6761,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 14,
                         tics: 5,
@@ -6770,7 +6770,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 15,
                         tics: 5,
@@ -6779,7 +6779,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 16,
                         tics: 5,
@@ -6788,7 +6788,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 17,
                         tics: 5,
@@ -6797,7 +6797,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 18,
                         tics: 5,
@@ -6806,7 +6806,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 19,
                         tics: 5,
@@ -6815,7 +6815,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 20,
                         tics: 5,
@@ -6824,7 +6824,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 21,
                         tics: -1,
@@ -6833,7 +6833,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 12,
                         tics: 5,
@@ -6842,7 +6842,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 11,
                         tics: 5,
@@ -6851,7 +6851,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 10,
                         tics: 5,
@@ -6860,7 +6860,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 9,
                         tics: 5,
@@ -6869,7 +6869,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 8,
                         tics: 5,
@@ -6878,7 +6878,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_KEEN,
                         frame: 0,
                         tics: -1,
@@ -6887,7 +6887,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_KEEN,
                         frame: 0,
                         tics: 6,
@@ -6896,7 +6896,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_KEEN,
                         frame: 1,
                         tics: 6,
@@ -6905,7 +6905,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_KEEN,
                         frame: 2,
                         tics: 6,
@@ -6914,7 +6914,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_KEEN,
                         frame: 3,
                         tics: 6,
@@ -6923,7 +6923,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_KEEN,
                         frame: 4,
                         tics: 6,
@@ -6932,7 +6932,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_KEEN,
                         frame: 5,
                         tics: 6,
@@ -6941,7 +6941,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_KEEN,
                         frame: 6,
                         tics: 6,
@@ -6950,7 +6950,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_KEEN,
                         frame: 7,
                         tics: 6,
@@ -6959,7 +6959,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_KEEN,
                         frame: 8,
                         tics: 6,
@@ -6968,7 +6968,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_KEEN,
                         frame: 9,
                         tics: 6,
@@ -6977,7 +6977,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_KEEN,
                         frame: 10,
                         tics: 6,
@@ -6986,7 +6986,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_KEEN,
                         frame: 11,
                         tics: -1,
@@ -6995,7 +6995,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_KEEN,
                         frame: 12,
                         tics: 4,
@@ -7004,7 +7004,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_KEEN,
                         frame: 12,
                         tics: 8,
@@ -7013,7 +7013,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BBRN,
                         frame: 0,
                         tics: -1,
@@ -7022,7 +7022,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BBRN,
                         frame: 1,
                         tics: 36,
@@ -7031,7 +7031,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BBRN,
                         frame: 0,
                         tics: 100,
@@ -7040,7 +7040,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BBRN,
                         frame: 0,
                         tics: 10,
@@ -7049,7 +7049,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BBRN,
                         frame: 0,
                         tics: 10,
@@ -7058,7 +7058,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BBRN,
                         frame: 0,
                         tics: -1,
@@ -7067,7 +7067,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 0,
                         tics: 10,
@@ -7076,7 +7076,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 0,
                         tics: 181,
@@ -7085,7 +7085,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SSWV,
                         frame: 0,
                         tics: 150,
@@ -7094,7 +7094,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSF,
                         frame: 32768,
                         tics: 3,
@@ -7103,7 +7103,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSF,
                         frame: 32769,
                         tics: 3,
@@ -7112,7 +7112,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSF,
                         frame: 32770,
                         tics: 3,
@@ -7121,7 +7121,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BOSF,
                         frame: 32771,
                         tics: 3,
@@ -7130,7 +7130,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32768,
                         tics: 4,
@@ -7139,7 +7139,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32769,
                         tics: 4,
@@ -7148,7 +7148,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32770,
                         tics: 4,
@@ -7157,7 +7157,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32771,
                         tics: 4,
@@ -7166,7 +7166,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32772,
                         tics: 4,
@@ -7175,7 +7175,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32773,
                         tics: 4,
@@ -7184,7 +7184,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32774,
                         tics: 4,
@@ -7193,7 +7193,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FIRE,
                         frame: 32775,
                         tics: 4,
@@ -7202,7 +7202,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MISL,
                         frame: 32769,
                         tics: 10,
@@ -7211,7 +7211,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MISL,
                         frame: 32770,
                         tics: 10,
@@ -7220,7 +7220,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MISL,
                         frame: 32771,
                         tics: 10,
@@ -7229,7 +7229,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_ARM1,
                         frame: 0,
                         tics: 6,
@@ -7238,7 +7238,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_ARM1,
                         frame: 32769,
                         tics: 7,
@@ -7247,7 +7247,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_ARM2,
                         frame: 0,
                         tics: 6,
@@ -7256,7 +7256,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_ARM2,
                         frame: 32769,
                         tics: 6,
@@ -7265,7 +7265,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BAR1,
                         frame: 0,
                         tics: 6,
@@ -7274,7 +7274,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BAR1,
                         frame: 1,
                         tics: 6,
@@ -7283,7 +7283,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BEXP,
                         frame: 32768,
                         tics: 5,
@@ -7292,7 +7292,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BEXP,
                         frame: 32769,
                         tics: 5,
@@ -7301,7 +7301,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BEXP,
                         frame: 32770,
                         tics: 5,
@@ -7310,7 +7310,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BEXP,
                         frame: 32771,
                         tics: 10,
@@ -7319,7 +7319,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BEXP,
                         frame: 32772,
                         tics: 10,
@@ -7328,7 +7328,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FCAN,
                         frame: 32768,
                         tics: 4,
@@ -7337,7 +7337,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FCAN,
                         frame: 32769,
                         tics: 4,
@@ -7346,7 +7346,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FCAN,
                         frame: 32770,
                         tics: 4,
@@ -7355,7 +7355,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BON1,
                         frame: 0,
                         tics: 6,
@@ -7364,7 +7364,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BON1,
                         frame: 1,
                         tics: 6,
@@ -7373,7 +7373,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BON1,
                         frame: 2,
                         tics: 6,
@@ -7382,7 +7382,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BON1,
                         frame: 3,
                         tics: 6,
@@ -7391,7 +7391,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BON1,
                         frame: 2,
                         tics: 6,
@@ -7400,7 +7400,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BON1,
                         frame: 1,
                         tics: 6,
@@ -7409,7 +7409,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BON2,
                         frame: 0,
                         tics: 6,
@@ -7418,7 +7418,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BON2,
                         frame: 1,
                         tics: 6,
@@ -7427,7 +7427,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BON2,
                         frame: 2,
                         tics: 6,
@@ -7436,7 +7436,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BON2,
                         frame: 3,
                         tics: 6,
@@ -7445,7 +7445,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BON2,
                         frame: 2,
                         tics: 6,
@@ -7454,7 +7454,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BON2,
                         frame: 1,
                         tics: 6,
@@ -7463,7 +7463,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BKEY,
                         frame: 0,
                         tics: 10,
@@ -7472,7 +7472,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BKEY,
                         frame: 32769,
                         tics: 10,
@@ -7481,7 +7481,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_RKEY,
                         frame: 0,
                         tics: 10,
@@ -7490,7 +7490,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_RKEY,
                         frame: 32769,
                         tics: 10,
@@ -7499,7 +7499,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_YKEY,
                         frame: 0,
                         tics: 10,
@@ -7508,7 +7508,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_YKEY,
                         frame: 32769,
                         tics: 10,
@@ -7517,7 +7517,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSKU,
                         frame: 0,
                         tics: 10,
@@ -7526,7 +7526,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BSKU,
                         frame: 32769,
                         tics: 10,
@@ -7535,7 +7535,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_RSKU,
                         frame: 0,
                         tics: 10,
@@ -7544,7 +7544,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_RSKU,
                         frame: 32769,
                         tics: 10,
@@ -7553,7 +7553,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_YSKU,
                         frame: 0,
                         tics: 10,
@@ -7562,7 +7562,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_YSKU,
                         frame: 32769,
                         tics: 10,
@@ -7571,7 +7571,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_STIM,
                         frame: 0,
                         tics: -1,
@@ -7580,7 +7580,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MEDI,
                         frame: 0,
                         tics: -1,
@@ -7589,7 +7589,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SOUL,
                         frame: 32768,
                         tics: 6,
@@ -7598,7 +7598,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SOUL,
                         frame: 32769,
                         tics: 6,
@@ -7607,7 +7607,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SOUL,
                         frame: 32770,
                         tics: 6,
@@ -7616,7 +7616,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SOUL,
                         frame: 32771,
                         tics: 6,
@@ -7625,7 +7625,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SOUL,
                         frame: 32770,
                         tics: 6,
@@ -7634,7 +7634,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SOUL,
                         frame: 32769,
                         tics: 6,
@@ -7643,7 +7643,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PINV,
                         frame: 32768,
                         tics: 6,
@@ -7652,7 +7652,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PINV,
                         frame: 32769,
                         tics: 6,
@@ -7661,7 +7661,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PINV,
                         frame: 32770,
                         tics: 6,
@@ -7670,7 +7670,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PINV,
                         frame: 32771,
                         tics: 6,
@@ -7679,7 +7679,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PSTR,
                         frame: 32768,
                         tics: -1,
@@ -7688,7 +7688,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PINS,
                         frame: 32768,
                         tics: 6,
@@ -7697,7 +7697,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PINS,
                         frame: 32769,
                         tics: 6,
@@ -7706,7 +7706,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PINS,
                         frame: 32770,
                         tics: 6,
@@ -7715,7 +7715,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PINS,
                         frame: 32771,
                         tics: 6,
@@ -7724,7 +7724,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MEGA,
                         frame: 32768,
                         tics: 6,
@@ -7733,7 +7733,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MEGA,
                         frame: 32769,
                         tics: 6,
@@ -7742,7 +7742,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MEGA,
                         frame: 32770,
                         tics: 6,
@@ -7751,7 +7751,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MEGA,
                         frame: 32771,
                         tics: 6,
@@ -7760,7 +7760,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SUIT,
                         frame: 32768,
                         tics: -1,
@@ -7769,7 +7769,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PMAP,
                         frame: 32768,
                         tics: 6,
@@ -7778,7 +7778,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PMAP,
                         frame: 32769,
                         tics: 6,
@@ -7787,7 +7787,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PMAP,
                         frame: 32770,
                         tics: 6,
@@ -7796,7 +7796,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PMAP,
                         frame: 32771,
                         tics: 6,
@@ -7805,7 +7805,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PMAP,
                         frame: 32770,
                         tics: 6,
@@ -7814,7 +7814,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PMAP,
                         frame: 32769,
                         tics: 6,
@@ -7823,7 +7823,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PVIS,
                         frame: 32768,
                         tics: 6,
@@ -7832,7 +7832,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PVIS,
                         frame: 1,
                         tics: 6,
@@ -7841,7 +7841,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CLIP,
                         frame: 0,
                         tics: -1,
@@ -7850,7 +7850,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_AMMO,
                         frame: 0,
                         tics: -1,
@@ -7859,7 +7859,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_ROCK,
                         frame: 0,
                         tics: -1,
@@ -7868,7 +7868,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BROK,
                         frame: 0,
                         tics: -1,
@@ -7877,7 +7877,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CELL,
                         frame: 0,
                         tics: -1,
@@ -7886,7 +7886,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CELP,
                         frame: 0,
                         tics: -1,
@@ -7895,7 +7895,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHEL,
                         frame: 0,
                         tics: -1,
@@ -7904,7 +7904,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SBOX,
                         frame: 0,
                         tics: -1,
@@ -7913,7 +7913,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BPAK,
                         frame: 0,
                         tics: -1,
@@ -7922,7 +7922,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BFUG,
                         frame: 0,
                         tics: -1,
@@ -7931,7 +7931,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_MGUN,
                         frame: 0,
                         tics: -1,
@@ -7940,7 +7940,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CSAW,
                         frame: 0,
                         tics: -1,
@@ -7949,7 +7949,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_LAUN,
                         frame: 0,
                         tics: -1,
@@ -7958,7 +7958,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAS,
                         frame: 0,
                         tics: -1,
@@ -7967,7 +7967,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SHOT,
                         frame: 0,
                         tics: -1,
@@ -7976,7 +7976,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SGN2,
                         frame: 0,
                         tics: -1,
@@ -7985,7 +7985,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_COLU,
                         frame: 32768,
                         tics: -1,
@@ -7994,7 +7994,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SMT2,
                         frame: 0,
                         tics: -1,
@@ -8003,7 +8003,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_GOR1,
                         frame: 0,
                         tics: 10,
@@ -8012,7 +8012,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_GOR1,
                         frame: 1,
                         tics: 15,
@@ -8021,7 +8021,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_GOR1,
                         frame: 2,
                         tics: 8,
@@ -8030,7 +8030,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_GOR1,
                         frame: 1,
                         tics: 6,
@@ -8039,7 +8039,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 13,
                         tics: -1,
@@ -8048,7 +8048,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_PLAY,
                         frame: 18,
                         tics: -1,
@@ -8057,7 +8057,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POL2,
                         frame: 0,
                         tics: -1,
@@ -8066,7 +8066,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POL5,
                         frame: 0,
                         tics: -1,
@@ -8075,7 +8075,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POL4,
                         frame: 0,
                         tics: -1,
@@ -8084,7 +8084,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POL3,
                         frame: 32768,
                         tics: 6,
@@ -8093,7 +8093,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POL3,
                         frame: 32769,
                         tics: 6,
@@ -8102,7 +8102,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POL1,
                         frame: 0,
                         tics: -1,
@@ -8111,7 +8111,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POL6,
                         frame: 0,
                         tics: 6,
@@ -8120,7 +8120,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POL6,
                         frame: 1,
                         tics: 8,
@@ -8129,7 +8129,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_GOR2,
                         frame: 0,
                         tics: -1,
@@ -8138,7 +8138,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_GOR3,
                         frame: 0,
                         tics: -1,
@@ -8147,7 +8147,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_GOR4,
                         frame: 0,
                         tics: -1,
@@ -8156,7 +8156,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_GOR5,
                         frame: 0,
                         tics: -1,
@@ -8165,7 +8165,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SMIT,
                         frame: 0,
                         tics: -1,
@@ -8174,7 +8174,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_COL1,
                         frame: 0,
                         tics: -1,
@@ -8183,7 +8183,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_COL2,
                         frame: 0,
                         tics: -1,
@@ -8192,7 +8192,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_COL3,
                         frame: 0,
                         tics: -1,
@@ -8201,7 +8201,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_COL4,
                         frame: 0,
                         tics: -1,
@@ -8210,7 +8210,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CAND,
                         frame: 32768,
                         tics: -1,
@@ -8219,7 +8219,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CBRA,
                         frame: 32768,
                         tics: -1,
@@ -8228,7 +8228,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_COL6,
                         frame: 0,
                         tics: -1,
@@ -8237,7 +8237,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TRE1,
                         frame: 0,
                         tics: -1,
@@ -8246,7 +8246,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TRE2,
                         frame: 0,
                         tics: -1,
@@ -8255,7 +8255,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_ELEC,
                         frame: 0,
                         tics: -1,
@@ -8264,7 +8264,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CEYE,
                         frame: 32768,
                         tics: 6,
@@ -8273,7 +8273,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CEYE,
                         frame: 32769,
                         tics: 6,
@@ -8282,7 +8282,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CEYE,
                         frame: 32770,
                         tics: 6,
@@ -8291,7 +8291,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_CEYE,
                         frame: 32769,
                         tics: 6,
@@ -8300,7 +8300,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FSKU,
                         frame: 32768,
                         tics: 6,
@@ -8309,7 +8309,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FSKU,
                         frame: 32769,
                         tics: 6,
@@ -8318,7 +8318,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_FSKU,
                         frame: 32770,
                         tics: 6,
@@ -8327,7 +8327,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_COL5,
                         frame: 0,
                         tics: 14,
@@ -8336,7 +8336,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_COL5,
                         frame: 1,
                         tics: 14,
@@ -8345,7 +8345,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TBLU,
                         frame: 32768,
                         tics: 4,
@@ -8354,7 +8354,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TBLU,
                         frame: 32769,
                         tics: 4,
@@ -8363,7 +8363,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TBLU,
                         frame: 32770,
                         tics: 4,
@@ -8372,7 +8372,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TBLU,
                         frame: 32771,
                         tics: 4,
@@ -8381,7 +8381,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TGRN,
                         frame: 32768,
                         tics: 4,
@@ -8390,7 +8390,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TGRN,
                         frame: 32769,
                         tics: 4,
@@ -8399,7 +8399,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TGRN,
                         frame: 32770,
                         tics: 4,
@@ -8408,7 +8408,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TGRN,
                         frame: 32771,
                         tics: 4,
@@ -8417,7 +8417,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TRED,
                         frame: 32768,
                         tics: 4,
@@ -8426,7 +8426,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TRED,
                         frame: 32769,
                         tics: 4,
@@ -8435,7 +8435,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TRED,
                         frame: 32770,
                         tics: 4,
@@ -8444,7 +8444,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TRED,
                         frame: 32771,
                         tics: 4,
@@ -8453,7 +8453,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SMBT,
                         frame: 32768,
                         tics: 4,
@@ -8462,7 +8462,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SMBT,
                         frame: 32769,
                         tics: 4,
@@ -8471,7 +8471,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SMBT,
                         frame: 32770,
                         tics: 4,
@@ -8480,7 +8480,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SMBT,
                         frame: 32771,
                         tics: 4,
@@ -8489,7 +8489,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SMGT,
                         frame: 32768,
                         tics: 4,
@@ -8498,7 +8498,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SMGT,
                         frame: 32769,
                         tics: 4,
@@ -8507,7 +8507,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SMGT,
                         frame: 32770,
                         tics: 4,
@@ -8516,7 +8516,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SMGT,
                         frame: 32771,
                         tics: 4,
@@ -8525,7 +8525,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SMRT,
                         frame: 32768,
                         tics: 4,
@@ -8534,7 +8534,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SMRT,
                         frame: 32769,
                         tics: 4,
@@ -8543,7 +8543,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SMRT,
                         frame: 32770,
                         tics: 4,
@@ -8552,7 +8552,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_SMRT,
                         frame: 32771,
                         tics: 4,
@@ -8561,7 +8561,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HDB1,
                         frame: 0,
                         tics: -1,
@@ -8570,7 +8570,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HDB2,
                         frame: 0,
                         tics: -1,
@@ -8579,7 +8579,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HDB3,
                         frame: 0,
                         tics: -1,
@@ -8588,7 +8588,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HDB4,
                         frame: 0,
                         tics: -1,
@@ -8597,7 +8597,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HDB5,
                         frame: 0,
                         tics: -1,
@@ -8606,7 +8606,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_HDB6,
                         frame: 0,
                         tics: -1,
@@ -8615,7 +8615,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POB1,
                         frame: 0,
                         tics: -1,
@@ -8624,7 +8624,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_POB2,
                         frame: 0,
                         tics: -1,
@@ -8633,7 +8633,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_BRS1,
                         frame: 0,
                         tics: -1,
@@ -8642,7 +8642,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TLMP,
                         frame: 32768,
                         tics: 4,
@@ -8651,7 +8651,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TLMP,
                         frame: 32769,
                         tics: 4,
@@ -8660,7 +8660,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TLMP,
                         frame: 32770,
                         tics: 4,
@@ -8669,7 +8669,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TLMP,
                         frame: 32771,
                         tics: 4,
@@ -8678,7 +8678,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TLP2,
                         frame: 32768,
                         tics: 4,
@@ -8687,7 +8687,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TLP2,
                         frame: 32769,
                         tics: 4,
@@ -8696,7 +8696,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TLP2,
                         frame: 32770,
                         tics: 4,
@@ -8705,7 +8705,7 @@ impl InfoState {
                         misc1: 0,
                         misc2: 0,
                     },
-                    state_t {
+                    State {
                         sprite: SPR_TLP2,
                         frame: 32771,
                         tics: 4,
@@ -8717,7 +8717,7 @@ impl InfoState {
                 ]
             },
             mobjinfo: MobjInfos([
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: -1,
                     spawnstate: S_PLAY,
                     spawnhealth: 100,
@@ -8742,7 +8742,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_DROPOFF | MF_PICKUP | MF_NOTDMATCH,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 3004,
                     spawnstate: S_POSS_STND,
                     spawnhealth: 20,
@@ -8767,7 +8767,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_POSS_RAISE1,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 9,
                     spawnstate: S_SPOS_STND,
                     spawnhealth: 30,
@@ -8792,7 +8792,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_SPOS_RAISE1,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 64,
                     spawnstate: S_VILE_STND,
                     spawnhealth: 700,
@@ -8817,7 +8817,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: -1,
                     spawnstate: S_FIRE1,
                     spawnhealth: 1000,
@@ -8842,7 +8842,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 66,
                     spawnstate: S_SKEL_STND,
                     spawnhealth: 300,
@@ -8867,7 +8867,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_SKEL_RAISE1,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: -1,
                     spawnstate: S_TRACER,
                     spawnhealth: 1000,
@@ -8892,7 +8892,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: -1,
                     spawnstate: S_SMOKE1,
                     spawnhealth: 1000,
@@ -8917,7 +8917,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 67,
                     spawnstate: S_FATT_STND,
                     spawnhealth: 600,
@@ -8942,7 +8942,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_FATT_RAISE1,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: -1,
                     spawnstate: S_FATSHOT1,
                     spawnhealth: 1000,
@@ -8967,7 +8967,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 65,
                     spawnstate: S_CPOS_STND,
                     spawnhealth: 70,
@@ -8992,7 +8992,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_CPOS_RAISE1,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 3001,
                     spawnstate: S_TROO_STND,
                     spawnhealth: 60,
@@ -9017,7 +9017,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_TROO_RAISE1,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 3002,
                     spawnstate: S_SARG_STND,
                     spawnhealth: 150,
@@ -9042,7 +9042,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_SARG_RAISE1,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 58,
                     spawnstate: S_SARG_STND,
                     spawnhealth: 150,
@@ -9067,7 +9067,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_SHADOW | MF_COUNTKILL,
                     raisestate: S_SARG_RAISE1,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 3005,
                     spawnstate: S_HEAD_STND,
                     spawnhealth: 400,
@@ -9092,7 +9092,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_FLOAT | MF_NOGRAVITY | MF_COUNTKILL,
                     raisestate: S_HEAD_RAISE1,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 3003,
                     spawnstate: S_BOSS_STND,
                     spawnhealth: 1000,
@@ -9117,7 +9117,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_BOSS_RAISE1,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: -1,
                     spawnstate: S_BRBALL1,
                     spawnhealth: 1000,
@@ -9142,7 +9142,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 69,
                     spawnstate: S_BOS2_STND,
                     spawnhealth: 500,
@@ -9167,7 +9167,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_BOS2_RAISE1,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 3006,
                     spawnstate: S_SKULL_STND,
                     spawnhealth: 100,
@@ -9192,7 +9192,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_FLOAT | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 7,
                     spawnstate: S_SPID_STND,
                     spawnhealth: 3000,
@@ -9217,7 +9217,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 68,
                     spawnstate: S_BSPI_STND,
                     spawnhealth: 500,
@@ -9242,7 +9242,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_BSPI_RAISE1,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 16,
                     spawnstate: S_CYBER_STND,
                     spawnhealth: 4000,
@@ -9267,7 +9267,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 71,
                     spawnstate: S_PAIN_STND,
                     spawnhealth: 400,
@@ -9292,7 +9292,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_FLOAT | MF_NOGRAVITY | MF_COUNTKILL,
                     raisestate: S_PAIN_RAISE1,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 84,
                     spawnstate: S_SSWV_STND,
                     spawnhealth: 50,
@@ -9317,7 +9317,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_SSWV_RAISE1,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 72,
                     spawnstate: S_KEENSTND,
                     spawnhealth: 100,
@@ -9342,7 +9342,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 88,
                     spawnstate: S_BRAIN,
                     spawnhealth: 250,
@@ -9367,7 +9367,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 89,
                     spawnstate: S_BRAINEYE,
                     spawnhealth: 1000,
@@ -9392,7 +9392,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_NOSECTOR,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 87,
                     spawnstate: S_NULL,
                     spawnhealth: 1000,
@@ -9417,7 +9417,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_NOSECTOR,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: -1,
                     spawnstate: S_SPAWN1,
                     spawnhealth: 1000,
@@ -9442,7 +9442,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY | MF_NOCLIP,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: -1,
                     spawnstate: S_SPAWNFIRE1,
                     spawnhealth: 1000,
@@ -9467,7 +9467,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2035,
                     spawnstate: S_BAR1,
                     spawnhealth: 20,
@@ -9492,7 +9492,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_NOBLOOD,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: -1,
                     spawnstate: S_TBALL1,
                     spawnhealth: 1000,
@@ -9517,7 +9517,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: -1,
                     spawnstate: S_RBALL1,
                     spawnhealth: 1000,
@@ -9542,7 +9542,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: -1,
                     spawnstate: S_ROCKET,
                     spawnhealth: 1000,
@@ -9567,7 +9567,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: -1,
                     spawnstate: S_PLASBALL,
                     spawnhealth: 1000,
@@ -9592,7 +9592,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: -1,
                     spawnstate: S_BFGSHOT,
                     spawnhealth: 1000,
@@ -9617,7 +9617,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: -1,
                     spawnstate: S_ARACH_PLAZ,
                     spawnhealth: 1000,
@@ -9642,7 +9642,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: -1,
                     spawnstate: S_PUFF1,
                     spawnhealth: 1000,
@@ -9667,7 +9667,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: -1,
                     spawnstate: S_BLOOD1,
                     spawnhealth: 1000,
@@ -9692,7 +9692,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: -1,
                     spawnstate: S_TFOG,
                     spawnhealth: 1000,
@@ -9717,7 +9717,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: -1,
                     spawnstate: S_IFOG,
                     spawnhealth: 1000,
@@ -9742,7 +9742,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 14,
                     spawnstate: S_NULL,
                     spawnhealth: 1000,
@@ -9767,7 +9767,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_NOSECTOR,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: -1,
                     spawnstate: S_BFGEXP,
                     spawnhealth: 1000,
@@ -9792,7 +9792,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2018,
                     spawnstate: S_ARM1,
                     spawnhealth: 1000,
@@ -9817,7 +9817,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2019,
                     spawnstate: S_ARM2,
                     spawnhealth: 1000,
@@ -9842,7 +9842,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2014,
                     spawnstate: S_BON1,
                     spawnhealth: 1000,
@@ -9867,7 +9867,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2015,
                     spawnstate: S_BON2,
                     spawnhealth: 1000,
@@ -9892,7 +9892,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 5,
                     spawnstate: S_BKEY,
                     spawnhealth: 1000,
@@ -9917,7 +9917,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_NOTDMATCH,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 13,
                     spawnstate: S_RKEY,
                     spawnhealth: 1000,
@@ -9942,7 +9942,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_NOTDMATCH,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 6,
                     spawnstate: S_YKEY,
                     spawnhealth: 1000,
@@ -9967,7 +9967,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_NOTDMATCH,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 39,
                     spawnstate: S_YSKULL,
                     spawnhealth: 1000,
@@ -9992,7 +9992,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_NOTDMATCH,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 38,
                     spawnstate: S_RSKULL,
                     spawnhealth: 1000,
@@ -10017,7 +10017,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_NOTDMATCH,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 40,
                     spawnstate: S_BSKULL,
                     spawnhealth: 1000,
@@ -10042,7 +10042,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_NOTDMATCH,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2011,
                     spawnstate: S_STIM,
                     spawnhealth: 1000,
@@ -10067,7 +10067,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2012,
                     spawnstate: S_MEDI,
                     spawnhealth: 1000,
@@ -10092,7 +10092,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2013,
                     spawnstate: S_SOUL,
                     spawnhealth: 1000,
@@ -10117,7 +10117,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2022,
                     spawnstate: S_PINV,
                     spawnhealth: 1000,
@@ -10142,7 +10142,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2023,
                     spawnstate: S_PSTR,
                     spawnhealth: 1000,
@@ -10167,7 +10167,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2024,
                     spawnstate: S_PINS,
                     spawnhealth: 1000,
@@ -10192,7 +10192,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2025,
                     spawnstate: S_SUIT,
                     spawnhealth: 1000,
@@ -10217,7 +10217,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2026,
                     spawnstate: S_PMAP,
                     spawnhealth: 1000,
@@ -10242,7 +10242,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2045,
                     spawnstate: S_PVIS,
                     spawnhealth: 1000,
@@ -10267,7 +10267,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 83,
                     spawnstate: S_MEGA,
                     spawnhealth: 1000,
@@ -10292,7 +10292,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2007,
                     spawnstate: S_CLIP,
                     spawnhealth: 1000,
@@ -10317,7 +10317,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2048,
                     spawnstate: S_AMMO,
                     spawnhealth: 1000,
@@ -10342,7 +10342,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2010,
                     spawnstate: S_ROCK,
                     spawnhealth: 1000,
@@ -10367,7 +10367,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2046,
                     spawnstate: S_BROK,
                     spawnhealth: 1000,
@@ -10392,7 +10392,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2047,
                     spawnstate: S_CELL,
                     spawnhealth: 1000,
@@ -10417,7 +10417,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 17,
                     spawnstate: S_CELP,
                     spawnhealth: 1000,
@@ -10442,7 +10442,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2008,
                     spawnstate: S_SHEL,
                     spawnhealth: 1000,
@@ -10467,7 +10467,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2049,
                     spawnstate: S_SBOX,
                     spawnhealth: 1000,
@@ -10492,7 +10492,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 8,
                     spawnstate: S_BPAK,
                     spawnhealth: 1000,
@@ -10517,7 +10517,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2006,
                     spawnstate: S_BFUG,
                     spawnhealth: 1000,
@@ -10542,7 +10542,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2002,
                     spawnstate: S_MGUN,
                     spawnhealth: 1000,
@@ -10567,7 +10567,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2005,
                     spawnstate: S_CSAW,
                     spawnhealth: 1000,
@@ -10592,7 +10592,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2003,
                     spawnstate: S_LAUN,
                     spawnhealth: 1000,
@@ -10617,7 +10617,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2004,
                     spawnstate: S_PLAS,
                     spawnhealth: 1000,
@@ -10642,7 +10642,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2001,
                     spawnstate: S_SHOT,
                     spawnhealth: 1000,
@@ -10667,7 +10667,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 82,
                     spawnstate: S_SHOT2,
                     spawnhealth: 1000,
@@ -10692,7 +10692,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 85,
                     spawnstate: S_TECHLAMP,
                     spawnhealth: 1000,
@@ -10717,7 +10717,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 86,
                     spawnstate: S_TECH2LAMP,
                     spawnhealth: 1000,
@@ -10742,7 +10742,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 2028,
                     spawnstate: S_COLU,
                     spawnhealth: 1000,
@@ -10767,7 +10767,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 30,
                     spawnstate: S_TALLGRNCOL,
                     spawnhealth: 1000,
@@ -10792,7 +10792,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 31,
                     spawnstate: S_SHRTGRNCOL,
                     spawnhealth: 1000,
@@ -10817,7 +10817,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 32,
                     spawnstate: S_TALLREDCOL,
                     spawnhealth: 1000,
@@ -10842,7 +10842,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 33,
                     spawnstate: S_SHRTREDCOL,
                     spawnhealth: 1000,
@@ -10867,7 +10867,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 37,
                     spawnstate: S_SKULLCOL,
                     spawnhealth: 1000,
@@ -10892,7 +10892,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 36,
                     spawnstate: S_HEARTCOL,
                     spawnhealth: 1000,
@@ -10917,7 +10917,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 41,
                     spawnstate: S_EVILEYE,
                     spawnhealth: 1000,
@@ -10942,7 +10942,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 42,
                     spawnstate: S_FLOATSKULL,
                     spawnhealth: 1000,
@@ -10967,7 +10967,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 43,
                     spawnstate: S_TORCHTREE,
                     spawnhealth: 1000,
@@ -10992,7 +10992,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 44,
                     spawnstate: S_BLUETORCH,
                     spawnhealth: 1000,
@@ -11017,7 +11017,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 45,
                     spawnstate: S_GREENTORCH,
                     spawnhealth: 1000,
@@ -11042,7 +11042,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 46,
                     spawnstate: S_REDTORCH,
                     spawnhealth: 1000,
@@ -11067,7 +11067,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 55,
                     spawnstate: S_BTORCHSHRT,
                     spawnhealth: 1000,
@@ -11092,7 +11092,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 56,
                     spawnstate: S_GTORCHSHRT,
                     spawnhealth: 1000,
@@ -11117,7 +11117,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 57,
                     spawnstate: S_RTORCHSHRT,
                     spawnhealth: 1000,
@@ -11142,7 +11142,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 47,
                     spawnstate: S_STALAGTITE,
                     spawnhealth: 1000,
@@ -11167,7 +11167,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 48,
                     spawnstate: S_TECHPILLAR,
                     spawnhealth: 1000,
@@ -11192,7 +11192,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 34,
                     spawnstate: S_CANDLESTIK,
                     spawnhealth: 1000,
@@ -11217,7 +11217,7 @@ impl InfoState {
                     flags: 0,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 35,
                     spawnstate: S_CANDELABRA,
                     spawnhealth: 1000,
@@ -11242,7 +11242,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 49,
                     spawnstate: S_BLOODYTWITCH,
                     spawnhealth: 1000,
@@ -11267,7 +11267,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 50,
                     spawnstate: S_MEAT2,
                     spawnhealth: 1000,
@@ -11292,7 +11292,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 51,
                     spawnstate: S_MEAT3,
                     spawnhealth: 1000,
@@ -11317,7 +11317,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 52,
                     spawnstate: S_MEAT4,
                     spawnhealth: 1000,
@@ -11342,7 +11342,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 53,
                     spawnstate: S_MEAT5,
                     spawnhealth: 1000,
@@ -11367,7 +11367,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 59,
                     spawnstate: S_MEAT2,
                     spawnhealth: 1000,
@@ -11392,7 +11392,7 @@ impl InfoState {
                     flags: MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 60,
                     spawnstate: S_MEAT4,
                     spawnhealth: 1000,
@@ -11417,7 +11417,7 @@ impl InfoState {
                     flags: MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 61,
                     spawnstate: S_MEAT3,
                     spawnhealth: 1000,
@@ -11442,7 +11442,7 @@ impl InfoState {
                     flags: MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 62,
                     spawnstate: S_MEAT5,
                     spawnhealth: 1000,
@@ -11467,7 +11467,7 @@ impl InfoState {
                     flags: MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 63,
                     spawnstate: S_BLOODYTWITCH,
                     spawnhealth: 1000,
@@ -11492,7 +11492,7 @@ impl InfoState {
                     flags: MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 22,
                     spawnstate: S_HEAD_DIE6,
                     spawnhealth: 1000,
@@ -11517,7 +11517,7 @@ impl InfoState {
                     flags: 0,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 15,
                     spawnstate: S_PLAY_DIE7,
                     spawnhealth: 1000,
@@ -11542,7 +11542,7 @@ impl InfoState {
                     flags: 0,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 18,
                     spawnstate: S_POSS_DIE5,
                     spawnhealth: 1000,
@@ -11567,7 +11567,7 @@ impl InfoState {
                     flags: 0,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 21,
                     spawnstate: S_SARG_DIE6,
                     spawnhealth: 1000,
@@ -11592,7 +11592,7 @@ impl InfoState {
                     flags: 0,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 23,
                     spawnstate: S_SKULL_DIE6,
                     spawnhealth: 1000,
@@ -11617,7 +11617,7 @@ impl InfoState {
                     flags: 0,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 20,
                     spawnstate: S_TROO_DIE5,
                     spawnhealth: 1000,
@@ -11642,7 +11642,7 @@ impl InfoState {
                     flags: 0,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 19,
                     spawnstate: S_SPOS_DIE5,
                     spawnhealth: 1000,
@@ -11667,7 +11667,7 @@ impl InfoState {
                     flags: 0,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 10,
                     spawnstate: S_PLAY_XDIE9,
                     spawnhealth: 1000,
@@ -11692,7 +11692,7 @@ impl InfoState {
                     flags: 0,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 12,
                     spawnstate: S_PLAY_XDIE9,
                     spawnhealth: 1000,
@@ -11717,7 +11717,7 @@ impl InfoState {
                     flags: 0,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 28,
                     spawnstate: S_HEADSONSTICK,
                     spawnhealth: 1000,
@@ -11742,7 +11742,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 24,
                     spawnstate: S_GIBS,
                     spawnhealth: 1000,
@@ -11767,7 +11767,7 @@ impl InfoState {
                     flags: 0,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 27,
                     spawnstate: S_HEADONASTICK,
                     spawnhealth: 1000,
@@ -11792,7 +11792,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 29,
                     spawnstate: S_HEADCANDLES,
                     spawnhealth: 1000,
@@ -11817,7 +11817,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 25,
                     spawnstate: S_DEADSTICK,
                     spawnhealth: 1000,
@@ -11842,7 +11842,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 26,
                     spawnstate: S_LIVESTICK,
                     spawnhealth: 1000,
@@ -11867,7 +11867,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 54,
                     spawnstate: S_BIGTREE,
                     spawnhealth: 1000,
@@ -11892,7 +11892,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 70,
                     spawnstate: S_BBAR1,
                     spawnhealth: 1000,
@@ -11917,7 +11917,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 73,
                     spawnstate: S_HANGNOGUTS,
                     spawnhealth: 1000,
@@ -11942,7 +11942,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 74,
                     spawnstate: S_HANGBNOBRAIN,
                     spawnhealth: 1000,
@@ -11967,7 +11967,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 75,
                     spawnstate: S_HANGTLOOKDN,
                     spawnhealth: 1000,
@@ -11992,7 +11992,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 76,
                     spawnstate: S_HANGTSKULL,
                     spawnhealth: 1000,
@@ -12017,7 +12017,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 77,
                     spawnstate: S_HANGTLOOKUP,
                     spawnhealth: 1000,
@@ -12042,7 +12042,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 78,
                     spawnstate: S_HANGTNOBRAIN,
                     spawnhealth: 1000,
@@ -12067,7 +12067,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 79,
                     spawnstate: S_COLONGIBS,
                     spawnhealth: 1000,
@@ -12092,7 +12092,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 80,
                     spawnstate: S_SMALLPOOL,
                     spawnhealth: 1000,
@@ -12117,7 +12117,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP,
                     raisestate: S_NULL,
                 },
-                mobjinfo_t {
+                Mobjinfo {
                     doomednum: 81,
                     spawnstate: S_BRAINSTEM,
                     spawnhealth: 1000,
@@ -12147,21 +12147,15 @@ impl InfoState {
     }
 }
 
-crate::arr_ref!(
-    StateRef,
-    state_t,
-    InfoState,
-    states,
-    crate::types::statenum_t
-);
-crate::arr_ref!(InfoRef, mobjinfo_t, InfoState, mobjinfo, usize);
+crate::arr_ref!(StateRef, State, InfoState, states, crate::types::Statenum);
+crate::arr_ref!(InfoRef, Mobjinfo, InfoState, mobjinfo, usize);
 impl InfoRef {
-    pub fn get(self, s: &InfoState) -> &mobjinfo_t {
-        &s.mobjinfo[mobjtype_t::ALL[self.index()]]
+    pub fn get(self, s: &InfoState) -> &Mobjinfo {
+        &s.mobjinfo[Mobjtype::ALL[self.index()]]
     }
 }
 impl StateRef {
-    pub fn get(self, s: &InfoState) -> &state_t {
+    pub fn get(self, s: &InfoState) -> &State {
         &s.states[self.index()]
     }
 }
@@ -12182,15 +12176,15 @@ pub static SPRNAMES: [&'static str; 139] = [
 ];
 
 /// Per-kind data, indexed by the kind.
-pub struct MobjInfos([mobjinfo_t; NUMMOBJTYPES]);
-impl core::ops::Index<mobjtype_t> for MobjInfos {
-    type Output = mobjinfo_t;
-    fn index(&self, kind: mobjtype_t) -> &mobjinfo_t {
+pub struct MobjInfos([Mobjinfo; NUMMOBJTYPES]);
+impl core::ops::Index<Mobjtype> for MobjInfos {
+    type Output = Mobjinfo;
+    fn index(&self, kind: Mobjtype) -> &Mobjinfo {
         &self.0[kind as usize]
     }
 }
-impl core::ops::IndexMut<mobjtype_t> for MobjInfos {
-    fn index_mut(&mut self, kind: mobjtype_t) -> &mut mobjinfo_t {
+impl core::ops::IndexMut<Mobjtype> for MobjInfos {
+    fn index_mut(&mut self, kind: Mobjtype) -> &mut Mobjinfo {
         &mut self.0[kind as usize]
     }
 }

@@ -16,7 +16,7 @@ fn get_adjusted_time(g: &mut GameState) -> i32 {
 }
 #[allow(deprecated)]
 fn build_new_tic(g: &mut GameState) -> bool {
-    let mut cmd: ticcmd_t = ticcmd_t {
+    let mut cmd: Ticcmd = Ticcmd {
         forwardmove: 0,
         sidemove: 0,
         angleturn: 0,
@@ -79,8 +79,8 @@ pub fn start_game_loop(g: &mut GameState) {
 }
 pub fn start_net_game(
     g: &mut GameState,
-    settings: &mut net_gamesettings_t,
-    _callback: netgame_startup_callback_t,
+    settings: &mut NetGamesettings,
+    _callback: NetgameStartupCallback,
 ) {
     settings.consoleplayer = 0;
     settings.num_players = 1;
@@ -91,7 +91,7 @@ pub fn start_net_game(
     g.d_loop.ticdup = settings.ticdup;
     g.d_loop.new_sync = (settings.new_sync) != 0;
 }
-pub fn init_net_game(g: &mut GameState, connect_data: &mut net_connect_data_t) -> bool {
+pub fn init_net_game(g: &mut GameState, connect_data: &mut NetConnectData) -> bool {
     let result: bool = false;
     at_exit(g, quit_net_game, true);
     g.d_loop.player_class = connect_data.player_class;
@@ -146,7 +146,7 @@ fn players_in_game(g: &mut GameState) -> bool {
     }
     result
 }
-fn ticdup_squash(set: &mut ticcmd_set_t) {
+fn ticdup_squash(set: &mut TiccmdSet) {
     for cmd in set.cmds.iter_mut().take(NET_MAXPLAYERS as usize) {
         cmd.chatchar = 0;
         if cmd.buttons & BT_SPECIAL != 0 {
@@ -154,7 +154,7 @@ fn ticdup_squash(set: &mut ticcmd_set_t) {
         }
     }
 }
-fn single_player_clear(localplayer: i32, set: &mut ticcmd_set_t) {
+fn single_player_clear(localplayer: i32, set: &mut TiccmdSet) {
     for (i, ingame) in set
         .ingame
         .iter_mut()
@@ -237,13 +237,13 @@ pub fn try_run_tics(g: &mut GameState) {
         net_update(g);
     }
 }
-pub fn register_loop_callbacks(g: &mut GameState, i: loop_interface_t) {
+pub fn register_loop_callbacks(g: &mut GameState, i: LoopInterface) {
     g.d_loop.loop_interface = Some(i);
 }
 
 pub struct DLoopState {
     pub oldentertics: i32,
-    pub ticdata: [ticcmd_set_t; 128],
+    pub ticdata: [TiccmdSet; 128],
     pub maketic: i32,
     pub recvtic: i32,
     pub gametic: i32,
@@ -253,7 +253,7 @@ pub struct DLoopState {
     pub ticdup: i32,
     pub offsetms: Fixed,
     pub new_sync: bool,
-    pub loop_interface: Option<loop_interface_t>,
+    pub loop_interface: Option<LoopInterface>,
     pub local_playeringame: [bool; 8],
     pub player_class: i32,
     pub lasttime: i32,
@@ -265,8 +265,8 @@ impl DLoopState {
     pub const fn new() -> Self {
         Self {
             oldentertics: 0,
-            ticdata: [ticcmd_set_t {
-                cmds: [ticcmd_t {
+            ticdata: [TiccmdSet {
+                cmds: [Ticcmd {
                     forwardmove: 0,
                     sidemove: 0,
                     angleturn: 0,

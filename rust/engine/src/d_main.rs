@@ -379,7 +379,7 @@ fn add_file(g: &mut GameState, wad: crate::config::WadFile) {
     host_println!(g, " adding {}", wad.name);
     w_add_file(g, &wad.name, &wad.data);
 }
-static GAME_VERSIONS: [(&str, &str, GameVersion_t); 10] = [
+static GAME_VERSIONS: [(&str, &str, GameVersion); 10] = [
     ("Doom 1.666", "1.666", exe_doom_1_666),
     ("Doom 1.7/1.7a", "1.7", exe_doom_1_7),
     ("Doom 1.8", "1.8", exe_doom_1_8),
@@ -632,7 +632,7 @@ pub fn doom_main(g: &mut GameState) {
 
 pub struct DMainState {
     pub borderdrawcount: i32,
-    pub oldgamestate: gamestate_t,
+    pub oldgamestate: Gamestate,
     pub fullscreen: bool,
     pub inhelpscreensstate: bool,
     pub menuactivestate: bool,
@@ -642,7 +642,7 @@ pub struct DMainState {
     pub devparm: bool,
     pub respawnparm: bool,
     pub fastparm: bool,
-    pub startskill: skill_t,
+    pub startskill: Skill,
     pub startepisode: usize,
     pub startmap: usize,
     pub autostart: bool,
@@ -652,7 +652,7 @@ pub struct DMainState {
     pub bfgedition: bool,
     pub main_loop_started: bool,
 
-    pub wipegamestate: gamestate_t,
+    pub wipegamestate: Gamestate,
     pub demosequence: i32,
     pub pagetic: i32,
     pub pagename: &'static str,

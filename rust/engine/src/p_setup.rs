@@ -20,7 +20,7 @@ use crate::w_wad::{get_num_for_name, lump_vec};
 use serde::{Deserialize, Serialize};
 /// A line outside the level's lines (index `numlines`) holding `l`, for the engine's "fake" trigger lines
 /// (`junk` in vanilla); only its `tag` is used.
-pub fn scratch_line(ps: &mut PSetupState, l: line_t) -> LineRef {
+pub fn scratch_line(ps: &mut PSetupState, l: Line) -> LineRef {
     let n = ps.numlines;
     if ps.lines.len() <= n {
         ps.lines.push(l);
@@ -63,15 +63,15 @@ pub fn load_vertexes(g: &mut Sim, lump: i32) {
     let (d, n) = lump_count(g, lump, 4);
     g.world.level.numvertexes = n;
     g.world.level.vertexes = (0..n)
-        .map(|i| vertex_t {
+        .map(|i| Vertex {
             x: Fixed((rd16(&d, i * 4) as i32) << FRACBITS),
             y: Fixed((rd16(&d, i * 4 + 2) as i32) << FRACBITS),
         })
         .collect();
 }
 /// The sector vanilla Doom read from the (emulated DOS) memory at address 0 when a seg's back side was out of range.
-fn null_sector() -> sector_t {
-    let mut s = sector_t {
+fn null_sector() -> SectorType {
+    let mut s = SectorType {
         floorheight: Fixed(0),
         ceilingheight: Fixed(0),
         floorpic: 0,
@@ -82,7 +82,7 @@ fn null_sector() -> sector_t {
         soundtraversed: 0,
         soundtarget: MobjRef::NONE,
         blockbox: [0; 4],
-        soundorg: degenmobj_t {
+        soundorg: Degenmobj {
             x: Fixed(0),
             y: Fixed(0),
         },
@@ -98,7 +98,7 @@ fn null_sector() -> sector_t {
 pub fn load_segs(g: &mut Sim, lump: i32) {
     let (d, n) = lump_count(g, lump, 12);
     g.world.level.numsegs = n;
-    let mut segs: Vec<seg_t> = vec![seg_t::default(); n];
+    let mut segs: Vec<Seg> = vec![Seg::default(); n];
     for (i, li) in segs.iter_mut().enumerate() {
         let o = i * 12;
         li.v1 = VertexRef(rd16(&d, o) as usize);
@@ -132,7 +132,7 @@ pub fn load_segs(g: &mut Sim, lump: i32) {
 pub fn load_subsectors(g: &mut Sim, lump: i32) {
     let (d, n) = lump_count(g, lump, 4);
     g.world.level.numsubsectors = n;
-    let mut v: Vec<subsector_t> = vec![subsector_t::default(); n];
+    let mut v: Vec<Subsector> = vec![Subsector::default(); n];
     for (i, ss) in v.iter_mut().enumerate() {
         ss.numlines = rd16(&d, i * 4);
         ss.firstline = rd16(&d, i * 4 + 2);
@@ -142,7 +142,7 @@ pub fn load_subsectors(g: &mut Sim, lump: i32) {
 pub fn load_sectors(g: &mut Sim, lump: i32) {
     let (d, n) = lump_count(g, lump, 26);
     g.world.level.numsectors = n;
-    let mut v: Vec<sector_t> = vec![sector_t::default(); n];
+    let mut v: Vec<SectorType> = vec![SectorType::default(); n];
     for (i, ss) in v.iter_mut().enumerate() {
         let o = i * 26;
         ss.floorheight = Fixed((rd16(&d, o) as i32) << FRACBITS);
@@ -159,7 +159,7 @@ pub fn load_sectors(g: &mut Sim, lump: i32) {
 pub fn load_nodes(g: &mut Sim, lump: i32) {
     let (d, n) = lump_count(g, lump, 28);
     g.world.level.numnodes = n as i32;
-    let mut v: Vec<node_t> = vec![node_t::default(); n];
+    let mut v: Vec<Node> = vec![Node::default(); n];
     for (i, no) in v.iter_mut().enumerate() {
         let o = i * 28;
         no.x = Fixed((rd16(&d, o) as i32) << FRACBITS);
@@ -179,7 +179,7 @@ pub fn load_things(g: &mut GameState, lump: i32) {
     let (d, numthings) = lump_count(&mut g.sim(), lump, 10);
     for i in 0..numthings {
         let o = i * 10;
-        let spawnthing = mapthing_t {
+        let spawnthing = Mapthing {
             x: rd16(&d, o),
             y: rd16(&d, o + 2),
             angle: rd16(&d, o + 4),
@@ -201,7 +201,7 @@ pub fn load_things(g: &mut GameState, lump: i32) {
 pub fn load_line_defs(g: &mut Sim, lump: i32) {
     let (d, n) = lump_count(g, lump, 14);
     g.world.level.numlines = n;
-    let mut v: Vec<line_t> = vec![line_t::default(); n];
+    let mut v: Vec<Line> = vec![Line::default(); n];
     for (i, ld) in v.iter_mut().enumerate() {
         let o = i * 14;
         ld.flags = rd16i(&d, o + 4);
@@ -255,7 +255,7 @@ pub fn load_line_defs(g: &mut Sim, lump: i32) {
 pub fn load_side_defs(g: &mut Sim, lump: i32) {
     let (d, n) = lump_count(g, lump, 30);
     g.world.level.numsides = n;
-    let mut v: Vec<side_t> = vec![side_t::default(); n];
+    let mut v: Vec<Side> = vec![Side::default(); n];
     for (i, sd) in v.iter_mut().enumerate() {
         let o = i * 30;
         sd.textureoffset = Fixed((rd16(&d, o) as i32) << FRACBITS);
@@ -456,32 +456,32 @@ pub struct PSetupState {
     /// Marks lines and sectors already visited by the current traversal.
     pub validcount: i32,
     pub numvertexes: usize,
-    pub vertexes: Vec<vertex_t>,
+    pub vertexes: Vec<Vertex>,
     pub numsegs: usize,
-    pub segs: Vec<seg_t>,
+    pub segs: Vec<Seg>,
     pub numsectors: usize,
-    pub sectors: Vec<sector_t>,
+    pub sectors: Vec<SectorType>,
     /// Lines touching each sector (the transpiled `sector.lines` array).
     pub sector_lines: Vec<Vec<LineRef>>,
     pub numsubsectors: usize,
-    pub subsectors: Vec<subsector_t>,
+    pub subsectors: Vec<Subsector>,
     pub numnodes: i32,
-    pub nodes: Vec<node_t>,
+    pub nodes: Vec<Node>,
     pub numlines: usize,
     pub numsides: usize,
-    pub sides: Vec<side_t>,
+    pub sides: Vec<Side>,
     pub totallines: usize,
     pub blockmaplump: Vec<i16>,
     pub blocklinks: Vec<MobjRef>,
     pub rejectmatrix: Vec<u8>,
-    pub deathmatchstarts: [mapthing_t; 10],
+    pub deathmatchstarts: [Mapthing; 10],
     pub deathmatch_n: usize,
-    pub lines: Vec<line_t>,
+    pub lines: Vec<Line>,
     pub bmapwidth: i32,
     pub bmapheight: i32,
     pub bmaporgx: Fixed,
     pub bmaporgy: Fixed,
-    pub playerstarts: [mapthing_t; 4],
+    pub playerstarts: [Mapthing; 4],
 }
 impl PSetupState {
     pub const fn new() -> Self {
@@ -491,7 +491,7 @@ impl PSetupState {
             bmapheight: 0,
             bmaporgx: Fixed(0),
             bmaporgy: Fixed(0),
-            playerstarts: [mapthing_t {
+            playerstarts: [Mapthing {
                 x: 0,
                 y: 0,
                 angle: 0,
@@ -516,7 +516,7 @@ impl PSetupState {
             blockmaplump: Vec::new(),
             blocklinks: Vec::new(),
             rejectmatrix: Vec::new(),
-            deathmatchstarts: [mapthing_t {
+            deathmatchstarts: [Mapthing {
                 x: 0,
                 y: 0,
                 angle: 0,
@@ -535,10 +535,10 @@ impl PSetupState {
 pub struct SectorRef(pub usize);
 impl SectorRef {
     pub const NONE: SectorRef = SectorRef(usize::MAX);
-    pub fn get(self, s: &PSetupState) -> &sector_t {
+    pub fn get(self, s: &PSetupState) -> &SectorType {
         &s.sectors[self.0]
     }
-    pub fn get_mut(self, s: &mut PSetupState) -> &mut sector_t {
+    pub fn get_mut(self, s: &mut PSetupState) -> &mut SectorType {
         &mut s.sectors[self.0]
     }
     pub fn is_none(self) -> bool {
@@ -565,36 +565,36 @@ macro_rules! geom_ref {
         }
     };
 }
-geom_ref!(VertexRef, vertex_t, vertexes);
+geom_ref!(VertexRef, Vertex, vertexes);
 impl VertexRef {
-    pub fn get(self, s: &PSetupState) -> &vertex_t {
+    pub fn get(self, s: &PSetupState) -> &Vertex {
         &s.vertexes[self.0]
     }
 }
-geom_ref!(LineRef, line_t, lines);
+geom_ref!(LineRef, Line, lines);
 impl LineRef {
-    pub fn get(self, s: &PSetupState) -> &line_t {
+    pub fn get(self, s: &PSetupState) -> &Line {
         &s.lines[self.0]
     }
-    pub fn get_mut(self, s: &mut PSetupState) -> &mut line_t {
+    pub fn get_mut(self, s: &mut PSetupState) -> &mut Line {
         &mut s.lines[self.0]
     }
 }
-geom_ref!(SideRef, side_t, sides);
+geom_ref!(SideRef, Side, sides);
 impl SideRef {
-    pub fn get(self, s: &PSetupState) -> &side_t {
+    pub fn get(self, s: &PSetupState) -> &Side {
         &s.sides[self.0]
     }
 }
-geom_ref!(SubsectorRef, subsector_t, subsectors);
-geom_ref!(SegRef, seg_t, segs);
+geom_ref!(SubsectorRef, Subsector, subsectors);
+geom_ref!(SegRef, Seg, segs);
 impl SegRef {
-    pub fn get(self, s: &PSetupState) -> &seg_t {
+    pub fn get(self, s: &PSetupState) -> &Seg {
         &s.segs[self.0]
     }
 }
 impl SubsectorRef {
-    pub fn get(self, s: &PSetupState) -> &subsector_t {
+    pub fn get(self, s: &PSetupState) -> &Subsector {
         &s.subsectors[self.0]
     }
 }

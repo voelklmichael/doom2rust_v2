@@ -186,14 +186,14 @@ pub fn try_walk(g: &mut Sim, actor: MobjRef) -> bool {
     true
 }
 pub fn new_chase_dir(g: &mut Sim, actor: MobjRef) {
-    let mut d: [dirtype_t; 3] = [DI_EAST; 3];
+    let mut d: [Dirtype; 3] = [DI_EAST; 3];
     let mut tdir: i32;
 
     if !g.world.thinkers.alive(g.world.thinkers.mobj(actor).target) {
         panic!("P_NewChaseDir: called with no target");
     }
-    let olddir: dirtype_t = dirtype_t::from_i32(g.world.thinkers.mobj(actor).movedir);
-    let turnaround: dirtype_t = OPPOSITE[olddir as usize];
+    let olddir: Dirtype = Dirtype::from_i32(g.world.thinkers.mobj(actor).movedir);
+    let turnaround: Dirtype = OPPOSITE[olddir as usize];
     let deltax: Fixed = g.world.thinkers.mobj(g.world.thinkers.mobj(actor).target).x
         - g.world.thinkers.mobj(actor).x;
     let deltay: Fixed = g.world.thinkers.mobj(g.world.thinkers.mobj(actor).target).y
@@ -223,7 +223,7 @@ pub fn new_chase_dir(g: &mut Sim, actor: MobjRef) {
     if p_random(g) > 200 || deltay.0.wrapping_abs() > deltax.0.wrapping_abs() {
         tdir = d[1_usize] as i32;
         d[1_usize] = d[2_usize];
-        d[2_usize] = dirtype_t::from_i32(tdir);
+        d[2_usize] = Dirtype::from_i32(tdir);
     }
     if d[1_usize] == turnaround {
         d[1_usize] = DI_NODIR;
@@ -314,7 +314,7 @@ pub fn look_for_players(g: &mut Sim, actor: MobjRef, allaround: bool) -> bool {
     }
 }
 pub fn action_keen_die(g: &mut Sim, mo: MobjRef) {
-    let mut junk: line_t = line_s {
+    let mut junk: Line = Line {
         v1: VertexRef::NONE,
         v2: VertexRef::NONE,
         dx: Fixed(0),
@@ -374,7 +374,7 @@ pub fn action_look(g: &mut Sim, actor: MobjRef) {
         return;
     }
     if g.world.thinkers.mobj(actor).info.get(&g.info).seesound != 0 {
-        let sound: sfxenum_t = match g.world.thinkers.mobj(actor).info.get(&g.info).seesound {
+        let sound: Sfxenum = match g.world.thinkers.mobj(actor).info.get(&g.info).seesound {
             36..=38 => [sfx_posit1, sfx_posit2, sfx_posit3][p_random(g) as usize % 3],
             39 | 40 => [sfx_bgsit1, sfx_bgsit2][p_random(g) as usize % 2],
             _ => g.world.thinkers.mobj(actor).info.get(&g.info).seesound,
@@ -1112,7 +1112,7 @@ pub fn action_pain_die(g: &mut Sim, actor: MobjRef) {
     );
 }
 pub fn action_scream(g: &mut Sim, actor: MobjRef) {
-    let sound: sfxenum_t = match g.world.thinkers.mobj(actor).info.get(&g.info).deathsound {
+    let sound: Sfxenum = match g.world.thinkers.mobj(actor).info.get(&g.info).deathsound {
         0 => return,
         59..=61 => [sfx_podth1, sfx_podth2, sfx_podth3][p_random(g) as usize % 3],
         62 | 63 => [sfx_bgdth1, sfx_bgdth2][p_random(g) as usize % 2],
@@ -1144,7 +1144,7 @@ pub fn action_fall(g: &mut Sim, actor: MobjRef) {
 pub fn action_explode(g: &mut Sim, thingy: MobjRef) {
     radius_attack(g, thingy, g.world.thinkers.mobj(thingy).target, 128);
 }
-fn check_boss_end(g: &mut Sim, motype: mobjtype_t) -> bool {
+fn check_boss_end(g: &mut Sim, motype: Mobjtype) -> bool {
     if g.doomstat.gameversion < exe_ultimate {
         if g.rules.gamemap != 8 {
             return false;
@@ -1167,7 +1167,7 @@ fn check_boss_end(g: &mut Sim, motype: mobjtype_t) -> bool {
     }
 }
 pub fn action_boss_death(g: &mut Sim, mo: MobjRef) {
-    let mut junk: line_t = line_s {
+    let mut junk: Line = Line {
         v1: VertexRef::NONE,
         v2: VertexRef::NONE,
         dx: Fixed(0),
@@ -1393,7 +1393,7 @@ pub fn action_spawn_fly(g: &mut Sim, mo: MobjRef) {
     );
     s_start_sound(g, SoundOrigin::Mobj(fog), sfx_telept);
     let r: i32 = p_random(g);
-    let type_0: mobjtype_t = if r < 50 {
+    let type_0: Mobjtype = if r < 50 {
         MT_TROOP
     } else if r < 90 {
         MT_SERGEANT
@@ -1439,7 +1439,7 @@ pub fn action_spawn_fly(g: &mut Sim, mo: MobjRef) {
     remove_mobj(g, mo);
 }
 pub fn action_player_scream(g: &mut Sim, mo: MobjRef) {
-    let mut sound: sfxenum_t = sfx_pldeth;
+    let mut sound: Sfxenum = sfx_pldeth;
     if g.doomstat.gamemode == commercial && g.world.thinkers.mobj(mo).health < -50 {
         sound = sfx_pdiehi;
     }
@@ -1463,7 +1463,7 @@ impl PEnemyState {
     }
 }
 
-pub static OPPOSITE: [dirtype_t; 9] = [
+pub static OPPOSITE: [Dirtype; 9] = [
     DI_WEST,
     DI_SOUTHWEST,
     DI_SOUTH,
@@ -1474,7 +1474,7 @@ pub static OPPOSITE: [dirtype_t; 9] = [
     DI_NORTHWEST,
     DI_NODIR,
 ];
-pub static DIAGS: [dirtype_t; 4] = [DI_NORTHWEST, DI_NORTHEAST, DI_SOUTHWEST, DI_SOUTHEAST];
+pub static DIAGS: [Dirtype; 4] = [DI_NORTHWEST, DI_NORTHEAST, DI_SOUTHWEST, DI_SOUTHEAST];
 pub static XSPEED: [Fixed; 8] = [
     FRACUNIT,
     Fixed(47000),

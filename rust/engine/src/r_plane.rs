@@ -239,8 +239,8 @@ pub struct Visplane {
     pub lightlevel: i32,
     pub minx: i32,
     pub maxx: i32,
-    pub top: [byte; 322],
-    pub bottom: [byte; 322],
+    pub top: [Byte; 322],
+    pub bottom: [Byte; 322],
 }
 impl Visplane {
     pub const fn new() -> Self {
