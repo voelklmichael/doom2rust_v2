@@ -107,7 +107,7 @@ impl Host for WebHost {
     fn sound(&mut self, cmd: SoundCmd) {
         self.audio.borrow_mut().command(cmd);
     }
-    fn sfx_playing(&mut self, channel: i32) -> bool {
+    fn sfx_playing(&mut self, channel: usize) -> bool {
         self.audio.borrow().sfx_playing(channel)
     }
 }

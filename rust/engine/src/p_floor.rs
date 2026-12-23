@@ -166,18 +166,18 @@ pub fn T_MoveFloor(g: &mut Sim, floor: SpecialRef) {
     }
 }
 pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
-    let mut secnum: i32;
+    let mut secnum: Option<SectorRef>;
     let mut rtn: i32;
     let mut sec: SectorRef;
     let mut floor: SpecialRef;
-    secnum = -1;
+    secnum = None;
     rtn = 0;
     loop {
         secnum = P_FindSectorFromLineTag(g, line, secnum);
-        if secnum < 0 {
+        let Some(found) = secnum else {
             break;
-        }
-        sec = SectorRef(secnum as i64);
+        };
+        sec = found;
         if !sec.get(&g.world.level).specialdata.is_none() {
             continue;
         }
@@ -284,8 +284,8 @@ pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
                 g.world.thinkers.floor_mut(floor).sector = sec;
                 g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
                 for i in 0..sec.get(&g.world.level).linecount {
-                    if twoSided(g, secnum, i) != 0 {
-                        side = getSide(g, secnum, i, 0);
+                    if twoSided(g, found, i) != 0 {
+                        side = getSide(g, found, i, 0);
                         if side.get(&g.world.level).bottomtexture as i32 >= 0
                             && g.assets.textureheight
                                 [side.get(&g.world.level).bottomtexture as usize]
@@ -295,7 +295,7 @@ pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
                                 [side.get(&g.world.level).bottomtexture as usize]
                                 .0;
                         }
-                        side = getSide(g, secnum, i, 1);
+                        side = getSide(g, found, i, 1);
                         if side.get(&g.world.level).bottomtexture as i32 >= 0
                             && g.assets.textureheight
                                 [side.get(&g.world.level).bottomtexture as usize]
@@ -322,9 +322,9 @@ pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
                     P_FindLowestFloorSurrounding(g, sec);
                 g.world.thinkers.floor_mut(floor).texture = sec.get(&g.world.level).floorpic;
                 for i in 0..sec.get(&g.world.level).linecount {
-                    if twoSided(g, secnum, i) != 0 {
-                        if getSide(g, secnum, i, 0).get(&g.world.level).sector.0 == secnum as i64 {
-                            sec = getSector(g, secnum, i, 1);
+                    if twoSided(g, found, i) != 0 {
+                        if getSide(g, found, i, 0).get(&g.world.level).sector == found {
+                            sec = getSector(g, found, i, 1);
                             if sec.get(&g.world.level).floorheight
                                 == g.world.thinkers.floor(floor).floordestheight
                             {
@@ -335,7 +335,7 @@ pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
                                 break;
                             }
                         } else {
-                            sec = getSector(g, secnum, i, 0);
+                            sec = getSector(g, found, i, 0);
                             if sec.get(&g.world.level).floorheight
                                 == g.world.thinkers.floor(floor).floordestheight
                             {
@@ -370,9 +370,9 @@ pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
     rtn
 }
 pub fn EV_BuildStairs(g: &mut Sim, line: LineRef, type_0: stair_e) -> i32 {
-    let mut secnum: i32;
+    let mut secnum: Option<SectorRef>;
     let mut height: Fixed;
-    let mut newsecnum: i32;
+    let mut newsecnum: SectorRef;
     let mut texture: i32;
     let mut ok_0: i32;
     let mut rtn: i32;
@@ -381,14 +381,14 @@ pub fn EV_BuildStairs(g: &mut Sim, line: LineRef, type_0: stair_e) -> i32 {
     let mut floor: SpecialRef;
     let mut stairsize: Fixed;
     let mut speed: Fixed;
-    secnum = -1;
+    secnum = None;
     rtn = 0;
     loop {
         secnum = P_FindSectorFromLineTag(g, line, secnum);
-        if secnum < 0 {
+        let Some(mut found) = secnum else {
             break;
-        }
-        sec = SectorRef(secnum as i64);
+        };
+        sec = found;
         if !sec.get(&g.world.level).specialdata.is_none() {
             continue;
         }
@@ -414,29 +414,18 @@ pub fn EV_BuildStairs(g: &mut Sim, line: LineRef, type_0: stair_e) -> i32 {
         loop {
             ok_0 = 0;
             for i in 0..sec.get(&g.world.level).linecount {
-                if sec
-                    .line(&g.world.level, (i) as usize)
-                    .get(&g.world.level)
-                    .flags
-                    & ML_TWOSIDED
-                    != 0
-                {
-                    tsec = sec
-                        .line(&g.world.level, (i) as usize)
-                        .get(&g.world.level)
-                        .frontsector;
-                    newsecnum = tsec.0 as i32;
-                    if secnum == newsecnum {
-                        tsec = sec
-                            .line(&g.world.level, (i) as usize)
-                            .get(&g.world.level)
-                            .backsector;
-                        newsecnum = tsec.0 as i32;
+                if sec.line(&g.world.level, i).get(&g.world.level).flags & ML_TWOSIDED != 0 {
+                    tsec = sec.line(&g.world.level, i).get(&g.world.level).frontsector;
+                    newsecnum = tsec;
+                    if found == newsecnum {
+                        tsec = sec.line(&g.world.level, i).get(&g.world.level).backsector;
+                        newsecnum = tsec;
                         if tsec.get(&g.world.level).floorpic == texture {
                             height += stairsize;
                             if tsec.get(&g.world.level).specialdata.is_none() {
                                 sec = tsec;
-                                secnum = newsecnum;
+                                found = newsecnum;
+                                secnum = Some(found);
                                 floor = P_AddSpecial::<floormove_t>(g);
                                 sec.get_mut(&mut g.world.level).specialdata = floor;
                                 g.world.thinkers.floor_mut(floor).direction = 1;

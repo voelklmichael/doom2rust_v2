@@ -1743,7 +1743,7 @@ pub struct sector_t {
     pub validcount: i32,
     pub thinglist: MobjRef,
     pub specialdata: SpecialRef,
-    pub linecount: i32,
+    pub linecount: usize,
 }
 #[derive(Copy, Clone, Default)]
 pub struct line_s {
@@ -3200,7 +3200,7 @@ pub struct musicinfo_t {
 pub struct channel_t {
     pub sfxinfo: Option<usize>,
     pub origin: crate::s_sound::SoundOrigin,
-    pub handle: i32,
+    pub handle: usize,
 }
 pub const S_CLIPPING_DIST: Fixed = Fixed::from_int(1200);
 pub const S_CLOSE_DIST: Fixed = Fixed::from_int(200);

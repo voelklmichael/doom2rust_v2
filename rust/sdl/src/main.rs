@@ -190,7 +190,7 @@ impl Host for SdlHost {
     fn sound(&mut self, cmd: SoundCmd) {
         self.audio.lock().unwrap().command(cmd);
     }
-    fn sfx_playing(&mut self, channel: i32) -> bool {
+    fn sfx_playing(&mut self, channel: usize) -> bool {
         self.audio.lock().unwrap().sfx_playing(channel)
     }
 }

@@ -345,7 +345,7 @@ pub fn R_PointInSubsector(level: &PSetupState, x: Fixed, y: Fixed) -> SubsectorR
         let side = R_PointOnSide(x, y, node);
         nodenum = node.children[side as usize] as i32;
     }
-    SubsectorRef((nodenum & !NF_SUBSECTOR) as i64)
+    SubsectorRef((nodenum & !NF_SUBSECTOR) as usize)
 }
 pub fn R_SetupFrame(s: &mut Scene, player_num: usize) {
     let player = s.roster.players[player_num];

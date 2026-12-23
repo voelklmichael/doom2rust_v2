@@ -13,11 +13,11 @@ pub fn I_GetSfxLumpNum(g: &mut Sim, sfxinfo: usize) -> i32 {
     let lump = format!("ds{}", String::from_utf8_lossy(&name[..len]));
     W_CheckNumForName(&g.w_wad, &lump)
 }
-pub fn I_UpdateSoundParams(g: &mut GameState, channel: i32, vol: i32, sep: i32) {
+pub fn I_UpdateSoundParams(g: &mut GameState, channel: usize, vol: i32, sep: i32) {
     g.host.sound(SoundCmd::UpdateSfx { channel, vol, sep });
 }
 /// Starts the sound on `channel`; the handle is the channel number.
-pub fn I_StartSound(g: &mut Sim, sfxinfo: usize, channel: i32, vol: i32, sep: i32) -> i32 {
+pub fn I_StartSound(g: &mut Sim, sfxinfo: usize, channel: usize, vol: i32, sep: i32) -> usize {
     let lump = g.sounds.S_sfx[sfxinfo].lumpnum;
     if lump >= 0 {
         let data = W_LumpVec(&g.w_wad, lump);
@@ -31,10 +31,10 @@ pub fn I_StartSound(g: &mut Sim, sfxinfo: usize, channel: i32, vol: i32, sep: i3
     }
     channel
 }
-pub fn I_StopSound(g: &mut Sim, channel: i32) {
+pub fn I_StopSound(g: &mut Sim, channel: usize) {
     g.host.sound(SoundCmd::StopSfx { channel });
 }
-pub fn I_SoundIsPlaying(g: &mut Sim, channel: i32) -> bool {
+pub fn I_SoundIsPlaying(g: &mut Sim, channel: usize) -> bool {
     g.host.sfx_playing(channel)
 }
 pub fn I_InitMusic(g: &mut GameState) {
