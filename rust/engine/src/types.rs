@@ -1949,11 +1949,11 @@ pub struct net_gamesettings_t {
     pub ticdup: i32,
     pub extratics: i32,
     pub deathmatch: i32,
-    pub episode: i32,
+    pub episode: usize,
     pub nomonsters: i32,
     pub fast_monsters: i32,
     pub respawn_monsters: i32,
-    pub map: i32,
+    pub map: usize,
     pub skill: i32,
     pub gameversion: i32,
     pub lowres_turn: i32,
@@ -2066,7 +2066,7 @@ pub enum gameaction_t {
 }
 impl gameaction_t {}
 pub use gameaction_t::*;
-pub type C2RustUnnamed_NUMMUSIC = i32;
+pub type C2RustUnnamed_NUMMUSIC = usize;
 pub const NUMMUSIC: C2RustUnnamed_NUMMUSIC = 68;
 pub const mus_dm2int: C2RustUnnamed_NUMMUSIC = 67;
 pub const mus_dm2ttl: C2RustUnnamed_NUMMUSIC = 66;
@@ -2261,8 +2261,8 @@ pub use finalestage_t::*;
 #[derive(Copy, Clone)]
 pub struct textscreen_t {
     pub mission: GameMission_t,
-    pub episode: i32,
-    pub level: i32,
+    pub episode: usize,
+    pub level: usize,
     pub background: &'static str,
     pub text: &'static str,
 }
@@ -2357,8 +2357,9 @@ pub struct wbplayerstruct_t {
 pub struct wbstartstruct_t {
     pub epsd: usize,
     pub didsecret: bool,
-    pub last: i32,
-    pub next: i32,
+    /// Map numbers counted from 0 of the finished and the next level.
+    pub last: usize,
+    pub next: usize,
     pub maxkills: i32,
     pub maxitems: i32,
     pub maxsecret: i32,

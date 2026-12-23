@@ -589,8 +589,8 @@ pub fn P_ReadSaveGameHeader(g: &mut GameState) -> bool {
         return false;
     }
     g.rules.gameskill = skill_t::from_i32(saveg_read8(g) as i32);
-    g.rules.gameepisode = saveg_read8(g) as i32;
-    g.rules.gamemap = saveg_read8(g) as i32;
+    g.rules.gameepisode = saveg_read8(g) as usize;
+    g.rules.gamemap = saveg_read8(g) as usize;
     for i in 0..MAXPLAYERS {
         g.world.roster.playeringame[i] = (saveg_read8(g)) != 0;
     }

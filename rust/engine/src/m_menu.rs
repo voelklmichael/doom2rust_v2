@@ -788,7 +788,7 @@ pub fn M_Episode(g: &mut GameState, choice: usize) {
     if g.doomstat.gamemode == registered && choice > 2 {
         host_eprintln!(g, "M_Episode: 4th episode requires UltimateDOOM");
     }
-    g.ui.menu.epi = choice as i32;
+    g.ui.menu.epi = choice;
     M_SetupNextMenu(g, MENU_NEW);
 }
 pub fn M_DrawOptions(g: &mut GameState) {
@@ -1570,7 +1570,7 @@ pub struct MMenuState {
 
     currentMenu: usize,
     menus: Vec<menu_t>,
-    epi: i32,
+    epi: usize,
 }
 impl MMenuState {
     pub const fn new() -> Self {

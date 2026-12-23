@@ -100,29 +100,23 @@ pub fn ST_Responder(g: &mut GameState, ev: &Event) -> bool {
                     Some("Very Happy Ammo Added");
             } else if cht_CheckCheat(&mut g.ui.status_bar.cheat_mus, typed) {
                 let mut buf: [u8; 3] = [0; 3];
-                let musnum: i32;
+                let musnum: usize;
                 g.world.roster.players[g.ui.status_bar.plyr].message = Some("Music Change");
                 cht_GetParam(&g.ui.status_bar.cheat_mus, &mut buf);
                 if g.doomstat.gamemode == commercial || g.doomstat.gameversion < exe_ultimate {
-                    musnum =
-                        mus_runnin + (buf[0_usize] as i32 - '0' as i32) * 10 + buf[1_usize] as i32
-                            - '0' as i32
-                            - 1;
-                    if (buf[0_usize] as i32 - '0' as i32) * 10 + buf[1_usize] as i32 - '0' as i32
-                        > 35
-                    {
+                    let number = (buf[0] as i32 - '0' as i32) * 10 + buf[1] as i32 - '0' as i32;
+                    // other characters give numbers that wrap to an invalid track
+                    musnum = mus_runnin.wrapping_add((number - 1) as usize);
+                    if number > 35 {
                         g.world.roster.players[g.ui.status_bar.plyr].message =
                             Some("IMPOSSIBLE SELECTION");
                     } else {
                         S_ChangeMusic(g, musnum, true);
                     }
                 } else {
-                    musnum = mus_e1m1
-                        + (buf[0_usize] as i32 - '1' as i32) * 9
-                        + (buf[1_usize] as i32 - '1' as i32);
-                    if (buf[0_usize] as i32 - '1' as i32) * 9 + buf[1_usize] as i32 - '1' as i32
-                        > 31
-                    {
+                    let number = (buf[0] as i32 - '1' as i32) * 9 + buf[1] as i32 - '1' as i32;
+                    musnum = mus_e1m1.wrapping_add(number as usize);
+                    if number > 31 {
                         g.world.roster.players[g.ui.status_bar.plyr].message =
                             Some("IMPOSSIBLE SELECTION");
                     } else {
@@ -242,7 +236,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &Event) -> bool {
             g.world.roster.players[g.ui.status_bar.plyr].message = Some("Changing Level...");
             {
                 let __a0 = g.rules.gameskill;
-                G_DeferedInitNew(g, __a0, epsd, map);
+                G_DeferedInitNew(g, __a0, epsd as usize, map as usize);
             };
         }
     }

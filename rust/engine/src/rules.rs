@@ -4,8 +4,8 @@ use crate::types::*;
 pub struct GameRules {
     pub gameskill: skill_t,
     pub respawnmonsters: bool,
-    pub gameepisode: i32,
-    pub gamemap: i32,
+    pub gameepisode: usize,
+    pub gamemap: usize,
     pub netgame: bool,
     pub deathmatch: i32,
     pub timelimit: i32,

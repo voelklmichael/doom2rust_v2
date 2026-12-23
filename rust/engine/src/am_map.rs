@@ -214,11 +214,9 @@ pub fn AM_Start(g: &mut GameState) {
         AM_Stop(g);
     }
     g.ui.automap.stopped = false;
-    if g.ui.automap.lastlevel != g.rules.gamemap || g.ui.automap.lastepisode != g.rules.gameepisode
-    {
+    if g.ui.automap.lastlevel != Some((g.rules.gameepisode, g.rules.gamemap)) {
         AM_LevelInit(&mut g.overlay());
-        g.ui.automap.lastlevel = g.rules.gamemap;
-        g.ui.automap.lastepisode = g.rules.gameepisode;
+        g.ui.automap.lastlevel = Some((g.rules.gameepisode, g.rules.gamemap));
     }
     AM_initVariables(g);
     AM_loadPics(&mut g.overlay());
@@ -978,8 +976,8 @@ pub struct AmMapState {
     #[deprecated(note = "C compatibility: leftover debug counter of am_map.c")]
     fuck: i32,
     bigstate: i32,
-    lastepisode: i32,
-    lastlevel: i32,
+    /// Episode and map the map view was last set up for.
+    lastlevel: Option<(usize, usize)>,
 
     cheating: i32,
     grid: i32,
@@ -1032,8 +1030,7 @@ impl AmMapState {
         Self {
             fuck: 0,
             bigstate: 0,
-            lastepisode: -1,
-            lastlevel: -1,
+            lastlevel: None,
 
             cheating: 0,
             grid: 0,
