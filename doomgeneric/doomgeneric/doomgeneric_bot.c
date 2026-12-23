@@ -683,7 +683,7 @@ static int item_wanted(int i)
     if (!nocheat()) return 1;
     if (cur_tic < item_later[i]) return 0;
     player_t *p = &players[consoleplayer];
-    if (item_later[i] && !mons_left() && !(is_health(items[i].spr) && p->health < 60)) return 0;      // it was refused once (full) and the level is clear: it may stay
+    if (item_later[i] && !mons_left() && all_done_tic && cur_tic - all_done_tic > 5000 && !(is_health(items[i].spr) && p->health < 60)) return 0;      // it was refused once (full) and the level is clear: it may stay
     switch (items[i].spr) {
     case SPR_STIM: return p->health < 100 && (p->health <= 88 || !mons_left());
     case SPR_MEDI: return p->health < 100 && (p->health <= 72 || !mons_left());      // while there are monsters: only when it is not wasted
@@ -727,6 +727,14 @@ static int use_ok(void)
     sector_t *sc = lines[bl].backsector; if (!sc || FI(sc->ceilingheight - sc->floorheight) < 56) return 1;
     vldoor_t *d = sc->specialdata; return d && d->direction == -1;
 }
+// DG_BOT_BIAS="x,y,w;x,y,w": things within 450 units of x,y count as w units further away (negative: nearer). Shapes the route
+static int route_bias(int x, int y)
+{
+    static int n = -1, bx[32], by[32], bw[32];
+    if (n < 0) { n = 0; const char *e = getenv("DG_BOT_BIAS"); while (e && *e && n < 32) { if (sscanf(e, "%d,%d,%d", &bx[n], &by[n], &bw[n]) == 3) n++; e = strchr(e, ';'); if (e) e++; } }
+    int b = 0; for (int i = 0; i < n; i++) if (hypot(x - bx[i], y - by[i]) < 450) b += bw[i];
+    return b;
+}
 static int pick_goal(int stage)
 {
     player_t *p = &players[consoleplayer]; mobj_t *mo = p->mo;
@@ -754,7 +762,7 @@ static int pick_goal(int stage)
             if (need) continue;
         }
         if (nocheat() && gameepisode == 1 && gamemap == 8 && items[i].spr == SPR_PINS) { if (c >= 0 && dist[c] < (1 << 30) && best < 0) { bd = 900000; best = i; bc = c; } continue; }      // invisibility: right before the end room
-        if (c >= 0 && dist[c] < bd) { bd = dist[c]; best = i; bc = c; }
+        if (c >= 0 && dist[c] < (1 << 30)) { int dc = dist[c] + route_bias(items[i].x, items[i].y); if (dc < 1) dc = 1 + dist[c] / 50; if (dc < bd) { bd = dc; best = i; bc = c; } }
     }
     pick_cost = bd < 0 ? bd + 1000000 : bd; if (bd < 0) pick_cost = pick_cost / 10;
     if (stage == 0 && best >= 0) { goal_kind = G_ITEM; goal_idx = best; goal_cell = bc; goal_fx = items[best].x; goal_fy = items[best].y; return 1; }
@@ -926,6 +934,14 @@ static void turn_to(long tic, double want_deg, int run)
 }
 static int face_travel;    // a closed door is ahead: look where we go
 // how close do the shots in the air come if we go this way for the next 24 tics?
+// dodging costs time (it keeps the bot from closing in and aiming): only against the big ones, or when badly hurt
+static double evade(void)
+{
+    static double w = -1; static long until; if (w < 0) w = tp(31, "P_EVADE", 1);
+    int big = aim_mo && aim_mo->type != MT_BARREL && aim_mo->info->spawnhealth >= (int)tp(34, "P_EVADEHP", 1000);
+    if (big || players[consoleplayer].health < tp(35, "P_EVADELOW", 35)) until = cur_tic + 70;
+    return cur_tic < until ? w : 0;
+}
 static double shot_cost(double vx, double vy)
 {
     mobj_t *mo = players[consoleplayer].mo; double px = mo->x / 65536.0, py = mo->y / 65536.0, mx = mo->momx / 65536.0, my = mo->momy / 65536.0;
@@ -962,7 +978,7 @@ static void drive(long tic, double tx, double ty, double vmax)
             double back = ad < tp(18, "P_KEEP", 160) ? -8 : 0, sx = -uy * side * 10 + ux * back, sy = ux * side * 10 + uy * back;
             if (los_clear(px, py, px + sx * 3, py + sy * 3) && floor_clear(px, py, px + sx * 3, py + sy * 3)) { wx = sx; wy = sy; }
             else { side = -side; flip = tic; }
-            double w = tp(31, "P_EVADE", 1);
+            double w = evade();
             if (w > 0) {      // look at the shots in the air: take the direction that stays clear of them
                 double bx = wx, by = wy, bc = 1e18; static double ox, oy;
                 for (int k = 0; k < 17; k++) {
@@ -976,14 +992,14 @@ static void drive(long tic, double tx, double ty, double vmax)
                 }
                 wx = ox = bx; wy = oy = by;
             }
-        } else if (v > 4 && !timed_run && tp(31, "P_EVADE", 1) > 0 && !in_end_room()) {      // on the way somewhere: leave the line of a shot that would hit
+        } else if (v > 4 && !timed_run && evade() > 0 && !in_end_room()) {      // on the way somewhere: leave the line of a shot that would hit
             double c0 = shot_cost(wx, wy);
             if (c0 > 4) {
-                double bc = c0 * tp(31, "P_EVADE", 1), bx = wx, by = wy;
+                double bc = c0 * evade(), bx = wx, by = wy;
                 for (int k = 0; k < 16; k++) {
                     double vx = 14 * cos(k * M_PI / 8), vy = 14 * sin(k * M_PI / 8);
                     if (!(los_clear(px, py, px + vx * 3, py + vy * 3) && floor_clear(px, py, px + vx * 3, py + vy * 3))) continue;
-                    double c = shot_cost(vx, vy) * tp(31, "P_EVADE", 1) + hypot(vx - wx, vy - wy) / 3; if (c < bc) { bc = c; bx = vx; by = vy; }
+                    double c = shot_cost(vx, vy) * evade() + hypot(vx - wx, vy - wy) / 3; if (c < bc) { bc = c; bx = vx; by = vy; }
                 }
                 wx = bx; wy = by;
             }
@@ -1300,13 +1316,16 @@ static int boss_later(mobj_t *m)
     for (int i = 0; i < nmons; i++) if (mons[i].mo != m && mon_alive(mons[i].mo) && mons[i].fails <= 4) return 1;
     return 0;
 }
+static int route_bias(int x, int y);
 static int nearest_reachable_kill(int *cost)
 {
     int bi = -1, bc = -1, bd = 1 << 30;
     for (int i = 0; i < nmons; i++) {
         mobj_t *m = mons[i].mo; if (!mon_alive(m) || cur_tic < mons[i].skip_until || mons[i].fails > 4 || boss_later(m)) continue;
         int c = best_cell_near(FI(m->x), FI(m->y), 56);
-        if (c >= 0 && dist[c] < bd && cell_sees(c, m)) { bd = dist[c]; bi = i; bc = c; }
+        if (c < 0 || dist[c] >= (1 << 30)) continue;
+        int dc = dist[c] + route_bias(FI(m->x), FI(m->y)); if (dc < 1) dc = 1 + dist[c] / 50;
+        if (dc < bd && cell_sees(c, m)) { bd = dc; bi = i; bc = c; }
     }
     if (bi < 0) return 0;
     *cost = bd; goal_kind = G_KILL; goal_idx = bi; goal_cell = bc; goal_fx = FI(mons[bi].mo->x); goal_fy = FI(mons[bi].mo->y); return 1;
@@ -1396,7 +1415,8 @@ static void plan_goal(long tic)
             int left = 0; for (int i = 0; i < nitems; i++) left += !items[i].done && !items[i].extra && item_wanted(i);
             if (kill_mode()) for (int i = 0; i < nmons; i++) left += mon_alive(mons[i].mo);
             if (nocheat() && all_done_tic && cur_tic - all_done_tic > (long)tp(30, "P_TAIL", 1500)) left = 0;      // everything counted is done: leftovers and levers only for so long
-            if (!left && !tele_open) {
+            if (!left && all_done_tic && cur_tic - all_done_tic < 5000 && nocheat()) { pass_mode = 1; allow_drop = 0; dijkstra(start); got = pick_goal(0); }      // but what can be had without a lever is taken along
+            if (!got && !left && !tele_open) {
                 exit_ok = 1; rebuild(); okc[start] = 1;
                 for (int ps = 1; ps < 3 && !got; ps++) { pass_mode = ps ? 1 : 0; allow_drop = ps == 2; dijkstra(start); got = pick_goal(2); }
                 if (!got) { exit_ok = 0; rebuild(); okc[start] = 1; }
@@ -1882,8 +1902,30 @@ static void typestr(long t, const char *s)
     phase_tic = t;
 }
 
+// DG_BOT_EVENTS=<file>: which lever moved which sectors, kills and items, for looking at a finished recording
+static void log_events(long tic)
+{
+    static FILE *f; static int init, lm, lk, li; static unsigned char mv[4096];
+    if (!init) { init = 1; const char *e = getenv("DG_BOT_EVENTS"); if (e) f = fopen(e, "w"); }
+    if (!f || gamestate != GS_LEVEL || !players[consoleplayer].mo) return;
+    player_t *p = &players[consoleplayer]; int px = FI(p->mo->x), py = FI(p->mo->y);
+    if (gameepisode * 10 + gamemap != lm) { lm = gameepisode * 10 + gamemap; lk = li = 0; memset(mv, 0, sizeof mv); fprintf(f, "%ld level %d\n", tic, lm); }
+    if (p->killcount != lk) { lk = p->killcount; fprintf(f, "%ld kill %d at %d %d\n", tic, lk, px, py); }
+    if (p->itemcount != li) { li = p->itemcount; fprintf(f, "%ld item %d at %d %d\n", tic, li, px, py); }
+    for (int i = 0; i < numsectors && i < 4096; i++) {
+        int m = sectors[i].specialdata != NULL;
+        if (m && !mv[i] && sectors[i].tag) {
+            int bl = -1; double bd = 1e9;
+            for (int k = 0; k < numlines; k++) if (lines[k].tag == sectors[i].tag) { double x = (FI(lines[k].v1->x) + FI(lines[k].v2->x)) / 2.0 - px, y = (FI(lines[k].v1->y) + FI(lines[k].v2->y)) / 2.0 - py; if (hypot(x, y) < bd) { bd = hypot(x, y); bl = k; } }
+            fprintf(f, "%ld line %d d=%.0f moves sector %d tag %d at %d %d\n", tic, bl, bd, i, sectors[i].tag, px, py);
+        }
+        mv[i] = m;
+    }
+    fflush(f);
+}
 static void bot_tick(long tic)
 {
+    log_events(tic);
     static int started;
     if (!started) {
         started = 1;

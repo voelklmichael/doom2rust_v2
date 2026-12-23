@@ -17,8 +17,10 @@ WAD = os.environ.get('DG_WAD', os.path.expanduser('~/Downloads/Doom1.WAD' if ep 
 ORDER = {1: [1, 2, 3, 9, 4, 5, 6, 7, 8], 2: [1, 2, 3, 4, 5, 9, 6, 7, 8], 3: [1, 2, 3, 4, 5, 6, 9, 7, 8]}[ep]   # secret level after its secret exit
 SECRET = {1: 3, 2: 5, 3: 6}[ep]
 sp = {'P_RLOOK': [140, 180, 220, 260, 320], 'P_DIV': [4, 5, 6, 7], 'P_LEDGE': [5, 7, 9, 12], 'P_RELAX': [100, 200, 350, 600], 'P_PLAN': [35, 50, 70, 105, 140], 'P_HOLD': [350, 500, 700, 900],
-      'P_KPREF': [0.7, 1, 1.5, 2.5], 'P_LOWHP': [35, 45, 60, 75], 'P_SGDIST': [300, 500, 800], 'P_DODGE': [10, 18, 26], 'P_KEEP': [100, 160, 260, 400, 600], 'P_PLASMA': [150, 400, 400, 1000], 'P_BIGROCKET': [150, 200, 300, 99999], 'P_EVADE': [0, 1, 1, 3], 'P_BFG': [0, 300, 500, 800], 'P_TAIL': [300, 1500, 1500, 3000]}
+      'P_KPREF': [0.7, 1, 1.5, 2.5], 'P_LOWHP': [35, 45, 60, 75], 'P_SGDIST': [300, 500, 800], 'P_DODGE': [10, 18, 26], 'P_KEEP': [100, 160, 260, 400, 600], 'P_PLASMA': [150, 400, 400, 1000], 'P_BIGROCKET': [150, 200, 300, 99999], 'P_EVADE': [0, 1, 1, 3], 'P_EVADEHP': [150, 400, 1000, 1000], 'P_EVADELOW': [0, 35, 50], 'P_BFG': [0, 300, 500, 800], 'P_TAIL': [300, 1500, 1500, 3000]}
 os.makedirs(out, exist_ok=True)
+try: HINTS = json.load(open(ROOT + '/oracle/plans/hints.json'))
+except OSError: HINTS = {}
 def log(*a):
     s = ' '.join(map(str, a)); print(s, flush=True); open(out + '/log.txt', 'a').write(s + '\n')
 def run(m, prefix, start, i, lim=None):
@@ -29,6 +31,11 @@ def run(m, prefix, start, i, lim=None):
     e = dict(os.environ, DG_BOT_NOCHEAT='1', DG_BOT_FAST='1', DG_BOT_KILL='1', DG_NORENDER='1', DG_TICS=str(start + (lim or LIM)), DG_BOT_MAP=f'{ep}{m}', DG_BOTOUT=f + '.txt', DG_BOTLOG=f + '.log', **{k: str(v) for k, v in par.items()})
     plan = f'{ROOT}/oracle/plans/nc_e{ep}m{m}.txt'
     if not os.path.exists(plan): plan = f'{ROOT}/oracle/plans/e{ep}m{m}.txt'
+    h = HINTS.get(f'e{ep}m{m}', []); toks = open(plan).read().split() if os.path.exists(plan) else []
+    if h and i % 100 and rnd.random() < .65:      # levers that mattered in an earlier recording: some of them first, or anywhere earlier in the plan
+        pick = [str(x) for x in rnd.sample(h, rnd.randint(1, min(4, len(h))))]; toks = [t for t in toks if t not in pick]
+        for x in pick: toks.insert(0 if rnd.random() < .5 else rnd.randint(0, len(toks)), x)
+        plan = f + '.plan'; open(plan, 'w').write(' '.join(toks) + '\n')
     if os.path.exists(plan): e['DG_BOT_PLAN'] = plan
     if m == SECRET: e['DG_BOT_SECRET'] = '1'
     if ep > 1: e['DG_BOT_EPISODE'] = str(ep)
@@ -50,7 +57,7 @@ def score(r, start):       # smaller is better
     k, i = frac(r['kills']), frac(r['items'])
     if not full(r): return ({'exit': 1}.get(r['result'], 2), -(k[0] + i[0]))
     hp = int(r['health']); t = int(r['exit']) - start
-    return (0, r['owed'] * 3000 + t + max(0, 80 - hp) * 30 + max(0, 100 - int(r['armor'])) * 4 + max(0, 30 - int(r['shells'])) * 20)
+    return (0, r['owed'] * 20000 + t + max(0, 80 - hp) * 30 + max(0, 100 - int(r['armor'])) * 4 + max(0, 30 - int(r['shells'])) * 20)
 def progress(r):        # bigger is better: state at the end of a stretch
     if r.get('result') != 'timeout': return -1e9
     k, i = frac(r['kills']), frac(r['items'])
@@ -59,16 +66,17 @@ def progress(r):        # bigger is better: state at the end of a stretch
 def clean(rs, keep=()):
     for r in rs:
         if r['file'] in keep: continue
-        for x in ('txt', 'log', 'out', 'state', 'end'):
+        for x in ('txt', 'log', 'out', 'state', 'end', 'plan'):
             if os.path.exists(f'{r["file"]}.{x}'): os.remove(f'{r["file"]}.{x}')
 def play(m, prefix, start):
     first = [(prefix, start)]
     if opt.get('RESUME'):      # RESUME=<checkpoint file t_<map>_*.txt>,<tic>: go on inside the first level
         f, t = opt.pop('RESUME').rsplit(',', 1); first = [(os.path.abspath(f), int(t))]
+    cur = 125 if ep > 1 and m == 8 else SEG; calm = 0      # length of a stretch: shorter where many die
     hist = [first]; best = -1e9; stale = 0; tries = 0; backs = 0; again = 0; at = -1; last = []
-    while len(hist) < int(opt.get('HIST', 90)):
+    while len(hist) < int(opt.get('HIST', 400)):
         states = hist[-1]; tries += 1; n = max(2, N // len(states))
-        end = states[0][0] and os.path.exists(states[0][0][:-4] + '.end'); seg = 100 if end else SEG
+        end = states[0][0] and os.path.exists(states[0][0][:-4] + '.end'); seg = 100 if end else cur; n = n if cur == SEG else n * 2
         jobs = [(p, s, tries * 1000 + k * 100 + i) for k, (p, s) in enumerate(states) for i in range(n)]
         with ThreadPoolExecutor(W) as ex: res = list(ex.map(lambda j: run(m, j[0], j[1], j[2], seg), jobs))
         for r in res: r['now'] = r['start'] + seg
@@ -95,18 +103,20 @@ def play(m, prefix, start):
             if again <= 15: continue
         if len(alive) * 4 < len(res):        # nearly all dead: go back, further each time
             backs += 1
-            if backs > int(opt.get('BACKS', 12)): return [b], res
-            back = min(1 + backs // 2, 5); hist = hist[:max(1, len(hist) - back)]; log(f'   back {back} stretches'); clean(res); continue
+            if backs > int(opt.get('BACKS', 25)): return [b], res
+            cur = max(125, cur // 2); calm = 0; back = min(1 + backs // 2, 5); hist = hist[:max(1, len(hist) - back)]; log(f'   back {back} stretches'); clean(res); continue
         ins = sorted((r for r in alive if r.get('endroom') == '1'), key=lambda r: int(r['health']) + int(r['armor']) * .5 - int(r['mhp']) * .35, reverse=True)
         if ins and any(r.get('endroom') == '1' for r in alive[:BEAM + 3]) or (ins and end): alive = ins; b = ins[0]; log('   end room: health', b['health'], 'armour', b['armor'], 'monster health', b['mhp'], 'kills', b['kills'], b['par'])
+        calm = calm + 1 if dead * 10 < len(res) else 0
+        if calm >= 4 and cur < SEG and not (ep > 1 and m == 8): cur = min(SEG, cur * 2); calm = 0
         g = frac(b['kills'])[0] + frac(b['items'])[0] + b['touched'] * .2 - int(b.get('mhp', 0)) * .004
-        stale = 0 if g > best else stale + 1; best = max(best, g)
+        stale = 0 if g > best else stale + seg / SEG; best = max(best, g)
         if stale >= int(opt.get('STALE', 10)): log('   no progress'); return [b], res
         new = alive[:BEAM]; clean(res, {r['file'] for r in new}); hist.append([(r['file'] + '.txt', r['now']) for r in new])
         for r in new:
             if r.get('endroom') == '1': open(r['file'] + '.end', 'w').close()
-        if len(hist) > 8:
-            for f, _ in hist[-8]: 
+        if len(hist) > 14:
+            for f, _ in hist[-14]: 
                 if f and '/t_' in f: clean([{'file': f[:-4]}])
     return [b], []
 prefix, start = None, 0

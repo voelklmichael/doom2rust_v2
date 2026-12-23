@@ -36,7 +36,7 @@ wad=${DG_WAD:-$HOME/Downloads/Doom1.WAD}
 [ -f "$wad" ] || wad=/run/user/1000/doc/2d83d3b0/Downloads/Doom1.WAD
 # e2*/e3* scenarios need the registered game: $DG_FULLWAD, default DOOM.WAD from ~/Downloads; skipped without it
 fullwad=${DG_FULLWAD:-$HOME/Downloads/DOOM.WAD}
-wad_for() { case $1 in e2m*|e3m*|episode2|episode3) echo "$fullwad";; *) echo "$wad";; esac; }
+wad_for() { case $1 in e2m*|e3m*|episode2|episode3) echo "$fullwad";; doom2_*) echo "$wad2";; *) echo "$wad";; esac; }
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 
@@ -58,8 +58,6 @@ wad2=${DG_WAD2:-$HOME/Downloads/DOOM2.WAD}
 run() {
   local bin=$root/doomgeneric/doomgeneric/doomgeneric_headless
   [ "$1" = rust ] && bin=$root/rust/target/release/doomgeneric_headless
-  local iwad=$wad
-  case $2 in doom2_*) iwad=$wad2;; esac
   local d; d=$(mktemp -d -p "$out")
   (cd "$d" && DG_TICS=$(cat "$root/oracle/$2.tics") DG_INPUT=$root/oracle/$2.txt DG_TRACE=$3 \
      "$bin" -iwad "$(wad_for "$2")" >/dev/null 2>&1)
