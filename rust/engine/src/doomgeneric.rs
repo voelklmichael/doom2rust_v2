@@ -5,17 +5,17 @@ use crate::prelude::*;
 use crate::types::*;
 pub fn doomgeneric_create(g: &mut GameState, config: crate::config::Config) {
     g.config = config;
-    g.doomgeneric.DG_ScreenBuffer = vec![0; (DOOMGENERIC_RESX * DOOMGENERIC_RESY) as usize];
+    g.doomgeneric.dg_screen_buffer = vec![0; (DOOMGENERIC_RESX * DOOMGENERIC_RESY) as usize];
     doom_main(g);
 }
 
 pub struct DoomgenericState {
-    pub DG_ScreenBuffer: Vec<Pixel>,
+    pub dg_screen_buffer: Vec<Pixel>,
 }
 impl DoomgenericState {
     pub const fn new() -> Self {
         Self {
-            DG_ScreenBuffer: Vec::new(),
+            dg_screen_buffer: Vec::new(),
         }
     }
 }

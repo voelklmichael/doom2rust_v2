@@ -51,7 +51,7 @@ pub fn calc_height(g: &mut Sim, player: PlayerRef) {
     let angle: i32 = (FINEANGLES / 20 * g.world.thinkers.leveltime) & FINEMASK;
     let bob: Fixed =
         (player.get(&g.world.roster).bob / Fixed(2).0) * crate::tables::FINESINE[angle as usize];
-    if player.get(&g.world.roster).playerstate == PST_LIVE {
+    if player.get(&g.world.roster).playerstate == PstLive {
         let delta = player.get(&g.world.roster).deltaviewheight;
         player.get_mut(&mut g.world.roster).viewheight += delta;
         if player.get(&g.world.roster).viewheight > VIEWHEIGHT {
@@ -195,7 +195,7 @@ pub fn death_think(g: &mut Sim, player: PlayerRef) {
         player.get_mut(&mut g.world.roster).damagecount -= 1;
     }
     if player.get(&g.world.roster).cmd.buttons & BT_USE != 0 {
-        player.get_mut(&mut g.world.roster).playerstate = PST_REBORN;
+        player.get_mut(&mut g.world.roster).playerstate = PstReborn;
     }
 }
 pub fn player_think(g: &mut Sim, player: PlayerRef) {
@@ -219,7 +219,7 @@ pub fn player_think(g: &mut Sim, player: PlayerRef) {
             .mobj_mut(player.get(&g.world.roster).mo)
             .flags &= !(MF_JUSTATTACKED);
     }
-    if player.get(&g.world.roster).playerstate == PST_DEAD {
+    if player.get(&g.world.roster).playerstate == PstDead {
         death_think(g, player);
         return;
     }
@@ -256,23 +256,23 @@ pub fn player_think(g: &mut Sim, player: PlayerRef) {
         let mut newweapon: Weapontype = weapon_for_number(
             (player.get(&g.world.roster).cmd.buttons & BT_WEAPONMASK) >> BT_WEAPONSHIFT,
         );
-        if newweapon == wp_fist
-            && player.get(&g.world.roster).weaponowned[wp_chainsaw]
-            && !(player.get(&g.world.roster).readyweapon == wp_chainsaw
-                && player.get(&g.world.roster).powers[pw_strength] != 0)
+        if newweapon == WpFist
+            && player.get(&g.world.roster).weaponowned[WpChainsaw]
+            && !(player.get(&g.world.roster).readyweapon == WpChainsaw
+                && player.get(&g.world.roster).powers[PwStrength] != 0)
         {
-            newweapon = wp_chainsaw;
+            newweapon = WpChainsaw;
         }
-        if g.doomstat.gamemode == commercial
-            && newweapon == wp_shotgun
-            && player.get(&g.world.roster).weaponowned[wp_supershotgun]
-            && player.get(&g.world.roster).readyweapon != wp_supershotgun
+        if g.doomstat.gamemode == Commercial
+            && newweapon == WpShotgun
+            && player.get(&g.world.roster).weaponowned[WpSupershotgun]
+            && player.get(&g.world.roster).readyweapon != WpSupershotgun
         {
-            newweapon = wp_supershotgun;
+            newweapon = WpSupershotgun;
         }
         if player.get(&g.world.roster).weaponowned[newweapon as usize]
             && newweapon != player.get(&g.world.roster).readyweapon
-            && (newweapon != wp_plasma && newweapon != wp_bfg || g.doomstat.gamemode != shareware)
+            && (newweapon != WpPlasma && newweapon != WpBfg || g.doomstat.gamemode != Shareware)
         {
             player.get_mut(&mut g.world.roster).pendingweapon = newweapon;
         }
@@ -286,26 +286,26 @@ pub fn player_think(g: &mut Sim, player: PlayerRef) {
         player.get_mut(&mut g.world.roster).usedown = false;
     }
     move_psprites(g, player);
-    if player.get(&g.world.roster).powers[pw_strength] != 0 {
-        player.get_mut(&mut g.world.roster).powers[pw_strength] += 1;
+    if player.get(&g.world.roster).powers[PwStrength] != 0 {
+        player.get_mut(&mut g.world.roster).powers[PwStrength] += 1;
     }
-    if player.get(&g.world.roster).powers[pw_invulnerability] != 0 {
-        player.get_mut(&mut g.world.roster).powers[pw_invulnerability] -= 1;
+    if player.get(&g.world.roster).powers[PwInvulnerability] != 0 {
+        player.get_mut(&mut g.world.roster).powers[PwInvulnerability] -= 1;
     }
-    if player.get(&g.world.roster).powers[pw_invisibility] != 0 {
-        player.get_mut(&mut g.world.roster).powers[pw_invisibility] -= 1;
-        if player.get(&g.world.roster).powers[pw_invisibility] == 0 {
+    if player.get(&g.world.roster).powers[PwInvisibility] != 0 {
+        player.get_mut(&mut g.world.roster).powers[PwInvisibility] -= 1;
+        if player.get(&g.world.roster).powers[PwInvisibility] == 0 {
             g.world
                 .thinkers
                 .mobj_mut(player.get(&g.world.roster).mo)
                 .flags &= !(MF_SHADOW);
         }
     }
-    if player.get(&g.world.roster).powers[pw_infrared] != 0 {
-        player.get_mut(&mut g.world.roster).powers[pw_infrared] -= 1;
+    if player.get(&g.world.roster).powers[PwInfrared] != 0 {
+        player.get_mut(&mut g.world.roster).powers[PwInfrared] -= 1;
     }
-    if player.get(&g.world.roster).powers[pw_ironfeet] != 0 {
-        player.get_mut(&mut g.world.roster).powers[pw_ironfeet] -= 1;
+    if player.get(&g.world.roster).powers[PwIronfeet] != 0 {
+        player.get_mut(&mut g.world.roster).powers[PwIronfeet] -= 1;
     }
     if player.get(&g.world.roster).damagecount != 0 {
         player.get_mut(&mut g.world.roster).damagecount -= 1;
@@ -313,17 +313,17 @@ pub fn player_think(g: &mut Sim, player: PlayerRef) {
     if player.get(&g.world.roster).bonuscount != 0 {
         player.get_mut(&mut g.world.roster).bonuscount -= 1;
     }
-    if player.get(&g.world.roster).powers[pw_invulnerability] != 0 {
-        if player.get(&g.world.roster).powers[pw_invulnerability] > 4 * 32
-            || player.get(&g.world.roster).powers[pw_invulnerability] & 8 != 0
+    if player.get(&g.world.roster).powers[PwInvulnerability] != 0 {
+        if player.get(&g.world.roster).powers[PwInvulnerability] > 4 * 32
+            || player.get(&g.world.roster).powers[PwInvulnerability] & 8 != 0
         {
             player.get_mut(&mut g.world.roster).fixedcolormap = INVERSECOLORMAP;
         } else {
             player.get_mut(&mut g.world.roster).fixedcolormap = 0;
         }
-    } else if player.get(&g.world.roster).powers[pw_infrared] != 0 {
-        if player.get(&g.world.roster).powers[pw_infrared] > 4 * 32
-            || player.get(&g.world.roster).powers[pw_infrared] & 8 != 0
+    } else if player.get(&g.world.roster).powers[PwInfrared] != 0 {
+        if player.get(&g.world.roster).powers[PwInfrared] > 4 * 32
+            || player.get(&g.world.roster).powers[PwInfrared] & 8 != 0
         {
             player.get_mut(&mut g.world.roster).fixedcolormap = 1;
         } else {
@@ -346,13 +346,13 @@ impl PUserState {
 /// The weapon of a 3 bit weapon number in the buttons.
 fn weapon_for_number(number: u8) -> Weapontype {
     match number {
-        0 => wp_fist,
-        1 => wp_pistol,
-        2 => wp_shotgun,
-        3 => wp_chaingun,
-        4 => wp_missile,
-        5 => wp_plasma,
-        6 => wp_bfg,
-        _ => wp_chainsaw,
+        0 => WpFist,
+        1 => WpPistol,
+        2 => WpShotgun,
+        3 => WpChaingun,
+        4 => WpMissile,
+        5 => WpPlasma,
+        6 => WpBfg,
+        _ => WpChainsaw,
     }
 }

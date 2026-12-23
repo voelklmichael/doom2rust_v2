@@ -2,7 +2,7 @@
 use crate::game::GameState;
 use crate::types::*;
 pub fn sounds_static_init(g: &mut GameState) {
-    g.sounds.S_sfx = [
+    g.sounds.s_sfx = [
         SfxinfoStruct {
             name: *b"none\0\0\0\0\0",
             priority: 0,
@@ -694,7 +694,7 @@ pub fn sounds_static_init(g: &mut GameState) {
         SfxinfoStruct {
             name: *b"chgun\0\0\0\0",
             priority: 64,
-            link: Some(sfx_pistol),
+            link: Some(SFX_PISTOL),
             volume: 0,
             usefulness: 0,
             lumpnum: 0,
@@ -879,13 +879,13 @@ pub fn sounds_static_init(g: &mut GameState) {
 }
 
 pub struct SoundsState {
-    pub S_music: [Musicinfo; 68],
-    pub S_sfx: [SfxinfoStruct; 109],
+    pub s_music: [Musicinfo; 68],
+    pub s_sfx: [SfxinfoStruct; 109],
 }
 impl SoundsState {
     pub const fn new() -> Self {
         Self {
-            S_music: [
+            s_music: [
                 Musicinfo {
                     name: "",
                     lumpnum: 0,
@@ -1227,7 +1227,7 @@ impl SoundsState {
                     handle: 0,
                 },
             ],
-            S_sfx: [SfxinfoStruct {
+            s_sfx: [SfxinfoStruct {
                 name: [0; 9],
                 priority: 0,
                 link: None,

@@ -3,7 +3,7 @@ use crate::game::GameState;
 use crate::prelude::*;
 use crate::renderer::Scene;
 use crate::types::{
-    commercial, Byte, Fixed, FRACBITS, FUZZOFF, FUZZTABLE, SBARHEIGHT, SCREENHEIGHT, SCREENWIDTH,
+    Byte, Commercial, Fixed, FRACBITS, FUZZOFF, FUZZTABLE, SBARHEIGHT, SCREENHEIGHT, SCREENWIDTH,
 };
 use crate::v_video::{restore_buffer, use_screen, v_draw_patch, Screen};
 use crate::w_wad::get_num_for_name;
@@ -252,7 +252,7 @@ pub fn fill_back_screen(g: &mut GameState) {
     if g.v_video.background.is_empty() {
         g.v_video.background = vec![0u8; (SCREENWIDTH * (SCREENHEIGHT - SBARHEIGHT)) as usize];
     }
-    let name = if g.doomstat.gamemode == commercial {
+    let name = if g.doomstat.gamemode == Commercial {
         name2
     } else {
         name1

@@ -219,19 +219,19 @@ fn check_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
                     .thinkers
                     .mobj(g.world.thinkers.mobj(clip.thing).target)
                     .type_0
-                    == MT_KNIGHT
-                    && g.world.thinkers.mobj(thing).type_0 == MT_BRUISER
+                    == MtKnight
+                    && g.world.thinkers.mobj(thing).type_0 == MtBruiser
                 || g.world
                     .thinkers
                     .mobj(g.world.thinkers.mobj(clip.thing).target)
                     .type_0
-                    == MT_BRUISER
-                    && g.world.thinkers.mobj(thing).type_0 == MT_KNIGHT)
+                    == MtBruiser
+                    && g.world.thinkers.mobj(thing).type_0 == MtKnight)
         {
             if thing == g.world.thinkers.mobj(clip.thing).target {
                 return true;
             }
-            if g.world.thinkers.mobj(thing).type_0 != MT_PLAYER && deh_species_infighting == 0 {
+            if g.world.thinkers.mobj(thing).type_0 != MtPlayer && DEH_SPECIES_INFIGHTING == 0 {
                 return false;
             }
         }
@@ -400,11 +400,11 @@ impl SlideMove {
     fn hit_slide_line(&mut self, g: &mut Sim) {
         let ld = self.best_line;
 
-        if ld.get(&g.world.level).slopetype == ST_HORIZONTAL {
+        if ld.get(&g.world.level).slopetype == StHorizontal {
             self.move_y = Fixed(0);
             return;
         }
-        if ld.get(&g.world.level).slopetype == ST_VERTICAL {
+        if ld.get(&g.world.level).slopetype == StVertical {
             self.move_x = Fixed(0);
             return;
         }
@@ -807,7 +807,7 @@ fn use_traverse(g: &mut Sim, usething: MobjRef, in_0: Intercept) -> bool {
     if in_0.d.line.get(&g.world.level).special == 0 {
         let open = line_opening(&g.world.level, &mut g.world.traversal, in_0.d.line);
         if open.range <= Fixed(0) {
-            s_start_sound(g, SoundOrigin::mobj(usething), sfx_noway);
+            s_start_sound(g, SoundOrigin::mobj(usething), SFX_NOWAY);
             return false;
         }
         return true;
@@ -847,8 +847,8 @@ fn radius_attack_thing(
     if g.world.thinkers.mobj(thing).flags & MF_SHOOTABLE == 0 {
         return true;
     }
-    if g.world.thinkers.mobj(thing).type_0 == MT_CYBORG
-        || g.world.thinkers.mobj(thing).type_0 == MT_SPIDER
+    if g.world.thinkers.mobj(thing).type_0 == MtCyborg
+        || g.world.thinkers.mobj(thing).type_0 == MtSpider
     {
         return true;
     }
@@ -907,7 +907,7 @@ pub fn visit_change_sector(g: &mut Sim, thing: MobjRef) -> bool {
             g.world.thinkers.mobj(thing).x,
             g.world.thinkers.mobj(thing).y,
             g.world.thinkers.mobj(thing).z + g.world.thinkers.mobj(thing).height / 2,
-            MT_BLOOD,
+            MtBlood,
         );
         g.world.thinkers.mobj_mut(mo).momx = Fixed((p_random(g) - p_random(g)) << 12);
         g.world.thinkers.mobj_mut(mo).momy = Fixed((p_random(g) - p_random(g)) << 12);

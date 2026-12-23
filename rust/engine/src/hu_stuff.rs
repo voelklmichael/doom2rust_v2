@@ -43,30 +43,30 @@ pub fn hu_start(g: &mut Overlay) {
         HU_FONTSTART,
     );
     init_text_line(&mut g.ui.hud.w_title, HU_TITLEX, 167 - font_h, HU_FONTSTART);
-    match if g.doomstat.gamemission == pack_chex {
-        doom
-    } else if g.doomstat.gamemission == pack_hacx {
-        doom2
+    match if g.doomstat.gamemission == PackChex {
+        Doom
+    } else if g.doomstat.gamemission == PackHacx {
+        Doom2
     } else {
         g.doomstat.gamemission
     } {
-        doom => {
+        Doom => {
             s = MAPNAMES[(g.rules.gameepisode - 1) * 9 + g.rules.gamemap - 1];
         }
-        doom2 => {
+        Doom2 => {
             s = MAPNAMES_COMMERCIAL[g.rules.gamemap - 1];
         }
-        pack_plut => {
+        PackPlut => {
             s = MAPNAMES_COMMERCIAL[g.rules.gamemap - 1 + 32];
         }
-        pack_tnt => {
+        PackTnt => {
             s = MAPNAMES_COMMERCIAL[g.rules.gamemap - 1 + 64];
         }
         _ => {
             s = "Unknown level";
         }
     }
-    if g.doomstat.gameversion == exe_chex {
+    if g.doomstat.gameversion == ExeChex {
         s = MAPNAMES[g.rules.gamemap - 1];
     }
     for b in s.bytes() {
@@ -119,7 +119,7 @@ pub fn hu_ticker(g: &mut Overlay) {
         g.ui.hud.message_on = false;
         g.ui.hud.message_nottobefuckedwith = false;
     }
-    if (g.ui.menu.showMessages != 0 || g.ui.hud.message_dontfuckwithme)
+    if (g.ui.menu.show_messages != 0 || g.ui.hud.message_dontfuckwithme)
         && (g.world.roster.players[g.ui.hud.plr].message.is_some()
             && !g.ui.hud.message_nottobefuckedwith
             || g.world.roster.players[g.ui.hud.plr].message.is_some()
@@ -160,10 +160,10 @@ pub fn hu_ticker(g: &mut Overlay) {
                             g.ui.hud.message_nottobefuckedwith = true;
                             g.ui.hud.message_on = true;
                             g.ui.hud.message_counter = HU_MSGTIMEOUT;
-                            if g.doomstat.gamemode == commercial {
-                                start_sound_no_origin(g, sfx_radio);
+                            if g.doomstat.gamemode == Commercial {
+                                start_sound_no_origin(g, SFX_RADIO);
                             } else {
-                                start_sound_no_origin(g, sfx_tink);
+                                start_sound_no_origin(g, SFX_TINK);
                             }
                         }
                         reset_i_text(&mut g.ui.hud.w_inputbuffer[i]);

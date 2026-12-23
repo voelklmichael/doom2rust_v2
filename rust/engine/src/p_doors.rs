@@ -14,28 +14,28 @@ pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
             g.world.thinkers.door_mut(door).topcountdown -= 1;
             if g.world.thinkers.door(door).topcountdown == 0 {
                 match g.world.thinkers.door(door).type_0 {
-                    vld_blazeRaise => {
+                    VldBlazeRaise => {
                         g.world.thinkers.door_mut(door).direction = -1;
                         s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.door(door).sector),
-                            sfx_bdcls,
+                            SFX_BDCLS,
                         );
                     }
-                    vld_normal => {
+                    VldNormal => {
                         g.world.thinkers.door_mut(door).direction = -1;
                         s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.door(door).sector),
-                            sfx_dorcls,
+                            SFX_DORCLS,
                         );
                     }
-                    vld_close30ThenOpen => {
+                    VldClose30thenOpen => {
                         g.world.thinkers.door_mut(door).direction = 1;
                         s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.door(door).sector),
-                            sfx_doropn,
+                            SFX_DOROPN,
                         );
                     }
                     _ => {}
@@ -45,14 +45,14 @@ pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
         2 => {
             g.world.thinkers.door_mut(door).topcountdown -= 1;
             if g.world.thinkers.door(door).topcountdown == 0
-                && g.world.thinkers.door(door).type_0 == vld_raiseIn5Mins
+                && g.world.thinkers.door(door).type_0 == VldRaiseIn5mins
             {
                 g.world.thinkers.door_mut(door).direction = 1;
-                g.world.thinkers.door_mut(door).type_0 = vld_normal;
+                g.world.thinkers.door_mut(door).type_0 = VldNormal;
                 s_start_sound(
                     g,
                     SoundOrigin::sector(g.world.thinkers.door(door).sector),
-                    sfx_doropn,
+                    SFX_DOROPN,
                 );
             }
         }
@@ -68,9 +68,9 @@ pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
                 1,
                 g.world.thinkers.door(door).direction,
             );
-            if res == pastdest {
+            if res == Pastdest {
                 match g.world.thinkers.door(door).type_0 {
-                    vld_blazeRaise | vld_blazeClose => {
+                    VldBlazeRaise | VldBlazeClose => {
                         (g.world.thinkers.door(door).sector)
                             .get_mut(&mut g.world.level)
                             .specialdata = SpecialRef::NONE;
@@ -78,30 +78,30 @@ pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
                         s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.door(door).sector),
-                            sfx_bdcls,
+                            SFX_BDCLS,
                         );
                     }
-                    vld_normal | vld_close => {
+                    VldNormal | VldClose => {
                         (g.world.thinkers.door(door).sector)
                             .get_mut(&mut g.world.level)
                             .specialdata = SpecialRef::NONE;
                         remove_special(g, door);
                     }
-                    vld_close30ThenOpen => {
+                    VldClose30thenOpen => {
                         g.world.thinkers.door_mut(door).direction = 0;
                         g.world.thinkers.door_mut(door).topcountdown = TICRATE * 30;
                     }
                     _ => {}
                 }
-            } else if res == crushed {
+            } else if res == Crushed {
                 match g.world.thinkers.door(door).type_0 {
-                    vld_blazeClose | vld_close => {}
+                    VldBlazeClose | VldClose => {}
                     _ => {
                         g.world.thinkers.door_mut(door).direction = 1;
                         s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.door(door).sector),
-                            sfx_doropn,
+                            SFX_DOROPN,
                         );
                     }
                 }
@@ -117,14 +117,14 @@ pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
                 1,
                 g.world.thinkers.door(door).direction,
             );
-            if res == pastdest {
+            if res == Pastdest {
                 match g.world.thinkers.door(door).type_0 {
-                    vld_blazeRaise | vld_normal => {
+                    VldBlazeRaise | VldNormal => {
                         g.world.thinkers.door_mut(door).direction = 0;
                         g.world.thinkers.door_mut(door).topcountdown =
                             g.world.thinkers.door(door).topwait;
                     }
-                    vld_close30ThenOpen | vld_blazeOpen | vld_open => {
+                    VldClose30thenOpen | VldBlazeOpen | VldOpen => {
                         (g.world.thinkers.door(door).sector)
                             .get_mut(&mut g.world.level)
                             .specialdata = SpecialRef::NONE;
@@ -147,12 +147,12 @@ pub fn ev_do_locked_door(g: &mut Sim, line: LineRef, type_0: Vldoor, thing: Mobj
             if p.is_none() {
                 return 0;
             }
-            if !p.get(&g.world.roster).cards[it_bluecard]
-                && !p.get(&g.world.roster).cards[it_blueskull]
+            if !p.get(&g.world.roster).cards[ItBluecard]
+                && !p.get(&g.world.roster).cards[ItBlueskull]
             {
                 p.get_mut(&mut g.world.roster).message =
                     Some("You need a blue key to activate this object");
-                s_start_sound(g, SoundOrigin::None, sfx_oof);
+                s_start_sound(g, SoundOrigin::None, SFX_OOF);
                 return 0;
             }
         }
@@ -160,12 +160,11 @@ pub fn ev_do_locked_door(g: &mut Sim, line: LineRef, type_0: Vldoor, thing: Mobj
             if p.is_none() {
                 return 0;
             }
-            if !p.get(&g.world.roster).cards[it_redcard]
-                && !p.get(&g.world.roster).cards[it_redskull]
+            if !p.get(&g.world.roster).cards[ItRedcard] && !p.get(&g.world.roster).cards[ItRedskull]
             {
                 p.get_mut(&mut g.world.roster).message =
                     Some("You need a red key to activate this object");
-                s_start_sound(g, SoundOrigin::None, sfx_oof);
+                s_start_sound(g, SoundOrigin::None, SFX_OOF);
                 return 0;
             }
         }
@@ -173,12 +172,12 @@ pub fn ev_do_locked_door(g: &mut Sim, line: LineRef, type_0: Vldoor, thing: Mobj
             if p.is_none() {
                 return 0;
             }
-            if !p.get(&g.world.roster).cards[it_yellowcard]
-                && !p.get(&g.world.roster).cards[it_yellowskull]
+            if !p.get(&g.world.roster).cards[ItYellowcard]
+                && !p.get(&g.world.roster).cards[ItYellowskull]
             {
                 p.get_mut(&mut g.world.roster).message =
                     Some("You need a yellow key to activate this object");
-                s_start_sound(g, SoundOrigin::None, sfx_oof);
+                s_start_sound(g, SoundOrigin::None, SFX_OOF);
                 return 0;
             }
         }
@@ -206,7 +205,7 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: Vldoor) -> i32 {
         g.world.thinkers.door_mut(door).topwait = VDOORWAIT;
         g.world.thinkers.door_mut(door).speed = FRACUNIT * 2;
         match type_0 {
-            vld_blazeClose => {
+            VldBlazeClose => {
                 g.world.thinkers.door_mut(door).topheight = find_lowest_ceiling_surrounding(g, sec);
                 g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
                 g.world.thinkers.door_mut(door).direction = -1;
@@ -214,29 +213,29 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: Vldoor) -> i32 {
                 s_start_sound(
                     g,
                     SoundOrigin::sector(g.world.thinkers.door(door).sector),
-                    sfx_bdcls,
+                    SFX_BDCLS,
                 );
             }
-            vld_close => {
+            VldClose => {
                 g.world.thinkers.door_mut(door).topheight = find_lowest_ceiling_surrounding(g, sec);
                 g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
                 g.world.thinkers.door_mut(door).direction = -1;
                 s_start_sound(
                     g,
                     SoundOrigin::sector(g.world.thinkers.door(door).sector),
-                    sfx_dorcls,
+                    SFX_DORCLS,
                 );
             }
-            vld_close30ThenOpen => {
+            VldClose30thenOpen => {
                 g.world.thinkers.door_mut(door).topheight = sec.get(&g.world.level).ceilingheight;
                 g.world.thinkers.door_mut(door).direction = -1;
                 s_start_sound(
                     g,
                     SoundOrigin::sector(g.world.thinkers.door(door).sector),
-                    sfx_dorcls,
+                    SFX_DORCLS,
                 );
             }
-            vld_blazeRaise | vld_blazeOpen => {
+            VldBlazeRaise | VldBlazeOpen => {
                 g.world.thinkers.door_mut(door).direction = 1;
                 g.world.thinkers.door_mut(door).topheight = find_lowest_ceiling_surrounding(g, sec);
                 g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
@@ -245,11 +244,11 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: Vldoor) -> i32 {
                     s_start_sound(
                         g,
                         SoundOrigin::sector(g.world.thinkers.door(door).sector),
-                        sfx_bdopn,
+                        SFX_BDOPN,
                     );
                 }
             }
-            vld_normal | vld_open => {
+            VldNormal | VldOpen => {
                 g.world.thinkers.door_mut(door).direction = 1;
                 g.world.thinkers.door_mut(door).topheight = find_lowest_ceiling_surrounding(g, sec);
                 g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
@@ -257,7 +256,7 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: Vldoor) -> i32 {
                     s_start_sound(
                         g,
                         SoundOrigin::sector(g.world.thinkers.door(door).sector),
-                        sfx_doropn,
+                        SFX_DOROPN,
                     );
                 }
             }
@@ -276,12 +275,12 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
             if player.is_none() {
                 return;
             }
-            if !player.get(&g.world.roster).cards[it_bluecard]
-                && !player.get(&g.world.roster).cards[it_blueskull]
+            if !player.get(&g.world.roster).cards[ItBluecard]
+                && !player.get(&g.world.roster).cards[ItBlueskull]
             {
                 player.get_mut(&mut g.world.roster).message =
                     Some("You need a blue key to open this door");
-                s_start_sound(g, SoundOrigin::None, sfx_oof);
+                s_start_sound(g, SoundOrigin::None, SFX_OOF);
                 return;
             }
         }
@@ -289,12 +288,12 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
             if player.is_none() {
                 return;
             }
-            if !player.get(&g.world.roster).cards[it_yellowcard]
-                && !player.get(&g.world.roster).cards[it_yellowskull]
+            if !player.get(&g.world.roster).cards[ItYellowcard]
+                && !player.get(&g.world.roster).cards[ItYellowskull]
             {
                 player.get_mut(&mut g.world.roster).message =
                     Some("You need a yellow key to open this door");
-                s_start_sound(g, SoundOrigin::None, sfx_oof);
+                s_start_sound(g, SoundOrigin::None, SFX_OOF);
                 return;
             }
         }
@@ -302,12 +301,12 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
             if player.is_none() {
                 return;
             }
-            if !player.get(&g.world.roster).cards[it_redcard]
-                && !player.get(&g.world.roster).cards[it_redskull]
+            if !player.get(&g.world.roster).cards[ItRedcard]
+                && !player.get(&g.world.roster).cards[ItRedskull]
             {
                 player.get_mut(&mut g.world.roster).message =
                     Some("You need a red key to open this door");
-                s_start_sound(g, SoundOrigin::None, sfx_oof);
+                s_start_sound(g, SoundOrigin::None, SFX_OOF);
                 return;
             }
         }
@@ -363,13 +362,13 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
     }
     match line.get(&g.world.level).special {
         117 | 118 => {
-            s_start_sound(g, SoundOrigin::sector(sec), sfx_bdopn);
+            s_start_sound(g, SoundOrigin::sector(sec), SFX_BDOPN);
         }
         1 | 31 => {
-            s_start_sound(g, SoundOrigin::sector(sec), sfx_doropn);
+            s_start_sound(g, SoundOrigin::sector(sec), SFX_DOROPN);
         }
         _ => {
-            s_start_sound(g, SoundOrigin::sector(sec), sfx_doropn);
+            s_start_sound(g, SoundOrigin::sector(sec), SFX_DOROPN);
         }
     }
     door = add_special::<VldoorType>(g);
@@ -380,18 +379,18 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
     g.world.thinkers.door_mut(door).topwait = VDOORWAIT;
     match line.get(&g.world.level).special {
         1 | 26 | 27 | 28 => {
-            g.world.thinkers.door_mut(door).type_0 = vld_normal;
+            g.world.thinkers.door_mut(door).type_0 = VldNormal;
         }
         31..=34 => {
-            g.world.thinkers.door_mut(door).type_0 = vld_open;
+            g.world.thinkers.door_mut(door).type_0 = VldOpen;
             line.get_mut(&mut g.world.level).special = 0;
         }
         117 => {
-            g.world.thinkers.door_mut(door).type_0 = vld_blazeRaise;
+            g.world.thinkers.door_mut(door).type_0 = VldBlazeRaise;
             g.world.thinkers.door_mut(door).speed = FRACUNIT * 2 * 4;
         }
         118 => {
-            g.world.thinkers.door_mut(door).type_0 = vld_blazeOpen;
+            g.world.thinkers.door_mut(door).type_0 = VldBlazeOpen;
             line.get_mut(&mut g.world.level).special = 0;
             g.world.thinkers.door_mut(door).speed = FRACUNIT * 2 * 4;
         }
@@ -406,7 +405,7 @@ pub fn spawn_door_close_in30(g: &mut Sim, sec: SectorRef) {
     sec.get_mut(&mut g.world.level).special = 0;
     g.world.thinkers.door_mut(door).sector = sec;
     g.world.thinkers.door_mut(door).direction = 0;
-    g.world.thinkers.door_mut(door).type_0 = vld_normal;
+    g.world.thinkers.door_mut(door).type_0 = VldNormal;
     g.world.thinkers.door_mut(door).speed = FRACUNIT * 2;
     g.world.thinkers.door_mut(door).topcountdown = 30 * TICRATE;
 }
@@ -416,7 +415,7 @@ pub fn spawn_door_raise_in5_mins(g: &mut Sim, sec: SectorRef) {
     sec.get_mut(&mut g.world.level).special = 0;
     g.world.thinkers.door_mut(door).sector = sec;
     g.world.thinkers.door_mut(door).direction = 2;
-    g.world.thinkers.door_mut(door).type_0 = vld_raiseIn5Mins;
+    g.world.thinkers.door_mut(door).type_0 = VldRaiseIn5mins;
     g.world.thinkers.door_mut(door).speed = FRACUNIT * 2;
     g.world.thinkers.door_mut(door).topheight = find_lowest_ceiling_surrounding(g, sec);
     g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;

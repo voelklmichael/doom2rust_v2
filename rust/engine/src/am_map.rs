@@ -411,9 +411,9 @@ pub fn am_ticker(g: &mut Overlay) {
         change_window_loc(g);
     }
 }
-pub fn clear_fb(g: &mut Overlay, Color: i32) {
+pub fn clear_fb(g: &mut Overlay, color: i32) {
     let n = (g.ui.automap.f_w * g.ui.automap.f_h) as usize;
-    g.i_video.video[..n].fill(Color as u8);
+    g.i_video.video[..n].fill(color as u8);
 }
 /// One side of the clipping rectangle (C: `LEFT`/`RIGHT`/`BOTTOM`/`TOP` outcode bits).
 #[derive(Copy, Clone, PartialEq, Eq)]
@@ -578,7 +578,7 @@ pub fn clip_mline(g: &mut Overlay, ml: &Mline, fl: &mut Fline) -> bool {
     true
 }
 #[allow(deprecated)]
-pub fn draw_fline(g: &mut Overlay, fl: &Fline, Color: i32) {
+pub fn draw_fline(g: &mut Overlay, fl: &Fline, color: i32) {
     let mut d: i32;
     if fl.a.x < 0
         || fl.a.x >= g.ui.automap.f_w
@@ -604,7 +604,7 @@ pub fn draw_fline(g: &mut Overlay, fl: &Fline, Color: i32) {
     if ax > ay {
         d = ay - ax / 2;
         loop {
-            g.i_video.video[(y * g.ui.automap.f_w + x) as usize] = Color as Byte;
+            g.i_video.video[(y * g.ui.automap.f_w + x) as usize] = color as Byte;
             if x == fl.b.x {
                 return;
             }
@@ -618,7 +618,7 @@ pub fn draw_fline(g: &mut Overlay, fl: &Fline, Color: i32) {
     } else {
         d = ax - ay / 2;
         loop {
-            g.i_video.video[(y * g.ui.automap.f_w + x) as usize] = Color as Byte;
+            g.i_video.video[(y * g.ui.automap.f_w + x) as usize] = color as Byte;
             if y == fl.b.y {
                 return;
             }
@@ -631,16 +631,16 @@ pub fn draw_fline(g: &mut Overlay, fl: &Fline, Color: i32) {
         }
     };
 }
-pub fn draw_mline(g: &mut Overlay, ml: &Mline, Color: i32) {
+pub fn draw_mline(g: &mut Overlay, ml: &Mline, color: i32) {
     let mut fl: Fline = Fline {
         a: Fpoint { x: 0, y: 0 },
         b: Fpoint { x: 0, y: 0 },
     };
     if clip_mline(g, ml, &mut fl) {
-        draw_fline(g, &fl, Color);
+        draw_fline(g, &fl, color);
     }
 }
-pub fn draw_grid(g: &mut Overlay, Color: i32) {
+pub fn draw_grid(g: &mut Overlay, color: i32) {
     let mut ml: Mline = Mline {
         a: Mpoint {
             x: Fixed(0),
@@ -663,7 +663,7 @@ pub fn draw_grid(g: &mut Overlay, Color: i32) {
     while x < end {
         ml.a.x = x;
         ml.b.x = x;
-        draw_mline(g, &ml, Color);
+        draw_mline(g, &ml, color);
         x += Fixed(MAPBLOCKUNITS << FRACBITS);
     }
     start = g.ui.automap.m_y;
@@ -678,7 +678,7 @@ pub fn draw_grid(g: &mut Overlay, Color: i32) {
     while y < end {
         ml.a.y = y;
         ml.b.y = y;
-        draw_mline(g, &ml, Color);
+        draw_mline(g, &ml, color);
         y += Fixed(MAPBLOCKUNITS << FRACBITS);
     }
 }
@@ -730,7 +730,7 @@ pub fn draw_walls(g: &mut Overlay) {
                     draw_mline(g, &l, TSWALLCOLORS + g.ui.automap.lightlev);
                 }
             }
-        } else if g.world.roster.players[g.ui.automap.plr].powers[pw_allmap] != 0
+        } else if g.world.roster.players[g.ui.automap.plr].powers[PwAllmap] != 0
             && g.world.level.lines[i].flags & LINE_NEVERSEE == 0
         {
             draw_mline(g, &l, GRAYS + 3);
@@ -747,7 +747,7 @@ pub fn draw_line_character(
     lineguy: &[Mline],
     scale: Fixed,
     angle: Angle,
-    Color: i32,
+    color: i32,
     x: Fixed,
     y: Fixed,
 ) {
@@ -785,7 +785,7 @@ pub fn draw_line_character(
         }
         l.b.x += x;
         l.b.y += y;
-        draw_mline(g, &l, Color);
+        draw_mline(g, &l, color);
         i += 1;
     }
 }
@@ -842,18 +842,18 @@ pub fn draw_players(g: &mut GameState) {
         if !(g.rules.deathmatch != 0 && !g.demo.singledemo && p != g.ui.automap.plr)
             && !(!g.world.roster.playeringame[i])
         {
-            let Color: i32;
-            if g.world.roster.players[p].powers[pw_invisibility] != 0 {
-                Color = 246;
+            let color: i32;
+            if g.world.roster.players[p].powers[PwInvisibility] != 0 {
+                color = 246;
             } else {
-                Color = their_colors[their_color as usize];
+                color = their_colors[their_color as usize];
             }
             {
                 let value = PLAYER_ARROW;
                 let angle = g.world.thinkers.mobj(g.world.roster.players[p].mo).angle;
                 let x = g.world.thinkers.mobj(g.world.roster.players[p].mo).x;
                 let y = g.world.thinkers.mobj(g.world.roster.players[p].mo).y;
-                draw_line_character(&mut g.overlay(), &value, Fixed(0), angle, Color, x, y);
+                draw_line_character(&mut g.overlay(), &value, Fixed(0), angle, color, x, y);
             }
         }
     }
@@ -864,7 +864,7 @@ pub fn draw_things(g: &mut Overlay, colors: i32) {
         while !t.is_none() {
             let thintriangle_guy = THINTRIANGLE_GUY;
             {
-                let Color = colors + g.ui.automap.lightlev;
+                let color = colors + g.ui.automap.lightlev;
                 draw_line_character(
                     g,
                     &thintriangle_guy,
@@ -873,7 +873,7 @@ pub fn draw_things(g: &mut Overlay, colors: i32) {
                         let m = g.world.thinkers.mobj(t);
                         m.angle
                     },
-                    Color,
+                    color,
                     g.world.thinkers.mobj(t).x,
                     g.world.thinkers.mobj(t).y,
                 );
@@ -905,9 +905,9 @@ pub fn draw_marks(g: &mut Overlay) {
         }
     }
 }
-pub fn draw_crosshair(g: &mut Overlay, Color: i32) {
+pub fn draw_crosshair(g: &mut Overlay, color: i32) {
     let at = (g.ui.automap.f_w * (g.ui.automap.f_h + 1) / 2) as usize;
-    g.i_video.video[at] = Color as Byte;
+    g.i_video.video[at] = color as Byte;
 }
 pub fn am_drawer(g: &mut GameState) {
     if !g.ui.automap.automapactive {

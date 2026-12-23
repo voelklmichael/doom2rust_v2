@@ -30,8 +30,8 @@ fn build_new_tic(g: &mut GameState) -> bool {
         .d_loop
         .loop_interface
         .expect("loop interface not registered");
-    (li.ProcessEvents)(g);
-    (li.RunMenu)(g);
+    (li.process_events_hook)(g);
+    (li.run_menu)(g);
     if g.dummy.drone {
         return false;
     }
@@ -46,7 +46,7 @@ fn build_new_tic(g: &mut GameState) -> bool {
         return false;
     }
     let maketic = g.d_loop.maketic;
-    (li.BuildTiccmd)(g, &mut cmd, maketic);
+    (li.build_ticcmd_hook)(g, &mut cmd, maketic);
     g.d_loop.ticdata[(g.d_loop.maketic % BACKUPTICS) as usize].cmds
         [g.d_loop.localplayer as usize] = cmd;
     g.d_loop.ticdata[(g.d_loop.maketic % BACKUPTICS) as usize].ingame

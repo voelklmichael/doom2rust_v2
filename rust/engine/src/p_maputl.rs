@@ -42,7 +42,7 @@ pub fn box_on_line_side(ps: &PSetupState, tmbox: &[Fixed; 4], ld: LineRef) -> i3
     let mut p1: i32;
     let mut p2: i32;
     match ld.get(ps).slopetype {
-        ST_HORIZONTAL => {
+        StHorizontal => {
             p1 = (tmbox[BOXTOP] > ld.get(ps).v1.get(ps).y) as i32;
             p2 = (tmbox[BOXBOTTOM] > ld.get(ps).v1.get(ps).y) as i32;
             if ld.get(ps).dx < Fixed(0) {
@@ -50,7 +50,7 @@ pub fn box_on_line_side(ps: &PSetupState, tmbox: &[Fixed; 4], ld: LineRef) -> i3
                 p2 ^= 1;
             }
         }
-        ST_VERTICAL => {
+        StVertical => {
             p1 = (tmbox[BOXRIGHT] < ld.get(ps).v1.get(ps).x) as i32;
             p2 = (tmbox[BOXLEFT] < ld.get(ps).v1.get(ps).x) as i32;
             if ld.get(ps).dy < Fixed(0) {
@@ -58,11 +58,11 @@ pub fn box_on_line_side(ps: &PSetupState, tmbox: &[Fixed; 4], ld: LineRef) -> i3
                 p2 ^= 1;
             }
         }
-        ST_POSITIVE => {
+        StPositive => {
             p1 = point_on_line_side(ps, tmbox[BOXLEFT], tmbox[BOXTOP], ld);
             p2 = point_on_line_side(ps, tmbox[BOXRIGHT], tmbox[BOXBOTTOM], ld);
         }
-        ST_NEGATIVE => {
+        StNegative => {
             p1 = point_on_line_side(ps, tmbox[BOXRIGHT], tmbox[BOXTOP], ld);
             p2 = point_on_line_side(ps, tmbox[BOXLEFT], tmbox[BOXBOTTOM], ld);
         }

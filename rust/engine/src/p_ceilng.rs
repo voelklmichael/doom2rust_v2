@@ -22,28 +22,28 @@ pub fn think_move_ceiling(g: &mut Sim, ceiling: SpecialRef) {
             );
             if g.world.thinkers.leveltime & 7 == 0 {
                 match g.world.thinkers.ceiling(ceiling).type_0 {
-                    silentCrushAndRaise => {}
+                    SilentCrushAndRaise => {}
                     _ => {
                         s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.ceiling(ceiling).sector),
-                            sfx_stnmov,
+                            SFX_STNMOV,
                         );
                     }
                 }
             }
-            if res == pastdest {
+            if res == Pastdest {
                 match g.world.thinkers.ceiling(ceiling).type_0 {
-                    raiseToHighest => remove_active_ceiling(g, ceiling),
-                    silentCrushAndRaise => {
+                    RaiseToHighest => remove_active_ceiling(g, ceiling),
+                    SilentCrushAndRaise => {
                         s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.ceiling(ceiling).sector),
-                            sfx_pstop,
+                            SFX_PSTOP,
                         );
                         g.world.thinkers.ceiling_mut(ceiling).direction = -1;
                     }
-                    fastCrushAndRaise | crushAndRaise => {
+                    FastCrushAndRaise | CrushAndRaise => {
                         g.world.thinkers.ceiling_mut(ceiling).direction = -1;
                     }
                     _ => {}
@@ -62,39 +62,39 @@ pub fn think_move_ceiling(g: &mut Sim, ceiling: SpecialRef) {
             );
             if g.world.thinkers.leveltime & 7 == 0 {
                 match g.world.thinkers.ceiling(ceiling).type_0 {
-                    silentCrushAndRaise => {}
+                    SilentCrushAndRaise => {}
                     _ => {
                         s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.ceiling(ceiling).sector),
-                            sfx_stnmov,
+                            SFX_STNMOV,
                         );
                     }
                 }
             }
-            if res == pastdest {
+            if res == Pastdest {
                 let kind = g.world.thinkers.ceiling(ceiling).type_0;
-                if kind == silentCrushAndRaise {
+                if kind == SilentCrushAndRaise {
                     s_start_sound(
                         g,
                         SoundOrigin::sector(g.world.thinkers.ceiling(ceiling).sector),
-                        sfx_pstop,
+                        SFX_PSTOP,
                     );
                 }
                 match kind {
-                    silentCrushAndRaise | crushAndRaise | fastCrushAndRaise => {
+                    SilentCrushAndRaise | CrushAndRaise | FastCrushAndRaise => {
                         let ceiling = g.world.thinkers.ceiling_mut(ceiling);
-                        if kind != fastCrushAndRaise {
+                        if kind != FastCrushAndRaise {
                             ceiling.speed = Fixed(CEILSPEED);
                         }
                         ceiling.direction = 1;
                     }
-                    lowerAndCrush | lowerToFloor => remove_active_ceiling(g, ceiling),
+                    LowerAndCrush | LowerToFloor => remove_active_ceiling(g, ceiling),
                     _ => {}
                 }
-            } else if res == crushed {
+            } else if res == Crushed {
                 match g.world.thinkers.ceiling(ceiling).type_0 {
-                    silentCrushAndRaise | crushAndRaise | lowerAndCrush => {
+                    SilentCrushAndRaise | CrushAndRaise | LowerAndCrush => {
                         g.world.thinkers.ceiling_mut(ceiling).speed = Fixed(CEILSPEED / 8);
                     }
                     _ => {}
@@ -109,7 +109,7 @@ pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> i32 {
     let mut rtn: i32 = 0;
     if matches!(
         type_0,
-        crushAndRaise | fastCrushAndRaise | silentCrushAndRaise
+        CrushAndRaise | FastCrushAndRaise | SilentCrushAndRaise
     ) {
         activate_in_stasis_ceiling(g, line);
     }
@@ -129,7 +129,7 @@ pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> i32 {
         g.world.thinkers.ceiling_mut(ceiling).crush = false;
 
         match type_0 {
-            fastCrushAndRaise => {
+            FastCrushAndRaise => {
                 g.world.thinkers.ceiling_mut(ceiling).crush = true;
                 g.world.thinkers.ceiling_mut(ceiling).topheight =
                     sec.get(&g.world.level).ceilingheight;
@@ -138,21 +138,21 @@ pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> i32 {
                 g.world.thinkers.ceiling_mut(ceiling).direction = -1;
                 g.world.thinkers.ceiling_mut(ceiling).speed = Fixed(CEILSPEED * 2);
             }
-            silentCrushAndRaise | crushAndRaise | lowerAndCrush | lowerToFloor => {
-                if matches!(type_0, silentCrushAndRaise | crushAndRaise) {
+            SilentCrushAndRaise | CrushAndRaise | LowerAndCrush | LowerToFloor => {
+                if matches!(type_0, SilentCrushAndRaise | CrushAndRaise) {
                     g.world.thinkers.ceiling_mut(ceiling).crush = true;
                     g.world.thinkers.ceiling_mut(ceiling).topheight =
                         sec.get(&g.world.level).ceilingheight;
                 }
                 g.world.thinkers.ceiling_mut(ceiling).bottomheight =
                     sec.get(&g.world.level).floorheight;
-                if type_0 != lowerToFloor {
+                if type_0 != LowerToFloor {
                     g.world.thinkers.ceiling_mut(ceiling).bottomheight += 8 * FRACUNIT;
                 }
                 g.world.thinkers.ceiling_mut(ceiling).direction = -1;
                 g.world.thinkers.ceiling_mut(ceiling).speed = Fixed(CEILSPEED);
             }
-            raiseToHighest => {
+            RaiseToHighest => {
                 g.world.thinkers.ceiling_mut(ceiling).topheight =
                     find_highest_ceiling_surrounding(g, sec);
                 g.world.thinkers.ceiling_mut(ceiling).direction = 1;

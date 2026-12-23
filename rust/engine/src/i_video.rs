@@ -4,7 +4,7 @@ use crate::i_input::get_event;
 use crate::i_system::i_error;
 use crate::prelude::*;
 use crate::types::*;
-impl Color {
+impl Bgra {
     pub fn b(&self) -> u32 {
         self.b_g_r_a[0] as u32
     }
@@ -34,7 +34,7 @@ pub fn cmap_to_fb(g: &GameState, out: &mut [u8], inp: &[u8]) -> usize {
     let mut at = 0usize;
     for &px in inp {
         let c = g.i_video.colors[px as usize];
-        if g.i_video.s_Fb.bits_per_pixel == 16_u32 {
+        if g.i_video.s_fb.bits_per_pixel == 16_u32 {
             let p: u16 = (((c.r() as i32 & 0xf8) << 8)
                 | ((c.g() as i32 & 0xfc) << 3)
                 | (c.b() as i32 >> 3)) as u16;
@@ -43,9 +43,9 @@ pub fn cmap_to_fb(g: &GameState, out: &mut [u8], inp: &[u8]) -> usize {
                 at += 2;
             }
         } else {
-            let pix: u32 = (((c.r() as i32) << g.i_video.s_Fb.red.offset)
-                | ((c.g() as i32) << g.i_video.s_Fb.green.offset)
-                | ((c.b() as i32) << g.i_video.s_Fb.blue.offset)) as u32;
+            let pix: u32 = (((c.r() as i32) << g.i_video.s_fb.red.offset)
+                | ((c.g() as i32) << g.i_video.s_fb.green.offset)
+                | ((c.b() as i32) << g.i_video.s_fb.blue.offset)) as u32;
             for _ in 0..g.i_video.fb_scaling {
                 out[at..at + 4].copy_from_slice(&pix.to_ne_bytes());
                 at += 4;
@@ -56,39 +56,39 @@ pub fn cmap_to_fb(g: &GameState, out: &mut [u8], inp: &[u8]) -> usize {
 }
 #[allow(deprecated)]
 pub fn init_graphics(g: &mut GameState) {
-    g.i_video.s_Fb = FBScreenInfo::default();
-    g.i_video.s_Fb.xres = DOOMGENERIC_RESX as u32;
-    g.i_video.s_Fb.yres = DOOMGENERIC_RESY as u32;
-    g.i_video.s_Fb.xres_virtual = g.i_video.s_Fb.xres;
-    g.i_video.s_Fb.yres_virtual = g.i_video.s_Fb.yres;
-    g.i_video.s_Fb.bits_per_pixel = 32_u32;
-    g.i_video.s_Fb.blue.length = 8_u32;
-    g.i_video.s_Fb.green.length = 8_u32;
-    g.i_video.s_Fb.red.length = 8_u32;
-    g.i_video.s_Fb.transp.length = 8_u32;
-    g.i_video.s_Fb.blue.offset = 0_u32;
-    g.i_video.s_Fb.green.offset = 8_u32;
-    g.i_video.s_Fb.red.offset = 16_u32;
-    g.i_video.s_Fb.transp.offset = 24_u32;
+    g.i_video.s_fb = FBScreenInfo::default();
+    g.i_video.s_fb.xres = DOOMGENERIC_RESX as u32;
+    g.i_video.s_fb.yres = DOOMGENERIC_RESY as u32;
+    g.i_video.s_fb.xres_virtual = g.i_video.s_fb.xres;
+    g.i_video.s_fb.yres_virtual = g.i_video.s_fb.yres;
+    g.i_video.s_fb.bits_per_pixel = 32_u32;
+    g.i_video.s_fb.blue.length = 8_u32;
+    g.i_video.s_fb.green.length = 8_u32;
+    g.i_video.s_fb.red.length = 8_u32;
+    g.i_video.s_fb.transp.length = 8_u32;
+    g.i_video.s_fb.blue.offset = 0_u32;
+    g.i_video.s_fb.green.offset = 8_u32;
+    g.i_video.s_fb.red.offset = 16_u32;
+    g.i_video.s_fb.transp.offset = 24_u32;
     host_println!(
         g,
         "I_InitGraphics: framebuffer: x_res: {}, y_res: {}, x_virtual: {}, y_virtual: {}, bpp: {}",
-        g.i_video.s_Fb.xres,
-        g.i_video.s_Fb.yres,
-        g.i_video.s_Fb.xres_virtual,
-        g.i_video.s_Fb.yres_virtual,
-        g.i_video.s_Fb.bits_per_pixel
+        g.i_video.s_fb.xres,
+        g.i_video.s_fb.yres,
+        g.i_video.s_fb.xres_virtual,
+        g.i_video.s_fb.yres_virtual,
+        g.i_video.s_fb.bits_per_pixel
     );
-    host_println!(g, "I_InitGraphics: framebuffer: RGBA: {}{}{}{}, red_off: {}, green_off: {}, blue_off: {}, transp_off: {}", g.i_video.s_Fb.red.length, g.i_video.s_Fb.green.length, g.i_video.s_Fb.blue.length, g.i_video.s_Fb.transp.length, g.i_video.s_Fb.red.offset, g.i_video.s_Fb.green.offset, g.i_video.s_Fb.blue.offset, g.i_video.s_Fb.transp.offset);
+    host_println!(g, "I_InitGraphics: framebuffer: RGBA: {}{}{}{}, red_off: {}, green_off: {}, blue_off: {}, transp_off: {}", g.i_video.s_fb.red.length, g.i_video.s_fb.green.length, g.i_video.s_fb.blue.length, g.i_video.s_fb.transp.length, g.i_video.s_fb.red.offset, g.i_video.s_fb.green.offset, g.i_video.s_fb.blue.offset, g.i_video.s_fb.transp.offset);
     host_println!(
         g,
         "I_InitGraphics: DOOM screen size: w x h: {} x {}",
         SCREENWIDTH,
         SCREENHEIGHT
     );
-    g.i_video.fb_scaling = g.i_video.s_Fb.xres.wrapping_div(SCREENWIDTH as u32) as i32;
-    if g.i_video.s_Fb.yres.wrapping_div(SCREENHEIGHT as u32) < g.i_video.fb_scaling as u32 {
-        g.i_video.fb_scaling = g.i_video.s_Fb.yres.wrapping_div(SCREENHEIGHT as u32) as i32;
+    g.i_video.fb_scaling = g.i_video.s_fb.xres.wrapping_div(SCREENWIDTH as u32) as i32;
+    if g.i_video.s_fb.yres.wrapping_div(SCREENHEIGHT as u32) < g.i_video.fb_scaling as u32 {
+        g.i_video.fb_scaling = g.i_video.s_fb.yres.wrapping_div(SCREENHEIGHT as u32) as i32;
     }
     host_println!(
         g,
@@ -108,7 +108,7 @@ pub fn start_tic(g: &mut GameState) {
 pub fn update_no_blit() {}
 #[allow(deprecated)]
 pub fn finish_update(g: &mut GameState) {
-    let bpp = g.i_video.s_Fb.bits_per_pixel;
+    let bpp = g.i_video.s_fb.bits_per_pixel;
     if bpp != 16 && bpp != 32 {
         i_error(
             g,
@@ -117,7 +117,7 @@ pub fn finish_update(g: &mut GameState) {
     }
     let x_offset = g
         .i_video
-        .s_Fb
+        .s_fb
         .xres
         .wrapping_sub((SCREENWIDTH * g.i_video.fb_scaling) as u32)
         .wrapping_mul(bpp)
@@ -125,7 +125,7 @@ pub fn finish_update(g: &mut GameState) {
         .wrapping_div(2_u32) as usize;
     let x_offset_end = g
         .i_video
-        .s_Fb
+        .s_fb
         .xres
         .wrapping_sub((SCREENWIDTH * g.i_video.fb_scaling) as u32)
         .wrapping_mul(bpp)
@@ -134,7 +134,7 @@ pub fn finish_update(g: &mut GameState) {
     // the frame buffer as bytes (pixels not covered by the scaled picture keep their old value)
     let mut out: Vec<u8> = g
         .doomgeneric
-        .DG_ScreenBuffer
+        .dg_screen_buffer
         .iter()
         .flat_map(|p| p.to_ne_bytes())
         .collect();
@@ -150,7 +150,7 @@ pub fn finish_update(g: &mut GameState) {
     }
     for (p, c) in g
         .doomgeneric
-        .DG_ScreenBuffer
+        .dg_screen_buffer
         .iter_mut()
         .zip(out.as_chunks::<4>().0)
     {
@@ -164,7 +164,7 @@ pub fn finish_update(g: &mut GameState) {
     let tic = g.d_loop.gametic;
     g.host.present(&crate::host::Frame {
         tic,
-        pixels: &g.doomgeneric.DG_ScreenBuffer,
+        pixels: &g.doomgeneric.dg_screen_buffer,
         state_hash,
     });
 }
@@ -185,17 +185,17 @@ pub fn set_palette_bytes(video: &mut IVideoState, palette: &[u8]) {
     }
 }
 pub fn get_palette_index(g: &mut GameState, r: i32, gl: i32, b: i32) -> i32 {
-    let mut Color: Col = Col { r: 0, g: 0, b: 0 };
+    let mut color: Col = Col { r: 0, g: 0, b: 0 };
     host_println!(g, "I_GetPaletteIndex");
     let mut best: i32 = 0;
     let mut best_diff: i32 = INT_MAX;
     for i in 0..256 {
-        Color.r = ((0xf800_i32 & RGB565_PALETTE[i as usize] as i32) >> 11) as Byte;
-        Color.g = ((0x7e0_i32 & RGB565_PALETTE[i as usize] as i32) >> 5) as Byte;
-        Color.b = (0x1f_i32 & RGB565_PALETTE[i as usize] as i32) as Byte;
-        let diff: i32 = (r - Color.r as i32) * (r - Color.r as i32)
-            + (gl - Color.g as i32) * (gl - Color.g as i32)
-            + (b - Color.b as i32) * (b - Color.b as i32);
+        color.r = ((0xf800_i32 & RGB565_PALETTE[i as usize] as i32) >> 11) as Byte;
+        color.g = ((0x7e0_i32 & RGB565_PALETTE[i as usize] as i32) >> 5) as Byte;
+        color.b = (0x1f_i32 & RGB565_PALETTE[i as usize] as i32) as Byte;
+        let diff: i32 = (r - color.r as i32) * (r - color.r as i32)
+            + (gl - color.g as i32) * (gl - color.g as i32)
+            + (b - color.b as i32) * (b - color.b as i32);
         if diff < best_diff {
             best = i;
             best_diff = diff;
@@ -215,10 +215,10 @@ pub fn check_is_screensaver() {}
 
 pub struct IVideoState {
     #[deprecated(note = "C compatibility: describes the Linux framebuffer the C port emulated")]
-    pub s_Fb: FBScreenInfo,
+    pub s_fb: FBScreenInfo,
     pub fb_scaling: i32,
 
-    pub colors: [Color; 256],
+    pub colors: [Bgra; 256],
     pub video: Vec<u8>,
 
     pub screenvisible: bool,
@@ -229,7 +229,7 @@ impl IVideoState {
     #[allow(deprecated)]
     pub const fn new() -> Self {
         Self {
-            s_Fb: FBScreenInfo {
+            s_fb: FBScreenInfo {
                 xres: 0,
                 yres: 0,
                 xres_virtual: 0,
@@ -254,7 +254,7 @@ impl IVideoState {
             },
             fb_scaling: 1,
 
-            colors: [Color { b_g_r_a: [0; 4] }; 256],
+            colors: [Bgra { b_g_r_a: [0; 4] }; 256],
             video: Vec::new(),
 
             screenvisible: false,
