@@ -177,7 +177,7 @@ pub fn am_init_variables(g: &mut GameState) {
 pub fn load_pics(g: &mut Overlay) {
     for i in 0..10 {
         let namebuf_s: String = ::alloc::format!("AMMNUM{}", i);
-        g.ui.automap.marknums[i as usize] = w_patch(&g.w_wad, &namebuf_s);
+        g.ui.automap.marknums[i as usize] = w_patch(g.w_wad, &namebuf_s);
     }
 }
 pub fn clear_marks(g: &mut Overlay) {
@@ -842,12 +842,11 @@ pub fn draw_players(g: &mut GameState) {
         if !(g.rules.deathmatch != 0 && !g.demo.singledemo && p != g.ui.automap.plr)
             && !(!g.world.roster.playeringame[i])
         {
-            let color: i32;
-            if g.world.roster.players[p].powers[PwInvisibility] != 0 {
-                color = 246;
+            let color: i32 = if g.world.roster.players[p].powers[PwInvisibility] != 0 {
+                246
             } else {
-                color = their_colors[their_color as usize];
-            }
+                their_colors[their_color as usize]
+            };
             {
                 let value = PLAYER_ARROW;
                 let angle = g.world.thinkers.mobj(g.world.roster.players[p].mo).angle;

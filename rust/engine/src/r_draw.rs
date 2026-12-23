@@ -59,7 +59,7 @@ fn draw_column(s: &mut Scene, xs: [i32; 2], n: usize, translated: bool) {
     let mut frac = s.view.draw.dc_texturemid.wrapping_add(Fixed(
         (s.view.draw.dc_yl - s.view.main.centery).wrapping_mul(fracstep.0),
     ));
-    let src = src_bytes(&s.lumps, &s.assets.texturecomposite, s.view.draw.dc_source);
+    let src = src_bytes(s.lumps, &s.assets.texturecomposite, s.view.draw.dc_source);
     let sofs = s.view.draw.dc_source_ofs;
     let cm = &s.assets.colormaps;
     let dcm = s.view.draw.dc_colormap;

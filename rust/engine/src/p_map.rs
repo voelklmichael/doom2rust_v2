@@ -176,7 +176,7 @@ fn check_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
         return true;
     }
     if g.world.thinkers.mobj(clip.thing).flags & MF_SKULLFLY != 0 {
-        damage = (p_random(g) % 8 + 1) * g.world.thinkers.mobj(clip.thing).info.get(&g.info).damage;
+        damage = (p_random(g) % 8 + 1) * g.world.thinkers.mobj(clip.thing).info.get(g.info).damage;
         damage_mobj(g, thing, clip.thing, clip.thing, damage);
         g.world.thinkers.mobj_mut(clip.thing).flags &= !(MF_SKULLFLY);
         g.world.thinkers.mobj_mut(clip.thing).momz = Fixed(0);
@@ -189,7 +189,7 @@ fn check_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
                 .thinkers
                 .mobj(clip.thing)
                 .info
-                .get(&g.info)
+                .get(g.info)
                 .spawnstate,
         );
         return false;
@@ -238,7 +238,7 @@ fn check_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
         if g.world.thinkers.mobj(thing).flags & MF_SHOOTABLE == 0 {
             return g.world.thinkers.mobj(thing).flags & MF_SOLID == 0;
         }
-        damage = (p_random(g) % 8 + 1) * g.world.thinkers.mobj(clip.thing).info.get(&g.info).damage;
+        damage = (p_random(g) % 8 + 1) * g.world.thinkers.mobj(clip.thing).info.get(g.info).damage;
         damage_mobj(
             g,
             thing,
@@ -578,8 +578,7 @@ pub fn slide_move(g: &mut Sim, mo: MobjRef) {
             mo,
             g.world.thinkers.mobj(mo).x + g.world.thinkers.mobj(mo).momx,
             g.world.thinkers.mobj(mo).y,
-        )
-        .moved;
+        );
     }
 }
 /// What an autoaim found: the thing and the slope to it (no thing and 0 if nothing is in reach).

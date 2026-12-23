@@ -425,7 +425,7 @@ pub fn update_widgets(g: &mut Overlay) {
 }
 pub fn st_ticker(g: &mut Overlay) {
     g.ui.status_bar.st_clock = g.ui.status_bar.st_clock.wrapping_add(1);
-    g.ui.status_bar.st_randomnumber = random_2(&mut g.m_random);
+    g.ui.status_bar.st_randomnumber = random_2(g.m_random);
     update_widgets(g);
     g.ui.status_bar.st_oldhealth = g.world.roster.players[g.ui.status_bar.plyr].health;
 }
@@ -466,9 +466,9 @@ pub fn do_palette_stuff(g: &mut Overlay) {
     if palette != g.ui.status_bar.st_palette {
         g.ui.status_bar.st_palette = palette;
         let lump = g.ui.status_bar.lu_palette;
-        let all = lump_vec(&g.w_wad, lump);
+        let all = lump_vec(g.w_wad, lump);
         let at = (palette * 768) as usize;
-        set_palette_bytes(&mut g.i_video, &all[at..at + 768]);
+        set_palette_bytes(g.i_video, &all[at..at + 768]);
     }
 }
 pub fn draw_widgets(g: &mut Overlay, refresh: bool) {
@@ -527,56 +527,56 @@ pub fn st_drawer(g: &mut Overlay, fullscreen: bool, refresh: bool) {
 fn load_unload_graphics(g: &mut Overlay) {
     for i in 0..10 {
         let namebuf_s: String = ::alloc::format!("STTNUM{}", i);
-        g.ui.status_bar.tallnum[i as usize] = w_patch(&g.w_wad, &namebuf_s);
+        g.ui.status_bar.tallnum[i as usize] = w_patch(g.w_wad, &namebuf_s);
         let namebuf_s: String = ::alloc::format!("STYSNUM{}", i);
-        g.ui.status_bar.shortnum[i as usize] = w_patch(&g.w_wad, &namebuf_s);
+        g.ui.status_bar.shortnum[i as usize] = w_patch(g.w_wad, &namebuf_s);
     }
-    g.ui.status_bar.tallpercent = w_patch(&g.w_wad, "STTPRCNT");
+    g.ui.status_bar.tallpercent = w_patch(g.w_wad, "STTPRCNT");
     for i in 0..CARD_COUNT {
         let namebuf_s: String = ::alloc::format!("STKEYS{}", i);
-        g.ui.status_bar.keys[i] = w_patch(&g.w_wad, &namebuf_s);
+        g.ui.status_bar.keys[i] = w_patch(g.w_wad, &namebuf_s);
     }
-    g.ui.status_bar.armsbg = w_patch(&g.w_wad, "STARMS");
+    g.ui.status_bar.armsbg = w_patch(g.w_wad, "STARMS");
     for i in 0..6 {
         let namebuf_s: String = ::alloc::format!("STGNUM{}", i + 2);
-        g.ui.status_bar.arms[i as usize][0] = w_patch(&g.w_wad, &namebuf_s);
+        g.ui.status_bar.arms[i as usize][0] = w_patch(g.w_wad, &namebuf_s);
         g.ui.status_bar.arms[i as usize][1_usize] = g.ui.status_bar.shortnum[(i + 2) as usize];
     }
     let namebuf_s: String = ::alloc::format!("STFB{}", g.rules.consoleplayer);
-    g.ui.status_bar.faceback = w_patch(&g.w_wad, &namebuf_s);
-    g.ui.status_bar.sbar = w_patch(&g.w_wad, "STBAR");
+    g.ui.status_bar.faceback = w_patch(g.w_wad, &namebuf_s);
+    g.ui.status_bar.sbar = w_patch(g.w_wad, "STBAR");
     let mut facenum: i32 = 0;
     for i in 0..ST_NUMPAINFACES {
         for j in 0..ST_NUMSTRAIGHTFACES {
             let namebuf_s: String = ::alloc::format!("STFST{}{}", i, j);
-            g.ui.status_bar.faces[facenum as usize] = w_patch(&g.w_wad, &namebuf_s);
+            g.ui.status_bar.faces[facenum as usize] = w_patch(g.w_wad, &namebuf_s);
             facenum += 1;
         }
         let namebuf_s: String = ::alloc::format!("STFTR{}0", i);
-        g.ui.status_bar.faces[facenum as usize] = w_patch(&g.w_wad, &namebuf_s);
+        g.ui.status_bar.faces[facenum as usize] = w_patch(g.w_wad, &namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::alloc::format!("STFTL{}0", i);
-        g.ui.status_bar.faces[facenum as usize] = w_patch(&g.w_wad, &namebuf_s);
+        g.ui.status_bar.faces[facenum as usize] = w_patch(g.w_wad, &namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::alloc::format!("STFOUCH{}", i);
-        g.ui.status_bar.faces[facenum as usize] = w_patch(&g.w_wad, &namebuf_s);
+        g.ui.status_bar.faces[facenum as usize] = w_patch(g.w_wad, &namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::alloc::format!("STFEVL{}", i);
-        g.ui.status_bar.faces[facenum as usize] = w_patch(&g.w_wad, &namebuf_s);
+        g.ui.status_bar.faces[facenum as usize] = w_patch(g.w_wad, &namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::alloc::format!("STFKILL{}", i);
-        g.ui.status_bar.faces[facenum as usize] = w_patch(&g.w_wad, &namebuf_s);
+        g.ui.status_bar.faces[facenum as usize] = w_patch(g.w_wad, &namebuf_s);
         facenum += 1;
     }
-    g.ui.status_bar.faces[facenum as usize] = w_patch(&g.w_wad, "STFGOD0");
+    g.ui.status_bar.faces[facenum as usize] = w_patch(g.w_wad, "STFGOD0");
     facenum += 1;
-    g.ui.status_bar.faces[facenum as usize] = w_patch(&g.w_wad, "STFDEAD0");
+    g.ui.status_bar.faces[facenum as usize] = w_patch(g.w_wad, "STFDEAD0");
 }
 pub fn load_graphics(g: &mut Overlay) {
     load_unload_graphics(g);
 }
 pub fn st_load_data(g: &mut Overlay) {
-    g.ui.status_bar.lu_palette = get_num_for_name(&g.w_wad, "PLAYPAL");
+    g.ui.status_bar.lu_palette = get_num_for_name(g.w_wad, "PLAYPAL");
     load_graphics(g);
 }
 pub fn st_init_data(g: &mut Overlay) {
@@ -734,8 +734,8 @@ pub fn st_stop(g: &mut Overlay) {
     }
     {
         let lump = g.ui.status_bar.lu_palette;
-        let palette = lump_vec(&g.w_wad, lump);
-        set_palette_bytes(&mut g.i_video, &palette);
+        let palette = lump_vec(g.w_wad, lump);
+        set_palette_bytes(g.i_video, &palette);
     };
     g.ui.status_bar.st_stopped = true;
 }

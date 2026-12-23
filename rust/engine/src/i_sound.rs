@@ -11,7 +11,7 @@ pub fn get_sfx_lump_num(g: &mut Sim, sfxinfo: usize) -> i32 {
     let name = g.sounds.s_sfx[src].name;
     let len = name.iter().position(|&c| c == 0).unwrap_or(name.len());
     let lump = format!("ds{}", String::from_utf8_lossy(&name[..len]));
-    check_num_for_name(&g.w_wad, &lump)
+    check_num_for_name(g.w_wad, &lump)
 }
 pub fn update_sound_params(g: &mut GameState, channel: usize, vol: i32, sep: i32) {
     g.host.sound(SoundCmd::UpdateSfx { channel, vol, sep });
@@ -20,7 +20,7 @@ pub fn update_sound_params(g: &mut GameState, channel: usize, vol: i32, sep: i32
 pub fn i_start_sound(g: &mut Sim, sfxinfo: usize, channel: usize, vol: i32, sep: i32) -> usize {
     let lump = g.sounds.s_sfx[sfxinfo].lumpnum;
     if lump >= 0 {
-        let data = lump_vec(&g.w_wad, lump);
+        let data = lump_vec(g.w_wad, lump);
         g.host.sound(SoundCmd::StartSfx {
             channel,
             lump,

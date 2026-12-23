@@ -34,7 +34,7 @@ pub fn set_psprite(g: &mut Sim, player: PlayerRef, position: usize, mut stnum: S
             }
             stnum = player.get(&g.world.roster).psprites[psp]
                 .state
-                .get(&g.info)
+                .get(g.info)
                 .nextstate;
             if player.get(&g.world.roster).psprites[psp].tics != 0 {
                 break;
@@ -604,7 +604,7 @@ pub fn move_psprites(g: &mut Sim, player: PlayerRef) {
                     psp,
                     player.get(&g.world.roster).psprites[psp]
                         .state
-                        .get(&g.info)
+                        .get(g.info)
                         .nextstate,
                 );
             }

@@ -134,7 +134,7 @@ pub fn ev_turn_tag_lights_off(g: &mut Sim, line: LineRef) {
             for i in 0..sector.get(&g.world.level).linecount {
                 let templine: LineRef = sector.line(&g.world.level, i);
                 let tsec: SectorRef = get_next_sector(g, templine, sector);
-                if !tsec.is_none() && (tsec.get(&g.world.level).lightlevel as i32) < min {
+                if !tsec.is_none() && tsec.get(&g.world.level).lightlevel < min {
                     min = tsec.get(&g.world.level).lightlevel;
                 }
             }

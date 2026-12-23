@@ -51,11 +51,11 @@ pub fn explode_missile(g: &mut Sim, mo: MobjRef) {
         g.world.thinkers.mobj_mut(mo).tics = 1;
     }
     g.world.thinkers.mobj_mut(mo).flags &= !(MF_MISSILE);
-    if g.world.thinkers.mobj(mo).info.get(&g.info).deathsound != 0 {
+    if g.world.thinkers.mobj(mo).info.get(g.info).deathsound != 0 {
         s_start_sound(
             g,
             SoundOrigin::Mobj(mo),
-            g.world.thinkers.mobj(mo).info.get(&g.info).deathsound,
+            g.world.thinkers.mobj(mo).info.get(g.info).deathsound,
         );
     }
 }
@@ -66,11 +66,7 @@ pub fn xy_movement(g: &mut Sim, mo: MobjRef) {
             g.world.thinkers.mobj_mut(mo).momz = Fixed(0);
             g.world.thinkers.mobj_mut(mo).momy = g.world.thinkers.mobj(mo).momz;
             g.world.thinkers.mobj_mut(mo).momx = g.world.thinkers.mobj(mo).momy;
-            set_mobj_state(
-                g,
-                mo,
-                g.world.thinkers.mobj(mo).info.get(&g.info).spawnstate,
-            );
+            set_mobj_state(g, mo, g.world.thinkers.mobj(mo).info.get(g.info).spawnstate);
         }
         return;
     }
@@ -301,7 +297,7 @@ pub fn nightmare_respawn(g: &mut Sim, mobj: MobjRef) {
     );
     s_start_sound(g, SoundOrigin::Mobj(mo), SFX_TELEPT);
     let mthing: Mapthing = g.world.thinkers.mobj(mobj).spawnpoint;
-    let z: Fixed = if g.world.thinkers.mobj(mobj).info.get(&g.info).flags & MF_SPAWNCEILING != 0 {
+    let z: Fixed = if g.world.thinkers.mobj(mobj).info.get(g.info).flags & MF_SPAWNCEILING != 0 {
         Fixed(ONCEILINGZ)
     } else {
         Fixed(ONFLOORZ)
@@ -339,7 +335,7 @@ pub fn mobj_thinker(g: &mut Sim, mobj: MobjRef) {
             && !set_mobj_state(
                 g,
                 mobj,
-                g.world.thinkers.mobj(mobj).state.get(&g.info).nextstate,
+                g.world.thinkers.mobj(mobj).state.get(g.info).nextstate,
             )
         {}
     } else {
@@ -397,7 +393,7 @@ pub fn spawn_mobj(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, type_0: MobjKind) -
         g.world.thinkers.mobj_mut(mobj).z = g.world.thinkers.mobj(mobj).floorz;
     } else if z == Fixed(ONCEILINGZ) {
         g.world.thinkers.mobj_mut(mobj).z = g.world.thinkers.mobj(mobj).ceilingz
-            - Fixed(g.world.thinkers.mobj(mobj).info.get(&g.info).height.0);
+            - Fixed(g.world.thinkers.mobj(mobj).info.get(g.info).height.0);
     } else {
         g.world.thinkers.mobj_mut(mobj).z = z;
     }
@@ -707,11 +703,11 @@ pub fn spawn_missile(g: &mut Sim, source: MobjRef, dest: MobjRef, type_0: MobjKi
         g.world.thinkers.mobj(source).z + 4 * 8 * FRACUNIT,
         type_0,
     );
-    if g.world.thinkers.mobj(th).info.get(&g.info).seesound != 0 {
+    if g.world.thinkers.mobj(th).info.get(g.info).seesound != 0 {
         s_start_sound(
             g,
             SoundOrigin::Mobj(th),
-            g.world.thinkers.mobj(th).info.get(&g.info).seesound,
+            g.world.thinkers.mobj(th).info.get(g.info).seesound,
         );
     }
     g.world.thinkers.mobj_mut(th).target = source;
@@ -726,15 +722,15 @@ pub fn spawn_missile(g: &mut Sim, source: MobjRef, dest: MobjRef, type_0: MobjKi
     }
     g.world.thinkers.mobj_mut(th).angle = an;
     g.world.thinkers.mobj_mut(th).momx =
-        Fixed(g.world.thinkers.mobj(th).info.get(&g.info).speed) * an.cos();
+        Fixed(g.world.thinkers.mobj(th).info.get(g.info).speed) * an.cos();
     g.world.thinkers.mobj_mut(th).momy =
-        Fixed(g.world.thinkers.mobj(th).info.get(&g.info).speed) * an.sin();
+        Fixed(g.world.thinkers.mobj(th).info.get(g.info).speed) * an.sin();
     let mut dist: i32 = (aprox_distance(
         g.world.thinkers.mobj(dest).x - g.world.thinkers.mobj(source).x,
         g.world.thinkers.mobj(dest).y - g.world.thinkers.mobj(source).y,
     ))
     .0;
-    dist /= g.world.thinkers.mobj(th).info.get(&g.info).speed;
+    dist /= g.world.thinkers.mobj(th).info.get(g.info).speed;
     if dist < 1 {
         dist = 1;
     }
@@ -763,21 +759,21 @@ pub fn spawn_player_missile(g: &mut Sim, source: MobjRef, type_0: MobjKind) {
     let y: Fixed = g.world.thinkers.mobj(source).y;
     let z: Fixed = g.world.thinkers.mobj(source).z + 4 * 8 * FRACUNIT;
     let th: MobjRef = spawn_mobj(g, x, y, z, type_0);
-    if g.world.thinkers.mobj(th).info.get(&g.info).seesound != 0 {
+    if g.world.thinkers.mobj(th).info.get(g.info).seesound != 0 {
         s_start_sound(
             g,
             SoundOrigin::Mobj(th),
-            g.world.thinkers.mobj(th).info.get(&g.info).seesound,
+            g.world.thinkers.mobj(th).info.get(g.info).seesound,
         );
     }
     g.world.thinkers.mobj_mut(th).target = source;
     g.world.thinkers.mobj_mut(th).angle = an;
     g.world.thinkers.mobj_mut(th).momx =
-        Fixed(g.world.thinkers.mobj(th).info.get(&g.info).speed) * an.cos();
+        Fixed(g.world.thinkers.mobj(th).info.get(g.info).speed) * an.cos();
     g.world.thinkers.mobj_mut(th).momy =
-        Fixed(g.world.thinkers.mobj(th).info.get(&g.info).speed) * an.sin();
+        Fixed(g.world.thinkers.mobj(th).info.get(g.info).speed) * an.sin();
     g.world.thinkers.mobj_mut(th).momz =
-        Fixed(g.world.thinkers.mobj(th).info.get(&g.info).speed) * slope;
+        Fixed(g.world.thinkers.mobj(th).info.get(g.info).speed) * slope;
     check_missile_spawn(g, th);
 }
 

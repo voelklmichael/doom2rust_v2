@@ -736,7 +736,7 @@ pub fn exit_level(g: &mut Sim) {
 }
 pub fn secret_exit_level(g: &mut Sim) {
     g.requests.secretexit =
-        !(g.doomstat.gamemode == Commercial && check_num_for_name(&g.w_wad, "map31") < 0);
+        !(g.doomstat.gamemode == Commercial && check_num_for_name(g.w_wad, "map31") < 0);
     g.requests.gameaction = GaCompleted;
 }
 pub fn do_completed(g: &mut GameState) {

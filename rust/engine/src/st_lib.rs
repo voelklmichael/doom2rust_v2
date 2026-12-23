@@ -156,7 +156,7 @@ impl StBinicon {
 }
 
 pub fn stlib_init(g: &mut Overlay) {
-    g.ui.widgets.sttminus = w_patch(&g.w_wad, "STTMINUS");
+    g.ui.widgets.sttminus = w_patch(g.w_wad, "STTMINUS");
 }
 pub fn init_num(n: &mut StNumber, x: i32, y: i32, pl: StFont, num: StVal, on: StOn, width: i32) {
     n.x = x;
@@ -173,8 +173,8 @@ pub fn stlib_draw_num(g: &mut Overlay, mut n: StNumber) -> StNumber {
     let value = st_val(g, n.num);
     let mut num: i32 = value;
     let font0 = st_font(g, n.p)[0];
-    let w: i32 = patch_width(&g.w_wad, font0);
-    let h: i32 = patch_height(&g.w_wad, font0);
+    let w: i32 = patch_width(g.w_wad, font0);
+    let h: i32 = patch_height(g.w_wad, font0);
     n.oldnum = value;
     let neg = num < 0;
     if neg {
@@ -257,10 +257,10 @@ pub fn update_mult_icon(g: &mut Overlay, mut mi: StMulticon, refresh: bool) -> S
     if st_on(g, mi.on) && (mi.oldinum != inum || refresh) && inum != -1 {
         if mi.oldinum != -1 {
             let old = st_font(g, mi.p)[mi.oldinum as usize];
-            let x = mi.x - patch_leftoffset(&g.w_wad, old);
-            let y = mi.y - patch_topoffset(&g.w_wad, old);
-            let w = patch_width(&g.w_wad, old);
-            let h = patch_height(&g.w_wad, old);
+            let x = mi.x - patch_leftoffset(g.w_wad, old);
+            let y = mi.y - patch_topoffset(g.w_wad, old);
+            let w = patch_width(g.w_wad, old);
+            let h = patch_height(g.w_wad, old);
             if y - ST_Y < 0 {
                 panic!("updateMultIcon: y - ST_Y < 0");
             }
@@ -283,10 +283,10 @@ pub fn init_bin_icon(b: &mut StBinicon, x: i32, y: i32, i: PatchH, val: StVal, o
 pub fn update_bin_icon(g: &mut Overlay, mut bi: StBinicon, refresh: bool) -> StBinicon {
     let val = (st_val(g, bi.val)) != 0;
     if st_on(g, bi.on) && (bi.oldval != val || refresh) {
-        let x = bi.x - patch_leftoffset(&g.w_wad, bi.p);
-        let y = bi.y - patch_topoffset(&g.w_wad, bi.p);
-        let w = patch_width(&g.w_wad, bi.p);
-        let h = patch_height(&g.w_wad, bi.p);
+        let x = bi.x - patch_leftoffset(g.w_wad, bi.p);
+        let y = bi.y - patch_topoffset(g.w_wad, bi.p);
+        let w = patch_width(g.w_wad, bi.p);
+        let h = patch_height(g.w_wad, bi.p);
         if y - ST_Y < 0 {
             panic!("updateBinIcon: y - ST_Y < 0");
         }

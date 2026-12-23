@@ -1523,10 +1523,10 @@ pub fn m_menu_static_init(g: &mut GameState) {
     ];
 }
 
-pub static GAMMAMSG: [&'static str; 5] = [GAMMALVL0, GAMMALVL1, GAMMALVL2, GAMMALVL3, GAMMALVL4];
-pub static SKULLNAME: [&'static str; 2] = ["M_SKULL1", "M_SKULL2"];
-pub static DETAILNAMES: [&'static str; 2] = ["M_GDHIGH", "M_GDLOW"];
-pub static MSGNAMES: [&'static str; 2] = ["M_MSGOFF", "M_MSGON"];
+pub static GAMMAMSG: [&str; 5] = [GAMMALVL0, GAMMALVL1, GAMMALVL2, GAMMALVL3, GAMMALVL4];
+pub static SKULLNAME: [&str; 2] = ["M_SKULL1", "M_SKULL2"];
+pub static DETAILNAMES: [&str; 2] = ["M_GDHIGH", "M_GDLOW"];
+pub static MSGNAMES: [&str; 2] = ["M_MSGOFF", "M_MSGON"];
 pub static QUITSOUNDS: [SfxId; 8] = [
     SFX_PLDETH, SFX_DMPAIN, SFX_POPAIN, SFX_SLOP, SFX_TELEPT, SFX_POSIT1, SFX_POSIT3, SFX_SGTATK,
 ];

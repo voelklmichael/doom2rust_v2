@@ -62,7 +62,7 @@ pub fn init_pic_anims(g: &mut Sim) {
             picnum = texture_num_for_name(g, &endname);
             basepic = texture_num_for_name(g, &startname);
         } else {
-            if check_num_for_name(&g.w_wad, &startname) == -1 {
+            if check_num_for_name(g.w_wad, &startname) == -1 {
                 i += 1;
                 continue;
             }
@@ -197,7 +197,7 @@ pub fn find_min_surrounding_light(g: &mut Sim, sector: SectorRef, max: i32) -> i
     for i in 0..sector.get(&g.world.level).linecount {
         let line: LineRef = sector.line(&g.world.level, i);
         let check: SectorRef = get_next_sector(g, line, sector);
-        if !check.is_none() && (check.get(&g.world.level).lightlevel as i32) < min {
+        if !check.is_none() && check.get(&g.world.level).lightlevel < min {
             min = check.get(&g.world.level).lightlevel;
         }
     }

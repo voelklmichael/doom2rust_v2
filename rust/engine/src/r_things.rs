@@ -191,7 +191,7 @@ pub fn draw_masked_column(s: &mut Scene, src: Src, col_ofs: usize) {
     let mut p = col_ofs;
     loop {
         let (topdelta, length) = {
-            let d = src_bytes(&s.lumps, &s.assets.texturecomposite, src);
+            let d = src_bytes(s.lumps, &s.assets.texturecomposite, src);
             (
                 d.get(p).copied().unwrap_or(0xff) as i32,
                 d.get(p.wrapping_add(1)).copied().unwrap_or(0) as i32,
@@ -368,14 +368,14 @@ pub fn project_sprite(s: &mut Scene, thing_ref: MobjRef) {
     };
 }
 pub fn add_sprites(s: &mut Scene, sec: SectorRef) {
-    if sec.get(&s.level).validcount == s.level.validcount {
+    if sec.get(s.level).validcount == s.level.validcount {
         return;
     }
-    sec.get_mut(&mut s.level).validcount = s.level.validcount;
-    let lightnum: i32 = (sec.get(&s.level).lightlevel >> LIGHTSEGSHIFT) + s.view.main.extralight;
+    sec.get_mut(s.level).validcount = s.level.validcount;
+    let lightnum: i32 = (sec.get(s.level).lightlevel >> LIGHTSEGSHIFT) + s.view.main.extralight;
     s.view.things.spritelights =
         s.view.main.scalelight[lightnum.clamp(0, LIGHTLEVELS - 1) as usize];
-    let mut thing: MobjRef = sec.get(&s.level).thinglist;
+    let mut thing: MobjRef = sec.get(s.level).thinglist;
     while !thing.is_none() {
         project_sprite(s, thing);
         thing = s.thinkers.mobj(thing).snext;
@@ -399,20 +399,20 @@ pub fn draw_p_sprite(s: &mut Scene, psp_index: usize) {
         colormap: CM_NULL,
         mobjflags: 0,
     };
-    if psp.state.get(&s.info).sprite >= s.view.things.sprites.len() {
+    if psp.state.get(s.info).sprite >= s.view.things.sprites.len() {
         panic!("R_ProjectSprite: invalid sprite number {} ", {
-            psp.state.get(&s.info).sprite
+            psp.state.get(s.info).sprite
         });
     }
-    let sprdef = &s.view.things.sprites[psp.state.get(&s.info).sprite];
-    if (psp.state.get(&s.info).frame & FF_FRAMEMASK) as usize >= sprdef.spriteframes.len() {
+    let sprdef = &s.view.things.sprites[psp.state.get(s.info).sprite];
+    if (psp.state.get(s.info).frame & FF_FRAMEMASK) as usize >= sprdef.spriteframes.len() {
         panic!(
             "R_ProjectSprite: invalid sprite frame {} : {} ",
-            { psp.state.get(&s.info).sprite },
-            psp.state.get(&s.info).frame
+            { psp.state.get(s.info).sprite },
+            psp.state.get(s.info).frame
         );
     }
-    let sprframe = sprdef.spriteframes[(psp.state.get(&s.info).frame & FF_FRAMEMASK) as usize];
+    let sprframe = sprdef.spriteframes[(psp.state.get(s.info).frame & FF_FRAMEMASK) as usize];
     let lump = sprframe.lump[0];
     let flip = sprframe.flip[0];
     let mut tx: Fixed = psp.sx - 160 * FRACUNIT;
@@ -453,7 +453,7 @@ pub fn draw_p_sprite(s: &mut Scene, psp_index: usize) {
         vis.colormap = CM_NULL;
     } else if s.view.main.fixedcolormap != CM_NULL {
         vis.colormap = s.view.main.fixedcolormap;
-    } else if psp.state.get(&s.info).frame & FF_FULLBRIGHT != 0 {
+    } else if psp.state.get(s.info).frame & FF_FULLBRIGHT != 0 {
         vis.colormap = 0;
     } else {
         vis.colormap = s.view.things.spritelights[(MAXLIGHTSCALE - 1) as usize];
@@ -463,8 +463,8 @@ pub fn draw_p_sprite(s: &mut Scene, psp_index: usize) {
 pub fn draw_player_sprites(s: &mut Scene) {
     let mo = s.roster.players[s.view.main.viewplayer].mo;
     let sub = s.thinkers.mobj(mo).subsector;
-    let sector = sub.get(&s.level).sector;
-    let lightnum = (sector.get(&s.level).lightlevel >> LIGHTSEGSHIFT) + s.view.main.extralight;
+    let sector = sub.get(s.level).sector;
+    let lightnum = (sector.get(s.level).lightlevel >> LIGHTSEGSHIFT) + s.view.main.extralight;
     s.view.things.spritelights =
         s.view.main.scalelight[lightnum.clamp(0, LIGHTLEVELS - 1) as usize];
     s.view.things.mfloorclip = CLIP_SCREENH;
@@ -523,7 +523,7 @@ pub fn draw_sprite(s: &mut Scene, spri: usize) {
             }
             if scale < spr.scale
                 || lowscale < spr.scale
-                    && point_on_seg_side(&s.level, spr.gx, spr.gy, s.view.bsp.drawsegs[dsi].curline)
+                    && point_on_seg_side(s.level, spr.gx, spr.gy, s.view.bsp.drawsegs[dsi].curline)
                         == 0
             {
                 if s.view.bsp.drawsegs[dsi].maskedtexturecol != CLIP_NULL {
