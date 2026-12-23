@@ -135,405 +135,97 @@ pub fn P_ChangeSwitchTexture(g: &mut Sim, line: LineRef, useAgain: i32) {
         }
     }
 }
+/// Does what the special of `line` is for when `thing` presses it from `side`; false if it
+/// cannot be used that way.
 pub fn P_UseSpecialLine(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -> bool {
-    if side != 0 {
-        match line.get(&g.world.level).special {
-            124 => {}
-            _ => return false,
-        }
+    let special = line.get(&g.world.level).special;
+    if side != 0 && special != 124 {
+        return false;
     }
-    if g.world.thinkers.mobj(thing).player.is_none() {
-        if line.get(&g.world.level).flags & ML_SECRET != 0 {
-            return false;
-        }
-        let mut current_block_6: u64;
-        match line.get(&g.world.level).special {
-            1 => {
-                current_block_6 = 3640593987805443782;
-            }
-            32 => {
-                current_block_6 = 11305664347990019861;
-            }
-            33 => {
-                current_block_6 = 11305664347990019861;
-            }
-            34 => {
-                current_block_6 = 4277766904657099408;
-            }
-            _ => return false,
-        }
-        if current_block_6 == 11305664347990019861 {
-            current_block_6 = 4277766904657099408;
-        }
-        if current_block_6 == 4277766904657099408 {}
+    // monsters only open plain and keyed doors, never secret ones
+    if g.world.thinkers.mobj(thing).player.is_none()
+        && (line.get(&g.world.level).flags & ML_SECRET != 0 || !matches!(special, 1 | 32 | 33 | 34))
+    {
+        return false;
     }
-    let mut current_block_108: u64;
-    match line.get(&g.world.level).special {
-        1 => {
-            current_block_108 = 17936095999271763517;
-        }
-        26 => {
-            current_block_108 = 17936095999271763517;
-        }
-        27 => {
-            current_block_108 = 17897994839440848612;
-        }
-        28 => {
-            current_block_108 = 5392639490290372941;
-        }
-        31 => {
-            current_block_108 = 5377256786615274549;
-        }
-        32 => {
-            current_block_108 = 12979234177089312207;
-        }
-        33 => {
-            current_block_108 = 17438867486747911763;
-        }
-        34 => {
-            current_block_108 = 14862293128807628376;
-        }
-        117 => {
-            current_block_108 = 16152413254227129498;
-        }
-        118 => {
-            current_block_108 = 5685082193716829935;
-        }
-        7 => {
-            if EV_BuildStairs(g, line, build8) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        9 => {
-            if EV_DoDonut(g, line) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
+    // What a switch starts, and whether it can be pressed again (1) if that worked.
+    let (worked, again) = match special {
+        // doors opened by hand
+        1 | 26 | 27 | 28 | 31 | 32 | 33 | 34 | 117 | 118 => {
+            EV_VerticalDoor(g, line, thing);
+            return true;
         }
         11 => {
             P_ChangeSwitchTexture(g, line, 0);
             G_ExitLevel(g);
-            current_block_108 = 16981061190961355901;
-        }
-        14 => {
-            if EV_DoPlat(g, line, raiseAndChange, 32) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        15 => {
-            if EV_DoPlat(g, line, raiseAndChange, 24) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        18 => {
-            if EV_DoFloor(g, line, raiseFloorToNearest) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        20 => {
-            if EV_DoPlat(g, line, raiseToNearestAndChange, 0) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        21 => {
-            if EV_DoPlat(g, line, downWaitUpStay, 0) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        23 => {
-            if EV_DoFloor(g, line, lowerFloorToLowest) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        29 => {
-            if EV_DoDoor(g, line, vld_normal) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        41 => {
-            if EV_DoCeiling(g, line, lowerToFloor) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        71 => {
-            if EV_DoFloor(g, line, turboLower) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        49 => {
-            if EV_DoCeiling(g, line, crushAndRaise) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        50 => {
-            if EV_DoDoor(g, line, vld_close) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
+            return true;
         }
         51 => {
             P_ChangeSwitchTexture(g, line, 0);
             G_SecretExitLevel(g);
-            current_block_108 = 16981061190961355901;
-        }
-        55 => {
-            if EV_DoFloor(g, line, raiseFloorCrush) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        101 => {
-            if EV_DoFloor(g, line, raiseFloor) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        102 => {
-            if EV_DoFloor(g, line, lowerFloor) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        103 => {
-            if EV_DoDoor(g, line, vld_open) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        111 => {
-            if EV_DoDoor(g, line, vld_blazeRaise) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        112 => {
-            if EV_DoDoor(g, line, vld_blazeOpen) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        113 => {
-            if EV_DoDoor(g, line, vld_blazeClose) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        122 => {
-            if EV_DoPlat(g, line, blazeDWUS, 0) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        127 => {
-            if EV_BuildStairs(g, line, turbo16) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        131 => {
-            if EV_DoFloor(g, line, raiseFloorTurbo) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        133 => {
-            current_block_108 = 6701821396040279031;
-        }
-        135 | 137 => {
-            current_block_108 = 6701821396040279031;
-        }
-        140 => {
-            if EV_DoFloor(g, line, raiseFloor512) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        42 => {
-            if EV_DoDoor(g, line, vld_close) != 0 {
-                P_ChangeSwitchTexture(g, line, 1);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        43 => {
-            if EV_DoCeiling(g, line, lowerToFloor) != 0 {
-                P_ChangeSwitchTexture(g, line, 1);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        45 => {
-            if EV_DoFloor(g, line, lowerFloor) != 0 {
-                P_ChangeSwitchTexture(g, line, 1);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        60 => {
-            if EV_DoFloor(g, line, lowerFloorToLowest) != 0 {
-                P_ChangeSwitchTexture(g, line, 1);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        61 => {
-            if EV_DoDoor(g, line, vld_open) != 0 {
-                P_ChangeSwitchTexture(g, line, 1);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        62 => {
-            if EV_DoPlat(g, line, downWaitUpStay, 1) != 0 {
-                P_ChangeSwitchTexture(g, line, 1);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        63 => {
-            if EV_DoDoor(g, line, vld_normal) != 0 {
-                P_ChangeSwitchTexture(g, line, 1);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        64 => {
-            if EV_DoFloor(g, line, raiseFloor) != 0 {
-                P_ChangeSwitchTexture(g, line, 1);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        66 => {
-            if EV_DoPlat(g, line, raiseAndChange, 24) != 0 {
-                P_ChangeSwitchTexture(g, line, 1);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        67 => {
-            if EV_DoPlat(g, line, raiseAndChange, 32) != 0 {
-                P_ChangeSwitchTexture(g, line, 1);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        65 => {
-            if EV_DoFloor(g, line, raiseFloorCrush) != 0 {
-                P_ChangeSwitchTexture(g, line, 1);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        68 => {
-            if EV_DoPlat(g, line, raiseToNearestAndChange, 0) != 0 {
-                P_ChangeSwitchTexture(g, line, 1);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        69 => {
-            if EV_DoFloor(g, line, raiseFloorToNearest) != 0 {
-                P_ChangeSwitchTexture(g, line, 1);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        70 => {
-            if EV_DoFloor(g, line, turboLower) != 0 {
-                P_ChangeSwitchTexture(g, line, 1);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        114 => {
-            if EV_DoDoor(g, line, vld_blazeRaise) != 0 {
-                P_ChangeSwitchTexture(g, line, 1);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        115 => {
-            if EV_DoDoor(g, line, vld_blazeOpen) != 0 {
-                P_ChangeSwitchTexture(g, line, 1);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        116 => {
-            if EV_DoDoor(g, line, vld_blazeClose) != 0 {
-                P_ChangeSwitchTexture(g, line, 1);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        123 => {
-            if EV_DoPlat(g, line, blazeDWUS, 0) != 0 {
-                P_ChangeSwitchTexture(g, line, 1);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        132 => {
-            if EV_DoFloor(g, line, raiseFloorTurbo) != 0 {
-                P_ChangeSwitchTexture(g, line, 1);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        99 => {
-            current_block_108 = 13435336783582280770;
-        }
-        134 | 136 => {
-            current_block_108 = 13435336783582280770;
+            return true;
         }
         138 => {
             EV_LightTurnOn(g, line, 255);
             P_ChangeSwitchTexture(g, line, 1);
-            current_block_108 = 16981061190961355901;
+            return true;
         }
         139 => {
             EV_LightTurnOn(g, line, 35);
             P_ChangeSwitchTexture(g, line, 1);
-            current_block_108 = 16981061190961355901;
+            return true;
         }
-        _ => {
-            current_block_108 = 16981061190961355901;
-        }
-    }
-    match current_block_108 {
-        17936095999271763517 => {
-            current_block_108 = 17897994839440848612;
-        }
-        6701821396040279031 => {
-            if EV_DoLockedDoor(g, line, vld_blazeOpen, thing) != 0 {
-                P_ChangeSwitchTexture(g, line, 0);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        13435336783582280770 => {
-            if EV_DoLockedDoor(g, line, vld_blazeOpen, thing) != 0 {
-                P_ChangeSwitchTexture(g, line, 1);
-            }
-            current_block_108 = 16981061190961355901;
-        }
-        _ => {}
-    }
-    if current_block_108 == 17897994839440848612 {
-        current_block_108 = 5392639490290372941;
-    }
-    if current_block_108 == 5392639490290372941 {
-        current_block_108 = 5377256786615274549;
-    }
-    if current_block_108 == 5377256786615274549 {
-        current_block_108 = 12979234177089312207;
-    }
-    if current_block_108 == 12979234177089312207 {
-        current_block_108 = 17438867486747911763;
-    }
-    if current_block_108 == 17438867486747911763 {
-        current_block_108 = 14862293128807628376;
-    }
-    if current_block_108 == 14862293128807628376 {
-        current_block_108 = 16152413254227129498;
-    }
-    if current_block_108 == 16152413254227129498 {
-        current_block_108 = 5685082193716829935;
-    }
-    if current_block_108 == 5685082193716829935 {
-        EV_VerticalDoor(g, line, thing);
+        133 | 135 | 137 => (EV_DoLockedDoor(g, line, vld_blazeOpen, thing), 0),
+        99 | 134 | 136 => (EV_DoLockedDoor(g, line, vld_blazeOpen, thing), 1),
+        // used once
+        7 => (EV_BuildStairs(g, line, build8), 0),
+        9 => (EV_DoDonut(g, line), 0),
+        14 => (EV_DoPlat(g, line, raiseAndChange, 32), 0),
+        15 => (EV_DoPlat(g, line, raiseAndChange, 24), 0),
+        18 => (EV_DoFloor(g, line, raiseFloorToNearest), 0),
+        20 => (EV_DoPlat(g, line, raiseToNearestAndChange, 0), 0),
+        21 => (EV_DoPlat(g, line, downWaitUpStay, 0), 0),
+        23 => (EV_DoFloor(g, line, lowerFloorToLowest), 0),
+        29 => (EV_DoDoor(g, line, vld_normal), 0),
+        41 => (EV_DoCeiling(g, line, lowerToFloor), 0),
+        49 => (EV_DoCeiling(g, line, crushAndRaise), 0),
+        50 => (EV_DoDoor(g, line, vld_close), 0),
+        55 => (EV_DoFloor(g, line, raiseFloorCrush), 0),
+        71 => (EV_DoFloor(g, line, turboLower), 0),
+        101 => (EV_DoFloor(g, line, raiseFloor), 0),
+        102 => (EV_DoFloor(g, line, lowerFloor), 0),
+        103 => (EV_DoDoor(g, line, vld_open), 0),
+        111 => (EV_DoDoor(g, line, vld_blazeRaise), 0),
+        112 => (EV_DoDoor(g, line, vld_blazeOpen), 0),
+        113 => (EV_DoDoor(g, line, vld_blazeClose), 0),
+        122 => (EV_DoPlat(g, line, blazeDWUS, 0), 0),
+        127 => (EV_BuildStairs(g, line, turbo16), 0),
+        131 => (EV_DoFloor(g, line, raiseFloorTurbo), 0),
+        140 => (EV_DoFloor(g, line, raiseFloor512), 0),
+        // buttons
+        42 => (EV_DoDoor(g, line, vld_close), 1),
+        43 => (EV_DoCeiling(g, line, lowerToFloor), 1),
+        45 => (EV_DoFloor(g, line, lowerFloor), 1),
+        60 => (EV_DoFloor(g, line, lowerFloorToLowest), 1),
+        61 => (EV_DoDoor(g, line, vld_open), 1),
+        62 => (EV_DoPlat(g, line, downWaitUpStay, 1), 1),
+        63 => (EV_DoDoor(g, line, vld_normal), 1),
+        64 => (EV_DoFloor(g, line, raiseFloor), 1),
+        65 => (EV_DoFloor(g, line, raiseFloorCrush), 1),
+        66 => (EV_DoPlat(g, line, raiseAndChange, 24), 1),
+        67 => (EV_DoPlat(g, line, raiseAndChange, 32), 1),
+        68 => (EV_DoPlat(g, line, raiseToNearestAndChange, 0), 1),
+        69 => (EV_DoFloor(g, line, raiseFloorToNearest), 1),
+        70 => (EV_DoFloor(g, line, turboLower), 1),
+        114 => (EV_DoDoor(g, line, vld_blazeRaise), 1),
+        115 => (EV_DoDoor(g, line, vld_blazeOpen), 1),
+        116 => (EV_DoDoor(g, line, vld_blazeClose), 1),
+        123 => (EV_DoPlat(g, line, blazeDWUS, 0), 1),
+        132 => (EV_DoFloor(g, line, raiseFloorTurbo), 1),
+        _ => return true,
+    };
+    if worked != 0 {
+        P_ChangeSwitchTexture(g, line, again);
     }
     true
 }

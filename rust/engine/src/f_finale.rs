@@ -166,13 +166,12 @@ pub fn F_StartCast(g: &mut Overlay) {
     S_ChangeMusic(g, mus_evil, true);
 }
 pub fn F_CastTicker(g: &mut Overlay) {
-    let mut current_block: u64;
-    let st: statenum_t;
-    let sfx: sfxenum_t;
     g.ui.finale.casttics -= 1;
     if g.ui.finale.casttics > 0 {
         return;
     }
+    // whether the cast member goes back to walking
+    let mut stop_attack = false;
     if g.info.states[g.ui.finale.caststate as usize].tics == -1
         || g.info.states[g.ui.finale.caststate as usize].nextstate == S_NULL
     {
@@ -189,75 +188,37 @@ pub fn F_CastTicker(g: &mut Overlay) {
         }
         g.ui.finale.caststate = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seestate;
         g.ui.finale.castframes = 0;
-        current_block = 1356832168064818221;
     } else if g.ui.finale.caststate == S_PLAY_ATK1 {
-        current_block = 9192626021345379930;
+        stop_attack = true;
     } else {
-        st = g.info.states[g.ui.finale.caststate as usize].nextstate;
+        let st = g.info.states[g.ui.finale.caststate as usize].nextstate;
         g.ui.finale.caststate = st;
         g.ui.finale.castframes += 1;
-        match st {
-            154 => {
-                sfx = sfx_dshtgn;
-            }
-            185 => {
-                sfx = sfx_pistol;
-            }
-            218 => {
-                sfx = sfx_shotgn;
-            }
-            256 => {
-                sfx = sfx_vilatk;
-            }
-            336 => {
-                sfx = sfx_skeswg;
-            }
-            338 => {
-                sfx = sfx_skepch;
-            }
-            340 => {
-                sfx = sfx_skeatk;
-            }
-            383 | 380 | 377 => {
-                sfx = sfx_firsht;
-            }
-            417..=419 => {
-                sfx = sfx_shotgn;
-            }
-            454 => {
-                sfx = sfx_claw;
-            }
-            486 => {
-                sfx = sfx_sgtatk;
-            }
-            538 | 567 | 505 => {
-                sfx = sfx_firsht;
-            }
-            590 => {
-                sfx = sfx_sklatk;
-            }
-            616 | 617 => {
-                sfx = sfx_shotgn;
-            }
-            648 => {
-                sfx = sfx_plasma;
-            }
-            685 | 687 | 689 => {
-                sfx = sfx_rlaunc;
-            }
-            710 => {
-                sfx = sfx_sklatk;
-            }
-            _ => {
-                sfx = 0;
-            }
-        }
+        let sfx: sfxenum_t = match st {
+            154 => sfx_dshtgn,
+            185 => sfx_pistol,
+            218 => sfx_shotgn,
+            256 => sfx_vilatk,
+            336 => sfx_skeswg,
+            338 => sfx_skepch,
+            340 => sfx_skeatk,
+            383 | 380 | 377 => sfx_firsht,
+            417..=419 => sfx_shotgn,
+            454 => sfx_claw,
+            486 => sfx_sgtatk,
+            538 | 567 | 505 => sfx_firsht,
+            590 => sfx_sklatk,
+            616 | 617 => sfx_shotgn,
+            648 => sfx_plasma,
+            685 | 687 | 689 => sfx_rlaunc,
+            710 => sfx_sklatk,
+            _ => 0,
+        };
         if sfx != 0 {
             S_StartSoundNoOrigin(g, sfx);
         }
-        current_block = 1356832168064818221;
     }
-    if current_block == 1356832168064818221 {
+    if !stop_attack {
         if g.ui.finale.castframes == 12 {
             g.ui.finale.castattacking = true;
             if g.ui.finale.castonmelee != 0 {
@@ -278,20 +239,12 @@ pub fn F_CastTicker(g: &mut Overlay) {
                 }
             }
         }
-        if g.ui.finale.castattacking {
-            if g.ui.finale.castframes == 24
+        stop_attack = g.ui.finale.castattacking
+            && (g.ui.finale.castframes == 24
                 || g.ui.finale.caststate
-                    == g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seestate
-            {
-                current_block = 9192626021345379930;
-            } else {
-                current_block = 168769493162332264;
-            }
-        } else {
-            current_block = 168769493162332264;
-        }
+                    == g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seestate);
     }
-    if current_block == 9192626021345379930 {
+    if stop_attack {
         g.ui.finale.castattacking = false;
         g.ui.finale.castframes = 0;
         g.ui.finale.caststate = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seestate;

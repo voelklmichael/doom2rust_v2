@@ -861,23 +861,12 @@ pub fn G_WorldDone(g: &mut GameState) {
         g.world.roster.players[g.rules.consoleplayer].didsecret = true;
     }
     if g.doomstat.gamemode == commercial {
-        let current_block_3: u64;
-        match g.rules.gamemap {
-            15 | 31 => {
-                if !g.requests.secretexit {
-                    current_block_3 = 6937071982253665452;
-                } else {
-                    current_block_3 = 13866612752861702745;
-                }
-            }
-            6 | 11 | 20 | 30 => {
-                current_block_3 = 13866612752861702745;
-            }
-            _ => {
-                current_block_3 = 6937071982253665452;
-            }
-        }
-        if current_block_3 == 13866612752861702745 {
+        let finale = match g.rules.gamemap {
+            15 | 31 => g.requests.secretexit,
+            6 | 11 | 20 | 30 => true,
+            _ => false,
+        };
+        if finale {
             F_StartFinale(g);
         }
     }

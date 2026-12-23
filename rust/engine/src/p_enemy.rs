@@ -289,53 +289,32 @@ pub fn P_LookForPlayers(g: &mut Sim, actor: MobjRef, allaround: bool) -> bool {
     let mut c: i32;
 
     let mut player: PlayerRef;
-    let mut an: Angle;
-    let mut dist: Fixed;
     c = 0;
     let stop = g.world.thinkers.mobj(actor).lastlook.wrapping_sub(1) & 3;
-    let mut current_block_9: u64;
     loop {
-        if !(!g.world.roster.playeringame[g.world.thinkers.mobj(actor).lastlook]) {
+        if g.world.roster.playeringame[g.world.thinkers.mobj(actor).lastlook] {
             c += 1;
             if c - 1 == 2 || g.world.thinkers.mobj(actor).lastlook == stop {
                 return false;
             }
             player = PlayerRef::from_index(g.world.thinkers.mobj(actor).lastlook as i64);
-            if (player.get(&g.world.roster).health > 0)
-                && !(!P_CheckSight(g, actor, player.get(&g.world.roster).mo))
+            if player.get(&g.world.roster).health > 0
+                && P_CheckSight(g, actor, player.get(&g.world.roster).mo)
             {
+                // a player behind the monster goes unnoticed unless very close
+                let mut unnoticed = false;
                 if !allaround {
-                    an = R_PointToAngle2(
-                        g.world.thinkers.mobj(actor).x,
-                        g.world.thinkers.mobj(actor).y,
-                        g.world.thinkers.mobj(player.get(&g.world.roster).mo).x,
-                        g.world.thinkers.mobj(player.get(&g.world.roster).mo).y,
-                    )
-                    .wrapping_sub(g.world.thinkers.mobj(actor).angle);
-                    if an > ANG90 && an < ANG270 {
-                        dist = P_AproxDistance(
-                            g.world.thinkers.mobj(player.get(&g.world.roster).mo).x
-                                - g.world.thinkers.mobj(actor).x,
-                            g.world.thinkers.mobj(player.get(&g.world.roster).mo).y
-                                - g.world.thinkers.mobj(actor).y,
-                        );
-                        if dist > MELEERANGE {
-                            current_block_9 = 4644295000439058019;
-                        } else {
-                            current_block_9 = 8236137900636309791;
-                        }
-                    } else {
-                        current_block_9 = 8236137900636309791;
-                    }
-                } else {
-                    current_block_9 = 8236137900636309791;
+                    let looker = g.world.thinkers.mobj(actor);
+                    let target = g.world.thinkers.mobj(player.get(&g.world.roster).mo);
+                    let an = R_PointToAngle2(looker.x, looker.y, target.x, target.y)
+                        .wrapping_sub(looker.angle);
+                    unnoticed = an > ANG90
+                        && an < ANG270
+                        && P_AproxDistance(target.x - looker.x, target.y - looker.y) > MELEERANGE;
                 }
-                match current_block_9 {
-                    4644295000439058019 => {}
-                    _ => {
-                        g.world.thinkers.mobj_mut(actor).target = player.get(&g.world.roster).mo;
-                        return true;
-                    }
+                if !unnoticed {
+                    g.world.thinkers.mobj_mut(actor).target = player.get(&g.world.roster).mo;
+                    return true;
                 }
             }
         }
@@ -385,8 +364,6 @@ pub fn A_KeenDie(g: &mut Sim, mo: MobjRef) {
     }
 }
 pub fn A_Look(g: &mut Sim, actor: MobjRef) {
-    let current_block: u64;
-
     g.world.thinkers.mobj_mut(actor).threshold = 0;
     let targ: MobjRef = (g
         .world
@@ -397,21 +374,13 @@ pub fn A_Look(g: &mut Sim, actor: MobjRef) {
         .sector)
         .get(&g.world.level)
         .soundtarget;
+    // a monster waiting in ambush only reacts to a sound if it also sees who made it
+    let mut heard = false;
     if !targ.is_none() && g.world.thinkers.mobj(targ).flags & MF_SHOOTABLE != 0 {
         g.world.thinkers.mobj_mut(actor).target = targ;
-        if g.world.thinkers.mobj(actor).flags & MF_AMBUSH != 0 {
-            if P_CheckSight(g, actor, g.world.thinkers.mobj(actor).target) {
-                current_block = 11593087753477431509;
-            } else {
-                current_block = 15619007995458559411;
-            }
-        } else {
-            current_block = 11593087753477431509;
-        }
-    } else {
-        current_block = 15619007995458559411;
+        heard = g.world.thinkers.mobj(actor).flags & MF_AMBUSH == 0 || P_CheckSight(g, actor, targ);
     }
-    if current_block == 15619007995458559411 && !P_LookForPlayers(g, actor, false) {
+    if !heard && !P_LookForPlayers(g, actor, false) {
         return;
     }
     if g.world.thinkers.mobj(actor).info.get(&g.info).seesound != 0 {
