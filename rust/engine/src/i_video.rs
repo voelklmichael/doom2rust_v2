@@ -185,7 +185,6 @@ pub fn I_SetPaletteBytes(video: &mut IVideoState, palette: &[u8]) {
     }
 }
 pub fn I_GetPaletteIndex(g: &mut GameState, r: i32, gl: i32, b: i32) -> i32 {
-    let mut diff: i32;
     let mut color: col_t = col_t { r: 0, g: 0, b: 0 };
     host_println!(g, "I_GetPaletteIndex");
     let mut best: i32 = 0;
@@ -194,7 +193,7 @@ pub fn I_GetPaletteIndex(g: &mut GameState, r: i32, gl: i32, b: i32) -> i32 {
         color.r = ((0xf800_i32 & RGB565_PALETTE[i as usize] as i32) >> 11) as byte;
         color.g = ((0x7e0_i32 & RGB565_PALETTE[i as usize] as i32) >> 5) as byte;
         color.b = (0x1f_i32 & RGB565_PALETTE[i as usize] as i32) as byte;
-        diff = (r - color.r as i32) * (r - color.r as i32)
+        let diff: i32 = (r - color.r as i32) * (r - color.r as i32)
             + (gl - color.g as i32) * (gl - color.g as i32)
             + (b - color.b as i32) * (b - color.b as i32);
         if diff < best_diff {

@@ -581,10 +581,6 @@ pub fn P_DamageMobj(
     source: MobjRef,
     mut damage: i32,
 ) {
-    let mut ang: Angle;
-    let mut saved: i32;
-
-    let mut thrust: Fixed;
     if g.world.thinkers.mobj(target).flags & MF_SHOOTABLE == 0 {
         return;
     }
@@ -609,13 +605,13 @@ pub fn P_DamageMobj(
                 .readyweapon
                 != wp_chainsaw)
     {
-        ang = R_PointToAngle2(
+        let mut ang: Angle = R_PointToAngle2(
             g.world.thinkers.mobj(inflictor).x,
             g.world.thinkers.mobj(inflictor).y,
             g.world.thinkers.mobj(target).x,
             g.world.thinkers.mobj(target).y,
         );
-        thrust = Fixed(
+        let mut thrust: Fixed = Fixed(
             damage * (FRACUNIT >> 3) * 100 / g.world.thinkers.mobj(target).info.get(&g.info).mass,
         );
         if damage < 40
@@ -650,6 +646,7 @@ pub fn P_DamageMobj(
             return;
         }
         if player.get(&g.world.roster).armortype != 0 {
+            let mut saved: i32;
             if player.get(&g.world.roster).armortype == 1 {
                 saved = damage / 3;
             } else {

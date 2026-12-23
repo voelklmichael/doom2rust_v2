@@ -105,8 +105,6 @@ pub fn T_MoveCeiling(g: &mut Sim, ceiling: SpecialRef) {
     };
 }
 pub fn EV_DoCeiling(g: &mut Sim, line: LineRef, type_0: ceiling_e) -> i32 {
-    let mut sec: SectorRef;
-    let mut ceiling: SpecialRef;
     let mut secnum: Option<SectorRef> = None;
     let mut rtn: i32 = 0;
     if matches!(
@@ -120,12 +118,12 @@ pub fn EV_DoCeiling(g: &mut Sim, line: LineRef, type_0: ceiling_e) -> i32 {
         let Some(found) = secnum else {
             break;
         };
-        sec = found;
+        let sec: SectorRef = found;
         if !sec.get(&g.world.level).specialdata.is_none() {
             continue;
         }
         rtn = 1;
-        ceiling = P_AddSpecial::<ceiling_t>(g);
+        let ceiling: SpecialRef = P_AddSpecial::<ceiling_t>(g);
         sec.get_mut(&mut g.world.level).specialdata = ceiling;
         g.world.thinkers.ceiling_mut(ceiling).sector = sec;
         g.world.thinkers.ceiling_mut(ceiling).crush = false;

@@ -790,10 +790,8 @@ pub fn AM_drawLineCharacter(
     }
 }
 pub fn AM_drawPlayers(g: &mut GameState) {
-    let mut p: usize;
     let their_colors: [i32; 4] = [GREENS, GRAYS, BROWNS, REDS];
     let mut their_color: i32 = -1;
-    let mut color: i32;
     if !g.rules.netgame {
         if g.ui.automap.cheating != 0 {
             {
@@ -840,10 +838,11 @@ pub fn AM_drawPlayers(g: &mut GameState) {
     }
     for i in 0..MAXPLAYERS {
         their_color += 1;
-        p = i;
+        let p: usize = i;
         if !(g.rules.deathmatch != 0 && !g.demo.singledemo && p != g.ui.automap.plr)
             && !(!g.world.roster.playeringame[i])
         {
+            let color: i32;
             if g.world.roster.players[p].powers[pw_invisibility] != 0 {
                 color = 246;
             } else {
@@ -860,9 +859,8 @@ pub fn AM_drawPlayers(g: &mut GameState) {
     }
 }
 pub fn AM_drawThings(g: &mut Overlay, colors: i32) {
-    let mut t: MobjRef;
     for i in 0..g.world.level.numsectors {
-        t = g.world.level.sectors[i].thinglist;
+        let mut t: MobjRef = g.world.level.sectors[i].thinglist;
         while !t.is_none() {
             let thintriangle_guy = THINTRIANGLE_GUY;
             {
@@ -885,18 +883,14 @@ pub fn AM_drawThings(g: &mut Overlay, colors: i32) {
     }
 }
 pub fn AM_drawMarks(g: &mut Overlay) {
-    let mut fx: i32;
-    let mut fy: i32;
-    let mut w: i32;
-    let mut h: i32;
     for i in 0..AM_NUMMARKPOINTS {
         if g.ui.automap.markpoints[i].x != Fixed(-1) {
-            w = 5;
-            h = 6;
-            fx = g.ui.automap.f_x
+            let w: i32 = 5;
+            let h: i32 = 6;
+            let fx: i32 = g.ui.automap.f_x
                 + (((g.ui.automap.markpoints[i].x - g.ui.automap.m_x) * g.ui.automap.scale_mtof)
                     >> 16);
-            fy = g.ui.automap.f_y
+            let fy: i32 = g.ui.automap.f_y
                 + (g.ui.automap.f_h
                     - (((g.ui.automap.markpoints[i].y - g.ui.automap.m_y)
                         * g.ui.automap.scale_mtof)

@@ -187,8 +187,6 @@ pub fn EV_DoLockedDoor(g: &mut Sim, line: LineRef, type_0: vldoor_e, thing: Mobj
     EV_DoDoor(g, line, type_0)
 }
 pub fn EV_DoDoor(g: &mut Sim, line: LineRef, type_0: vldoor_e) -> i32 {
-    let mut sec: SectorRef;
-    let mut door: SpecialRef;
     let mut secnum: Option<SectorRef> = None;
     let mut rtn: i32 = 0;
     loop {
@@ -196,12 +194,12 @@ pub fn EV_DoDoor(g: &mut Sim, line: LineRef, type_0: vldoor_e) -> i32 {
         let Some(found) = secnum else {
             break;
         };
-        sec = found;
+        let sec: SectorRef = found;
         if !sec.get(&g.world.level).specialdata.is_none() {
             continue;
         }
         rtn = 1;
-        door = P_AddSpecial::<vldoor_t>(g);
+        let door: SpecialRef = P_AddSpecial::<vldoor_t>(g);
         sec.get_mut(&mut g.world.level).specialdata = door;
         g.world.thinkers.door_mut(door).sector = sec;
         g.world.thinkers.door_mut(door).type_0 = type_0;

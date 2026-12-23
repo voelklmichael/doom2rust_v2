@@ -82,8 +82,6 @@ fn G_NextWeapon(g: &mut GameState, direction: i32) -> weapontype_t {
     }
 }
 pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
-    let bstrafe: bool;
-
     *cmd = ticcmd_t::zeroed();
     cmd.consistancy = g.g_game.consistancy[g.rules.consoleplayer][(maketic % BACKUPTICS) as usize];
     let strafe: bool = g.input.gamekeydown[crate::m_controls::KEY_STRAFE]
@@ -218,7 +216,7 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
                 g.input.dclickstate = false;
             }
         }
-        bstrafe = g.input.mousearray[((crate::m_controls::MOUSEBSTRAFE) + 1) as usize]
+        let bstrafe: bool = g.input.mousearray[((crate::m_controls::MOUSEBSTRAFE) + 1) as usize]
             || g.input.joyarray[((crate::m_controls::JOYBSTRAFE) + 1) as usize];
         if bstrafe != g.input.dclickstate2 && g.input.dclicktime2 > 1 {
             g.input.dclickstate2 = bstrafe;
@@ -684,8 +682,6 @@ pub fn G_CheckSpot(g: &mut GameState, playernum: usize, mthing: mapthing_t) -> b
     true
 }
 pub fn G_DeathMatchSpawnPlayer(g: &mut GameState, playernum: usize) {
-    let mut i: i32;
-
     let selections: i32 = g.world.level.deathmatch_n as i32;
     if selections < 4 {
         I_Error(
@@ -694,7 +690,7 @@ pub fn G_DeathMatchSpawnPlayer(g: &mut GameState, playernum: usize) {
         );
     }
     for _ in 0..20 {
-        i = P_Random(&mut g.sim()) % selections;
+        let i: i32 = P_Random(&mut g.sim()) % selections;
         let start = g.world.level.deathmatchstarts[i as usize];
         if G_CheckSpot(g, playernum, start) {
             g.world.level.deathmatchstarts[i as usize].type_0 = (playernum + 1) as i16;
@@ -1213,9 +1209,8 @@ pub fn G_TimeDemo(g: &mut GameState, name: &str) {
     g.requests.gameaction = ga_playdemo;
 }
 pub fn G_CheckDemoStatus(g: &mut GameState) -> bool {
-    let endtime: i32;
     if g.demo.timingdemo {
-        endtime = I_GetTime(g);
+        let endtime: i32 = I_GetTime(g);
         let realtics: i32 = endtime - g.demo.starttime;
         let fps: f32 = g.d_loop.gametic as f32 * TICRATE as f32 / realtics as f32;
         g.demo.timingdemo = false;

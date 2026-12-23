@@ -7,14 +7,6 @@ use crate::types::MobjRef;
 use crate::types::*;
 use crate::types::{LineRef, SectorRef};
 pub fn EV_Teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32 {
-    let mut m: MobjRef;
-    let mut fog: MobjRef;
-    let an: Angle;
-    let mut thinker: MobjRef;
-    let mut sector: SectorRef;
-    let oldx: Fixed;
-    let oldy: Fixed;
-    let oldz: Fixed;
     if g.world.thinkers.mobj(thing).flags & MF_MISSILE != 0 {
         return 0;
     }
@@ -27,15 +19,15 @@ pub fn EV_Teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32
         if g.world.level.sectors[i].tag == tag {
             let mut ti_thinker: usize = 0;
             while ti_thinker < g.world.thinkers.thinkers.len() {
-                thinker = g.world.thinkers.thinker_mobj(ti_thinker);
+                let thinker: MobjRef = g.world.thinkers.thinker_mobj(ti_thinker);
                 ti_thinker += 1;
                 if thinker.is_none() {
                     continue;
                 }
                 if !thinker.is_none() {
-                    m = thinker;
+                    let m: MobjRef = thinker;
                     if g.world.thinkers.mobj(m).type_0 == MT_TELEPORTMAN {
-                        sector = g
+                        let sector: SectorRef = g
                             .world
                             .thinkers
                             .mobj(m)
@@ -43,9 +35,9 @@ pub fn EV_Teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32
                             .get(&g.world.level)
                             .sector;
                         if sector.0 == i {
-                            oldx = g.world.thinkers.mobj(thing).x;
-                            oldy = g.world.thinkers.mobj(thing).y;
-                            oldz = g.world.thinkers.mobj(thing).z;
+                            let oldx: Fixed = g.world.thinkers.mobj(thing).x;
+                            let oldy: Fixed = g.world.thinkers.mobj(thing).y;
+                            let oldz: Fixed = g.world.thinkers.mobj(thing).z;
                             if !P_TeleportMove(
                                 g,
                                 thing,
@@ -72,9 +64,9 @@ pub fn EV_Teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32
                                         .get(&g.world.roster)
                                         .viewheight;
                             }
-                            fog = P_SpawnMobj(g, oldx, oldy, oldz, MT_TFOG);
+                            let mut fog: MobjRef = P_SpawnMobj(g, oldx, oldy, oldz, MT_TFOG);
                             S_StartSound(g, SoundOrigin::Mobj(fog), sfx_telept);
-                            an = g.world.thinkers.mobj(m).angle;
+                            let an: Angle = g.world.thinkers.mobj(m).angle;
                             fog = P_SpawnMobj(
                                 g,
                                 g.world.thinkers.mobj(m).x + an.cos() * 20,

@@ -146,8 +146,6 @@ pub fn P_LineOpening(level: &PSetupState, mu: &mut PMaputlState, linedef: LineRe
     *open
 }
 pub fn P_UnsetThingPosition(g: &mut Sim, thing: MobjRef) {
-    let blockx: i32;
-    let blocky: i32;
     if g.world.thinkers.mobj(thing).flags & MF_NOSECTOR == 0 {
         if !!g.world.thinkers.alive(g.world.thinkers.mobj(thing).snext) {
             g.world
@@ -181,8 +179,10 @@ pub fn P_UnsetThingPosition(g: &mut Sim, thing: MobjRef) {
                 .mobj_mut(g.world.thinkers.mobj(thing).bprev)
                 .bnext = g.world.thinkers.mobj(thing).bnext;
         } else {
-            blockx = (g.world.thinkers.mobj(thing).x - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
-            blocky = (g.world.thinkers.mobj(thing).y - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
+            let blockx: i32 =
+                (g.world.thinkers.mobj(thing).x - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
+            let blocky: i32 =
+                (g.world.thinkers.mobj(thing).y - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
             if blockx >= 0
                 && blockx < g.world.level.bmapwidth
                 && blocky >= 0
@@ -195,9 +195,6 @@ pub fn P_UnsetThingPosition(g: &mut Sim, thing: MobjRef) {
     }
 }
 pub fn P_SetThingPosition(g: &mut Sim, thing: MobjRef) {
-    let sec: SectorRef;
-    let blockx: i32;
-    let blocky: i32;
     let _link: *mut *mut mobj_t = ::core::ptr::null_mut::<*mut mobj_t>();
     let ss: SubsectorRef = R_PointInSubsector(
         &g.world.level,
@@ -206,7 +203,7 @@ pub fn P_SetThingPosition(g: &mut Sim, thing: MobjRef) {
     );
     g.world.thinkers.mobj_mut(thing).subsector = ss;
     if g.world.thinkers.mobj(thing).flags & MF_NOSECTOR == 0 {
-        sec = ss.get(&g.world.level).sector;
+        let sec: SectorRef = ss.get(&g.world.level).sector;
         g.world.thinkers.mobj_mut(thing).sprev = MobjRef::NONE;
         g.world.thinkers.mobj_mut(thing).snext = sec.get(&g.world.level).thinglist;
         if !!g.world.thinkers.alive(sec.get(&g.world.level).thinglist) {
@@ -218,8 +215,10 @@ pub fn P_SetThingPosition(g: &mut Sim, thing: MobjRef) {
         sec.get_mut(&mut g.world.level).thinglist = thing;
     }
     if g.world.thinkers.mobj(thing).flags & MF_NOBLOCKMAP == 0 {
-        blockx = (g.world.thinkers.mobj(thing).x - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
-        blocky = (g.world.thinkers.mobj(thing).y - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
+        let blockx: i32 =
+            (g.world.thinkers.mobj(thing).x - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
+        let blocky: i32 =
+            (g.world.thinkers.mobj(thing).y - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
         if blockx >= 0
             && blockx < g.world.level.bmapwidth
             && blocky >= 0
@@ -245,7 +244,6 @@ pub fn P_BlockLinesIterator(
     y: i32,
     mut func: impl FnMut(&mut Sim, LineRef) -> bool,
 ) -> bool {
-    let mut ld: LineRef;
     if x < 0 || y < 0 || x >= g.world.level.bmapwidth || y >= g.world.level.bmapheight {
         return true;
     }
@@ -259,7 +257,7 @@ pub fn P_BlockLinesIterator(
         .unwrap_or(-1) as i32;
     let mut list = offset as usize;
     while g.world.level.blockmaplump.get(list).copied().unwrap_or(-1) != -1 {
-        ld = LineRef((g.world.level.blockmaplump[list]) as usize);
+        let ld: LineRef = LineRef((g.world.level.blockmaplump[list]) as usize);
         if ld.get(&g.world.level).validcount != g.world.level.validcount {
             ld.get_mut(&mut g.world.level).validcount = g.world.level.validcount;
             if !func(g, ld) {
@@ -403,12 +401,11 @@ pub fn P_TraverseIntercepts(
     maxfrac: Fixed,
 ) -> bool {
     let _count: i32 = 0;
-    let mut dist: Fixed;
     let mut in_0: usize = 0;
     let mut count = g.world.traversal.intercepts.len() as i32;
     while count != 0 {
         count -= 1;
-        dist = Fixed(INT_MAX);
+        let mut dist: Fixed = Fixed(INT_MAX);
         for (k, sc) in g.world.traversal.intercepts.iter().enumerate() {
             if sc.frac < dist {
                 dist = sc.frac;

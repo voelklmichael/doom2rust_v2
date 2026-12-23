@@ -137,12 +137,10 @@ pub fn R_PointToAngle2(x1: Fixed, y1: Fixed, x2: Fixed, y2: Fixed) -> Angle {
     vector_angle(x2 - x1, y2 - y1)
 }
 pub fn R_PointToDist(view: &RMainState, x: Fixed, y: Fixed) -> Fixed {
-    let temp: Fixed;
-
     let mut dx: Fixed = (x - view.viewx).wrapping_abs();
     let mut dy: Fixed = (y - view.viewy).wrapping_abs();
     if dy > dx {
-        temp = dx;
+        let temp: Fixed = dx;
         dx = dy;
         dy = temp;
     }
@@ -181,11 +179,11 @@ pub fn R_ScaleFromGlobalAngle(
 pub fn R_InitTables() {}
 pub fn R_InitTextureMapping(g: &mut GameState) {
     let mut i: i32;
-    let mut t: i32;
 
     let focallength: Fixed = g.renderer.main.centerxfrac
         / crate::tables::FINETANGENT[(FINEANGLES / 4 + FIELDOFVIEW / 2) as usize];
     for i in 0..FINEANGLES / 2 {
+        let mut t: i32;
         if crate::tables::FINETANGENT[i as usize] > FRACUNIT * 2 {
             t = -1;
         } else if crate::tables::FINETANGENT[i as usize] < -FRACUNIT * 2 {
@@ -219,15 +217,12 @@ pub fn R_InitTextureMapping(g: &mut GameState) {
     g.renderer.main.clipangle = g.renderer.main.xtoviewangle[0_usize];
 }
 pub fn R_InitLightTables(g: &mut GameState) {
-    let mut level: i32;
-    let mut startmap: i32;
-    let mut scale: i32;
     for i in 0..LIGHTLEVELS {
-        startmap = (LIGHTLEVELS - 1 - i) * 2 * NUMCOLORMAPS / LIGHTLEVELS;
+        let startmap: i32 = (LIGHTLEVELS - 1 - i) * 2 * NUMCOLORMAPS / LIGHTLEVELS;
         for j in 0..MAXLIGHTZ {
-            scale = ((SCREENWIDTH / 2 * FRACUNIT) / Fixed((j + 1) << LIGHTZSHIFT)).0;
+            let mut scale: i32 = ((SCREENWIDTH / 2 * FRACUNIT) / Fixed((j + 1) << LIGHTZSHIFT)).0;
             scale >>= LIGHTSCALESHIFT;
-            level = startmap - scale / DISTMAP;
+            let mut level: i32 = startmap - scale / DISTMAP;
             if level < 0 {
                 level = 0;
             }
@@ -244,10 +239,6 @@ pub fn R_SetViewSize(g: &mut GameState, blocks: i32, detail: i32) {
     g.renderer.main.setdetail = detail;
 }
 pub fn R_ExecuteSetViewSize(g: &mut GameState) {
-    let mut cosadj: Fixed;
-    let mut dy: Fixed;
-    let mut level: i32;
-    let mut startmap: i32;
     g.renderer.main.setsizeneeded = false;
     if g.renderer.main.setblocks == 11 {
         g.renderer.draw.scaledviewwidth = SCREENWIDTH;
@@ -277,14 +268,14 @@ pub fn R_ExecuteSetViewSize(g: &mut GameState) {
             g.renderer.draw.viewheight as i16;
     }
     for i in 0..g.renderer.draw.viewheight {
-        dy = Fixed((i - g.renderer.draw.viewheight / 2) << FRACBITS) + FRACUNIT / 2;
+        let mut dy: Fixed = Fixed((i - g.renderer.draw.viewheight / 2) << FRACBITS) + FRACUNIT / 2;
         dy = Fixed(dy.0.wrapping_abs());
         g.renderer.plane.yslope[i as usize] =
             ((Fixed(g.renderer.draw.viewwidth) << g.renderer.main.detailshift) / 2 * FRACUNIT.0)
                 / dy;
     }
     for i in 0..g.renderer.draw.viewwidth {
-        cosadj = Fixed(
+        let cosadj: Fixed = Fixed(
             (crate::tables::FINESINE
                 [2048 + (g.renderer.main.xtoviewangle[i as usize] >> ANGLETOFINESHIFT) as usize]
                 .wrapping_abs())
@@ -293,9 +284,9 @@ pub fn R_ExecuteSetViewSize(g: &mut GameState) {
         g.renderer.plane.distscale[i as usize] = FRACUNIT / cosadj;
     }
     for i in 0..LIGHTLEVELS {
-        startmap = (LIGHTLEVELS - 1 - i) * 2 * NUMCOLORMAPS / LIGHTLEVELS;
+        let startmap: i32 = (LIGHTLEVELS - 1 - i) * 2 * NUMCOLORMAPS / LIGHTLEVELS;
         for j in 0..MAXLIGHTSCALE {
-            level = startmap
+            let mut level: i32 = startmap
                 - j * SCREENWIDTH
                     / (g.renderer.draw.viewwidth << g.renderer.main.detailshift)
                     / DISTMAP;

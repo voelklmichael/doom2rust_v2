@@ -109,12 +109,10 @@ pub fn getNextSector(g: &mut Sim, line: LineRef, sec: SectorRef) -> SectorRef {
     line.get(&g.world.level).frontsector
 }
 pub fn P_FindLowestFloorSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
-    let mut check: LineRef;
-    let mut other: SectorRef;
     let mut floor: Fixed = sec.get(&g.world.level).floorheight;
     for i in 0..sec.get(&g.world.level).linecount {
-        check = sec.line(&g.world.level, i);
-        other = getNextSector(g, check, sec);
+        let check: LineRef = sec.line(&g.world.level, i);
+        let other: SectorRef = getNextSector(g, check, sec);
         if !other.is_none() && other.get(&g.world.level).floorheight < floor {
             floor = other.get(&g.world.level).floorheight;
         }
@@ -122,12 +120,10 @@ pub fn P_FindLowestFloorSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     floor
 }
 pub fn P_FindHighestFloorSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
-    let mut check: LineRef;
-    let mut other: SectorRef;
     let mut floor: Fixed = -Fixed(500) * FRACUNIT.0;
     for i in 0..sec.get(&g.world.level).linecount {
-        check = sec.line(&g.world.level, i);
-        other = getNextSector(g, check, sec);
+        let check: LineRef = sec.line(&g.world.level, i);
+        let other: SectorRef = getNextSector(g, check, sec);
         if !other.is_none() && other.get(&g.world.level).floorheight > floor {
             floor = other.get(&g.world.level).floorheight;
         }
@@ -135,15 +131,13 @@ pub fn P_FindHighestFloorSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     floor
 }
 pub fn P_FindNextHighestFloor(g: &mut Sim, sec: SectorRef, currentheight: i32) -> Fixed {
-    let mut check: LineRef;
-    let mut other: SectorRef;
     let mut height: Fixed = Fixed(currentheight);
     let mut heightlist: [Fixed; 22] = [Fixed(0); 22];
     let mut i: usize = 0;
     let mut h: i32 = 0;
     while i < sec.get(&g.world.level).linecount {
-        check = sec.line(&g.world.level, i);
-        other = getNextSector(g, check, sec);
+        let check: LineRef = sec.line(&g.world.level, i);
+        let other: SectorRef = getNextSector(g, check, sec);
         if !other.is_none() && other.get(&g.world.level).floorheight > height {
             if h == MAX_ADJOINING_SECTORS + 1 {
                 height = other.get(&g.world.level).floorheight;
@@ -167,12 +161,10 @@ pub fn P_FindNextHighestFloor(g: &mut Sim, sec: SectorRef, currentheight: i32) -
     Fixed(min)
 }
 pub fn P_FindLowestCeilingSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
-    let mut check: LineRef;
-    let mut other: SectorRef;
     let mut height: Fixed = Fixed(INT_MAX);
     for i in 0..sec.get(&g.world.level).linecount {
-        check = sec.line(&g.world.level, i);
-        other = getNextSector(g, check, sec);
+        let check: LineRef = sec.line(&g.world.level, i);
+        let other: SectorRef = getNextSector(g, check, sec);
         if !other.is_none() && other.get(&g.world.level).ceilingheight < height {
             height = other.get(&g.world.level).ceilingheight;
         }
@@ -180,12 +172,10 @@ pub fn P_FindLowestCeilingSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     height
 }
 pub fn P_FindHighestCeilingSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
-    let mut check: LineRef;
-    let mut other: SectorRef;
     let mut height: Fixed = Fixed(0);
     for i in 0..sec.get(&g.world.level).linecount {
-        check = sec.line(&g.world.level, i);
-        other = getNextSector(g, check, sec);
+        let check: LineRef = sec.line(&g.world.level, i);
+        let other: SectorRef = getNextSector(g, check, sec);
         if !other.is_none() && other.get(&g.world.level).ceilingheight > height {
             height = other.get(&g.world.level).ceilingheight;
         }
@@ -205,12 +195,10 @@ pub fn P_FindSectorFromLineTag(
         .map(SectorRef)
 }
 pub fn P_FindMinSurroundingLight(g: &mut Sim, sector: SectorRef, max: i32) -> i32 {
-    let mut line: LineRef;
-    let mut check: SectorRef;
     let mut min: i32 = max;
     for i in 0..sector.get(&g.world.level).linecount {
-        line = sector.line(&g.world.level, i);
-        check = getNextSector(g, line, sector);
+        let line: LineRef = sector.line(&g.world.level, i);
+        let check: SectorRef = getNextSector(g, line, sector);
         if !check.is_none() && (check.get(&g.world.level).lightlevel as i32) < min {
             min = check.get(&g.world.level).lightlevel;
         }
@@ -218,14 +206,13 @@ pub fn P_FindMinSurroundingLight(g: &mut Sim, sector: SectorRef, max: i32) -> i3
     min
 }
 pub fn P_CrossSpecialLine(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) {
-    let mut ok: i32;
     let line: LineRef = LineRef(linenum as usize);
     if g.world.thinkers.mobj(thing).player.is_none() {
         match g.world.thinkers.mobj(thing).type_0 {
             MT_ROCKET | MT_PLASMA | MT_BFG | MT_TROOPSHOT | MT_HEADSHOT | MT_BRUISERSHOT => return,
             _ => {}
         }
-        ok = 0;
+        let mut ok: i32 = 0;
         match line.get(&g.world.level).special {
             39 | 97 | 125 | 126 | 4 | 10 | 88 => {
                 ok = 1;
@@ -500,9 +487,8 @@ pub fn P_CrossSpecialLine(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) 
     };
 }
 pub fn P_ShootSpecialLine(g: &mut Sim, thing: MobjRef, line: LineRef) {
-    let mut ok: i32;
     if g.world.thinkers.mobj(thing).player.is_none() {
-        ok = 0;
+        let mut ok: i32 = 0;
         if line.get(&g.world.level).special == 46 {
             ok = 1;
         }
@@ -607,9 +593,7 @@ pub fn P_PlayerInSpecialSector(g: &mut Sim, player: PlayerRef) {
     };
 }
 pub fn P_UpdateSpecials(g: &mut Sim) {
-    let mut pic: i32;
     let mut i: i32;
-    let mut line: LineRef;
     if g.world.specials.levelTimer {
         g.world.specials.levelTimeCount -= 1;
         if g.world.specials.levelTimeCount == 0 {
@@ -620,7 +604,8 @@ pub fn P_UpdateSpecials(g: &mut Sim) {
         let anim = g.world.specials.anims[k];
         i = anim.basepic;
         while i < anim.basepic + anim.numpics {
-            pic = anim.basepic + (g.world.thinkers.leveltime / anim.speed + i) % anim.numpics;
+            let pic: i32 =
+                anim.basepic + (g.world.thinkers.leveltime / anim.speed + i) % anim.numpics;
             if anim.istexture {
                 g.assets.texturetranslation[i as usize] = pic;
             } else {
@@ -630,7 +615,7 @@ pub fn P_UpdateSpecials(g: &mut Sim) {
         }
     }
     for i in 0..g.world.specials.numlinespecials as i32 {
-        line = g.world.specials.linespeciallist[i as usize];
+        let line: LineRef = g.world.specials.linespeciallist[i as usize];
         if line.get(&g.world.level).special == 48 {
             {
                 let side = line.get(&g.world.level).side(0);
@@ -693,13 +678,6 @@ fn DonutOverrun(g: &mut Sim) -> (Fixed, i32) {
     )
 }
 pub fn EV_DoDonut(g: &mut Sim, line: LineRef) -> i32 {
-    let mut s1: SectorRef;
-    let mut s2: SectorRef;
-    let mut s3: SectorRef;
-    let mut i: usize;
-    let mut floor: SpecialRef;
-    let mut s3_floorheight: Fixed;
-    let mut s3_floorpic: i32;
     let mut secnum: Option<SectorRef> = None;
     let mut rtn: i32 = 0;
     loop {
@@ -707,22 +685,24 @@ pub fn EV_DoDonut(g: &mut Sim, line: LineRef) -> i32 {
         let Some(found) = secnum else {
             break;
         };
-        s1 = found;
+        let s1: SectorRef = found;
         if !s1.get(&g.world.level).specialdata.is_none() {
             continue;
         }
         rtn = 1;
-        s2 = getNextSector(g, s1.line(&g.world.level, 0), s1);
+        let s2: SectorRef = getNextSector(g, s1.line(&g.world.level, 0), s1);
         if s2.is_none() {
             host_eprintln!(g, "EV_DoDonut: linedef had no second sidedef! Unexpected behavior may occur in Vanilla Doom. ");
             break;
         } else {
-            i = 0;
+            let mut i: usize = 0;
             while i < s2.get(&g.world.level).linecount {
-                s3 = s2.line(&g.world.level, i).get(&g.world.level).backsector;
+                let s3: SectorRef = s2.line(&g.world.level, i).get(&g.world.level).backsector;
                 if s3 == s1 {
                     i += 1;
                 } else {
+                    let s3_floorpic: i32;
+                    let s3_floorheight: Fixed;
                     if s3.is_none() {
                         host_eprintln!(g, "EV_DoDonut: WARNING: emulating buffer overrun due to NULL back sector. Unexpected behavior may occur in Vanilla Doom.");
                         (s3_floorheight, s3_floorpic) = DonutOverrun(g);
@@ -730,7 +710,7 @@ pub fn EV_DoDonut(g: &mut Sim, line: LineRef) -> i32 {
                         s3_floorheight = s3.get(&g.world.level).floorheight;
                         s3_floorpic = s3.get(&g.world.level).floorpic;
                     }
-                    floor = P_AddSpecial::<floormove_t>(g);
+                    let mut floor: SpecialRef = P_AddSpecial::<floormove_t>(g);
                     s2.get_mut(&mut g.world.level).specialdata = floor;
                     g.world.thinkers.floor_mut(floor).type_0 = donutRaise;
                     g.world.thinkers.floor_mut(floor).crush = false;

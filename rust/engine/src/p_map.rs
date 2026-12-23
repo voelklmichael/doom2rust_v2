@@ -95,8 +95,6 @@ fn stomp_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
     true
 }
 pub fn P_TeleportMove(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> bool {
-    let mut by: i32;
-
     let clip = Clip::new(g, thing, x, y);
     g.world.movement.teleports += 1;
     let xl: i32 = (clip.bbox[BOXLEFT] - g.world.level.bmaporgx - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
@@ -104,7 +102,7 @@ pub fn P_TeleportMove(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> bool {
     let yl: i32 = (clip.bbox[BOXBOTTOM] - g.world.level.bmaporgy - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
     let yh: i32 = (clip.bbox[BOXTOP] - g.world.level.bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
     for bx in xl..=xh {
-        by = yl;
+        let mut by: i32 = yl;
         while by <= yh {
             if !P_BlockThingsIterator(g, bx, by, |g, th| stomp_thing(g, &clip, th)) {
                 return false;
@@ -165,7 +163,6 @@ fn check_line(g: &mut Sim, clip: &mut Clip, ld: LineRef) -> bool {
     true
 }
 fn check_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
-    let solid: bool;
     let damage: i32;
     if g.world.thinkers.mobj(thing).flags & (MF_SOLID | MF_SPECIAL | MF_SHOOTABLE) == 0 {
         return true;
@@ -254,7 +251,7 @@ fn check_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
         return false;
     }
     if g.world.thinkers.mobj(thing).flags & MF_SPECIAL != 0 {
-        solid = (g.world.thinkers.mobj(thing).flags & MF_SOLID) != 0;
+        let solid: bool = (g.world.thinkers.mobj(thing).flags & MF_SOLID) != 0;
         if clip.flags & MF_PICKUP != 0 {
             P_TouchSpecialThing(g, thing, clip.thing);
         }
@@ -307,9 +304,6 @@ pub fn P_CheckPosition(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> (bool
 }
 /// Moves `thing` to `(x, y)` if it can get there, crossing any special lines on the way.
 pub fn P_TryMove(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> Move {
-    let mut side: i32;
-    let mut oldside: i32;
-    let mut ld: LineRef;
     let (fits, mut clip) = P_CheckPosition(g, thing, x, y);
     let mut floatok = false;
     macro_rules! stop {
@@ -358,14 +352,14 @@ pub fn P_TryMove(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> Move {
         // a teleport on the way ends the crossing
         while clip.numspechit != 0 && g.world.movement.teleports == teleports {
             clip.numspechit -= 1;
-            ld = clip.spechit[clip.numspechit as usize];
-            side = P_PointOnLineSide(
+            let ld: LineRef = clip.spechit[clip.numspechit as usize];
+            let side: i32 = P_PointOnLineSide(
                 &g.world.level,
                 g.world.thinkers.mobj(thing).x,
                 g.world.thinkers.mobj(thing).y,
                 ld,
             );
-            oldside = P_PointOnLineSide(&g.world.level, oldx, oldy, ld);
+            let oldside: i32 = P_PointOnLineSide(&g.world.level, oldx, oldy, ld);
             if side != oldside && ld.get(&g.world.level).special != 0 {
                 P_CrossSpecialLine(g, ld.0 as i32, oldside, thing);
             }
@@ -475,12 +469,6 @@ impl SlideMove {
     }
 }
 pub fn P_SlideMove(g: &mut Sim, mo: MobjRef) {
-    let mut leadx: Fixed;
-    let mut leady: Fixed;
-    let mut trailx: Fixed;
-    let mut traily: Fixed;
-    let mut newx: Fixed;
-    let mut newy: Fixed;
     let mut slide = SlideMove {
         mo,
         best_frac: Fixed(0),
@@ -490,6 +478,10 @@ pub fn P_SlideMove(g: &mut Sim, mo: MobjRef) {
     };
     let mut hitcount: i32 = 0;
     loop {
+        let traily: Fixed;
+        let trailx: Fixed;
+        let leady: Fixed;
+        let leadx: Fixed;
         hitcount += 1;
         if hitcount == 3 {
             break;
@@ -541,8 +533,8 @@ pub fn P_SlideMove(g: &mut Sim, mo: MobjRef) {
         }
         slide.best_frac -= Fixed(0x800_i32);
         if slide.best_frac > Fixed(0) {
-            newx = g.world.thinkers.mobj(mo).momx * slide.best_frac;
-            newy = g.world.thinkers.mobj(mo).momy * slide.best_frac;
+            let newx: Fixed = g.world.thinkers.mobj(mo).momx * slide.best_frac;
+            let newy: Fixed = g.world.thinkers.mobj(mo).momy * slide.best_frac;
             if !P_TryMove(
                 g,
                 mo,
@@ -878,15 +870,13 @@ fn radius_attack_thing(
     true
 }
 pub fn P_RadiusAttack(g: &mut Sim, spot: MobjRef, source: MobjRef, damage: i32) {
-    let mut x: i32;
-
     let dist: Fixed = Fixed((damage + 32 * FRACUNIT.0) << FRACBITS);
     let yh: i32 = (g.world.thinkers.mobj(spot).y + dist - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
     let yl: i32 = (g.world.thinkers.mobj(spot).y - dist - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
     let xh: i32 = (g.world.thinkers.mobj(spot).x + dist - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
     let xl: i32 = (g.world.thinkers.mobj(spot).x - dist - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
     for y in yl..=yh {
-        x = xl;
+        let mut x: i32 = xl;
         while x <= xh {
             P_BlockThingsIterator(g, x, y, |g, thing| {
                 radius_attack_thing(g, thing, spot, source, damage)
@@ -896,7 +886,6 @@ pub fn P_RadiusAttack(g: &mut Sim, spot: MobjRef, source: MobjRef, damage: i32) 
     }
 }
 pub fn PIT_ChangeSector(g: &mut Sim, thing: MobjRef) -> bool {
-    let mo: MobjRef;
     if P_ThingHeightClip(g, thing) {
         return true;
     }
@@ -917,7 +906,7 @@ pub fn PIT_ChangeSector(g: &mut Sim, thing: MobjRef) -> bool {
     g.world.movement.nofit = true;
     if g.world.movement.crushchange && g.world.thinkers.leveltime & 3 == 0 {
         P_DamageMobj(g, thing, MobjRef::NONE, MobjRef::NONE, 10);
-        mo = P_SpawnMobj(
+        let mo: MobjRef = P_SpawnMobj(
             g,
             g.world.thinkers.mobj(thing).x,
             g.world.thinkers.mobj(thing).y,
@@ -930,13 +919,12 @@ pub fn PIT_ChangeSector(g: &mut Sim, thing: MobjRef) -> bool {
     true
 }
 pub fn P_ChangeSector(g: &mut Sim, sector: SectorRef, crunch: bool) -> bool {
-    let mut y: i32;
     g.world.movement.nofit = false;
     g.world.movement.crushchange = crunch;
     for x in
         sector.get(&g.world.level).blockbox[BOXLEFT]..=sector.get(&g.world.level).blockbox[BOXRIGHT]
     {
-        y = sector.get(&g.world.level).blockbox[BOXBOTTOM];
+        let mut y: i32 = sector.get(&g.world.level).blockbox[BOXBOTTOM];
         while y <= sector.get(&g.world.level).blockbox[BOXTOP] {
             P_BlockThingsIterator(g, x, y, PIT_ChangeSector);
             y += 1;

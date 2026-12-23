@@ -113,8 +113,6 @@ pub fn HU_Erase(g: &mut GameState) {
     g.ui.hud.w_title = w;
 }
 pub fn HU_Ticker(g: &mut Overlay) {
-    let mut rc: i32;
-    let mut c: u8;
     if g.ui.hud.message_counter != 0 && {
         g.ui.hud.message_counter -= 1;
         g.ui.hud.message_counter == 0
@@ -141,6 +139,7 @@ pub fn HU_Ticker(g: &mut Overlay) {
     }
     if g.rules.netgame {
         for i in 0..MAXPLAYERS {
+            let c: u8;
             if !(!g.world.roster.playeringame[i]) && i != g.rules.consoleplayer && {
                 c = g.world.roster.players[i].cmd.chatchar;
                 c != 0
@@ -148,7 +147,7 @@ pub fn HU_Ticker(g: &mut Overlay) {
                 if c <= HU_BROADCAST {
                     g.ui.hud.chat_dest[i] = c;
                 } else {
-                    rc = HUlib_keyInIText(&mut g.ui.hud.w_inputbuffer[i], c) as i32;
+                    let rc: i32 = HUlib_keyInIText(&mut g.ui.hud.w_inputbuffer[i], c) as i32;
                     if rc != 0 && c == KEY_ENTER {
                         if !g.ui.hud.w_inputbuffer[i].l.l.is_empty()
                             && (g.ui.hud.chat_dest[i] as usize == g.rules.consoleplayer + 1

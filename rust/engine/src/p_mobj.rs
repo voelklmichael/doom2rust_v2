@@ -18,14 +18,13 @@ use crate::r_main::{R_PointInSubsector, R_PointToAngle2};
 use crate::s_sound::{S_StartSound, S_StopSound, SoundOrigin};
 use crate::st_stuff::ST_Start;
 pub fn P_SetMobjState(g: &mut Sim, mobj: MobjRef, mut state: statenum_t) -> bool {
-    let mut st: state_t;
     loop {
         if state == S_NULL {
             g.world.thinkers.mobj_mut(mobj).state = StateRef::NONE;
             P_RemoveMobj(g, mobj);
             return false;
         }
-        st = g.info.states[(state) as usize];
+        let st: state_t = g.info.states[(state) as usize];
         g.world.thinkers.mobj_mut(mobj).state = StateRef::from_index(state);
         g.world.thinkers.mobj_mut(mobj).tics = st.tics;
         g.world.thinkers.mobj_mut(mobj).sprite = st.sprite;
@@ -61,9 +60,6 @@ pub fn P_ExplodeMissile(g: &mut Sim, mo: MobjRef) {
     }
 }
 pub fn P_XYMovement(g: &mut Sim, mo: MobjRef) {
-    let mut ptryx: Fixed;
-    let mut ptryy: Fixed;
-
     if g.world.thinkers.mobj(mo).momx == Fixed(0) && g.world.thinkers.mobj(mo).momy == Fixed(0) {
         if g.world.thinkers.mobj(mo).flags & MF_SKULLFLY != 0 {
             g.world.thinkers.mobj_mut(mo).flags &= !(MF_SKULLFLY);
@@ -92,6 +88,8 @@ pub fn P_XYMovement(g: &mut Sim, mo: MobjRef) {
     let mut xmove: Fixed = g.world.thinkers.mobj(mo).momx;
     let mut ymove: Fixed = g.world.thinkers.mobj(mo).momy;
     loop {
+        let ptryy: Fixed;
+        let ptryx: Fixed;
         if xmove > Fixed((MAXMOVE / 2).0) || ymove > Fixed((MAXMOVE / 2).0) {
             ptryx = g.world.thinkers.mobj(mo).x + xmove / 2;
             ptryy = g.world.thinkers.mobj(mo).y + ymove / 2;
@@ -186,8 +184,6 @@ pub fn P_XYMovement(g: &mut Sim, mo: MobjRef) {
     };
 }
 pub fn P_ZMovement(g: &mut Sim, mo: MobjRef) {
-    let dist: Fixed;
-    let delta: Fixed;
     if !g.world.thinkers.mobj(mo).player.is_none()
         && g.world.thinkers.mobj(mo).z < g.world.thinkers.mobj(mo).floorz
     {
@@ -211,11 +207,11 @@ pub fn P_ZMovement(g: &mut Sim, mo: MobjRef) {
         && g.world.thinkers.mobj(mo).flags & MF_SKULLFLY == 0
         && g.world.thinkers.mobj(mo).flags & MF_INFLOAT == 0
     {
-        dist = P_AproxDistance(
+        let dist: Fixed = P_AproxDistance(
             g.world.thinkers.mobj(mo).x - g.world.thinkers.mobj(g.world.thinkers.mobj(mo).target).x,
             g.world.thinkers.mobj(mo).y - g.world.thinkers.mobj(g.world.thinkers.mobj(mo).target).y,
         );
-        delta = g.world.thinkers.mobj(g.world.thinkers.mobj(mo).target).z
+        let delta: Fixed = g.world.thinkers.mobj(g.world.thinkers.mobj(mo).target).z
             + Fixed(g.world.thinkers.mobj(mo).height >> 1)
             - g.world.thinkers.mobj(mo).z;
         if delta < Fixed(0) && dist < -(delta * 3) {
