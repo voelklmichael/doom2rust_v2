@@ -99,9 +99,9 @@ pub fn parse(args: &[String]) -> Result<Config, String> {
     c.pack = match arg("-pack") {
         None => None,
         Some(p) => Some(match p.to_ascii_lowercase().as_str() {
-            "doom2" => Doom2,
-            "tnt" => PackTnt,
-            "plutonia" => PackPlut,
+            "doom2" => GameMission::Doom2,
+            "tnt" => GameMission::PackTnt,
+            "plutonia" => GameMission::PackPlut,
             _ => {
                 return Err(format!(
                     "Unknown mission pack name: {} (doom2, tnt, plutonia)",
@@ -113,15 +113,15 @@ pub fn parse(args: &[String]) -> Result<Config, String> {
     c.gameversion = match arg("-gameversion") {
         None => None,
         Some(v) => Some(match v {
-            "1.666" => ExeDoom1_666,
-            "1.7" => ExeDoom1_7,
-            "1.8" => ExeDoom1_8,
-            "1.9" => ExeDoom1_9,
-            "hacx" => ExeHacx,
-            "ultimate" => ExeUltimate,
-            "final" => ExeFinal,
-            "final2" => ExeFinal2,
-            "chex" => ExeChex,
+            "1.666" => GameVersion::Doom1_666,
+            "1.7" => GameVersion::Doom1_7,
+            "1.8" => GameVersion::Doom1_8,
+            "1.9" => GameVersion::Doom1_9,
+            "hacx" => GameVersion::Hacx,
+            "ultimate" => GameVersion::Ultimate,
+            "final" => GameVersion::Final,
+            "final2" => GameVersion::Final2,
+            "chex" => GameVersion::Chex,
             _ => return Err(format!("Unknown game version '{}'", v)),
         }),
     };

@@ -26,7 +26,7 @@ pub fn ev_teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32
                 }
                 if !thinker.is_none() {
                     let m: MobjRef = thinker;
-                    if g.world.thinkers.mobj(m).type_0 == MtTeleportman {
+                    if g.world.thinkers.mobj(m).type_0 == MobjKind::Teleportman {
                         let sector: SectorRef = g
                             .world
                             .thinkers
@@ -46,7 +46,7 @@ pub fn ev_teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32
                             ) {
                                 return 0;
                             }
-                            if g.doomstat.gameversion != ExeFinal {
+                            if g.doomstat.gameversion != GameVersion::Final {
                                 g.world.thinkers.mobj_mut(thing).z =
                                     g.world.thinkers.mobj(thing).floorz;
                             }
@@ -64,7 +64,7 @@ pub fn ev_teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32
                                         .get(&g.world.roster)
                                         .viewheight;
                             }
-                            let mut fog: MobjRef = spawn_mobj(g, oldx, oldy, oldz, MtTfog);
+                            let mut fog: MobjRef = spawn_mobj(g, oldx, oldy, oldz, MobjKind::Tfog);
                             s_start_sound(g, SoundOrigin::Mobj(fog), SFX_TELEPT);
                             let an: Angle = g.world.thinkers.mobj(m).angle;
                             fog = spawn_mobj(
@@ -72,7 +72,7 @@ pub fn ev_teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32
                                 g.world.thinkers.mobj(m).x + an.cos() * 20,
                                 g.world.thinkers.mobj(m).y + an.sin() * 20,
                                 g.world.thinkers.mobj(thing).z,
-                                MtTfog,
+                                MobjKind::Tfog,
                             );
                             s_start_sound(g, SoundOrigin::Mobj(fog), SFX_TELEPT);
                             if !g.world.thinkers.mobj(thing).player.is_none() {

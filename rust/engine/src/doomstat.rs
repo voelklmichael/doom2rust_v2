@@ -13,9 +13,9 @@ impl DoomstatState {
         Self {
             gamedescription: "",
             modifiedgame: false,
-            gamemode: Indetermined,
-            gamemission: Doom,
-            gameversion: ExeFinal2,
+            gamemode: GameMode::Indetermined,
+            gamemission: GameMission::Doom,
+            gameversion: GameVersion::Final2,
         }
     }
 }

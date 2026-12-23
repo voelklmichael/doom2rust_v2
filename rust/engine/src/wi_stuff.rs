@@ -9,8 +9,8 @@ use crate::game::GameState;
 use crate::m_random::random_2;
 use crate::s_sound::{change_music, start_sound_no_origin};
 use crate::types::{
-    Commercial, Retail, BT_ATTACK, BT_USE, MAXPLAYERS, SCREENHEIGHT, SCREENWIDTH, SFX_BAREXP,
-    SFX_PISTOL, SFX_PLDETH, SFX_SLOP, TICRATE,
+    GameMode, BT_ATTACK, BT_USE, MAXPLAYERS, SCREENHEIGHT, SCREENWIDTH, SFX_BAREXP, SFX_PISTOL,
+    SFX_PLDETH, SFX_SLOP, TICRATE,
 };
 use crate::v_video::v_draw_patch;
 use crate::w_wad::check_num_for_name;
@@ -28,7 +28,7 @@ pub struct Anim {
 }
 const EPSD0ANIMINFO: [Anim; 10] = [
     Anim {
-        type_0: AnimAlways,
+        type_0: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 224, y: 104 },
@@ -39,7 +39,7 @@ const EPSD0ANIMINFO: [Anim; 10] = [
         ctr: 0,
     },
     Anim {
-        type_0: AnimAlways,
+        type_0: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 184, y: 160 },
@@ -50,7 +50,7 @@ const EPSD0ANIMINFO: [Anim; 10] = [
         ctr: 0,
     },
     Anim {
-        type_0: AnimAlways,
+        type_0: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 112, y: 136 },
@@ -61,7 +61,7 @@ const EPSD0ANIMINFO: [Anim; 10] = [
         ctr: 0,
     },
     Anim {
-        type_0: AnimAlways,
+        type_0: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 72, y: 112 },
@@ -72,7 +72,7 @@ const EPSD0ANIMINFO: [Anim; 10] = [
         ctr: 0,
     },
     Anim {
-        type_0: AnimAlways,
+        type_0: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 88, y: 96 },
@@ -83,7 +83,7 @@ const EPSD0ANIMINFO: [Anim; 10] = [
         ctr: 0,
     },
     Anim {
-        type_0: AnimAlways,
+        type_0: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 64, y: 48 },
@@ -94,7 +94,7 @@ const EPSD0ANIMINFO: [Anim; 10] = [
         ctr: 0,
     },
     Anim {
-        type_0: AnimAlways,
+        type_0: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 192, y: 40 },
@@ -105,7 +105,7 @@ const EPSD0ANIMINFO: [Anim; 10] = [
         ctr: 0,
     },
     Anim {
-        type_0: AnimAlways,
+        type_0: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 136, y: 16 },
@@ -116,7 +116,7 @@ const EPSD0ANIMINFO: [Anim; 10] = [
         ctr: 0,
     },
     Anim {
-        type_0: AnimAlways,
+        type_0: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 80, y: 16 },
@@ -127,7 +127,7 @@ const EPSD0ANIMINFO: [Anim; 10] = [
         ctr: 0,
     },
     Anim {
-        type_0: AnimAlways,
+        type_0: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 64, y: 24 },
@@ -140,7 +140,7 @@ const EPSD0ANIMINFO: [Anim; 10] = [
 ];
 const EPSD1ANIMINFO: [Anim; 9] = [
     Anim {
-        type_0: AnimLevel,
+        type_0: Animenum::Level,
         period: 35 / 3,
         nanims: 1,
         loc: Point { x: 128, y: 136 },
@@ -151,7 +151,7 @@ const EPSD1ANIMINFO: [Anim; 9] = [
         ctr: 0,
     },
     Anim {
-        type_0: AnimLevel,
+        type_0: Animenum::Level,
         period: 35 / 3,
         nanims: 1,
         loc: Point { x: 128, y: 136 },
@@ -162,7 +162,7 @@ const EPSD1ANIMINFO: [Anim; 9] = [
         ctr: 0,
     },
     Anim {
-        type_0: AnimLevel,
+        type_0: Animenum::Level,
         period: 35 / 3,
         nanims: 1,
         loc: Point { x: 128, y: 136 },
@@ -173,7 +173,7 @@ const EPSD1ANIMINFO: [Anim; 9] = [
         ctr: 0,
     },
     Anim {
-        type_0: AnimLevel,
+        type_0: Animenum::Level,
         period: 35 / 3,
         nanims: 1,
         loc: Point { x: 128, y: 136 },
@@ -184,7 +184,7 @@ const EPSD1ANIMINFO: [Anim; 9] = [
         ctr: 0,
     },
     Anim {
-        type_0: AnimLevel,
+        type_0: Animenum::Level,
         period: 35 / 3,
         nanims: 1,
         loc: Point { x: 128, y: 136 },
@@ -195,7 +195,7 @@ const EPSD1ANIMINFO: [Anim; 9] = [
         ctr: 0,
     },
     Anim {
-        type_0: AnimLevel,
+        type_0: Animenum::Level,
         period: 35 / 3,
         nanims: 1,
         loc: Point { x: 128, y: 136 },
@@ -206,7 +206,7 @@ const EPSD1ANIMINFO: [Anim; 9] = [
         ctr: 0,
     },
     Anim {
-        type_0: AnimLevel,
+        type_0: Animenum::Level,
         period: 35 / 3,
         nanims: 1,
         loc: Point { x: 128, y: 136 },
@@ -217,7 +217,7 @@ const EPSD1ANIMINFO: [Anim; 9] = [
         ctr: 0,
     },
     Anim {
-        type_0: AnimLevel,
+        type_0: Animenum::Level,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 192, y: 144 },
@@ -228,7 +228,7 @@ const EPSD1ANIMINFO: [Anim; 9] = [
         ctr: 0,
     },
     Anim {
-        type_0: AnimLevel,
+        type_0: Animenum::Level,
         period: 35 / 3,
         nanims: 1,
         loc: Point { x: 128, y: 136 },
@@ -241,7 +241,7 @@ const EPSD1ANIMINFO: [Anim; 9] = [
 ];
 const EPSD2ANIMINFO: [Anim; 6] = [
     Anim {
-        type_0: AnimAlways,
+        type_0: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 104, y: 168 },
@@ -252,7 +252,7 @@ const EPSD2ANIMINFO: [Anim; 6] = [
         ctr: 0,
     },
     Anim {
-        type_0: AnimAlways,
+        type_0: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 40, y: 136 },
@@ -263,7 +263,7 @@ const EPSD2ANIMINFO: [Anim; 6] = [
         ctr: 0,
     },
     Anim {
-        type_0: AnimAlways,
+        type_0: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 160, y: 96 },
@@ -274,7 +274,7 @@ const EPSD2ANIMINFO: [Anim; 6] = [
         ctr: 0,
     },
     Anim {
-        type_0: AnimAlways,
+        type_0: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 104, y: 80 },
@@ -285,7 +285,7 @@ const EPSD2ANIMINFO: [Anim; 6] = [
         ctr: 0,
     },
     Anim {
-        type_0: AnimAlways,
+        type_0: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 120, y: 32 },
@@ -296,7 +296,7 @@ const EPSD2ANIMINFO: [Anim; 6] = [
         ctr: 0,
     },
     Anim {
-        type_0: AnimAlways,
+        type_0: Animenum::Always,
         period: 35 / 4,
         nanims: 3,
         loc: Point { x: 40, y: 0 },
@@ -312,7 +312,8 @@ pub fn slam_background(g: &mut Overlay) {
 }
 pub fn draw_lf(g: &mut Overlay) {
     let mut y: i32 = WI_TITLEY;
-    if g.doomstat.gamemode != Commercial || g.world.roster.wminfo.last < g.ui.intermission.numcmaps
+    if g.doomstat.gamemode != GameMode::Commercial
+        || g.world.roster.wminfo.last < g.ui.intermission.numcmaps
     {
         v_draw_patch(
             g,
@@ -396,7 +397,7 @@ pub fn draw_on_lnode(g: &mut Overlay, n: usize, c: &[PatchH]) {
     };
 }
 pub fn init_animated_back(g: &mut Overlay) {
-    if g.doomstat.gamemode == Commercial {
+    if g.doomstat.gamemode == GameMode::Commercial {
         return;
     }
     if g.world.roster.wminfo.epsd > 2 {
@@ -405,18 +406,18 @@ pub fn init_animated_back(g: &mut Overlay) {
     for i in 0..g.ui.intermission.numanims[g.world.roster.wminfo.epsd] {
         let mut a: Anim = g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize];
         a.ctr = -1;
-        if a.type_0 == AnimAlways {
+        if a.type_0 == Animenum::Always {
             a.nexttic = g.ui.intermission.bcnt + 1 + random_2(g.m_random) % a.period;
-        } else if a.type_0 == AnimRandom {
+        } else if a.type_0 == Animenum::Random {
             a.nexttic = g.ui.intermission.bcnt + 1 + a.data2 + random_2(g.m_random) % a.data1;
-        } else if a.type_0 == AnimLevel {
+        } else if a.type_0 == Animenum::Level {
             a.nexttic = g.ui.intermission.bcnt + 1;
         }
         g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize] = a;
     }
 }
 pub fn update_animated_back(g: &mut Overlay) {
-    if g.doomstat.gamemode == Commercial {
+    if g.doomstat.gamemode == GameMode::Commercial {
         return;
     }
     if g.world.roster.wminfo.epsd > 2 {
@@ -426,14 +427,14 @@ pub fn update_animated_back(g: &mut Overlay) {
         let mut a: Anim = g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize];
         if g.ui.intermission.bcnt == a.nexttic {
             match a.type_0 {
-                AnimAlways => {
+                Animenum::Always => {
                     a.ctr += 1;
                     if a.ctr >= a.nanims {
                         a.ctr = 0;
                     }
                     a.nexttic = g.ui.intermission.bcnt + a.period;
                 }
-                AnimRandom => {
+                Animenum::Random => {
                     a.ctr += 1;
                     if a.ctr == a.nanims {
                         a.ctr = -1;
@@ -443,7 +444,7 @@ pub fn update_animated_back(g: &mut Overlay) {
                         a.nexttic = g.ui.intermission.bcnt + a.period;
                     }
                 }
-                AnimLevel
+                Animenum::Level
                     if !(g.ui.intermission.state == STAT_COUNT && i == 7)
                         && g.world.roster.wminfo.next == a.data1 as usize =>
                 {
@@ -460,7 +461,7 @@ pub fn update_animated_back(g: &mut Overlay) {
     }
 }
 pub fn draw_animated_back(g: &mut Overlay) {
-    if g.doomstat.gamemode == Commercial {
+    if g.doomstat.gamemode == GameMode::Commercial {
         return;
     }
     if g.world.roster.wminfo.epsd > 2 {
@@ -574,7 +575,7 @@ pub fn update_show_next_loc(g: &mut Overlay) {
 pub fn draw_show_next_loc(g: &mut Overlay) {
     slam_background(g);
     draw_animated_back(g);
-    if g.doomstat.gamemode != Commercial {
+    if g.doomstat.gamemode != GameMode::Commercial {
         if g.world.roster.wminfo.epsd > 2 {
             draw_el(g);
             return;
@@ -602,7 +603,7 @@ pub fn draw_show_next_loc(g: &mut Overlay) {
             }
         }
     }
-    if g.doomstat.gamemode != Commercial || g.world.roster.wminfo.next != 30 {
+    if g.doomstat.gamemode != GameMode::Commercial || g.world.roster.wminfo.next != 30 {
         draw_el(g);
     }
 }
@@ -687,7 +688,7 @@ pub fn update_deathmatch_stats(g: &mut Overlay) {
     } else if g.ui.intermission.dm_state == 4 {
         if g.ui.intermission.acceleratestage != 0 {
             start_sound_no_origin(g, SFX_SLOP);
-            if g.doomstat.gamemode == Commercial {
+            if g.doomstat.gamemode == GameMode::Commercial {
                 init_no_state(g);
             } else {
                 init_show_next_loc(g);
@@ -890,7 +891,7 @@ pub fn update_netgame_stats(g: &mut Overlay) {
     } else if g.ui.intermission.ng_state == 10 {
         if g.ui.intermission.acceleratestage != 0 {
             start_sound_no_origin(g, SFX_SGCOCK);
-            if g.doomstat.gamemode == Commercial {
+            if g.doomstat.gamemode == GameMode::Commercial {
                 init_no_state(g);
             } else {
                 init_show_next_loc(g);
@@ -1081,7 +1082,7 @@ pub fn update_stats(g: &mut Overlay) {
     } else if g.ui.intermission.sp_state == 10 {
         if g.ui.intermission.acceleratestage != 0 {
             start_sound_no_origin(g, SFX_SGCOCK);
-            if g.doomstat.gamemode == Commercial {
+            if g.doomstat.gamemode == GameMode::Commercial {
                 init_no_state(g);
             } else {
                 init_show_next_loc(g);
@@ -1174,7 +1175,7 @@ pub fn check_for_accelerate(g: &mut Overlay) {
 pub fn wi_ticker(g: &mut GameState) {
     g.ui.intermission.bcnt += 1;
     if g.ui.intermission.bcnt == 1 {
-        if g.doomstat.gamemode == Commercial {
+        if g.doomstat.gamemode == GameMode::Commercial {
             change_music(g, MUS_DM2INT, true);
         } else {
             change_music(g, MUS_INTER, true);
@@ -1209,7 +1210,7 @@ fn wi_patch(g: &mut Overlay, load: bool, name: &str) -> PatchH {
 }
 /// Loads (`load`) or releases the intermission patches.
 fn load_unload_data(g: &mut Overlay, load: bool) {
-    if g.doomstat.gamemode == Commercial {
+    if g.doomstat.gamemode == GameMode::Commercial {
         for i in 0..g.ui.intermission.numcmaps {
             let name_s: String = ::alloc::format!("CWILV{:02}", i);
             let p = wi_patch(g, load, &name_s);
@@ -1273,8 +1274,8 @@ fn load_unload_data(g: &mut Overlay, load: bool) {
         let name_s: String = ::alloc::format!("WIBP{}", i + 1);
         g.ui.intermission.bp[i] = wi_patch(g, load, &name_s);
     }
-    let name_s: String = if g.doomstat.gamemode == Commercial
-        || (g.doomstat.gamemode == Retail && g.world.roster.wminfo.epsd == 3)
+    let name_s: String = if g.doomstat.gamemode == GameMode::Commercial
+        || (g.doomstat.gamemode == GameMode::Retail && g.world.roster.wminfo.epsd == 3)
     {
         String::from("INTERPIC")
     } else {
@@ -1283,12 +1284,12 @@ fn load_unload_data(g: &mut Overlay, load: bool) {
     g.ui.intermission.background = wi_patch(g, load, &name_s);
 }
 pub fn wi_load_data(g: &mut Overlay) {
-    let n = if g.doomstat.gamemode == Commercial {
+    let n = if g.doomstat.gamemode == GameMode::Commercial {
         32
     } else {
         NUMMAPS
     };
-    if g.doomstat.gamemode == Commercial {
+    if g.doomstat.gamemode == GameMode::Commercial {
         g.ui.intermission.numcmaps = 32;
     }
     g.ui.intermission.lnames = vec![PatchH::NONE; n];
@@ -1331,7 +1332,7 @@ pub fn wi_init_variables(g: &mut Overlay) {
     if g.world.roster.wminfo.maxsecret == 0 {
         g.world.roster.wminfo.maxsecret = 1;
     }
-    if g.doomstat.gamemode != Retail && g.world.roster.wminfo.epsd > 2 {
+    if g.doomstat.gamemode != GameMode::Retail && g.world.roster.wminfo.epsd > 2 {
         g.world.roster.wminfo.epsd -= 3;
     }
 }
@@ -1518,12 +1519,11 @@ pub struct Point {
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum Animenum {
-    AnimAlways = 0,
-    AnimRandom = 1,
-    AnimLevel = 2,
+    Always = 0,
+    Random = 1,
+    Level = 2,
 }
 impl Animenum {}
-pub use Animenum::*;
 pub const NUMMAPS: usize = 9;
 pub const WI_TITLEY: i32 = 2;
 pub const WI_SPACINGY: i32 = 33;

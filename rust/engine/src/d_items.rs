@@ -3,7 +3,7 @@ use crate::types::*;
 
 pub static WEAPONINFO: [Weaponinfo; 9] = [
     Weaponinfo {
-        ammo: AmNoammo,
+        ammo: AmmoType::Noammo,
         upstate: S_PUNCHUP,
         downstate: S_PUNCHDOWN,
         readystate: S_PUNCH,
@@ -11,7 +11,7 @@ pub static WEAPONINFO: [Weaponinfo; 9] = [
         flashstate: S_NULL,
     },
     Weaponinfo {
-        ammo: AmClip,
+        ammo: AmmoType::Clip,
         upstate: S_PISTOLUP,
         downstate: S_PISTOLDOWN,
         readystate: S_PISTOL,
@@ -19,7 +19,7 @@ pub static WEAPONINFO: [Weaponinfo; 9] = [
         flashstate: S_PISTOLFLASH,
     },
     Weaponinfo {
-        ammo: AmShell,
+        ammo: AmmoType::Shell,
         upstate: S_SGUNUP,
         downstate: S_SGUNDOWN,
         readystate: S_SGUN,
@@ -27,7 +27,7 @@ pub static WEAPONINFO: [Weaponinfo; 9] = [
         flashstate: S_SGUNFLASH1,
     },
     Weaponinfo {
-        ammo: AmClip,
+        ammo: AmmoType::Clip,
         upstate: S_CHAINUP,
         downstate: S_CHAINDOWN,
         readystate: S_CHAIN,
@@ -35,7 +35,7 @@ pub static WEAPONINFO: [Weaponinfo; 9] = [
         flashstate: S_CHAINFLASH1,
     },
     Weaponinfo {
-        ammo: AmMisl,
+        ammo: AmmoType::Misl,
         upstate: S_MISSILEUP,
         downstate: S_MISSILEDOWN,
         readystate: S_MISSILE,
@@ -43,7 +43,7 @@ pub static WEAPONINFO: [Weaponinfo; 9] = [
         flashstate: S_MISSILEFLASH1,
     },
     Weaponinfo {
-        ammo: AmCell,
+        ammo: AmmoType::Cell,
         upstate: S_PLASMAUP,
         downstate: S_PLASMADOWN,
         readystate: S_PLASMA,
@@ -51,7 +51,7 @@ pub static WEAPONINFO: [Weaponinfo; 9] = [
         flashstate: S_PLASMAFLASH1,
     },
     Weaponinfo {
-        ammo: AmCell,
+        ammo: AmmoType::Cell,
         upstate: S_BFGUP,
         downstate: S_BFGDOWN,
         readystate: S_BFG,
@@ -59,7 +59,7 @@ pub static WEAPONINFO: [Weaponinfo; 9] = [
         flashstate: S_BFGFLASH1,
     },
     Weaponinfo {
-        ammo: AmNoammo,
+        ammo: AmmoType::Noammo,
         upstate: S_SAWUP,
         downstate: S_SAWDOWN,
         readystate: S_SAW,
@@ -67,7 +67,7 @@ pub static WEAPONINFO: [Weaponinfo; 9] = [
         flashstate: S_NULL,
     },
     Weaponinfo {
-        ammo: AmShell,
+        ammo: AmmoType::Shell,
         upstate: S_DSGUNUP,
         downstate: S_DSGUNDOWN,
         readystate: S_DSGUN,

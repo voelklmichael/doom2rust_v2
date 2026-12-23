@@ -53,7 +53,7 @@ pub fn s_start(g: &mut GameState) {
         }
     }
     g.s_sound.mus_paused = false;
-    if g.doomstat.gamemode == Commercial {
+    if g.doomstat.gamemode == GameMode::Commercial {
         mnum = MUS_RUNNIN + g.rules.gamemap - 1;
     } else {
         let spmus: [usize; 9] = [
@@ -312,8 +312,8 @@ pub fn start_music<T: AsSim>(game: &mut T, m_id: usize) {
 pub fn change_music<T: AsSim>(game: &mut T, mut musicnum: usize, looping: bool) {
     let g = &mut game.sim();
     if musicnum == MUS_INTRO
-        && (crate::i_sound::SND_MUSICDEVICE == SnddeviceAdlib as i32
-            || crate::i_sound::SND_MUSICDEVICE == SnddeviceSb as i32)
+        && (crate::i_sound::SND_MUSICDEVICE == Snddevice::Adlib as i32
+            || crate::i_sound::SND_MUSICDEVICE == Snddevice::Sb as i32)
     {
         musicnum = MUS_INTROA;
     }

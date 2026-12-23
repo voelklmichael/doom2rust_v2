@@ -18,21 +18,17 @@ use crate::r_data::{check_texture_num_for_name, flat_num_for_name, texture_num_f
 use crate::s_sound::{s_start_sound, SoundOrigin};
 use crate::sim::Sim;
 use crate::types::LineRef;
+use crate::types::MobjKind;
 use crate::types::MobjRef;
 use crate::types::PlayerRef;
 use crate::types::SectorRef;
 use crate::types::SideRef;
 use crate::types::SpecialRef;
 use crate::types::{
-    BlazeDwus, Build8, Button, CrushAndRaise, DonutRaise, DownWaitUpStay, FastCrushAndRaise, Fixed,
-    FloorMover, LowerAndChange, LowerAndCrush, LowerFloor, LowerFloorToLowest, PerpetualRaise,
-    PwIronfeet, RaiseFloor, RaiseFloor24, RaiseFloor24andChange, RaiseFloorCrush,
-    RaiseFloorToNearest, RaiseFloorTurbo, RaiseToHighest, RaiseToNearestAndChange, RaiseToTexture,
-    SilentCrushAndRaise, Turbo16, TurboLower, VldBlazeClose, VldBlazeOpen, VldBlazeRaise, VldClose,
-    VldClose30thenOpen, VldNormal, VldOpen, CF_GODMODE, FLOORSPEED, FRACUNIT, INT_MAX, MAXBUTTONS,
-    MAXCEILINGS, MAXPLATS, ML_TWOSIDED, SFX_SWTCHN, SLOWDARK, TICRATE,
+    Button, CeilingKind, DoorKind, Fixed, FloorKind, FloorMover, PlatAction, PowerType, Stair,
+    CF_GODMODE, FLOORSPEED, FRACUNIT, INT_MAX, MAXBUTTONS, MAXCEILINGS, MAXPLATS, ML_TWOSIDED,
+    SFX_SWTCHN, SLOWDARK, TICRATE,
 };
-use crate::types::{MtBfg, MtBruisershot, MtHeadshot, MtPlasma, MtRocket, MtTroopshot};
 use crate::w_wad::check_num_for_name;
 #[derive(Copy, Clone)]
 pub struct Anim {
@@ -207,7 +203,12 @@ pub fn cross_special_line(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) 
     let line: LineRef = LineRef(linenum as usize);
     if g.world.thinkers.mobj(thing).player.is_none() {
         match g.world.thinkers.mobj(thing).type_0 {
-            MtRocket | MtPlasma | MtBfg | MtTroopshot | MtHeadshot | MtBruisershot => return,
+            MobjKind::Rocket
+            | MobjKind::Plasma
+            | MobjKind::Bfg
+            | MobjKind::Troopshot
+            | MobjKind::Headshot
+            | MobjKind::Bruisershot => return,
             _ => {}
         }
         let mut ok: i32 = 0;
@@ -223,31 +224,31 @@ pub fn cross_special_line(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) 
     }
     match line.get(&g.world.level).special {
         2 => {
-            ev_do_door(g, line, VldOpen);
+            ev_do_door(g, line, DoorKind::Open);
             line.get_mut(&mut g.world.level).special = 0;
         }
         3 => {
-            ev_do_door(g, line, VldClose);
+            ev_do_door(g, line, DoorKind::Close);
             line.get_mut(&mut g.world.level).special = 0;
         }
         4 => {
-            ev_do_door(g, line, VldNormal);
+            ev_do_door(g, line, DoorKind::Normal);
             line.get_mut(&mut g.world.level).special = 0;
         }
         5 => {
-            ev_do_floor(g, line, RaiseFloor);
+            ev_do_floor(g, line, FloorKind::RaiseFloor);
             line.get_mut(&mut g.world.level).special = 0;
         }
         6 => {
-            ev_do_ceiling(g, line, FastCrushAndRaise);
+            ev_do_ceiling(g, line, CeilingKind::FastCrushAndRaise);
             line.get_mut(&mut g.world.level).special = 0;
         }
         8 => {
-            ev_build_stairs(g, line, Build8);
+            ev_build_stairs(g, line, Stair::Build8);
             line.get_mut(&mut g.world.level).special = 0;
         }
         10 => {
-            ev_do_plat(g, line, DownWaitUpStay, 0);
+            ev_do_plat(g, line, PlatAction::DownWaitUpStay, 0);
             line.get_mut(&mut g.world.level).special = 0;
         }
         12 => {
@@ -259,7 +260,7 @@ pub fn cross_special_line(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) 
             line.get_mut(&mut g.world.level).special = 0;
         }
         16 => {
-            ev_do_door(g, line, VldClose30thenOpen);
+            ev_do_door(g, line, DoorKind::Close30thenOpen);
             line.get_mut(&mut g.world.level).special = 0;
         }
         17 => {
@@ -267,19 +268,19 @@ pub fn cross_special_line(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) 
             line.get_mut(&mut g.world.level).special = 0;
         }
         19 => {
-            ev_do_floor(g, line, LowerFloor);
+            ev_do_floor(g, line, FloorKind::LowerFloor);
             line.get_mut(&mut g.world.level).special = 0;
         }
         22 => {
-            ev_do_plat(g, line, RaiseToNearestAndChange, 0);
+            ev_do_plat(g, line, PlatAction::RaiseToNearestAndChange, 0);
             line.get_mut(&mut g.world.level).special = 0;
         }
         25 => {
-            ev_do_ceiling(g, line, CrushAndRaise);
+            ev_do_ceiling(g, line, CeilingKind::CrushAndRaise);
             line.get_mut(&mut g.world.level).special = 0;
         }
         30 => {
-            ev_do_floor(g, line, RaiseToTexture);
+            ev_do_floor(g, line, FloorKind::RaiseToTexture);
             line.get_mut(&mut g.world.level).special = 0;
         }
         35 => {
@@ -287,15 +288,15 @@ pub fn cross_special_line(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) 
             line.get_mut(&mut g.world.level).special = 0;
         }
         36 => {
-            ev_do_floor(g, line, TurboLower);
+            ev_do_floor(g, line, FloorKind::TurboLower);
             line.get_mut(&mut g.world.level).special = 0;
         }
         37 => {
-            ev_do_floor(g, line, LowerAndChange);
+            ev_do_floor(g, line, FloorKind::LowerAndChange);
             line.get_mut(&mut g.world.level).special = 0;
         }
         38 => {
-            ev_do_floor(g, line, LowerFloorToLowest);
+            ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
             line.get_mut(&mut g.world.level).special = 0;
         }
         39 => {
@@ -303,19 +304,19 @@ pub fn cross_special_line(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) 
             line.get_mut(&mut g.world.level).special = 0;
         }
         40 => {
-            ev_do_ceiling(g, line, RaiseToHighest);
-            ev_do_floor(g, line, LowerFloorToLowest);
+            ev_do_ceiling(g, line, CeilingKind::RaiseToHighest);
+            ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
             line.get_mut(&mut g.world.level).special = 0;
         }
         44 => {
-            ev_do_ceiling(g, line, LowerAndCrush);
+            ev_do_ceiling(g, line, CeilingKind::LowerAndCrush);
             line.get_mut(&mut g.world.level).special = 0;
         }
         52 => {
             exit_level(g);
         }
         53 => {
-            ev_do_plat(g, line, PerpetualRaise, 0);
+            ev_do_plat(g, line, PlatAction::PerpetualRaise, 0);
             line.get_mut(&mut g.world.level).special = 0;
         }
         54 => {
@@ -323,7 +324,7 @@ pub fn cross_special_line(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) 
             line.get_mut(&mut g.world.level).special = 0;
         }
         56 => {
-            ev_do_floor(g, line, RaiseFloorCrush);
+            ev_do_floor(g, line, FloorKind::RaiseFloorCrush);
             line.get_mut(&mut g.world.level).special = 0;
         }
         57 => {
@@ -331,11 +332,11 @@ pub fn cross_special_line(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) 
             line.get_mut(&mut g.world.level).special = 0;
         }
         58 => {
-            ev_do_floor(g, line, RaiseFloor24);
+            ev_do_floor(g, line, FloorKind::RaiseFloor24);
             line.get_mut(&mut g.world.level).special = 0;
         }
         59 => {
-            ev_do_floor(g, line, RaiseFloor24andChange);
+            ev_do_floor(g, line, FloorKind::RaiseFloor24andChange);
             line.get_mut(&mut g.world.level).special = 0;
         }
         104 => {
@@ -343,27 +344,27 @@ pub fn cross_special_line(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) 
             line.get_mut(&mut g.world.level).special = 0;
         }
         108 => {
-            ev_do_door(g, line, VldBlazeRaise);
+            ev_do_door(g, line, DoorKind::BlazeRaise);
             line.get_mut(&mut g.world.level).special = 0;
         }
         109 => {
-            ev_do_door(g, line, VldBlazeOpen);
+            ev_do_door(g, line, DoorKind::BlazeOpen);
             line.get_mut(&mut g.world.level).special = 0;
         }
         100 => {
-            ev_build_stairs(g, line, Turbo16);
+            ev_build_stairs(g, line, Stair::Turbo16);
             line.get_mut(&mut g.world.level).special = 0;
         }
         110 => {
-            ev_do_door(g, line, VldBlazeClose);
+            ev_do_door(g, line, DoorKind::BlazeClose);
             line.get_mut(&mut g.world.level).special = 0;
         }
         119 => {
-            ev_do_floor(g, line, RaiseFloorToNearest);
+            ev_do_floor(g, line, FloorKind::RaiseFloorToNearest);
             line.get_mut(&mut g.world.level).special = 0;
         }
         121 => {
-            ev_do_plat(g, line, BlazeDwus, 0);
+            ev_do_plat(g, line, PlatAction::BlazeDwus, 0);
             line.get_mut(&mut g.world.level).special = 0;
         }
         124 => {
@@ -376,30 +377,30 @@ pub fn cross_special_line(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) 
             }
         }
         130 => {
-            ev_do_floor(g, line, RaiseFloorTurbo);
+            ev_do_floor(g, line, FloorKind::RaiseFloorTurbo);
             line.get_mut(&mut g.world.level).special = 0;
         }
         141 => {
-            ev_do_ceiling(g, line, SilentCrushAndRaise);
+            ev_do_ceiling(g, line, CeilingKind::SilentCrushAndRaise);
             line.get_mut(&mut g.world.level).special = 0;
         }
         72 => {
-            ev_do_ceiling(g, line, LowerAndCrush);
+            ev_do_ceiling(g, line, CeilingKind::LowerAndCrush);
         }
         73 => {
-            ev_do_ceiling(g, line, CrushAndRaise);
+            ev_do_ceiling(g, line, CeilingKind::CrushAndRaise);
         }
         74 => {
             ev_ceiling_crush_stop(g, line);
         }
         75 => {
-            ev_do_door(g, line, VldClose);
+            ev_do_door(g, line, DoorKind::Close);
         }
         76 => {
-            ev_do_door(g, line, VldClose30thenOpen);
+            ev_do_door(g, line, DoorKind::Close30thenOpen);
         }
         77 => {
-            ev_do_ceiling(g, line, FastCrushAndRaise);
+            ev_do_ceiling(g, line, CeilingKind::FastCrushAndRaise);
         }
         79 => {
             ev_light_turn_on(g, line, 35);
@@ -411,64 +412,64 @@ pub fn cross_special_line(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) 
             ev_light_turn_on(g, line, 255);
         }
         82 => {
-            ev_do_floor(g, line, LowerFloorToLowest);
+            ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
         }
         83 => {
-            ev_do_floor(g, line, LowerFloor);
+            ev_do_floor(g, line, FloorKind::LowerFloor);
         }
         84 => {
-            ev_do_floor(g, line, LowerAndChange);
+            ev_do_floor(g, line, FloorKind::LowerAndChange);
         }
         86 => {
-            ev_do_door(g, line, VldOpen);
+            ev_do_door(g, line, DoorKind::Open);
         }
         87 => {
-            ev_do_plat(g, line, PerpetualRaise, 0);
+            ev_do_plat(g, line, PlatAction::PerpetualRaise, 0);
         }
         88 => {
-            ev_do_plat(g, line, DownWaitUpStay, 0);
+            ev_do_plat(g, line, PlatAction::DownWaitUpStay, 0);
         }
         89 => {
             ev_stop_plat(g, line);
         }
         90 => {
-            ev_do_door(g, line, VldNormal);
+            ev_do_door(g, line, DoorKind::Normal);
         }
         91 => {
-            ev_do_floor(g, line, RaiseFloor);
+            ev_do_floor(g, line, FloorKind::RaiseFloor);
         }
         92 => {
-            ev_do_floor(g, line, RaiseFloor24);
+            ev_do_floor(g, line, FloorKind::RaiseFloor24);
         }
         93 => {
-            ev_do_floor(g, line, RaiseFloor24andChange);
+            ev_do_floor(g, line, FloorKind::RaiseFloor24andChange);
         }
         94 => {
-            ev_do_floor(g, line, RaiseFloorCrush);
+            ev_do_floor(g, line, FloorKind::RaiseFloorCrush);
         }
         95 => {
-            ev_do_plat(g, line, RaiseToNearestAndChange, 0);
+            ev_do_plat(g, line, PlatAction::RaiseToNearestAndChange, 0);
         }
         96 => {
-            ev_do_floor(g, line, RaiseToTexture);
+            ev_do_floor(g, line, FloorKind::RaiseToTexture);
         }
         97 => {
             ev_teleport(g, line, side, thing);
         }
         98 => {
-            ev_do_floor(g, line, TurboLower);
+            ev_do_floor(g, line, FloorKind::TurboLower);
         }
         105 => {
-            ev_do_door(g, line, VldBlazeRaise);
+            ev_do_door(g, line, DoorKind::BlazeRaise);
         }
         106 => {
-            ev_do_door(g, line, VldBlazeOpen);
+            ev_do_door(g, line, DoorKind::BlazeOpen);
         }
         107 => {
-            ev_do_door(g, line, VldBlazeClose);
+            ev_do_door(g, line, DoorKind::BlazeClose);
         }
         120 => {
-            ev_do_plat(g, line, BlazeDwus, 0);
+            ev_do_plat(g, line, PlatAction::BlazeDwus, 0);
         }
         126 => {
             if g.world.thinkers.mobj(thing).player.is_none() {
@@ -476,10 +477,10 @@ pub fn cross_special_line(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) 
             }
         }
         128 => {
-            ev_do_floor(g, line, RaiseFloorToNearest);
+            ev_do_floor(g, line, FloorKind::RaiseFloorToNearest);
         }
         129 => {
-            ev_do_floor(g, line, RaiseFloorTurbo);
+            ev_do_floor(g, line, FloorKind::RaiseFloorTurbo);
         }
         _ => {}
     };
@@ -496,15 +497,15 @@ pub fn shoot_special_line(g: &mut Sim, thing: MobjRef, line: LineRef) {
     }
     match line.get(&g.world.level).special {
         24 => {
-            ev_do_floor(g, line, RaiseFloor);
+            ev_do_floor(g, line, FloorKind::RaiseFloor);
             change_switch_texture(g, line, 0);
         }
         46 => {
-            ev_do_door(g, line, VldOpen);
+            ev_do_door(g, line, DoorKind::Open);
             change_switch_texture(g, line, 1);
         }
         47 => {
-            ev_do_plat(g, line, RaiseToNearestAndChange, 0);
+            ev_do_plat(g, line, PlatAction::RaiseToNearestAndChange, 0);
             change_switch_texture(g, line, 0);
         }
         _ => {}
@@ -525,7 +526,7 @@ pub fn player_in_special_sector(g: &mut Sim, player: PlayerRef) {
     }
     match sector.get(&g.world.level).special {
         5 => {
-            if player.get(&g.world.roster).powers[PwIronfeet] == 0
+            if player.get(&g.world.roster).powers[PowerType::Ironfeet] == 0
                 && g.world.thinkers.leveltime & 0x1f_i32 == 0
             {
                 damage_mobj(
@@ -538,7 +539,7 @@ pub fn player_in_special_sector(g: &mut Sim, player: PlayerRef) {
             }
         }
         7 => {
-            if player.get(&g.world.roster).powers[PwIronfeet] == 0
+            if player.get(&g.world.roster).powers[PowerType::Ironfeet] == 0
                 && g.world.thinkers.leveltime & 0x1f_i32 == 0
             {
                 damage_mobj(
@@ -551,7 +552,7 @@ pub fn player_in_special_sector(g: &mut Sim, player: PlayerRef) {
             }
         }
         16 | 4 => {
-            if (player.get(&g.world.roster).powers[PwIronfeet] == 0 || p_random(g) < 5)
+            if (player.get(&g.world.roster).powers[PowerType::Ironfeet] == 0 || p_random(g) < 5)
                 && g.world.thinkers.leveltime & 0x1f_i32 == 0
             {
                 damage_mobj(
@@ -710,7 +711,7 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> i32 {
                     }
                     let mut floor: SpecialRef = add_special::<FloorMover>(g);
                     s2.get_mut(&mut g.world.level).specialdata = floor;
-                    g.world.thinkers.floor_mut(floor).type_0 = DonutRaise;
+                    g.world.thinkers.floor_mut(floor).type_0 = FloorKind::DonutRaise;
                     g.world.thinkers.floor_mut(floor).crush = false;
                     g.world.thinkers.floor_mut(floor).direction = 1;
                     g.world.thinkers.floor_mut(floor).sector = s2;
@@ -720,7 +721,7 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> i32 {
                     g.world.thinkers.floor_mut(floor).floordestheight = s3_floorheight;
                     floor = add_special::<FloorMover>(g);
                     s1.get_mut(&mut g.world.level).specialdata = floor;
-                    g.world.thinkers.floor_mut(floor).type_0 = LowerFloor;
+                    g.world.thinkers.floor_mut(floor).type_0 = FloorKind::LowerFloor;
                     g.world.thinkers.floor_mut(floor).crush = false;
                     g.world.thinkers.floor_mut(floor).direction = -1;
                     g.world.thinkers.floor_mut(floor).sector = s1;

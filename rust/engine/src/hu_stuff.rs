@@ -43,30 +43,30 @@ pub fn hu_start(g: &mut Overlay) {
         HU_FONTSTART,
     );
     init_text_line(&mut g.ui.hud.w_title, HU_TITLEX, 167 - font_h, HU_FONTSTART);
-    match if g.doomstat.gamemission == PackChex {
-        Doom
-    } else if g.doomstat.gamemission == PackHacx {
-        Doom2
+    match if g.doomstat.gamemission == GameMission::PackChex {
+        GameMission::Doom
+    } else if g.doomstat.gamemission == GameMission::PackHacx {
+        GameMission::Doom2
     } else {
         g.doomstat.gamemission
     } {
-        Doom => {
+        GameMission::Doom => {
             s = MAPNAMES[(g.rules.gameepisode - 1) * 9 + g.rules.gamemap - 1];
         }
-        Doom2 => {
+        GameMission::Doom2 => {
             s = MAPNAMES_COMMERCIAL[g.rules.gamemap - 1];
         }
-        PackPlut => {
+        GameMission::PackPlut => {
             s = MAPNAMES_COMMERCIAL[g.rules.gamemap - 1 + 32];
         }
-        PackTnt => {
+        GameMission::PackTnt => {
             s = MAPNAMES_COMMERCIAL[g.rules.gamemap - 1 + 64];
         }
         _ => {
             s = "Unknown level";
         }
     }
-    if g.doomstat.gameversion == ExeChex {
+    if g.doomstat.gameversion == GameVersion::Chex {
         s = MAPNAMES[g.rules.gamemap - 1];
     }
     for b in s.bytes() {
@@ -160,7 +160,7 @@ pub fn hu_ticker(g: &mut Overlay) {
                             g.ui.hud.message_nottobefuckedwith = true;
                             g.ui.hud.message_on = true;
                             g.ui.hud.message_counter = HU_MSGTIMEOUT;
-                            if g.doomstat.gamemode == Commercial {
+                            if g.doomstat.gamemode == GameMode::Commercial {
                                 start_sound_no_origin(g, SFX_RADIO);
                             } else {
                                 start_sound_no_origin(g, SFX_TINK);

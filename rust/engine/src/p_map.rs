@@ -219,19 +219,21 @@ fn check_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
                     .thinkers
                     .mobj(g.world.thinkers.mobj(clip.thing).target)
                     .type_0
-                    == MtKnight
-                    && g.world.thinkers.mobj(thing).type_0 == MtBruiser
+                    == MobjKind::Knight
+                    && g.world.thinkers.mobj(thing).type_0 == MobjKind::Bruiser
                 || g.world
                     .thinkers
                     .mobj(g.world.thinkers.mobj(clip.thing).target)
                     .type_0
-                    == MtBruiser
-                    && g.world.thinkers.mobj(thing).type_0 == MtKnight)
+                    == MobjKind::Bruiser
+                    && g.world.thinkers.mobj(thing).type_0 == MobjKind::Knight)
         {
             if thing == g.world.thinkers.mobj(clip.thing).target {
                 return true;
             }
-            if g.world.thinkers.mobj(thing).type_0 != MtPlayer && DEH_SPECIES_INFIGHTING == 0 {
+            if g.world.thinkers.mobj(thing).type_0 != MobjKind::Player
+                && DEH_SPECIES_INFIGHTING == 0
+            {
                 return false;
             }
         }
@@ -400,11 +402,11 @@ impl SlideMove {
     fn hit_slide_line(&mut self, g: &mut Sim) {
         let ld = self.best_line;
 
-        if ld.get(&g.world.level).slopetype == StHorizontal {
+        if ld.get(&g.world.level).slopetype == Slopetype::Horizontal {
             self.move_y = Fixed(0);
             return;
         }
-        if ld.get(&g.world.level).slopetype == StVertical {
+        if ld.get(&g.world.level).slopetype == Slopetype::Vertical {
             self.move_x = Fixed(0);
             return;
         }
@@ -846,8 +848,8 @@ fn radius_attack_thing(
     if g.world.thinkers.mobj(thing).flags & MF_SHOOTABLE == 0 {
         return true;
     }
-    if g.world.thinkers.mobj(thing).type_0 == MtCyborg
-        || g.world.thinkers.mobj(thing).type_0 == MtSpider
+    if g.world.thinkers.mobj(thing).type_0 == MobjKind::Cyborg
+        || g.world.thinkers.mobj(thing).type_0 == MobjKind::Spider
     {
         return true;
     }
@@ -906,7 +908,7 @@ pub fn visit_change_sector(g: &mut Sim, thing: MobjRef) -> bool {
             g.world.thinkers.mobj(thing).x,
             g.world.thinkers.mobj(thing).y,
             g.world.thinkers.mobj(thing).z + g.world.thinkers.mobj(thing).height / 2,
-            MtBlood,
+            MobjKind::Blood,
         );
         g.world.thinkers.mobj_mut(mo).momx = Fixed((p_random(g) - p_random(g)) << 12);
         g.world.thinkers.mobj_mut(mo).momy = Fixed((p_random(g) - p_random(g)) << 12);

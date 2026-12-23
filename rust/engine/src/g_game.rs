@@ -31,29 +31,29 @@ use crate::v_video::v_screen_shot;
 use crate::w_wad::{check_num_for_name, lump_vec_name};
 use crate::wi_stuff::{wi_end, wi_start, wi_ticker};
 fn weapon_selectable(g: &mut GameState, weapon: WeaponType) -> bool {
-    if weapon == WpSupershotgun
-        && (if g.doomstat.gamemission == PackChex {
-            Doom
-        } else if g.doomstat.gamemission == PackHacx {
-            Doom2
+    if weapon == WeaponType::Supershotgun
+        && (if g.doomstat.gamemission == GameMission::PackChex {
+            GameMission::Doom
+        } else if g.doomstat.gamemission == GameMission::PackHacx {
+            GameMission::Doom2
         } else {
             g.doomstat.gamemission
-        }) == Doom
+        }) == GameMission::Doom
     {
         return false;
     }
-    if (weapon == WpPlasma || weapon == WpBfg)
-        && g.doomstat.gamemission == Doom
-        && g.doomstat.gamemode == Shareware
+    if (weapon == WeaponType::Plasma || weapon == WeaponType::Bfg)
+        && g.doomstat.gamemission == GameMission::Doom
+        && g.doomstat.gamemode == GameMode::Shareware
     {
         return false;
     }
     if !g.world.roster.players[g.rules.consoleplayer].weaponowned[weapon] {
         return false;
     }
-    if weapon == WpFist
-        && g.world.roster.players[g.rules.consoleplayer].weaponowned[WpChainsaw]
-        && g.world.roster.players[g.rules.consoleplayer].powers[PwStrength] == 0
+    if weapon == WeaponType::Fist
+        && g.world.roster.players[g.rules.consoleplayer].weaponowned[WeaponType::Chainsaw]
+        && g.world.roster.players[g.rules.consoleplayer].powers[PowerType::Strength] == 0
     {
         return false;
     }
@@ -62,7 +62,7 @@ fn weapon_selectable(g: &mut GameState, weapon: WeaponType) -> bool {
 /// The number key weapon that comes after (`direction` 1) or before (-1) the current one.
 fn g_next_weapon(g: &mut GameState, direction: i32) -> WeaponType {
     let player = &g.world.roster.players[g.rules.consoleplayer];
-    let weapon = if player.pendingweapon == WpNochange {
+    let weapon = if player.pendingweapon == WeaponType::Nochange {
         player.readyweapon
     } else {
         player.pendingweapon
@@ -173,7 +173,7 @@ pub fn build_ticcmd(g: &mut GameState, cmd: &mut Ticcmd, maketic: i32) {
         cmd.buttons |= BT_USE;
         g.input.dclicks = 0;
     }
-    if g.g_game.gamestate == GsLevel && g.input.next_weapon != 0 {
+    if g.g_game.gamestate == GameStateKind::Level && g.input.next_weapon != 0 {
         let weapon = g_next_weapon(g, g.input.next_weapon);
         cmd.buttons |= BT_CHANGE;
         cmd.buttons |= (weapon as u8) << BT_WEAPONSHIFT;
@@ -276,8 +276,9 @@ pub fn build_ticcmd(g: &mut GameState, cmd: &mut Ticcmd, maketic: i32) {
 }
 pub fn do_load_level(g: &mut GameState) {
     g.renderer.sky.skyflatnum = flat_num_for_name(&mut g.sim(), "F_SKY1");
-    if g.doomstat.gamemode == Commercial
-        && (g.doomstat.gameversion == ExeFinal2 || g.doomstat.gameversion == ExeChex)
+    if g.doomstat.gamemode == GameMode::Commercial
+        && (g.doomstat.gameversion == GameVersion::Final2
+            || g.doomstat.gameversion == GameVersion::Chex)
     {
         let skytexturename: &str = if g.rules.gamemap < 12 {
             "SKY1"
@@ -289,20 +290,22 @@ pub fn do_load_level(g: &mut GameState) {
         g.renderer.sky.skytexture = texture_num_for_name(&mut g.sim(), skytexturename);
     }
     g.g_game.levelstarttic = g.d_loop.gametic;
-    if g.d_main.wipegamestate == GsLevel {
-        g.d_main.wipegamestate = GsForceWipe;
+    if g.d_main.wipegamestate == GameStateKind::Level {
+        g.d_main.wipegamestate = GameStateKind::ForceWipe;
     }
-    g.g_game.gamestate = GsLevel;
+    g.g_game.gamestate = GameStateKind::Level;
     for i in 0..MAXPLAYERS {
         g.g_game.turbodetected[i] = false;
-        if g.world.roster.playeringame[i] && g.world.roster.players[i].playerstate == PstDead {
-            g.world.roster.players[i].playerstate = PstReborn;
+        if g.world.roster.playeringame[i]
+            && g.world.roster.players[i].playerstate == PlayerState::Dead
+        {
+            g.world.roster.players[i].playerstate = PlayerState::Reborn;
         }
         g.world.roster.players[i].frags.fill(0);
     }
     setup_level(g, g.rules.gameepisode, g.rules.gamemap, 0);
     g.g_game.displayplayer = g.rules.consoleplayer;
-    g.requests.gameaction = GaNothing;
+    g.requests.gameaction = GameAction::Nothing;
     g.input.gamekeydown.release_all();
     g.input.joystrafemove = 0;
     g.input.joyymove = g.input.joystrafemove;
@@ -345,7 +348,7 @@ fn set_mouse_buttons(g: &mut GameState, buttons_mask: u32) {
     }
 }
 pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
-    if g.g_game.gamestate == GsLevel
+    if g.g_game.gamestate == GameStateKind::Level
         && matches!(
             *ev,
             Event::KeyDown {
@@ -368,9 +371,9 @@ pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
         }
         return true;
     }
-    if g.requests.gameaction == GaNothing
+    if g.requests.gameaction == GameAction::Nothing
         && !g.demo.singledemo
-        && (g.demo.demoplayback || g.g_game.gamestate == GsDemoscreen)
+        && (g.demo.demoplayback || g.g_game.gamestate == GameStateKind::Demoscreen)
     {
         let pressed = matches!(*ev, Event::KeyDown { .. })
             || matches!(*ev, Event::Mouse { buttons, .. } | Event::Joystick { buttons, .. } if buttons != 0);
@@ -380,7 +383,7 @@ pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
         }
         return false;
     }
-    if g.g_game.gamestate == GsLevel {
+    if g.g_game.gamestate == GameStateKind::Level {
         if hu_responder(g, ev) {
             return true;
         }
@@ -391,7 +394,7 @@ pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
             return true;
         }
     }
-    if g.g_game.gamestate == GsFinale && f_responder(&mut g.overlay(), ev) {
+    if g.g_game.gamestate == GameStateKind::Finale && f_responder(&mut g.overlay(), ev) {
         return true;
     }
     if let Event::Mouse { dx, .. } = *ev {
@@ -444,40 +447,42 @@ pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
 }
 pub fn g_ticker(g: &mut GameState) {
     for i in 0..MAXPLAYERS {
-        if g.world.roster.playeringame[i] && g.world.roster.players[i].playerstate == PstReborn {
+        if g.world.roster.playeringame[i]
+            && g.world.roster.players[i].playerstate == PlayerState::Reborn
+        {
             do_reborn(g, i);
         }
     }
-    while g.requests.gameaction != GaNothing {
+    while g.requests.gameaction != GameAction::Nothing {
         match g.requests.gameaction {
-            GaLoadlevel => {
+            GameAction::Loadlevel => {
                 do_load_level(g);
             }
-            GaNewgame => {
+            GameAction::Newgame => {
                 do_new_game(g);
             }
-            GaLoadgame => {
+            GameAction::Loadgame => {
                 do_load_game(g);
             }
-            GaSavegame => {
+            GameAction::Savegame => {
                 do_save_game(g);
             }
-            GaPlaydemo => {
+            GameAction::Playdemo => {
                 do_play_demo(g);
             }
-            GaCompleted => {
+            GameAction::Completed => {
                 do_completed(g);
             }
-            GaVictory => {
+            GameAction::Victory => {
                 start_finale(g);
             }
-            GaWorlddone => {
+            GameAction::Worlddone => {
                 do_world_done(g);
             }
-            GaScreenshot => {
+            GameAction::Screenshot => {
                 v_screen_shot(g);
                 g.world.roster.players[g.rules.consoleplayer].message = Some("screen shot");
-                g.requests.gameaction = GaNothing;
+                g.requests.gameaction = GameAction::Nothing;
             }
             _ => {}
         }
@@ -546,18 +551,20 @@ pub fn g_ticker(g: &mut GameState) {
                     }
                     g.g_game.savegameslot = ((g.world.roster.players[i].cmd.buttons & BTS_SAVEMASK)
                         >> BTS_SAVESHIFT) as usize;
-                    g.requests.gameaction = GaSavegame;
+                    g.requests.gameaction = GameAction::Savegame;
                 }
                 _ => {}
             }
         }
     }
-    if g.g_game.oldgamestate == GsIntermission && g.g_game.gamestate != GsIntermission {
+    if g.g_game.oldgamestate == GameStateKind::Intermission
+        && g.g_game.gamestate != GameStateKind::Intermission
+    {
         wi_end(&mut g.overlay());
     }
     g.g_game.oldgamestate = g.g_game.gamestate;
     match g.g_game.gamestate {
-        GsLevel => {
+        GameStateKind::Level => {
             p_ticker(g);
             if core::mem::take(&mut g.requests.stop_automap) && g.ui.automap.automapactive {
                 am_stop(g);
@@ -566,13 +573,13 @@ pub fn g_ticker(g: &mut GameState) {
             am_ticker(&mut g.overlay());
             hu_ticker(&mut g.overlay());
         }
-        GsIntermission => {
+        GameStateKind::Intermission => {
             wi_ticker(g);
         }
-        GsFinale => {
+        GameStateKind::Finale => {
             f_ticker(&mut g.overlay());
         }
-        GsDemoscreen => {
+        GameStateKind::Demoscreen => {
             page_ticker(g);
         }
         _ => {}
@@ -600,13 +607,13 @@ pub fn player_reborn(g: &mut GameState, player: usize) {
     p.secretcount = old.secretcount;
     p.attackdown = true;
     p.usedown = p.attackdown;
-    p.playerstate = PstLive;
+    p.playerstate = PlayerState::Live;
     p.health = DEH_INITIAL_HEALTH;
-    p.pendingweapon = WpPistol;
+    p.pendingweapon = WeaponType::Pistol;
     p.readyweapon = p.pendingweapon;
-    p.weaponowned[WpFist] = true;
-    p.weaponowned[WpPistol] = true;
-    p.ammo[AmClip] = DEH_INITIAL_BULLETS;
+    p.weaponowned[WeaponType::Fist] = true;
+    p.weaponowned[WeaponType::Pistol] = true;
+    p.ammo[AmmoType::Clip] = DEH_INITIAL_BULLETS;
     p.maxammo = maxammo;
 }
 pub fn check_spot(g: &mut GameState, playernum: usize, mthing: Mapthing) -> bool {
@@ -675,7 +682,13 @@ pub fn check_spot(g: &mut GameState, playernum: usize, mthing: Mapthing) -> bool
         .sector
         .get(&g.world.level)
         .floorheight;
-    let mo: MobjRef = spawn_mobj(&mut g.sim(), x + 20 * xa, y + 20 * ya, floorheight, MtTfog);
+    let mo: MobjRef = spawn_mobj(
+        &mut g.sim(),
+        x + 20 * xa,
+        y + 20 * ya,
+        floorheight,
+        MobjKind::Tfog,
+    );
     if g.world.roster.players[g.rules.consoleplayer].viewz != Fixed(1) {
         s_start_sound(&mut g.sim(), SoundOrigin::Mobj(mo), SFX_TELEPT);
     }
@@ -702,7 +715,7 @@ pub fn death_match_spawn_player(g: &mut GameState, playernum: usize) {
 }
 pub fn do_reborn(g: &mut GameState, playernum: usize) {
     if !g.rules.netgame {
-        g.requests.gameaction = GaLoadlevel;
+        g.requests.gameaction = GameAction::Loadlevel;
     } else {
         g.world
             .thinkers
@@ -728,19 +741,19 @@ pub fn do_reborn(g: &mut GameState, playernum: usize) {
     };
 }
 pub fn g_screen_shot(g: &mut GameState) {
-    g.requests.gameaction = GaScreenshot;
+    g.requests.gameaction = GameAction::Screenshot;
 }
 pub fn exit_level(g: &mut Sim) {
     g.requests.secretexit = false;
-    g.requests.gameaction = GaCompleted;
+    g.requests.gameaction = GameAction::Completed;
 }
 pub fn secret_exit_level(g: &mut Sim) {
     g.requests.secretexit =
-        !(g.doomstat.gamemode == Commercial && check_num_for_name(g.w_wad, "map31") < 0);
-    g.requests.gameaction = GaCompleted;
+        !(g.doomstat.gamemode == GameMode::Commercial && check_num_for_name(g.w_wad, "map31") < 0);
+    g.requests.gameaction = GameAction::Completed;
 }
 pub fn do_completed(g: &mut GameState) {
-    g.requests.gameaction = GaNothing;
+    g.requests.gameaction = GameAction::Nothing;
     for i in 0..MAXPLAYERS {
         if g.world.roster.playeringame[i] {
             player_finish_level(g, i);
@@ -749,16 +762,16 @@ pub fn do_completed(g: &mut GameState) {
     if g.ui.automap.automapactive {
         am_stop(g);
     }
-    if g.doomstat.gamemode != Commercial {
-        if g.doomstat.gameversion == ExeChex {
+    if g.doomstat.gamemode != GameMode::Commercial {
+        if g.doomstat.gameversion == GameVersion::Chex {
             if g.rules.gamemap == 5 {
-                g.requests.gameaction = GaVictory;
+                g.requests.gameaction = GameAction::Victory;
                 return;
             }
         } else {
             match g.rules.gamemap {
                 8 => {
-                    g.requests.gameaction = GaVictory;
+                    g.requests.gameaction = GameAction::Victory;
                     return;
                 }
                 9 => {
@@ -770,11 +783,11 @@ pub fn do_completed(g: &mut GameState) {
             }
         }
     }
-    if g.rules.gamemap == 8 && g.doomstat.gamemode != Commercial {
-        g.requests.gameaction = GaVictory;
+    if g.rules.gamemap == 8 && g.doomstat.gamemode != GameMode::Commercial {
+        g.requests.gameaction = GameAction::Victory;
         return;
     }
-    if g.rules.gamemap == 9 && g.doomstat.gamemode != Commercial {
+    if g.rules.gamemap == 9 && g.doomstat.gamemode != GameMode::Commercial {
         for i in 0..MAXPLAYERS {
             g.world.roster.players[i].didsecret = true;
         }
@@ -782,7 +795,7 @@ pub fn do_completed(g: &mut GameState) {
     g.world.roster.wminfo.didsecret = g.world.roster.players[g.rules.consoleplayer].didsecret;
     g.world.roster.wminfo.epsd = g.rules.gameepisode - 1;
     g.world.roster.wminfo.last = g.rules.gamemap - 1;
-    if g.doomstat.gamemode == Commercial {
+    if g.doomstat.gamemode == GameMode::Commercial {
         if g.requests.secretexit {
             match g.rules.gamemap {
                 15 => {
@@ -828,7 +841,7 @@ pub fn do_completed(g: &mut GameState) {
     g.world.roster.wminfo.maxitems = g.world.roster.totalitems;
     g.world.roster.wminfo.maxsecret = g.world.roster.totalsecret;
     g.world.roster.wminfo.maxfrags = 0;
-    if g.doomstat.gamemode == Commercial {
+    if g.doomstat.gamemode == GameMode::Commercial {
         g.world.roster.wminfo.partime = TICRATE * CPARS[g.rules.gamemap - 1];
     } else if g.rules.gameepisode < 4 {
         g.world.roster.wminfo.partime = TICRATE * PARS[g.rules.gameepisode][g.rules.gamemap];
@@ -844,17 +857,17 @@ pub fn do_completed(g: &mut GameState) {
         g.world.roster.wminfo.plyr[i].stime = g.world.thinkers.leveltime;
         g.world.roster.wminfo.plyr[i].frags = g.world.roster.players[i].frags;
     }
-    g.g_game.gamestate = GsIntermission;
+    g.g_game.gamestate = GameStateKind::Intermission;
     g.g_game.viewactive = false;
     g.ui.automap.automapactive = false;
     wi_start(&mut g.overlay());
 }
 pub fn world_done(g: &mut GameState) {
-    g.requests.gameaction = GaWorlddone;
+    g.requests.gameaction = GameAction::Worlddone;
     if g.requests.secretexit {
         g.world.roster.players[g.rules.consoleplayer].didsecret = true;
     }
-    if g.doomstat.gamemode == Commercial {
+    if g.doomstat.gamemode == GameMode::Commercial {
         let finale = match g.rules.gamemap {
             15 | 31 => g.requests.secretexit,
             6 | 11 | 20 | 30 => true,
@@ -866,18 +879,18 @@ pub fn world_done(g: &mut GameState) {
     }
 }
 pub fn do_world_done(g: &mut GameState) {
-    g.g_game.gamestate = GsLevel;
+    g.g_game.gamestate = GameStateKind::Level;
     g.rules.gamemap = g.world.roster.wminfo.next + 1;
     do_load_level(g);
-    g.requests.gameaction = GaNothing;
+    g.requests.gameaction = GameAction::Nothing;
     g.g_game.viewactive = true;
 }
 pub fn g_load_game(g: &mut GameState, name: &str) {
     g.g_game.savename = name.to_string();
-    g.requests.gameaction = GaLoadgame;
+    g.requests.gameaction = GameAction::Loadgame;
 }
 pub fn do_load_game(g: &mut GameState) {
-    g.requests.gameaction = GaNothing;
+    g.requests.gameaction = GameAction::Nothing;
     let Some(data) = g.host.read_file(&g.g_game.savename) else {
         return;
     };
@@ -929,7 +942,7 @@ pub fn do_save_game(g: &mut GameState) {
     }
     g.host.remove_file(&savegame_file);
     g.host.rename_file(&temp_savegame_file, &savegame_file);
-    g.requests.gameaction = GaNothing;
+    g.requests.gameaction = GameAction::Nothing;
     g.g_game.savedescription.clear();
     g.world.roster.players[g.rules.consoleplayer].message = Some("game saved.");
     fill_back_screen(g);
@@ -938,7 +951,7 @@ pub fn defered_init_new(g: &mut GameState, skill: Skill, episode: usize, map: us
     g.g_game.d_skill = skill;
     g.g_game.d_episode = episode;
     g.g_game.d_map = map;
-    g.requests.gameaction = GaNewgame;
+    g.requests.gameaction = GameAction::Newgame;
 }
 pub fn do_new_game(g: &mut GameState) {
     g.demo.demoplayback = false;
@@ -953,7 +966,7 @@ pub fn do_new_game(g: &mut GameState) {
     g.d_main.nomonsters = false;
     g.rules.consoleplayer = 0;
     init_new(g, g.g_game.d_skill, g.g_game.d_episode, g.g_game.d_map);
-    g.requests.gameaction = GaNothing;
+    g.requests.gameaction = GameAction::Nothing;
 }
 pub fn init_new(g: &mut GameState, mut skill: Skill, mut episode: usize, mut map: usize) {
     let skytexturename: &str;
@@ -961,44 +974,44 @@ pub fn init_new(g: &mut GameState, mut skill: Skill, mut episode: usize, mut map
         g.g_game.paused = false;
         resume_sound(g);
     }
-    if skill > SkNightmare {
-        skill = SkNightmare;
+    if skill > Skill::Nightmare {
+        skill = Skill::Nightmare;
     }
-    if g.doomstat.gameversion >= ExeUltimate {
+    if g.doomstat.gameversion >= GameVersion::Ultimate {
         if episode == 0 {
             episode = 4;
         }
     } else {
         episode = episode.clamp(1, 3);
     }
-    if episode > 1 && g.doomstat.gamemode == Shareware {
+    if episode > 1 && g.doomstat.gamemode == GameMode::Shareware {
         episode = 1;
     }
     if map < 1 {
         map = 1;
     }
-    if map > 9 && g.doomstat.gamemode != Commercial {
+    if map > 9 && g.doomstat.gamemode != GameMode::Commercial {
         map = 9;
     }
     clear_random(g);
-    g.rules.respawnmonsters = skill == SkNightmare || g.d_main.respawnparm;
-    if g.d_main.fastparm || skill == SkNightmare && g.rules.gameskill != SkNightmare {
+    g.rules.respawnmonsters = skill == Skill::Nightmare || g.d_main.respawnparm;
+    if g.d_main.fastparm || skill == Skill::Nightmare && g.rules.gameskill != Skill::Nightmare {
         for state in S_SARG_RUN1..=S_SARG_PAIN2 {
             g.info.states[state].tics >>= 1;
         }
-        g.info.mobjinfo[MtBruisershot].speed = (20 * FRACUNIT).0;
-        g.info.mobjinfo[MtHeadshot].speed = (20 * FRACUNIT).0;
-        g.info.mobjinfo[MtTroopshot].speed = (20 * FRACUNIT).0;
-    } else if skill != SkNightmare && g.rules.gameskill == SkNightmare {
+        g.info.mobjinfo[MobjKind::Bruisershot].speed = (20 * FRACUNIT).0;
+        g.info.mobjinfo[MobjKind::Headshot].speed = (20 * FRACUNIT).0;
+        g.info.mobjinfo[MobjKind::Troopshot].speed = (20 * FRACUNIT).0;
+    } else if skill != Skill::Nightmare && g.rules.gameskill == Skill::Nightmare {
         for state in S_SARG_RUN1..=S_SARG_PAIN2 {
             g.info.states[state].tics <<= 1;
         }
-        g.info.mobjinfo[MtBruisershot].speed = (15 * FRACUNIT).0;
-        g.info.mobjinfo[MtHeadshot].speed = (10 * FRACUNIT).0;
-        g.info.mobjinfo[MtTroopshot].speed = (10 * FRACUNIT).0;
+        g.info.mobjinfo[MobjKind::Bruisershot].speed = (15 * FRACUNIT).0;
+        g.info.mobjinfo[MobjKind::Headshot].speed = (10 * FRACUNIT).0;
+        g.info.mobjinfo[MobjKind::Troopshot].speed = (10 * FRACUNIT).0;
     }
     for i in 0..MAXPLAYERS {
-        g.world.roster.players[i].playerstate = PstReborn;
+        g.world.roster.players[i].playerstate = PlayerState::Reborn;
     }
     g.g_game.usergame = true;
     g.g_game.paused = false;
@@ -1009,7 +1022,7 @@ pub fn init_new(g: &mut GameState, mut skill: Skill, mut episode: usize, mut map
     g.rules.gamemap = map;
     g.rules.gameskill = skill;
     g.g_game.viewactive = true;
-    if g.doomstat.gamemode == Commercial {
+    if g.doomstat.gamemode == GameMode::Commercial {
         if g.rules.gamemap < 12 {
             skytexturename = "SKY1";
         } else if g.rules.gamemap < 21 {
@@ -1105,12 +1118,12 @@ pub fn record_demo(g: &mut GameState, name: &str) {
 }
 pub fn vanilla_version_code(g: &mut GameState) -> i32 {
     match g.doomstat.gameversion {
-        ExeDoom1_2 => {
+        GameVersion::Doom1_2 => {
             i_error(g, "Doom 1.2 does not have a version code!");
         }
-        ExeDoom1_666 => {}
-        ExeDoom1_7 => return 107,
-        ExeDoom1_8 => return 108,
+        GameVersion::Doom1_666 => {}
+        GameVersion::Doom1_7 => return 107,
+        GameVersion::Doom1_8 => return 108,
         _ => return 109,
     }
     106
@@ -1139,7 +1152,7 @@ pub fn begin_recording(g: &mut GameState) {
 }
 pub fn defered_play_demo(g: &mut GameState, name: &str) {
     g.demo.defdemoname = name.to_string();
-    g.requests.gameaction = GaPlaydemo;
+    g.requests.gameaction = GameAction::Playdemo;
 }
 fn demo_version_description(version: i32) -> String {
     match version {
@@ -1159,7 +1172,7 @@ fn demo_version_description(version: i32) -> String {
     }
 }
 pub fn do_play_demo(g: &mut GameState) {
-    g.requests.gameaction = GaNothing;
+    g.requests.gameaction = GameAction::Nothing;
     let defdemo = g.demo.defdemoname.clone();
     let mut lump = lump_vec_name(&g.w_wad, &defdemo);
     // a demo without end marker would read past the lump in vanilla; stop at an appended marker instead
@@ -1206,7 +1219,7 @@ pub fn time_demo(g: &mut GameState, name: &str) {
     g.demo.timingdemo = true;
     g.d_loop.singletics = true;
     g.demo.defdemoname = name.to_string();
-    g.requests.gameaction = GaPlaydemo;
+    g.requests.gameaction = GameAction::Playdemo;
 }
 pub fn check_demo_status(g: &mut GameState) -> bool {
     if g.demo.timingdemo {
@@ -1282,8 +1295,8 @@ impl FlowState {
     pub const fn new() -> Self {
         Self {
             carry: 0_i16,
-            oldgamestate: GsLevel,
-            gamestate: GsLevel,
+            oldgamestate: GameStateKind::Level,
+            gamestate: GameStateKind::Level,
             paused: false,
             sendpause: false,
             sendsave: false,
@@ -1298,7 +1311,7 @@ impl FlowState {
             savegameslot: 0,
             savedescription: String::new(),
             savename: String::new(),
-            d_skill: SkBaby,
+            d_skill: Skill::Baby,
             d_episode: 0,
             d_map: 0,
             consistancy: [[0; 128]; 4],
@@ -1318,40 +1331,40 @@ impl PlayerRef {
 
 pub static WEAPON_ORDER_TABLE: [WeaponOrder; 9] = [
     WeaponOrder {
-        weapon: WpFist,
-        weapon_num: WpFist,
+        weapon: WeaponType::Fist,
+        weapon_num: WeaponType::Fist,
     },
     WeaponOrder {
-        weapon: WpChainsaw,
-        weapon_num: WpFist,
+        weapon: WeaponType::Chainsaw,
+        weapon_num: WeaponType::Fist,
     },
     WeaponOrder {
-        weapon: WpPistol,
-        weapon_num: WpPistol,
+        weapon: WeaponType::Pistol,
+        weapon_num: WeaponType::Pistol,
     },
     WeaponOrder {
-        weapon: WpShotgun,
-        weapon_num: WpShotgun,
+        weapon: WeaponType::Shotgun,
+        weapon_num: WeaponType::Shotgun,
     },
     WeaponOrder {
-        weapon: WpSupershotgun,
-        weapon_num: WpShotgun,
+        weapon: WeaponType::Supershotgun,
+        weapon_num: WeaponType::Shotgun,
     },
     WeaponOrder {
-        weapon: WpChaingun,
-        weapon_num: WpChaingun,
+        weapon: WeaponType::Chaingun,
+        weapon_num: WeaponType::Chaingun,
     },
     WeaponOrder {
-        weapon: WpMissile,
-        weapon_num: WpMissile,
+        weapon: WeaponType::Missile,
+        weapon_num: WeaponType::Missile,
     },
     WeaponOrder {
-        weapon: WpPlasma,
-        weapon_num: WpPlasma,
+        weapon: WeaponType::Plasma,
+        weapon_num: WeaponType::Plasma,
     },
     WeaponOrder {
-        weapon: WpBfg,
-        weapon_num: WpBfg,
+        weapon: WeaponType::Bfg,
+        weapon_num: WeaponType::Bfg,
     },
 ];
 pub const VANILLA_DEMO_LIMIT: i32 = 1;

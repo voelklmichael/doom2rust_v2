@@ -81,4 +81,4 @@ impl SongState {
     }
 }
 
-pub const SND_MUSICDEVICE: i32 = SnddeviceSb as i32;
+pub const SND_MUSICDEVICE: i32 = Snddevice::Sb as i32;

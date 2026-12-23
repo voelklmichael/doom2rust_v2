@@ -101,10 +101,7 @@ mod world;
 pub use config::{Config, DemoFile, WadFile};
 pub use engine::Engine;
 pub use host::{Frame, Host};
-pub use types::{
-    Doom2, ExeChex, ExeDoom1_666, ExeDoom1_7, ExeDoom1_8, ExeDoom1_9, ExeFinal, ExeFinal2, ExeHacx,
-    ExeUltimate, PackPlut, PackTnt,
-};
+pub use types::{GameMission, GameVersion};
 /// Constants the front ends need to fill in a [`Config`] and to feed input.
 pub use types::{
     Skill, DOOMGENERIC_RESX, DOOMGENERIC_RESY, KEY_BACKSPACE, KEY_DOWNARROW, KEY_ENTER, KEY_ESCAPE,
