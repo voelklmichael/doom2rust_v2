@@ -7,32 +7,32 @@ use serde::{Deserialize, Serialize};
 pub type Byte = u8;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
 pub enum Weapontype {
-    wp_fist = 0,
-    wp_pistol = 1,
-    wp_shotgun = 2,
-    wp_chaingun = 3,
-    wp_missile = 4,
-    wp_plasma = 5,
-    wp_bfg = 6,
-    wp_chainsaw = 7,
-    wp_supershotgun = 8,
+    WpFist = 0,
+    WpPistol = 1,
+    WpShotgun = 2,
+    WpChaingun = 3,
+    WpMissile = 4,
+    WpPlasma = 5,
+    WpBfg = 6,
+    WpChainsaw = 7,
+    WpSupershotgun = 8,
     NUMWEAPONS = 9,
-    wp_nochange = 10,
+    WpNochange = 10,
 }
 impl Weapontype {
     pub fn from_i32(v: i32) -> Self {
         match v {
-            0 => wp_fist,
-            1 => wp_pistol,
-            2 => wp_shotgun,
-            3 => wp_chaingun,
-            4 => wp_missile,
-            5 => wp_plasma,
-            6 => wp_bfg,
-            7 => wp_chainsaw,
-            8 => wp_supershotgun,
+            0 => WpFist,
+            1 => WpPistol,
+            2 => WpShotgun,
+            3 => WpChaingun,
+            4 => WpMissile,
+            5 => WpPlasma,
+            6 => WpBfg,
+            7 => WpChainsaw,
+            8 => WpSupershotgun,
             9 => NUMWEAPONS,
-            10 => wp_nochange,
+            10 => WpNochange,
             _ => panic!("invalid weapontype_t: {}", v),
         }
     }
@@ -40,23 +40,23 @@ impl Weapontype {
 pub use Weapontype::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum Powertype {
-    pw_invulnerability = 0,
-    pw_strength = 1,
-    pw_invisibility = 2,
-    pw_ironfeet = 3,
-    pw_allmap = 4,
-    pw_infrared = 5,
+    PwInvulnerability = 0,
+    PwStrength = 1,
+    PwInvisibility = 2,
+    PwIronfeet = 3,
+    PwAllmap = 4,
+    PwInfrared = 5,
     NUMPOWERS = 6,
 }
 impl Powertype {
     pub fn from_i32(v: i32) -> Self {
         match v {
-            0 => pw_invulnerability,
-            1 => pw_strength,
-            2 => pw_invisibility,
-            3 => pw_ironfeet,
-            4 => pw_allmap,
-            5 => pw_infrared,
+            0 => PwInvulnerability,
+            1 => PwStrength,
+            2 => PwInvisibility,
+            3 => PwIronfeet,
+            4 => PwAllmap,
+            5 => PwInfrared,
             6 => NUMPOWERS,
             _ => panic!("invalid powertype_t: {}", v),
         }
@@ -1238,284 +1238,284 @@ pub struct State {
 #[derive(Copy, Clone, PartialEq, Eq, Hash, Debug, Default, Serialize, Deserialize)]
 pub enum Mobjtype {
     #[default]
-    MT_PLAYER,
-    MT_POSSESSED,
-    MT_SHOTGUY,
-    MT_VILE,
-    MT_FIRE,
-    MT_UNDEAD,
-    MT_TRACER,
-    MT_SMOKE,
-    MT_FATSO,
-    MT_FATSHOT,
-    MT_CHAINGUY,
-    MT_TROOP,
-    MT_SERGEANT,
-    MT_SHADOWS,
-    MT_HEAD,
-    MT_BRUISER,
-    MT_BRUISERSHOT,
-    MT_KNIGHT,
-    MT_SKULL,
-    MT_SPIDER,
-    MT_BABY,
-    MT_CYBORG,
-    MT_PAIN,
-    MT_WOLFSS,
-    MT_KEEN,
-    MT_BOSSBRAIN,
-    MT_BOSSSPIT,
-    MT_BOSSTARGET,
-    MT_SPAWNSHOT,
-    MT_SPAWNFIRE,
-    MT_BARREL,
-    MT_TROOPSHOT,
-    MT_HEADSHOT,
-    MT_ROCKET,
-    MT_PLASMA,
-    MT_BFG,
-    MT_ARACHPLAZ,
-    MT_PUFF,
-    MT_BLOOD,
-    MT_TFOG,
-    MT_IFOG,
-    MT_TELEPORTMAN,
-    MT_EXTRABFG,
-    MT_MISC0,
-    MT_MISC1,
-    MT_MISC2,
-    MT_MISC3,
-    MT_MISC4,
-    MT_MISC5,
-    MT_MISC6,
-    MT_MISC7,
-    MT_MISC8,
-    MT_MISC9,
-    MT_MISC10,
-    MT_MISC11,
-    MT_MISC12,
-    MT_INV,
-    MT_MISC13,
-    MT_INS,
-    MT_MISC14,
-    MT_MISC15,
-    MT_MISC16,
-    MT_MEGA,
-    MT_CLIP,
-    MT_MISC17,
-    MT_MISC18,
-    MT_MISC19,
-    MT_MISC20,
-    MT_MISC21,
-    MT_MISC22,
-    MT_MISC23,
-    MT_MISC24,
-    MT_MISC25,
-    MT_CHAINGUN,
-    MT_MISC26,
-    MT_MISC27,
-    MT_MISC28,
-    MT_SHOTGUN,
-    MT_SUPERSHOTGUN,
-    MT_MISC29,
-    MT_MISC30,
-    MT_MISC31,
-    MT_MISC32,
-    MT_MISC33,
-    MT_MISC34,
-    MT_MISC35,
-    MT_MISC36,
-    MT_MISC37,
-    MT_MISC38,
-    MT_MISC39,
-    MT_MISC40,
-    MT_MISC41,
-    MT_MISC42,
-    MT_MISC43,
-    MT_MISC44,
-    MT_MISC45,
-    MT_MISC46,
-    MT_MISC47,
-    MT_MISC48,
-    MT_MISC49,
-    MT_MISC50,
-    MT_MISC51,
-    MT_MISC52,
-    MT_MISC53,
-    MT_MISC54,
-    MT_MISC55,
-    MT_MISC56,
-    MT_MISC57,
-    MT_MISC58,
-    MT_MISC59,
-    MT_MISC60,
-    MT_MISC61,
-    MT_MISC62,
-    MT_MISC63,
-    MT_MISC64,
-    MT_MISC65,
-    MT_MISC66,
-    MT_MISC67,
-    MT_MISC68,
-    MT_MISC69,
-    MT_MISC70,
-    MT_MISC71,
-    MT_MISC72,
-    MT_MISC73,
-    MT_MISC74,
-    MT_MISC75,
-    MT_MISC76,
-    MT_MISC77,
-    MT_MISC78,
-    MT_MISC79,
-    MT_MISC80,
-    MT_MISC81,
-    MT_MISC82,
-    MT_MISC83,
-    MT_MISC84,
-    MT_MISC85,
-    MT_MISC86,
+    MtPlayer,
+    MtPossessed,
+    MtShotguy,
+    MtVile,
+    MtFire,
+    MtUndead,
+    MtTracer,
+    MtSmoke,
+    MtFatso,
+    MtFatshot,
+    MtChainguy,
+    MtTroop,
+    MtSergeant,
+    MtShadows,
+    MtHead,
+    MtBruiser,
+    MtBruisershot,
+    MtKnight,
+    MtSkull,
+    MtSpider,
+    MtBaby,
+    MtCyborg,
+    MtPain,
+    MtWolfss,
+    MtKeen,
+    MtBossbrain,
+    MtBossspit,
+    MtBosstarget,
+    MtSpawnshot,
+    MtSpawnfire,
+    MtBarrel,
+    MtTroopshot,
+    MtHeadshot,
+    MtRocket,
+    MtPlasma,
+    MtBfg,
+    MtArachplaz,
+    MtPuff,
+    MtBlood,
+    MtTfog,
+    MtIfog,
+    MtTeleportman,
+    MtExtrabfg,
+    MtMisc0,
+    MtMisc1,
+    MtMisc2,
+    MtMisc3,
+    MtMisc4,
+    MtMisc5,
+    MtMisc6,
+    MtMisc7,
+    MtMisc8,
+    MtMisc9,
+    MtMisc10,
+    MtMisc11,
+    MtMisc12,
+    MtInv,
+    MtMisc13,
+    MtIns,
+    MtMisc14,
+    MtMisc15,
+    MtMisc16,
+    MtMega,
+    MtClip,
+    MtMisc17,
+    MtMisc18,
+    MtMisc19,
+    MtMisc20,
+    MtMisc21,
+    MtMisc22,
+    MtMisc23,
+    MtMisc24,
+    MtMisc25,
+    MtChaingun,
+    MtMisc26,
+    MtMisc27,
+    MtMisc28,
+    MtShotgun,
+    MtSupershotgun,
+    MtMisc29,
+    MtMisc30,
+    MtMisc31,
+    MtMisc32,
+    MtMisc33,
+    MtMisc34,
+    MtMisc35,
+    MtMisc36,
+    MtMisc37,
+    MtMisc38,
+    MtMisc39,
+    MtMisc40,
+    MtMisc41,
+    MtMisc42,
+    MtMisc43,
+    MtMisc44,
+    MtMisc45,
+    MtMisc46,
+    MtMisc47,
+    MtMisc48,
+    MtMisc49,
+    MtMisc50,
+    MtMisc51,
+    MtMisc52,
+    MtMisc53,
+    MtMisc54,
+    MtMisc55,
+    MtMisc56,
+    MtMisc57,
+    MtMisc58,
+    MtMisc59,
+    MtMisc60,
+    MtMisc61,
+    MtMisc62,
+    MtMisc63,
+    MtMisc64,
+    MtMisc65,
+    MtMisc66,
+    MtMisc67,
+    MtMisc68,
+    MtMisc69,
+    MtMisc70,
+    MtMisc71,
+    MtMisc72,
+    MtMisc73,
+    MtMisc74,
+    MtMisc75,
+    MtMisc76,
+    MtMisc77,
+    MtMisc78,
+    MtMisc79,
+    MtMisc80,
+    MtMisc81,
+    MtMisc82,
+    MtMisc83,
+    MtMisc84,
+    MtMisc85,
+    MtMisc86,
 }
 impl Mobjtype {
     /// All kinds in table order.
     pub const ALL: [Mobjtype; NUMMOBJTYPES] = [
-        MT_PLAYER,
-        MT_POSSESSED,
-        MT_SHOTGUY,
-        MT_VILE,
-        MT_FIRE,
-        MT_UNDEAD,
-        MT_TRACER,
-        MT_SMOKE,
-        MT_FATSO,
-        MT_FATSHOT,
-        MT_CHAINGUY,
-        MT_TROOP,
-        MT_SERGEANT,
-        MT_SHADOWS,
-        MT_HEAD,
-        MT_BRUISER,
-        MT_BRUISERSHOT,
-        MT_KNIGHT,
-        MT_SKULL,
-        MT_SPIDER,
-        MT_BABY,
-        MT_CYBORG,
-        MT_PAIN,
-        MT_WOLFSS,
-        MT_KEEN,
-        MT_BOSSBRAIN,
-        MT_BOSSSPIT,
-        MT_BOSSTARGET,
-        MT_SPAWNSHOT,
-        MT_SPAWNFIRE,
-        MT_BARREL,
-        MT_TROOPSHOT,
-        MT_HEADSHOT,
-        MT_ROCKET,
-        MT_PLASMA,
-        MT_BFG,
-        MT_ARACHPLAZ,
-        MT_PUFF,
-        MT_BLOOD,
-        MT_TFOG,
-        MT_IFOG,
-        MT_TELEPORTMAN,
-        MT_EXTRABFG,
-        MT_MISC0,
-        MT_MISC1,
-        MT_MISC2,
-        MT_MISC3,
-        MT_MISC4,
-        MT_MISC5,
-        MT_MISC6,
-        MT_MISC7,
-        MT_MISC8,
-        MT_MISC9,
-        MT_MISC10,
-        MT_MISC11,
-        MT_MISC12,
-        MT_INV,
-        MT_MISC13,
-        MT_INS,
-        MT_MISC14,
-        MT_MISC15,
-        MT_MISC16,
-        MT_MEGA,
-        MT_CLIP,
-        MT_MISC17,
-        MT_MISC18,
-        MT_MISC19,
-        MT_MISC20,
-        MT_MISC21,
-        MT_MISC22,
-        MT_MISC23,
-        MT_MISC24,
-        MT_MISC25,
-        MT_CHAINGUN,
-        MT_MISC26,
-        MT_MISC27,
-        MT_MISC28,
-        MT_SHOTGUN,
-        MT_SUPERSHOTGUN,
-        MT_MISC29,
-        MT_MISC30,
-        MT_MISC31,
-        MT_MISC32,
-        MT_MISC33,
-        MT_MISC34,
-        MT_MISC35,
-        MT_MISC36,
-        MT_MISC37,
-        MT_MISC38,
-        MT_MISC39,
-        MT_MISC40,
-        MT_MISC41,
-        MT_MISC42,
-        MT_MISC43,
-        MT_MISC44,
-        MT_MISC45,
-        MT_MISC46,
-        MT_MISC47,
-        MT_MISC48,
-        MT_MISC49,
-        MT_MISC50,
-        MT_MISC51,
-        MT_MISC52,
-        MT_MISC53,
-        MT_MISC54,
-        MT_MISC55,
-        MT_MISC56,
-        MT_MISC57,
-        MT_MISC58,
-        MT_MISC59,
-        MT_MISC60,
-        MT_MISC61,
-        MT_MISC62,
-        MT_MISC63,
-        MT_MISC64,
-        MT_MISC65,
-        MT_MISC66,
-        MT_MISC67,
-        MT_MISC68,
-        MT_MISC69,
-        MT_MISC70,
-        MT_MISC71,
-        MT_MISC72,
-        MT_MISC73,
-        MT_MISC74,
-        MT_MISC75,
-        MT_MISC76,
-        MT_MISC77,
-        MT_MISC78,
-        MT_MISC79,
-        MT_MISC80,
-        MT_MISC81,
-        MT_MISC82,
-        MT_MISC83,
-        MT_MISC84,
-        MT_MISC85,
-        MT_MISC86,
+        MtPlayer,
+        MtPossessed,
+        MtShotguy,
+        MtVile,
+        MtFire,
+        MtUndead,
+        MtTracer,
+        MtSmoke,
+        MtFatso,
+        MtFatshot,
+        MtChainguy,
+        MtTroop,
+        MtSergeant,
+        MtShadows,
+        MtHead,
+        MtBruiser,
+        MtBruisershot,
+        MtKnight,
+        MtSkull,
+        MtSpider,
+        MtBaby,
+        MtCyborg,
+        MtPain,
+        MtWolfss,
+        MtKeen,
+        MtBossbrain,
+        MtBossspit,
+        MtBosstarget,
+        MtSpawnshot,
+        MtSpawnfire,
+        MtBarrel,
+        MtTroopshot,
+        MtHeadshot,
+        MtRocket,
+        MtPlasma,
+        MtBfg,
+        MtArachplaz,
+        MtPuff,
+        MtBlood,
+        MtTfog,
+        MtIfog,
+        MtTeleportman,
+        MtExtrabfg,
+        MtMisc0,
+        MtMisc1,
+        MtMisc2,
+        MtMisc3,
+        MtMisc4,
+        MtMisc5,
+        MtMisc6,
+        MtMisc7,
+        MtMisc8,
+        MtMisc9,
+        MtMisc10,
+        MtMisc11,
+        MtMisc12,
+        MtInv,
+        MtMisc13,
+        MtIns,
+        MtMisc14,
+        MtMisc15,
+        MtMisc16,
+        MtMega,
+        MtClip,
+        MtMisc17,
+        MtMisc18,
+        MtMisc19,
+        MtMisc20,
+        MtMisc21,
+        MtMisc22,
+        MtMisc23,
+        MtMisc24,
+        MtMisc25,
+        MtChaingun,
+        MtMisc26,
+        MtMisc27,
+        MtMisc28,
+        MtShotgun,
+        MtSupershotgun,
+        MtMisc29,
+        MtMisc30,
+        MtMisc31,
+        MtMisc32,
+        MtMisc33,
+        MtMisc34,
+        MtMisc35,
+        MtMisc36,
+        MtMisc37,
+        MtMisc38,
+        MtMisc39,
+        MtMisc40,
+        MtMisc41,
+        MtMisc42,
+        MtMisc43,
+        MtMisc44,
+        MtMisc45,
+        MtMisc46,
+        MtMisc47,
+        MtMisc48,
+        MtMisc49,
+        MtMisc50,
+        MtMisc51,
+        MtMisc52,
+        MtMisc53,
+        MtMisc54,
+        MtMisc55,
+        MtMisc56,
+        MtMisc57,
+        MtMisc58,
+        MtMisc59,
+        MtMisc60,
+        MtMisc61,
+        MtMisc62,
+        MtMisc63,
+        MtMisc64,
+        MtMisc65,
+        MtMisc66,
+        MtMisc67,
+        MtMisc68,
+        MtMisc69,
+        MtMisc70,
+        MtMisc71,
+        MtMisc72,
+        MtMisc73,
+        MtMisc74,
+        MtMisc75,
+        MtMisc76,
+        MtMisc77,
+        MtMisc78,
+        MtMisc79,
+        MtMisc80,
+        MtMisc81,
+        MtMisc82,
+        MtMisc83,
+        MtMisc84,
+        MtMisc85,
+        MtMisc86,
     ];
 }
 pub use Mobjtype::*;
@@ -1638,7 +1638,7 @@ impl Player {
     pub const fn zeroed() -> Self {
         Player {
             mo: MobjRef::NONE,
-            playerstate: PST_LIVE,
+            playerstate: PstLive,
             cmd: Ticcmd {
                 forwardmove: 0,
                 sidemove: 0,
@@ -1658,8 +1658,8 @@ impl Player {
             cards: [false; 6],
             backpack: false,
             frags: [0; 4],
-            readyweapon: wp_fist,
-            pendingweapon: wp_fist,
+            readyweapon: WpFist,
+            pendingweapon: WpFist,
             weaponowned: [false; 9],
             ammo: [0; 4],
             maxammo: [0; 4],
@@ -1717,9 +1717,9 @@ impl Ticcmd {
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
 pub enum Playerstate {
-    PST_LIVE = 0,
-    PST_DEAD = 1,
-    PST_REBORN = 2,
+    PstLive = 0,
+    PstDead = 1,
+    PstReborn = 2,
 }
 impl Playerstate {}
 pub use Playerstate::*;
@@ -1767,10 +1767,10 @@ pub struct Line {
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
 pub enum Slopetype {
     #[default]
-    ST_HORIZONTAL = 0,
-    ST_VERTICAL = 1,
-    ST_POSITIVE = 2,
-    ST_NEGATIVE = 3,
+    StHorizontal = 0,
+    StVertical = 1,
+    StPositive = 2,
+    StNegative = 3,
 }
 impl Slopetype {}
 pub use Slopetype::*;
@@ -1850,22 +1850,22 @@ pub const __INT_MAX__: i32 = 2147483647;
 pub const MAXEVENTS: i32 = 64;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum Ammotype {
-    am_clip = 0,
-    am_shell = 1,
-    am_cell = 2,
-    am_misl = 3,
+    AmClip = 0,
+    AmShell = 1,
+    AmCell = 2,
+    AmMisl = 3,
     NUMAMMO = 4,
-    am_noammo = 5,
+    AmNoammo = 5,
 }
 impl Ammotype {
     pub fn from_i32(v: i32) -> Self {
         match v {
-            0 => am_clip,
-            1 => am_shell,
-            2 => am_cell,
-            3 => am_misl,
+            0 => AmClip,
+            1 => AmShell,
+            2 => AmCell,
+            3 => AmMisl,
             4 => NUMAMMO,
-            5 => am_noammo,
+            5 => AmNoammo,
             _ => panic!("invalid ammotype_t: {}", v),
         }
     }
@@ -1882,30 +1882,30 @@ pub struct Weaponinfo {
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum GameMission {
-    doom = 0,
-    doom2 = 1,
-    pack_tnt = 2,
-    pack_plut = 3,
-    pack_chex = 4,
-    pack_hacx = 5,
-    heretic = 6,
-    hexen = 7,
-    strife = 8,
-    none = 9,
+    Doom = 0,
+    Doom2 = 1,
+    PackTnt = 2,
+    PackPlut = 3,
+    PackChex = 4,
+    PackHacx = 5,
+    Heretic = 6,
+    Hexen = 7,
+    Strife = 8,
+    None_ = 9,
 }
 impl GameMission {
     pub fn from_i32(v: i32) -> Self {
         match v {
-            0 => doom,
-            1 => doom2,
-            2 => pack_tnt,
-            3 => pack_plut,
-            4 => pack_chex,
-            5 => pack_hacx,
-            6 => heretic,
-            7 => hexen,
-            8 => strife,
-            9 => none,
+            0 => Doom,
+            1 => Doom2,
+            2 => PackTnt,
+            3 => PackPlut,
+            4 => PackChex,
+            5 => PackHacx,
+            6 => Heretic,
+            7 => Hexen,
+            8 => Strife,
+            9 => None_,
             _ => panic!("invalid GameMission_t: {}", v),
         }
     }
@@ -1913,11 +1913,11 @@ impl GameMission {
 pub use GameMission::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum GameMode {
-    shareware = 0,
-    registered = 1,
-    commercial = 2,
-    retail = 3,
-    indetermined = 4,
+    Shareware = 0,
+    Registered = 1,
+    Commercial = 2,
+    Retail = 3,
+    Indetermined = 4,
 }
 impl GameMode {}
 pub use GameMode::*;
@@ -1967,10 +1967,10 @@ pub struct NetGamesettings {
 pub type NetgameStartupCallback = Option<fn(&mut GameState, i32, i32) -> bool>;
 #[derive(Copy, Clone)]
 pub struct LoopInterface {
-    pub ProcessEvents: fn(&mut GameState) -> (),
-    pub BuildTiccmd: fn(&mut GameState, &mut Ticcmd, i32) -> (),
+    pub process_events_hook: fn(&mut GameState) -> (),
+    pub build_ticcmd_hook: fn(&mut GameState, &mut Ticcmd, i32) -> (),
     pub run_tic: fn(&mut GameState, &TiccmdSet) -> (),
-    pub RunMenu: fn(&mut GameState) -> (),
+    pub run_menu: fn(&mut GameState) -> (),
 }
 #[derive(Copy, Clone)]
 pub struct TiccmdSet {
@@ -1983,38 +1983,38 @@ pub const BACKUPTICS: i32 = 128;
 pub const TICRATE: i32 = 35;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum GameVersion {
-    exe_doom_1_2 = 0,
-    exe_doom_1_666 = 1,
-    exe_doom_1_7 = 2,
-    exe_doom_1_8 = 3,
-    exe_doom_1_9 = 4,
-    exe_hacx = 5,
-    exe_ultimate = 6,
-    exe_final = 7,
-    exe_final2 = 8,
-    exe_chex = 9,
-    exe_heretic_1_3 = 10,
-    exe_hexen_1_1 = 11,
-    exe_strife_1_2 = 12,
-    exe_strife_1_31 = 13,
+    ExeDoom1_2 = 0,
+    ExeDoom1_666 = 1,
+    ExeDoom1_7 = 2,
+    ExeDoom1_8 = 3,
+    ExeDoom1_9 = 4,
+    ExeHacx = 5,
+    ExeUltimate = 6,
+    ExeFinal = 7,
+    ExeFinal2 = 8,
+    ExeChex = 9,
+    ExeHeretic1_3 = 10,
+    ExeHexen1_1 = 11,
+    ExeStrife1_2 = 12,
+    ExeStrife1_31 = 13,
 }
 impl GameVersion {
     pub fn from_i32(v: i32) -> Self {
         match v {
-            0 => exe_doom_1_2,
-            1 => exe_doom_1_666,
-            2 => exe_doom_1_7,
-            3 => exe_doom_1_8,
-            4 => exe_doom_1_9,
-            5 => exe_hacx,
-            6 => exe_ultimate,
-            7 => exe_final,
-            8 => exe_final2,
-            9 => exe_chex,
-            10 => exe_heretic_1_3,
-            11 => exe_hexen_1_1,
-            12 => exe_strife_1_2,
-            13 => exe_strife_1_31,
+            0 => ExeDoom1_2,
+            1 => ExeDoom1_666,
+            2 => ExeDoom1_7,
+            3 => ExeDoom1_8,
+            4 => ExeDoom1_9,
+            5 => ExeHacx,
+            6 => ExeUltimate,
+            7 => ExeFinal,
+            8 => ExeFinal2,
+            9 => ExeChex,
+            10 => ExeHeretic1_3,
+            11 => ExeHexen1_1,
+            12 => ExeStrife1_2,
+            13 => ExeStrife1_31,
             _ => panic!("invalid GameVersion_t: {}", v),
         }
     }
@@ -2022,20 +2022,20 @@ impl GameVersion {
 pub use GameVersion::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
 pub enum Skill {
-    sk_baby = 0,
-    sk_easy = 1,
-    sk_medium = 2,
-    sk_hard = 3,
-    sk_nightmare = 4,
+    SkBaby = 0,
+    SkEasy = 1,
+    SkMedium = 2,
+    SkHard = 3,
+    SkNightmare = 4,
 }
 impl Skill {
     pub fn from_i32(v: i32) -> Self {
         match v {
-            0 => sk_baby,
-            1 => sk_easy,
-            2 => sk_medium,
-            3 => sk_hard,
-            4 => sk_nightmare,
+            0 => SkBaby,
+            1 => SkEasy,
+            2 => SkMedium,
+            3 => SkHard,
+            4 => SkNightmare,
             _ => panic!("invalid skill_t: {}", v),
         }
     }
@@ -2043,52 +2043,52 @@ impl Skill {
 pub use Skill::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum Gamestate {
-    GS_FORCE_WIPE = -1,
-    GS_LEVEL = 0,
-    GS_INTERMISSION = 1,
-    GS_FINALE = 2,
-    GS_DEMOSCREEN = 3,
+    GsForceWipe = -1,
+    GsLevel = 0,
+    GsIntermission = 1,
+    GsFinale = 2,
+    GsDemoscreen = 3,
 }
 impl Gamestate {}
 pub use Gamestate::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum Gameaction {
-    ga_nothing = 0,
-    ga_loadlevel = 1,
-    ga_newgame = 2,
-    ga_loadgame = 3,
-    ga_savegame = 4,
-    ga_playdemo = 5,
-    ga_completed = 6,
-    ga_victory = 7,
-    ga_worlddone = 8,
-    ga_screenshot = 9,
+    GaNothing = 0,
+    GaLoadlevel = 1,
+    GaNewgame = 2,
+    GaLoadgame = 3,
+    GaSavegame = 4,
+    GaPlaydemo = 5,
+    GaCompleted = 6,
+    GaVictory = 7,
+    GaWorlddone = 8,
+    GaScreenshot = 9,
 }
 impl Gameaction {}
 pub use Gameaction::*;
 pub const NUMMUSIC: usize = 68;
-pub const mus_dm2int: usize = 67;
-pub const mus_dm2ttl: usize = 66;
-pub const mus_read_m: usize = 65;
-pub const mus_evil: usize = 63;
-pub const mus_runnin: usize = 33;
-pub const mus_introa: usize = 32;
-pub const mus_victor: usize = 31;
-pub const mus_bunny: usize = 30;
-pub const mus_intro: usize = 29;
-pub const mus_inter: usize = 28;
-pub const mus_e3m4: usize = 22;
-pub const mus_e3m3: usize = 21;
-pub const mus_e3m2: usize = 20;
-pub const mus_e2m7: usize = 16;
-pub const mus_e2m6: usize = 15;
-pub const mus_e2m5: usize = 14;
-pub const mus_e2m4: usize = 13;
-pub const mus_e1m9: usize = 9;
-pub const mus_e1m5: usize = 5;
-pub const mus_e1m1: usize = 1;
-pub const mus_None: usize = 0;
-pub const wipe_Melt: i32 = 1;
+pub const MUS_DM2INT: usize = 67;
+pub const MUS_DM2TTL: usize = 66;
+pub const MUS_READ_M: usize = 65;
+pub const MUS_EVIL: usize = 63;
+pub const MUS_RUNNIN: usize = 33;
+pub const MUS_INTROA: usize = 32;
+pub const MUS_VICTOR: usize = 31;
+pub const MUS_BUNNY: usize = 30;
+pub const MUS_INTRO: usize = 29;
+pub const MUS_INTER: usize = 28;
+pub const MUS_E3M4: usize = 22;
+pub const MUS_E3M3: usize = 21;
+pub const MUS_E3M2: usize = 20;
+pub const MUS_E2M7: usize = 16;
+pub const MUS_E2M6: usize = 15;
+pub const MUS_E2M5: usize = 14;
+pub const MUS_E2M4: usize = 13;
+pub const MUS_E1M9: usize = 9;
+pub const MUS_E1M5: usize = 5;
+pub const MUS_E1M1: usize = 1;
+pub const MUS_NONE: usize = 0;
+pub const WIPE_MELT: i32 = 1;
 pub const PACKAGE_STRING: &str = "Doom Generic 0.1";
 pub const D_DEVSTR: &str = "Development mode ON.\n";
 pub const HUSTR_KEYGREEN: u8 = b'g';
@@ -2129,113 +2129,113 @@ pub const KEY_RCTRL: u8 = 0x80 + 0x1d;
 pub const KEY_RALT: u8 = 0x80 + 0x38;
 pub type Sfxenum = usize;
 pub const NUMSFX: Sfxenum = 109;
-pub const sfx_radio: Sfxenum = 108;
-pub const sfx_skeatk: Sfxenum = 107;
-pub const sfx_skesit: Sfxenum = 106;
-pub const sfx_skeact: Sfxenum = 105;
-pub const sfx_keendt: Sfxenum = 104;
-pub const sfx_keenpn: Sfxenum = 103;
-pub const sfx_ssdth: Sfxenum = 102;
-pub const sfx_sssit: Sfxenum = 101;
-pub const sfx_mandth: Sfxenum = 100;
-pub const sfx_manatk: Sfxenum = 99;
-pub const sfx_bosdth: Sfxenum = 98;
-pub const sfx_bospn: Sfxenum = 97;
-pub const sfx_bossit: Sfxenum = 96;
-pub const sfx_boscub: Sfxenum = 95;
-pub const sfx_bospit: Sfxenum = 94;
-pub const sfx_getpow: Sfxenum = 93;
-pub const sfx_flamst: Sfxenum = 92;
-pub const sfx_flame: Sfxenum = 91;
-pub const sfx_itmbk: Sfxenum = 90;
-pub const sfx_bdcls: Sfxenum = 89;
-pub const sfx_bdopn: Sfxenum = 88;
-pub const sfx_tink: Sfxenum = 87;
-pub const sfx_metal: Sfxenum = 85;
-pub const sfx_hoof: Sfxenum = 84;
-pub const sfx_punch: Sfxenum = 83;
-pub const sfx_barexp: Sfxenum = 82;
-pub const sfx_noway: Sfxenum = 81;
-pub const sfx_vilact: Sfxenum = 80;
-pub const sfx_bspwlk: Sfxenum = 79;
-pub const sfx_bspact: Sfxenum = 78;
-pub const sfx_dmact: Sfxenum = 77;
-pub const sfx_bgact: Sfxenum = 76;
-pub const sfx_posact: Sfxenum = 75;
-pub const sfx_skedth: Sfxenum = 74;
-pub const sfx_pedth: Sfxenum = 73;
-pub const sfx_kntdth: Sfxenum = 72;
-pub const sfx_vildth: Sfxenum = 71;
-pub const sfx_bspdth: Sfxenum = 70;
-pub const sfx_spidth: Sfxenum = 69;
-pub const sfx_cybdth: Sfxenum = 68;
-pub const sfx_brsdth: Sfxenum = 67;
-pub const sfx_cacdth: Sfxenum = 65;
-pub const sfx_sgtdth: Sfxenum = 64;
-pub const sfx_bgdth1: Sfxenum = 62;
-pub const sfx_bgdth2: Sfxenum = 63;
-pub const sfx_podth2: Sfxenum = 60;
-pub const sfx_podth3: Sfxenum = 61;
-pub const sfx_podth1: Sfxenum = 59;
-pub const sfx_pdiehi: Sfxenum = 58;
-pub const sfx_pldeth: Sfxenum = 57;
-pub const sfx_skeswg: Sfxenum = 56;
-pub const sfx_claw: Sfxenum = 55;
-pub const sfx_vilatk: Sfxenum = 54;
-pub const sfx_skepch: Sfxenum = 53;
-pub const sfx_sgtatk: Sfxenum = 52;
-pub const sfx_sklatk: Sfxenum = 51;
-pub const sfx_pesit: Sfxenum = 50;
-pub const sfx_mansit: Sfxenum = 49;
-pub const sfx_vilsit: Sfxenum = 48;
-pub const sfx_kntsit: Sfxenum = 47;
-pub const sfx_bspsit: Sfxenum = 46;
-pub const sfx_spisit: Sfxenum = 45;
-pub const sfx_cybsit: Sfxenum = 44;
-pub const sfx_brssit: Sfxenum = 43;
-pub const sfx_cacsit: Sfxenum = 42;
-pub const sfx_sgtsit: Sfxenum = 41;
-pub const sfx_bgsit1: Sfxenum = 39;
-pub const sfx_bgsit2: Sfxenum = 40;
-pub const sfx_posit3: Sfxenum = 38;
-pub const sfx_posit2: Sfxenum = 37;
-pub const sfx_posit1: Sfxenum = 36;
-pub const sfx_telept: Sfxenum = 35;
-pub const sfx_oof: Sfxenum = 34;
-pub const sfx_wpnup: Sfxenum = 33;
-pub const sfx_itemup: Sfxenum = 32;
-pub const sfx_slop: Sfxenum = 31;
-pub const sfx_pepain: Sfxenum = 30;
-pub const sfx_mnpain: Sfxenum = 29;
-pub const sfx_vipain: Sfxenum = 28;
-pub const sfx_popain: Sfxenum = 27;
-pub const sfx_dmpain: Sfxenum = 26;
-pub const sfx_plpain: Sfxenum = 25;
-pub const sfx_swtchx: Sfxenum = 24;
-pub const sfx_swtchn: Sfxenum = 23;
-pub const sfx_stnmov: Sfxenum = 22;
-pub const sfx_dorcls: Sfxenum = 21;
-pub const sfx_doropn: Sfxenum = 20;
-pub const sfx_pstop: Sfxenum = 19;
-pub const sfx_pstart: Sfxenum = 18;
-pub const sfx_firxpl: Sfxenum = 17;
-pub const sfx_firsht: Sfxenum = 16;
-pub const sfx_rxplod: Sfxenum = 15;
-pub const sfx_rlaunc: Sfxenum = 14;
-pub const sfx_sawhit: Sfxenum = 13;
-pub const sfx_sawful: Sfxenum = 12;
-pub const sfx_sawidl: Sfxenum = 11;
-pub const sfx_sawup: Sfxenum = 10;
-pub const sfx_bfg: Sfxenum = 9;
-pub const sfx_plasma: Sfxenum = 8;
-pub const sfx_dbload: Sfxenum = 7;
-pub const sfx_dbcls: Sfxenum = 6;
-pub const sfx_dbopn: Sfxenum = 5;
-pub const sfx_dshtgn: Sfxenum = 4;
-pub const sfx_sgcock: Sfxenum = 3;
-pub const sfx_shotgn: Sfxenum = 2;
-pub const sfx_pistol: Sfxenum = 1;
-pub const sfx_None: Sfxenum = 0;
+pub const SFX_RADIO: Sfxenum = 108;
+pub const SFX_SKEATK: Sfxenum = 107;
+pub const SFX_SKESIT: Sfxenum = 106;
+pub const SFX_SKEACT: Sfxenum = 105;
+pub const SFX_KEENDT: Sfxenum = 104;
+pub const SFX_KEENPN: Sfxenum = 103;
+pub const SFX_SSDTH: Sfxenum = 102;
+pub const SFX_SSSIT: Sfxenum = 101;
+pub const SFX_MANDTH: Sfxenum = 100;
+pub const SFX_MANATK: Sfxenum = 99;
+pub const SFX_BOSDTH: Sfxenum = 98;
+pub const SFX_BOSPN: Sfxenum = 97;
+pub const SFX_BOSSIT: Sfxenum = 96;
+pub const SFX_BOSCUB: Sfxenum = 95;
+pub const SFX_BOSPIT: Sfxenum = 94;
+pub const SFX_GETPOW: Sfxenum = 93;
+pub const SFX_FLAMST: Sfxenum = 92;
+pub const SFX_FLAME: Sfxenum = 91;
+pub const SFX_ITMBK: Sfxenum = 90;
+pub const SFX_BDCLS: Sfxenum = 89;
+pub const SFX_BDOPN: Sfxenum = 88;
+pub const SFX_TINK: Sfxenum = 87;
+pub const SFX_METAL: Sfxenum = 85;
+pub const SFX_HOOF: Sfxenum = 84;
+pub const SFX_PUNCH: Sfxenum = 83;
+pub const SFX_BAREXP: Sfxenum = 82;
+pub const SFX_NOWAY: Sfxenum = 81;
+pub const SFX_VILACT: Sfxenum = 80;
+pub const SFX_BSPWLK: Sfxenum = 79;
+pub const SFX_BSPACT: Sfxenum = 78;
+pub const SFX_DMACT: Sfxenum = 77;
+pub const SFX_BGACT: Sfxenum = 76;
+pub const SFX_POSACT: Sfxenum = 75;
+pub const SFX_SKEDTH: Sfxenum = 74;
+pub const SFX_PEDTH: Sfxenum = 73;
+pub const SFX_KNTDTH: Sfxenum = 72;
+pub const SFX_VILDTH: Sfxenum = 71;
+pub const SFX_BSPDTH: Sfxenum = 70;
+pub const SFX_SPIDTH: Sfxenum = 69;
+pub const SFX_CYBDTH: Sfxenum = 68;
+pub const SFX_BRSDTH: Sfxenum = 67;
+pub const SFX_CACDTH: Sfxenum = 65;
+pub const SFX_SGTDTH: Sfxenum = 64;
+pub const SFX_BGDTH1: Sfxenum = 62;
+pub const SFX_BGDTH2: Sfxenum = 63;
+pub const SFX_PODTH2: Sfxenum = 60;
+pub const SFX_PODTH3: Sfxenum = 61;
+pub const SFX_PODTH1: Sfxenum = 59;
+pub const SFX_PDIEHI: Sfxenum = 58;
+pub const SFX_PLDETH: Sfxenum = 57;
+pub const SFX_SKESWG: Sfxenum = 56;
+pub const SFX_CLAW: Sfxenum = 55;
+pub const SFX_VILATK: Sfxenum = 54;
+pub const SFX_SKEPCH: Sfxenum = 53;
+pub const SFX_SGTATK: Sfxenum = 52;
+pub const SFX_SKLATK: Sfxenum = 51;
+pub const SFX_PESIT: Sfxenum = 50;
+pub const SFX_MANSIT: Sfxenum = 49;
+pub const SFX_VILSIT: Sfxenum = 48;
+pub const SFX_KNTSIT: Sfxenum = 47;
+pub const SFX_BSPSIT: Sfxenum = 46;
+pub const SFX_SPISIT: Sfxenum = 45;
+pub const SFX_CYBSIT: Sfxenum = 44;
+pub const SFX_BRSSIT: Sfxenum = 43;
+pub const SFX_CACSIT: Sfxenum = 42;
+pub const SFX_SGTSIT: Sfxenum = 41;
+pub const SFX_BGSIT1: Sfxenum = 39;
+pub const SFX_BGSIT2: Sfxenum = 40;
+pub const SFX_POSIT3: Sfxenum = 38;
+pub const SFX_POSIT2: Sfxenum = 37;
+pub const SFX_POSIT1: Sfxenum = 36;
+pub const SFX_TELEPT: Sfxenum = 35;
+pub const SFX_OOF: Sfxenum = 34;
+pub const SFX_WPNUP: Sfxenum = 33;
+pub const SFX_ITEMUP: Sfxenum = 32;
+pub const SFX_SLOP: Sfxenum = 31;
+pub const SFX_PEPAIN: Sfxenum = 30;
+pub const SFX_MNPAIN: Sfxenum = 29;
+pub const SFX_VIPAIN: Sfxenum = 28;
+pub const SFX_POPAIN: Sfxenum = 27;
+pub const SFX_DMPAIN: Sfxenum = 26;
+pub const SFX_PLPAIN: Sfxenum = 25;
+pub const SFX_SWTCHX: Sfxenum = 24;
+pub const SFX_SWTCHN: Sfxenum = 23;
+pub const SFX_STNMOV: Sfxenum = 22;
+pub const SFX_DORCLS: Sfxenum = 21;
+pub const SFX_DOROPN: Sfxenum = 20;
+pub const SFX_PSTOP: Sfxenum = 19;
+pub const SFX_PSTART: Sfxenum = 18;
+pub const SFX_FIRXPL: Sfxenum = 17;
+pub const SFX_FIRSHT: Sfxenum = 16;
+pub const SFX_RXPLOD: Sfxenum = 15;
+pub const SFX_RLAUNC: Sfxenum = 14;
+pub const SFX_SAWHIT: Sfxenum = 13;
+pub const SFX_SAWFUL: Sfxenum = 12;
+pub const SFX_SAWIDL: Sfxenum = 11;
+pub const SFX_SAWUP: Sfxenum = 10;
+pub const SFX_BFG: Sfxenum = 9;
+pub const SFX_PLASMA: Sfxenum = 8;
+pub const SFX_DBLOAD: Sfxenum = 7;
+pub const SFX_DBCLS: Sfxenum = 6;
+pub const SFX_DBOPN: Sfxenum = 5;
+pub const SFX_DSHTGN: Sfxenum = 4;
+pub const SFX_SGCOCK: Sfxenum = 3;
+pub const SFX_SHOTGN: Sfxenum = 2;
+pub const SFX_PISTOL: Sfxenum = 1;
+pub const SFX_NONE: Sfxenum = 0;
 #[derive(Copy, Clone)]
 pub struct Spriteframe {
     /// Whether the frame looks different from each of 8 directions.
@@ -2250,9 +2250,9 @@ pub struct Spritedef {
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum Finalestage {
-    F_STAGE_TEXT = 0,
-    F_STAGE_ARTSCREEN = 1,
-    F_STAGE_CAST = 2,
+    FStageText = 0,
+    FStageArtscreen = 1,
+    FStageCast = 2,
 }
 impl Finalestage {}
 pub use Finalestage::*;
@@ -2372,8 +2372,8 @@ pub struct WeaponOrder {
 }
 pub const DEH_DEFAULT_INITIAL_HEALTH: i32 = 100;
 pub const DEH_DEFAULT_INITIAL_BULLETS: i32 = 50;
-pub const deh_initial_health: i32 = DEH_DEFAULT_INITIAL_HEALTH;
-pub const deh_initial_bullets: i32 = DEH_DEFAULT_INITIAL_BULLETS;
+pub const DEH_INITIAL_HEALTH: i32 = DEH_DEFAULT_INITIAL_HEALTH;
+pub const DEH_INITIAL_BULLETS: i32 = DEH_DEFAULT_INITIAL_BULLETS;
 pub const DOOM_191_VERSION: i32 = 111;
 pub const ANG45: Angle = Angle(0x20000000);
 pub const TURBOTHRESHOLD: i32 = 0x32_i32;
@@ -2549,8 +2549,8 @@ pub struct SfxinfoStruct {
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum Snddevice {
-    SNDDEVICE_ADLIB = 2,
-    SNDDEVICE_SB = 3,
+    SnddeviceAdlib = 2,
+    SnddeviceSb = 3,
 }
 impl Snddevice {}
 pub use Snddevice::*;
@@ -2572,7 +2572,7 @@ pub struct FBBitField {
     pub length: u32,
 }
 #[derive(Copy, Clone)]
-pub struct Color {
+pub struct Bgra {
     // bytes in memory order: b, g, r, a
     pub b_g_r_a: [u8; 4],
 }
@@ -2598,38 +2598,38 @@ pub struct Menuitem {
     pub status: i32,
     pub name: [u8; 10],
     pub routine: Option<fn(&mut GameState, usize) -> ()>,
-    pub alphaKey: u8,
+    pub alpha_key: u8,
 }
 #[derive(Clone)]
 pub struct Menu {
     pub numitems: usize,
     /// index into `MMenuState::menus` (`MENU_*`)
-    pub prevMenu: Option<usize>,
+    pub prev_menu: Option<usize>,
     pub items: Vec<Menuitem>,
     pub routine: Option<fn(&mut GameState) -> ()>,
     pub x: i32,
     pub y: i32,
-    pub lastOn: usize,
+    pub last_on: usize,
 }
-pub const read2_end: usize = 1;
-pub const read1_end: usize = 1;
-pub const load_end: usize = 6;
-pub const scrnsize: usize = 3;
-pub const mousesens: usize = 5;
-pub const messages: usize = 1;
-pub const detail: usize = 2;
-pub const music_vol: usize = 2;
-pub const sfx_vol: usize = 0;
-pub const sound_end: usize = 4;
-pub const opt_end: usize = 8;
-pub const ep1: usize = 0;
-pub const hurtme: usize = 2;
-pub const nightmare: usize = 4;
-pub const newg_end: usize = 5;
-pub const ep_end: usize = 4;
-pub const main_end: usize = 6;
-pub const quitdoom: usize = 5;
-pub const readthis: usize = 4;
+pub const READ2_END: usize = 1;
+pub const READ1_END: usize = 1;
+pub const LOAD_END: usize = 6;
+pub const SCRNSIZE: usize = 3;
+pub const MOUSESENS: usize = 5;
+pub const MESSAGES: usize = 1;
+pub const DETAIL: usize = 2;
+pub const MUSIC_VOL: usize = 2;
+pub const SFX_VOL: usize = 0;
+pub const SOUND_END: usize = 4;
+pub const OPT_END: usize = 8;
+pub const EP1: usize = 0;
+pub const HURTME: usize = 2;
+pub const NIGHTMARE: usize = 4;
+pub const NEWG_END: usize = 5;
+pub const EP_END: usize = 4;
+pub const MAIN_END: usize = 6;
+pub const QUITDOOM: usize = 5;
+pub const READTHIS: usize = 4;
 pub const KEY_NUMLOCK: u8 = 0x80 + 0x45;
 pub const GAMMALVL0: &str = "Gamma correction OFF";
 pub const GAMMALVL1: &str = "Gamma correction level 1";
@@ -2643,23 +2643,23 @@ pub const SKULLXOFF: i32 = -32;
 pub const LINEHEIGHT: i32 = 16;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum Card {
-    it_bluecard = 0,
-    it_yellowcard = 1,
-    it_redcard = 2,
-    it_blueskull = 3,
-    it_yellowskull = 4,
-    it_redskull = 5,
+    ItBluecard = 0,
+    ItYellowcard = 1,
+    ItRedcard = 2,
+    ItBlueskull = 3,
+    ItYellowskull = 4,
+    ItRedskull = 5,
     NUMCARDS = 6,
 }
 impl Card {
     pub fn from_i32(v: i32) -> Self {
         match v {
-            0 => it_bluecard,
-            1 => it_yellowcard,
-            2 => it_redcard,
-            3 => it_blueskull,
-            4 => it_yellowskull,
-            5 => it_redskull,
+            0 => ItBluecard,
+            1 => ItYellowcard,
+            2 => ItRedcard,
+            3 => ItBlueskull,
+            4 => ItYellowskull,
+            5 => ItRedskull,
             6 => NUMCARDS,
             _ => panic!("invalid card_t: {}", v),
         }
@@ -2671,12 +2671,12 @@ pub use Card::*;
 )]
 pub enum CeilingKind {
     #[default]
-    lowerToFloor = 0,
-    raiseToHighest = 1,
-    lowerAndCrush = 2,
-    crushAndRaise = 3,
-    fastCrushAndRaise = 4,
-    silentCrushAndRaise = 5,
+    LowerToFloor = 0,
+    RaiseToHighest = 1,
+    LowerAndCrush = 2,
+    CrushAndRaise = 3,
+    FastCrushAndRaise = 4,
+    SilentCrushAndRaise = 5,
 }
 impl CeilingKind {}
 pub use CeilingKind::*;
@@ -2694,9 +2694,9 @@ pub struct CeilingType {
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum ResultKind {
-    ok = 0,
-    crushed = 1,
-    pastdest = 2,
+    Moved = 0,
+    Crushed = 1,
+    Pastdest = 2,
 }
 impl ResultKind {}
 pub use ResultKind::*;
@@ -2716,18 +2716,18 @@ pub struct Side {
 )]
 pub enum PlatKind {
     #[default]
-    up = 0,
-    down = 1,
-    waiting = 2,
-    in_stasis = 3,
+    Up = 0,
+    Down = 1,
+    Waiting = 2,
+    InStasis = 3,
 }
 impl PlatKind {
     pub fn from_i32(v: i32) -> Self {
         match v {
-            0 => up,
-            1 => down,
-            2 => waiting,
-            3 => in_stasis,
+            0 => Up,
+            1 => Down,
+            2 => Waiting,
+            3 => InStasis,
             _ => panic!("invalid plat_e: {}", v),
         }
     }
@@ -2738,11 +2738,11 @@ pub use PlatKind::*;
 )]
 pub enum Plattype {
     #[default]
-    perpetualRaise = 0,
-    downWaitUpStay = 1,
-    raiseAndChange = 2,
-    raiseToNearestAndChange = 3,
-    blazeDWUS = 4,
+    PerpetualRaise = 0,
+    DownWaitUpStay = 1,
+    RaiseAndChange = 2,
+    RaiseToNearestAndChange = 3,
+    BlazeDwus = 4,
 }
 impl Plattype {}
 pub use Plattype::*;
@@ -2765,14 +2765,14 @@ pub struct PlatType {
 )]
 pub enum Vldoor {
     #[default]
-    vld_normal = 0,
-    vld_close30ThenOpen = 1,
-    vld_close = 2,
-    vld_open = 3,
-    vld_raiseIn5Mins = 4,
-    vld_blazeRaise = 5,
-    vld_blazeOpen = 6,
-    vld_blazeClose = 7,
+    VldNormal = 0,
+    VldClose30thenOpen = 1,
+    VldClose = 2,
+    VldOpen = 3,
+    VldRaiseIn5mins = 4,
+    VldBlazeRaise = 5,
+    VldBlazeOpen = 6,
+    VldBlazeClose = 7,
 }
 impl Vldoor {}
 pub use Vldoor::*;
@@ -2792,46 +2792,46 @@ pub const VDOORWAIT: i32 = 150;
 )]
 pub enum FloorKind {
     #[default]
-    lowerFloor = 0,
-    lowerFloorToLowest = 1,
-    turboLower = 2,
-    raiseFloor = 3,
-    raiseFloorToNearest = 4,
-    raiseToTexture = 5,
-    lowerAndChange = 6,
-    raiseFloor24 = 7,
-    raiseFloor24AndChange = 8,
-    raiseFloorCrush = 9,
-    raiseFloorTurbo = 10,
-    donutRaise = 11,
-    raiseFloor512 = 12,
+    LowerFloor = 0,
+    LowerFloorToLowest = 1,
+    TurboLower = 2,
+    RaiseFloor = 3,
+    RaiseFloorToNearest = 4,
+    RaiseToTexture = 5,
+    LowerAndChange = 6,
+    RaiseFloor24 = 7,
+    RaiseFloor24andChange = 8,
+    RaiseFloorCrush = 9,
+    RaiseFloorTurbo = 10,
+    DonutRaise = 11,
+    RaiseFloor512 = 12,
 }
 impl FloorKind {}
 pub use FloorKind::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum Dirtype {
-    DI_EAST = 0,
-    DI_NORTHEAST = 1,
-    DI_NORTH = 2,
-    DI_NORTHWEST = 3,
-    DI_WEST = 4,
-    DI_SOUTHWEST = 5,
-    DI_SOUTH = 6,
-    DI_SOUTHEAST = 7,
-    DI_NODIR = 8,
+    DiEast = 0,
+    DiNortheast = 1,
+    DiNorth = 2,
+    DiNorthwest = 3,
+    DiWest = 4,
+    DiSouthwest = 5,
+    DiSouth = 6,
+    DiSoutheast = 7,
+    DiNodir = 8,
 }
 impl Dirtype {
     pub fn from_i32(v: i32) -> Self {
         match v {
-            0 => DI_EAST,
-            1 => DI_NORTHEAST,
-            2 => DI_NORTH,
-            3 => DI_NORTHWEST,
-            4 => DI_WEST,
-            5 => DI_SOUTHWEST,
-            6 => DI_SOUTH,
-            7 => DI_SOUTHEAST,
-            8 => DI_NODIR,
+            0 => DiEast,
+            1 => DiNortheast,
+            2 => DiNorth,
+            3 => DiNorthwest,
+            4 => DiWest,
+            5 => DiSouthwest,
+            6 => DiSouth,
+            7 => DiSoutheast,
+            8 => DiNodir,
             _ => panic!("invalid dirtype_t: {}", v),
         }
     }
@@ -2848,8 +2848,8 @@ pub const FATSPREAD: Angle = Angle(ANG90.0 / 8);
 pub const SKULLSPEED: Fixed = Fixed::from_int(20);
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum Stair {
-    build8 = 0,
-    turbo16 = 1,
+    Build8 = 0,
+    Turbo16 = 1,
 }
 impl Stair {}
 pub use Stair::*;
@@ -2879,13 +2879,13 @@ pub const DEH_DEFAULT_BLUE_ARMOR_CLASS: i32 = 2;
 pub const DEH_DEFAULT_MAX_SOULSPHERE: i32 = 200;
 pub const DEH_DEFAULT_SOULSPHERE_HEALTH: i32 = 100;
 pub const DEH_DEFAULT_MEGASPHERE_HEALTH: i32 = 200;
-pub const deh_max_health: i32 = DEH_DEFAULT_MAX_HEALTH;
-pub const deh_max_armor: i32 = DEH_DEFAULT_MAX_ARMOR;
-pub const deh_green_armor_class: i32 = DEH_DEFAULT_GREEN_ARMOR_CLASS;
-pub const deh_blue_armor_class: i32 = DEH_DEFAULT_BLUE_ARMOR_CLASS;
-pub const deh_max_soulsphere: i32 = DEH_DEFAULT_MAX_SOULSPHERE;
-pub const deh_soulsphere_health: i32 = DEH_DEFAULT_SOULSPHERE_HEALTH;
-pub const deh_megasphere_health: i32 = DEH_DEFAULT_MEGASPHERE_HEALTH;
+pub const DEH_MAX_HEALTH: i32 = DEH_DEFAULT_MAX_HEALTH;
+pub const DEH_MAX_ARMOR: i32 = DEH_DEFAULT_MAX_ARMOR;
+pub const DEH_GREEN_ARMOR_CLASS: i32 = DEH_DEFAULT_GREEN_ARMOR_CLASS;
+pub const DEH_BLUE_ARMOR_CLASS: i32 = DEH_DEFAULT_BLUE_ARMOR_CLASS;
+pub const DEH_MAX_SOULSPHERE: i32 = DEH_DEFAULT_MAX_SOULSPHERE;
+pub const DEH_SOULSPHERE_HEALTH: i32 = DEH_DEFAULT_SOULSPHERE_HEALTH;
+pub const DEH_MEGASPHERE_HEALTH: i32 = DEH_DEFAULT_MEGASPHERE_HEALTH;
 pub const MAXHEALTH: i32 = 100;
 pub const BASETHRESHOLD: i32 = 100;
 pub const ONFLOORZ: i32 = INT_MIN;
@@ -2944,7 +2944,7 @@ pub struct InterceptTarget {
     pub line: LineRef,
 }
 pub const DEH_DEFAULT_SPECIES_INFIGHTING: i32 = 0;
-pub const deh_species_infighting: i32 = DEH_DEFAULT_SPECIES_INFIGHTING;
+pub const DEH_SPECIES_INFIGHTING: i32 = DEH_DEFAULT_SPECIES_INFIGHTING;
 pub const ML_BLOCKING: i32 = 1;
 pub const ML_BLOCKMONSTERS: i32 = 2;
 pub const USERANGE: Fixed = Fixed::from_int(64);
@@ -2968,10 +2968,10 @@ pub const PLATWAIT: i32 = 3;
 pub const PLATSPEED: i32 = FRACUNIT.0;
 pub const MAXPLATS: usize = 30;
 pub const NUMPSPRITES: usize = 2;
-pub const ps_flash: usize = 1;
-pub const ps_weapon: usize = 0;
+pub const PS_FLASH: usize = 1;
+pub const PS_WEAPON: usize = 0;
 pub const DEH_DEFAULT_BFG_CELLS_PER_SHOT: i32 = 40;
-pub const deh_bfg_cells_per_shot: i32 = DEH_DEFAULT_BFG_CELLS_PER_SHOT;
+pub const DEH_BFG_CELLS_PER_SHOT: i32 = DEH_DEFAULT_BFG_CELLS_PER_SHOT;
 pub const FINEANGLES: i32 = 8192;
 pub const FINEMASK: i32 = FINEANGLES - 1;
 pub const ML_BLOCKMAP: i32 = 10;
@@ -3022,9 +3022,9 @@ pub struct Button {
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum Bwhere {
-    top = 0,
-    middle = 1,
-    bottom = 2,
+    Upper = 0,
+    Middle = 1,
+    Lower = 2,
 }
 impl Bwhere {}
 pub use Bwhere::*;
@@ -3160,11 +3160,11 @@ pub const DEH_DEFAULT_IDFA_ARMOR: i32 = 200;
 pub const DEH_DEFAULT_IDFA_ARMOR_CLASS: i32 = 2;
 pub const DEH_DEFAULT_IDKFA_ARMOR: i32 = 200;
 pub const DEH_DEFAULT_IDKFA_ARMOR_CLASS: i32 = 2;
-pub const deh_god_mode_health: i32 = DEH_DEFAULT_GOD_MODE_HEALTH;
-pub const deh_idfa_armor: i32 = DEH_DEFAULT_IDFA_ARMOR;
-pub const deh_idfa_armor_class: i32 = DEH_DEFAULT_IDFA_ARMOR_CLASS;
-pub const deh_idkfa_armor: i32 = DEH_DEFAULT_IDKFA_ARMOR;
-pub const deh_idkfa_armor_class: i32 = DEH_DEFAULT_IDKFA_ARMOR_CLASS;
+pub const DEH_GOD_MODE_HEALTH: i32 = DEH_DEFAULT_GOD_MODE_HEALTH;
+pub const DEH_IDFA_ARMOR: i32 = DEH_DEFAULT_IDFA_ARMOR;
+pub const DEH_IDFA_ARMOR_CLASS: i32 = DEH_DEFAULT_IDFA_ARMOR_CLASS;
+pub const DEH_IDKFA_ARMOR: i32 = DEH_DEFAULT_IDKFA_ARMOR;
+pub const DEH_IDKFA_ARMOR_CLASS: i32 = DEH_DEFAULT_IDKFA_ARMOR_CLASS;
 pub const ST_WIDTH: i32 = SCREENWIDTH;
 pub const STARTREDPALS: i32 = 1;
 pub const STARTBONUSPALS: i32 = 9;
@@ -3247,9 +3247,9 @@ pub struct UniqueLump {
 }
 pub const PROGRAM_PREFIX: &str = "doomgeneric";
 pub type Stateenum = i32;
-pub const ShowNextLoc: Stateenum = 1;
-pub const StatCount: Stateenum = 0;
-pub const NoState: Stateenum = -1;
+pub const SHOW_NEXT_LOC: Stateenum = 1;
+pub const STAT_COUNT: Stateenum = 0;
+pub const NO_STATE: Stateenum = -1;
 #[derive(Copy, Clone)]
 pub struct Point {
     pub x: i32,
@@ -3257,9 +3257,9 @@ pub struct Point {
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum Animenum {
-    ANIM_ALWAYS = 0,
-    ANIM_RANDOM = 1,
-    ANIM_LEVEL = 2,
+    AnimAlways = 0,
+    AnimRandom = 1,
+    AnimLevel = 2,
 }
 impl Animenum {}
 pub use Animenum::*;

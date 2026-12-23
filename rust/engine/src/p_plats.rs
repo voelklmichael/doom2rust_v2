@@ -14,7 +14,7 @@ use crate::types::*;
 pub fn think_plat_raise(g: &mut Sim, plat: SpecialRef) {
     let res: ResultKind;
     match g.world.thinkers.plat(plat).status {
-        up => {
+        Up => {
             res = think_move_plane(
                 g,
                 g.world.thinkers.plat(plat).sector,
@@ -24,44 +24,44 @@ pub fn think_plat_raise(g: &mut Sim, plat: SpecialRef) {
                 0,
                 1,
             );
-            if (g.world.thinkers.plat(plat).type_0 == raiseAndChange
-                || g.world.thinkers.plat(plat).type_0 == raiseToNearestAndChange)
+            if (g.world.thinkers.plat(plat).type_0 == RaiseAndChange
+                || g.world.thinkers.plat(plat).type_0 == RaiseToNearestAndChange)
                 && g.world.thinkers.leveltime & 7 == 0
             {
                 s_start_sound(
                     g,
                     SoundOrigin::sector(g.world.thinkers.plat(plat).sector),
-                    sfx_stnmov,
+                    SFX_STNMOV,
                 );
             }
-            if res == crushed && !g.world.thinkers.plat(plat).crush {
+            if res == Crushed && !g.world.thinkers.plat(plat).crush {
                 g.world.thinkers.plat_mut(plat).count = g.world.thinkers.plat(plat).wait;
-                g.world.thinkers.plat_mut(plat).status = down;
+                g.world.thinkers.plat_mut(plat).status = Down;
                 s_start_sound(
                     g,
                     SoundOrigin::sector(g.world.thinkers.plat(plat).sector),
-                    sfx_pstart,
+                    SFX_PSTART,
                 );
-            } else if res == pastdest {
+            } else if res == Pastdest {
                 g.world.thinkers.plat_mut(plat).count = g.world.thinkers.plat(plat).wait;
-                g.world.thinkers.plat_mut(plat).status = waiting;
+                g.world.thinkers.plat_mut(plat).status = Waiting;
                 s_start_sound(
                     g,
                     SoundOrigin::sector(g.world.thinkers.plat(plat).sector),
-                    sfx_pstop,
+                    SFX_PSTOP,
                 );
                 match g.world.thinkers.plat(plat).type_0 {
-                    blazeDWUS | downWaitUpStay => {
+                    BlazeDwus | DownWaitUpStay => {
                         remove_active_plat(g, plat);
                     }
-                    raiseAndChange | raiseToNearestAndChange => {
+                    RaiseAndChange | RaiseToNearestAndChange => {
                         remove_active_plat(g, plat);
                     }
                     _ => {}
                 }
             }
         }
-        down => {
+        Down => {
             res = think_move_plane(
                 g,
                 g.world.thinkers.plat(plat).sector,
@@ -71,17 +71,17 @@ pub fn think_plat_raise(g: &mut Sim, plat: SpecialRef) {
                 0,
                 -1,
             );
-            if res == pastdest {
+            if res == Pastdest {
                 g.world.thinkers.plat_mut(plat).count = g.world.thinkers.plat(plat).wait;
-                g.world.thinkers.plat_mut(plat).status = waiting;
+                g.world.thinkers.plat_mut(plat).status = Waiting;
                 s_start_sound(
                     g,
                     SoundOrigin::sector(g.world.thinkers.plat(plat).sector),
-                    sfx_pstop,
+                    SFX_PSTOP,
                 );
             }
         }
-        waiting => {
+        Waiting => {
             g.world.thinkers.plat_mut(plat).count -= 1;
             if g.world.thinkers.plat(plat).count == 0 {
                 if (g.world.thinkers.plat(plat).sector)
@@ -89,14 +89,14 @@ pub fn think_plat_raise(g: &mut Sim, plat: SpecialRef) {
                     .floorheight
                     == g.world.thinkers.plat(plat).low
                 {
-                    g.world.thinkers.plat_mut(plat).status = up;
+                    g.world.thinkers.plat_mut(plat).status = Up;
                 } else {
-                    g.world.thinkers.plat_mut(plat).status = down;
+                    g.world.thinkers.plat_mut(plat).status = Down;
                 }
                 s_start_sound(
                     g,
                     SoundOrigin::sector(g.world.thinkers.plat(plat).sector),
-                    sfx_pstart,
+                    SFX_PSTART,
                 );
             }
         }
@@ -106,7 +106,7 @@ pub fn think_plat_raise(g: &mut Sim, plat: SpecialRef) {
 pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: Plattype, amount: i32) -> i32 {
     let mut secnum: Option<SectorRef> = None;
     let mut rtn: i32 = 0;
-    if type_0 == perpetualRaise {
+    if type_0 == PerpetualRaise {
         activate_in_stasis(g, line.get(&g.world.level).tag);
     }
     loop {
@@ -128,7 +128,7 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: Plattype, amount: i32) -> 
         g.world.thinkers.plat_mut(plat).crush = false;
         g.world.thinkers.plat_mut(plat).tag = line.get(&g.world.level).tag;
         match type_0 {
-            raiseToNearestAndChange => {
+            RaiseToNearestAndChange => {
                 g.world.thinkers.plat_mut(plat).speed = Fixed(PLATSPEED / 2);
                 sec.get_mut(&mut g.world.level).floorpic =
                     (g.world.level.sides[line.get(&g.world.level).side(0_usize)].sector)
@@ -137,11 +137,11 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: Plattype, amount: i32) -> 
                 g.world.thinkers.plat_mut(plat).high =
                     find_next_highest_floor(g, sec, sec.get(&g.world.level).floorheight.0);
                 g.world.thinkers.plat_mut(plat).wait = 0;
-                g.world.thinkers.plat_mut(plat).status = up;
+                g.world.thinkers.plat_mut(plat).status = Up;
                 sec.get_mut(&mut g.world.level).special = 0;
-                s_start_sound(g, SoundOrigin::sector(sec), sfx_stnmov);
+                s_start_sound(g, SoundOrigin::sector(sec), SFX_STNMOV);
             }
-            raiseAndChange => {
+            RaiseAndChange => {
                 g.world.thinkers.plat_mut(plat).speed = Fixed(PLATSPEED / 2);
                 sec.get_mut(&mut g.world.level).floorpic =
                     (g.world.level.sides[line.get(&g.world.level).side(0_usize)].sector)
@@ -150,10 +150,10 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: Plattype, amount: i32) -> 
                 g.world.thinkers.plat_mut(plat).high =
                     sec.get(&g.world.level).floorheight + amount * FRACUNIT;
                 g.world.thinkers.plat_mut(plat).wait = 0;
-                g.world.thinkers.plat_mut(plat).status = up;
-                s_start_sound(g, SoundOrigin::sector(sec), sfx_stnmov);
+                g.world.thinkers.plat_mut(plat).status = Up;
+                s_start_sound(g, SoundOrigin::sector(sec), SFX_STNMOV);
             }
-            downWaitUpStay => {
+            DownWaitUpStay => {
                 g.world.thinkers.plat_mut(plat).speed = Fixed(PLATSPEED * 4);
                 g.world.thinkers.plat_mut(plat).low = find_lowest_floor_surrounding(g, sec);
                 if g.world.thinkers.plat(plat).low > sec.get(&g.world.level).floorheight {
@@ -161,10 +161,10 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: Plattype, amount: i32) -> 
                 }
                 g.world.thinkers.plat_mut(plat).high = sec.get(&g.world.level).floorheight;
                 g.world.thinkers.plat_mut(plat).wait = TICRATE * PLATWAIT;
-                g.world.thinkers.plat_mut(plat).status = down;
-                s_start_sound(g, SoundOrigin::sector(sec), sfx_pstart);
+                g.world.thinkers.plat_mut(plat).status = Down;
+                s_start_sound(g, SoundOrigin::sector(sec), SFX_PSTART);
             }
-            blazeDWUS => {
+            BlazeDwus => {
                 g.world.thinkers.plat_mut(plat).speed = Fixed(PLATSPEED * 8);
                 g.world.thinkers.plat_mut(plat).low = find_lowest_floor_surrounding(g, sec);
                 if g.world.thinkers.plat(plat).low > sec.get(&g.world.level).floorheight {
@@ -172,10 +172,10 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: Plattype, amount: i32) -> 
                 }
                 g.world.thinkers.plat_mut(plat).high = sec.get(&g.world.level).floorheight;
                 g.world.thinkers.plat_mut(plat).wait = TICRATE * PLATWAIT;
-                g.world.thinkers.plat_mut(plat).status = down;
-                s_start_sound(g, SoundOrigin::sector(sec), sfx_pstart);
+                g.world.thinkers.plat_mut(plat).status = Down;
+                s_start_sound(g, SoundOrigin::sector(sec), SFX_PSTART);
             }
-            perpetualRaise => {
+            PerpetualRaise => {
                 g.world.thinkers.plat_mut(plat).speed = Fixed(PLATSPEED);
                 g.world.thinkers.plat_mut(plat).low = find_lowest_floor_surrounding(g, sec);
                 if g.world.thinkers.plat(plat).low > sec.get(&g.world.level).floorheight {
@@ -187,7 +187,7 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: Plattype, amount: i32) -> 
                 }
                 g.world.thinkers.plat_mut(plat).wait = TICRATE * PLATWAIT;
                 g.world.thinkers.plat_mut(plat).status = PlatKind::from_i32(p_random(g) & 1);
-                s_start_sound(g, SoundOrigin::sector(sec), sfx_pstart);
+                s_start_sound(g, SoundOrigin::sector(sec), SFX_PSTART);
             }
         }
         add_active_plat(g, plat);
@@ -198,7 +198,7 @@ pub fn activate_in_stasis(g: &mut Sim, tag: i32) {
     for i in 0..MAXPLATS {
         if !g.world.plats.activeplats[i].is_none()
             && g.world.thinkers.plat(g.world.plats.activeplats[i]).tag == tag
-            && g.world.thinkers.plat(g.world.plats.activeplats[i]).status == in_stasis
+            && g.world.thinkers.plat(g.world.plats.activeplats[i]).status == InStasis
         {
             g.world
                 .thinkers
@@ -215,7 +215,7 @@ pub fn activate_in_stasis(g: &mut Sim, tag: i32) {
 pub fn ev_stop_plat(g: &mut Sim, line: LineRef) {
     for j in 0..MAXPLATS {
         if !g.world.plats.activeplats[j].is_none()
-            && g.world.thinkers.plat(g.world.plats.activeplats[j]).status != in_stasis
+            && g.world.thinkers.plat(g.world.plats.activeplats[j]).status != InStasis
             && g.world.thinkers.plat(g.world.plats.activeplats[j]).tag
                 == line.get(&g.world.level).tag
         {
@@ -226,7 +226,7 @@ pub fn ev_stop_plat(g: &mut Sim, line: LineRef) {
             g.world
                 .thinkers
                 .plat_mut(g.world.plats.activeplats[j])
-                .status = in_stasis;
+                .status = InStasis;
             set_stasis(g, g.world.plats.activeplats[j], true);
         }
     }

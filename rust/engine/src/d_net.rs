@@ -150,10 +150,10 @@ impl DNetState {
             netcmds: [Ticcmd::zeroed(); MAXPLAYERS],
             doom_loop_interface: {
                 LoopInterface {
-                    ProcessEvents: process_events,
-                    BuildTiccmd: build_ticcmd,
+                    process_events_hook: process_events,
+                    build_ticcmd_hook: build_ticcmd,
                     run_tic,
-                    RunMenu: m_ticker,
+                    run_menu: m_ticker,
                 }
             },
         }

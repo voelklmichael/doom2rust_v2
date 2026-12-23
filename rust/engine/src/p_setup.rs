@@ -187,7 +187,7 @@ pub fn load_things(g: &mut GameState, lump: i32) {
             options: rd16(&d, o + 8),
         };
         // Doom 1 (non-commercial): Doom 2 only monsters are not spawned, and loading stops there.
-        if g.doomstat.gamemode != commercial
+        if g.doomstat.gamemode != Commercial
             && matches!(
                 spawnthing.type_0,
                 64 | 88 | 89 | 69 | 67 | 71 | 65 | 66 | 68 | 84
@@ -214,13 +214,13 @@ pub fn load_line_defs(g: &mut Sim, lump: i32) {
         ld.dx = v2.x - v1.x;
         ld.dy = v2.y - v1.y;
         if ld.dx == Fixed(0) {
-            ld.slopetype = ST_VERTICAL;
+            ld.slopetype = StVertical;
         } else if ld.dy == Fixed(0) {
-            ld.slopetype = ST_HORIZONTAL;
+            ld.slopetype = StHorizontal;
         } else if (ld.dy / ld.dx) > Fixed(0) {
-            ld.slopetype = ST_POSITIVE;
+            ld.slopetype = StPositive;
         } else {
-            ld.slopetype = ST_NEGATIVE;
+            ld.slopetype = StNegative;
         }
         if v1.x < v2.x {
             ld.bbox[BOXLEFT] = v1.x;
@@ -406,7 +406,7 @@ pub fn setup_level(g: &mut GameState, episode: usize, map: usize, _playermask: i
     g.world.roster.players[g.rules.consoleplayer].viewz = Fixed(1);
     s_start(g);
     init_thinkers(&mut g.sim());
-    let lumpname_s: String = if g.doomstat.gamemode == commercial {
+    let lumpname_s: String = if g.doomstat.gamemode == Commercial {
         if map < 10 {
             ::alloc::format!("map0{}", map)
         } else {

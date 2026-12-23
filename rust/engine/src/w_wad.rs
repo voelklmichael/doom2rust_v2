@@ -193,7 +193,7 @@ pub fn check_correct_iwad(g: &mut GameState, mission: GameMission) {
         if mission != u.mission {
             let lumpnum = check_num_for_name(&g.w_wad, u.lumpname);
             if lumpnum >= 0 {
-                let msg = ::alloc::format!("\nYou are trying to use a {} IWAD file with the {}{} binary.\nThis isn't going to work.\nYou probably want to use the {}{} binary.", suggest_game_name(u.mission, indetermined), PROGRAM_PREFIX, game_mission_string(mission), PROGRAM_PREFIX, game_mission_string(u.mission));
+                let msg = ::alloc::format!("\nYou are trying to use a {} IWAD file with the {}{} binary.\nThis isn't going to work.\nYou probably want to use the {}{} binary.", suggest_game_name(u.mission, Indetermined), PROGRAM_PREFIX, game_mission_string(mission), PROGRAM_PREFIX, game_mission_string(u.mission));
                 i_error(g, &msg);
             }
         }
@@ -228,19 +228,19 @@ impl WWadState {
 
 pub static UNIQUE_LUMPS: [UniqueLump; 4] = [
     UniqueLump {
-        mission: doom,
+        mission: Doom,
         lumpname: "POSSA1",
     },
     UniqueLump {
-        mission: heretic,
+        mission: Heretic,
         lumpname: "IMPXA1",
     },
     UniqueLump {
-        mission: hexen,
+        mission: Hexen,
         lumpname: "ETTNA1",
     },
     UniqueLump {
-        mission: strife,
+        mission: Strife,
         lumpname: "AGRDA1",
     },
 ];

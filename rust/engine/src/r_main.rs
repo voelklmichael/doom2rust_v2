@@ -307,7 +307,7 @@ pub fn r_init(g: &mut GameState) {
     host_print!(g, ".");
     init_tables();
     host_print!(g, ".");
-    set_view_size(g, g.ui.menu.screenblocks, g.ui.menu.detailLevel);
+    set_view_size(g, g.ui.menu.screenblocks, g.ui.menu.detail_level);
     init_planes();
     host_print!(g, ".");
     init_light_tables(g);

@@ -237,7 +237,7 @@ impl MusicPlayer {
         }
     }
 
-    fn Byte(&mut self) -> Option<u8> {
+    fn byte(&mut self) -> Option<u8> {
         let b = *self.score.get(self.score_pos)?;
         self.score_pos += 1;
         Some(b)
@@ -255,7 +255,7 @@ impl MusicPlayer {
     }
 
     fn run_event(&mut self) {
-        let Some(ev) = self.Byte() else {
+        let Some(ev) = self.byte() else {
             self.end_of_score();
             return;
         };
@@ -264,17 +264,17 @@ impl MusicPlayer {
         let ch = (ev & 15) as usize;
         match kind {
             0 => {
-                let Some(n) = self.Byte() else {
+                let Some(n) = self.byte() else {
                     return self.end_of_score();
                 };
                 self.note_off(ch, n & 127);
             }
             1 => {
-                let Some(n) = self.Byte() else {
+                let Some(n) = self.byte() else {
                     return self.end_of_score();
                 };
                 if n & 0x80 != 0 {
-                    let Some(v) = self.Byte() else {
+                    let Some(v) = self.byte() else {
                         return self.end_of_score();
                     };
                     self.channels[ch].velocity = v & 127;
@@ -282,14 +282,14 @@ impl MusicPlayer {
                 self.note_on(ch, n & 127);
             }
             2 => {
-                let Some(b) = self.Byte() else {
+                let Some(b) = self.byte() else {
                     return self.end_of_score();
                 };
                 self.channels[ch].bend = b;
                 self.update_pitch(ch);
             }
             3 => {
-                let Some(c) = self.Byte() else {
+                let Some(c) = self.byte() else {
                     return self.end_of_score();
                 };
                 if c == 10 || c == 11 {
@@ -297,7 +297,7 @@ impl MusicPlayer {
                 }
             }
             4 => {
-                let (Some(c), Some(v)) = (self.Byte(), self.Byte()) else {
+                let (Some(c), Some(v)) = (self.byte(), self.byte()) else {
                     return self.end_of_score();
                 };
                 match c {
@@ -316,7 +316,7 @@ impl MusicPlayer {
         if last {
             let mut d: u32 = 0;
             loop {
-                let Some(b) = self.Byte() else {
+                let Some(b) = self.byte() else {
                     return self.end_of_score();
                 };
                 d = d * 128 + (b & 127) as u32;

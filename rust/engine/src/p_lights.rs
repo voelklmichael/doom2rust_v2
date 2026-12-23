@@ -93,10 +93,10 @@ pub fn think_strobe_flash(g: &mut Sim, flash: SpecialRef) {
         g.world.thinkers.strobe_mut(flash).count = g.world.thinkers.strobe(flash).darktime;
     };
 }
-pub fn spawn_strobe_flash(g: &mut Sim, sector: SectorRef, fastOrSlow: i32, inSync: i32) {
+pub fn spawn_strobe_flash(g: &mut Sim, sector: SectorRef, fast_or_slow: i32, in_sync: i32) {
     let flash: SpecialRef = add_special::<StrobeType>(g);
     g.world.thinkers.strobe_mut(flash).sector = sector;
-    g.world.thinkers.strobe_mut(flash).darktime = fastOrSlow;
+    g.world.thinkers.strobe_mut(flash).darktime = fast_or_slow;
     g.world.thinkers.strobe_mut(flash).brighttime = STROBEBRIGHT;
     g.world.thinkers.strobe_mut(flash).maxlight = sector.get(&g.world.level).lightlevel;
     g.world.thinkers.strobe_mut(flash).minlight =
@@ -105,7 +105,7 @@ pub fn spawn_strobe_flash(g: &mut Sim, sector: SectorRef, fastOrSlow: i32, inSyn
         g.world.thinkers.strobe_mut(flash).minlight = 0;
     }
     sector.get_mut(&mut g.world.level).special = 0;
-    if inSync == 0 {
+    if in_sync == 0 {
         g.world.thinkers.strobe_mut(flash).count = (p_random(g) & 7) + 1;
     } else {
         g.world.thinkers.strobe_mut(flash).count = 1;

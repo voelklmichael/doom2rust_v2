@@ -45,7 +45,7 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
         g.ui.status_bar.st_gamestate = AutomapState;
         g.ui.status_bar.st_firsttime = true;
     } else if let Event::KeyDown { typed, .. } = *ev {
-        if !g.rules.netgame && g.rules.gameskill != sk_nightmare {
+        if !g.rules.netgame && g.rules.gameskill != SkNightmare {
             if check_cheat(&mut g.ui.status_bar.cheat_god, typed) {
                 g.world.roster.players[g.ui.status_bar.plyr].cheats ^= CF_GODMODE;
                 if g.world.roster.players[g.ui.status_bar.plyr].cheats & CF_GODMODE != 0 {
@@ -59,7 +59,7 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                             .mobj_mut(g.world.roster.players[g.ui.status_bar.plyr].mo)
                             .health = 100;
                     }
-                    g.world.roster.players[g.ui.status_bar.plyr].health = deh_god_mode_health;
+                    g.world.roster.players[g.ui.status_bar.plyr].health = DEH_GOD_MODE_HEALTH;
                     g.world.roster.players[g.ui.status_bar.plyr].message =
                         Some("Degreelessness Mode On");
                 } else {
@@ -67,8 +67,8 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                         Some("Degreelessness Mode Off");
                 }
             } else if check_cheat(&mut g.ui.status_bar.cheat_ammonokey, typed) {
-                g.world.roster.players[g.ui.status_bar.plyr].armorpoints = deh_idfa_armor;
-                g.world.roster.players[g.ui.status_bar.plyr].armortype = deh_idfa_armor_class;
+                g.world.roster.players[g.ui.status_bar.plyr].armorpoints = DEH_IDFA_ARMOR;
+                g.world.roster.players[g.ui.status_bar.plyr].armortype = DEH_IDFA_ARMOR_CLASS;
                 for i in 0..WEAPON_COUNT {
                     g.world.roster.players[g.ui.status_bar.plyr].weaponowned[i] = true;
                 }
@@ -78,8 +78,8 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                 }
                 g.world.roster.players[g.ui.status_bar.plyr].message = Some("Ammo (no keys) Added");
             } else if check_cheat(&mut g.ui.status_bar.cheat_ammo, typed) {
-                g.world.roster.players[g.ui.status_bar.plyr].armorpoints = deh_idkfa_armor;
-                g.world.roster.players[g.ui.status_bar.plyr].armortype = deh_idkfa_armor_class;
+                g.world.roster.players[g.ui.status_bar.plyr].armorpoints = DEH_IDKFA_ARMOR;
+                g.world.roster.players[g.ui.status_bar.plyr].armortype = DEH_IDKFA_ARMOR_CLASS;
                 for i in 0..WEAPON_COUNT {
                     g.world.roster.players[g.ui.status_bar.plyr].weaponowned[i] = true;
                 }
@@ -97,10 +97,10 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                 let musnum: usize;
                 g.world.roster.players[g.ui.status_bar.plyr].message = Some("Music Change");
                 get_param(&g.ui.status_bar.cheat_mus, &mut buf);
-                if g.doomstat.gamemode == commercial || g.doomstat.gameversion < exe_ultimate {
+                if g.doomstat.gamemode == Commercial || g.doomstat.gameversion < ExeUltimate {
                     let number = (buf[0] as i32 - '0' as i32) * 10 + buf[1] as i32 - '0' as i32;
                     // other characters give numbers that wrap to an invalid track
-                    musnum = mus_runnin.wrapping_add((number - 1) as usize);
+                    musnum = MUS_RUNNIN.wrapping_add((number - 1) as usize);
                     if number > 35 {
                         g.world.roster.players[g.ui.status_bar.plyr].message =
                             Some("IMPOSSIBLE SELECTION");
@@ -109,7 +109,7 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                     }
                 } else {
                     let number = (buf[0] as i32 - '1' as i32) * 9 + buf[1] as i32 - '1' as i32;
-                    musnum = mus_e1m1.wrapping_add(number as usize);
+                    musnum = MUS_E1M1.wrapping_add(number as usize);
                     if number > 31 {
                         g.world.roster.players[g.ui.status_bar.plyr].message =
                             Some("IMPOSSIBLE SELECTION");
@@ -117,21 +117,21 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                         change_music(g, musnum, true);
                     }
                 }
-            } else if (if g.doomstat.gamemission == pack_chex {
-                doom
-            } else if g.doomstat.gamemission == pack_hacx {
-                doom2
+            } else if (if g.doomstat.gamemission == PackChex {
+                Doom
+            } else if g.doomstat.gamemission == PackHacx {
+                Doom2
             } else {
                 g.doomstat.gamemission
-            }) == doom
+            }) == Doom
                 && check_cheat(&mut g.ui.status_bar.cheat_noclip, typed)
-                || (if g.doomstat.gamemission == pack_chex {
-                    doom
-                } else if g.doomstat.gamemission == pack_hacx {
-                    doom2
+                || (if g.doomstat.gamemission == PackChex {
+                    Doom
+                } else if g.doomstat.gamemission == PackHacx {
+                    Doom2
                 } else {
                     g.doomstat.gamemission
-                }) != doom
+                }) != Doom
                     && check_cheat(&mut g.ui.status_bar.cheat_commercial_noclip, typed)
             {
                 g.world.roster.players[g.ui.status_bar.plyr].cheats ^= CF_NOCLIP;
@@ -144,19 +144,19 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                 }
             }
             const POWERS: [Powertype; 6] = [
-                pw_invulnerability,
-                pw_strength,
-                pw_invisibility,
-                pw_ironfeet,
-                pw_allmap,
-                pw_infrared,
+                PwInvulnerability,
+                PwStrength,
+                PwInvisibility,
+                PwIronfeet,
+                PwAllmap,
+                PwInfrared,
             ];
             for (i, &power) in POWERS.iter().enumerate() {
                 if check_cheat(&mut g.ui.status_bar.cheat_powerup[i], typed) {
                     if g.world.roster.players[g.ui.status_bar.plyr].powers[power] == 0 {
                         let player = PlayerRef::from_index(g.ui.status_bar.plyr);
                         give_power(&mut g.sim(), player, power);
-                    } else if power != pw_strength {
+                    } else if power != PwStrength {
                         g.world.roster.players[g.ui.status_bar.plyr].powers[power] = 1;
                     } else {
                         g.world.roster.players[g.ui.status_bar.plyr].powers[power] = 0;
@@ -168,8 +168,8 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                 g.world.roster.players[g.ui.status_bar.plyr].message =
                     Some("inVuln, Str, Inviso, Rad, Allmap, or Lite-amp");
             } else if check_cheat(&mut g.ui.status_bar.cheat_choppers, typed) {
-                g.world.roster.players[g.ui.status_bar.plyr].weaponowned[wp_chainsaw] = true;
-                g.world.roster.players[g.ui.status_bar.plyr].powers[pw_invulnerability] = 1;
+                g.world.roster.players[g.ui.status_bar.plyr].weaponowned[WpChainsaw] = true;
+                g.world.roster.players[g.ui.status_bar.plyr].powers[PwInvulnerability] = 1;
                 g.world.roster.players[g.ui.status_bar.plyr].message =
                     Some("... doesn't suck - GM");
             } else if check_cheat(&mut g.ui.status_bar.cheat_mypos, typed) {
@@ -198,7 +198,7 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
             let mut epsd: i32;
             let map: i32;
             get_param(&g.ui.status_bar.cheat_clev, &mut buf_1);
-            if g.doomstat.gamemode == commercial {
+            if g.doomstat.gamemode == Commercial {
                 epsd = 1;
                 map =
                     (buf_1[0_usize] as i32 - '0' as i32) * 10 + buf_1[1_usize] as i32 - '0' as i32;
@@ -206,7 +206,7 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                 epsd = buf_1[0_usize] as i32 - '0' as i32;
                 map = buf_1[1_usize] as i32 - '0' as i32;
             }
-            if g.doomstat.gameversion == exe_chex {
+            if g.doomstat.gameversion == ExeChex {
                 epsd = 1;
             }
             if epsd < 1 {
@@ -215,16 +215,16 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
             if map < 1 {
                 return false;
             }
-            if g.doomstat.gamemode == retail && (epsd > 4 || map > 9) {
+            if g.doomstat.gamemode == Retail && (epsd > 4 || map > 9) {
                 return false;
             }
-            if g.doomstat.gamemode == registered && (epsd > 3 || map > 9) {
+            if g.doomstat.gamemode == Registered && (epsd > 3 || map > 9) {
                 return false;
             }
-            if g.doomstat.gamemode == shareware && (epsd > 1 || map > 9) {
+            if g.doomstat.gamemode == Shareware && (epsd > 1 || map > 9) {
                 return false;
             }
-            if g.doomstat.gamemode == commercial && (epsd > 1 || map > 40) {
+            if g.doomstat.gamemode == Commercial && (epsd > 1 || map > 40) {
                 return false;
             }
             g.world.roster.players[g.ui.status_bar.plyr].message = Some("Changing Level...");
@@ -375,7 +375,7 @@ pub fn update_face_widget(g: &mut Overlay) {
     }
     if g.ui.status_bar.priority < 5
         && (g.world.roster.players[g.ui.status_bar.plyr].cheats & CF_GODMODE != 0
-            || g.world.roster.players[g.ui.status_bar.plyr].powers[pw_invulnerability] != 0)
+            || g.world.roster.players[g.ui.status_bar.plyr].powers[PwInvulnerability] != 0)
     {
         g.ui.status_bar.priority = 4;
         g.ui.status_bar.st_faceindex = ST_GODFACE;
@@ -433,8 +433,8 @@ pub fn do_palette_stuff(g: &mut Overlay) {
     let mut palette: i32;
     let _pal: *mut Byte = ::core::ptr::null_mut::<Byte>();
     let mut cnt: i32 = g.world.roster.players[g.ui.status_bar.plyr].damagecount;
-    if g.world.roster.players[g.ui.status_bar.plyr].powers[pw_strength] != 0 {
-        let bzc: i32 = 12 - (g.world.roster.players[g.ui.status_bar.plyr].powers[pw_strength] >> 6);
+    if g.world.roster.players[g.ui.status_bar.plyr].powers[PwStrength] != 0 {
+        let bzc: i32 = 12 - (g.world.roster.players[g.ui.status_bar.plyr].powers[PwStrength] >> 6);
         if bzc > cnt {
             cnt = bzc;
         }
@@ -451,14 +451,14 @@ pub fn do_palette_stuff(g: &mut Overlay) {
             palette = NUMBONUSPALS - 1;
         }
         palette += STARTBONUSPALS;
-    } else if g.world.roster.players[g.ui.status_bar.plyr].powers[pw_ironfeet] > 4 * 32
-        || g.world.roster.players[g.ui.status_bar.plyr].powers[pw_ironfeet] & 8 != 0
+    } else if g.world.roster.players[g.ui.status_bar.plyr].powers[PwIronfeet] > 4 * 32
+        || g.world.roster.players[g.ui.status_bar.plyr].powers[PwIronfeet] & 8 != 0
     {
         palette = RADIATIONPAL;
     } else {
         palette = 0;
     }
-    if g.doomstat.gameversion == exe_chex
+    if g.doomstat.gameversion == ExeChex
         && (STARTREDPALS..STARTREDPALS + NUMREDPALS).contains(&palette)
     {
         palette = RADIATIONPAL;

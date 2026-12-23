@@ -10,7 +10,7 @@ pub struct Requests {
 impl Requests {
     pub const fn new() -> Self {
         Self {
-            gameaction: ga_nothing,
+            gameaction: GaNothing,
             secretexit: false,
             stop_automap: false,
         }
