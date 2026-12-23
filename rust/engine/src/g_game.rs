@@ -17,7 +17,7 @@ use crate::p_tick::p_ticker;
 use crate::prelude::*;
 use crate::r_data::{flat_num_for_name, texture_num_for_name};
 use crate::r_draw::fill_back_screen;
-use crate::r_main::{execute_set_view_size, point_in_subsector};
+use crate::r_main::execute_set_view_size;
 use crate::roster::RosterState;
 use crate::s_sound::{pause_sound, resume_sound, s_start_sound, SoundOrigin};
 use crate::savegame::{self, save_game_file, temp_save_game_file};
@@ -639,7 +639,7 @@ pub fn check_spot(g: &mut GameState, playernum: usize, mthing: Mapthing) -> bool
     g.world.roster.bodyque[g.world.roster.bodyqueslot % BODYQUESIZE] =
         g.world.roster.players[playernum].mo;
     g.world.roster.bodyqueslot += 1;
-    let ss: SubsectorRef = point_in_subsector(&g.world.level, x, y);
+    let ss: SubsectorRef = g.world.level.point_in_subsector(x, y);
     let xa: Fixed;
     let ya: Fixed;
 

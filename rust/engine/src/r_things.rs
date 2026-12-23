@@ -5,7 +5,7 @@ use crate::prelude::*;
 use crate::r_draw::r_column;
 use crate::r_draw::ColumnStyle;
 use crate::r_draw::{src_bytes, Src, CM_NULL};
-use crate::r_main::{point_on_seg_side, point_to_angle};
+use crate::r_main::point_to_angle;
 use crate::r_plane::{CLIP_BOT, CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH, CLIP_TOP};
 use crate::r_segs::render_masked_seg_range;
 use crate::renderer::Scene;
@@ -517,7 +517,8 @@ pub fn draw_sprite(s: &mut Scene, spri: usize) {
             }
             if scale < spr.scale
                 || lowscale < spr.scale
-                    && point_on_seg_side(s.level, spr.gx, spr.gy, s.view.bsp.drawsegs[dsi].curline)
+                    && s.level
+                        .point_on_seg_side(spr.gx, spr.gy, s.view.bsp.drawsegs[dsi].curline)
                         == 0
             {
                 if s.view.bsp.drawsegs[dsi].maskedtexturecol != CLIP_NULL {

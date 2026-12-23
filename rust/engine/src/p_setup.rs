@@ -17,17 +17,6 @@ use crate::types::MobjRef;
 use crate::types::SpecialRef;
 use crate::types::*;
 use serde::{Deserialize, Serialize};
-/// A line outside the level's lines (index `numlines`) holding `l`, for the engine's "fake" trigger lines
-/// (`junk` in vanilla); only its `tag` is used.
-pub fn scratch_line(ps: &mut Level, l: Line) -> LineRef {
-    let n = ps.numlines;
-    if ps.lines.len() <= n {
-        ps.lines.push(l);
-    } else {
-        ps.lines[n] = l;
-    }
-    LineRef(n)
-}
 /// Little-endian i16 at byte offset `o` of a lump (0 past the end).
 fn rd16(d: &[u8], o: usize) -> i16 {
     match d.get(o..o + 2) {
@@ -687,4 +676,18 @@ pub struct Seg {
     pub linedef: LineRef,
     pub frontsector: crate::p_setup::SectorRef,
     pub backsector: crate::p_setup::SectorRef,
+}
+
+impl Level {
+    /// A line outside the level's lines (index `numlines`) holding `l`, for the engine's "fake" trigger lines
+    /// (`junk` in vanilla); only its `tag` is used.
+    pub fn scratch_line(&mut self, l: Line) -> LineRef {
+        let n = self.numlines;
+        if self.lines.len() <= n {
+            self.lines.push(l);
+        } else {
+            self.lines[n] = l;
+        }
+        LineRef(n)
+    }
 }
