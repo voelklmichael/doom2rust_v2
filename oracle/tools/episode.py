@@ -17,7 +17,7 @@ WAD = os.environ.get('DG_WAD', os.path.expanduser('~/Downloads/Doom1.WAD' if ep 
 ORDER = {1: [1, 2, 3, 9, 4, 5, 6, 7, 8], 2: [1, 2, 3, 4, 5, 9, 6, 7, 8], 3: [1, 2, 3, 4, 5, 6, 9, 7, 8]}[ep]   # secret level after its secret exit
 SECRET = {1: 3, 2: 5, 3: 6}[ep]
 sp = {'P_RLOOK': [140, 180, 220, 260, 320], 'P_DIV': [4, 5, 6, 7], 'P_LEDGE': [5, 7, 9, 12], 'P_RELAX': [100, 200, 350, 600], 'P_PLAN': [35, 50, 70, 105, 140], 'P_HOLD': [350, 500, 700, 900],
-      'P_KPREF': [0.7, 1, 1.5, 2.5], 'P_LOWHP': [35, 45, 60, 75], 'P_SGDIST': [300, 500, 800], 'P_DODGE': [10, 18, 26], 'P_KEEP': [100, 160, 260]}
+      'P_KPREF': [0.7, 1, 1.5, 2.5], 'P_LOWHP': [35, 45, 60, 75], 'P_SGDIST': [300, 500, 800], 'P_DODGE': [10, 18, 26], 'P_KEEP': [100, 160, 260, 400], 'P_PLASMA': [150, 400, 400, 1000], 'P_BIGROCKET': [150, 200, 300, 99999]}
 os.makedirs(out, exist_ok=True)
 def log(*a):
     s = ' '.join(map(str, a)); print(s, flush=True); open(out + '/log.txt', 'a').write(s + '\n')

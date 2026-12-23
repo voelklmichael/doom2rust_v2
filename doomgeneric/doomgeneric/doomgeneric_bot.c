@@ -656,6 +656,7 @@ static int item_exists(int i)
         return t->function.acp1 == (actionf_p1)P_MobjThinker && (items[i].mo->flags & MF_SPECIAL) && items[i].mo->type == (mobjtype_t)items[i].type;
     return 0;
 }
+static int is_key(int spr) { return spr == SPR_BKEY || spr == SPR_YKEY || spr == SPR_RKEY || spr == SPR_BSKU || spr == SPR_YSKU || spr == SPR_RSKU; }
 static int is_health(int spr) { return spr == SPR_STIM || spr == SPR_MEDI || spr == SPR_SOUL; }
 static int mons_left(void) { int n = 0; for (int i = 0; i < nmons; i++) n += mon_alive(mons[i].mo) && mons[i].fails <= 4; return n; }
 // would the game let us pick it up right now?
@@ -682,6 +683,31 @@ static int item_wanted(int i)
     case SPR_CSAW: return !p->weaponowned[wp_chainsaw];
     }
     return 1;
+}
+// a repeatable switch or walk-over line opened a door that is shut again: it may be used again
+static void reopen_doors(void)
+{
+    static unsigned char again[8192];
+    for (int i = 0; i < numlines && i < 8192; i++) {
+        int sp = lines[i].special; if (!line_tried[i] || again[i] >= 3 || (sp != 61 && sp != 63 && sp != 114 && sp != 115 && sp != 86 && sp != 90 && sp != 105 && sp != 106)) continue;
+        for (int s = 0; s < numsectors; s++) if (sectors[s].tag == lines[i].tag && !sectors[s].specialdata && FI(sectors[s].ceilingheight - sectors[s].floorheight) < 56) { line_tried[i] = 0; sp_line[i] = 0; again[i]++; break; }
+    }
+}
+// would "use" right now hit a door that already stands open? Using it again closes it, possibly for good (D1 on the other side)
+static int use_ok(void)
+{
+    if (!nocheat()) return 1;
+    mobj_t *mo = players[consoleplayer].mo; double a = (double)mo->angle * 2 * M_PI / 4294967296.0, x0 = mo->x / 65536.0, y0 = mo->y / 65536.0, x1 = x0 + 64 * cos(a), y1 = y0 + 64 * sin(a), bu = 2; int bl = -1;
+    for (int i = 0; i < numlines; i++) {
+        line_t *l = &lines[i]; if (!l->special) continue;
+        double ax = FI(l->v1->x), ay = FI(l->v1->y), dx = FI(l->v2->x) - ax, dy = FI(l->v2->y) - ay, den = (x1 - x0) * dy - (y1 - y0) * dx; if (fabs(den) < 1e-6) continue;
+        double u = ((ax - x0) * dy - (ay - y0) * dx) / den, w = ((ax - x0) * (y1 - y0) - (ay - y0) * (x1 - x0)) / den;
+        if (u >= 0 && u <= 1 && w >= 0 && w <= 1 && u < bu) { bu = u; bl = i; }
+    }
+    if (bl < 0) return 1;
+    int sp = lines[bl].special; if (sp != 1 && sp != 26 && sp != 27 && sp != 28 && sp != 117) return 1;
+    sector_t *sc = lines[bl].backsector; if (!sc || FI(sc->ceilingheight - sc->floorheight) < 56) return 1;
+    vldoor_t *d = sc->specialdata; return d && d->direction == -1;
 }
 static int pick_goal(int stage)
 {
@@ -721,6 +747,7 @@ static int pick_goal(int stage)
     (void)mo;
     if (stage == 1 && (unreach || force_levers)) {
         int bl = -1; bd = 1 << 30; double fx = 0, fy = 0; int cell = -1;
+        if (nocheat()) reopen_doors();
         for (int lifts = 0; lifts < 2 && bl < 0; lifts++) for (int i = 0; i < numlines && i < 8192; i++) {      // no cheats: lift levers last, lifts are called when a path needs them
             line_t *l = &lines[i];
             if (nocheat() && lift_spec(l->special) != lifts) continue;
@@ -863,6 +890,10 @@ static void choose_weapon(long tic, double d)
         double rd = in_end_room() ? tp(19, "P_ENDROCKET", 150) : aim_mo && aim_mo->info->spawnhealth >= 400 ? tp(24, "P_BIGROCKET", 200) : tp(20, "P_ROCKET", 99999);      // rockets hurt us too within 128 units
         if (d > rd && d < 1000 && !(in_end_room() && (int)p->readyweapon == wp_missile && d < rd - 30)) { w = wp_missile; k = '5'; }
         else if (in_end_room()) { w = p->weaponowned[wp_chaingun] ? wp_chaingun : w; k = w == wp_chaingun ? '4' : k; }
+    }
+    if (p->weaponowned[wp_plasma] && p->ammo[am_cell] > 5 && aim_mo && aim_mo->type != MT_BARREL && !in_end_room()) {      // plasma for the big ones, or when it gets dangerous
+        int big = aim_mo->info->spawnhealth >= (int)tp(29, "P_PLASMA", 400);
+        if ((big && w != wp_missile) || p->health < 50) { w = wp_plasma; k = '6'; }
     }
     if ((int)p->readyweapon != w) { last = tic; kd = k; emit(tic, 1, k); }
 }
@@ -1532,7 +1563,7 @@ fast_goal:
         if (last_lines >= 0 && nl > last_lines && resets < 200) { resets++; memset(lift_dead, 0, sizeof lift_dead); grid_gen++; memset(tried, 0, sizeof tried); memset(oneway_item, 0, sizeof oneway_item); memset(oneway_line, 0, sizeof oneway_line); memset(sp_item, 0, sizeof sp_item); memset(sp_mon, 0, sizeof sp_mon); for (int i = 0; i < nmons; i++) mons[i].fails = 0; }   // a trigger was used: everything may be reachable now
         last_lines = nl;
         if (nocheat() && goal_kind == G_STEP && goal_idx < 64 && !aim_mo && ++sp_step[goal_idx] > 2000) { steps[goal_idx].done = 1; goal_kind = G_NONE; next_plan = 0; return; }
-        if (goal_kind == G_ITEM && ++sp_item[goal_idx] > 1000) { tried[goal_idx] = 1; if (nocheat()) { forced_item = forced_line = -1; forced_lift = -1; } goal_kind = G_NONE; next_plan = 0; return; }
+        if (goal_kind == G_ITEM && ++sp_item[goal_idx] > (nocheat() && !(items[goal_idx].mo->flags & MF_COUNTITEM) && !is_key(items[goal_idx].spr) ? 400 : 1000)) { tried[goal_idx] = 1; if (nocheat()) { forced_item = forced_line = -1; forced_lift = -1; } goal_kind = G_NONE; next_plan = 0; return; }
         if (goal_kind == G_KILL && ++sp_mon[goal_idx] > 1000 + mons[goal_idx].mo->info->spawnhealth) { mons[goal_idx].fails = 9; goal_kind = G_NONE; next_plan = 0; return; }
         if ((goal_kind == G_USE || goal_kind == G_WALK) && goal_idx < 8192 && ++sp_line[goal_idx] > 1200) { sp_line[goal_idx] = 600; line_tried[goal_idx] = 1; walking = 0; forced_line = -1; goal_kind = G_NONE; next_plan = 0; return; }
     }
@@ -1573,7 +1604,8 @@ fast_goal:
                 if (use_count >= 5 && tic - last_use_tic > 16) { forced_line = -1; line_tried[goal_idx] = 1; use_count = 0; goal_kind = G_NONE; next_plan = 0; wait_until = tic + 70; }
             } else if (shoot) { forced_line = -1; line_tried[goal_idx] = 1; use_count = 0; goal_kind = G_NONE; next_plan = 0; wait_until = tic + 70; }
             else if (tic - last_use_tic > 12) {
-                emit(tic, 1, KEY_USE); last_use_tic = tic; use_count++;
+                if (use_ok()) emit(tic, 1, KEY_USE);
+                last_use_tic = tic; use_count++;
                 if (use_count >= 3) {
                     forced_line = -1; line_tried[goal_idx] = 1; use_count = 0; goal_kind = G_NONE; next_plan = 0; wait_until = tic + (forced_item >= 0 || (fast_mode() && lift_spec(lines[goal_idx].special)) ? 2 : 70);
                 }
@@ -1682,7 +1714,7 @@ fast_goal:
             }
             if (wait_door) {
                 face_travel = 1;
-                if (tic - last_use_tic > 40) { emit(tic, 1, KEY_USE); last_use_tic = tic; }
+                if (tic - last_use_tic > 40) { if (use_ok()) emit(tic, 1, KEY_USE); last_use_tic = tic; }
                 else if (tic - last_use_tic >= 2) emit(tic, 0, KEY_USE);
                 if (fast_mode()) drive(tic, tx, ty, 4); else steer(tic, tx, ty, 0, 0);   // walk right up to it: another special line may lie in front
             } else {
@@ -1731,7 +1763,8 @@ fast_goal:
               if (best && nocheat() && best->type == MT_BARREL) { retreat_until = tic + 45; retreat_from = best; best = NULL; }      // not from here: back off, then shoot it
               if (best) { fight_target = best; fight_until = tic + 200; if (botlog) fprintf(botlog, "# %ld fighting type=%d\n", tic, best->type); }
               else if (stuck_stage >= 2) { fire_until = tic + 14; back_until = tic + 24; } }
-            emit(tic, 1, KEY_USE); last_use_tic = tic;
+            if (use_ok()) emit(tic, 1, KEY_USE);
+            last_use_tic = tic;
         }
         lastx = px; lasty = py; lastpos_tic = tic; fwd_cnt = 0;
     }
