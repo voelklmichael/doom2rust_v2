@@ -276,7 +276,7 @@ pub fn P_Ticker(g: &mut GameState) {
     }
     for i in 0..MAXPLAYERS {
         if g.world.roster.playeringame[i] {
-            P_PlayerThink(&mut g.sim(), PlayerRef::from_index(i as i64));
+            P_PlayerThink(&mut g.sim(), PlayerRef::from_index(i));
         }
     }
     P_RunThinkers(&mut g.sim());

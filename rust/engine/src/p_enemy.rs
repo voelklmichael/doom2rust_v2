@@ -289,8 +289,7 @@ pub fn P_LookForPlayers(g: &mut Sim, actor: MobjRef, allaround: bool) -> bool {
             if c - 1 == 2 || g.world.thinkers.mobj(actor).lastlook == stop {
                 return false;
             }
-            let player: PlayerRef =
-                PlayerRef::from_index(g.world.thinkers.mobj(actor).lastlook as i64);
+            let player: PlayerRef = PlayerRef::from_index(g.world.thinkers.mobj(actor).lastlook);
             if player.get(&g.world.roster).health > 0
                 && P_CheckSight(g, actor, player.get(&g.world.roster).mo)
             {

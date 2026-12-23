@@ -26,7 +26,7 @@ pub fn S_Init(g: &mut GameState, sfxVolume_0: i32, musicVolume_0: i32) {
         SND_CHANNELS
     ];
     g.s_sound.mus_paused = false;
-    for sfx in g.sounds.S_sfx.iter_mut().take(NUMSFX as usize).skip(1) {
+    for sfx in g.sounds.S_sfx.iter_mut().take(NUMSFX).skip(1) {
         sfx.usefulness = -1;
         sfx.lumpnum = -1;
     }
@@ -199,7 +199,7 @@ pub fn S_StartSound(g: &mut Sim, origin: SoundOrigin, sfx_id: sfxenum_t) {
     if sfx_id < 1 || sfx_id > NUMSFX {
         panic!("Bad sfx #: {}", sfx_id);
     }
-    let sfx = sfx_id as usize;
+    let sfx = sfx_id;
     if g.sounds.S_sfx[sfx].link.is_some() {
         volume += g.sounds.S_sfx[sfx].volume;
         if volume < 1 {

@@ -17,7 +17,7 @@ pub fn P_SetPsprite(g: &mut Sim, player: PlayerRef, position: usize, mut stnum: 
             player.get_mut(&mut g.world.roster).psprites[psp].state = StateRef::NONE;
             break;
         } else {
-            let state: state_t = g.info.states[(stnum) as usize];
+            let state: state_t = g.info.states[stnum];
             player.get_mut(&mut g.world.roster).psprites[psp].state = StateRef::from_index(stnum);
             player.get_mut(&mut g.world.roster).psprites[psp].tics = state.tics;
             if state.misc1 != 0 {

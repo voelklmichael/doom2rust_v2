@@ -123,7 +123,7 @@ pub struct mapthing_t {
     pub type_0: i16,
     pub options: i16,
 }
-pub type spritenum_t = u32;
+pub type spritenum_t = usize;
 pub const SPR_TLP2: spritenum_t = 137;
 pub const SPR_TLMP: spritenum_t = 136;
 pub const SPR_BRS1: spritenum_t = 135;
@@ -262,7 +262,7 @@ pub const SPR_PISG: spritenum_t = 3;
 pub const SPR_PUNG: spritenum_t = 2;
 pub const SPR_SHTG: spritenum_t = 1;
 pub const SPR_TROO: spritenum_t = 0;
-pub type statenum_t = u32;
+pub type statenum_t = usize;
 pub const S_TECH2LAMP4: statenum_t = 966;
 pub const S_TECH2LAMP3: statenum_t = 965;
 pub const S_TECH2LAMP2: statenum_t = 964;
@@ -2133,7 +2133,7 @@ pub const KEY_F12: u8 = 0x80 + 0x58;
 pub const KEY_RSHIFT: u8 = 0x80 + 0x36;
 pub const KEY_RCTRL: u8 = 0x80 + 0x1d;
 pub const KEY_RALT: u8 = 0x80 + 0x38;
-pub type sfxenum_t = u32;
+pub type sfxenum_t = usize;
 pub const NUMSFX: sfxenum_t = 109;
 pub const sfx_radio: sfxenum_t = 108;
 pub const sfx_skeatk: sfxenum_t = 107;
