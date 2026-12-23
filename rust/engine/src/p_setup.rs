@@ -16,7 +16,6 @@ use crate::sim::Sim;
 use crate::types::MobjRef;
 use crate::types::SpecialRef;
 use crate::types::*;
-use crate::w_wad::{get_num_for_name, lump_vec};
 use serde::{Deserialize, Serialize};
 /// A line outside the level's lines (index `numlines`) holding `l`, for the engine's "fake" trigger lines
 /// (`junk` in vanilla); only its `tag` is used.
@@ -55,7 +54,7 @@ fn rdname(d: &[u8], o: usize) -> String {
     }
 }
 fn lump_count(g: &mut Sim, lump: usize, size: usize) -> (Vec<u8>, usize) {
-    let d = lump_vec(g.w_wad, lump);
+    let d = g.w_wad.lump_vec(lump);
     let n = d.len() / size;
     (d, n)
 }
@@ -269,7 +268,7 @@ pub fn load_side_defs(g: &mut Sim, lump: usize) {
     g.world.level.sides = v;
 }
 pub fn load_block_map(g: &mut Sim, lump: usize) {
-    let d = lump_vec(g.w_wad, lump);
+    let d = g.w_wad.lump_vec(lump);
     g.world.level.blockmaplump = (0..d.len() / 2).map(|i| rd16(&d, i * 2)).collect();
     let h = |i: usize| g.world.level.blockmaplump.get(i).copied().unwrap_or(0);
     let (ox, oy, w, ht) = (h(0), h(1), h(2), h(3));
@@ -385,7 +384,7 @@ fn pad_reject_array(g: &mut Sim, array: &mut [u8]) {
 }
 fn load_reject(g: &mut Sim, lumpnum: usize) {
     let minlength = (g.world.level.numsectors * g.world.level.numsectors).div_ceil(8);
-    let mut d = lump_vec(g.w_wad, lumpnum);
+    let mut d = g.w_wad.lump_vec(lumpnum);
     let lumplen = d.len();
     if lumplen < minlength {
         d.resize(minlength, 0);
@@ -416,7 +415,7 @@ pub fn setup_level(g: &mut GameState, episode: usize, map: usize, _playermask: i
     } else {
         ::alloc::format!("E{}M{}", episode, map)
     };
-    let lumpnum: usize = get_num_for_name(&g.w_wad, &lumpname_s);
+    let lumpnum: usize = g.w_wad.get_num_for_name(&lumpname_s);
     g.world.thinkers.leveltime = 0;
     load_block_map(&mut g.sim(), lumpnum + ML_BLOCKMAP);
     load_vertexes(&mut g.sim(), lumpnum + ML_VERTEXES);

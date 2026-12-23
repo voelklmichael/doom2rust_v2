@@ -30,7 +30,6 @@ use crate::types::{
     CF_GODMODE, FLOORSPEED, FRACUNIT, INT_MAX, MAXBUTTONS, ML_TWOSIDED, SFX_SWTCHN, SLOWDARK,
     TICRATE,
 };
-use crate::w_wad::check_num_for_name;
 #[derive(Copy, Clone)]
 pub struct Anim {
     pub istexture: bool,
@@ -59,7 +58,7 @@ pub fn init_pic_anims(g: &mut Sim) {
             picnum = texture_num_for_name(g, &endname);
             basepic = texture_num_for_name(g, &startname);
         } else {
-            if check_num_for_name(g.w_wad, &startname).is_none() {
+            if g.w_wad.check_num_for_name(&startname).is_none() {
                 i += 1;
                 continue;
             }

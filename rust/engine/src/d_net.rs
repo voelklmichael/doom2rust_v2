@@ -7,7 +7,6 @@ use crate::types::*;
 
 use crate::game::GameState;
 use crate::w_checksum::checksum_2;
-use crate::w_wad::check_num_for_name;
 fn player_quit_game(g: &mut GameState, player_num: usize) {
     let exitmsg = ::alloc::format!(
         "Player {} left the game",
@@ -70,7 +69,7 @@ fn init_connect_data(g: &mut GameState, connect_data: &mut NetConnectData) {
     connect_data.gamemission = g.doomstat.gamemission as i32;
     connect_data.lowres_turn = (g.config.record.is_some() && !g.config.longtics) as i32;
     connect_data.wad_sha1sum = checksum_2(g);
-    connect_data.is_freedoom = check_num_for_name(&g.w_wad, "FREEDOOM").is_some();
+    connect_data.is_freedoom = g.w_wad.check_num_for_name("FREEDOOM").is_some();
 }
 pub fn connect_net_game(g: &mut GameState) {
     let mut connect_data: NetConnectData = NetConnectData {

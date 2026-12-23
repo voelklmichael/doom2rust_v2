@@ -11,7 +11,6 @@ use crate::r_segs::render_masked_seg_range;
 use crate::renderer::Scene;
 use crate::types::SectorRef;
 use crate::types::*;
-use crate::w_wad::get_num_for_name;
 const MAX_SPRITE_FRAMES: usize = 29;
 
 /// A frame while its lumps are being collected.
@@ -140,7 +139,7 @@ fn build_sprite(g: &mut GameState, name: &'static str) -> Result<Spritedef, Stri
         // frame letter and rotation digit; characters before 'A' or '0' wrap to a bad value
         let part = |at: usize, zero: u8| lump_name[at].wrapping_sub(zero) as usize;
         let patched = if g.doomstat.modifiedgame {
-            get_num_for_name(&g.w_wad, &crate::cstr::name8(&lump_name))
+            g.w_wad.get_num_for_name(&crate::cstr::name8(&lump_name))
         } else {
             l
         };

@@ -91,78 +91,11 @@ pub fn name_key(name: &[u8]) -> [u8; 8] {
     }
     k
 }
-pub fn check_num_for_name(w: &Wad, name: &str) -> Option<usize> {
-    let nb = name.as_bytes();
-    if let Some(h) = &w.hash {
-        // the latest lump with this name wins (like the chained hash table of vanilla)
-        return h.get(&name_key(nb)).copied();
-    }
-    (0..w.lumps.len())
-        .rev()
-        .find(|&i| lumpname_matches(&w.lumps[i].name, nb))
-}
-pub fn get_num_for_name(w: &Wad, name: &str) -> usize {
-    check_num_for_name(w, name).unwrap_or_else(|| panic!("W_GetNumForName: {} not found!", name))
-}
-/// The bytes of a lump (shared, immutable).
-pub fn lump_data(w: &Wad, lump: usize) -> &[u8] {
-    if lump >= w.lumps.len() {
-        panic!("W_LumpData: {} >= numlumps", lump);
-    }
-    let l = &w.lumps[lump];
-    if (l.data.len() as i64) < l.size as i64 {
-        let msg = ::alloc::format!(
-            "W_ReadLump: only read {} of {} on lump {}",
-            l.data.len(),
-            l.size,
-            lump
-        );
-        panic!("{}", &msg);
-    }
-    &w.lumps[lump].data
-}
-/// A copy of a lump's bytes (for callers that keep mutating the game state while reading).
-pub fn lump_vec(w: &Wad, lump: usize) -> Vec<u8> {
-    lump_data(w, lump).to_vec()
-}
-pub fn lump_vec_name(w: &Wad, name: &str) -> Vec<u8> {
-    let n = get_num_for_name(w, name);
-    lump_vec(w, n)
-}
 /// Handle of a patch lump (the lump number); `PatchH::NONE` draws nothing.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct PatchH(pub usize);
 impl PatchH {
     pub const NONE: PatchH = PatchH(usize::MAX);
-}
-pub fn w_patch(w: &Wad, name: &str) -> PatchH {
-    PatchH(get_num_for_name(w, name))
-}
-pub fn patch_num(w: &Wad, lumpnum: usize) -> PatchH {
-    if lumpnum >= w.lumps.len() {
-        panic!("W_CacheLumpNum: {} >= numlumps", lumpnum);
-    }
-    PatchH(lumpnum)
-}
-fn patch_field(w: &Wad, p: PatchH, at: usize) -> i32 {
-    match w.lumps.get(p.0) {
-        Some(l) if l.data.len() >= at + 2 => {
-            i16::from_le_bytes([l.data[at], l.data[at + 1]]) as i32
-        }
-        _ => 0,
-    }
-}
-pub fn patch_width(w: &Wad, p: PatchH) -> i32 {
-    patch_field(w, p, 0)
-}
-pub fn patch_height(w: &Wad, p: PatchH) -> i32 {
-    patch_field(w, p, 2)
-}
-pub fn patch_leftoffset(w: &Wad, p: PatchH) -> i32 {
-    patch_field(w, p, 4)
-}
-pub fn patch_topoffset(w: &Wad, p: PatchH) -> i32 {
-    patch_field(w, p, 6)
 }
 pub fn generate_hash_table(g: &mut GameState) {
     let mut h = ::alloc::collections::BTreeMap::new();
@@ -173,7 +106,7 @@ pub fn generate_hash_table(g: &mut GameState) {
 }
 pub fn check_correct_iwad(g: &mut GameState, mission: GameMission) {
     for u in UNIQUE_LUMPS {
-        if mission != u.mission && check_num_for_name(&g.w_wad, u.lumpname).is_some() {
+        if mission != u.mission && g.w_wad.check_num_for_name(u.lumpname).is_some() {
             let msg = ::alloc::format!("\nYou are trying to use a {} IWAD file with the {}{} binary.\nThis isn't going to work.\nYou probably want to use the {}{} binary.", suggest_game_name(u.mission, GameMode::Indetermined), PROGRAM_PREFIX, game_mission_string(mission), PROGRAM_PREFIX, game_mission_string(u.mission));
             i_error(g, &msg);
         }
@@ -231,3 +164,74 @@ pub struct UniqueLump {
     pub lumpname: &'static str,
 }
 pub const PROGRAM_PREFIX: &str = "doomgeneric";
+
+impl Wad {
+    pub fn check_num_for_name(&self, name: &str) -> Option<usize> {
+        let nb = name.as_bytes();
+        if let Some(h) = &self.hash {
+            // the latest lump with this name wins (like the chained hash table of vanilla)
+            return h.get(&name_key(nb)).copied();
+        }
+        (0..self.lumps.len())
+            .rev()
+            .find(|&i| lumpname_matches(&self.lumps[i].name, nb))
+    }
+    pub fn get_num_for_name(&self, name: &str) -> usize {
+        self.check_num_for_name(name)
+            .unwrap_or_else(|| panic!("W_GetNumForName: {} not found!", name))
+    }
+    /// The bytes of a lump (shared, immutable).
+    pub fn lump_data(&self, lump: usize) -> &[u8] {
+        if lump >= self.lumps.len() {
+            panic!("W_LumpData: {} >= numlumps", lump);
+        }
+        let l = &self.lumps[lump];
+        if (l.data.len() as i64) < l.size as i64 {
+            let msg = ::alloc::format!(
+                "W_ReadLump: only read {} of {} on lump {}",
+                l.data.len(),
+                l.size,
+                lump
+            );
+            panic!("{}", &msg);
+        }
+        &self.lumps[lump].data
+    }
+    /// A copy of a lump's bytes (for callers that keep mutating the game state while reading).
+    pub fn lump_vec(&self, lump: usize) -> Vec<u8> {
+        self.lump_data(lump).to_vec()
+    }
+    pub fn lump_vec_name(&self, name: &str) -> Vec<u8> {
+        let n = self.get_num_for_name(name);
+        self.lump_vec(n)
+    }
+    pub fn patch(&self, name: &str) -> PatchH {
+        PatchH(self.get_num_for_name(name))
+    }
+    pub fn patch_num(&self, lumpnum: usize) -> PatchH {
+        if lumpnum >= self.lumps.len() {
+            panic!("W_CacheLumpNum: {} >= numlumps", lumpnum);
+        }
+        PatchH(lumpnum)
+    }
+    fn patch_field(&self, p: PatchH, at: usize) -> i32 {
+        match self.lumps.get(p.0) {
+            Some(l) if l.data.len() >= at + 2 => {
+                i16::from_le_bytes([l.data[at], l.data[at + 1]]) as i32
+            }
+            _ => 0,
+        }
+    }
+    pub fn patch_width(&self, p: PatchH) -> i32 {
+        self.patch_field(p, 0)
+    }
+    pub fn patch_height(&self, p: PatchH) -> i32 {
+        self.patch_field(p, 2)
+    }
+    pub fn patch_leftoffset(&self, p: PatchH) -> i32 {
+        self.patch_field(p, 4)
+    }
+    pub fn patch_topoffset(&self, p: PatchH) -> i32 {
+        self.patch_field(p, 6)
+    }
+}

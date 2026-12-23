@@ -4,14 +4,13 @@ use crate::host::SoundCmd;
 use crate::prelude::*;
 use crate::sim::Sim;
 use crate::types::*;
-use crate::w_wad::{check_num_for_name, lump_vec};
 /// Lump number of the `DS*` lump of sound `sfxinfo` (following its link), -1 if the WAD has none.
 pub fn get_sfx_lump_num(g: &mut Sim, sfxinfo: usize) -> Option<usize> {
     let src = g.sounds.s_sfx[sfxinfo].link.unwrap_or(sfxinfo);
     let name = g.sounds.s_sfx[src].name;
     let len = name.iter().position(|&c| c == 0).unwrap_or(name.len());
     let lump = format!("ds{}", String::from_utf8_lossy(&name[..len]));
-    check_num_for_name(g.w_wad, &lump)
+    g.w_wad.check_num_for_name(&lump)
 }
 pub fn update_sound_params(g: &mut GameState, channel: usize, vol: i32, sep: i32) {
     g.host.sound(SoundCmd::UpdateSfx { channel, vol, sep });
@@ -20,7 +19,7 @@ pub fn update_sound_params(g: &mut GameState, channel: usize, vol: i32, sep: i32
 pub fn i_start_sound(g: &mut Sim, sfxinfo: usize, channel: usize, vol: i32, sep: i32) -> usize {
     let lump = g.sounds.s_sfx[sfxinfo].lumpnum;
     if let Some(lump) = lump {
-        let data = lump_vec(g.w_wad, lump);
+        let data = g.w_wad.lump_vec(lump);
         g.host.sound(SoundCmd::StartSfx {
             channel,
             lump,
@@ -38,8 +37,8 @@ pub fn sound_is_playing(g: &mut Sim, channel: usize) -> bool {
     g.host.sfx_playing(channel)
 }
 pub fn init_music(g: &mut GameState) {
-    if check_num_for_name(&g.w_wad, "GENMIDI").is_some() {
-        let genmidi = crate::w_wad::lump_vec_name(&g.w_wad, "GENMIDI");
+    if g.w_wad.check_num_for_name("GENMIDI").is_some() {
+        let genmidi = g.w_wad.lump_vec_name("GENMIDI");
         g.host.sound(SoundCmd::InitMusic { genmidi: &genmidi });
     }
 }

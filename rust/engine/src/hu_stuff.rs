@@ -7,14 +7,14 @@ use crate::hu_lib::{
 use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::types::*;
-use crate::w_wad::{patch_height, w_patch, PatchH};
+use crate::w_wad::PatchH;
 
 use crate::game::GameState;
 use crate::s_sound::start_sound_no_origin;
 pub fn hu_init(g: &mut Overlay) {
     for (j, font) in (HU_FONTSTART..).zip(g.ui.hud.hu_font.iter_mut()) {
         let buffer_s: String = ::alloc::format!("STCFN{:03}", j);
-        *font = w_patch(g.w_wad, &buffer_s);
+        *font = g.w_wad.patch(&buffer_s);
     }
 }
 pub fn hu_stop(g: &mut Overlay) {
@@ -31,7 +31,7 @@ pub fn hu_start(g: &mut Overlay) {
     g.ui.hud.message_dontfuckwithme = false;
     g.ui.hud.message_nottobefuckedwith = false;
     g.ui.hud.chat_on = false;
-    let font_h = patch_height(g.w_wad, g.ui.hud.hu_font[0]);
+    let font_h = g.w_wad.patch_height(g.ui.hud.hu_font[0]);
     init_s_text(
         &mut g.ui.hud.w_message,
         HU_MSGX,
