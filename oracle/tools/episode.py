@@ -83,7 +83,12 @@ def play(m, prefix, start):
         fin = [r for r in res if full(r)]; alive = sorted((r for r in res if r.get('result') == 'timeout'), key=progress, reverse=True)
         dead = sum(r.get('result') == 'dead' for r in res); b = alive[0] if alive else fin[0] if fin else res[0]
         log(f'   E{ep}M{m} {states[0][1] - start + seg}: {len(alive)} alive, {dead} dead, {len(fin)} finished; best', *(f'{k}={b.get(k)}' for k in ('result', 'health', 'armor', 'bullets', 'shells', 'kills', 'items', 'touched')))
-        if fin: return sorted(fin, key=lambda r: score(r, start)), res
+        if fin:
+            fin.sort(key=lambda r: score(r, start))
+            for r in fin:       # the stretch ended before the next level began: play on through the intermission
+                if int(r['next']): return [r] + fin, res
+                q = run(m, r['file'] + '.txt', int(r['exit']) + 2, tries * 1000 + 999, 1500)
+                if int(q.get('next', 0)): r['next'] = q['next']; r['file'] = q['file']; return [r] + fin, res
         ends = [r for r in res if r.get('result') == 'exit']
         if len(ends) * 2 > len(res) and not end:          # left the level incomplete: the state before is fine, try again from there
             t = max(ends, key=lambda r: frac(r['kills'])[0]); log('   incomplete exits, most kills', t['kills'], t['par']); again = again + 1 if len(hist) == at else 1; at = len(hist); clean(res)

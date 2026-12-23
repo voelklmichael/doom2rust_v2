@@ -116,6 +116,7 @@ static int exit_normal(int s) { return secret_exit() ? s == 51 || s == 124 : s =
 static int exit_secret(int s) { return secret_exit() ? s == 11 || s == 52 : s == 51 || s == 124; }
 static int use_spec(int s)  // switch-type specials (S1/SR), excluding exits and doors
 {
+    if (s == 42 || s == 50) { static int nc = -1; if (nc < 0) nc = getenv("DG_BOT_NOCHEAT") != NULL; if (nc) return 0; }      // closes a door: nothing to win
     static const int r[] = {46,24,47,7,9,14,15,18,20,21,23,29,33,41,42,43,45,49,50,55,60,61,62,63,64,66,67,68,69,70,71,78,99,101,102,103,111,112,113,114,115,116,118,122,123,127,131,132,133,134,135,136,137,138,139,140};
     for (unsigned i = 0; i < sizeof r / sizeof *r; i++) if (r[i] == s) return 1;
     return 0;
@@ -242,6 +243,16 @@ typedef struct { int line, dest, end_room; double ax, ay, bx, by; } tele_t;
 static long cur_tic;
 static tele_t teles[256]; static int nteles;
 static int cell_of(int x, int y);
+static int nocheat(void);
+// a crusher start line whose floor is still to be raised by an unused one-time switch: a crusher blocks that switch for good
+static int crush_locked(int line)
+{
+    if (!nocheat() || !lines[line].tag || !lines[line].special) return 0;
+    for (int i = 0; i < numlines; i++) { int sp = lines[i].special; if (lines[i].tag == lines[line].tag && (sp == 18 || sp == 20 || sp == 14 || sp == 15 || sp == 101 || sp == 102 || sp == 23 || sp == 71 || sp == 55)) return 1; }
+    return 0;
+}
+static short sp_step[64];     // tics spent on the way to each manoeuvre, fights not counted
+static int crush_locks(void) { for (int i = 0; i < nteles; i++) if (teles[i].dest == -3 && crush_locked(teles[i].line)) return 1; return 0; }
 static void init_tele(void)
 {
     telec = calloc((size_t)gw * gh, 1); nteles = 0;
@@ -259,7 +270,7 @@ static void init_tele(void)
         if (cr) dest = -3;
         if (dest < 0 && !ex && !cr) continue;
         double ax = FI(lines[i].v1->x), ay = FI(lines[i].v1->y), dx = FI(lines[i].v2->x) - ax, dy = FI(lines[i].v2->y) - ay, len = hypot(dx, dy); int n = (int)(len / 4) + 1;
-        teles[nteles++] = (tele_t){i, dest, end_room, ax, ay, ax + dx, ay + dy}; int mark = ex ? 2 : cr ? 4 : 1;
+        teles[nteles++] = (tele_t){i, dest, end_room, ax, ay, ax + dx, ay + dy}; int mark = ex ? 2 : cr ? (crush_locked(i) ? 12 : 4) : 1;
         for (int k = 0; k <= n; k++) {
             int cx = (int)((ax + dx * k / n - gx0) / CS), cy = (int)((ay + dy * k / n - gy0) / CS);
             for (int y = cy - 2; y <= cy + 2; y++) for (int x = cx - 2; x <= cx + 2; x++) if (x >= 0 && y >= 0 && x < gw && y < gh) telec[IDX(x, y)] |= mark;
@@ -283,6 +294,22 @@ static long tele_go = -100;     // last tic the path wanted to go through a tele
 static int exit_ok;     // everything else is done: exit lines may be crossed
 static int *tvia;       // for a cell reached through a teleporter: the cell just behind the line
 static int grid_gen;
+static int nocheat(void);
+// crushers: planned as open, crossed only while the ceiling is high enough
+static unsigned char crush_s[2048]; static int crush_done;
+static int crush_top(int s)
+{
+    int top = 32767 << 16 >> 16; sector_t *sc = &sectors[s]; int lo = 1 << 30;
+    for (int j = 0; j < sc->linecount; j++) { line_t *l = sc->lines[j]; sector_t *o = l->frontsector == sc ? l->backsector : l->frontsector; if (o && o != sc && FI(o->ceilingheight) < lo) lo = FI(o->ceilingheight); }
+    (void)top; return lo > FI(sc->ceilingheight) && lo < (1 << 30) ? lo : FI(sc->ceilingheight);
+}
+static void find_crushers(void)
+{
+    crush_done = 1;
+    for (int i = 0; i < numlines; i++) { int sp = lines[i].special; if (sp != 6 && sp != 25 && sp != 73 && sp != 77 && sp != 141) continue;
+        for (int s = 0; s < numsectors && s < 2048; s++) if (lines[i].tag && sectors[s].tag == lines[i].tag) crush_s[s] = 1; }
+}
+static int crusher_moving(int s) { return s < 2048 && crush_s[s] && sectors[s].specialdata != NULL; }
 static void rebuild(void)
 {
     grid_gen++;
@@ -304,6 +331,8 @@ static void rebuild(void)
                 }
     }
     static const int ox[5] = {0, -16, 16, -16, 16}, oy[5] = {0, -16, -16, 16, 16};
+    if (nocheat() && !crush_done) find_crushers();
+    int locks = fast_mode() && nteles && crush_locks();
     static int *live, nlive;    // cells inside the map (reachable from any thing without crossing a wall); the void is skipped
     if (!live) {
         size_t n = (size_t)gw * gh; unsigned char *seen = calloc(n, 1); live = malloc(n * sizeof *live);
@@ -332,6 +361,7 @@ static void rebuild(void)
                     if (door_key[s] < 3 && !have_key(door_key[s])) bad = 1;
                     isdoor = 1; ce = FI(open_ceil[s]);
                 }
+                if (nocheat() && crusher_moving(s)) ce = crush_top(s);
                 if (lift_s[s]) { lift = 1; f = FI(lift_low[s]); }
                 if (f > maxf) maxf = f;
                 if (ce < minc) minc = ce;
@@ -339,6 +369,7 @@ static void rebuild(void)
             flr[c] = (short)maxf; cmin[c] = (short)minc; cfl[c] = (short)FI(sectors[samp[c * 5]].floorheight);
             if (blk[c] || bad || minc - maxf < 56) continue;
             if (fast_mode() && !exit_ok && (telec[c] & 2)) continue;
+            if (locks && (telec[c] & 8)) continue;
             okc[c] = 1; doorc[c] = isdoor | (lift << 1);
     }
 }
@@ -770,7 +801,7 @@ static long fight_until; static mobj_t *fight_target;
 static mobj_t *aim_mo; static int aim_hold;
 static int timed_run;      // full speed, no shooting stops
 static int in_end_room(void) { return nocheat() && players[consoleplayer].mo->subsector->sector->special == 11; }
-static long leave_until; static mobj_t *last_target;
+static long leave_until, crush_wait = -100; static mobj_t *last_target;
 static long retreat_until; static mobj_t *retreat_from;
 static void aim_update(long tic)
 {
@@ -867,7 +898,16 @@ static void drive(long tic, double tx, double ty, double vmax)
         }
     }
     double a = (double)mo->angle * 2 * M_PI / 4294967296.0, ca = cos(a), sa = sin(a);
-    if (!exit_ok && nteles && hypot(mx, my) > 1) { int q = tele_cross(px, py, px + mx * 7, py + my * 7); if (q >= 0 && teles[q].dest == -1) wx = wy = 0; }   // do not slide over an exit
+    if (!exit_ok && nteles && hypot(mx, my) > 1) { int q = tele_cross(px, py, px + mx * 7, py + my * 7); if (q >= 0 && (teles[q].dest == -1 || (teles[q].dest == -3 && crush_locked(teles[q].line)))) wx = wy = 0; }   // do not slide over an exit
+    if (nocheat() && (wx != 0 || wy != 0)) {      // a crusher ahead: wait until it is up
+        double wl = hypot(wx, wy); int here = (int)(mo->subsector->sector - sectors);
+        if (!crusher_moving(here)) for (double q = 18; q <= 46; q += 7) {
+            sector_t *cs = sector_at(px + wx / wl * q, py + wy / wl * q); if (!crusher_moving((int)(cs - sectors))) continue;
+            ceiling_t *ct = cs->specialdata; int gap = FI(cs->ceilingheight - cs->floorheight), top = FI(ct->topheight - cs->floorheight), stopped = ct->direction == 0;
+            if (stopped ? gap < 56 : ct->direction < 0 ? gap < 96 && gap < top - 4 : gap < 74 && gap < top - 6) { wx = wy = 0; crush_wait = tic; }
+            break;
+        }
+    }
     if (nocheat() && nteles && tic - tele_go > 3 && hypot(mx, my) > 2) { int q = tele_cross(px, py, px + mx * 10, py + my * 10); if (q >= 0 && teles[q].dest >= 0) { wx *= 0.15; wy *= 0.15; } }      // nor into a teleporter
     int bf = 0, bs = 0; double be = 1e18;
     for (int f = -1; f <= 1; f++) for (int r = -1; r <= 1; r++) {   // r: +1 = strafe right
@@ -1491,8 +1531,7 @@ fast_goal:
         for (int i = 0; i < numlines && i < 8192; i++) nl += nocheat() ? !lines[i].special : line_tried[i];      // really used up triggers
         if (last_lines >= 0 && nl > last_lines && resets < 200) { resets++; memset(lift_dead, 0, sizeof lift_dead); grid_gen++; memset(tried, 0, sizeof tried); memset(oneway_item, 0, sizeof oneway_item); memset(oneway_line, 0, sizeof oneway_line); memset(sp_item, 0, sizeof sp_item); memset(sp_mon, 0, sizeof sp_mon); for (int i = 0; i < nmons; i++) mons[i].fails = 0; }   // a trigger was used: everything may be reachable now
         last_lines = nl;
-        static short sp_step[12];
-        if (nocheat() && goal_kind == G_STEP && ++sp_step[goal_idx] > 700) { steps[goal_idx].done = 1; goal_kind = G_NONE; next_plan = 0; return; }
+        if (nocheat() && goal_kind == G_STEP && goal_idx < 64 && !aim_mo && ++sp_step[goal_idx] > 2000) { steps[goal_idx].done = 1; goal_kind = G_NONE; next_plan = 0; return; }
         if (goal_kind == G_ITEM && ++sp_item[goal_idx] > 1000) { tried[goal_idx] = 1; if (nocheat()) { forced_item = forced_line = -1; forced_lift = -1; } goal_kind = G_NONE; next_plan = 0; return; }
         if (goal_kind == G_KILL && ++sp_mon[goal_idx] > 1000 + mons[goal_idx].mo->info->spawnhealth) { mons[goal_idx].fails = 9; goal_kind = G_NONE; next_plan = 0; return; }
         if ((goal_kind == G_USE || goal_kind == G_WALK) && goal_idx < 8192 && ++sp_line[goal_idx] > 1200) { sp_line[goal_idx] = 600; line_tried[goal_idx] = 1; walking = 0; forced_line = -1; goal_kind = G_NONE; next_plan = 0; return; }
@@ -1559,6 +1598,10 @@ fast_goal:
         if (walk_s0 * side < -10 || (exact != exact0 && plan_rush_next())) { forced_line = -1; line_tried[goal_idx] = 1; walking = 0; goal_kind = G_NONE; next_plan = 0; wait_until = tic + 2; return; }
         steer(tic, mx - walk_s0 * nx * 30, my - walk_s0 * ny * 30, 0, 1);
         return;
+    }
+    if (nocheat() && goal_kind == G_EXIT_WALK && hypot(goal_fx - px, goal_fy - py) < 40) {      // walk over the line, not up to it
+        double l = hypot(goal_fx - px, goal_fy - py) + 0.01, ux = (goal_fx - px) / l, uy = (goal_fy - py) / l; if (l < 3) { ux = 1; uy = 0; }
+        exit_ok = 1; tele_go = tic; drive(tic, goal_fx + ux * 50, goal_fy + uy * 50, 16); return;
     }
     if (at_goal && goal_kind == G_EXIT_WALK) { goal_kind = G_NONE; return; }
     emit(tic, 0, KEY_USE);
@@ -1656,7 +1699,7 @@ fast_goal:
       } else lift_on_since = -1; }
     if (tic - lastpos_tic >= 20) {
         double moved = hypot(px - lastx, py - lasty);
-        if (moved < 6 && fwd_cnt >= 14 && tic >= wait_until + 20) {
+        if (moved < 6 && fwd_cnt >= 14 && tic - crush_wait > 25 && tic >= wait_until + 20) {
             stuck_stage++;
             if (botlog) {
                 fprintf(botlog, "# %ld stuck stage %d at %.0f %.0f ang=%.0f goal=%d/%d\n", tic, stuck_stage, px, py, BAM2DEG(mo->angle), goal_kind, goal_idx);
@@ -1809,9 +1852,11 @@ static void save_state(void)
     const char *f = getenv("DG_BOT_STATEOUT"); FILE *o = f ? fopen(f, "w") : NULL; if (!o) return;
     for (int i = 0; i < numlines && i < 8192; i++) if (line_tried[i]) fprintf(o, "L %d 0 0\n", i);
     for (int i = 0; i < nsteps; i++) fprintf(o, "S %d %d %d\n", i, steps[i].done, steps[i].tries);
+    for (int i = 0; i < nsteps && i < 64; i++) if (sp_step[i]) fprintf(o, "N %d %d 0\n", i, sp_step[i]);
     for (int i = 0; i < ntimed; i++) fprintf(o, "T %d %d %d\n", i, timed[i].done, timed[i].tries);
     for (int i = 0; i < nitems; i++) if (!items[i].done && item_later[i]) fprintf(o, "I %d %d %d\n", items[i].x, items[i].y, items[i].type);
     for (int i = 0; i < nitems; i++) if (!items[i].done && (sp_item[i] || tried[i])) { fprintf(o, "P %d %d %d\n", items[i].x, items[i].y, items[i].type); fprintf(o, "Q %d %d 0\n", tried[i] ? 9999 : sp_item[i], 0); }
+    for (int i = 0; i < nmons; i++) if (mon_alive(mons[i].mo) && (mons[i].fails || sp_mon[i])) fprintf(o, "K %d %d %d\nk %d 0 0\n", FI(mons[i].mo->x), FI(mons[i].mo->y), mons[i].fails, sp_mon[i]);
     for (int i = 0; i < numlines && i < 8192; i++) if (sp_line[i]) fprintf(o, "M %d %d 0\n", i, sp_line[i]);
     fclose(o);
 }
@@ -1819,11 +1864,14 @@ static void load_state(void)
 {
     const char *f = getenv("DG_BOT_STATEIN"); FILE *o = f ? fopen(f, "r") : NULL; if (!o) return;
     if (!plan_loaded) { rebuild(); plan_pick(cell_of(FI(players[consoleplayer].mo->x), FI(players[consoleplayer].mo->y)), 0); goal_kind = G_NONE; }
-    char k; int a, b, c, pi = -1;
+    char k; int a, b, c, pi = -1, km = -1;
     while (fscanf(o, " %c %d %d %d", &k, &a, &b, &c) == 4) {
         if (k == 'L' && a < 8192) line_tried[a] = 1;
         else if (k == 'S' && a < nsteps) { steps[a].done = b; steps[a].tries = c; }
         else if (k == 'T' && a < ntimed) { timed[a].done = b; timed[a].tries = c; }
+        else if (k == 'K') { km = -1; for (int i = 0; i < nmons; i++) if (mon_alive(mons[i].mo) && abs(FI(mons[i].mo->x) - a) < 24 && abs(FI(mons[i].mo->y) - b) < 24) { km = i; mons[i].fails = c; break; } }
+        else if (k == 'k' && km >= 0 && km < 512) sp_mon[km] = a;
+        else if (k == 'N' && a < 64) sp_step[a] = b;
         else if (k == 'M' && a < 8192) sp_line[a] = b;
         else if (k == 'P') { pi = -1; for (int i = 0; i < nitems; i++) if (items[i].x == a && items[i].y == b && items[i].type == c) pi = i; }
         else if (k == 'Q' && pi >= 0) { if (a == 9999) tried[pi] = 1; else sp_item[pi] = a; }
