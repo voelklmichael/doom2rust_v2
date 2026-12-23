@@ -1,17 +1,17 @@
 //! Wall switch textures and button handling (C: p_switch.c).
-use crate::g_game::{G_ExitLevel, G_SecretExitLevel};
-use crate::p_ceilng::EV_DoCeiling;
-use crate::p_doors::{EV_DoDoor, EV_DoLockedDoor, EV_VerticalDoor};
-use crate::p_floor::{EV_BuildStairs, EV_DoFloor};
-use crate::p_lights::EV_LightTurnOn;
-use crate::p_plats::EV_DoPlat;
-use crate::p_spec::EV_DoDonut;
+use crate::g_game::{exit_level, secret_exit_level};
+use crate::p_ceilng::ev_do_ceiling;
+use crate::p_doors::{ev_do_door, ev_do_locked_door, ev_vertical_door};
+use crate::p_floor::{ev_build_stairs, ev_do_floor};
+use crate::p_lights::ev_light_turn_on;
+use crate::p_plats::ev_do_plat;
+use crate::p_spec::ev_do_donut;
 use crate::prelude::*;
-use crate::r_data::R_TextureNumForName;
-use crate::s_sound::{S_StartSound, SoundOrigin};
+use crate::r_data::texture_num_for_name;
+use crate::s_sound::{s_start_sound, SoundOrigin};
 use crate::sim::Sim;
 use crate::types::*;
-pub fn P_InitSwitchList(g: &mut Sim) {
+pub fn init_switch_list(g: &mut Sim) {
     let mut episode: i32 = 1;
     if g.doomstat.gamemode == registered || g.doomstat.gamemode == retail {
         episode = 2;
@@ -32,20 +32,20 @@ pub fn P_InitSwitchList(g: &mut Sim) {
                     String::from_utf8_lossy(&n[..n.iter().position(|&c| c == 0).unwrap_or(n.len())])
                         .into_owned()
                 };
-                g.world.switches.switchlist[index as usize] = R_TextureNumForName(g, &name);
+                g.world.switches.switchlist[index as usize] = texture_num_for_name(g, &name);
                 let name = {
                     let n = ALPHSWITCHLIST[i as usize].name2;
                     String::from_utf8_lossy(&n[..n.iter().position(|&c| c == 0).unwrap_or(n.len())])
                         .into_owned()
                 };
-                g.world.switches.switchlist[index as usize + 1] = R_TextureNumForName(g, &name);
+                g.world.switches.switchlist[index as usize + 1] = texture_num_for_name(g, &name);
                 index += 2;
             }
             i += 1;
         }
     }
 }
-pub fn P_StartButton(g: &mut Sim, line: LineRef, w: bwhere_e, texture: i32, time: i32) {
+pub fn start_button(g: &mut Sim, line: LineRef, w: bwhere_e, texture: i32, time: i32) {
     for i in 0..MAXBUTTONS {
         if g.world.switches.buttonlist[i].btimer != 0 && g.world.switches.buttonlist[i].line == line
         {
@@ -65,7 +65,7 @@ pub fn P_StartButton(g: &mut Sim, line: LineRef, w: bwhere_e, texture: i32, time
     }
     panic!("P_StartButton: no button slots left!");
 }
-pub fn P_ChangeSwitchTexture(g: &mut Sim, line: LineRef, useAgain: i32) {
+pub fn change_switch_texture(g: &mut Sim, line: LineRef, useAgain: i32) {
     if useAgain == 0 {
         line.get_mut(&mut g.world.level).special = 0;
     }
@@ -78,14 +78,14 @@ pub fn P_ChangeSwitchTexture(g: &mut Sim, line: LineRef, useAgain: i32) {
     }
     for i in 0..g.world.switches.numswitches * 2 {
         if g.world.switches.switchlist[i as usize] == texTop {
-            S_StartSound(g, g.world.switches.buttonlist[0].soundorg, sound);
+            s_start_sound(g, g.world.switches.buttonlist[0].soundorg, sound);
             {
                 let side = line.get(&g.world.level).side(0);
                 let value = g.world.switches.switchlist[(i ^ 1) as usize] as i16;
                 g.world.level.sides[side].toptexture = value;
             }
             if useAgain != 0 {
-                P_StartButton(
+                start_button(
                     g,
                     line,
                     top,
@@ -95,14 +95,14 @@ pub fn P_ChangeSwitchTexture(g: &mut Sim, line: LineRef, useAgain: i32) {
             }
             return;
         } else if g.world.switches.switchlist[i as usize] == texMid {
-            S_StartSound(g, g.world.switches.buttonlist[0].soundorg, sound);
+            s_start_sound(g, g.world.switches.buttonlist[0].soundorg, sound);
             {
                 let side = line.get(&g.world.level).side(0);
                 let value = g.world.switches.switchlist[(i ^ 1) as usize] as i16;
                 g.world.level.sides[side].midtexture = value;
             }
             if useAgain != 0 {
-                P_StartButton(
+                start_button(
                     g,
                     line,
                     middle,
@@ -112,14 +112,14 @@ pub fn P_ChangeSwitchTexture(g: &mut Sim, line: LineRef, useAgain: i32) {
             }
             return;
         } else if g.world.switches.switchlist[i as usize] == texBot {
-            S_StartSound(g, g.world.switches.buttonlist[0].soundorg, sound);
+            s_start_sound(g, g.world.switches.buttonlist[0].soundorg, sound);
             {
                 let side = line.get(&g.world.level).side(0);
                 let value = g.world.switches.switchlist[(i ^ 1) as usize] as i16;
                 g.world.level.sides[side].bottomtexture = value;
             }
             if useAgain != 0 {
-                P_StartButton(
+                start_button(
                     g,
                     line,
                     bottom,
@@ -133,7 +133,7 @@ pub fn P_ChangeSwitchTexture(g: &mut Sim, line: LineRef, useAgain: i32) {
 }
 /// Does what the special of `line` is for when `thing` presses it from `side`; false if it
 /// cannot be used that way.
-pub fn P_UseSpecialLine(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -> bool {
+pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -> bool {
     let special = line.get(&g.world.level).special;
     if side != 0 && special != 124 {
         return false;
@@ -148,80 +148,80 @@ pub fn P_UseSpecialLine(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -
     let (worked, again) = match special {
         // doors opened by hand
         1 | 26 | 27 | 28 | 31 | 32 | 33 | 34 | 117 | 118 => {
-            EV_VerticalDoor(g, line, thing);
+            ev_vertical_door(g, line, thing);
             return true;
         }
         11 => {
-            P_ChangeSwitchTexture(g, line, 0);
-            G_ExitLevel(g);
+            change_switch_texture(g, line, 0);
+            exit_level(g);
             return true;
         }
         51 => {
-            P_ChangeSwitchTexture(g, line, 0);
-            G_SecretExitLevel(g);
+            change_switch_texture(g, line, 0);
+            secret_exit_level(g);
             return true;
         }
         138 => {
-            EV_LightTurnOn(g, line, 255);
-            P_ChangeSwitchTexture(g, line, 1);
+            ev_light_turn_on(g, line, 255);
+            change_switch_texture(g, line, 1);
             return true;
         }
         139 => {
-            EV_LightTurnOn(g, line, 35);
-            P_ChangeSwitchTexture(g, line, 1);
+            ev_light_turn_on(g, line, 35);
+            change_switch_texture(g, line, 1);
             return true;
         }
-        133 | 135 | 137 => (EV_DoLockedDoor(g, line, vld_blazeOpen, thing), 0),
-        99 | 134 | 136 => (EV_DoLockedDoor(g, line, vld_blazeOpen, thing), 1),
+        133 | 135 | 137 => (ev_do_locked_door(g, line, vld_blazeOpen, thing), 0),
+        99 | 134 | 136 => (ev_do_locked_door(g, line, vld_blazeOpen, thing), 1),
         // used once
-        7 => (EV_BuildStairs(g, line, build8), 0),
-        9 => (EV_DoDonut(g, line), 0),
-        14 => (EV_DoPlat(g, line, raiseAndChange, 32), 0),
-        15 => (EV_DoPlat(g, line, raiseAndChange, 24), 0),
-        18 => (EV_DoFloor(g, line, raiseFloorToNearest), 0),
-        20 => (EV_DoPlat(g, line, raiseToNearestAndChange, 0), 0),
-        21 => (EV_DoPlat(g, line, downWaitUpStay, 0), 0),
-        23 => (EV_DoFloor(g, line, lowerFloorToLowest), 0),
-        29 => (EV_DoDoor(g, line, vld_normal), 0),
-        41 => (EV_DoCeiling(g, line, lowerToFloor), 0),
-        49 => (EV_DoCeiling(g, line, crushAndRaise), 0),
-        50 => (EV_DoDoor(g, line, vld_close), 0),
-        55 => (EV_DoFloor(g, line, raiseFloorCrush), 0),
-        71 => (EV_DoFloor(g, line, turboLower), 0),
-        101 => (EV_DoFloor(g, line, raiseFloor), 0),
-        102 => (EV_DoFloor(g, line, lowerFloor), 0),
-        103 => (EV_DoDoor(g, line, vld_open), 0),
-        111 => (EV_DoDoor(g, line, vld_blazeRaise), 0),
-        112 => (EV_DoDoor(g, line, vld_blazeOpen), 0),
-        113 => (EV_DoDoor(g, line, vld_blazeClose), 0),
-        122 => (EV_DoPlat(g, line, blazeDWUS, 0), 0),
-        127 => (EV_BuildStairs(g, line, turbo16), 0),
-        131 => (EV_DoFloor(g, line, raiseFloorTurbo), 0),
-        140 => (EV_DoFloor(g, line, raiseFloor512), 0),
+        7 => (ev_build_stairs(g, line, build8), 0),
+        9 => (ev_do_donut(g, line), 0),
+        14 => (ev_do_plat(g, line, raiseAndChange, 32), 0),
+        15 => (ev_do_plat(g, line, raiseAndChange, 24), 0),
+        18 => (ev_do_floor(g, line, raiseFloorToNearest), 0),
+        20 => (ev_do_plat(g, line, raiseToNearestAndChange, 0), 0),
+        21 => (ev_do_plat(g, line, downWaitUpStay, 0), 0),
+        23 => (ev_do_floor(g, line, lowerFloorToLowest), 0),
+        29 => (ev_do_door(g, line, vld_normal), 0),
+        41 => (ev_do_ceiling(g, line, lowerToFloor), 0),
+        49 => (ev_do_ceiling(g, line, crushAndRaise), 0),
+        50 => (ev_do_door(g, line, vld_close), 0),
+        55 => (ev_do_floor(g, line, raiseFloorCrush), 0),
+        71 => (ev_do_floor(g, line, turboLower), 0),
+        101 => (ev_do_floor(g, line, raiseFloor), 0),
+        102 => (ev_do_floor(g, line, lowerFloor), 0),
+        103 => (ev_do_door(g, line, vld_open), 0),
+        111 => (ev_do_door(g, line, vld_blazeRaise), 0),
+        112 => (ev_do_door(g, line, vld_blazeOpen), 0),
+        113 => (ev_do_door(g, line, vld_blazeClose), 0),
+        122 => (ev_do_plat(g, line, blazeDWUS, 0), 0),
+        127 => (ev_build_stairs(g, line, turbo16), 0),
+        131 => (ev_do_floor(g, line, raiseFloorTurbo), 0),
+        140 => (ev_do_floor(g, line, raiseFloor512), 0),
         // buttons
-        42 => (EV_DoDoor(g, line, vld_close), 1),
-        43 => (EV_DoCeiling(g, line, lowerToFloor), 1),
-        45 => (EV_DoFloor(g, line, lowerFloor), 1),
-        60 => (EV_DoFloor(g, line, lowerFloorToLowest), 1),
-        61 => (EV_DoDoor(g, line, vld_open), 1),
-        62 => (EV_DoPlat(g, line, downWaitUpStay, 1), 1),
-        63 => (EV_DoDoor(g, line, vld_normal), 1),
-        64 => (EV_DoFloor(g, line, raiseFloor), 1),
-        65 => (EV_DoFloor(g, line, raiseFloorCrush), 1),
-        66 => (EV_DoPlat(g, line, raiseAndChange, 24), 1),
-        67 => (EV_DoPlat(g, line, raiseAndChange, 32), 1),
-        68 => (EV_DoPlat(g, line, raiseToNearestAndChange, 0), 1),
-        69 => (EV_DoFloor(g, line, raiseFloorToNearest), 1),
-        70 => (EV_DoFloor(g, line, turboLower), 1),
-        114 => (EV_DoDoor(g, line, vld_blazeRaise), 1),
-        115 => (EV_DoDoor(g, line, vld_blazeOpen), 1),
-        116 => (EV_DoDoor(g, line, vld_blazeClose), 1),
-        123 => (EV_DoPlat(g, line, blazeDWUS, 0), 1),
-        132 => (EV_DoFloor(g, line, raiseFloorTurbo), 1),
+        42 => (ev_do_door(g, line, vld_close), 1),
+        43 => (ev_do_ceiling(g, line, lowerToFloor), 1),
+        45 => (ev_do_floor(g, line, lowerFloor), 1),
+        60 => (ev_do_floor(g, line, lowerFloorToLowest), 1),
+        61 => (ev_do_door(g, line, vld_open), 1),
+        62 => (ev_do_plat(g, line, downWaitUpStay, 1), 1),
+        63 => (ev_do_door(g, line, vld_normal), 1),
+        64 => (ev_do_floor(g, line, raiseFloor), 1),
+        65 => (ev_do_floor(g, line, raiseFloorCrush), 1),
+        66 => (ev_do_plat(g, line, raiseAndChange, 24), 1),
+        67 => (ev_do_plat(g, line, raiseAndChange, 32), 1),
+        68 => (ev_do_plat(g, line, raiseToNearestAndChange, 0), 1),
+        69 => (ev_do_floor(g, line, raiseFloorToNearest), 1),
+        70 => (ev_do_floor(g, line, turboLower), 1),
+        114 => (ev_do_door(g, line, vld_blazeRaise), 1),
+        115 => (ev_do_door(g, line, vld_blazeOpen), 1),
+        116 => (ev_do_door(g, line, vld_blazeClose), 1),
+        123 => (ev_do_plat(g, line, blazeDWUS, 0), 1),
+        132 => (ev_do_floor(g, line, raiseFloorTurbo), 1),
         _ => return true,
     };
     if worked != 0 {
-        P_ChangeSwitchTexture(g, line, again);
+        change_switch_texture(g, line, again);
     }
     true
 }

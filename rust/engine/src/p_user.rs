@@ -1,12 +1,12 @@
 //! Player movement, view bobbing and per-tic player thinking (C: p_user.c).
-use crate::p_map::P_UseLines;
-use crate::p_mobj::P_SetMobjState;
-use crate::p_pspr::P_MovePsprites;
-use crate::p_spec::P_PlayerInSpecialSector;
-use crate::r_main::R_PointToAngle2;
+use crate::p_map::use_lines;
+use crate::p_mobj::set_mobj_state;
+use crate::p_pspr::move_psprites;
+use crate::p_spec::player_in_special_sector;
+use crate::r_main::point_to_angle2;
 use crate::sim::Sim;
 use crate::types::*;
-pub fn P_Thrust(g: &mut Sim, player: PlayerRef, angle: Angle, move_0: Fixed) {
+pub fn p_thrust(g: &mut Sim, player: PlayerRef, angle: Angle, move_0: Fixed) {
     g.world
         .thinkers
         .mobj_mut(player.get(&g.world.roster).mo)
@@ -16,7 +16,7 @@ pub fn P_Thrust(g: &mut Sim, player: PlayerRef, angle: Angle, move_0: Fixed) {
         .mobj_mut(player.get(&g.world.roster).mo)
         .momy += move_0 * angle.sin();
 }
-pub fn P_CalcHeight(g: &mut Sim, player: PlayerRef) {
+pub fn calc_height(g: &mut Sim, player: PlayerRef) {
     player.get_mut(&mut g.world.roster).bob =
         (g.world.thinkers.mobj(player.get(&g.world.roster).mo).momx
             * g.world.thinkers.mobj(player.get(&g.world.roster).mo).momx)
@@ -90,7 +90,7 @@ pub fn P_CalcHeight(g: &mut Sim, player: PlayerRef) {
             - 4 * FRACUNIT;
     }
 }
-pub fn P_MovePlayer(g: &mut Sim, player: PlayerRef) {
+pub fn move_player(g: &mut Sim, player: PlayerRef) {
     g.world
         .thinkers
         .mobj_mut(player.get(&g.world.roster).mo)
@@ -105,7 +105,7 @@ pub fn P_MovePlayer(g: &mut Sim, player: PlayerRef) {
     g.world.user.onground = g.world.thinkers.mobj(player.get(&g.world.roster).mo).z
         <= g.world.thinkers.mobj(player.get(&g.world.roster).mo).floorz;
     if player.get(&g.world.roster).cmd.forwardmove as i32 != 0 && g.world.user.onground {
-        P_Thrust(
+        p_thrust(
             g,
             player,
             g.world.thinkers.mobj(player.get(&g.world.roster).mo).angle,
@@ -113,7 +113,7 @@ pub fn P_MovePlayer(g: &mut Sim, player: PlayerRef) {
         );
     }
     if player.get(&g.world.roster).cmd.sidemove as i32 != 0 && g.world.user.onground {
-        P_Thrust(
+        p_thrust(
             g,
             player,
             g.world
@@ -129,11 +129,11 @@ pub fn P_MovePlayer(g: &mut Sim, player: PlayerRef) {
         && g.world.thinkers.mobj(player.get(&g.world.roster).mo).state
             == StateRef::from_index(S_PLAY)
     {
-        P_SetMobjState(g, player.get(&g.world.roster).mo, S_PLAY_RUN1);
+        set_mobj_state(g, player.get(&g.world.roster).mo, S_PLAY_RUN1);
     }
 }
-pub fn P_DeathThink(g: &mut Sim, player: PlayerRef) {
-    P_MovePsprites(g, player);
+pub fn death_think(g: &mut Sim, player: PlayerRef) {
+    move_psprites(g, player);
     if player.get(&g.world.roster).viewheight > 6 * FRACUNIT {
         player.get_mut(&mut g.world.roster).viewheight -= FRACUNIT;
     }
@@ -143,12 +143,12 @@ pub fn P_DeathThink(g: &mut Sim, player: PlayerRef) {
     player.get_mut(&mut g.world.roster).deltaviewheight = Fixed(0);
     g.world.user.onground = g.world.thinkers.mobj(player.get(&g.world.roster).mo).z
         <= g.world.thinkers.mobj(player.get(&g.world.roster).mo).floorz;
-    P_CalcHeight(g, player);
+    calc_height(g, player);
     if !!g.world.thinkers.alive(player.get(&g.world.roster).attacker)
         && player.get(&g.world.roster).attacker.ptr(&g.world.thinkers)
             != player.get(&g.world.roster).mo.ptr(&g.world.thinkers)
     {
-        let angle: Angle = R_PointToAngle2(
+        let angle: Angle = point_to_angle2(
             g.world.thinkers.mobj(player.get(&g.world.roster).mo).x,
             g.world.thinkers.mobj(player.get(&g.world.roster).mo).y,
             g.world
@@ -198,7 +198,7 @@ pub fn P_DeathThink(g: &mut Sim, player: PlayerRef) {
         player.get_mut(&mut g.world.roster).playerstate = PST_REBORN;
     }
 }
-pub fn P_PlayerThink(g: &mut Sim, player: PlayerRef) {
+pub fn player_think(g: &mut Sim, player: PlayerRef) {
     if player.get(&g.world.roster).cheats & CF_NOCLIP != 0 {
         g.world
             .thinkers
@@ -220,7 +220,7 @@ pub fn P_PlayerThink(g: &mut Sim, player: PlayerRef) {
             .flags &= !(MF_JUSTATTACKED);
     }
     if player.get(&g.world.roster).playerstate == PST_DEAD {
-        P_DeathThink(g, player);
+        death_think(g, player);
         return;
     }
     if g.world
@@ -234,9 +234,9 @@ pub fn P_PlayerThink(g: &mut Sim, player: PlayerRef) {
             .mobj_mut(player.get(&g.world.roster).mo)
             .reactiontime -= 1;
     } else {
-        P_MovePlayer(g, player);
+        move_player(g, player);
     }
-    P_CalcHeight(g, player);
+    calc_height(g, player);
     if g.world
         .thinkers
         .mobj(player.get(&g.world.roster).mo)
@@ -247,7 +247,7 @@ pub fn P_PlayerThink(g: &mut Sim, player: PlayerRef) {
         .special
         != 0
     {
-        P_PlayerInSpecialSector(g, player);
+        player_in_special_sector(g, player);
     }
     if player.get(&g.world.roster).cmd.buttons & BT_SPECIAL != 0 {
         player.get_mut(&mut g.world.roster).cmd.buttons = 0;
@@ -279,13 +279,13 @@ pub fn P_PlayerThink(g: &mut Sim, player: PlayerRef) {
     }
     if player.get(&g.world.roster).cmd.buttons & BT_USE != 0 {
         if !player.get(&g.world.roster).usedown {
-            P_UseLines(g, player);
+            use_lines(g, player);
             player.get_mut(&mut g.world.roster).usedown = true;
         }
     } else {
         player.get_mut(&mut g.world.roster).usedown = false;
     }
-    P_MovePsprites(g, player);
+    move_psprites(g, player);
     if player.get(&g.world.roster).powers[pw_strength] != 0 {
         player.get_mut(&mut g.world.roster).powers[pw_strength] += 1;
     }

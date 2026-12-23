@@ -1,7 +1,7 @@
 //! Video backend stub: palette and framebuffer blit (C: i_video.c).
 use crate::game::GameState;
-use crate::i_input::I_GetEvent;
-use crate::i_system::I_Error;
+use crate::i_input::get_event;
+use crate::i_system::i_error;
 use crate::prelude::*;
 use crate::types::*;
 impl color {
@@ -55,7 +55,7 @@ pub fn cmap_to_fb(g: &GameState, out: &mut [u8], inp: &[u8]) -> usize {
     at
 }
 #[allow(deprecated)]
-pub fn I_InitGraphics(g: &mut GameState) {
+pub fn init_graphics(g: &mut GameState) {
     g.i_video.s_Fb = FB_ScreenInfo::default();
     g.i_video.s_Fb.xres = DOOMGENERIC_RESX as u32;
     g.i_video.s_Fb.yres = DOOMGENERIC_RESY as u32;
@@ -99,18 +99,18 @@ pub fn I_InitGraphics(g: &mut GameState) {
     // legacy raw view of the same buffer for code that has not been converted yet
     // (the Vec is never resized, so the pointer stays valid)
     g.i_video.screenvisible = true;
-    crate::i_input::I_InitInput();
+    crate::i_input::init_input();
 }
-pub fn I_StartFrame() {}
-pub fn I_StartTic(g: &mut GameState) {
-    I_GetEvent(g);
+pub fn start_frame() {}
+pub fn start_tic(g: &mut GameState) {
+    get_event(g);
 }
-pub fn I_UpdateNoBlit() {}
+pub fn update_no_blit() {}
 #[allow(deprecated)]
-pub fn I_FinishUpdate(g: &mut GameState) {
+pub fn finish_update(g: &mut GameState) {
     let bpp = g.i_video.s_Fb.bits_per_pixel;
     if bpp != 16 && bpp != 32 {
-        I_Error(
+        i_error(
             g,
             &::alloc::format!("No idea how to convert {} bpp pixels", bpp),
         );
@@ -157,7 +157,7 @@ pub fn I_FinishUpdate(g: &mut GameState) {
         *p = pixel_t::from_ne_bytes(*c);
     }
     let state_hash = if g.host.wants_state_hash() {
-        crate::oracle_state::Oracle_StateHash(g)
+        crate::oracle_state::oracle_state_hash(g)
     } else {
         0
     };
@@ -169,7 +169,7 @@ pub fn I_FinishUpdate(g: &mut GameState) {
     });
 }
 /// `palette` holds 256 RGB triples.
-pub fn I_SetPaletteBytes(video: &mut IVideoState, palette: &[u8]) {
+pub fn set_palette_bytes(video: &mut IVideoState, palette: &[u8]) {
     for i in 0..256usize {
         let gamma = &crate::tables::GAMMATABLE[video.usegamma as usize];
         let (r, gr, b) = (
@@ -184,7 +184,7 @@ pub fn I_SetPaletteBytes(video: &mut IVideoState, palette: &[u8]) {
         c.set_b(b);
     }
 }
-pub fn I_GetPaletteIndex(g: &mut GameState, r: i32, gl: i32, b: i32) -> i32 {
+pub fn get_palette_index(g: &mut GameState, r: i32, gl: i32, b: i32) -> i32 {
     let mut color: col_t = col_t { r: 0, g: 0, b: 0 };
     host_println!(g, "I_GetPaletteIndex");
     let mut best: i32 = 0;
@@ -206,12 +206,12 @@ pub fn I_GetPaletteIndex(g: &mut GameState, r: i32, gl: i32, b: i32) -> i32 {
     }
     best
 }
-pub fn I_SetWindowTitle(g: &mut GameState, title: &str) {
+pub fn set_window_title(g: &mut GameState, title: &str) {
     g.host.set_title(title);
 }
-pub fn I_GraphicsCheckCommandLine() {}
-pub fn I_EnableLoadingDisk() {}
-pub fn I_CheckIsScreensaver() {}
+pub fn graphics_check_command_line() {}
+pub fn enable_loading_disk() {}
+pub fn check_is_screensaver() {}
 
 pub struct IVideoState {
     #[deprecated(note = "C compatibility: describes the Linux framebuffer the C port emulated")]

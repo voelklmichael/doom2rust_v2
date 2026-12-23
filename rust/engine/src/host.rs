@@ -67,9 +67,9 @@ pub trait Host {
     fn print(&mut self, text: &str);
     /// Diagnostics (stderr).
     fn eprint(&mut self, text: &str);
-    /// Unrecoverable engine error (`I_Error`): show `msg` and terminate.
+    /// Unrecoverable engine error (`i_error`): show `msg` and terminate.
     fn fatal(&mut self, msg: &str) -> !;
-    /// The player quit the game (`I_Quit`): terminate.
+    /// The player quit the game (`i_quit`): terminate.
     fn quit(&mut self) -> !;
 
     // ---- time ----

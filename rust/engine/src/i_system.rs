@@ -2,40 +2,40 @@
 use crate::game::GameState;
 use crate::prelude::*;
 use crate::types::*;
-pub fn I_AtExit(g: &mut GameState, func: atexit_func_t, run_on_error: bool) {
+pub fn at_exit(g: &mut GameState, func: atexit_func_t, run_on_error: bool) {
     g.i_system.exit_funcs.push((func, run_on_error));
 }
-pub fn I_PrintBanner(g: &mut GameState, msg: &str) {
+pub fn print_banner(g: &mut GameState, msg: &str) {
     let spaces: i32 = 35_usize.wrapping_sub(msg.len().wrapping_div(2_usize)) as i32;
     for _ in 0..spaces {
         host_print!(g, " ");
     }
     host_println!(g, "{}", msg);
 }
-pub fn I_PrintDivider(g: &mut GameState) {
+pub fn print_divider(g: &mut GameState) {
     for _ in 0..75 {
         host_print!(g, "=");
     }
     host_println!(g);
 }
-pub fn I_PrintStartupBanner(g: &mut GameState, gamedescription: &str) {
-    I_PrintDivider(g);
-    I_PrintBanner(g, gamedescription);
-    I_PrintDivider(g);
+pub fn print_startup_banner(g: &mut GameState, gamedescription: &str) {
+    print_divider(g);
+    print_banner(g, gamedescription);
+    print_divider(g);
     host_print!(g, " Doom Generic is free software, covered by the GNU General Public\n License. There is NO warranty; not even for MERCHANTABILITY or FITNESS\n FOR A PARTICULAR PURPOSE. You are welcome to change and distribute\n copies under certain conditions. See the source for more information.\n");
-    I_PrintDivider(g);
+    print_divider(g);
 }
-pub fn I_ConsoleStdout() -> bool {
+pub fn console_stdout() -> bool {
     false
 }
-pub fn I_Quit(g: &mut GameState) {
+pub fn i_quit(g: &mut GameState) {
     // most recently registered first, like the C list
     let funcs = g.i_system.exit_funcs.clone();
     for (func, _) in funcs.iter().rev() {
         func(g);
     }
 }
-pub fn I_Error(g: &mut GameState, msg: &str) -> ! {
+pub fn i_error(g: &mut GameState, msg: &str) -> ! {
     if g.i_system.already_quitting {
         host_eprintln!(g, "Warning: recursive call to I_Error detected.");
     } else {
@@ -52,7 +52,7 @@ pub fn I_Error(g: &mut GameState, msg: &str) -> ! {
 }
 const MEM_DUMP_DOS622: [u8; 10] = [0x57, 0x92, 0x19, 0, 0xf4, 0x06, 0x70, 0, 0x16, 0];
 /// `size` (1, 2 or 4) bytes of the emulated DOS 6.22 low memory at `offset`, little endian.
-pub fn I_MemoryValue(offset: usize, size: usize) -> u32 {
+pub fn memory_value(offset: usize, size: usize) -> u32 {
     (0..size).fold(0u32, |v, k| {
         v | (MEM_DUMP_DOS622[offset + k] as u32) << (8 * k)
     })

@@ -1,16 +1,16 @@
 //! Renderer setup, view transform and frame driver (C: r_main.c).
-use crate::d_loop::NetUpdate;
+use crate::d_loop::net_update;
 use crate::game::GameState;
 use crate::p_setup::PSetupState;
-use crate::r_bsp::{R_ClearClipSegs, R_ClearDrawSegs, R_RenderBSPNode};
-use crate::r_data::R_InitData;
+use crate::r_bsp::{clear_clip_segs, clear_draw_segs, render_bsp_node};
+use crate::r_data::r_init_data;
 use crate::r_draw::ColumnStyle;
-use crate::r_draw::{R_InitBuffer, R_InitTranslationTables, CM_NULL};
-use crate::r_plane::{R_ClearPlanes, R_DrawPlanes, R_InitPlanes, CLIP_SCREENH};
-use crate::r_sky::R_InitSkyMap;
-use crate::r_things::{R_ClearSprites, R_DrawMasked};
+use crate::r_draw::{init_buffer, init_translation_tables, CM_NULL};
+use crate::r_plane::{clear_planes, draw_planes, init_planes, CLIP_SCREENH};
+use crate::r_sky::init_sky_map;
+use crate::r_things::{clear_sprites, draw_masked};
 use crate::renderer::{scene, Scene};
-use crate::tables::SlopeDiv;
+use crate::tables::slope_div;
 use crate::types::SegRef;
 use crate::types::SubsectorRef;
 use crate::types::{
@@ -18,7 +18,7 @@ use crate::types::{
     FINEANGLES, FRACBITS, FRACUNIT, LIGHTLEVELS, LIGHTSCALESHIFT, LIGHTZSHIFT, MAXLIGHTSCALE,
     MAXLIGHTZ, NF_SUBSECTOR, NUMCOLORMAPS, SCREENHEIGHT, SCREENWIDTH,
 };
-pub fn R_PointOnSide(x: Fixed, y: Fixed, node: &node_t) -> i32 {
+pub fn point_on_side(x: Fixed, y: Fixed, node: &node_t) -> i32 {
     if node.dx == Fixed(0) {
         if x <= node.x {
             return (node.dy > Fixed(0)) as i32;
@@ -46,7 +46,7 @@ pub fn R_PointOnSide(x: Fixed, y: Fixed, node: &node_t) -> i32 {
     }
     1
 }
-pub fn R_PointOnSegSide(ps: &PSetupState, x: Fixed, y: Fixed, line: SegRef) -> i32 {
+pub fn point_on_seg_side(ps: &PSetupState, x: Fixed, y: Fixed, line: SegRef) -> i32 {
     let lx: Fixed = line.get(ps).v1.get(ps).x;
     let ly: Fixed = line.get(ps).v1.get(ps).y;
     let ldx: Fixed = line.get(ps).v2.get(ps).x - lx;
@@ -79,7 +79,7 @@ pub fn R_PointOnSegSide(ps: &PSetupState, x: Fixed, y: Fixed, line: SegRef) -> i
     1
 }
 /// Angle from the view point to `(x, y)`.
-pub fn R_PointToAngle(view: &RMainState, x: Fixed, y: Fixed) -> Angle {
+pub fn point_to_angle(view: &RMainState, x: Fixed, y: Fixed) -> Angle {
     vector_angle(x - view.viewx, y - view.viewy)
 }
 /// Angle of the vector `(x, y)`.
@@ -90,19 +90,19 @@ fn vector_angle(mut x: Fixed, mut y: Fixed) -> Angle {
     if x >= Fixed(0) {
         if y >= Fixed(0) {
             if x > y {
-                crate::tables::TANTOANGLE[SlopeDiv(y.0 as u32, x.0 as u32) as usize]
+                crate::tables::TANTOANGLE[slope_div(y.0 as u32, x.0 as u32) as usize]
             } else {
                 ANG90.wrapping_sub(Angle(1)).wrapping_sub(
-                    crate::tables::TANTOANGLE[SlopeDiv(x.0 as u32, y.0 as u32) as usize],
+                    crate::tables::TANTOANGLE[slope_div(x.0 as u32, y.0 as u32) as usize],
                 )
             }
         } else {
             y = -y;
             if x > y {
-                crate::tables::TANTOANGLE[SlopeDiv(y.0 as u32, x.0 as u32) as usize].wrapping_neg()
+                crate::tables::TANTOANGLE[slope_div(y.0 as u32, x.0 as u32) as usize].wrapping_neg()
             } else {
                 ANG270.wrapping_add(
-                    crate::tables::TANTOANGLE[SlopeDiv(x.0 as u32, y.0 as u32) as usize],
+                    crate::tables::TANTOANGLE[slope_div(x.0 as u32, y.0 as u32) as usize],
                 )
             }
         }
@@ -111,32 +111,32 @@ fn vector_angle(mut x: Fixed, mut y: Fixed) -> Angle {
         if y >= Fixed(0) {
             if x > y {
                 ANG180.wrapping_sub(Angle(1)).wrapping_sub(
-                    crate::tables::TANTOANGLE[SlopeDiv(y.0 as u32, x.0 as u32) as usize],
+                    crate::tables::TANTOANGLE[slope_div(y.0 as u32, x.0 as u32) as usize],
                 )
             } else {
                 (ANG90).wrapping_add(
-                    crate::tables::TANTOANGLE[SlopeDiv(x.0 as u32, y.0 as u32) as usize],
+                    crate::tables::TANTOANGLE[slope_div(x.0 as u32, y.0 as u32) as usize],
                 )
             }
         } else {
             y = -y;
             if x > y {
                 ANG180.wrapping_add(
-                    crate::tables::TANTOANGLE[SlopeDiv(y.0 as u32, x.0 as u32) as usize],
+                    crate::tables::TANTOANGLE[slope_div(y.0 as u32, x.0 as u32) as usize],
                 )
             } else {
                 ANG270.wrapping_sub(Angle(1)).wrapping_sub(
-                    crate::tables::TANTOANGLE[SlopeDiv(x.0 as u32, y.0 as u32) as usize],
+                    crate::tables::TANTOANGLE[slope_div(x.0 as u32, y.0 as u32) as usize],
                 )
             }
         }
     }
 }
 /// Angle from `(x1, y1)` to `(x2, y2)`.
-pub fn R_PointToAngle2(x1: Fixed, y1: Fixed, x2: Fixed, y2: Fixed) -> Angle {
+pub fn point_to_angle2(x1: Fixed, y1: Fixed, x2: Fixed, y2: Fixed) -> Angle {
     vector_angle(x2 - x1, y2 - y1)
 }
-pub fn R_PointToDist(view: &RMainState, x: Fixed, y: Fixed) -> Fixed {
+pub fn point_to_dist(view: &RMainState, x: Fixed, y: Fixed) -> Fixed {
     let mut dx: Fixed = (x - view.viewx).wrapping_abs();
     let mut dy: Fixed = (y - view.viewy).wrapping_abs();
     if dy > dx {
@@ -149,8 +149,8 @@ pub fn R_PointToDist(view: &RMainState, x: Fixed, y: Fixed) -> Fixed {
     let dist: Fixed = dx / angle.sin();
     dist
 }
-pub fn R_InitPointToAngle() {}
-pub fn R_ScaleFromGlobalAngle(
+pub fn init_point_to_angle() {}
+pub fn scale_from_global_angle(
     s: &Scene,
     visangle: Angle,
     normalangle: Angle,
@@ -176,8 +176,8 @@ pub fn R_ScaleFromGlobalAngle(
     }
     scale
 }
-pub fn R_InitTables() {}
-pub fn R_InitTextureMapping(g: &mut GameState) {
+pub fn init_tables() {}
+pub fn init_texture_mapping(g: &mut GameState) {
     let mut i: i32;
 
     let focallength: Fixed = g.renderer.main.centerxfrac
@@ -216,7 +216,7 @@ pub fn R_InitTextureMapping(g: &mut GameState) {
     }
     g.renderer.main.clipangle = g.renderer.main.xtoviewangle[0_usize];
 }
-pub fn R_InitLightTables(g: &mut GameState) {
+pub fn init_light_tables(g: &mut GameState) {
     for i in 0..LIGHTLEVELS {
         let startmap: i32 = (LIGHTLEVELS - 1 - i) * 2 * NUMCOLORMAPS / LIGHTLEVELS;
         for j in 0..MAXLIGHTZ {
@@ -233,12 +233,12 @@ pub fn R_InitLightTables(g: &mut GameState) {
         }
     }
 }
-pub fn R_SetViewSize(g: &mut GameState, blocks: i32, detail: i32) {
+pub fn set_view_size(g: &mut GameState, blocks: i32, detail: i32) {
     g.renderer.main.setsizeneeded = true;
     g.renderer.main.setblocks = blocks;
     g.renderer.main.setdetail = detail;
 }
-pub fn R_ExecuteSetViewSize(g: &mut GameState) {
+pub fn execute_set_view_size(g: &mut GameState) {
     g.renderer.main.setsizeneeded = false;
     if g.renderer.main.setblocks == 11 {
         g.renderer.draw.scaledviewwidth = SCREENWIDTH;
@@ -255,12 +255,12 @@ pub fn R_ExecuteSetViewSize(g: &mut GameState) {
     g.renderer.main.centeryfrac = Fixed(g.renderer.main.centery << FRACBITS);
     g.renderer.main.projection = g.renderer.main.centerxfrac;
     g.renderer.main.column_style = ColumnStyle::Normal;
-    R_InitBuffer(
+    init_buffer(
         g,
         g.renderer.draw.scaledviewwidth,
         g.renderer.draw.viewheight,
     );
-    R_InitTextureMapping(g);
+    init_texture_mapping(g);
     g.renderer.things.pspritescale = FRACUNIT * g.renderer.draw.viewwidth / SCREENWIDTH;
     g.renderer.things.pspriteiscale = FRACUNIT * SCREENWIDTH / g.renderer.draw.viewwidth;
     for i in 0..g.renderer.draw.viewwidth {
@@ -300,36 +300,36 @@ pub fn R_ExecuteSetViewSize(g: &mut GameState) {
         }
     }
 }
-pub fn R_Init(g: &mut GameState) {
-    R_InitData(g);
+pub fn r_init(g: &mut GameState) {
+    r_init_data(g);
     host_print!(g, ".");
-    R_InitPointToAngle();
+    init_point_to_angle();
     host_print!(g, ".");
-    R_InitTables();
+    init_tables();
     host_print!(g, ".");
-    R_SetViewSize(g, g.ui.menu.screenblocks, g.ui.menu.detailLevel);
-    R_InitPlanes();
+    set_view_size(g, g.ui.menu.screenblocks, g.ui.menu.detailLevel);
+    init_planes();
     host_print!(g, ".");
-    R_InitLightTables(g);
+    init_light_tables(g);
     host_print!(g, ".");
-    R_InitSkyMap(g);
-    R_InitTranslationTables(g);
+    init_sky_map(g);
+    init_translation_tables(g);
     host_print!(g, ".");
     g.renderer.main.framecount = 0;
 }
-pub fn R_PointInSubsector(level: &PSetupState, x: Fixed, y: Fixed) -> SubsectorRef {
+pub fn point_in_subsector(level: &PSetupState, x: Fixed, y: Fixed) -> SubsectorRef {
     if level.numnodes == 0 {
         return SubsectorRef(0);
     }
     let mut nodenum: i32 = level.numnodes - 1;
     while nodenum & NF_SUBSECTOR == 0 {
         let node = &level.nodes[nodenum as usize];
-        let side = R_PointOnSide(x, y, node);
+        let side = point_on_side(x, y, node);
         nodenum = node.children[side as usize] as i32;
     }
     SubsectorRef((nodenum & !NF_SUBSECTOR) as usize)
 }
-pub fn R_SetupFrame(s: &mut Scene, player_num: usize) {
+pub fn setup_frame(s: &mut Scene, player_num: usize) {
     let player = s.roster.players[player_num];
     s.view.main.viewplayer = player_num;
     s.view.main.viewx = s.thinkers.mobj(player.mo).x;
@@ -355,22 +355,22 @@ pub fn R_SetupFrame(s: &mut Scene, player_num: usize) {
     s.view.main.framecount += 1;
     s.level.validcount += 1;
 }
-pub fn R_RenderPlayerView(g: &mut GameState, player: usize) {
-    R_SetupFrame(&mut scene(g), player);
-    R_ClearClipSegs(&mut scene(g));
-    R_ClearDrawSegs(&mut scene(g));
-    R_ClearPlanes(&mut scene(g));
-    R_ClearSprites(&mut scene(g));
-    NetUpdate(g);
+pub fn render_player_view(g: &mut GameState, player: usize) {
+    setup_frame(&mut scene(g), player);
+    clear_clip_segs(&mut scene(g));
+    clear_draw_segs(&mut scene(g));
+    clear_planes(&mut scene(g));
+    clear_sprites(&mut scene(g));
+    net_update(g);
     {
         let bspnum = g.world.level.numnodes - 1;
-        R_RenderBSPNode(&mut scene(g), bspnum);
+        render_bsp_node(&mut scene(g), bspnum);
     }
-    NetUpdate(g);
-    R_DrawPlanes(&mut scene(g));
-    NetUpdate(g);
-    R_DrawMasked(&mut scene(g));
-    NetUpdate(g);
+    net_update(g);
+    draw_planes(&mut scene(g));
+    net_update(g);
+    draw_masked(&mut scene(g));
+    net_update(g);
 }
 
 pub struct RMainState {

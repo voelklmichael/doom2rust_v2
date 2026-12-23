@@ -1,80 +1,80 @@
 //! Game startup, command line / WAD setup and the main display/loop driver (C: d_main.c).
-use crate::am_map::AM_Drawer;
-use crate::d_event::D_PopEvent;
-use crate::d_iwad::D_IdentifyIWADByName;
-use crate::d_loop::{D_StartGameLoop, NetUpdate, TryRunTics};
-use crate::d_net::{D_CheckNetGame, D_ConnectNetGame};
-use crate::f_finale::F_Drawer;
-use crate::f_wipe::{wipe_EndScreen, wipe_ScreenWipe, wipe_StartScreen};
+use crate::am_map::am_drawer;
+use crate::d_event::pop_event;
+use crate::d_iwad::identify_iwad_by_name;
+use crate::d_loop::{net_update, start_game_loop, try_run_tics};
+use crate::d_net::{check_net_game, connect_net_game};
+use crate::f_finale::f_drawer;
+use crate::f_wipe::{wipe_end_screen, wipe_screen_wipe, wipe_start_screen};
 use crate::g_game::{
-    G_BeginRecording, G_CheckDemoStatus, G_DeferedPlayDemo, G_InitNew, G_LoadGame, G_RecordDemo,
-    G_Responder, G_TimeDemo,
+    begin_recording, check_demo_status, defered_play_demo, g_load_game, g_responder, init_new,
+    record_demo, time_demo,
 };
-use crate::hu_stuff::{HU_Drawer, HU_Erase, HU_Init};
-use crate::i_joystick::I_InitJoystick;
-use crate::i_sound::I_InitMusic;
-use crate::i_system::{I_AtExit, I_Error, I_PrintBanner, I_PrintDivider, I_PrintStartupBanner};
-use crate::i_timer::{I_GetTime, I_InitTimer, I_Sleep};
+use crate::hu_stuff::{hu_drawer, hu_erase, hu_init};
+use crate::i_joystick::init_joystick;
+use crate::i_sound::init_music;
+use crate::i_system::{at_exit, i_error, print_banner, print_divider, print_startup_banner};
+use crate::i_timer::{get_time, i_sleep, init_timer};
 use crate::i_video::{
-    I_CheckIsScreensaver, I_EnableLoadingDisk, I_FinishUpdate, I_GraphicsCheckCommandLine,
-    I_InitGraphics, I_SetPaletteBytes, I_SetWindowTitle, I_StartFrame, I_UpdateNoBlit,
+    check_is_screensaver, enable_loading_disk, finish_update, graphics_check_command_line,
+    init_graphics, set_palette_bytes, set_window_title, start_frame, update_no_blit,
 };
-use crate::m_menu::{M_Drawer, M_Init, M_Responder};
+use crate::m_menu::{m_drawer, m_init, m_responder};
 use crate::prelude::*;
 use crate::sim::AsSim;
 use crate::types::*;
-use crate::w_wad::W_Patch;
+use crate::w_wad::w_patch;
 
 use crate::game::GameState;
-use crate::p_setup::P_Init;
-use crate::r_draw::{R_DrawViewBorder, R_FillBackScreen};
-use crate::r_main::{R_ExecuteSetViewSize, R_Init, R_RenderPlayerView};
-use crate::s_sound::{S_Init, S_StartMusic, S_UpdateSounds};
-use crate::savegame::P_SaveGameFile;
-use crate::st_stuff::{ST_Drawer, ST_Init};
+use crate::p_setup::p_init;
+use crate::r_draw::{draw_view_border, fill_back_screen};
+use crate::r_main::{execute_set_view_size, r_init, render_player_view};
+use crate::s_sound::{s_init, start_music, update_sounds};
+use crate::savegame::save_game_file;
+use crate::st_stuff::{st_drawer, st_init};
 use crate::v_video::{
-    V_DrawMouseSpeedBox, V_DrawPatch, V_DrawPatchDirect, V_Init, V_RestoreBuffer,
+    draw_mouse_speed_box, draw_patch_direct, restore_buffer, v_draw_patch, v_init,
 };
 use crate::w_wad::{
-    W_AddFile, W_CheckCorrectIWAD, W_CheckNumForName, W_GenerateHashTable, W_LumpVecName,
+    check_correct_iwad, check_num_for_name, generate_hash_table, lump_vec_name, w_add_file,
 };
-use crate::wi_stuff::WI_Drawer;
-pub fn D_ProcessEvents(g: &mut GameState) {
+use crate::wi_stuff::wi_drawer;
+pub fn process_events(g: &mut GameState) {
     if g.d_main.storedemo {
         return;
     }
-    while let Some(ev) = D_PopEvent(g) {
-        if M_Responder(g, &ev) {
+    while let Some(ev) = pop_event(g) {
+        if m_responder(g, &ev) {
             continue;
         }
-        G_Responder(g, &ev);
+        g_responder(g, &ev);
     }
 }
-pub fn D_Display(g: &mut GameState) {
+pub fn d_display(g: &mut GameState) {
     let wipe: bool;
     if g.demo.nodrawers {
         return;
     }
     let mut redrawsbar: bool = false;
     if g.renderer.main.setsizeneeded {
-        R_ExecuteSetViewSize(g);
+        execute_set_view_size(g);
         g.d_main.oldgamestate = GS_FORCE_WIPE;
         g.d_main.borderdrawcount = 3;
     }
     if g.g_game.gamestate != g.d_main.wipegamestate {
         wipe = true;
-        wipe_StartScreen(&mut g.overlay());
+        wipe_start_screen(&mut g.overlay());
     } else {
         wipe = false;
     }
     if g.g_game.gamestate == GS_LEVEL && g.d_loop.gametic != 0 {
-        HU_Erase(g);
+        hu_erase(g);
     }
     match g.g_game.gamestate {
         GS_LEVEL => {
             if g.d_loop.gametic != 0 {
                 if g.ui.automap.automapactive {
-                    AM_Drawer(g);
+                    am_drawer(g);
                 }
                 if wipe || g.renderer.draw.viewheight != 200 && g.d_main.fullscreen {
                     redrawsbar = true;
@@ -84,35 +84,35 @@ pub fn D_Display(g: &mut GameState) {
                 }
                 {
                     let fullscreen = g.renderer.draw.viewheight == 200;
-                    ST_Drawer(&mut g.overlay(), fullscreen, redrawsbar);
+                    st_drawer(&mut g.overlay(), fullscreen, redrawsbar);
                 }
                 g.d_main.fullscreen = g.renderer.draw.viewheight == 200;
             }
         }
         GS_INTERMISSION => {
-            WI_Drawer(&mut g.overlay());
+            wi_drawer(&mut g.overlay());
         }
         GS_FINALE => {
-            F_Drawer(g);
+            f_drawer(g);
         }
         GS_DEMOSCREEN => {
-            D_PageDrawer(g);
+            page_drawer(g);
         }
         _ => {}
     }
-    I_UpdateNoBlit();
+    update_no_blit();
     if g.g_game.gamestate == GS_LEVEL && !g.ui.automap.automapactive && g.d_loop.gametic != 0 {
-        R_RenderPlayerView(g, g.g_game.displayplayer);
+        render_player_view(g, g.g_game.displayplayer);
     }
     if g.g_game.gamestate == GS_LEVEL && g.d_loop.gametic != 0 {
-        HU_Drawer(&mut g.overlay());
+        hu_drawer(&mut g.overlay());
     }
     if g.g_game.gamestate != g.d_main.oldgamestate && g.g_game.gamestate != GS_LEVEL {
-        I_SetPaletteBytes(&mut g.i_video, &(W_LumpVecName(&g.w_wad, "PLAYPAL")));
+        set_palette_bytes(&mut g.i_video, &(lump_vec_name(&g.w_wad, "PLAYPAL")));
     }
     if g.g_game.gamestate == GS_LEVEL && g.d_main.oldgamestate != GS_LEVEL {
         g.d_main.viewactivestate = false;
-        R_FillBackScreen(g);
+        fill_back_screen(g);
     }
     if g.g_game.gamestate == GS_LEVEL
         && !g.ui.automap.automapactive
@@ -122,12 +122,12 @@ pub fn D_Display(g: &mut GameState) {
             g.d_main.borderdrawcount = 3;
         }
         if g.d_main.borderdrawcount != 0 {
-            R_DrawViewBorder(g);
+            draw_view_border(g);
             g.d_main.borderdrawcount -= 1;
         }
     }
     if g.g_game.testcontrols {
-        V_DrawMouseSpeedBox(g, g.g_game.testcontrols_mousespeed);
+        draw_mouse_speed_box(g, g.g_game.testcontrols_mousespeed);
     }
     g.d_main.menuactivestate = g.ui.menu.menuactive;
     g.d_main.viewactivestate = g.g_game.viewactive;
@@ -141,93 +141,93 @@ pub fn D_Display(g: &mut GameState) {
         } else {
             y = g.renderer.draw.viewwindowy + 4;
         }
-        V_DrawPatchDirect(
+        draw_patch_direct(
             g,
             g.renderer.draw.viewwindowx + (g.renderer.draw.scaledviewwidth - 68) / 2,
             y,
-            W_Patch(&g.w_wad, "M_PAUSE"),
+            w_patch(&g.w_wad, "M_PAUSE"),
         );
     }
-    M_Drawer(g);
-    NetUpdate(g);
+    m_drawer(g);
+    net_update(g);
     if !wipe {
-        I_FinishUpdate(g);
+        finish_update(g);
         return;
     }
-    wipe_EndScreen(&mut g.overlay(), 0, 0, SCREENWIDTH, SCREENHEIGHT);
-    let mut wipestart: i32 = I_GetTime(g) - 1;
+    wipe_end_screen(&mut g.overlay(), 0, 0, SCREENWIDTH, SCREENHEIGHT);
+    let mut wipestart: i32 = get_time(g) - 1;
     loop {
         let mut tics: i32;
         let mut nowtime: i32;
         loop {
-            nowtime = I_GetTime(g);
+            nowtime = get_time(g);
             tics = nowtime - wipestart;
-            I_Sleep(g, 1);
+            i_sleep(g, 1);
             if tics > 0 {
                 break;
             }
         }
         wipestart = nowtime;
         let done: bool =
-            (wipe_ScreenWipe(&mut g.overlay(), wipe_Melt, SCREENWIDTH, SCREENHEIGHT, tics)) != 0;
-        I_UpdateNoBlit();
-        M_Drawer(g);
-        I_FinishUpdate(g);
+            (wipe_screen_wipe(&mut g.overlay(), wipe_Melt, SCREENWIDTH, SCREENHEIGHT, tics)) != 0;
+        update_no_blit();
+        m_drawer(g);
+        finish_update(g);
         if !(!done) {
             break;
         }
     }
 }
-pub fn D_BindVariables(g: &mut GameState) {
+pub fn bind_variables(g: &mut GameState) {
     g.m_controls.key_multi_msgplayer[0_usize] = HUSTR_KEYGREEN;
     g.m_controls.key_multi_msgplayer[1_usize] = HUSTR_KEYINDIGO;
     g.m_controls.key_multi_msgplayer[2_usize] = HUSTR_KEYBROWN;
     g.m_controls.key_multi_msgplayer[3_usize] = HUSTR_KEYRED;
 }
-pub fn doomgeneric_Tick(g: &mut GameState) {
-    I_StartFrame();
-    TryRunTics(g);
-    S_UpdateSounds(g, g.world.roster.players[g.rules.consoleplayer].mo);
+pub fn doomgeneric_tick(g: &mut GameState) {
+    start_frame();
+    try_run_tics(g);
+    update_sounds(g, g.world.roster.players[g.rules.consoleplayer].mo);
     if g.i_video.screenvisible {
-        D_Display(g);
+        d_display(g);
     }
 }
-pub fn D_DoomLoop(g: &mut GameState) {
+pub fn doom_loop(g: &mut GameState) {
     if g.d_main.bfgedition
         && (g.demo.demorecording || g.requests.gameaction == ga_playdemo || g.rules.netgame)
     {
         host_print!(g, " WARNING: You are playing using one of the Doom Classic\n IWAD files shipped with the Doom 3: BFG Edition. These are\n known to be incompatible with the regular IWAD files and\n may cause demos and network games to get out of sync.\n");
     }
     if g.demo.demorecording {
-        G_BeginRecording(g);
+        begin_recording(g);
     }
     g.d_main.main_loop_started = true;
-    TryRunTics(g);
-    I_SetWindowTitle(g, g.doomstat.gamedescription);
-    I_GraphicsCheckCommandLine();
-    I_InitGraphics(g);
-    I_EnableLoadingDisk();
-    V_RestoreBuffer(g);
-    R_ExecuteSetViewSize(g);
-    D_StartGameLoop(g);
+    try_run_tics(g);
+    set_window_title(g, g.doomstat.gamedescription);
+    graphics_check_command_line();
+    init_graphics(g);
+    enable_loading_disk();
+    restore_buffer(g);
+    execute_set_view_size(g);
+    start_game_loop(g);
     if g.g_game.testcontrols {
         g.d_main.wipegamestate = g.g_game.gamestate;
     }
-    doomgeneric_Tick(g);
+    doomgeneric_tick(g);
 }
-pub fn D_PageTicker(g: &mut GameState) {
+pub fn page_ticker(g: &mut GameState) {
     g.d_main.pagetic -= 1;
     if g.d_main.pagetic < 0 {
-        D_AdvanceDemo(g);
+        advance_demo(g);
     }
 }
-pub fn D_PageDrawer(g: &mut GameState) {
-    V_DrawPatch(g, 0, 0, W_Patch(&g.w_wad, g.d_main.pagename));
+pub fn page_drawer(g: &mut GameState) {
+    v_draw_patch(g, 0, 0, w_patch(&g.w_wad, g.d_main.pagename));
 }
-pub fn D_AdvanceDemo(g: &mut GameState) {
+pub fn advance_demo(g: &mut GameState) {
     g.d_main.advancedemo = true;
 }
-pub fn D_DoAdvanceDemo(g: &mut GameState) {
+pub fn do_advance_demo(g: &mut GameState) {
     g.world.roster.players[g.rules.consoleplayer].playerstate = PST_LIVE;
     g.d_main.advancedemo = false;
     g.g_game.usergame = false;
@@ -248,13 +248,13 @@ pub fn D_DoAdvanceDemo(g: &mut GameState) {
             g.g_game.gamestate = GS_DEMOSCREEN;
             g.d_main.pagename = "TITLEPIC";
             if g.doomstat.gamemode == commercial {
-                S_StartMusic(g, mus_dm2ttl);
+                start_music(g, mus_dm2ttl);
             } else {
-                S_StartMusic(g, mus_intro);
+                start_music(g, mus_intro);
             }
         }
         1 => {
-            G_DeferedPlayDemo(g, "demo1");
+            defered_play_demo(g, "demo1");
         }
         2 => {
             g.d_main.pagetic = 200;
@@ -262,14 +262,14 @@ pub fn D_DoAdvanceDemo(g: &mut GameState) {
             g.d_main.pagename = "CREDIT";
         }
         3 => {
-            G_DeferedPlayDemo(g, "demo2");
+            defered_play_demo(g, "demo2");
         }
         4 => {
             g.g_game.gamestate = GS_DEMOSCREEN;
             if g.doomstat.gamemode == commercial {
                 g.d_main.pagetic = TICRATE * 11;
                 g.d_main.pagename = "TITLEPIC";
-                S_StartMusic(g, mus_dm2ttl);
+                start_music(g, mus_dm2ttl);
             } else {
                 g.d_main.pagetic = 200;
                 if g.doomstat.gamemode == retail {
@@ -280,26 +280,26 @@ pub fn D_DoAdvanceDemo(g: &mut GameState) {
             }
         }
         5 => {
-            G_DeferedPlayDemo(g, "demo3");
+            defered_play_demo(g, "demo3");
         }
         6 => {
-            G_DeferedPlayDemo(g, "demo4");
+            defered_play_demo(g, "demo4");
         }
         _ => {}
     }
     if g.d_main.bfgedition
         && g.d_main.pagename.eq_ignore_ascii_case("TITLEPIC")
-        && W_CheckNumForName(&g.w_wad, "titlepic") < 0
+        && check_num_for_name(&g.w_wad, "titlepic") < 0
     {
         g.d_main.pagename = "INTERPIC";
     }
 }
-pub fn D_StartTitle(g: &mut GameState) {
+pub fn start_title(g: &mut GameState) {
     g.requests.gameaction = ga_nothing;
     g.d_main.demosequence = -1;
-    D_AdvanceDemo(g);
+    advance_demo(g);
 }
-pub fn D_IdentifyVersion(g: &mut GameState) {
+pub fn identify_version(g: &mut GameState) {
     if g.doomstat.gamemission == none {
         let mut i: u32 = 0_u32;
         while i < g.w_wad.numlumps {
@@ -314,7 +314,7 @@ pub fn D_IdentifyVersion(g: &mut GameState) {
             }
         }
         if g.doomstat.gamemission == none {
-            I_Error(g, "Unknown or invalid IWAD file.");
+            i_error(g, "Unknown or invalid IWAD file.");
         }
     }
     if (if g.doomstat.gamemission == pack_chex {
@@ -325,9 +325,9 @@ pub fn D_IdentifyVersion(g: &mut GameState) {
         g.doomstat.gamemission
     }) == doom
     {
-        if W_CheckNumForName(&g.w_wad, "E4M1") > 0 {
+        if check_num_for_name(&g.w_wad, "E4M1") > 0 {
             g.doomstat.gamemode = retail;
-        } else if W_CheckNumForName(&g.w_wad, "E3M1") > 0 {
+        } else if check_num_for_name(&g.w_wad, "E3M1") > 0 {
             g.doomstat.gamemode = registered;
         } else {
             g.doomstat.gamemode = shareware;
@@ -339,9 +339,9 @@ pub fn D_IdentifyVersion(g: &mut GameState) {
         }
     };
 }
-pub fn D_SetGameDescription(g: &mut GameState) {
-    let is_freedoom = W_CheckNumForName(&g.w_wad, "FREEDOOM") >= 0;
-    let is_freedm = W_CheckNumForName(&g.w_wad, "FREEDM") >= 0;
+pub fn set_game_description(g: &mut GameState) {
+    let is_freedoom = check_num_for_name(&g.w_wad, "FREEDOOM") >= 0;
+    let is_freedm = check_num_for_name(&g.w_wad, "FREEDM") >= 0;
     g.doomstat.gamedescription = "Unknown";
     // Chex Quest plays as Doom, Hacx as Doom II.
     let mission = if g.doomstat.gamemission == pack_chex {
@@ -377,7 +377,7 @@ pub fn D_SetGameDescription(g: &mut GameState) {
 }
 fn add_file(g: &mut GameState, wad: crate::config::WadFile) {
     host_println!(g, " adding {}", wad.name);
-    W_AddFile(g, &wad.name, &wad.data);
+    w_add_file(g, &wad.name, &wad.data);
 }
 static GAME_VERSIONS: [(&str, &str, GameVersion_t); 10] = [
     ("Doom 1.666", "1.666", exe_doom_1_666),
@@ -391,7 +391,7 @@ static GAME_VERSIONS: [(&str, &str, GameVersion_t); 10] = [
     ("Chex Quest", "chex", exe_chex),
     ("", "", exe_doom_1_2),
 ];
-fn InitGameVersion(g: &mut GameState) {
+fn init_game_version(g: &mut GameState) {
     if let Some(version) = g.config.gameversion {
         g.doomstat.gameversion = version;
     } else if g.doomstat.gamemission == pack_chex {
@@ -419,7 +419,7 @@ fn InitGameVersion(g: &mut GameState) {
         g.doomstat.gamemission = doom2;
     }
 }
-pub fn PrintGameVersion(g: &mut GameState) {
+pub fn print_game_version(g: &mut GameState) {
     for (description, _, version) in GAME_VERSIONS.iter().take(9) {
         if *version == g.doomstat.gameversion {
             host_println!(
@@ -432,9 +432,9 @@ pub fn PrintGameVersion(g: &mut GameState) {
     }
 }
 fn exit_check_demo_status(g: &mut GameState) {
-    G_CheckDemoStatus(g);
+    check_demo_status(g);
 }
-fn D_Endoom(g: &mut GameState) {
+fn d_endoom(g: &mut GameState) {
     if SHOW_ENDOOM == 0
         || !g.d_main.main_loop_started
         || crate::i_video::SCREENSAVER_MODE
@@ -446,15 +446,15 @@ fn D_Endoom(g: &mut GameState) {
 }
 /// Loads the IWAD and the extra WADs from `g.config` and works out the game mode and version.
 fn load_wads(g: &mut GameState) {
-    g.doomstat.gamemission = D_IdentifyIWADByName(&g.config.iwad.name);
+    g.doomstat.gamemission = identify_iwad_by_name(&g.config.iwad.name);
     g.d_main.iwadfile = g.config.iwad.name.clone();
     g.doomstat.modifiedgame = false;
     host_println!(g, "W_Init: Init WADfiles.");
     add_file(g, g.config.iwad.clone());
-    W_CheckCorrectIWAD(g, doom);
-    D_IdentifyVersion(g);
-    InitGameVersion(g);
-    if W_CheckNumForName(&g.w_wad, "dmenupic") >= 0 {
+    check_correct_iwad(g, doom);
+    identify_version(g);
+    init_game_version(g);
+    if check_num_for_name(&g.w_wad, "dmenupic") >= 0 {
         host_println!(g, "BFG Edition: Using workarounds as needed.");
         g.d_main.bfgedition = true;
     }
@@ -481,15 +481,15 @@ fn check_modified_game(g: &mut GameState) {
         "cybra1", "spida1d1",
     ];
     if g.doomstat.gamemode == shareware {
-        I_Error(
+        i_error(
             g,
             "\nYou cannot -file with the shareware version. Register!",
         );
     }
     if g.doomstat.gamemode == registered {
         for n in name {
-            if W_CheckNumForName(&g.w_wad, n) < 0 {
-                I_Error(g, "\nThis is not the registered version.");
+            if check_num_for_name(&g.w_wad, n) < 0 {
+                i_error(g, "\nThis is not the registered version.");
             }
         }
     }
@@ -528,9 +528,9 @@ fn apply_start_options(g: &mut GameState) {
     g.d_main.startloadgame = g.config.loadgame.unwrap_or(-1);
 }
 /// Boots the game from `g.config`, then runs the first frame.
-pub fn D_DoomMain(g: &mut GameState) {
-    I_AtExit(g, D_Endoom, false);
-    I_PrintBanner(g, PACKAGE_STRING);
+pub fn doom_main(g: &mut GameState) {
+    at_exit(g, d_endoom, false);
+    print_banner(g, PACKAGE_STRING);
     host_println!(g, "Z_Init: Init zone memory allocation daemon. ");
     g.d_main.nomonsters = g.config.nomonsters;
     g.d_main.respawnparm = g.config.respawn;
@@ -549,84 +549,85 @@ pub fn D_DoomMain(g: &mut GameState) {
         g.input.sidemove[1_usize] = g.input.sidemove[1_usize] * scale / 100;
     }
     host_println!(g, "V_Init: allocate screens.");
-    V_Init();
-    D_BindVariables(g);
-    I_AtExit(g, exit_check_demo_status, true);
+    v_init();
+    bind_variables(g);
+    at_exit(g, exit_check_demo_status, true);
     load_wads(g);
     let demolumpname = load_demo(g);
-    W_GenerateHashTable(g);
-    D_SetGameDescription(g);
+    generate_hash_table(g);
+    set_game_description(g);
     g.d_main.savegamedir = String::from("./.savegame/");
     g.host.create_dir("./.savegame/");
     host_println!(g, "Using {} for savegames", g.d_main.savegamedir);
     if g.doomstat.modifiedgame {
         check_modified_game(g);
     }
-    if W_CheckNumForName(&g.w_wad, "SS_START") >= 0 || W_CheckNumForName(&g.w_wad, "FF_END") >= 0 {
-        I_PrintDivider(g);
+    if check_num_for_name(&g.w_wad, "SS_START") >= 0 || check_num_for_name(&g.w_wad, "FF_END") >= 0
+    {
+        print_divider(g);
         host_print!(g, " WARNING: The loaded WAD file contains modified sprites or\n floor textures. You may want to use the '-merge' command\n line option instead of '-file'.\n");
     }
-    I_PrintStartupBanner(g, g.doomstat.gamedescription);
-    if W_CheckNumForName(&g.w_wad, "FREEDOOM") >= 0 && W_CheckNumForName(&g.w_wad, "FREEDM") < 0 {
+    print_startup_banner(g, g.doomstat.gamedescription);
+    if check_num_for_name(&g.w_wad, "FREEDOOM") >= 0 && check_num_for_name(&g.w_wad, "FREEDM") < 0 {
         host_print!(g, " WARNING: You are playing using one of the Freedoom IWAD\n files, which might not work in this port. See this page\n for more information on how to play using Freedoom:\n http://www.chocolate-doom.org/wiki/index.php/Freedoom\n");
-        I_PrintDivider(g);
+        print_divider(g);
     }
     host_println!(g, "I_Init: Setting up machine state.");
-    I_CheckIsScreensaver();
-    I_InitTimer();
-    I_InitJoystick();
-    I_InitMusic(g);
-    D_ConnectNetGame(g);
+    check_is_screensaver();
+    init_timer();
+    init_joystick();
+    init_music(g);
+    connect_net_game(g);
     apply_start_options(g);
     host_println!(g, "M_Init: Init miscellaneous info.");
-    M_Init(g);
+    m_init(g);
     host_print!(g, "R_Init: Init DOOM refresh daemon - ");
-    R_Init(g);
+    r_init(g);
     host_print!(g, "\nP_Init: Init Playloop state.\n");
-    P_Init(g);
+    p_init(g);
     host_println!(g, "S_Init: Setting up sound.");
-    S_Init(g, g.s_sound.sfxVolume * 8, g.s_sound.musicVolume * 8);
+    s_init(g, g.s_sound.sfxVolume * 8, g.s_sound.musicVolume * 8);
     host_println!(g, "D_CheckNetGame: Checking network game status.");
-    D_CheckNetGame(g);
-    PrintGameVersion(g);
+    check_net_game(g);
+    print_game_version(g);
     host_println!(g, "HU_Init: Setting up heads up display.");
-    HU_Init(&mut g.overlay());
+    hu_init(&mut g.overlay());
     host_println!(g, "ST_Init: Init status bar.");
-    ST_Init(&mut g.overlay());
-    if g.doomstat.gamemode == commercial && W_CheckNumForName(&g.w_wad, "map01") < 0 {
+    st_init(&mut g.overlay());
+    if g.doomstat.gamemode == commercial && check_num_for_name(&g.w_wad, "map01") < 0 {
         g.d_main.storedemo = true;
     }
     if let Some(name) = g.config.record.clone() {
-        G_RecordDemo(g, &name);
+        record_demo(g, &name);
         g.d_main.autostart = true;
     }
     if let Some(demo) = g.config.demo.clone() {
         if demo.timedemo {
-            G_TimeDemo(g, &demolumpname);
+            time_demo(g, &demolumpname);
         } else {
             g.demo.singledemo = true;
-            G_DeferedPlayDemo(g, &demolumpname);
+            defered_play_demo(g, &demolumpname);
         }
-        D_DoomLoop(g);
+        doom_loop(g);
         return;
     }
     if let Ok(slot) = usize::try_from(g.d_main.startloadgame) {
-        let savefile = P_SaveGameFile(&mut g.sim(), slot);
-        G_LoadGame(g, &savefile);
+        let savefile = save_game_file(&mut g.sim(), slot);
+        g_load_game(g, &savefile);
     }
     if g.requests.gameaction != ga_loadgame {
         if g.d_main.autostart || g.rules.netgame {
-            G_InitNew(
+            init_new(
                 g,
                 g.d_main.startskill,
                 g.d_main.startepisode,
                 g.d_main.startmap,
             );
         } else {
-            D_StartTitle(g);
+            start_title(g);
         }
     }
-    D_DoomLoop(g);
+    doom_loop(g);
 }
 
 pub struct DMainState {

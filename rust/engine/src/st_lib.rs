@@ -1,8 +1,8 @@
 //! Status bar widget library: numbers, icons, percents (C: st_lib.c).
 use crate::overlay::Overlay;
 use crate::types::*;
-use crate::v_video::{Screen, V_CopyRect, V_DrawPatch};
-use crate::w_wad::{patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch};
+use crate::v_video::{copy_rect, v_draw_patch, Screen};
+use crate::w_wad::{patch_height, patch_leftoffset, patch_topoffset, patch_width, w_patch, PatchH};
 
 /// Which game value a status bar widget displays (vanilla stored a raw `int *`).
 #[derive(Clone, Copy)]
@@ -155,18 +155,10 @@ impl st_binicon_t {
     }
 }
 
-pub fn STlib_init(g: &mut Overlay) {
-    g.ui.widgets.sttminus = W_Patch(&g.w_wad, "STTMINUS");
+pub fn stlib_init(g: &mut Overlay) {
+    g.ui.widgets.sttminus = w_patch(&g.w_wad, "STTMINUS");
 }
-pub fn STlib_initNum(
-    n: &mut st_number_t,
-    x: i32,
-    y: i32,
-    pl: StFont,
-    num: StVal,
-    on: StOn,
-    width: i32,
-) {
+pub fn init_num(n: &mut st_number_t, x: i32, y: i32, pl: StFont, num: StVal, on: StOn, width: i32) {
     n.x = x;
     n.y = y;
     n.oldnum = 0;
@@ -176,7 +168,7 @@ pub fn STlib_initNum(
     n.p = pl;
 }
 /// Widgets are `Copy`: callers copy a widget out of `g`, call this, and store the result back.
-pub fn STlib_drawNum(g: &mut Overlay, mut n: st_number_t) -> st_number_t {
+pub fn stlib_draw_num(g: &mut Overlay, mut n: st_number_t) -> st_number_t {
     let mut numdigits: i32 = n.width;
     let value = st_val(g, n.num);
     let mut num: i32 = value;
@@ -197,7 +189,7 @@ pub fn STlib_drawNum(g: &mut Overlay, mut n: st_number_t) -> st_number_t {
     if n.y - ST_Y < 0 {
         panic!("drawNum: n->y - ST_Y < 0");
     }
-    V_CopyRect(
+    copy_rect(
         g,
         x,
         n.y - ST_Y,
@@ -212,28 +204,28 @@ pub fn STlib_drawNum(g: &mut Overlay, mut n: st_number_t) -> st_number_t {
     x = n.x;
     if num == 0 {
         let pat = st_font(g, n.p)[0];
-        V_DrawPatch(g, x - w, n.y, pat);
+        v_draw_patch(g, x - w, n.y, pat);
     }
     while num != 0 && numdigits != 0 {
         numdigits -= 1;
         x -= w;
         let pat = st_font(g, n.p)[(num % 10) as usize];
-        V_DrawPatch(g, x, n.y, pat);
+        v_draw_patch(g, x, n.y, pat);
         num /= 10;
     }
     if neg {
         let minus = g.ui.widgets.sttminus;
-        V_DrawPatch(g, x - 8, n.y, minus);
+        v_draw_patch(g, x - 8, n.y, minus);
     }
     n
 }
-pub fn STlib_updateNum(g: &mut Overlay, n: st_number_t) -> st_number_t {
+pub fn update_num(g: &mut Overlay, n: st_number_t) -> st_number_t {
     if st_on(g, n.on) {
-        return STlib_drawNum(g, n);
+        return stlib_draw_num(g, n);
     }
     n
 }
-pub fn STlib_initPercent(
+pub fn init_percent(
     p: &mut st_percent_t,
     x: i32,
     y: i32,
@@ -242,24 +234,17 @@ pub fn STlib_initPercent(
     on: StOn,
     percent: PatchH,
 ) {
-    STlib_initNum(&mut p.n, x, y, pl, num, on, 3);
+    init_num(&mut p.n, x, y, pl, num, on, 3);
     p.p = percent;
 }
-pub fn STlib_updatePercent(g: &mut Overlay, mut per: st_percent_t, refresh: i32) -> st_percent_t {
+pub fn update_percent(g: &mut Overlay, mut per: st_percent_t, refresh: i32) -> st_percent_t {
     if refresh != 0 && st_on(g, per.n.on) {
-        V_DrawPatch(g, per.n.x, per.n.y, per.p);
+        v_draw_patch(g, per.n.x, per.n.y, per.p);
     }
-    per.n = STlib_updateNum(g, per.n);
+    per.n = update_num(g, per.n);
     per
 }
-pub fn STlib_initMultIcon(
-    i: &mut st_multicon_t,
-    x: i32,
-    y: i32,
-    il: StFont,
-    inum: StVal,
-    on: StOn,
-) {
+pub fn init_mult_icon(i: &mut st_multicon_t, x: i32, y: i32, il: StFont, inum: StVal, on: StOn) {
     i.x = x;
     i.y = y;
     i.oldinum = -1;
@@ -267,11 +252,7 @@ pub fn STlib_initMultIcon(
     i.on = on;
     i.p = il;
 }
-pub fn STlib_updateMultIcon(
-    g: &mut Overlay,
-    mut mi: st_multicon_t,
-    refresh: bool,
-) -> st_multicon_t {
+pub fn update_mult_icon(g: &mut Overlay, mut mi: st_multicon_t, refresh: bool) -> st_multicon_t {
     let inum = st_val(g, mi.inum);
     if st_on(g, mi.on) && (mi.oldinum != inum || refresh) && inum != -1 {
         if mi.oldinum != -1 {
@@ -283,15 +264,15 @@ pub fn STlib_updateMultIcon(
             if y - ST_Y < 0 {
                 panic!("updateMultIcon: y - ST_Y < 0");
             }
-            V_CopyRect(g, x, y - ST_Y, Screen::StBacking, (w, h), x, y);
+            copy_rect(g, x, y - ST_Y, Screen::StBacking, (w, h), x, y);
         }
         let pat = st_font(g, mi.p)[inum as usize];
-        V_DrawPatch(g, mi.x, mi.y, pat);
+        v_draw_patch(g, mi.x, mi.y, pat);
         mi.oldinum = inum;
     }
     mi
 }
-pub fn STlib_initBinIcon(b: &mut st_binicon_t, x: i32, y: i32, i: PatchH, val: StVal, on: StOn) {
+pub fn init_bin_icon(b: &mut st_binicon_t, x: i32, y: i32, i: PatchH, val: StVal, on: StOn) {
     b.x = x;
     b.y = y;
     b.oldval = false;
@@ -299,7 +280,7 @@ pub fn STlib_initBinIcon(b: &mut st_binicon_t, x: i32, y: i32, i: PatchH, val: S
     b.on = on;
     b.p = i;
 }
-pub fn STlib_updateBinIcon(g: &mut Overlay, mut bi: st_binicon_t, refresh: bool) -> st_binicon_t {
+pub fn update_bin_icon(g: &mut Overlay, mut bi: st_binicon_t, refresh: bool) -> st_binicon_t {
     let val = (st_val(g, bi.val)) != 0;
     if st_on(g, bi.on) && (bi.oldval != val || refresh) {
         let x = bi.x - patch_leftoffset(&g.w_wad, bi.p);
@@ -310,9 +291,9 @@ pub fn STlib_updateBinIcon(g: &mut Overlay, mut bi: st_binicon_t, refresh: bool)
             panic!("updateBinIcon: y - ST_Y < 0");
         }
         if val {
-            V_DrawPatch(g, bi.x, bi.y, bi.p);
+            v_draw_patch(g, bi.x, bi.y, bi.p);
         } else {
-            V_CopyRect(g, x, y - ST_Y, Screen::StBacking, (w, h), x, y);
+            copy_rect(g, x, y - ST_Y, Screen::StBacking, (w, h), x, y);
         }
         bi.oldval = val;
     }

@@ -1,10 +1,10 @@
 //! Wall segment rendering (C: r_segs.c).
-use crate::r_data::R_GetColumn;
-use crate::r_draw::R_Column;
+use crate::r_data::get_column;
+use crate::r_draw::r_column;
 use crate::r_draw::CM_NULL;
-use crate::r_main::{R_PointToDist, R_ScaleFromGlobalAngle};
-use crate::r_plane::{R_CheckPlane, CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH};
-use crate::r_things::R_DrawMaskedColumn;
+use crate::r_main::{point_to_dist, scale_from_global_angle};
+use crate::r_plane::{check_plane, CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH};
+use crate::r_things::draw_masked_column;
 use crate::renderer::Scene;
 use crate::types::SegRef;
 use crate::types::{
@@ -27,7 +27,7 @@ fn wall_lights(s: &Scene, curline: SegRef, lightlevel: i32) -> [usize; 48] {
 }
 
 /// Draws the see-through middle texture of drawseg `ds` between columns `x1` and `x2`.
-pub fn R_RenderMaskedSegRange(s: &mut Scene, ds: usize, x1: i32, x2: i32) {
+pub fn render_masked_seg_range(s: &mut Scene, ds: usize, x1: i32, x2: i32) {
     let drawseg = s.view.bsp.drawsegs[ds];
     s.view.bsp.curline = drawseg.curline;
     let seg = drawseg.curline.get(&s.level);
@@ -71,9 +71,9 @@ pub fn R_RenderMaskedSegRange(s: &mut Scene, ds: usize, x1: i32, x2: i32) {
             s.view.draw.dc_iscale =
                 Fixed((0xffffffff_u32.wrapping_div(s.view.things.spryscale.0 as u32)) as i32);
             let column = s.view.plane.clipmem[clip] as i32;
-            let (csrc, cofs) = R_GetColumn(s, texnum, column);
+            let (csrc, cofs) = get_column(s, texnum, column);
             // the column header sits 3 bytes before the data (vanilla: pointer arithmetic)
-            R_DrawMaskedColumn(s, csrc, cofs.wrapping_sub(3));
+            draw_masked_column(s, csrc, cofs.wrapping_sub(3));
             s.view.plane.clipmem[clip] = SHRT_MAX as i16;
         }
         // the scale steps even over columns already drawn
@@ -118,8 +118,8 @@ fn draw_wall_column(s: &mut Scene, texture: i32, column: i32, yl: i32, yh: i32, 
     s.view.draw.dc_yl = yl;
     s.view.draw.dc_yh = yh;
     s.view.draw.dc_texturemid = texturemid;
-    (s.view.draw.dc_source, s.view.draw.dc_source_ofs) = R_GetColumn(s, texture, column);
-    R_Column(s);
+    (s.view.draw.dc_source, s.view.draw.dc_source_ofs) = get_column(s, texture, column);
+    r_column(s);
 }
 
 fn set_plane_column(s: &mut Scene, plane: usize, x: i32, top: i32, bottom: i32) {
@@ -231,7 +231,7 @@ fn save_clip(s: &mut Scene, floor: bool, start: i32, stop_x: i32) -> isize {
 
 /// Draws columns `start..=stop` of the current seg (`curline`), seen at `angle1` for its first
 /// vertex, and records them as a drawseg.
-pub fn R_StoreWallRange(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
+pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
     if s.view.bsp.ds_p == MAXDRAWSEGS as usize {
         return;
     }
@@ -253,7 +253,7 @@ pub fn R_StoreWallRange(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
     let normalangle = seg_angle.wrapping_add(ANG90);
     let offsetangle =
         Angle(normalangle.wrapping_sub(angle1).signed().wrapping_abs() as u32).min(ANG90);
-    let hyp = R_PointToDist(&s.view.main, v1x, v1y);
+    let hyp = point_to_dist(&s.view.main, v1x, v1y);
     let distance = hyp * ANG90.wrapping_sub(offsetangle).sin();
 
     let start_angle = s
@@ -261,7 +261,7 @@ pub fn R_StoreWallRange(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
         .main
         .viewangle
         .wrapping_add(s.view.main.xtoviewangle[start as usize]);
-    let scale = R_ScaleFromGlobalAngle(s, start_angle, normalangle, distance);
+    let scale = scale_from_global_angle(s, start_angle, normalangle, distance);
     s.view.bsp.drawsegs[ds].x1 = start;
     s.view.bsp.drawsegs[ds].x2 = stop;
     s.view.bsp.drawsegs[ds].curline = curline;
@@ -273,7 +273,7 @@ pub fn R_StoreWallRange(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
             .main
             .viewangle
             .wrapping_add(s.view.main.xtoviewangle[stop as usize]);
-        let scale2 = R_ScaleFromGlobalAngle(s, stop_angle, normalangle, distance);
+        let scale2 = scale_from_global_angle(s, stop_angle, normalangle, distance);
         scale_step = (scale2 - scale) / (stop - start);
         s.view.bsp.drawsegs[ds].scale2 = scale2;
         s.view.bsp.drawsegs[ds].scalestep = scale_step;
@@ -465,10 +465,10 @@ pub fn R_StoreWallRange(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
     }
 
     if wall.mark_ceiling {
-        s.view.plane.ceilingplane = R_CheckPlane(s, s.view.plane.ceilingplane, start, stop);
+        s.view.plane.ceilingplane = check_plane(s, s.view.plane.ceilingplane, start, stop);
     }
     if wall.mark_floor {
-        s.view.plane.floorplane = R_CheckPlane(s, s.view.plane.floorplane, start, stop);
+        s.view.plane.floorplane = check_plane(s, s.view.plane.floorplane, start, stop);
     }
     render_seg_loop(s, &mut wall);
 
