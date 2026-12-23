@@ -32,8 +32,8 @@ pub fn trunc(s: &str, n: usize) -> &str {
 }
 
 /// Name stored in an 8 byte, possibly unterminated lump/texture name field (valid UTF-8 prefix up to the first NUL).
-pub fn name8(n: &[i8; 8]) -> String {
-    let b: Vec<u8> = n.iter().map(|&c| c as u8).take_while(|&c| c != 0).collect();
+pub fn name8(n: &[u8; 8]) -> String {
+    let b: Vec<u8> = n.iter().copied().take_while(|&c| c != 0).collect();
     let s = match ::core::str::from_utf8(&b) {
         Ok(s) => s,
         Err(e) => ::core::str::from_utf8(&b[..e.valid_up_to()]).unwrap_or(""),
