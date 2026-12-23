@@ -57,7 +57,7 @@ pub fn D_Display(g: &mut GameState) {
     let mut done: bool;
     let wipe: bool;
     let mut redrawsbar: bool;
-    if g.g_game.nodrawers {
+    if g.demo.nodrawers {
         return;
     }
     redrawsbar = false;
@@ -200,11 +200,11 @@ pub fn doomgeneric_Tick(g: &mut GameState) {
 }
 pub fn D_DoomLoop(g: &mut GameState) {
     if g.d_main.bfgedition
-        && (g.g_game.demorecording || g.g_game.gameaction == ga_playdemo || g.g_game.netgame)
+        && (g.demo.demorecording || g.g_game.gameaction == ga_playdemo || g.g_game.netgame)
     {
         host_print!(g, " WARNING: You are playing using one of the Doom Classic\n IWAD files shipped with the Doom 3: BFG Edition. These are\n known to be incompatible with the regular IWAD files and\n may cause demos and network games to get out of sync.\n");
     }
-    if g.g_game.demorecording {
+    if g.demo.demorecording {
         G_BeginRecording(g);
     }
     g.d_main.main_loop_started = true;
@@ -556,10 +556,10 @@ pub fn D_DoomMain(g: &mut GameState) {
     if let Some(scale) = g.config.turbo {
         let scale = scale.clamp(10, 400);
         host_println!(g, "turbo scale: {}%", scale);
-        g.g_game.forwardmove[0_usize] = g.g_game.forwardmove[0_usize] * scale / 100;
-        g.g_game.forwardmove[1_usize] = g.g_game.forwardmove[1_usize] * scale / 100;
-        g.g_game.sidemove[0_usize] = g.g_game.sidemove[0_usize] * scale / 100;
-        g.g_game.sidemove[1_usize] = g.g_game.sidemove[1_usize] * scale / 100;
+        g.input.forwardmove[0_usize] = g.input.forwardmove[0_usize] * scale / 100;
+        g.input.forwardmove[1_usize] = g.input.forwardmove[1_usize] * scale / 100;
+        g.input.sidemove[0_usize] = g.input.sidemove[0_usize] * scale / 100;
+        g.input.sidemove[1_usize] = g.input.sidemove[1_usize] * scale / 100;
     }
     host_println!(g, "V_Init: allocate screens.");
     V_Init();
@@ -625,7 +625,7 @@ pub fn D_DoomMain(g: &mut GameState) {
         if demo.timedemo {
             G_TimeDemo(g, &demolumpname);
         } else {
-            g.g_game.singledemo = true;
+            g.demo.singledemo = true;
             G_DeferedPlayDemo(g, &demolumpname);
         }
         D_DoomLoop(g);

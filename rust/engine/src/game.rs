@@ -26,6 +26,8 @@ use crate::v_video::VVideoState;
 use crate::w_wad::WWadState;
 
 pub struct GameState {
+    pub demo: crate::demo::DemoState,
+    pub input: crate::input::InputState,
     pub host: Box<dyn crate::host::Host>,
     pub interned: ::alloc::collections::BTreeSet<&'static str>,
     pub world: crate::world::World,
@@ -69,6 +71,8 @@ impl GameState {
     }
     pub fn new(host: Box<dyn crate::host::Host>) -> Self {
         Self {
+            demo: crate::demo::DemoState::new(),
+            input: crate::input::InputState::new(),
             host,
             interned: ::alloc::collections::BTreeSet::new(),
             world: crate::world::World::new(),

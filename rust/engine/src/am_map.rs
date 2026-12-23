@@ -891,7 +891,7 @@ pub fn AM_drawPlayers(g: &mut GameState) {
     for i in 0..MAXPLAYERS {
         their_color += 1;
         p = i;
-        if !(g.g_game.deathmatch != 0 && !g.g_game.singledemo && p != g.ui.automap.plr)
+        if !(g.g_game.deathmatch != 0 && !g.demo.singledemo && p != g.ui.automap.plr)
             && !(!g.g_game.playeringame[i])
         {
             if g.g_game.players[p].powers[pw_invisibility] != 0 {
