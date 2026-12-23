@@ -558,7 +558,7 @@ pub fn G_Ticker(g: &mut GameState) {
                         g.g_game.savedescription = String::from("NET g");
                     }
                     g.g_game.savegameslot = ((g.world.roster.players[i].cmd.buttons & BTS_SAVEMASK)
-                        >> BTS_SAVESHIFT) as i32;
+                        >> BTS_SAVESHIFT) as usize;
                     g.requests.gameaction = ga_savegame;
                 }
                 _ => {}
@@ -941,7 +941,7 @@ pub fn G_DoLoadGame(g: &mut GameState) {
     }
     R_FillBackScreen(g);
 }
-pub fn G_SaveGame(g: &mut GameState, slot: i32, description: &str) {
+pub fn G_SaveGame(g: &mut GameState, slot: usize, description: &str) {
     g.g_game.savegameslot = slot;
     // vanilla copied into a 32 byte buffer
     g.g_game.savedescription =
@@ -1348,7 +1348,7 @@ pub struct GGameState {
     pub precache: bool,
     pub testcontrols: bool,
     pub testcontrols_mousespeed: i32,
-    pub savegameslot: i32,
+    pub savegameslot: usize,
     pub savedescription: String,
     pub savename: String,
     pub d_skill: skill_t,

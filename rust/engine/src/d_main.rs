@@ -628,8 +628,7 @@ pub fn D_DoomMain(g: &mut GameState) {
         D_DoomLoop(g);
         return;
     }
-    if g.d_main.startloadgame >= 0 {
-        let slot = g.d_main.startloadgame;
+    if let Ok(slot) = usize::try_from(g.d_main.startloadgame) {
         let savefile = P_SaveGameFile(&mut g.sim(), slot);
         G_LoadGame(g, &savefile);
     }

@@ -20,7 +20,7 @@ use crate::types::*;
 pub fn P_TempSaveGameFile(g: &mut Sim) -> String {
     ::alloc::format!("{}temp.dsg", g.d_main.savegamedir)
 }
-pub fn P_SaveGameFile(g: &mut Sim, slot: i32) -> String {
+pub fn P_SaveGameFile(g: &mut Sim, slot: usize) -> String {
     ::alloc::format!("{}doomsav{}.dsg", g.d_main.savegamedir, slot)
 }
 fn saveg_read8(g: &mut GameState) -> byte {
