@@ -428,7 +428,7 @@ pub fn M_ReadSaveStrings(g: &mut GameState) {
 }
 pub fn M_DrawLoad(g: &mut GameState) {
     {
-        let __a2 = W_Patch(g, "M_LOADG");
+        let __a2 = W_Patch(&g.w_wad, "M_LOADG");
         V_DrawPatchDirect(g, 72, 28, __a2);
     };
     for i in 0..load_end {
@@ -447,18 +447,18 @@ pub fn M_DrawLoad(g: &mut GameState) {
 }
 pub fn M_DrawSaveLoadBorder(g: &mut GameState, mut x: i32, y: i32) {
     {
-        let __a2 = W_Patch(g, "M_LSLEFT");
+        let __a2 = W_Patch(&g.w_wad, "M_LSLEFT");
         V_DrawPatchDirect(g, x - 8, y + 7, __a2);
     };
     for _ in 0..24 {
         {
-            let __a2 = W_Patch(g, "M_LSCNTR");
+            let __a2 = W_Patch(&g.w_wad, "M_LSCNTR");
             V_DrawPatchDirect(g, x, y + 7, __a2);
         };
         x += 8;
     }
     {
-        let __a2 = W_Patch(g, "M_LSRGHT");
+        let __a2 = W_Patch(&g.w_wad, "M_LSRGHT");
         V_DrawPatchDirect(g, x, y + 7, __a2);
     };
 }
@@ -483,7 +483,7 @@ pub fn M_LoadGame(g: &mut GameState, _choice: i32) {
 pub fn M_DrawSave(g: &mut GameState) {
     let i: i32;
     {
-        let __a2 = W_Patch(g, "M_SAVEG");
+        let __a2 = W_Patch(&g.w_wad, "M_SAVEG");
         V_DrawPatchDirect(g, 72, 28, __a2);
     };
     for i in 0..load_end {
@@ -644,7 +644,7 @@ pub fn M_DrawReadThis1(g: &mut GameState) {
         }
     }
     {
-        let __a2 = W_Patch(g, lumpname);
+        let __a2 = W_Patch(&g.w_wad, lumpname);
         V_DrawPatchDirect(g, 0, 0, __a2);
     };
     g.ui.menu.menus[MENU_READ1].x = skullx as i16;
@@ -653,13 +653,13 @@ pub fn M_DrawReadThis1(g: &mut GameState) {
 pub fn M_DrawReadThis2(g: &mut GameState) {
     g.ui.menu.inhelpscreens = true;
     {
-        let __a2 = W_Patch(g, "HELP1");
+        let __a2 = W_Patch(&g.w_wad, "HELP1");
         V_DrawPatchDirect(g, 0, 0, __a2);
     };
 }
 pub fn M_DrawSound(g: &mut GameState) {
     {
-        let __a2 = W_Patch(g, "M_SVOL");
+        let __a2 = W_Patch(&g.w_wad, "M_SVOL");
         V_DrawPatchDirect(g, 60, 38, __a2);
     };
     {
@@ -714,17 +714,17 @@ pub fn M_MusicVol(g: &mut GameState, choice: i32) {
 }
 pub fn M_DrawMainMenu(g: &mut GameState) {
     {
-        let __a2 = W_Patch(g, "M_DOOM");
+        let __a2 = W_Patch(&g.w_wad, "M_DOOM");
         V_DrawPatchDirect(g, 94, 2, __a2);
     };
 }
 pub fn M_DrawNewGame(g: &mut GameState) {
     {
-        let __a2 = W_Patch(g, "M_NEWG");
+        let __a2 = W_Patch(&g.w_wad, "M_NEWG");
         V_DrawPatchDirect(g, 96, 14, __a2);
     };
     {
-        let __a2 = W_Patch(g, "M_SKILL");
+        let __a2 = W_Patch(&g.w_wad, "M_SKILL");
         V_DrawPatchDirect(g, 54, 38, __a2);
     };
 }
@@ -746,7 +746,7 @@ pub fn M_NewGame(g: &mut GameState, _choice: i32) {
 }
 pub fn M_DrawEpisode(g: &mut GameState) {
     {
-        let __a2 = W_Patch(g, "M_EPISOD");
+        let __a2 = W_Patch(&g.w_wad, "M_EPISOD");
         V_DrawPatchDirect(g, 54, 38, __a2);
     };
 }
@@ -790,7 +790,7 @@ pub fn M_Episode(g: &mut GameState, choice: i32) {
 }
 pub fn M_DrawOptions(g: &mut GameState) {
     {
-        let __a2 = W_Patch(g, "M_OPTTTL");
+        let __a2 = W_Patch(&g.w_wad, "M_OPTTTL");
         V_DrawPatchDirect(g, 108, 15, __a2);
     };
     {
@@ -798,7 +798,7 @@ pub fn M_DrawOptions(g: &mut GameState) {
         let __a1 = g.ui.menu.menus[MENU_OPTIONS].y as i32 + LINEHEIGHT * detail;
         let __a2 = {
             let __a0 = DETAILNAMES[g.ui.menu.detailLevel as usize];
-            W_Patch(g, __a0)
+            W_Patch(&g.w_wad, __a0)
         };
         V_DrawPatchDirect(g, __a0, __a1, __a2);
     };
@@ -807,7 +807,7 @@ pub fn M_DrawOptions(g: &mut GameState) {
         let __a1 = g.ui.menu.menus[MENU_OPTIONS].y as i32 + LINEHEIGHT * messages;
         let __a2 = {
             let __a0 = MSGNAMES[g.ui.menu.showMessages as usize];
-            W_Patch(g, __a0)
+            W_Patch(&g.w_wad, __a0)
         };
         V_DrawPatchDirect(g, __a0, __a1, __a2);
     };
@@ -963,23 +963,23 @@ pub fn M_DrawThermo(g: &mut GameState, x: i32, y: i32, thermWidth: i32, thermDot
     let mut xx: i32;
     xx = x;
     {
-        let __a2 = W_Patch(g, "M_THERML");
+        let __a2 = W_Patch(&g.w_wad, "M_THERML");
         V_DrawPatchDirect(g, xx, y, __a2);
     };
     xx += 8;
     for _ in 0..thermWidth {
         {
-            let __a2 = W_Patch(g, "M_THERMM");
+            let __a2 = W_Patch(&g.w_wad, "M_THERMM");
             V_DrawPatchDirect(g, xx, y, __a2);
         };
         xx += 8;
     }
     {
-        let __a2 = W_Patch(g, "M_THERMR");
+        let __a2 = W_Patch(&g.w_wad, "M_THERMR");
         V_DrawPatchDirect(g, xx, y, __a2);
     };
     {
-        let __a2 = W_Patch(g, "M_THERMO");
+        let __a2 = W_Patch(&g.w_wad, "M_THERMO");
         V_DrawPatchDirect(g, x + 8 + thermDot * 8, y, __a2);
     };
 }
@@ -1003,13 +1003,13 @@ pub fn M_StringWidth(g: &mut GameState, string: &str) -> i32 {
         if !(0..HU_FONTSIZE).contains(&c) {
             w += 4;
         } else {
-            w += patch_width(g, g.ui.hud.hu_font[c as usize]);
+            w += patch_width(&g.w_wad, g.ui.hud.hu_font[c as usize]);
         }
     }
     w
 }
 pub fn M_StringHeight(g: &mut GameState, string: &str) -> i32 {
-    let height = patch_height(g, g.ui.hud.hu_font[0_usize]);
+    let height = patch_height(&g.w_wad, g.ui.hud.hu_font[0_usize]);
     let newlines = string.bytes().filter(|&b| b == b'\n').count() as i32;
     height + height * newlines
 }
@@ -1026,7 +1026,7 @@ pub fn M_WriteText(g: &mut GameState, x: i32, y: i32, string: &str) {
             if !(0..HU_FONTSIZE).contains(&c) {
                 cx += 4;
             } else {
-                let w = patch_width(g, g.ui.hud.hu_font[c as usize]);
+                let w = patch_width(&g.w_wad, g.ui.hud.hu_font[c as usize]);
                 if cx + w > SCREENWIDTH {
                     break;
                 }
@@ -1284,7 +1284,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
             g.world.roster.players[g.rules.consoleplayer].message =
                 Some(GAMMAMSG[g.i_video.usegamma as usize]);
             {
-                let __a0 = W_LumpVecName(g, "PLAYPAL");
+                let __a0 = W_LumpVecName(&g.w_wad, "PLAYPAL");
                 I_SetPaletteBytes(g, &__a0);
             };
             return true;
@@ -1428,7 +1428,7 @@ pub fn M_Drawer(g: &mut GameState) {
             let line = &line[..line.len().min(79)];
             x = (SCREENWIDTH / 2 - M_StringWidth(g, line) / 2) as i16;
             M_WriteText(g, x as i32, y as i32, line);
-            y = (y as i32 + patch_height(g, g.ui.hud.hu_font[0_usize])) as i16;
+            y = (y as i32 + patch_height(&g.w_wad, g.ui.hud.hu_font[0_usize])) as i16;
         }
         return;
     }
@@ -1453,7 +1453,7 @@ pub fn M_Drawer(g: &mut GameState) {
                 .unwrap_or(item_name.len());
             let name_s = ::core::str::from_utf8(&item_name[..nul]).unwrap_or("");
             {
-                let __a2 = W_Patch(g, name_s);
+                let __a2 = W_Patch(&g.w_wad, name_s);
                 V_DrawPatchDirect(g, x as i32, y as i32, __a2);
             };
         }
@@ -1465,7 +1465,7 @@ pub fn M_Drawer(g: &mut GameState) {
             + g.ui.menu.itemOn as i32 * LINEHEIGHT;
         let __a2 = {
             let __a0 = SKULLNAME[g.ui.menu.whichSkull as usize];
-            W_Patch(g, __a0)
+            W_Patch(&g.w_wad, __a0)
         };
         V_DrawPatchDirect(g, x as i32 + SKULLXOFF, __a1, __a2);
     };

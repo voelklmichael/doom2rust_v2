@@ -114,7 +114,7 @@ pub fn D_Display(g: &mut GameState) {
     }
     if g.g_game.gamestate != g.d_main.oldgamestate && g.g_game.gamestate != GS_LEVEL {
         {
-            let __a0 = W_LumpVecName(g, "PLAYPAL");
+            let __a0 = W_LumpVecName(&g.w_wad, "PLAYPAL");
             I_SetPaletteBytes(g, &__a0);
         };
     }
@@ -153,7 +153,7 @@ pub fn D_Display(g: &mut GameState) {
         }
         {
             let __a0 = g.renderer.draw.viewwindowx + (g.renderer.draw.scaledviewwidth - 68) / 2;
-            let __a2 = W_Patch(g, "M_PAUSE");
+            let __a2 = W_Patch(&g.w_wad, "M_PAUSE");
             V_DrawPatchDirect(g, __a0, y, __a2);
         };
     }
@@ -231,7 +231,7 @@ pub fn D_PageDrawer(g: &mut GameState) {
     {
         let __a2 = {
             let __a0 = g.d_main.pagename;
-            W_Patch(g, __a0)
+            W_Patch(&g.w_wad, __a0)
         };
         V_DrawPatch(g, 0, 0, __a2);
     };
@@ -301,7 +301,7 @@ pub fn D_DoAdvanceDemo(g: &mut GameState) {
     }
     if g.d_main.bfgedition
         && g.d_main.pagename.eq_ignore_ascii_case("TITLEPIC")
-        && W_CheckNumForName(&mut g.sim(), "titlepic") < 0
+        && W_CheckNumForName(&g.w_wad, "titlepic") < 0
     {
         g.d_main.pagename = "INTERPIC";
     }
@@ -338,9 +338,9 @@ pub fn D_IdentifyVersion(g: &mut GameState) {
         g.doomstat.gamemission
     }) == doom
     {
-        if W_CheckNumForName(&mut g.sim(), "E4M1") > 0 {
+        if W_CheckNumForName(&g.w_wad, "E4M1") > 0 {
             g.doomstat.gamemode = retail;
-        } else if W_CheckNumForName(&mut g.sim(), "E3M1") > 0 {
+        } else if W_CheckNumForName(&g.w_wad, "E3M1") > 0 {
             g.doomstat.gamemode = registered;
         } else {
             g.doomstat.gamemode = shareware;
@@ -353,8 +353,8 @@ pub fn D_IdentifyVersion(g: &mut GameState) {
     };
 }
 pub fn D_SetGameDescription(g: &mut GameState) {
-    let is_freedoom = W_CheckNumForName(&mut g.sim(), "FREEDOOM") >= 0;
-    let is_freedm = W_CheckNumForName(&mut g.sim(), "FREEDM") >= 0;
+    let is_freedoom = W_CheckNumForName(&g.w_wad, "FREEDOOM") >= 0;
+    let is_freedm = W_CheckNumForName(&g.w_wad, "FREEDM") >= 0;
     g.doomstat.gamedescription = "Unknown";
     // Chex Quest plays as Doom, Hacx as Doom II.
     let mission = if g.doomstat.gamemission == pack_chex {
@@ -467,7 +467,7 @@ fn load_wads(g: &mut GameState) {
     W_CheckCorrectIWAD(g, doom);
     D_IdentifyVersion(g);
     InitGameVersion(g);
-    if W_CheckNumForName(&mut g.sim(), "dmenupic") >= 0 {
+    if W_CheckNumForName(&g.w_wad, "dmenupic") >= 0 {
         host_println!(g, "BFG Edition: Using workarounds as needed.");
         g.d_main.bfgedition = true;
     }
@@ -501,7 +501,7 @@ fn check_modified_game(g: &mut GameState) {
     }
     if g.doomstat.gamemode == registered {
         for n in name {
-            if W_CheckNumForName(&mut g.sim(), n) < 0 {
+            if W_CheckNumForName(&g.w_wad, n) < 0 {
                 I_Error(g, "\nThis is not the registered version.");
             }
         }
@@ -575,16 +575,12 @@ pub fn D_DoomMain(g: &mut GameState) {
     if g.doomstat.modifiedgame {
         check_modified_game(g);
     }
-    if W_CheckNumForName(&mut g.sim(), "SS_START") >= 0
-        || W_CheckNumForName(&mut g.sim(), "FF_END") >= 0
-    {
+    if W_CheckNumForName(&g.w_wad, "SS_START") >= 0 || W_CheckNumForName(&g.w_wad, "FF_END") >= 0 {
         I_PrintDivider(g);
         host_print!(g, " WARNING: The loaded WAD file contains modified sprites or\n floor textures. You may want to use the '-merge' command\n line option instead of '-file'.\n");
     }
     I_PrintStartupBanner(g, g.doomstat.gamedescription);
-    if W_CheckNumForName(&mut g.sim(), "FREEDOOM") >= 0
-        && W_CheckNumForName(&mut g.sim(), "FREEDM") < 0
-    {
+    if W_CheckNumForName(&g.w_wad, "FREEDOOM") >= 0 && W_CheckNumForName(&g.w_wad, "FREEDM") < 0 {
         host_print!(g, " WARNING: You are playing using one of the Freedoom IWAD\n files, which might not work in this port. See this page\n for more information on how to play using Freedoom:\n http://www.chocolate-doom.org/wiki/index.php/Freedoom\n");
         I_PrintDivider(g);
     }
@@ -614,7 +610,7 @@ pub fn D_DoomMain(g: &mut GameState) {
     HU_Init(g);
     host_println!(g, "ST_Init: Init status bar.");
     ST_Init(g);
-    if g.doomstat.gamemode == commercial && W_CheckNumForName(&mut g.sim(), "map01") < 0 {
+    if g.doomstat.gamemode == commercial && W_CheckNumForName(&g.w_wad, "map01") < 0 {
         g.d_main.storedemo = true;
     }
     if let Some(name) = g.config.record.clone() {

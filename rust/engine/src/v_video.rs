@@ -6,7 +6,7 @@ use crate::m_misc::M_FileExists;
 use crate::prelude::*;
 use crate::r_data::{rd_i16, rd_i32};
 use crate::types::*;
-use crate::w_wad::{PatchH, W_GetNumForName, W_LumpData, W_LumpOfAddr};
+use crate::w_wad::{PatchH, W_GetNumForName, W_LumpData};
 
 /// The buffer the V_Draw* functions write to.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -96,31 +96,11 @@ fn patch_header(d: &[u8]) -> (i32, i32, i32, i32) {
         rd_i16(d, 6) as i32,
     )
 }
-/// Draws a patch (a lump's data, addressed by pointer) at the current destination buffer.
-/// A pointer that is not the start of a lump draws nothing.
-/// Temporary: a patch given either as a handle or (legacy callers) as a pointer into lump memory.
-pub trait PatchArg {
-    fn lump(self, g: &mut GameState) -> Option<usize>;
-}
-impl PatchArg for PatchH {
-    fn lump(self, _g: &mut GameState) -> Option<usize> {
-        if self.0 < 0 {
-            None
-        } else {
-            Some(self.0 as usize)
-        }
+fn draw_patch(g: &mut GameState, mut x: i32, mut y: i32, patch: PatchH, flipped: bool) {
+    if patch == PatchH::NONE {
+        return;
     }
-}
-impl PatchArg for *mut patch_t {
-    fn lump(self, g: &mut GameState) -> Option<usize> {
-        W_LumpOfAddr(g, self as usize)
-    }
-}
-fn draw_patch<P: PatchArg>(g: &mut GameState, mut x: i32, mut y: i32, patch: P, flipped: bool) {
-    let lump = match patch.lump(g) {
-        Some(l) => l,
-        None => return,
-    };
+    let lump = patch.0 as usize;
     let (w, h, lo, to) = patch_header(&g.w_wad.lumps[lump].data);
     y -= to;
     x -= lo;
@@ -160,13 +140,13 @@ fn draw_patch<P: PatchArg>(g: &mut GameState, mut x: i32, mut y: i32, patch: P, 
         }
     }
 }
-pub fn V_DrawPatch<P: PatchArg>(g: &mut GameState, x: i32, y: i32, patch: P) {
+pub fn V_DrawPatch(g: &mut GameState, x: i32, y: i32, patch: PatchH) {
     draw_patch(g, x, y, patch, false);
 }
-pub fn V_DrawPatchFlipped<P: PatchArg>(g: &mut GameState, x: i32, y: i32, patch: P) {
+pub fn V_DrawPatchFlipped(g: &mut GameState, x: i32, y: i32, patch: PatchH) {
     draw_patch(g, x, y, patch, true);
 }
-pub fn V_DrawPatchDirect<P: PatchArg>(g: &mut GameState, x: i32, y: i32, patch: P) {
+pub fn V_DrawPatchDirect(g: &mut GameState, x: i32, y: i32, patch: PatchH) {
     V_DrawPatch(g, x, y, patch);
 }
 /// Copies a `width` x `height` block (tightly packed, at address `src`) to the current destination buffer.
@@ -282,8 +262,8 @@ pub fn V_ScreenShot(g: &mut GameState) {
     if i == 100 {
         I_Error(g, "V_ScreenShot: Couldn't create a PCX");
     }
-    let pl = W_GetNumForName(g, "PLAYPAL");
-    let palette = W_LumpData(&mut g.sim(), pl as u32).to_vec();
+    let pl = W_GetNumForName(&g.w_wad, "PLAYPAL");
+    let palette = W_LumpData(&g.w_wad, pl as u32).to_vec();
     let video = g.i_video.video.clone();
     WritePCXfile(g, &lbmname, &video, SCREENWIDTH, SCREENHEIGHT, &palette);
 }

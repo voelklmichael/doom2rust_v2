@@ -12,7 +12,7 @@ use crate::types::*;
 
 use crate::game::GameState;
 use crate::r_main::R_PointToAngle2;
-use crate::w_wad::{W_GetNumForName, W_LumpVec, W_ReleaseLumpNum};
+use crate::w_wad::{W_GetNumForName, W_LumpVec};
 pub fn S_Init(g: &mut GameState, sfxVolume_0: i32, musicVolume_0: i32) {
     S_SetSfxVolume(g, sfxVolume_0);
     S_SetMusicVolume(g, musicVolume_0);
@@ -326,24 +326,22 @@ pub fn S_ChangeMusic(g: &mut GameState, mut musicnum: i32, looping: bool) {
     S_StopMusic(g);
     if g.sounds.S_music[music].lumpnum == 0 {
         let namebuf_s: String = ::alloc::format!("d_{}", g.sounds.S_music[music].name);
-        g.sounds.S_music[music].lumpnum = W_GetNumForName(g, &namebuf_s);
+        g.sounds.S_music[music].lumpnum = W_GetNumForName(&g.w_wad, &namebuf_s);
     }
     let lumpnum = g.sounds.S_music[music].lumpnum;
-    let data = W_LumpVec(&mut g.sim(), lumpnum);
+    let data = W_LumpVec(&g.w_wad, lumpnum);
     let handle = I_RegisterSong(g, &data);
     g.sounds.S_music[music].handle = handle;
     I_PlaySong(g, looping);
     g.s_sound.mus_playing = Some(music);
 }
 pub fn S_StopMusic(g: &mut GameState) {
-    if let Some(m) = g.s_sound.mus_playing {
+    if g.s_sound.mus_playing.is_some() {
         if g.s_sound.mus_paused {
             I_ResumeSong(g);
         }
         I_StopSong(g);
-        let l = g.sounds.S_music[m].lumpnum;
         I_UnRegisterSong(g);
-        W_ReleaseLumpNum(g, l);
         g.s_sound.mus_playing = None;
     }
 }

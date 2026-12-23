@@ -126,7 +126,7 @@ pub fn R_InitSpriteDefs(g: &mut GameState, namelist: &[&'static str]) {
                 if g.doomstat.modifiedgame {
                     patched = {
                         let __a0 = crate::cstr::name8(&g.w_wad.lumps[l as usize].name).to_string();
-                        W_GetNumForName(g, &__a0)
+                        W_GetNumForName(&g.w_wad, &__a0)
                     };
                 } else {
                     patched = l;

@@ -18,7 +18,7 @@ pub fn HU_Init(g: &mut GameState) {
     for i in 0..HU_FONTSIZE {
         let buffer_s: String = ::alloc::format!("STCFN{:03}", j);
         j += 1;
-        g.ui.hud.hu_font[i as usize] = W_Patch(g, &buffer_s);
+        g.ui.hud.hu_font[i as usize] = W_Patch(&g.w_wad, &buffer_s);
     }
 }
 pub fn HU_Stop(g: &mut GameState) {
@@ -35,7 +35,7 @@ pub fn HU_Start(g: &mut GameState) {
     g.ui.hud.message_dontfuckwithme = false;
     g.ui.hud.message_nottobefuckedwith = false;
     g.ui.hud.chat_on = false;
-    let font_h = patch_height(g, g.ui.hud.hu_font[0]);
+    let font_h = patch_height(&g.w_wad, g.ui.hud.hu_font[0]);
     HUlib_initSText(
         &mut g.ui.hud.w_message,
         HU_MSGX,

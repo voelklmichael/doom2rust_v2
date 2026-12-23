@@ -1528,8 +1528,6 @@ pub struct degenmobj_t {
     pub x: Fixed,
     pub y: Fixed,
 }
-#[derive(Copy, Clone)]
-pub struct patch_t {}
 pub type line_t = line_s;
 pub type player_t = player_s;
 #[derive(Copy, Clone)]

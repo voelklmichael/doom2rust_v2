@@ -11,7 +11,7 @@ pub fn I_GetSfxLumpNum(g: &mut Sim, sfxinfo: usize) -> i32 {
     let name = g.sounds.S_sfx[src].name;
     let len = name.iter().position(|&c| c == 0).unwrap_or(name.len());
     let lump = format!("ds{}", String::from_utf8_lossy(&name[..len]));
-    W_CheckNumForName(g, &lump)
+    W_CheckNumForName(&g.w_wad, &lump)
 }
 pub fn I_UpdateSoundParams(g: &mut GameState, channel: i32, vol: i32, sep: i32) {
     g.host.sound(SoundCmd::UpdateSfx { channel, vol, sep });
@@ -20,7 +20,7 @@ pub fn I_UpdateSoundParams(g: &mut GameState, channel: i32, vol: i32, sep: i32) 
 pub fn I_StartSound(g: &mut Sim, sfxinfo: usize, channel: i32, vol: i32, sep: i32) -> i32 {
     let lump = g.sounds.S_sfx[sfxinfo].lumpnum;
     if lump >= 0 {
-        let data = W_LumpVec(g, lump);
+        let data = W_LumpVec(&g.w_wad, lump);
         g.host.sound(SoundCmd::StartSfx {
             channel,
             lump,
@@ -38,8 +38,8 @@ pub fn I_SoundIsPlaying(g: &mut Sim, channel: i32) -> bool {
     g.host.sfx_playing(channel)
 }
 pub fn I_InitMusic(g: &mut GameState) {
-    if W_CheckNumForName(&mut g.sim(), "GENMIDI") >= 0 {
-        let genmidi = crate::w_wad::W_LumpVecName(g, "GENMIDI");
+    if W_CheckNumForName(&g.w_wad, "GENMIDI") >= 0 {
+        let genmidi = crate::w_wad::W_LumpVecName(&g.w_wad, "GENMIDI");
         g.host.sound(SoundCmd::InitMusic { genmidi: &genmidi });
     }
 }
