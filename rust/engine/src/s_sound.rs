@@ -202,14 +202,9 @@ pub fn s_start_sound(g: &mut Sim, origin: SoundOrigin, sfx_id: SfxId) {
         panic!("Bad sfx #: {}", sfx_id);
     }
     let sfx = sfx_id;
-    if g.sounds.s_sfx[sfx].link.is_some() {
-        volume += g.sounds.s_sfx[sfx].volume;
-        if volume < 1 {
-            return;
-        }
-        if volume > g.s_sound.snd_sfx_volume {
-            volume = g.s_sound.snd_sfx_volume;
-        }
+    // A linked sound is dropped at volume 0 instead of playing silently.
+    if g.sounds.s_sfx[sfx].link.is_some() && volume < 1 {
+        return;
     }
     let console_mo = g.world.roster.players[g.rules.consoleplayer].mo;
     if origin != SoundOrigin::None && origin != SoundOrigin::mobj(console_mo) {
@@ -263,15 +258,10 @@ pub fn update_sounds(g: &mut GameState, listener_ref: MobjRef) {
         if sound_is_playing(&mut g.sim(), c.handle) {
             let mut volume = g.s_sound.snd_sfx_volume;
             let mut sep = NORM_SEP;
-            if g.sounds.s_sfx[sfx].link.is_some() {
-                volume += g.sounds.s_sfx[sfx].volume;
-                if volume < 1 {
-                    stop_channel(&mut g.sim(), cnum);
-                    continue;
-                }
-                if volume > g.s_sound.snd_sfx_volume {
-                    volume = g.s_sound.snd_sfx_volume;
-                }
+            // A linked sound is dropped at volume 0 instead of playing silently.
+            if g.sounds.s_sfx[sfx].link.is_some() && volume < 1 {
+                stop_channel(&mut g.sim(), cnum);
+                continue;
             }
             if c.origin != SoundOrigin::None && SoundOrigin::mobj(listener) != c.origin {
                 if adjust_sound_params(&mut g.sim(), listener, c.origin, &mut volume, &mut sep) == 0
