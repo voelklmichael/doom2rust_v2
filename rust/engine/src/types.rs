@@ -62,23 +62,34 @@ impl powertype_t {
     }
 }
 pub use powertype_t::*;
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum evtype_t {
-    ev_keydown = 0,
-    ev_keyup = 1,
-    ev_mouse = 2,
-    ev_joystick = 3,
-    ev_quit = 4,
-}
-impl evtype_t {}
-pub use evtype_t::*;
-#[derive(Copy, Clone)]
-pub struct event_t {
-    pub type_0: evtype_t,
-    pub data1: i32,
-    pub data2: i32,
-    pub data3: i32,
-    pub data4: i32,
+/// An input event. Keys are Doom key codes (`KEY_*`, or the ASCII code of a letter or digit).
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+pub enum Event {
+    /// `typed` is the character the key produces, with shift applied.
+    KeyDown {
+        key: u8,
+        typed: u8,
+    },
+    KeyUp {
+        key: u8,
+    },
+    #[allow(dead_code)] // no front end reports it yet
+    Mouse {
+        buttons: u32,
+        dx: i32,
+        dy: i32,
+    },
+    #[allow(dead_code)] // no front end reports it yet
+    Joystick {
+        buttons: u32,
+        x: i32,
+        y: i32,
+        strafe: i32,
+    },
+    /// The window was closed.
+    Quit,
+    /// The automap opened (tells the status bar).
+    AutomapEntered,
 }
 #[derive(Copy, Clone)]
 pub struct cheatseq_t {
@@ -1559,7 +1570,6 @@ pub const ML_MAPPED: i32 = 256;
 pub const SCREENWIDTH: i32 = 320;
 pub const SCREENHEIGHT: i32 = 200;
 pub const MAPBLOCKUNITS: i32 = 128;
-pub const AM_MSGHEADER: i32 = (('a' as i32) << 24) + (('m' as i32) << 16);
 pub const REDS: i32 = 256 - 5 * 16;
 pub const REDRANGE: i32 = 16;
 pub const GREENS: i32 = 7 * 16;
@@ -1835,40 +1845,42 @@ pub type C2RustUnnamed_wipe_NUMWIPES = i32;
 pub const wipe_Melt: C2RustUnnamed_wipe_NUMWIPES = 1;
 pub const PACKAGE_STRING: &str = "Doom Generic 0.1";
 pub const D_DEVSTR: &str = "Development mode ON.\n";
-pub const HUSTR_KEYGREEN: i32 = 'g' as i32;
-pub const HUSTR_KEYINDIGO: i32 = 'i' as i32;
-pub const HUSTR_KEYBROWN: i32 = 'b' as i32;
-pub const HUSTR_KEYRED: i32 = 'r' as i32;
+pub const HUSTR_KEYGREEN: u8 = b'g';
+pub const HUSTR_KEYINDIGO: u8 = b'i';
+pub const HUSTR_KEYBROWN: u8 = b'b';
+pub const HUSTR_KEYRED: u8 = b'r';
 pub const ANG90: Angle = Angle(0x40000000);
 pub const ANG270: Angle = Angle(0xc0000000);
 pub type pixel_t = u32;
 pub const DOOMGENERIC_RESX: i32 = 640;
 pub const DOOMGENERIC_RESY: i32 = 400;
-pub const KEY_RIGHTARROW: i32 = 0xae_i32;
-pub const KEY_LEFTARROW: i32 = 0xac_i32;
-pub const KEY_UPARROW: i32 = 0xad_i32;
-pub const KEY_DOWNARROW: i32 = 0xaf_i32;
-pub const KEY_STRAFE_L: i32 = 0xa0_i32;
-pub const KEY_STRAFE_R: i32 = 0xa1_i32;
-pub const KEY_USE: i32 = 0xa2_i32;
-pub const KEY_FIRE: i32 = 0xa3_i32;
-pub const KEY_ESCAPE: i32 = 27;
-pub const KEY_TAB: i32 = 9;
-pub const KEY_F1: i32 = 0x80_i32 + 0x3b_i32;
-pub const KEY_F2: i32 = 0x80_i32 + 0x3c_i32;
-pub const KEY_F3: i32 = 0x80_i32 + 0x3d_i32;
-pub const KEY_F4: i32 = 0x80_i32 + 0x3e_i32;
-pub const KEY_F5: i32 = 0x80_i32 + 0x3f_i32;
-pub const KEY_F6: i32 = 0x80_i32 + 0x40_i32;
-pub const KEY_F7: i32 = 0x80_i32 + 0x41_i32;
-pub const KEY_F8: i32 = 0x80_i32 + 0x42_i32;
-pub const KEY_F9: i32 = 0x80_i32 + 0x43_i32;
-pub const KEY_F10: i32 = 0x80_i32 + 0x44_i32;
-pub const KEY_F11: i32 = 0x80_i32 + 0x57_i32;
-pub const KEY_F12: i32 = 0x80_i32 + 0x58_i32;
-pub const KEY_RSHIFT: i32 = 0x80_i32 + 0x36_i32;
-pub const KEY_RCTRL: i32 = 0x80_i32 + 0x1d_i32;
-pub const KEY_RALT: i32 = 0x80_i32 + 0x38_i32;
+pub const KEY_ENTER: u8 = 13;
+pub const KEY_BACKSPACE: u8 = 0x7f;
+pub const KEY_RIGHTARROW: u8 = 0xae;
+pub const KEY_LEFTARROW: u8 = 0xac;
+pub const KEY_UPARROW: u8 = 0xad;
+pub const KEY_DOWNARROW: u8 = 0xaf;
+pub const KEY_STRAFE_L: u8 = 0xa0;
+pub const KEY_STRAFE_R: u8 = 0xa1;
+pub const KEY_USE: u8 = 0xa2;
+pub const KEY_FIRE: u8 = 0xa3;
+pub const KEY_ESCAPE: u8 = 27;
+pub const KEY_TAB: u8 = 9;
+pub const KEY_F1: u8 = 0x80 + 0x3b;
+pub const KEY_F2: u8 = 0x80 + 0x3c;
+pub const KEY_F3: u8 = 0x80 + 0x3d;
+pub const KEY_F4: u8 = 0x80 + 0x3e;
+pub const KEY_F5: u8 = 0x80 + 0x3f;
+pub const KEY_F6: u8 = 0x80 + 0x40;
+pub const KEY_F7: u8 = 0x80 + 0x41;
+pub const KEY_F8: u8 = 0x80 + 0x42;
+pub const KEY_F9: u8 = 0x80 + 0x43;
+pub const KEY_F10: u8 = 0x80 + 0x44;
+pub const KEY_F11: u8 = 0x80 + 0x57;
+pub const KEY_F12: u8 = 0x80 + 0x58;
+pub const KEY_RSHIFT: u8 = 0x80 + 0x36;
+pub const KEY_RCTRL: u8 = 0x80 + 0x1d;
+pub const KEY_RALT: u8 = 0x80 + 0x38;
 pub type sfxenum_t = u32;
 pub const NUMSFX: sfxenum_t = 109;
 pub const sfx_radio: sfxenum_t = 108;
@@ -2121,14 +2133,13 @@ pub const ANG45: Angle = Angle(0x20000000);
 pub const SAVEGAMESIZE: i32 = 0x2c000_i32;
 pub const TURBOTHRESHOLD: i32 = 0x32_i32;
 pub const SLOWTURNTICS: i32 = 6;
-pub const NUMKEYS: i32 = 256;
 pub const MAX_JOY_BUTTONS: i32 = 20;
 pub const BODYQUESIZE: i32 = 32;
 pub const DEMOMARKER: i32 = 0x80_i32;
 pub const MAX_MOUSE_BUTTONS: i32 = 8;
 pub const HU_MAXLINELENGTH: i32 = 80;
-pub const KEY_LALT: i32 = KEY_RALT;
-pub const HU_BROADCAST: i32 = 5;
+pub const KEY_LALT: u8 = KEY_RALT;
+pub const HU_BROADCAST: u8 = 5;
 pub const HU_MSGX: i32 = 0;
 pub const HU_MSGY: i32 = 0;
 pub const HU_MSGHEIGHT: i32 = 1;
@@ -2333,17 +2344,17 @@ pub const BOXLEFT: C2RustUnnamed_BOXRIGHT = 2;
 pub const BOXBOTTOM: C2RustUnnamed_BOXRIGHT = 1;
 pub const BOXTOP: C2RustUnnamed_BOXRIGHT = 0;
 pub const INT_MIN: i32 = -__INT_MAX__ - 1;
-pub const KEY_PAUSE: i32 = 0xff_i32;
-pub const KEY_MINUS: i32 = 0x2d_i32;
-pub const KEY_CAPSLOCK: i32 = 0x80_i32 + 0x3a_i32;
-pub const KEY_SCRLCK: i32 = 0x80_i32 + 0x46_i32;
-pub const KEY_EQUALS: i32 = 0x3d_i32;
+pub const KEY_PAUSE: u8 = 0xff;
+pub const KEY_MINUS: u8 = 0x2d;
+pub const KEY_CAPSLOCK: u8 = 0x80 + 0x3a;
+pub const KEY_SCRLCK: u8 = 0x80 + 0x46;
+pub const KEY_EQUALS: u8 = 0x3d;
 #[derive(Copy, Clone)]
 pub struct menuitem_t {
     pub status: i16,
     pub name: [u8; 10],
     pub routine: Option<fn(&mut GameState, i32) -> ()>,
-    pub alphaKey: i8,
+    pub alphaKey: u8,
 }
 pub type menu_t = menu_s;
 #[derive(Clone)]
@@ -2384,7 +2395,7 @@ pub type C2RustUnnamed_read1_end = i32;
 pub type C2RustUnnamed_read2_end = i32;
 pub type C2RustUnnamed_music_vol = i32;
 pub type C2RustUnnamed_load_end = i32;
-pub const KEY_NUMLOCK: i32 = 0x80_i32 + 0x45_i32;
+pub const KEY_NUMLOCK: u8 = 0x80 + 0x45;
 pub const GAMMALVL0: &str = "Gamma correction OFF";
 pub const GAMMALVL1: &str = "Gamma correction level 1";
 pub const GAMMALVL2: &str = "Gamma correction level 2";

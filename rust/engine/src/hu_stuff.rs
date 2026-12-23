@@ -12,7 +12,6 @@ use crate::w_wad::{patch_height, PatchH, W_Patch};
 
 use crate::game::GameState;
 use crate::s_sound::S_StartSoundNoOrigin;
-pub const KEY_ENTER: i32 = 13;
 pub fn HU_Init(g: &mut Overlay) {
     let mut j: i32;
     j = HU_FONTSTART;
@@ -116,7 +115,7 @@ pub fn HU_Erase(g: &mut GameState) {
 }
 pub fn HU_Ticker(g: &mut Overlay) {
     let mut rc: i32;
-    let mut c: i8;
+    let mut c: u8;
     if g.ui.hud.message_counter != 0 && {
         g.ui.hud.message_counter -= 1;
         g.ui.hud.message_counter == 0
@@ -144,17 +143,17 @@ pub fn HU_Ticker(g: &mut Overlay) {
     if g.rules.netgame {
         for i in 0..MAXPLAYERS {
             if !(!g.world.roster.playeringame[i]) && i != g.rules.consoleplayer && {
-                c = g.world.roster.players[i].cmd.chatchar as i8;
-                c as i32 != 0
+                c = g.world.roster.players[i].cmd.chatchar;
+                c != 0
             } {
-                if c as i32 <= HU_BROADCAST {
+                if c <= HU_BROADCAST {
                     g.ui.hud.chat_dest[i] = c;
                 } else {
-                    rc = HUlib_keyInIText(&mut g.ui.hud.w_inputbuffer[i], c as u8) as i32;
-                    if rc != 0 && c as i32 == KEY_ENTER {
+                    rc = HUlib_keyInIText(&mut g.ui.hud.w_inputbuffer[i], c) as i32;
+                    if rc != 0 && c == KEY_ENTER {
                         if !g.ui.hud.w_inputbuffer[i].l.l.is_empty()
                             && (g.ui.hud.chat_dest[i] as usize == g.rules.consoleplayer + 1
-                                || g.ui.hud.chat_dest[i] as i32 == HU_BROADCAST)
+                                || g.ui.hud.chat_dest[i] == HU_BROADCAST)
                         {
                             HUlib_addMessageToSText(
                                 &mut g.ui.hud.w_message,
@@ -178,7 +177,7 @@ pub fn HU_Ticker(g: &mut Overlay) {
         }
     }
 }
-pub fn HU_queueChatChar(g: &mut Overlay, c: i8) {
+pub fn HU_queueChatChar(g: &mut Overlay, c: u8) {
     if (g.ui.hud.head + 1) & (QUEUESIZE - 1) == g.ui.hud.tail {
         g.world.roster.players[g.ui.hud.plr].message = Some("[Message unsent]");
     } else {
@@ -186,17 +185,17 @@ pub fn HU_queueChatChar(g: &mut Overlay, c: i8) {
         g.ui.hud.head = (g.ui.hud.head + 1) & (QUEUESIZE - 1);
     };
 }
-pub fn HU_dequeueChatChar(g: &mut Overlay) -> i8 {
-    let c: i8;
+pub fn HU_dequeueChatChar(g: &mut Overlay) -> u8 {
+    let c: u8;
     if g.ui.hud.head != g.ui.hud.tail {
         c = g.ui.hud.chatchars[g.ui.hud.tail as usize];
         g.ui.hud.tail = (g.ui.hud.tail + 1) & (QUEUESIZE - 1);
     } else {
-        c = 0_i8;
+        c = 0;
     }
     c
 }
-pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
+pub fn HU_Responder(g: &mut GameState, ev: &Event) -> bool {
     let mut eatkey: bool = false;
     let c: u8;
     let mut numplayers: i32;
@@ -204,33 +203,38 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
     for i in 0..MAXPLAYERS {
         numplayers = numplayers.wrapping_add(g.world.roster.playeringame[i] as i32);
     }
-    if ev.data1 == KEY_RSHIFT {
+    let (key, pressed) = match *ev {
+        Event::KeyDown { key, .. } => (key, true),
+        Event::KeyUp { key } => (key, false),
+        _ => return false,
+    };
+    if key == KEY_RSHIFT {
         return false;
-    } else if ev.data1 == KEY_RALT || ev.data1 == KEY_LALT {
-        g.ui.hud.altdown = ev.type_0 == ev_keydown;
+    } else if key == KEY_RALT || key == KEY_LALT {
+        g.ui.hud.altdown = pressed;
         return false;
     }
-    if ev.type_0 != ev_keydown {
+    let Event::KeyDown { typed, .. } = *ev else {
         return false;
-    }
+    };
     if !g.ui.hud.chat_on {
-        if ev.data1 == crate::m_controls::KEY_MESSAGE_REFRESH {
+        if key == crate::m_controls::KEY_MESSAGE_REFRESH {
             g.ui.hud.message_on = true;
             g.ui.hud.message_counter = HU_MSGTIMEOUT;
             eatkey = true;
-        } else if g.rules.netgame && ev.data2 == crate::m_controls::KEY_MULTI_MSG {
+        } else if g.rules.netgame && typed == crate::m_controls::KEY_MULTI_MSG {
             g.ui.hud.chat_on = true;
             eatkey = g.ui.hud.chat_on;
             HUlib_resetIText(&mut g.ui.hud.w_chat);
-            HU_queueChatChar(&mut g.overlay(), HU_BROADCAST as i8);
+            HU_queueChatChar(&mut g.overlay(), HU_BROADCAST);
         } else if g.rules.netgame && numplayers > 2 {
             for i in 0..MAXPLAYERS {
-                if ev.data2 == g.m_controls.key_multi_msgplayer[i] {
+                if typed == g.m_controls.key_multi_msgplayer[i] {
                     if g.world.roster.playeringame[i] && i != g.rules.consoleplayer {
                         g.ui.hud.chat_on = true;
                         eatkey = g.ui.hud.chat_on;
                         HUlib_resetIText(&mut g.ui.hud.w_chat);
-                        HU_queueChatChar(&mut g.overlay(), (i + 1) as i8);
+                        HU_queueChatChar(&mut g.overlay(), (i + 1) as u8);
                         break;
                     } else if i == g.rules.consoleplayer {
                         g.ui.hud.num_nobrainers += 1;
@@ -254,28 +258,28 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
             }
         }
     } else if g.ui.hud.altdown {
-        c = (ev.data1 - '0' as i32) as u8;
-        if c as i32 > 9 {
+        c = key.wrapping_sub(b'0');
+        if c > 9 {
             return false;
         }
         let macromessage = CHAT_MACROS[c as usize];
-        HU_queueChatChar(&mut g.overlay(), KEY_ENTER as i8);
+        HU_queueChatChar(&mut g.overlay(), KEY_ENTER);
         for b in macromessage.bytes() {
-            HU_queueChatChar(&mut g.overlay(), b as i8);
+            HU_queueChatChar(&mut g.overlay(), b);
         }
-        HU_queueChatChar(&mut g.overlay(), KEY_ENTER as i8);
+        HU_queueChatChar(&mut g.overlay(), KEY_ENTER);
         g.ui.hud.chat_on = false;
         let m = CHAT_MACROS[c as usize];
         g.world.roster.players[g.ui.hud.plr].message =
             Some(crate::cstr::intern(g, crate::cstr::trunc(m, 80)));
         eatkey = true;
     } else {
-        c = ev.data2 as u8;
+        c = typed;
         eatkey = HUlib_keyInIText(&mut g.ui.hud.w_chat, c);
         if eatkey {
-            HU_queueChatChar(&mut g.overlay(), c as i8);
+            HU_queueChatChar(&mut g.overlay(), c);
         }
-        if c as i32 == KEY_ENTER {
+        if c == KEY_ENTER {
             g.ui.hud.chat_on = false;
             if !g.ui.hud.w_chat.l.l.is_empty() {
                 let typed = String::from_utf8_lossy(&g.ui.hud.w_chat.l.l).into_owned();
@@ -283,7 +287,7 @@ pub fn HU_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 g.world.roster.players[g.ui.hud.plr].message =
                     Some(crate::cstr::intern(g, crate::cstr::trunc(typed, 80)));
             }
-        } else if c as i32 == KEY_ESCAPE {
+        } else if c == KEY_ESCAPE {
             g.ui.hud.chat_on = false;
         }
     }
@@ -301,7 +305,7 @@ pub struct HuStuffState {
     w_title: hu_textline_t,
     pub chat_on: bool,
     w_chat: hu_itext_t,
-    chat_dest: [i8; 4],
+    chat_dest: [u8; 4],
     w_inputbuffer: [hu_itext_t; 4],
     message_on: bool,
     pub message_dontfuckwithme: bool,
@@ -310,7 +314,7 @@ pub struct HuStuffState {
     message_counter: i32,
     headsupactive: bool,
 
-    chatchars: [i8; 128],
+    chatchars: [u8; 128],
     head: i32,
     tail: i32,
 }
