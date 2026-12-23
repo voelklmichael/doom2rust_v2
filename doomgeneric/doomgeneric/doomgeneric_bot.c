@@ -844,6 +844,7 @@ static int los_clear(double x0, double y0, double x1, double y1)
 static int plan_rush_next(void);
 static long fight_until; static mobj_t *fight_target;
 static mobj_t *aim_mo; static int aim_hold;
+static int boss_later(mobj_t *m);
 static int timed_run;      // full speed, no shooting stops
 static int in_end_room(void) { return nocheat() && players[consoleplayer].mo->subsector->sector->special == 11; }
 static long leave_until, crush_wait = -100; static mobj_t *last_target;
@@ -855,7 +856,7 @@ static void aim_update(long tic)
     mobj_t *mo = players[consoleplayer].mo; aim_mo = NULL; aim_hold = 0; double bd = 1100;
     if (!timed_run && fight_target && tic < fight_until && fight_target->type == MT_BARREL && fight_target->health > 0) { aim_mo = fight_target; aim_hold = 1; return; }      // a barrel is in the way
     for (int i = 0; i < nmons; i++) {
-        mobj_t *m = mons[i].mo; if (!mon_target(m) || tic < mons[i].aim_skip) continue;
+        mobj_t *m = mons[i].mo; if (!mon_target(m) || tic < mons[i].aim_skip || boss_later(m)) continue;
         double d = hypot((m->x - mo->x) / 65536.0, (m->y - mo->y) / 65536.0);
         if (in_end_room()) {      // every tic costs health there: least turning first
             double da = fabs(BAM2DEG(ang_to((m->x - mo->x) / 65536.0, (m->y - mo->y) / 65536.0) - mo->angle));
@@ -924,6 +925,21 @@ static void turn_to(long tic, double want_deg, int run)
     emit(tic, turn > 0, KEY_LEFTARROW); emit(tic, turn < 0, KEY_RIGHTARROW); turn_held = turn ? turn_held + 1 : 0;
 }
 static int face_travel;    // a closed door is ahead: look where we go
+// how close do the shots in the air come if we go this way for the next 24 tics?
+static double shot_cost(double vx, double vy)
+{
+    mobj_t *mo = players[consoleplayer].mo; double px = mo->x / 65536.0, py = mo->y / 65536.0, mx = mo->momx / 65536.0, my = mo->momy / 65536.0;
+    double c = 0;
+    for (thinker_t *t = thinkercap.next; t != &thinkercap; t = t->next) {
+        if (t->function.acp1 != (actionf_p1)P_MobjThinker) continue;
+        mobj_t *m = (mobj_t *)t; if (!(m->flags & MF_MISSILE) || m->target == mo) continue;
+        double qx = m->x / 65536.0, qy = m->y / 65536.0, ux2 = m->momx / 65536.0, uy2 = m->momy / 65536.0; if (hypot(qx - px, qy - py) > 700) continue;
+        double mvx = mx, mvy = my, x = px, y = py, best = 1e9, bt = 0;
+        for (int q = 1; q <= 24; q++) { mvx += (vx - mvx) * 0.15; mvy += (vy - mvy) * 0.15; x += mvx; y += mvy; double e = hypot(qx + ux2 * q - x, qy + uy2 * q - y); if (e < best) { best = e; bt = q; } }
+        double r = m->type == MT_ROCKET ? 60 : 40; if (best < r) c += (r - best) * (m->type == MT_ROCKET ? 5 : 1) * (1 + 4 / (bt + 1));
+    }
+    return c;
+}
 static void drive(long tic, double tx, double ty, double vmax)
 {
     mobj_t *mo = players[consoleplayer].mo;
@@ -952,21 +968,24 @@ static void drive(long tic, double tx, double ty, double vmax)
                 for (int k = 0; k < 17; k++) {
                     double vx = k ? 14 * cos(k * M_PI / 8) : 0, vy = k ? 14 * sin(k * M_PI / 8) : 0;
                     if (k && !(los_clear(px, py, px + vx * 3, py + vy * 3) && floor_clear(px, py, px + vx * 3, py + vy * 3))) continue;
-                    double c = 0;
-                    for (thinker_t *t = thinkercap.next; t != &thinkercap; t = t->next) {
-                        if (t->function.acp1 != (actionf_p1)P_MobjThinker) continue;
-                        mobj_t *m = (mobj_t *)t; if (!(m->flags & MF_MISSILE) || m->target == mo) continue;
-                        double qx = m->x / 65536.0, qy = m->y / 65536.0, ux2 = m->momx / 65536.0, uy2 = m->momy / 65536.0; if (hypot(qx - px, qy - py) > 700) continue;
-                        double mvx = mx, mvy = my, x = px, y = py, best = 1e9, bt = 0;
-                        for (int q = 1; q <= 24; q++) { mvx += (vx - mvx) * 0.15; mvy += (vy - mvy) * 0.15; x += mvx; y += mvy; double e = hypot(qx + ux2 * q - x, qy + uy2 * q - y); if (e < best) { best = e; bt = q; } }
-                        double r = m->type == MT_ROCKET ? 60 : 40; if (best < r) c += (r - best) * (m->type == MT_ROCKET ? 5 : 1) * (1 + 4 / (bt + 1));
-                    }
+                    double c = shot_cost(vx, vy);
                     double nd = hypot(aim_mo->x / 65536.0 - px - vx * 10, aim_mo->y / 65536.0 - py - vy * 10), keep = tp(18, "P_KEEP", 160);
                     c = c * w - (vx * ox + vy * oy) / 40 - fabs(vx * -uy + vy * ux) / 14 * 3 + (nd < keep ? (keep - nd) / 10 : 0) + (nd > 900 ? 5 : 0);
                     if (k && !los_clear(px, py, px + vx * 9, py + vy * 9)) c += 3;
                     if (c < bc) { bc = c; bx = vx; by = vy; }
                 }
                 wx = ox = bx; wy = oy = by;
+            }
+        } else if (v > 4 && !timed_run && tp(31, "P_EVADE", 1) > 0 && !in_end_room()) {      // on the way somewhere: leave the line of a shot that would hit
+            double c0 = shot_cost(wx, wy);
+            if (c0 > 4) {
+                double bc = c0 * tp(31, "P_EVADE", 1), bx = wx, by = wy;
+                for (int k = 0; k < 16; k++) {
+                    double vx = 14 * cos(k * M_PI / 8), vy = 14 * sin(k * M_PI / 8);
+                    if (!(los_clear(px, py, px + vx * 3, py + vy * 3) && floor_clear(px, py, px + vx * 3, py + vy * 3))) continue;
+                    double c = shot_cost(vx, vy) * tp(31, "P_EVADE", 1) + hypot(vx - wx, vy - wy) / 3; if (c < bc) { bc = c; bx = vx; by = vy; }
+                }
+                wx = bx; wy = by;
             }
         }
     }
@@ -1273,11 +1292,19 @@ static int cell_sees(int c, mobj_t *m)
     eye.x = (gx0 + (c % gw) * CS) << 16; eye.y = (gy0 + (c / gw) * CS) << 16; eye.z = flr[c] << 16; eye.subsector = R_PointInSubsector(eye.x, eye.y);
     return P_CheckSight(&eye, m);
 }
+// E2M8, E3M8: the level ends when the boss dies, so everything else comes first
+static int boss_later(mobj_t *m)
+{
+    if (!nocheat() || gamemap != 8 || gameepisode == 1 || m->info->spawnhealth < 3000 || tp(33, "P_BOSSNOW", 0) > 0) return 0;
+    for (int i = 0; i < nitems; i++) if (!items[i].done && !tried[i] && !items[i].extra && item_wanted(i)) return 1;
+    for (int i = 0; i < nmons; i++) if (mons[i].mo != m && mon_alive(mons[i].mo) && mons[i].fails <= 4) return 1;
+    return 0;
+}
 static int nearest_reachable_kill(int *cost)
 {
     int bi = -1, bc = -1, bd = 1 << 30;
     for (int i = 0; i < nmons; i++) {
-        mobj_t *m = mons[i].mo; if (!mon_alive(m) || cur_tic < mons[i].skip_until || mons[i].fails > 4) continue;
+        mobj_t *m = mons[i].mo; if (!mon_alive(m) || cur_tic < mons[i].skip_until || mons[i].fails > 4 || boss_later(m)) continue;
         int c = best_cell_near(FI(m->x), FI(m->y), 56);
         if (c >= 0 && dist[c] < bd && cell_sees(c, m)) { bd = dist[c]; bi = i; bc = c; }
     }
@@ -1288,7 +1315,7 @@ static int sight_kill(void)
 {
     int bi = -1, bc = -1, bd = 1 << 30; static mobj_t eye;
     for (int i = 0; i < nmons; i++) {
-        mobj_t *m = mons[i].mo; if (!mon_alive(m) || cur_tic < mons[i].skip_until || mons[i].fails > 4) continue;
+        mobj_t *m = mons[i].mo; if (!mon_alive(m) || cur_tic < mons[i].skip_until || mons[i].fails > 4 || boss_later(m)) continue;
         for (int cy = 0; cy < gh; cy += 6) for (int cx = 0; cx < gw; cx += 6) {
             int c = IDX(cx, cy); if (!okc[c] || dist[c] >= bd || (doorc[c] & 3)) continue;
             double x = gx0 + cx * CS, y = gy0 + cy * CS, d = hypot(x - FI(m->x), y - FI(m->y));
