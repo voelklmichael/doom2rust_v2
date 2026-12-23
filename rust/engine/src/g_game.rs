@@ -984,14 +984,14 @@ pub fn G_InitNew(g: &mut GameState, mut skill: skill_t, mut episode: usize, mut 
     g.rules.respawnmonsters = skill == sk_nightmare || g.d_main.respawnparm;
     if g.d_main.fastparm || skill == sk_nightmare && g.rules.gameskill != sk_nightmare {
         for state in S_SARG_RUN1..=S_SARG_PAIN2 {
-            g.info.states[state as usize].tics >>= 1;
+            g.info.states[state].tics >>= 1;
         }
         g.info.mobjinfo[MT_BRUISERSHOT].speed = (20 * FRACUNIT).0;
         g.info.mobjinfo[MT_HEADSHOT].speed = (20 * FRACUNIT).0;
         g.info.mobjinfo[MT_TROOPSHOT].speed = (20 * FRACUNIT).0;
     } else if skill != sk_nightmare && g.rules.gameskill == sk_nightmare {
         for state in S_SARG_RUN1..=S_SARG_PAIN2 {
-            g.info.states[state as usize].tics <<= 1;
+            g.info.states[state].tics <<= 1;
         }
         g.info.mobjinfo[MT_BRUISERSHOT].speed = (15 * FRACUNIT).0;
         g.info.mobjinfo[MT_HEADSHOT].speed = (10 * FRACUNIT).0;
@@ -1306,13 +1306,13 @@ impl GGameState {
     }
 }
 
-crate::arr_ref!(PlayerRef, player_t, RosterState, players, i64);
+crate::arr_ref!(PlayerRef, player_t, RosterState, players, usize);
 impl PlayerRef {
     pub fn get(self, s: &RosterState) -> &player_t {
-        &s.players[self.index() as usize]
+        &s.players[self.index()]
     }
     pub fn get_mut(self, s: &mut RosterState) -> &mut player_t {
-        &mut s.players[self.index() as usize]
+        &mut s.players[self.index()]
     }
 }
 

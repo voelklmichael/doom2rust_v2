@@ -12154,15 +12154,15 @@ crate::arr_ref!(
     states,
     crate::types::statenum_t
 );
-crate::arr_ref!(InfoRef, mobjinfo_t, InfoState, mobjinfo, i64);
+crate::arr_ref!(InfoRef, mobjinfo_t, InfoState, mobjinfo, usize);
 impl InfoRef {
     pub fn get(self, s: &InfoState) -> &mobjinfo_t {
-        &s.mobjinfo[mobjtype_t::ALL[self.index() as usize]]
+        &s.mobjinfo[mobjtype_t::ALL[self.index()]]
     }
 }
 impl StateRef {
     pub fn get(self, s: &InfoState) -> &state_t {
-        &s.states[self.index() as usize]
+        &s.states[self.index()]
     }
 }
 

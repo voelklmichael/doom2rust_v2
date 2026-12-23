@@ -287,7 +287,7 @@ fn restore_mobjs(g: &mut GameState, mobjs: Vec<mobj_t>) {
         let thinker = slot.thinker;
         *slot = saved;
         slot.thinker = thinker;
-        slot.info = InfoRef::from_index(slot.type_0 as i64);
+        slot.info = InfoRef::from_index(slot.type_0 as usize);
         let player = slot.player;
         if !player.is_none() {
             player.get_mut(&mut g.world.roster).mo = mobj;

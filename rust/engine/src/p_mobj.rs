@@ -24,7 +24,7 @@ pub fn P_SetMobjState(g: &mut Sim, mobj: MobjRef, mut state: statenum_t) -> bool
             P_RemoveMobj(g, mobj);
             return false;
         }
-        let st: state_t = g.info.states[(state) as usize];
+        let st: state_t = g.info.states[state];
         g.world.thinkers.mobj_mut(mobj).state = StateRef::from_index(state);
         g.world.thinkers.mobj_mut(mobj).tics = st.tics;
         g.world.thinkers.mobj_mut(mobj).sprite = st.sprite;
@@ -366,7 +366,7 @@ pub fn P_SpawnMobj(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, type_0: mobjtype_t
     let mobj: MobjRef = P_NewMobj(g);
     let info: mobjinfo_t = g.info.mobjinfo[type_0];
     g.world.thinkers.mobj_mut(mobj).type_0 = type_0;
-    g.world.thinkers.mobj_mut(mobj).info = InfoRef::from_index(type_0 as i64);
+    g.world.thinkers.mobj_mut(mobj).info = InfoRef::from_index(type_0 as usize);
     g.world.thinkers.mobj_mut(mobj).x = x;
     g.world.thinkers.mobj_mut(mobj).y = y;
     g.world.thinkers.mobj_mut(mobj).radius = Fixed(info.radius.0);
@@ -377,7 +377,7 @@ pub fn P_SpawnMobj(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, type_0: mobjtype_t
         g.world.thinkers.mobj_mut(mobj).reactiontime = info.reactiontime;
     }
     g.world.thinkers.mobj_mut(mobj).lastlook = P_Random(g) as usize % MAXPLAYERS;
-    let st: state_t = g.info.states[(info.spawnstate) as usize];
+    let st: state_t = g.info.states[info.spawnstate];
     g.world.thinkers.mobj_mut(mobj).state = StateRef::from_index(info.spawnstate);
     g.world.thinkers.mobj_mut(mobj).tics = st.tics;
     g.world.thinkers.mobj_mut(mobj).sprite = st.sprite;
@@ -472,7 +472,7 @@ pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
     if !g.world.roster.playeringame[n] {
         return;
     }
-    let p: PlayerRef = PlayerRef::from_index(n as i64);
+    let p: PlayerRef = PlayerRef::from_index(n);
     if p.get(&g.world.roster).playerstate == PST_REBORN {
         G_PlayerReborn(g, n);
     }

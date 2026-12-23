@@ -84,7 +84,7 @@ pub fn P_GiveWeapon(g: &mut Sim, player: PlayerRef, weapon: weapontype_t, droppe
             P_GiveAmmo(g, player, crate::d_items::WEAPONINFO[weapon].ammo, 2);
         }
         player.get_mut(&mut g.world.roster).pendingweapon = weapon;
-        if player == PlayerRef::from_index(g.rules.consoleplayer as i64) {
+        if player == PlayerRef::from_index(g.rules.consoleplayer) {
             S_StartSound(g, SoundOrigin::None, sfx_wpnup);
         }
         return false;
@@ -493,7 +493,7 @@ pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
     }
     P_RemoveMobj(g, special);
     player.get_mut(&mut g.world.roster).bonuscount += BONUSADD;
-    if player == PlayerRef::from_index(g.rules.consoleplayer as i64) {
+    if player == PlayerRef::from_index(g.rules.consoleplayer) {
         S_StartSound(g, SoundOrigin::None, sound);
     }
 }
@@ -513,7 +513,7 @@ pub fn P_KillMobj(g: &mut Sim, source: MobjRef, target: MobjRef) {
         if !g.world.thinkers.mobj(target).player.is_none() {
             (g.world.thinkers.mobj(source).player)
                 .get_mut(&mut g.world.roster)
-                .frags[g.world.thinkers.mobj(target).player.index() as usize] += 1;
+                .frags[g.world.thinkers.mobj(target).player.index()] += 1;
         }
     } else if !g.rules.netgame && g.world.thinkers.mobj(target).flags & MF_COUNTKILL != 0 {
         g.world.roster.players[0_usize].killcount += 1;
@@ -522,16 +522,14 @@ pub fn P_KillMobj(g: &mut Sim, source: MobjRef, target: MobjRef) {
         if source.is_none() {
             (g.world.thinkers.mobj(target).player)
                 .get_mut(&mut g.world.roster)
-                .frags[g.world.thinkers.mobj(target).player.index() as usize] += 1;
+                .frags[g.world.thinkers.mobj(target).player.index()] += 1;
         }
         g.world.thinkers.mobj_mut(target).flags &= !(MF_SOLID);
         (g.world.thinkers.mobj(target).player)
             .get_mut(&mut g.world.roster)
             .playerstate = PST_DEAD;
         P_DropWeapon(g, g.world.thinkers.mobj(target).player);
-        if g.world.thinkers.mobj(target).player
-            == PlayerRef::from_index((g.rules.consoleplayer) as i64)
-        {
+        if g.world.thinkers.mobj(target).player == PlayerRef::from_index(g.rules.consoleplayer) {
             // the game ticker closes the automap after this tic
             g.requests.stop_automap = true;
         }

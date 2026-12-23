@@ -154,7 +154,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &Event) -> bool {
             for (i, &power) in POWERS.iter().enumerate() {
                 if cht_CheckCheat(&mut g.ui.status_bar.cheat_powerup[i], typed) {
                     if g.world.roster.players[g.ui.status_bar.plyr].powers[power] == 0 {
-                        let player = PlayerRef::from_index(g.ui.status_bar.plyr as i64);
+                        let player = PlayerRef::from_index(g.ui.status_bar.plyr);
                         P_GivePower(&mut g.sim(), player, power);
                     } else if power != pw_strength {
                         g.world.roster.players[g.ui.status_bar.plyr].powers[power] = 1;

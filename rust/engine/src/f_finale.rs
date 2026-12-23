@@ -149,7 +149,7 @@ pub fn F_StartCast(g: &mut Overlay) {
     g.d_main.wipegamestate = GS_FORCE_WIPE;
     g.ui.finale.castnum = 0;
     g.ui.finale.caststate = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seestate;
-    g.ui.finale.casttics = g.info.states[g.ui.finale.caststate as usize].tics;
+    g.ui.finale.casttics = g.info.states[g.ui.finale.caststate].tics;
     g.ui.finale.castdeath = false;
     g.ui.finale.finalestage = F_STAGE_CAST;
     g.ui.finale.castframes = 0;
@@ -164,8 +164,8 @@ pub fn F_CastTicker(g: &mut Overlay) {
     }
     // whether the cast member goes back to walking
     let mut stop_attack = false;
-    if g.info.states[g.ui.finale.caststate as usize].tics == -1
-        || g.info.states[g.ui.finale.caststate as usize].nextstate == S_NULL
+    if g.info.states[g.ui.finale.caststate].tics == -1
+        || g.info.states[g.ui.finale.caststate].nextstate == S_NULL
     {
         g.ui.finale.castnum += 1;
         g.ui.finale.castdeath = false;
@@ -183,7 +183,7 @@ pub fn F_CastTicker(g: &mut Overlay) {
     } else if g.ui.finale.caststate == S_PLAY_ATK1 {
         stop_attack = true;
     } else {
-        let st = g.info.states[g.ui.finale.caststate as usize].nextstate;
+        let st = g.info.states[g.ui.finale.caststate].nextstate;
         g.ui.finale.caststate = st;
         g.ui.finale.castframes += 1;
         let sfx: sfxenum_t = match st {
@@ -241,7 +241,7 @@ pub fn F_CastTicker(g: &mut Overlay) {
         g.ui.finale.castframes = 0;
         g.ui.finale.caststate = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seestate;
     }
-    g.ui.finale.casttics = g.info.states[g.ui.finale.caststate as usize].tics;
+    g.ui.finale.casttics = g.info.states[g.ui.finale.caststate].tics;
     if g.ui.finale.casttics == -1 {
         g.ui.finale.casttics = 15;
     }
@@ -255,7 +255,7 @@ pub fn F_CastResponder(g: &mut Overlay, ev: &Event) -> bool {
     }
     g.ui.finale.castdeath = true;
     g.ui.finale.caststate = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].deathstate;
-    g.ui.finale.casttics = g.info.states[g.ui.finale.caststate as usize].tics;
+    g.ui.finale.casttics = g.info.states[g.ui.finale.caststate].tics;
     g.ui.finale.castframes = 0;
     g.ui.finale.castattacking = false;
     if g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].deathsound != 0 {
@@ -294,10 +294,8 @@ pub fn F_CastDrawer(g: &mut GameState) {
         let text = CASTORDER[g.ui.finale.castnum].name;
         F_CastPrint(&mut g.overlay(), text);
     }
-    let sprframe = g.renderer.things.sprites
-        [g.info.states[g.ui.finale.caststate as usize].sprite as usize]
-        .spriteframes
-        [(g.info.states[g.ui.finale.caststate as usize].frame & FF_FRAMEMASK) as usize];
+    let sprframe = g.renderer.things.sprites[g.info.states[g.ui.finale.caststate].sprite]
+        .spriteframes[(g.info.states[g.ui.finale.caststate].frame & FF_FRAMEMASK) as usize];
     let lump: i32 = sprframe.lump[0] as i32;
     let flip = sprframe.flip[0];
     let patch: PatchH = W_PatchNum(&g.w_wad, lump + g.assets.firstspritelump);

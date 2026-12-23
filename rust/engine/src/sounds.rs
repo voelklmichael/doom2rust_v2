@@ -694,7 +694,7 @@ pub fn sounds_static_init(g: &mut GameState) {
         sfxinfo_struct {
             name: *b"chgun\0\0\0\0",
             priority: 64,
-            link: Some(sfx_pistol as usize),
+            link: Some(sfx_pistol),
             volume: 0,
             usefulness: 0,
             lumpnum: 0,
