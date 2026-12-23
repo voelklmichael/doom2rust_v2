@@ -32,7 +32,7 @@ pub struct TexPatch {
     pub patch: i32,
 }
 pub struct Texture {
-    pub name: [i8; 8],
+    pub name: [u8; 8],
     pub width: i16,
     pub height: i16,
     pub patches: Vec<TexPatch>,
@@ -228,9 +228,9 @@ pub fn R_InitTextures(g: &mut GameState) {
             I_Error(g, "R_InitTextures: bad texture directory");
         }
         let m = offset.max(0) as usize;
-        let mut name = [0_i8; 8];
+        let mut name = [0_u8; 8];
         for (k, c) in name.iter_mut().enumerate() {
-            *c = rd_u8(maptex, m + k) as i8;
+            *c = rd_u8(maptex, m + k);
         }
         let width = rd_i16(maptex, m + 12);
         let height = rd_i16(maptex, m + 14);
@@ -287,17 +287,7 @@ pub fn R_InitTextures(g: &mut GameState) {
     // first texture with a given name wins (vanilla: hash chains in index order)
     let mut h = ::alloc::collections::BTreeMap::new();
     for (i, t) in g.assets.textures.iter().enumerate() {
-        let b: [u8; 8] = [
-            t.name[0] as u8,
-            t.name[1] as u8,
-            t.name[2] as u8,
-            t.name[3] as u8,
-            t.name[4] as u8,
-            t.name[5] as u8,
-            t.name[6] as u8,
-            t.name[7] as u8,
-        ];
-        h.entry(name_key(&b)).or_insert(i as i32);
+        h.entry(name_key(&t.name)).or_insert(i as i32);
     }
     g.assets.textures_hash = h;
 }

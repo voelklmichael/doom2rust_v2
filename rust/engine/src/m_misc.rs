@@ -10,7 +10,7 @@ pub fn M_WriteFile(g: &mut GameState, name: &str, source: &[u8]) -> bool {
 pub fn M_TempFile(s: &str) -> String {
     ::alloc::format!("/tmp/{}", s)
 }
-pub fn M_ExtractFileBase(g: &mut GameState, path: &str, dest: &mut [i8; 8]) {
+pub fn M_ExtractFileBase(g: &mut GameState, path: &str, dest: &mut [u8; 8]) {
     let filename = path.rsplit('/').next().unwrap_or(path);
     *dest = [0; 8];
     for (length, b) in filename.bytes().enumerate() {
@@ -18,7 +18,7 @@ pub fn M_ExtractFileBase(g: &mut GameState, path: &str, dest: &mut [i8; 8]) {
             break;
         }
         if length >= 8 {
-            let shown: String = dest.iter().map(|&c| c as u8 as char).collect();
+            let shown: String = dest.iter().copied().map(char::from).collect();
             host_println!(
                 g,
                 "Warning: Truncated '{}' lump name to '{}'.",
@@ -27,6 +27,6 @@ pub fn M_ExtractFileBase(g: &mut GameState, path: &str, dest: &mut [i8; 8]) {
             );
             break;
         }
-        dest[length] = b.to_ascii_uppercase() as i8;
+        dest[length] = b.to_ascii_uppercase();
     }
 }

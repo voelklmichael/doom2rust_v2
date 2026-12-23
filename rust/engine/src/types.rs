@@ -2240,13 +2240,14 @@ pub const sfx_pistol: sfxenum_t = 1;
 pub const sfx_None: sfxenum_t = 0;
 #[derive(Copy, Clone)]
 pub struct spriteframe_t {
-    pub rotate: u32,
-    pub lump: [i16; 8],
-    pub flip: [byte; 8],
+    /// Whether the frame looks different from each of 8 directions.
+    pub rotate: bool,
+    /// Lump of each direction, counted from the first sprite lump.
+    pub lump: [usize; 8],
+    pub flip: [bool; 8],
 }
-#[derive(Clone)]
+#[derive(Clone, Default)]
 pub struct spritedef_t {
-    pub numframes: i32,
     pub spriteframes: Vec<spriteframe_t>,
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
@@ -3181,7 +3182,7 @@ pub struct vissprite_s {
     pub scale: Fixed,
     pub xiscale: Fixed,
     pub texturemid: Fixed,
-    pub patch: i32,
+    pub patch: usize,
     pub colormap: usize,
     pub mobjflags: i32,
 }

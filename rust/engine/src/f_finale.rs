@@ -363,7 +363,7 @@ pub fn F_CastDrawer(g: &mut GameState) {
         .spriteframes
         [(g.info.states[g.ui.finale.caststate as usize].frame & FF_FRAMEMASK) as usize];
     let lump: i32 = sprframe.lump[0] as i32;
-    let flip: bool = (sprframe.flip[0]) != 0;
+    let flip = sprframe.flip[0];
     let patch: PatchH = {
         let __a0 = lump + g.assets.firstspritelump;
         W_PatchNum(&g.w_wad, __a0)
