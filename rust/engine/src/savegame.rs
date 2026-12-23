@@ -21,7 +21,7 @@ use crate::types::*;
 use serde::{Deserialize, Serialize};
 
 const MAGIC: [u8; 4] = *b"D2RS";
-const FORMAT: u16 = 2;
+const FORMAT: u16 = 3;
 
 pub fn temp_save_game_file(g: &mut Sim) -> String {
     ::alloc::format!("{}temp.dsg", g.d_main.savegamedir)
@@ -58,8 +58,8 @@ pub struct SaveBody {
 struct SavedSector {
     floor: i16,
     ceiling: i16,
-    floorpic: i32,
-    ceilingpic: i32,
+    floorpic: usize,
+    ceilingpic: usize,
     lightlevel: i32,
     special: i32,
     tag: i32,
@@ -77,9 +77,9 @@ struct SavedLine {
 struct SavedSide {
     textureoffset: i16,
     rowoffset: i16,
-    toptexture: i16,
-    bottomtexture: i16,
-    midtexture: i16,
+    toptexture: usize,
+    bottomtexture: usize,
+    midtexture: usize,
 }
 
 #[derive(Serialize, Deserialize)]

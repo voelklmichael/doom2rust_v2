@@ -60,7 +60,7 @@ pub fn clear_planes(s: &mut Scene) {
     s.view.plane.basexscale = angle.cos() / s.view.main.centerxfrac;
     s.view.plane.baseyscale = -(angle.sin() / s.view.main.centerxfrac);
 }
-pub fn find_plane(s: &mut Scene, mut height: Fixed, picnum: i32, mut lightlevel: i32) -> usize {
+pub fn find_plane(s: &mut Scene, mut height: Fixed, picnum: usize, mut lightlevel: i32) -> usize {
     if picnum == s.view.sky.skyflatnum {
         height = Fixed(0);
         lightlevel = 0;
@@ -197,8 +197,8 @@ pub fn draw_planes(s: &mut Scene) {
                 }
             }
         } else {
-            let lumpnum = s.assets.firstflat + s.assets.flattranslation[picnum as usize];
-            s.view.draw.ds_source = lumpnum as usize;
+            let lumpnum = s.assets.firstflat + s.assets.flattranslation[picnum];
+            s.view.draw.ds_source = lumpnum;
             s.view.plane.planeheight =
                 (s.view.plane.visplanes[pli].height - s.view.main.viewz).wrapping_abs();
             let mut light =
@@ -235,7 +235,7 @@ pub fn draw_planes(s: &mut Scene) {
 #[derive(Clone, Copy)]
 pub struct Visplane {
     pub height: Fixed,
-    pub picnum: i32,
+    pub picnum: usize,
     pub lightlevel: i32,
     pub minx: i32,
     pub maxx: i32,

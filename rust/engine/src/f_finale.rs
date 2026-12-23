@@ -296,7 +296,7 @@ pub fn cast_drawer(g: &mut GameState) {
     }
     let sprframe = g.renderer.things.sprites[g.info.states[g.ui.finale.caststate].sprite]
         .spriteframes[(g.info.states[g.ui.finale.caststate].frame & FF_FRAMEMASK) as usize];
-    let lump: i32 = sprframe.lump[0] as i32;
+    let lump = sprframe.lump[0];
     let flip = sprframe.flip[0];
     let patch: PatchH = patch_num(&g.w_wad, lump + g.assets.firstspritelump);
     if flip {
@@ -306,7 +306,7 @@ pub fn cast_drawer(g: &mut GameState) {
     };
 }
 pub fn draw_patch_col(g: &mut Overlay, x: i32, patch: PatchH, col: i32) {
-    let data = &g.w_wad.lumps[patch.0 as usize].data;
+    let data = &g.w_wad.lumps[patch.0].data;
     let video = &mut g.i_video.video;
     let mut p = rd_i32(data, 8 + 4 * col as usize) as usize;
     while data[p] != 0xff {

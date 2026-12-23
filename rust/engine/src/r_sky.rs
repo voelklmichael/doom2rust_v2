@@ -6,8 +6,8 @@ pub fn init_sky_map(g: &mut GameState) {
 }
 
 pub struct SkyState {
-    pub skyflatnum: i32,
-    pub skytexture: i32,
+    pub skyflatnum: usize,
+    pub skytexture: usize,
     pub skytexturemid: i32,
 }
 impl SkyState {

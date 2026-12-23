@@ -337,7 +337,9 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
                         SpecialKind::Ceiling => {
                             g.world.thinkers.ceiling_mut(door).speed = Fixed(word)
                         }
-                        SpecialKind::Floor => g.world.thinkers.floor_mut(door).texture = word,
+                        SpecialKind::Floor => {
+                            g.world.thinkers.floor_mut(door).texture = word as usize
+                        }
                         SpecialKind::Other => {}
                     }
                 };

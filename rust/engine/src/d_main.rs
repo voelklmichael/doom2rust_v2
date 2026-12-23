@@ -307,16 +307,16 @@ pub fn start_title(g: &mut GameState) {
 }
 pub fn identify_version(g: &mut GameState) {
     if g.doomstat.gamemission == GameMission::None_ {
-        let mut i: u32 = 0_u32;
+        let mut i = 0;
         while i < g.w_wad.numlumps {
-            if crate::w_wad::lumpname_matches(&g.w_wad.lumps[i as usize].name, b"MAP01") {
+            if crate::w_wad::lumpname_matches(&g.w_wad.lumps[i].name, b"MAP01") {
                 g.doomstat.gamemission = GameMission::Doom2;
                 break;
-            } else if crate::w_wad::lumpname_matches(&g.w_wad.lumps[i as usize].name, b"E1M1") {
+            } else if crate::w_wad::lumpname_matches(&g.w_wad.lumps[i].name, b"E1M1") {
                 g.doomstat.gamemission = GameMission::Doom;
                 break;
             } else {
-                i = i.wrapping_add(1);
+                i += 1;
             }
         }
         if g.doomstat.gamemission == GameMission::None_ {

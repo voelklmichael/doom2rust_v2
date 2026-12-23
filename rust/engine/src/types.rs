@@ -1194,7 +1194,7 @@ pub struct FloorMover {
     pub sector: SectorRef,
     pub direction: Direction,
     pub newspecial: i32,
-    pub texture: i32,
+    pub texture: usize,
     pub floordestheight: Fixed,
     pub speed: Fixed,
 }
@@ -1275,7 +1275,7 @@ pub const NF_SUBSECTOR: i32 = 0x8000_i32;
 pub struct Button {
     pub line: LineRef,
     pub where_0: Bwhere,
-    pub btexture: i16,
+    pub btexture: usize,
     pub btimer: i32,
     pub soundorg: crate::s_sound::SoundOrigin,
 }

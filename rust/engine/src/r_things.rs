@@ -133,7 +133,7 @@ fn build_sprite(g: &mut GameState, name: &'static str) -> Result<Spritedef, Stri
     let mut sprite = SpriteBuilder::new(name);
     let first = g.assets.firstspritelump;
     for l in first..=g.assets.lastspritelump {
-        let lump_name = g.w_wad.lumps[l as usize].name;
+        let lump_name = g.w_wad.lumps[l].name;
         if !lump_name[..4].eq_ignore_ascii_case(&name.as_bytes()[..4]) {
             continue;
         }
@@ -144,14 +144,9 @@ fn build_sprite(g: &mut GameState, name: &'static str) -> Result<Spritedef, Stri
         } else {
             l
         };
-        sprite.install(
-            (patched - first) as usize,
-            part(4, b'A'),
-            part(5, b'0'),
-            false,
-        )?;
+        sprite.install(patched - first, part(4, b'A'), part(5, b'0'), false)?;
         if lump_name[6] != 0 {
-            sprite.install((l - first) as usize, part(6, b'A'), part(7, b'0'), true)?;
+            sprite.install(l - first, part(6, b'A'), part(7, b'0'), true)?;
         }
     }
     sprite.finish()
@@ -231,7 +226,7 @@ pub fn draw_masked_column(s: &mut Scene, src: Src, col_ofs: usize) {
     s.view.draw.dc_texturemid = basetexturemid;
 }
 pub fn draw_vis_sprite(s: &mut Scene, vis: Vissprite) {
-    let lump = vis.patch + s.assets.firstspritelump as usize;
+    let lump = vis.patch + s.assets.firstspritelump;
     s.view.draw.dc_colormap = vis.colormap;
     if s.view.draw.dc_colormap == CM_NULL {
         s.view.main.column_style = ColumnStyle::Fuzz;

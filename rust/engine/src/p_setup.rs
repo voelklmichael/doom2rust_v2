@@ -54,12 +54,12 @@ fn rdname(d: &[u8], o: usize) -> String {
             .to_string(),
     }
 }
-fn lump_count(g: &mut Sim, lump: i32, size: usize) -> (Vec<u8>, usize) {
+fn lump_count(g: &mut Sim, lump: usize, size: usize) -> (Vec<u8>, usize) {
     let d = lump_vec(g.w_wad, lump);
     let n = d.len() / size;
     (d, n)
 }
-pub fn load_vertexes(g: &mut Sim, lump: i32) {
+pub fn load_vertexes(g: &mut Sim, lump: usize) {
     let (d, n) = lump_count(g, lump, 4);
     g.world.level.numvertexes = n;
     g.world.level.vertexes = (0..n)
@@ -95,7 +95,7 @@ fn null_sector() -> Sector {
     s.ceilingheight = Fixed((memory_value(4, 4)) as i32);
     s
 }
-pub fn load_segs(g: &mut Sim, lump: i32) {
+pub fn load_segs(g: &mut Sim, lump: usize) {
     let (d, n) = lump_count(g, lump, 12);
     g.world.level.numsegs = n;
     let mut segs: Vec<Seg> = vec![Seg::default(); n];
@@ -129,7 +129,7 @@ pub fn load_segs(g: &mut Sim, lump: i32) {
     }
     g.world.level.segs = segs;
 }
-pub fn load_subsectors(g: &mut Sim, lump: i32) {
+pub fn load_subsectors(g: &mut Sim, lump: usize) {
     let (d, n) = lump_count(g, lump, 4);
     g.world.level.numsubsectors = n;
     let mut v: Vec<Subsector> = vec![Subsector::default(); n];
@@ -139,7 +139,7 @@ pub fn load_subsectors(g: &mut Sim, lump: i32) {
     }
     g.world.level.subsectors = v;
 }
-pub fn load_sectors(g: &mut Sim, lump: i32) {
+pub fn load_sectors(g: &mut Sim, lump: usize) {
     let (d, n) = lump_count(g, lump, 26);
     g.world.level.numsectors = n;
     let mut v: Vec<Sector> = vec![Sector::default(); n];
@@ -156,7 +156,7 @@ pub fn load_sectors(g: &mut Sim, lump: i32) {
     }
     g.world.level.sectors = v;
 }
-pub fn load_nodes(g: &mut Sim, lump: i32) {
+pub fn load_nodes(g: &mut Sim, lump: usize) {
     let (d, n) = lump_count(g, lump, 28);
     g.world.level.numnodes = n as i32;
     let mut v: Vec<Node> = vec![Node::default(); n];
@@ -175,7 +175,7 @@ pub fn load_nodes(g: &mut Sim, lump: i32) {
     }
     g.world.level.nodes = v;
 }
-pub fn load_things(g: &mut GameState, lump: i32) {
+pub fn load_things(g: &mut GameState, lump: usize) {
     let (d, numthings) = lump_count(&mut g.sim(), lump, 10);
     for i in 0..numthings {
         let o = i * 10;
@@ -198,7 +198,7 @@ pub fn load_things(g: &mut GameState, lump: i32) {
         spawn_map_thing(g, spawnthing);
     }
 }
-pub fn load_line_defs(g: &mut Sim, lump: i32) {
+pub fn load_line_defs(g: &mut Sim, lump: usize) {
     let (d, n) = lump_count(g, lump, 14);
     g.world.level.numlines = n;
     let mut v: Vec<Line> = vec![Line::default(); n];
@@ -252,7 +252,7 @@ pub fn load_line_defs(g: &mut Sim, lump: i32) {
     }
     g.world.level.lines = v;
 }
-pub fn load_side_defs(g: &mut Sim, lump: i32) {
+pub fn load_side_defs(g: &mut Sim, lump: usize) {
     let (d, n) = lump_count(g, lump, 30);
     g.world.level.numsides = n;
     let mut v: Vec<Side> = vec![Side::default(); n];
@@ -260,14 +260,14 @@ pub fn load_side_defs(g: &mut Sim, lump: i32) {
         let o = i * 30;
         sd.textureoffset = Fixed::from_map(rd16(&d, o));
         sd.rowoffset = Fixed::from_map(rd16(&d, o + 2));
-        sd.toptexture = texture_num_for_name(g, &rdname(&d, o + 4)) as i16;
-        sd.bottomtexture = texture_num_for_name(g, &rdname(&d, o + 12)) as i16;
-        sd.midtexture = texture_num_for_name(g, &rdname(&d, o + 20)) as i16;
+        sd.toptexture = texture_num_for_name(g, &rdname(&d, o + 4));
+        sd.bottomtexture = texture_num_for_name(g, &rdname(&d, o + 12));
+        sd.midtexture = texture_num_for_name(g, &rdname(&d, o + 20));
         sd.sector = SectorRef(rd16(&d, o + 28) as usize);
     }
     g.world.level.sides = v;
 }
-pub fn load_block_map(g: &mut Sim, lump: i32) {
+pub fn load_block_map(g: &mut Sim, lump: usize) {
     let d = lump_vec(g.w_wad, lump);
     g.world.level.blockmaplump = (0..d.len() / 2).map(|i| rd16(&d, i * 2)).collect();
     let h = |i: usize| g.world.level.blockmaplump.get(i).copied().unwrap_or(0);
@@ -382,7 +382,7 @@ fn pad_reject_array(g: &mut Sim, array: &mut [u8]) {
         }
     }
 }
-fn load_reject(g: &mut Sim, lumpnum: i32) {
+fn load_reject(g: &mut Sim, lumpnum: usize) {
     let minlength = (g.world.level.numsectors * g.world.level.numsectors).div_ceil(8);
     let mut d = lump_vec(g.w_wad, lumpnum);
     let lumplen = d.len();
@@ -415,7 +415,7 @@ pub fn setup_level(g: &mut GameState, episode: usize, map: usize, _playermask: i
     } else {
         ::alloc::format!("E{}M{}", episode, map)
     };
-    let lumpnum: i32 = get_num_for_name(&g.w_wad, &lumpname_s);
+    let lumpnum: usize = get_num_for_name(&g.w_wad, &lumpname_s);
     g.world.thinkers.leveltime = 0;
     load_block_map(&mut g.sim(), lumpnum + ML_BLOCKMAP);
     load_vertexes(&mut g.sim(), lumpnum + ML_VERTEXES);
@@ -634,8 +634,8 @@ pub struct Subsector {
 pub struct Sector {
     pub floorheight: Fixed,
     pub ceilingheight: Fixed,
-    pub floorpic: i32,
-    pub ceilingpic: i32,
+    pub floorpic: usize,
+    pub ceilingpic: usize,
     pub lightlevel: i32,
     pub special: i32,
     pub tag: i32,
@@ -662,21 +662,21 @@ pub struct SoundPoint {
 pub struct Side {
     pub textureoffset: Fixed,
     pub rowoffset: Fixed,
-    pub toptexture: i16,
-    pub bottomtexture: i16,
-    pub midtexture: i16,
+    pub toptexture: usize,
+    pub bottomtexture: usize,
+    pub midtexture: usize,
     pub sector: SectorRef,
 }
-pub const ML_BLOCKMAP: i32 = 10;
-pub const ML_REJECT: i32 = 9;
-pub const ML_SECTORS: i32 = 8;
-pub const ML_NODES: i32 = 7;
-pub const ML_SSECTORS: i32 = 6;
-pub const ML_SEGS: i32 = 5;
-pub const ML_VERTEXES: i32 = 4;
-pub const ML_SIDEDEFS: i32 = 3;
-pub const ML_LINEDEFS: i32 = 2;
-pub const ML_THINGS: i32 = 1;
+pub const ML_BLOCKMAP: usize = 10;
+pub const ML_REJECT: usize = 9;
+pub const ML_SECTORS: usize = 8;
+pub const ML_NODES: usize = 7;
+pub const ML_SSECTORS: usize = 6;
+pub const ML_SEGS: usize = 5;
+pub const ML_VERTEXES: usize = 4;
+pub const ML_SIDEDEFS: usize = 3;
+pub const ML_LINEDEFS: usize = 2;
+pub const ML_THINGS: usize = 1;
 #[derive(Copy, Clone, Default)]
 pub struct Seg {
     pub v1: VertexRef,
