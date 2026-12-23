@@ -459,17 +459,18 @@ static unsigned char lift_dead[2048];     // raised lift without a trigger we ca
 static int allow_drop, pass_mode;
 static void dijkstra(int start)
 {
-    static int lg = -1, ls, lp, ld; if (fast_mode() && lg == grid_gen && ls == start && lp == pass_mode && ld == allow_drop) return;   // same search as last time
+    const int fast = fast_mode(), nc_run = nocheat();
+    static int lg = -1, ls, lp, ld; if (fast && lg == grid_gen && ls == start && lp == pass_mode && ld == allow_drop) return;   // same search as last time
     lg = grid_gen; ls = start; lp = pass_mode; ld = allow_drop;
     { mobj_t *pm = players[consoleplayer].mo; sector_t *ps = pm->subsector->sector; int si = (int)(ps - sectors);
       cur_lift_sec = (lift_s[si] && FI(ps->floorheight) - FI(lift_low[si]) > 8 && FI(pm->z) >= FI(ps->floorheight) - 8) ? si : -1; cur_lift_floor = FI(ps->floorheight); }
     size_t n = (size_t)gw * gh;
     if (!tvia) tvia = malloc(n * sizeof *tvia);
     for (size_t i = 0; i < n; i++) { dist[i] = 1 << 30; par[i] = -1; tvia[i] = -1; }
-    use_bk = fast_mode(); for (int b = 0; b < NBK; b++) bk[b].n = 0; bk_d = bk_left = 0;
+    use_bk = fast; for (int b = 0; b < NBK; b++) bk[b].n = 0; bk_d = bk_left = 0;
     hn = 0; dist[start] = 0; hpush(0, start);
     static const int dx[8] = {1, -1, 0, 0, 1, 1, -1, -1}, dy[8] = {0, 0, 1, -1, 1, -1, 1, -1};
-    if (nocheat() && danger_gen != grid_gen) danger_map();
+    if (nc_run && danger_gen != grid_gen) danger_map();
     while (hn) {
         hn_t h = hpop(); int c = h.c;
         if (h.d > dist[c]) continue;
@@ -478,9 +479,10 @@ static void dijkstra(int start)
             int nx = cx + dx[k], ny = cy + dy[k];
             if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue;
             int nc = IDX(nx, ny);
+            if (dist[nc] <= h.d + (k < 4 ? 10 : 14) && !(nteles && (telec[c] | telec[nc]))) continue;      // cannot get shorter
             if (!okc[nc] || (tempblk && tempblk[nc] && c != start)) continue;
             if (k >= 4 && c != start && !(okc[IDX(cx + dx[k], cy)] && okc[IDX(cx, cy + dy[k])])) continue;
-            if (fast_mode() && (doorc[nc] & 2)) { int ls = -1; for (int q = 0; q < 5; q++) if (lift_s[samp[nc * 5 + q]]) ls = samp[nc * 5 + q];
+            if (fast && (doorc[nc] & 2)) { int ls = -1; for (int q = 0; q < 5; q++) if (lift_s[samp[nc * 5 + q]]) ls = samp[nc * 5 + q];
                 if (ls >= 0 && ls < 2048 && lift_dead[ls] && csecs[c] != ls && FI(sectors[ls].floorheight) > flr[c] + 24 && FI(sectors[ls].floorheight) - FI(lift_low[ls]) > 8) continue; }
             int fc = flr[c];
             if (doorc[c] & 2) {
@@ -492,19 +494,19 @@ static void dijkstra(int start)
             }
             int up = flr[nc] - fc;
             if ((doorc[nc] & 2) && !(doorc[c] & 2)) { int ls = samp[nc * 5]; if (lift_s[ls] && !lift_self[ls] && FI(sectors[ls].floorheight) - FI(lift_low[ls]) > 8) up = FI(sectors[ls].floorheight) - fc; }
-            int onlift = fast_mode() ? (lift_s[csecs[c]] || lift_s[csecs[nc]]) * 2 : ((doorc[nc] | doorc[c]) & 2);      // one of the two cells must be on the lift, not just touch it
+            int onlift = fast ? (lift_s[csecs[c]] || lift_s[csecs[nc]]) * 2 : ((doorc[nc] | doorc[c]) & 2);      // one of the two cells must be on the lift, not just touch it
             if (up > 24 && !onlift) continue;
-            if (up > 24 && fast_mode() && lift_s[csecs[nc]] && !lift_s[csecs[c]]) {     // stepping onto a lowered lift: the body must not touch a high edge beside it
+            if (up > 24 && fast && lift_s[csecs[nc]] && !lift_s[csecs[c]]) {     // stepping onto a lowered lift: the body must not touch a high edge beside it
                 int hi = 0; for (int q = 0; q < 5; q++) if (!lift_s[samp[nc * 5 + q]] && FI(sectors[samp[nc * 5 + q]].floorheight) > fc + 24) hi = 1;
                 if (hi) continue;
             }
-            if (cfl[nc] - cfl[c] > 24 && !(onlift || ((doorc[nc] | doorc[c]) & 1)) && !(fast_mode() && flr[c] - cfl[c] > 24)) continue;    // standing across a narrow gap is fine
+            if (cfl[nc] - cfl[c] > 24 && !(onlift || ((doorc[nc] | doorc[c]) & 1)) && !(fast && flr[c] - cfl[c] > 24)) continue;    // standing across a narrow gap is fine
             { int sn = csecs[nc], sc = csecs[c];
               if (sn != sc && sn < 512 && door_key[sn] >= 0 && FI(sectors[sn].ceilingheight - sectors[sn].floorheight) < 56) {
                   int okf = 0; for (int q = 0; q < dfn[sn]; q++) if (dfront[sn][q] == sc) okf = 1;
                   if (!okf) continue;
               } }
-            if (fast_mode() && (doorc[nc] & 1)) {   // thin manual door: the 8 unit grid can step over it, check all samples
+            if (fast && (doorc[nc] & 1)) {   // thin manual door: the 8 unit grid can step over it, check all samples
                 int bad = 0;
                 for (int q = 0; q < 5 && !bad; q++) {
                     int sn = samp[nc * 5 + q], sc = csecs[c]; if (sn == sc || sn >= 512 || door_key[sn] < 0 || FI(sectors[sn].ceilingheight - sectors[sn].floorheight) >= 56) continue;
@@ -520,12 +522,12 @@ static void dijkstra(int start)
             if (!allow_drop && !((doorc[nc] | doorc[c]) & 2) && FI(sectors[csecs[nc]].floorheight) < flr[nc] - 24) continue;
             if (pass_mode == 0 && ledge[nc] && c != start) continue;
             int cost = (ledge[nc] ? 30 : 0) + (k < 4 ? 10 : 14) + (nearw[nc] ? 6 : 0) + ((doorc[nc] & 1) ? 40 : 0) + (softc[nc] ? 25 : 0) + (solidc[nc] ? 300 : 0);
-            if (nocheat()) cost += dangerc[nc];
-            if (fast_mode() && (doorc[nc] & 2) && lift_s[csecs[nc]]) {     // keep clear of high edges beside a lift: the body is 32 wide and would catch on them
+            if (nc_run) cost += dangerc[nc];
+            if (fast && (doorc[nc] & 2) && lift_s[csecs[nc]]) {     // keep clear of high edges beside a lift: the body is 32 wide and would catch on them
                 static const int mx[4] = {-24, 24, 0, 0}, my[4] = {0, 0, -24, 24}; int lf = FI(lift_low[csecs[nc]]);
                 for (int q = 0; q < 4; q++) { sector_t *sq = sector_at(gx0 + nx * CS + mx[q], gy0 + ny * CS + my[q]); if (!lift_s[sq - sectors] && FI(sq->floorheight) > lf + 24) cost += 40; }
             }
-            if (nteles && fast_mode() && (telec[c] | telec[nc])) {
+            if (nteles && fast && (telec[c] | telec[nc])) {
                 int q = tele_cross(gx0 + cx * CS, gy0 + cy * CS, gx0 + nx * CS, gy0 + ny * CS);
                 if (q >= 0 && teles[q].dest == -3) cost += 3000;
                 else if (q >= 0) {
@@ -533,7 +535,7 @@ static void dijkstra(int start)
                     if (h.d + TELE_COST < dist[dc]) { dist[dc] = h.d + TELE_COST; par[dc] = c; tvia[dc] = nc; hpush(dist[dc], dc); }
                     continue;
                 }
-                cost += nocheat() ? 150 : 12;
+                cost += nc_run ? 150 : 12;
             }
             if (h.d + cost < dist[nc]) { dist[nc] = h.d + cost; par[nc] = c; hpush(dist[nc], nc); }
         }
