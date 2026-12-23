@@ -11,6 +11,7 @@ use crate::prelude::*;
 use crate::r_data::{R_FlatNumForName, R_TextureNumForName};
 use crate::r_things::R_InitSprites;
 use crate::s_sound::S_Start;
+use crate::sim::AsSim;
 use crate::sim::Sim;
 use crate::types::MobjRef;
 use crate::types::SpecialRef;

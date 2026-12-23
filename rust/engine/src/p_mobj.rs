@@ -6,6 +6,7 @@ use crate::m_random::P_Random;
 use crate::p_map::{AimTarget, P_AimLineAttack, P_CheckPosition, P_SlideMove, P_TryMove};
 use crate::p_maputl::{P_AproxDistance, P_SetThingPosition, P_UnsetThingPosition};
 use crate::p_pspr::P_SetupPsprites;
+use crate::sim::AsSim;
 use crate::sim::Sim;
 use crate::types::MobjRef;
 use crate::types::SubsectorRef;

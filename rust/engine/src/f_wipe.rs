@@ -51,9 +51,9 @@ pub fn wipe_initMelt(g: &mut GameState, width: i32, height: i32, _ticks: i32) ->
     g.ui.wipe.start_s = wipe_shittyColMajorXform(&g.ui.wipe.wipe_scr_start, hw, h);
     g.ui.wipe.end_s = wipe_shittyColMajorXform(&g.ui.wipe.wipe_scr_end, hw, h);
     let mut y = vec![0i32; width as usize];
-    y[0] = -(M_Random(g) % 16);
+    y[0] = -(M_Random(&mut g.m_random) % 16);
     for i in 1..width as usize {
-        let r = M_Random(g) % 3 - 1;
+        let r = M_Random(&mut g.m_random) % 3 - 1;
         y[i] = y[i - 1] + r;
         if y[i] > 0 {
             y[i] = 0;

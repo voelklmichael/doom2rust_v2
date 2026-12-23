@@ -3,6 +3,7 @@ use crate::g_game::G_DeferedInitNew;
 use crate::i_video::I_SetPaletteBytes;
 use crate::m_cheat::{cht_CheckCheat, cht_GetParam};
 use crate::prelude::*;
+use crate::sim::AsSim;
 use crate::types::*;
 use crate::w_wad::{PatchH, W_Patch};
 
@@ -455,7 +456,7 @@ pub fn ST_updateWidgets(g: &mut GameState) {
 }
 pub fn ST_Ticker(g: &mut GameState) {
     g.ui.status_bar.st_clock = g.ui.status_bar.st_clock.wrapping_add(1);
-    g.ui.status_bar.st_randomnumber = M_Random(g);
+    g.ui.status_bar.st_randomnumber = M_Random(&mut g.m_random);
     ST_updateWidgets(g);
     g.ui.status_bar.st_oldhealth = g.world.roster.players[g.ui.status_bar.plyr].health;
 }
@@ -500,7 +501,7 @@ pub fn ST_doPaletteStuff(g: &mut GameState) {
         let lump = g.ui.status_bar.lu_palette;
         let all = W_LumpVec(&g.w_wad, lump);
         let at = (palette * 768) as usize;
-        I_SetPaletteBytes(g, &all[at..at + 768]);
+        I_SetPaletteBytes(&mut g.i_video, &all[at..at + 768]);
     }
 }
 pub fn ST_drawWidgets(g: &mut GameState, refresh: bool) {
@@ -768,7 +769,7 @@ pub fn ST_Stop(g: &mut GameState) {
     {
         let lump = g.ui.status_bar.lu_palette;
         let __a0 = W_LumpVec(&g.w_wad, lump);
-        I_SetPaletteBytes(g, &__a0);
+        I_SetPaletteBytes(&mut g.i_video, &__a0);
     };
     g.ui.status_bar.st_stopped = true;
 }

@@ -10,6 +10,7 @@ use crate::p_plats::T_PlatRaise;
 use crate::p_spec::P_UpdateSpecials;
 use crate::p_user::P_PlayerThink;
 use crate::prelude::*;
+use crate::sim::AsSim;
 use crate::sim::Sim;
 use crate::types::*;
 

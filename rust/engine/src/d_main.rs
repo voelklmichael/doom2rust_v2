@@ -21,6 +21,7 @@ use crate::i_video::{
 };
 use crate::m_menu::{M_Drawer, M_Init, M_Responder};
 use crate::prelude::*;
+use crate::sim::AsSim;
 use crate::types::*;
 use crate::w_wad::W_Patch;
 
@@ -115,7 +116,7 @@ pub fn D_Display(g: &mut GameState) {
     if g.g_game.gamestate != g.d_main.oldgamestate && g.g_game.gamestate != GS_LEVEL {
         {
             let __a0 = W_LumpVecName(&g.w_wad, "PLAYPAL");
-            I_SetPaletteBytes(g, &__a0);
+            I_SetPaletteBytes(&mut g.i_video, &__a0);
         };
     }
     if g.g_game.gamestate == GS_LEVEL && g.d_main.oldgamestate != GS_LEVEL {

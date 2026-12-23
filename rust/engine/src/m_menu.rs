@@ -5,6 +5,7 @@ use crate::i_system::{I_Error, I_Quit};
 use crate::i_timer::I_GetTime;
 use crate::i_video::I_SetPaletteBytes;
 use crate::prelude::*;
+use crate::sim::AsSim;
 use crate::types::*;
 use crate::w_wad::{patch_height, patch_width, W_Patch};
 
@@ -1285,7 +1286,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 Some(GAMMAMSG[g.i_video.usegamma as usize]);
             {
                 let __a0 = W_LumpVecName(&g.w_wad, "PLAYPAL");
-                I_SetPaletteBytes(g, &__a0);
+                I_SetPaletteBytes(&mut g.i_video, &__a0);
             };
             return true;
         }
