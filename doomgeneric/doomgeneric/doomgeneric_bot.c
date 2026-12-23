@@ -500,7 +500,7 @@ static void dijkstra(int start)
                     if (h.d + TELE_COST < dist[dc]) { dist[dc] = h.d + TELE_COST; par[dc] = c; tvia[dc] = nc; hpush(dist[dc], dc); }
                     continue;
                 }
-                cost += 12;
+                cost += nocheat() ? 150 : 12;
             }
             if (h.d + cost < dist[nc]) { dist[nc] = h.d + cost; par[nc] = c; hpush(dist[nc], nc); }
         }
@@ -690,8 +690,9 @@ static int pick_goal(int stage)
     (void)mo;
     if (stage == 1 && (unreach || force_levers)) {
         int bl = -1; bd = 1 << 30; double fx = 0, fy = 0; int cell = -1;
-        for (int i = 0; i < numlines && i < 8192; i++) {
+        for (int lifts = 0; lifts < 2 && bl < 0; lifts++) for (int i = 0; i < numlines && i < 8192; i++) {      // no cheats: lift levers last, lifts are called when a path needs them
             line_t *l = &lines[i];
+            if (nocheat() && lift_spec(l->special) != lifts) continue;
             if (line_tried[i] || !use_spec(l->special) || (fast_mode() && own_door(l)) || (fast_mode() && close_spec(l->special)) || (oneway_line[i] && allow_drop && !allow_oneway)) continue;
             double tx, ty; int c = stand_cell_for_line(l, &tx, &ty);
             if (c >= 0 && dist[c] < bd) { bd = dist[c]; bl = i; cell = c; fx = tx; fy = ty; }
@@ -700,6 +701,7 @@ static int pick_goal(int stage)
         bd = 1 << 30;
         for (int i = 0; i < numlines && i < 8192; i++) {
             line_t *l = &lines[i];
+            if (nocheat() && lift_spec(l->special)) continue;
             if (line_tried[i] || !walk_spec(l->special) || (fast_mode() && !l->backsector) || (fast_mode() && close_spec(l->special)) || (oneway_line[i] && allow_drop && !allow_oneway)) continue;
             double tx, ty; int c = stand_cell_for_line(l, &tx, &ty);
             if (c >= 0 && dist[c] < bd) { bd = dist[c]; bl = i; cell = c; fx = tx; fy = ty; }
@@ -1489,6 +1491,8 @@ fast_goal:
         for (int i = 0; i < numlines && i < 8192; i++) nl += nocheat() ? !lines[i].special : line_tried[i];      // really used up triggers
         if (last_lines >= 0 && nl > last_lines && resets < 200) { resets++; memset(lift_dead, 0, sizeof lift_dead); grid_gen++; memset(tried, 0, sizeof tried); memset(oneway_item, 0, sizeof oneway_item); memset(oneway_line, 0, sizeof oneway_line); memset(sp_item, 0, sizeof sp_item); memset(sp_mon, 0, sizeof sp_mon); for (int i = 0; i < nmons; i++) mons[i].fails = 0; }   // a trigger was used: everything may be reachable now
         last_lines = nl;
+        static short sp_step[12];
+        if (nocheat() && goal_kind == G_STEP && ++sp_step[goal_idx] > 700) { steps[goal_idx].done = 1; goal_kind = G_NONE; next_plan = 0; return; }
         if (goal_kind == G_ITEM && ++sp_item[goal_idx] > 1000) { tried[goal_idx] = 1; if (nocheat()) { forced_item = forced_line = -1; forced_lift = -1; } goal_kind = G_NONE; next_plan = 0; return; }
         if (goal_kind == G_KILL && ++sp_mon[goal_idx] > 1000 + mons[goal_idx].mo->info->spawnhealth) { mons[goal_idx].fails = 9; goal_kind = G_NONE; next_plan = 0; return; }
         if ((goal_kind == G_USE || goal_kind == G_WALK) && goal_idx < 8192 && ++sp_line[goal_idx] > 1200) { sp_line[goal_idx] = 600; line_tried[goal_idx] = 1; walking = 0; forced_line = -1; goal_kind = G_NONE; next_plan = 0; return; }
