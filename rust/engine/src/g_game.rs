@@ -64,45 +64,29 @@ fn WeaponSelectable(g: &mut GameState, weapon: weapontype_t) -> bool {
     }
     true
 }
-fn G_NextWeapon(g: &mut GameState, direction: i32) -> i32 {
-    let mut i: i32;
-    let weapon: weapontype_t =
-        if g.world.roster.players[g.rules.consoleplayer].pendingweapon == wp_nochange {
-            g.world.roster.players[g.rules.consoleplayer].readyweapon
-        } else {
-            g.world.roster.players[g.rules.consoleplayer].pendingweapon
-        };
-    i = 0;
-    while (i as usize)
-        < ::core::mem::size_of::<[C2RustUnnamed_8f3a1846; 9]>()
-            .wrapping_div(::core::mem::size_of::<C2RustUnnamed_8f3a1846>())
-    {
-        if WEAPON_ORDER_TABLE[i as usize].weapon == weapon {
-            break;
-        }
-        i += 1;
-    }
-    let start_i: i32 = i;
+/// The number key weapon that comes after (`direction` 1) or before (-1) the current one.
+fn G_NextWeapon(g: &mut GameState, direction: i32) -> weapontype_t {
+    let player = &g.world.roster.players[g.rules.consoleplayer];
+    let weapon = if player.pendingweapon == wp_nochange {
+        player.readyweapon
+    } else {
+        player.pendingweapon
+    };
+    let n = WEAPON_ORDER_TABLE.len();
+    let start = WEAPON_ORDER_TABLE
+        .iter()
+        .position(|w| w.weapon == weapon)
+        .unwrap_or(n);
+    let step = if direction < 0 { n - 1 } else { 1 };
+    let mut i = start;
     loop {
-        i += direction;
-        i = (i as usize)
-            .wrapping_add(
-                ::core::mem::size_of::<[C2RustUnnamed_8f3a1846; 9]>()
-                    .wrapping_div(::core::mem::size_of::<C2RustUnnamed_8f3a1846>()),
-            )
-            .wrapping_rem(
-                ::core::mem::size_of::<[C2RustUnnamed_8f3a1846; 9]>()
-                    .wrapping_div(::core::mem::size_of::<C2RustUnnamed_8f3a1846>()),
-            ) as i32;
-        if !(i != start_i && !WeaponSelectable(g, WEAPON_ORDER_TABLE[i as usize].weapon)) {
-            break;
+        i = (i + step) % n;
+        if i == start || WeaponSelectable(g, WEAPON_ORDER_TABLE[i].weapon) {
+            return WEAPON_ORDER_TABLE[i].weapon_num;
         }
     }
-    WEAPON_ORDER_TABLE[i as usize].weapon_num as i32
 }
 pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
-    let mut i: i32;
-
     let bstrafe: bool;
 
     let mut forward: i32;
@@ -189,32 +173,25 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
         || g.input.mousearray[((crate::m_controls::MOUSEBFIRE) + 1) as usize]
         || g.input.joyarray[((crate::m_controls::JOYBFIRE) + 1) as usize]
     {
-        cmd.buttons = (cmd.buttons as i32 | BT_ATTACK) as byte;
+        cmd.buttons |= BT_ATTACK;
     }
     if g.input.gamekeydown[crate::types::KEY_USE]
         || g.input.joyarray[((crate::m_controls::JOYBUSE) + 1) as usize]
         || g.input.mousearray[((crate::m_controls::MOUSEBUSE) + 1) as usize]
     {
-        cmd.buttons = (cmd.buttons as i32 | BT_USE) as byte;
+        cmd.buttons |= BT_USE;
         g.input.dclicks = 0;
     }
     if g.g_game.gamestate == GS_LEVEL && g.input.next_weapon != 0 {
-        i = {
-            let __a0 = g.input.next_weapon;
-            G_NextWeapon(g, __a0)
-        };
-        cmd.buttons = (cmd.buttons as i32 | BT_CHANGE) as byte;
-        cmd.buttons = (cmd.buttons as i32 | i << BT_WEAPONSHIFT) as byte;
+        let weapon = G_NextWeapon(g, g.input.next_weapon);
+        cmd.buttons |= BT_CHANGE;
+        cmd.buttons |= (weapon as u8) << BT_WEAPONSHIFT;
     } else {
-        i = 0;
-        while (i as usize) < (KEY_WEAPONS.len()) {
-            let key = KEY_WEAPONS[i as usize];
+        for (number, &key) in (0u8..).zip(KEY_WEAPONS.iter()) {
             if g.input.gamekeydown[key] {
-                cmd.buttons = (cmd.buttons as i32 | BT_CHANGE) as byte;
-                cmd.buttons = (cmd.buttons as i32 | i << BT_WEAPONSHIFT) as byte;
+                cmd.buttons |= BT_CHANGE;
+                cmd.buttons |= number << BT_WEAPONSHIFT;
                 break;
-            } else {
-                i += 1;
             }
         }
     }
@@ -236,7 +213,7 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
                 g.input.dclicks += 1;
             }
             if g.input.dclicks == 2 {
-                cmd.buttons = (cmd.buttons as i32 | BT_USE) as byte;
+                cmd.buttons |= BT_USE;
                 g.input.dclicks = 0;
             } else {
                 g.input.dclicktime = 0;
@@ -256,7 +233,7 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
                 g.input.dclicks2 += 1;
             }
             if g.input.dclicks2 == 2 {
-                cmd.buttons = (cmd.buttons as i32 | BT_USE) as byte;
+                cmd.buttons |= BT_USE;
                 g.input.dclicks2 = 0;
             } else {
                 g.input.dclicktime2 = 0;
@@ -294,11 +271,11 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
     cmd.sidemove = (cmd.sidemove as i32 + side) as i8;
     if g.g_game.sendpause {
         g.g_game.sendpause = false;
-        cmd.buttons = (BT_SPECIAL | BTS_PAUSE) as byte;
+        cmd.buttons = BT_SPECIAL | BTS_PAUSE;
     }
     if g.g_game.sendsave {
         g.g_game.sendsave = false;
-        cmd.buttons = (BT_SPECIAL | BTS_SAVEGAME | g.g_game.savegameslot << BTS_SAVESHIFT) as byte;
+        cmd.buttons = BT_SPECIAL | BTS_SAVEGAME | (g.g_game.savegameslot as u8) << BTS_SAVESHIFT;
     }
     if g.demo.lowres_turn {
         let desired_angleturn: i16 = (cmd.angleturn as i32 + g.g_game.carry as i32) as i16;
@@ -565,10 +542,9 @@ pub fn G_Ticker(g: &mut GameState) {
         }
     }
     for i in 0..MAXPLAYERS {
-        if g.world.roster.playeringame[i]
-            && g.world.roster.players[i].cmd.buttons as i32 & BT_SPECIAL != 0
+        if g.world.roster.playeringame[i] && g.world.roster.players[i].cmd.buttons & BT_SPECIAL != 0
         {
-            match g.world.roster.players[i].cmd.buttons as i32 & BT_SPECIALMASK {
+            match g.world.roster.players[i].cmd.buttons & BT_SPECIALMASK {
                 1 => {
                     g.g_game.paused ^= true;
                     if g.g_game.paused {
@@ -581,9 +557,8 @@ pub fn G_Ticker(g: &mut GameState) {
                     if g.g_game.savedescription.is_empty() {
                         g.g_game.savedescription = String::from("NET g");
                     }
-                    g.g_game.savegameslot = (g.world.roster.players[i].cmd.buttons as i32
-                        & BTS_SAVEMASK)
-                        >> BTS_SAVESHIFT;
+                    g.g_game.savegameslot = ((g.world.roster.players[i].cmd.buttons & BTS_SAVEMASK)
+                        >> BTS_SAVESHIFT) as i32;
                     g.requests.gameaction = ga_savegame;
                 }
                 _ => {}

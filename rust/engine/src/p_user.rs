@@ -195,7 +195,7 @@ pub fn P_DeathThink(g: &mut Sim, player: PlayerRef) {
     } else if player.get(&g.world.roster).damagecount != 0 {
         player.get_mut(&mut g.world.roster).damagecount -= 1;
     }
-    if player.get(&g.world.roster).cmd.buttons as i32 & BT_USE != 0 {
+    if player.get(&g.world.roster).cmd.buttons & BT_USE != 0 {
         player.get_mut(&mut g.world.roster).playerstate = PST_REBORN;
     }
 }
@@ -251,12 +251,12 @@ pub fn P_PlayerThink(g: &mut Sim, player: PlayerRef) {
     {
         P_PlayerInSpecialSector(g, player);
     }
-    if player.get(&g.world.roster).cmd.buttons as i32 & BT_SPECIAL != 0 {
+    if player.get(&g.world.roster).cmd.buttons & BT_SPECIAL != 0 {
         player.get_mut(&mut g.world.roster).cmd.buttons = 0;
     }
-    if player.get(&g.world.roster).cmd.buttons as i32 & BT_CHANGE != 0 {
-        newweapon = weapontype_t::from_i32(
-            (player.get(&g.world.roster).cmd.buttons as i32 & BT_WEAPONMASK) >> BT_WEAPONSHIFT,
+    if player.get(&g.world.roster).cmd.buttons & BT_CHANGE != 0 {
+        newweapon = weapon_for_number(
+            (player.get(&g.world.roster).cmd.buttons & BT_WEAPONMASK) >> BT_WEAPONSHIFT,
         );
         if newweapon == wp_fist
             && player.get(&g.world.roster).weaponowned[wp_chainsaw]
@@ -279,7 +279,7 @@ pub fn P_PlayerThink(g: &mut Sim, player: PlayerRef) {
             player.get_mut(&mut g.world.roster).pendingweapon = newweapon;
         }
     }
-    if player.get(&g.world.roster).cmd.buttons as i32 & BT_USE != 0 {
+    if player.get(&g.world.roster).cmd.buttons & BT_USE != 0 {
         if !player.get(&g.world.roster).usedown {
             P_UseLines(g, player);
             player.get_mut(&mut g.world.roster).usedown = true;
@@ -342,5 +342,19 @@ pub struct PUserState {
 impl PUserState {
     pub const fn new() -> Self {
         Self { onground: false }
+    }
+}
+
+/// The weapon of a 3 bit weapon number in the buttons.
+fn weapon_for_number(number: u8) -> weapontype_t {
+    match number {
+        0 => wp_fist,
+        1 => wp_pistol,
+        2 => wp_shotgun,
+        3 => wp_chaingun,
+        4 => wp_missile,
+        5 => wp_plasma,
+        6 => wp_bfg,
+        _ => wp_chainsaw,
     }
 }
