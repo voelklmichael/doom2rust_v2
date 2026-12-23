@@ -140,9 +140,7 @@ pub fn point_to_dist(view: &ViewState, x: Fixed, y: Fixed) -> Fixed {
     let mut dx: Fixed = (x - view.viewx).wrapping_abs();
     let mut dy: Fixed = (y - view.viewy).wrapping_abs();
     if dy > dx {
-        let temp: Fixed = dx;
-        dx = dy;
-        dy = temp;
+        core::mem::swap(&mut dx, &mut dy);
     }
     let frac: Fixed = if dx != Fixed(0) { dy / dx } else { Fixed(0) };
     let angle: Angle = crate::tables::TANTOANGLE[(frac >> DBITS) as usize].wrapping_add(ANG90);

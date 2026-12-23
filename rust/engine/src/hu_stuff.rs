@@ -16,7 +16,7 @@ pub fn hu_init(g: &mut Overlay) {
     for i in 0..HU_FONTSIZE {
         let buffer_s: String = ::alloc::format!("STCFN{:03}", j);
         j += 1;
-        g.ui.hud.hu_font[i as usize] = w_patch(&g.w_wad, &buffer_s);
+        g.ui.hud.hu_font[i as usize] = w_patch(g.w_wad, &buffer_s);
     }
 }
 pub fn hu_stop(g: &mut Overlay) {
@@ -33,7 +33,7 @@ pub fn hu_start(g: &mut Overlay) {
     g.ui.hud.message_dontfuckwithme = false;
     g.ui.hud.message_nottobefuckedwith = false;
     g.ui.hud.chat_on = false;
-    let font_h = patch_height(&g.w_wad, g.ui.hud.hu_font[0]);
+    let font_h = patch_height(g.w_wad, g.ui.hud.hu_font[0]);
     init_s_text(
         &mut g.ui.hud.w_message,
         HU_MSGX,
@@ -343,7 +343,7 @@ impl HudState {
     }
 }
 
-pub static CHAT_MACROS: [&'static str; 10] = [
+pub static CHAT_MACROS: [&str; 10] = [
     HUSTR_CHATMACRO0,
     HUSTR_CHATMACRO1,
     HUSTR_CHATMACRO2,
@@ -355,13 +355,13 @@ pub static CHAT_MACROS: [&'static str; 10] = [
     HUSTR_CHATMACRO8,
     HUSTR_CHATMACRO9,
 ];
-pub static PLAYER_NAMES: [&'static str; 4] = [
+pub static PLAYER_NAMES: [&str; 4] = [
     HUSTR_PLRGREEN,
     HUSTR_PLRINDIGO,
     HUSTR_PLRBROWN,
     HUSTR_PLRRED,
 ];
-pub static MAPNAMES: [&'static str; 45] = [
+pub static MAPNAMES: [&str; 45] = [
     HUSTR_E1M1, HUSTR_E1M2, HUSTR_E1M3, HUSTR_E1M4, HUSTR_E1M5, HUSTR_E1M6, HUSTR_E1M7, HUSTR_E1M8,
     HUSTR_E1M9, HUSTR_E2M1, HUSTR_E2M2, HUSTR_E2M3, HUSTR_E2M4, HUSTR_E2M5, HUSTR_E2M6, HUSTR_E2M7,
     HUSTR_E2M8, HUSTR_E2M9, HUSTR_E3M1, HUSTR_E3M2, HUSTR_E3M3, HUSTR_E3M4, HUSTR_E3M5, HUSTR_E3M6,
@@ -369,7 +369,7 @@ pub static MAPNAMES: [&'static str; 45] = [
     HUSTR_E4M6, HUSTR_E4M7, HUSTR_E4M8, HUSTR_E4M9, "NEWLEVEL", "NEWLEVEL", "NEWLEVEL", "NEWLEVEL",
     "NEWLEVEL", "NEWLEVEL", "NEWLEVEL", "NEWLEVEL", "NEWLEVEL",
 ];
-pub static MAPNAMES_COMMERCIAL: [&'static str; 96] = [
+pub static MAPNAMES_COMMERCIAL: [&str; 96] = [
     HUSTR_1, HUSTR_2, HUSTR_3, HUSTR_4, HUSTR_5, HUSTR_6, HUSTR_7, HUSTR_8, HUSTR_9, HUSTR_10,
     HUSTR_11, HUSTR_12, HUSTR_13, HUSTR_14, HUSTR_15, HUSTR_16, HUSTR_17, HUSTR_18, HUSTR_19,
     HUSTR_20, HUSTR_21, HUSTR_22, HUSTR_23, HUSTR_24, HUSTR_25, HUSTR_26, HUSTR_27, HUSTR_28,

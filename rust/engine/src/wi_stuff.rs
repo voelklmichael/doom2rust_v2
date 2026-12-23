@@ -318,7 +318,7 @@ pub fn draw_lf(g: &mut Overlay) {
             g,
             (SCREENWIDTH
                 - patch_width(
-                    &g.w_wad,
+                    g.w_wad,
                     g.ui.intermission.lnames[g.world.roster.wminfo.last],
                 ))
                 / 2,
@@ -326,12 +326,12 @@ pub fn draw_lf(g: &mut Overlay) {
             g.ui.intermission.lnames[g.world.roster.wminfo.last],
         );
         y += 5 * patch_height(
-            &g.w_wad,
+            g.w_wad,
             g.ui.intermission.lnames[g.world.roster.wminfo.last],
         ) / 4;
         v_draw_patch(
             g,
-            (SCREENWIDTH - patch_width(&g.w_wad, g.ui.intermission.finished)) / 2,
+            (SCREENWIDTH - patch_width(g.w_wad, g.ui.intermission.finished)) / 2,
             y,
             g.ui.intermission.finished,
         );
@@ -345,19 +345,19 @@ pub fn draw_el(g: &mut Overlay) {
     let mut y: i32 = WI_TITLEY;
     v_draw_patch(
         g,
-        (SCREENWIDTH - patch_width(&g.w_wad, g.ui.intermission.entering)) / 2,
+        (SCREENWIDTH - patch_width(g.w_wad, g.ui.intermission.entering)) / 2,
         y,
         g.ui.intermission.entering,
     );
     y += 5 * patch_height(
-        &g.w_wad,
+        g.w_wad,
         g.ui.intermission.lnames[g.world.roster.wminfo.next],
     ) / 4;
     v_draw_patch(
         g,
         (SCREENWIDTH
             - patch_width(
-                &g.w_wad,
+                g.w_wad,
                 g.ui.intermission.lnames[g.world.roster.wminfo.next],
             ))
             / 2,
@@ -370,11 +370,11 @@ pub fn draw_on_lnode(g: &mut Overlay, n: usize, c: &[PatchH]) {
     let mut i: i32 = 0;
     loop {
         let left: i32 =
-            LNODES[g.world.roster.wminfo.epsd][n].x - patch_leftoffset(&g.w_wad, c[i as usize]);
+            LNODES[g.world.roster.wminfo.epsd][n].x - patch_leftoffset(g.w_wad, c[i as usize]);
         let top: i32 =
-            LNODES[g.world.roster.wminfo.epsd][n].y - patch_topoffset(&g.w_wad, c[i as usize]);
-        let right: i32 = left + patch_width(&g.w_wad, c[i as usize]);
-        let bottom: i32 = top + patch_height(&g.w_wad, c[i as usize]);
+            LNODES[g.world.roster.wminfo.epsd][n].y - patch_topoffset(g.w_wad, c[i as usize]);
+        let right: i32 = left + patch_width(g.w_wad, c[i as usize]);
+        let bottom: i32 = top + patch_height(g.w_wad, c[i as usize]);
         if left >= 0 && right < SCREENWIDTH && top >= 0 && bottom < SCREENHEIGHT {
             fits = true;
         } else {
@@ -406,9 +406,9 @@ pub fn init_animated_back(g: &mut Overlay) {
         let mut a: Anim = g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize];
         a.ctr = -1;
         if a.type_0 == AnimAlways {
-            a.nexttic = g.ui.intermission.bcnt + 1 + random_2(&mut g.m_random) % a.period;
+            a.nexttic = g.ui.intermission.bcnt + 1 + random_2(g.m_random) % a.period;
         } else if a.type_0 == AnimRandom {
-            a.nexttic = g.ui.intermission.bcnt + 1 + a.data2 + random_2(&mut g.m_random) % a.data1;
+            a.nexttic = g.ui.intermission.bcnt + 1 + a.data2 + random_2(g.m_random) % a.data1;
         } else if a.type_0 == AnimLevel {
             a.nexttic = g.ui.intermission.bcnt + 1;
         }
@@ -438,7 +438,7 @@ pub fn update_animated_back(g: &mut Overlay) {
                     if a.ctr == a.nanims {
                         a.ctr = -1;
                         a.nexttic =
-                            g.ui.intermission.bcnt + a.data2 + random_2(&mut g.m_random) % a.data1;
+                            g.ui.intermission.bcnt + a.data2 + random_2(g.m_random) % a.data1;
                     } else {
                         a.nexttic = g.ui.intermission.bcnt + a.period;
                     }
@@ -475,7 +475,7 @@ pub fn draw_animated_back(g: &mut Overlay) {
     }
 }
 pub fn wi_draw_num(g: &mut Overlay, mut x: i32, y: i32, mut n: i32, mut digits: i32) -> i32 {
-    let fontwidth: i32 = patch_width(&g.w_wad, g.ui.intermission.num[0_usize]);
+    let fontwidth: i32 = patch_width(g.w_wad, g.ui.intermission.num[0_usize]);
 
     if digits < 0 {
         if n == 0 {
@@ -523,7 +523,7 @@ pub fn draw_time(g: &mut Overlay, mut x: i32, y: i32, t: i32) {
         let mut div: i32 = 1;
         loop {
             let n: i32 = t / div % 60;
-            x = wi_draw_num(g, x, y, n, 2) - patch_width(&g.w_wad, g.ui.intermission.colon);
+            x = wi_draw_num(g, x, y, n, 2) - patch_width(g.w_wad, g.ui.intermission.colon);
             div *= 60;
             if div == 60 || t / div != 0 {
                 v_draw_patch(g, x, y, g.ui.intermission.colon);
@@ -535,7 +535,7 @@ pub fn draw_time(g: &mut Overlay, mut x: i32, y: i32, t: i32) {
     } else {
         v_draw_patch(
             g,
-            x - patch_width(&g.w_wad, g.ui.intermission.sucks),
+            x - patch_width(g.w_wad, g.ui.intermission.sucks),
             y,
             g.ui.intermission.sucks,
         );
@@ -707,7 +707,7 @@ pub fn draw_deathmatch_stats(g: &mut Overlay) {
     draw_lf(g);
     v_draw_patch(
         g,
-        DM_TOTALSX - patch_width(&g.w_wad, g.ui.intermission.total) / 2,
+        DM_TOTALSX - patch_width(g.w_wad, g.ui.intermission.total) / 2,
         DM_MATRIXY - WI_SPACINGY + 10,
         g.ui.intermission.total,
     );
@@ -719,26 +719,26 @@ pub fn draw_deathmatch_stats(g: &mut Overlay) {
         if g.world.roster.playeringame[i] {
             v_draw_patch(
                 g,
-                x - patch_width(&g.w_wad, g.ui.intermission.p[i]) / 2,
+                x - patch_width(g.w_wad, g.ui.intermission.p[i]) / 2,
                 DM_MATRIXY - WI_SPACINGY,
                 g.ui.intermission.p[i],
             );
             v_draw_patch(
                 g,
-                DM_MATRIXX - patch_width(&g.w_wad, g.ui.intermission.p[i]) / 2,
+                DM_MATRIXX - patch_width(g.w_wad, g.ui.intermission.p[i]) / 2,
                 y,
                 g.ui.intermission.p[i],
             );
             if i == g.ui.intermission.me {
                 v_draw_patch(
                     g,
-                    x - patch_width(&g.w_wad, g.ui.intermission.p[i]) / 2,
+                    x - patch_width(g.w_wad, g.ui.intermission.p[i]) / 2,
                     DM_MATRIXY - WI_SPACINGY,
                     g.ui.intermission.bstar,
                 );
                 v_draw_patch(
                     g,
-                    DM_MATRIXX - patch_width(&g.w_wad, g.ui.intermission.p[i]) / 2,
+                    DM_MATRIXX - patch_width(g.w_wad, g.ui.intermission.p[i]) / 2,
                     y,
                     g.ui.intermission.star,
                 );
@@ -748,7 +748,7 @@ pub fn draw_deathmatch_stats(g: &mut Overlay) {
         y += WI_SPACINGY;
     }
     y = DM_MATRIXY + 10;
-    let w: i32 = patch_width(&g.w_wad, g.ui.intermission.num[0_usize]);
+    let w: i32 = patch_width(g.w_wad, g.ui.intermission.num[0_usize]);
     for i in 0..MAXPLAYERS {
         x = DM_MATRIXX + DM_SPACINGX;
         if g.world.roster.playeringame[i] {
@@ -905,64 +905,64 @@ pub fn update_netgame_stats(g: &mut Overlay) {
     }
 }
 pub fn draw_netgame_stats(g: &mut Overlay) {
-    let pwidth: i32 = patch_width(&g.w_wad, g.ui.intermission.percent);
+    let pwidth: i32 = patch_width(g.w_wad, g.ui.intermission.percent);
     slam_background(g);
     draw_animated_back(g);
     draw_lf(g);
     v_draw_patch(
         g,
-        32 + patch_width(&g.w_wad, g.ui.intermission.star) / 2
+        32 + patch_width(g.w_wad, g.ui.intermission.star) / 2
             + 32 * (g.ui.intermission.dofrags == 0) as i32
             + NG_SPACINGX
-            - patch_width(&g.w_wad, g.ui.intermission.kills),
+            - patch_width(g.w_wad, g.ui.intermission.kills),
         NG_STATSY,
         g.ui.intermission.kills,
     );
     v_draw_patch(
         g,
-        32 + patch_width(&g.w_wad, g.ui.intermission.star) / 2
+        32 + patch_width(g.w_wad, g.ui.intermission.star) / 2
             + 32 * (g.ui.intermission.dofrags == 0) as i32
             + 2 * NG_SPACINGX
-            - patch_width(&g.w_wad, g.ui.intermission.items),
+            - patch_width(g.w_wad, g.ui.intermission.items),
         NG_STATSY,
         g.ui.intermission.items,
     );
     v_draw_patch(
         g,
-        32 + patch_width(&g.w_wad, g.ui.intermission.star) / 2
+        32 + patch_width(g.w_wad, g.ui.intermission.star) / 2
             + 32 * (g.ui.intermission.dofrags == 0) as i32
             + 3 * NG_SPACINGX
-            - patch_width(&g.w_wad, g.ui.intermission.secret),
+            - patch_width(g.w_wad, g.ui.intermission.secret),
         NG_STATSY,
         g.ui.intermission.secret,
     );
     if g.ui.intermission.dofrags != 0 {
         v_draw_patch(
             g,
-            32 + patch_width(&g.w_wad, g.ui.intermission.star) / 2
+            32 + patch_width(g.w_wad, g.ui.intermission.star) / 2
                 + 32 * (g.ui.intermission.dofrags == 0) as i32
                 + 4 * NG_SPACINGX
-                - patch_width(&g.w_wad, g.ui.intermission.frags),
+                - patch_width(g.w_wad, g.ui.intermission.frags),
             NG_STATSY,
             g.ui.intermission.frags,
         );
     }
-    let mut y: i32 = NG_STATSY + patch_height(&g.w_wad, g.ui.intermission.kills);
+    let mut y: i32 = NG_STATSY + patch_height(g.w_wad, g.ui.intermission.kills);
     for i in 0..MAXPLAYERS {
         if !(!g.world.roster.playeringame[i]) {
             let mut x: i32 = 32
-                + patch_width(&g.w_wad, g.ui.intermission.star) / 2
+                + patch_width(g.w_wad, g.ui.intermission.star) / 2
                 + 32 * (g.ui.intermission.dofrags == 0) as i32;
             v_draw_patch(
                 g,
-                x - patch_width(&g.w_wad, g.ui.intermission.p[i]),
+                x - patch_width(g.w_wad, g.ui.intermission.p[i]),
                 y,
                 g.ui.intermission.p[i],
             );
             if i == g.ui.intermission.me {
                 v_draw_patch(
                     g,
-                    x - patch_width(&g.w_wad, g.ui.intermission.p[i]),
+                    x - patch_width(g.w_wad, g.ui.intermission.p[i]),
                     y,
                     g.ui.intermission.star,
                 );
@@ -1096,7 +1096,7 @@ pub fn update_stats(g: &mut Overlay) {
     }
 }
 pub fn draw_stats(g: &mut Overlay) {
-    let lh: i32 = 3 * patch_height(&g.w_wad, g.ui.intermission.num[0_usize]) / 2;
+    let lh: i32 = 3 * patch_height(g.w_wad, g.ui.intermission.num[0_usize]) / 2;
     slam_background(g);
     draw_animated_back(g);
     draw_lf(g);
@@ -1202,7 +1202,7 @@ pub fn wi_ticker(g: &mut GameState) {
 }
 fn wi_patch(g: &mut Overlay, load: bool, name: &str) -> PatchH {
     if load {
-        w_patch(&g.w_wad, name)
+        w_patch(g.w_wad, name)
     } else {
         PatchH::NONE
     }
@@ -1250,13 +1250,14 @@ fn load_unload_data(g: &mut Overlay, load: bool) {
     g.ui.intermission.kills = wi_patch(g, load, "WIOSTK");
     g.ui.intermission.secret = wi_patch(g, load, "WIOSTS");
     g.ui.intermission.sp_secret = wi_patch(g, load, "WISCRT2");
-    let items =
-        if check_num_for_name(&g.w_wad, "WIOBJ") >= 0 && g.rules.netgame && g.rules.deathmatch == 0
-        {
-            "WIOBJ"
-        } else {
-            "WIOSTI"
-        };
+    let items = if check_num_for_name(g.w_wad, "WIOBJ") >= 0
+        && g.rules.netgame
+        && g.rules.deathmatch == 0
+    {
+        "WIOBJ"
+    } else {
+        "WIOSTI"
+    };
     g.ui.intermission.items = wi_patch(g, load, items);
     g.ui.intermission.frags = wi_patch(g, load, "WIFRGS");
     g.ui.intermission.colon = wi_patch(g, load, "WICOLON");
@@ -1292,8 +1293,8 @@ pub fn wi_load_data(g: &mut Overlay) {
     }
     g.ui.intermission.lnames = vec![PatchH::NONE; n];
     load_unload_data(g, true);
-    g.ui.intermission.star = w_patch(&g.w_wad, "STFST01");
-    g.ui.intermission.bstar = w_patch(&g.w_wad, "STFDEAD0");
+    g.ui.intermission.star = w_patch(g.w_wad, "STFST01");
+    g.ui.intermission.bstar = w_patch(g.w_wad, "STFDEAD0");
 }
 pub fn wi_drawer(g: &mut Overlay) {
     match g.ui.intermission.state {

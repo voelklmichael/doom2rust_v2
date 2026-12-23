@@ -135,12 +135,11 @@ pub fn d_display(g: &mut GameState) {
     g.d_main.wipegamestate = g.g_game.gamestate;
     g.d_main.oldgamestate = g.d_main.wipegamestate;
     if g.g_game.paused {
-        let y: i32;
-        if g.ui.automap.automapactive {
-            y = 4;
+        let y: i32 = if g.ui.automap.automapactive {
+            4
         } else {
-            y = g.renderer.draw.viewwindowy + 4;
-        }
+            g.renderer.draw.viewwindowy + 4
+        };
         draw_patch_direct(
             g,
             g.renderer.draw.viewwindowx + (g.renderer.draw.scaledviewwidth - 68) / 2,

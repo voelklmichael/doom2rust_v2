@@ -340,7 +340,7 @@ pub fn r_init_data(g: &mut GameState) {
 }
 
 pub fn flat_num_for_name(g: &mut Sim, name: &str) -> i32 {
-    let i = check_num_for_name(&g.w_wad, name);
+    let i = check_num_for_name(g.w_wad, name);
     if i == -1 {
         let shown = &name.as_bytes()[..name.len().min(8)];
         panic!(

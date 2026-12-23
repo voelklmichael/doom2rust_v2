@@ -14,8 +14,8 @@ use crate::types::{
 /// Wall light table for a segment in a sector of this light level.
 fn wall_lights(s: &Scene, curline: SegRef, lightlevel: i32) -> [usize; 48] {
     let mut lightnum = (lightlevel >> LIGHTSEGSHIFT) + s.view.main.extralight;
-    let seg = curline.get(&s.level);
-    let (v1, v2) = (seg.v1.get(&s.level), seg.v2.get(&s.level));
+    let seg = curline.get(s.level);
+    let (v1, v2) = (seg.v1.get(s.level), seg.v2.get(s.level));
     // fake contrast: horizontal walls darker, vertical ones brighter
     if v1.y == v2.y {
         lightnum -= 1;
@@ -29,13 +29,13 @@ fn wall_lights(s: &Scene, curline: SegRef, lightlevel: i32) -> [usize; 48] {
 pub fn render_masked_seg_range(s: &mut Scene, ds: usize, x1: i32, x2: i32) {
     let drawseg = s.view.bsp.drawsegs[ds];
     s.view.bsp.curline = drawseg.curline;
-    let seg = drawseg.curline.get(&s.level);
+    let seg = drawseg.curline.get(s.level);
     s.view.bsp.frontsector = seg.frontsector;
     s.view.bsp.backsector = seg.backsector;
-    let side = *seg.sidedef.get(&s.level);
+    let side = *seg.sidedef.get(s.level);
     let linedef = seg.linedef;
-    let front = s.view.bsp.frontsector.get(&s.level);
-    let back = s.view.bsp.backsector.get(&s.level);
+    let front = s.view.bsp.frontsector.get(s.level);
+    let back = s.view.bsp.backsector.get(s.level);
     let (front_floor, front_ceiling) = (front.floorheight, front.ceilingheight);
     let (back_floor, back_ceiling) = (back.floorheight, back.ceilingheight);
     let lightlevel = front.lightlevel;
@@ -47,7 +47,7 @@ pub fn render_masked_seg_range(s: &mut Scene, ds: usize, x1: i32, x2: i32) {
     s.view.things.mfloorclip = drawseg.sprbottomclip;
     s.view.things.mceilingclip = drawseg.sprtopclip;
 
-    let pegged_bottom = linedef.get(&s.level).flags & ML_DONTPEGBOTTOM != 0;
+    let pegged_bottom = linedef.get(s.level).flags & ML_DONTPEGBOTTOM != 0;
     s.view.draw.dc_texturemid = if pegged_bottom {
         front_floor.max(back_floor) + s.assets.textureheight[texnum as usize] - s.view.main.viewz
     } else {
@@ -239,13 +239,13 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
     }
     let ds = s.view.bsp.ds_p;
     let curline = s.view.bsp.curline;
-    let seg = curline.get(&s.level);
-    let (v1x, v1y) = (seg.v1.get(&s.level).x, seg.v1.get(&s.level).y);
+    let seg = curline.get(s.level);
+    let (v1x, v1y) = (seg.v1.get(s.level).x, seg.v1.get(s.level).y);
     let (seg_angle, seg_offset) = (seg.angle, seg.offset);
     s.view.bsp.sidedef = seg.sidedef;
     s.view.bsp.linedef = seg.linedef;
-    let side = *s.view.bsp.sidedef.get(&s.level);
-    let line = s.view.bsp.linedef.get_mut(&mut s.level);
+    let side = *s.view.bsp.sidedef.get(s.level);
+    let line = s.view.bsp.linedef.get_mut(s.level);
     line.flags |= ML_MAPPED;
     let flags = line.flags;
 
@@ -310,7 +310,7 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
     };
 
     let viewz = s.view.main.viewz;
-    let front = s.view.bsp.frontsector.get(&s.level);
+    let front = s.view.bsp.frontsector.get(s.level);
     let (front_floor, front_ceiling) = (front.floorheight, front.ceilingheight);
     let (front_floorpic, front_ceilingpic) = (front.floorpic, front.ceilingpic);
     let front_light = front.lightlevel;
@@ -337,7 +337,7 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
         drawseg.bsilheight = Fixed(INT_MAX);
         drawseg.tsilheight = Fixed(INT_MIN);
     } else {
-        let back = s.view.bsp.backsector.get(&s.level);
+        let back = s.view.bsp.backsector.get(s.level);
         let (back_floor, back_ceiling) = (back.floorheight, back.ceilingheight);
         let (back_floorpic, back_ceilingpic) = (back.floorpic, back.ceilingpic);
         let back_light = back.lightlevel;

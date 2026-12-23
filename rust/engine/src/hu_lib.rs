@@ -95,7 +95,7 @@ pub fn draw_text_line(g: &mut Overlay, l: &HuTextline, drawcursor: bool) {
         let c = ch.to_ascii_uppercase() as i32;
         if c != ' ' as i32 && c >= l.sc && c <= '_' as i32 {
             let patch = g.ui.hud.hu_font[(c - l.sc) as usize];
-            let w = patch_width(&g.w_wad, patch);
+            let w = patch_width(g.w_wad, patch);
             if x + w > SCREENWIDTH {
                 break;
             }
@@ -110,7 +110,7 @@ pub fn draw_text_line(g: &mut Overlay, l: &HuTextline, drawcursor: bool) {
     }
     if drawcursor {
         let cursor = g.ui.hud.hu_font[('_' as i32 - l.sc) as usize];
-        if x + patch_width(&g.w_wad, cursor) <= SCREENWIDTH {
+        if x + patch_width(g.w_wad, cursor) <= SCREENWIDTH {
             draw_patch_direct(g, x, l.y, cursor);
         }
     }

@@ -55,7 +55,7 @@ fn rdname(d: &[u8], o: usize) -> String {
     }
 }
 fn lump_count(g: &mut Sim, lump: i32, size: usize) -> (Vec<u8>, usize) {
-    let d = lump_vec(&g.w_wad, lump);
+    let d = lump_vec(g.w_wad, lump);
     let n = d.len() / size;
     (d, n)
 }
@@ -268,7 +268,7 @@ pub fn load_side_defs(g: &mut Sim, lump: i32) {
     g.world.level.sides = v;
 }
 pub fn load_block_map(g: &mut Sim, lump: i32) {
-    let d = lump_vec(&g.w_wad, lump);
+    let d = lump_vec(g.w_wad, lump);
     g.world.level.blockmaplump = (0..d.len() / 2).map(|i| rd16(&d, i * 2)).collect();
     let h = |i: usize| g.world.level.blockmaplump.get(i).copied().unwrap_or(0);
     let (ox, oy, w, ht) = (h(0), h(1), h(2), h(3));
@@ -383,8 +383,8 @@ fn pad_reject_array(g: &mut Sim, array: &mut [u8]) {
     }
 }
 fn load_reject(g: &mut Sim, lumpnum: i32) {
-    let minlength = (g.world.level.numsectors * g.world.level.numsectors + 7) / 8;
-    let mut d = lump_vec(&g.w_wad, lumpnum);
+    let minlength = (g.world.level.numsectors * g.world.level.numsectors).div_ceil(8);
+    let mut d = lump_vec(g.w_wad, lumpnum);
     let lumplen = d.len();
     if lumplen < minlength {
         d.resize(minlength, 0);

@@ -535,19 +535,19 @@ pub fn kill_mobj(g: &mut Sim, source: MobjRef, target: MobjRef) {
         }
     }
     if g.world.thinkers.mobj(target).health
-        < -g.world.thinkers.mobj(target).info.get(&g.info).spawnhealth
-        && g.world.thinkers.mobj(target).info.get(&g.info).xdeathstate != 0
+        < -g.world.thinkers.mobj(target).info.get(g.info).spawnhealth
+        && g.world.thinkers.mobj(target).info.get(g.info).xdeathstate != 0
     {
         set_mobj_state(
             g,
             target,
-            g.world.thinkers.mobj(target).info.get(&g.info).xdeathstate,
+            g.world.thinkers.mobj(target).info.get(g.info).xdeathstate,
         );
     } else {
         set_mobj_state(
             g,
             target,
-            g.world.thinkers.mobj(target).info.get(&g.info).deathstate,
+            g.world.thinkers.mobj(target).info.get(g.info).deathstate,
         );
     }
     g.world.thinkers.mobj_mut(target).tics -= p_random(g) & 3;
@@ -610,7 +610,7 @@ pub fn damage_mobj(
             g.world.thinkers.mobj(target).y,
         );
         let mut thrust: Fixed = Fixed(
-            damage * (FRACUNIT >> 3) * 100 / g.world.thinkers.mobj(target).info.get(&g.info).mass,
+            damage * (FRACUNIT >> 3) * 100 / g.world.thinkers.mobj(target).info.get(g.info).mass,
         );
         if damage < 40
             && damage > g.world.thinkers.mobj(target).health
@@ -672,14 +672,14 @@ pub fn damage_mobj(
         kill_mobj(g, source, target);
         return;
     }
-    if p_random(g) < g.world.thinkers.mobj(target).info.get(&g.info).painchance
+    if p_random(g) < g.world.thinkers.mobj(target).info.get(g.info).painchance
         && g.world.thinkers.mobj(target).flags & MF_SKULLFLY == 0
     {
         g.world.thinkers.mobj_mut(target).flags |= MF_JUSTHIT;
         set_mobj_state(
             g,
             target,
-            g.world.thinkers.mobj(target).info.get(&g.info).painstate,
+            g.world.thinkers.mobj(target).info.get(g.info).painstate,
         );
     }
     g.world.thinkers.mobj_mut(target).reactiontime = 0;
@@ -692,13 +692,13 @@ pub fn damage_mobj(
         g.world.thinkers.mobj_mut(target).target = source;
         g.world.thinkers.mobj_mut(target).threshold = BASETHRESHOLD;
         if g.world.thinkers.mobj(target).state
-            == StateRef::from_index(g.world.thinkers.mobj(target).info.get(&g.info).spawnstate)
-            && g.world.thinkers.mobj(target).info.get(&g.info).seestate != S_NULL
+            == StateRef::from_index(g.world.thinkers.mobj(target).info.get(g.info).spawnstate)
+            && g.world.thinkers.mobj(target).info.get(g.info).seestate != S_NULL
         {
             set_mobj_state(
                 g,
                 target,
-                g.world.thinkers.mobj(target).info.get(&g.info).seestate,
+                g.world.thinkers.mobj(target).info.get(g.info).seestate,
             );
         }
     }

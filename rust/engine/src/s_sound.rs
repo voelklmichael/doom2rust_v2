@@ -196,7 +196,7 @@ pub fn start_sound_no_origin<T: AsSim>(game: &mut T, sfx_id: SfxId) {
 pub fn s_start_sound(g: &mut Sim, origin: SoundOrigin, sfx_id: SfxId) {
     let mut sep: i32 = 0;
     let mut volume = g.s_sound.snd_sfx_volume;
-    if sfx_id < 1 || sfx_id > NUMSFX {
+    if !(1..=NUMSFX).contains(&sfx_id) {
         panic!("Bad sfx #: {}", sfx_id);
     }
     let sfx = sfx_id;
@@ -327,10 +327,10 @@ pub fn change_music<T: AsSim>(game: &mut T, mut musicnum: usize, looping: bool) 
     stop_music(g);
     if g.sounds.s_music[music].lumpnum == 0 {
         let namebuf_s: String = ::alloc::format!("d_{}", g.sounds.s_music[music].name);
-        g.sounds.s_music[music].lumpnum = get_num_for_name(&g.w_wad, &namebuf_s);
+        g.sounds.s_music[music].lumpnum = get_num_for_name(g.w_wad, &namebuf_s);
     }
     let lumpnum = g.sounds.s_music[music].lumpnum;
-    let data = lump_vec(&g.w_wad, lumpnum);
+    let data = lump_vec(g.w_wad, lumpnum);
     let handle = register_song(g, &data);
     g.sounds.s_music[music].handle = handle;
     play_song(g, looping);

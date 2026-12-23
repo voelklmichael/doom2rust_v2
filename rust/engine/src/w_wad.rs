@@ -30,8 +30,8 @@ pub fn w_add_file(g: &mut GameState, filename: &str, file: &[u8]) {
                 &::alloc::format!("Wad file {} doesn't have IWAD or PWAD id\n", filename),
             );
         }
-        let numlumps = le_i32(&file, 4);
-        let infotableofs = le_i32(&file, 8);
+        let numlumps = le_i32(file, 4);
+        let infotableofs = le_i32(file, 8);
         for n in 0..numlumps.max(0) as usize {
             let at = (infotableofs as usize).wrapping_add(n * 16);
             if infotableofs < 0 || at + 16 > file.len() {
@@ -43,7 +43,7 @@ pub fn w_add_file(g: &mut GameState, filename: &str, file: &[u8]) {
             for k in 0..8 {
                 name[k] = file[at + 8 + k];
             }
-            infos.push((name, le_i32(&file, at), le_i32(&file, at + 4)));
+            infos.push((name, le_i32(file, at), le_i32(file, at + 4)));
         }
     }
     for (name, pos, size) in infos {
@@ -115,7 +115,7 @@ pub fn get_num_for_name(w: &Wad, name: &str) -> i32 {
     i
 }
 /// The bytes of a lump (shared, immutable).
-pub fn lump_data<'a>(w: &'a Wad, lump: u32) -> &'a [u8] {
+pub fn lump_data(w: &Wad, lump: u32) -> &[u8] {
     if lump >= w.numlumps {
         panic!("W_LumpData: {} >= numlumps", lump);
     }
