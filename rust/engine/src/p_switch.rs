@@ -12,17 +12,14 @@ use crate::s_sound::{S_StartSound, SoundOrigin};
 use crate::sim::Sim;
 use crate::types::*;
 pub fn P_InitSwitchList(g: &mut Sim) {
-    let mut i: i32;
-    let mut index: i32;
-    let mut episode: i32;
-    episode = 1;
+    let mut episode: i32 = 1;
     if g.doomstat.gamemode == registered || g.doomstat.gamemode == retail {
         episode = 2;
     } else if g.doomstat.gamemode == commercial {
         episode = 3;
     }
-    index = 0;
-    i = 0;
+    let mut index: i32 = 0;
+    let mut i: i32 = 0;
     while i < MAXSWITCHES {
         if ALPHSWITCHLIST[i as usize].episode == 0 {
             g.world.switches.numswitches = index / 2;
@@ -69,14 +66,13 @@ pub fn P_StartButton(g: &mut Sim, line: LineRef, w: bwhere_e, texture: i32, time
     panic!("P_StartButton: no button slots left!");
 }
 pub fn P_ChangeSwitchTexture(g: &mut Sim, line: LineRef, useAgain: i32) {
-    let mut sound: sfxenum_t;
     if useAgain == 0 {
         line.get_mut(&mut g.world.level).special = 0;
     }
     let texTop: i32 = g.world.level.sides[line.get(&g.world.level).side(0)].toptexture as i32;
     let texMid: i32 = g.world.level.sides[line.get(&g.world.level).side(0)].midtexture as i32;
     let texBot: i32 = g.world.level.sides[line.get(&g.world.level).side(0)].bottomtexture as i32;
-    sound = sfx_swtchn;
+    let mut sound: sfxenum_t = sfx_swtchn;
     if line.get(&g.world.level).special == 11 {
         sound = sfx_swtchx;
     }

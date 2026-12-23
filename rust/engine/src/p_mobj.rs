@@ -64,8 +64,6 @@ pub fn P_XYMovement(g: &mut Sim, mo: MobjRef) {
     let mut ptryx: Fixed;
     let mut ptryy: Fixed;
 
-    let mut xmove: Fixed;
-    let mut ymove: Fixed;
     if g.world.thinkers.mobj(mo).momx == Fixed(0) && g.world.thinkers.mobj(mo).momy == Fixed(0) {
         if g.world.thinkers.mobj(mo).flags & MF_SKULLFLY != 0 {
             g.world.thinkers.mobj_mut(mo).flags &= !(MF_SKULLFLY);
@@ -91,8 +89,8 @@ pub fn P_XYMovement(g: &mut Sim, mo: MobjRef) {
     } else if g.world.thinkers.mobj(mo).momy < Fixed((-MAXMOVE).0) {
         g.world.thinkers.mobj_mut(mo).momy = Fixed((-MAXMOVE).0);
     }
-    xmove = g.world.thinkers.mobj(mo).momx;
-    ymove = g.world.thinkers.mobj(mo).momy;
+    let mut xmove: Fixed = g.world.thinkers.mobj(mo).momx;
+    let mut ymove: Fixed = g.world.thinkers.mobj(mo).momy;
     loop {
         if xmove > Fixed((MAXMOVE / 2).0) || ymove > Fixed((MAXMOVE / 2).0) {
             ptryx = g.world.thinkers.mobj(mo).x + xmove / 2;
@@ -278,14 +276,12 @@ pub fn P_ZMovement(g: &mut Sim, mo: MobjRef) {
     }
 }
 pub fn P_NightmareRespawn(g: &mut Sim, mobj: MobjRef) {
-    let mut mo: MobjRef;
-
     let x: Fixed = Fixed((g.world.thinkers.mobj(mobj).spawnpoint.x as i32) << FRACBITS);
     let y: Fixed = Fixed((g.world.thinkers.mobj(mobj).spawnpoint.y as i32) << FRACBITS);
     if !P_CheckPosition(g, mobj, x, y).0 {
         return;
     }
-    mo = P_SpawnMobj(
+    let mut mo: MobjRef = P_SpawnMobj(
         g,
         g.world.thinkers.mobj(mobj).x,
         g.world.thinkers.mobj(mobj).y,
@@ -432,8 +428,6 @@ pub fn P_RemoveMobj(g: &mut Sim, mobj: MobjRef) {
     g.world.thinkers.mobj_mut(mobj).thinker.removed = 1;
 }
 pub fn P_RespawnSpecials(g: &mut Sim) {
-    let mut mo: MobjRef;
-
     if g.rules.deathmatch != 2 {
         return;
     }
@@ -450,7 +444,7 @@ pub fn P_RespawnSpecials(g: &mut Sim) {
     let x: Fixed = Fixed((mthing.x as i32) << FRACBITS);
     let y: Fixed = Fixed((mthing.y as i32) << FRACBITS);
     let ss: SubsectorRef = R_PointInSubsector(&g.world.level, x, y);
-    mo = P_SpawnMobj(
+    let mut mo: MobjRef = P_SpawnMobj(
         g,
         x,
         y,
@@ -711,8 +705,6 @@ pub fn P_SubstNullMobj(g: &mut Sim, mobj: MobjRef) -> MobjRef {
     d
 }
 pub fn P_SpawnMissile(g: &mut Sim, source: MobjRef, dest: MobjRef, type_0: mobjtype_t) -> MobjRef {
-    let mut an: Angle;
-    let mut dist: i32;
     let th: MobjRef = P_SpawnMobj(
         g,
         g.world.thinkers.mobj(source).x,
@@ -728,7 +720,7 @@ pub fn P_SpawnMissile(g: &mut Sim, source: MobjRef, dest: MobjRef, type_0: mobjt
         );
     }
     g.world.thinkers.mobj_mut(th).target = source;
-    an = R_PointToAngle2(
+    let mut an: Angle = R_PointToAngle2(
         g.world.thinkers.mobj(source).x,
         g.world.thinkers.mobj(source).y,
         g.world.thinkers.mobj(dest).x,
@@ -742,7 +734,7 @@ pub fn P_SpawnMissile(g: &mut Sim, source: MobjRef, dest: MobjRef, type_0: mobjt
         Fixed(g.world.thinkers.mobj(th).info.get(&g.info).speed) * an.cos();
     g.world.thinkers.mobj_mut(th).momy =
         Fixed(g.world.thinkers.mobj(th).info.get(&g.info).speed) * an.sin();
-    dist = (P_AproxDistance(
+    let mut dist: i32 = (P_AproxDistance(
         g.world.thinkers.mobj(dest).x - g.world.thinkers.mobj(source).x,
         g.world.thinkers.mobj(dest).y - g.world.thinkers.mobj(source).y,
     ))
@@ -757,11 +749,8 @@ pub fn P_SpawnMissile(g: &mut Sim, source: MobjRef, dest: MobjRef, type_0: mobjt
     th
 }
 pub fn P_SpawnPlayerMissile(g: &mut Sim, source: MobjRef, type_0: mobjtype_t) {
-    let mut an: Angle;
-
-    let mut aim: AimTarget;
-    an = g.world.thinkers.mobj(source).angle;
-    aim = P_AimLineAttack(g, source, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
+    let mut an: Angle = g.world.thinkers.mobj(source).angle;
+    let mut aim: AimTarget = P_AimLineAttack(g, source, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
     if !g.world.thinkers.alive(aim.target) {
         an = an.wrapping_add(Angle((1 << 26) as u32));
         aim = P_AimLineAttack(g, source, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);

@@ -32,7 +32,6 @@ fn RunTic(g: &mut GameState, set: &ticcmd_set_t) {
     G_Ticker(g);
 }
 fn LoadGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
-    let mut i: u32;
     g.rules.deathmatch = settings.deathmatch;
     g.d_main.startepisode = settings.episode;
     g.d_main.startmap = settings.map;
@@ -47,10 +46,8 @@ fn LoadGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
     if g.demo.lowres_turn {
         host_println!(g, "NOTE: Turning resolution is reduced; this is probably because there is a client recording a Vanilla demo.");
     }
-    i = 0_u32;
-    while i < MAXPLAYERS as u32 {
+    for i in 0_u32..MAXPLAYERS as u32 {
         g.world.roster.playeringame[i as usize] = i < settings.num_players as u32;
-        i = i.wrapping_add(1);
     }
 }
 fn SaveGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {

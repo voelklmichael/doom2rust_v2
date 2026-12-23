@@ -112,9 +112,8 @@ pub fn P_SpawnStrobeFlash(g: &mut Sim, sector: SectorRef, fastOrSlow: i32, inSyn
     };
 }
 pub fn EV_StartLightStrobing(g: &mut Sim, line: LineRef) {
-    let mut secnum: Option<SectorRef>;
     let mut sec: SectorRef;
-    secnum = None;
+    let mut secnum: Option<SectorRef> = None;
     loop {
         secnum = P_FindSectorFromLineTag(g, line, secnum);
         let Some(found) = secnum else {
@@ -128,13 +127,11 @@ pub fn EV_StartLightStrobing(g: &mut Sim, line: LineRef) {
     }
 }
 pub fn EV_TurnTagLightsOff(g: &mut Sim, line: LineRef) {
-    let mut j: usize;
     let mut min: i32;
-    let mut sector: SectorRef;
     let mut tsec: SectorRef;
     let mut templine: LineRef;
-    sector = SectorRef(0);
-    j = 0;
+    let mut sector: SectorRef = SectorRef(0);
+    let mut j: usize = 0;
     while j < g.world.level.numsectors {
         if sector.get(&g.world.level).tag == line.get(&g.world.level).tag {
             min = sector.get(&g.world.level).lightlevel;
@@ -152,12 +149,10 @@ pub fn EV_TurnTagLightsOff(g: &mut Sim, line: LineRef) {
     }
 }
 pub fn EV_LightTurnOn(g: &mut Sim, line: LineRef, mut bright: i32) {
-    let mut i: usize;
-    let mut sector: SectorRef;
     let mut temp: SectorRef;
     let mut templine: LineRef;
-    sector = SectorRef(0);
-    i = 0;
+    let mut sector: SectorRef = SectorRef(0);
+    let mut i: usize = 0;
     while i < g.world.level.numsectors {
         if sector.get(&g.world.level).tag == line.get(&g.world.level).tag {
             if bright == 0 {

@@ -406,8 +406,7 @@ fn row_y(menu: &menu_t, row: usize) -> i32 {
     menu.y + LINEHEIGHT * row as i32
 }
 pub fn M_ReadSaveStrings(g: &mut GameState) {
-    let mut i: usize = 0;
-    while i < load_end {
+    for i in 0_usize..load_end {
         let name = P_SaveGameFile(&mut g.sim(), i);
         let data = g.host.read_file(&name);
         match data.as_deref().and_then(savegame::read_description) {
@@ -422,7 +421,6 @@ pub fn M_ReadSaveStrings(g: &mut GameState) {
                 g.ui.menu.menus[MENU_LOAD].items[i].status = 1;
             }
         }
-        i += 1;
     }
 }
 pub fn M_DrawLoad(g: &mut GameState) {
@@ -887,8 +885,7 @@ pub fn M_SizeDisplay(g: &mut GameState, choice: usize) {
     R_SetViewSize(g, g.ui.menu.screenblocks, g.ui.menu.detailLevel);
 }
 pub fn M_DrawThermo(g: &mut GameState, x: i32, y: i32, thermWidth: i32, thermDot: i32) {
-    let mut xx: i32;
-    xx = x;
+    let mut xx: i32 = x;
     V_DrawPatchDirect(g, xx, y, W_Patch(&g.w_wad, "M_THERML"));
     xx += 8;
     for _ in 0..thermWidth {
@@ -955,8 +952,6 @@ fn IsNullKey(key: u8) -> bool {
     key == KEY_PAUSE || key == KEY_CAPSLOCK || key == KEY_SCRLCK || key == KEY_NUMLOCK
 }
 pub fn M_Responder(g: &mut GameState, ev: &Event) -> bool {
-    let mut ch: u8;
-    let mut key: Option<u8>;
     let mut i: i32;
     if g.g_game.testcontrols {
         if matches!(
@@ -986,8 +981,8 @@ pub fn M_Responder(g: &mut GameState, ev: &Event) -> bool {
         }
         return true;
     }
-    ch = 0;
-    key = None;
+    let mut ch: u8 = 0;
+    let mut key: Option<u8> = None;
     let joystick = match *ev {
         Event::Joystick { buttons, x, y, .. } if g.ui.menu.joywait < I_GetTime(g) => {
             Some((buttons, x, y))
@@ -1334,7 +1329,6 @@ pub fn M_StartControlPanel(g: &mut GameState) {
 pub fn M_Drawer(g: &mut GameState) {
     let mut x: i32;
     let mut y: i32;
-    let mut i: u32;
 
     let _start: i32 = 0;
     g.ui.menu.inhelpscreens = false;
@@ -1361,8 +1355,7 @@ pub fn M_Drawer(g: &mut GameState) {
     x = g.ui.menu.menus[g.ui.menu.currentMenu].x;
     y = g.ui.menu.menus[g.ui.menu.currentMenu].y;
     let max: u32 = g.ui.menu.menus[g.ui.menu.currentMenu].numitems as u32;
-    i = 0_u32;
-    while i < max {
+    for i in 0_u32..max {
         let item_name = g.ui.menu.menus[g.ui.menu.currentMenu].items[i as usize].name;
         if item_name[0] != 0 {
             let nul = item_name
@@ -1373,7 +1366,6 @@ pub fn M_Drawer(g: &mut GameState) {
             V_DrawPatchDirect(g, x, y, W_Patch(&g.w_wad, name_s));
         }
         y += LINEHEIGHT;
-        i = i.wrapping_add(1);
     }
     V_DrawPatchDirect(
         g,

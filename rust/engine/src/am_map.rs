@@ -232,8 +232,7 @@ pub fn AM_maxOutWindowScale(g: &mut Overlay) {
     AM_activateNewScale(g);
 }
 pub fn AM_Responder(g: &mut GameState, ev: &Event) -> bool {
-    let mut rc: bool;
-    rc = false;
+    let mut rc: bool = false;
     if !g.ui.automap.automapactive {
         if matches!(
             *ev,
@@ -580,9 +579,6 @@ pub fn AM_clipMline(g: &mut Overlay, ml: &mline_t, fl: &mut fline_t) -> bool {
 }
 #[allow(deprecated)]
 pub fn AM_drawFline(g: &mut Overlay, fl: &fline_t, color: i32) {
-    let mut x: i32;
-    let mut y: i32;
-
     let mut d: i32;
     if fl.a.x < 0
         || fl.a.x >= g.ui.automap.f_w
@@ -603,8 +599,8 @@ pub fn AM_drawFline(g: &mut Overlay, fl: &fline_t, color: i32) {
     let dy: i32 = fl.b.y - fl.a.y;
     let ay: i32 = 2 * (if dy < 0 { -dy } else { dy });
     let sy: i32 = if dy < 0 { -1 } else { 1 };
-    x = fl.a.x;
-    y = fl.a.y;
+    let mut x: i32 = fl.a.x;
+    let mut y: i32 = fl.a.y;
     if ax > ay {
         d = ay - ax / 2;
         loop {
@@ -645,10 +641,6 @@ pub fn AM_drawMline(g: &mut Overlay, ml: &mline_t, color: i32) {
     }
 }
 pub fn AM_drawGrid(g: &mut Overlay, color: i32) {
-    let mut x: Fixed;
-    let mut y: Fixed;
-    let mut start: Fixed;
-    let mut end: Fixed;
     let mut ml: mline_t = mline_t {
         a: mpoint_t {
             x: Fixed(0),
@@ -659,15 +651,15 @@ pub fn AM_drawGrid(g: &mut Overlay, color: i32) {
             y: Fixed(0),
         },
     };
-    start = g.ui.automap.m_x;
+    let mut start: Fixed = g.ui.automap.m_x;
     if (start - g.world.level.bmaporgx) % (MAPBLOCKUNITS << FRACBITS) != Fixed(0) {
         start += Fixed(MAPBLOCKUNITS << FRACBITS)
             - (start - g.world.level.bmaporgx) % (MAPBLOCKUNITS << FRACBITS);
     }
-    end = g.ui.automap.m_x + g.ui.automap.m_w;
+    let mut end: Fixed = g.ui.automap.m_x + g.ui.automap.m_w;
     ml.a.y = g.ui.automap.m_y;
     ml.b.y = g.ui.automap.m_y + g.ui.automap.m_h;
-    x = start;
+    let mut x: Fixed = start;
     while x < end {
         ml.a.x = x;
         ml.b.x = x;
@@ -682,7 +674,7 @@ pub fn AM_drawGrid(g: &mut Overlay, color: i32) {
     end = g.ui.automap.m_y + g.ui.automap.m_h;
     ml.a.x = g.ui.automap.m_x;
     ml.b.x = g.ui.automap.m_x + g.ui.automap.m_w;
-    y = start;
+    let mut y: Fixed = start;
     while y < end {
         ml.a.y = y;
         ml.b.y = y;
@@ -759,7 +751,6 @@ pub fn AM_drawLineCharacter(
     x: Fixed,
     y: Fixed,
 ) {
-    let mut i: i32;
     let mut l: mline_t = mline_t {
         a: mpoint_t {
             x: Fixed(0),
@@ -770,7 +761,7 @@ pub fn AM_drawLineCharacter(
             y: Fixed(0),
         },
     };
-    i = 0;
+    let mut i: i32 = 0;
     while (i as usize) < lineguy.len() {
         l.a.x = lineguy[i as usize].a.x;
         l.a.y = lineguy[i as usize].a.y;

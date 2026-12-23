@@ -84,8 +84,6 @@ fn G_NextWeapon(g: &mut GameState, direction: i32) -> weapontype_t {
 pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
     let bstrafe: bool;
 
-    let mut forward: i32;
-    let mut side: i32;
     *cmd = ticcmd_t::zeroed();
     cmd.consistancy = g.g_game.consistancy[g.rules.consoleplayer][(maketic % BACKUPTICS) as usize];
     let strafe: bool = g.input.gamekeydown[crate::m_controls::KEY_STRAFE]
@@ -95,8 +93,8 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
         || g.input.gamekeydown[crate::m_controls::KEY_SPEED]
         || g.input.joyarray[((crate::m_controls::JOYBSPEED) + 1) as usize])
         as i32;
-    side = 0;
-    forward = side;
+    let mut side: i32 = 0;
+    let mut forward: i32 = side;
     if g.input.joyxmove != 0
         || g.input.gamekeydown[crate::m_controls::KEY_RIGHT]
         || g.input.gamekeydown[crate::m_controls::KEY_LEFT]
@@ -1102,10 +1100,9 @@ pub fn G_WriteDemoTiccmd(g: &mut GameState, pnum: usize) {
     G_ReadDemoTiccmd(g, pnum);
 }
 pub fn G_RecordDemo(g: &mut GameState, name: &str) {
-    let maxsize: i32;
     g.g_game.usergame = false;
     g.demo.demoname = ::alloc::format!("{}.lmp", name);
-    maxsize = 0x20000_i32;
+    let maxsize: i32 = 0x20000_i32;
     g.demo.demobuffer = vec![0u8; maxsize as usize];
     g.demo.demoend = maxsize as usize;
     g.demo.demorecording = true;

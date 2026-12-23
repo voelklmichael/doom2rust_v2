@@ -53,15 +53,13 @@ pub fn D_ProcessEvents(g: &mut GameState) {
 pub fn D_Display(g: &mut GameState) {
     let mut nowtime: i32;
     let mut tics: i32;
-    let mut wipestart: i32;
     let y: i32;
     let mut done: bool;
     let wipe: bool;
-    let mut redrawsbar: bool;
     if g.demo.nodrawers {
         return;
     }
-    redrawsbar = false;
+    let mut redrawsbar: bool = false;
     if g.renderer.main.setsizeneeded {
         R_ExecuteSetViewSize(g);
         g.d_main.oldgamestate = GS_FORCE_WIPE;
@@ -160,7 +158,7 @@ pub fn D_Display(g: &mut GameState) {
         return;
     }
     wipe_EndScreen(&mut g.overlay(), 0, 0, SCREENWIDTH, SCREENHEIGHT);
-    wipestart = I_GetTime(g) - 1;
+    let mut wipestart: i32 = I_GetTime(g) - 1;
     loop {
         loop {
             nowtime = I_GetTime(g);
@@ -303,8 +301,7 @@ pub fn D_StartTitle(g: &mut GameState) {
 }
 pub fn D_IdentifyVersion(g: &mut GameState) {
     if g.doomstat.gamemission == none {
-        let mut i: u32;
-        i = 0_u32;
+        let mut i: u32 = 0_u32;
         while i < g.w_wad.numlumps {
             if crate::w_wad::lumpname_matches(&g.w_wad.lumps[i as usize].name, b"MAP01") {
                 g.doomstat.gamemission = doom2;

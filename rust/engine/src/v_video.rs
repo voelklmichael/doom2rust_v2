@@ -283,7 +283,6 @@ pub fn V_ScreenShot(g: &mut GameState) {
 pub fn V_DrawMouseSpeedBox(g: &mut GameState, speed: i32) {
     let mut original_speed: i32;
 
-    let mut linelen: i32;
     let bgcolor: i32 = I_GetPaletteIndex(g, 0x77_i32, 0x77_i32, 0x77_i32);
     let bordercolor: i32 = I_GetPaletteIndex(g, 0x55_i32, 0x55_i32, 0x55_i32);
     let red: i32 = I_GetPaletteIndex(g, 0xff_i32, 0, 0);
@@ -321,7 +320,7 @@ pub fn V_DrawMouseSpeedBox(g: &mut GameState, speed: i32) {
         original_speed = (original_speed as f32 / crate::i_video::MOUSE_ACCELERATION) as i32;
         original_speed += crate::i_video::MOUSE_THRESHOLD;
     }
-    linelen = original_speed * redline_x / crate::i_video::MOUSE_THRESHOLD;
+    let mut linelen: i32 = original_speed * redline_x / crate::i_video::MOUSE_THRESHOLD;
     if linelen > MOUSE_SPEED_BOX_WIDTH - 1 {
         linelen = MOUSE_SPEED_BOX_WIDTH - 1;
     }

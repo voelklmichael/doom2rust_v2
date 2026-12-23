@@ -357,15 +357,13 @@ pub fn R_VideoErase(g: &mut GameState, ofs: u32, count: i32) {
     }
 }
 pub fn R_DrawViewBorder(g: &mut GameState) {
-    let mut side: i32;
-    let mut ofs: i32;
     if g.renderer.draw.scaledviewwidth == SCREENWIDTH {
         return;
     }
     let top: i32 = (SCREENHEIGHT - SBARHEIGHT - g.renderer.draw.viewheight) / 2;
-    side = (SCREENWIDTH - g.renderer.draw.scaledviewwidth) / 2;
+    let mut side: i32 = (SCREENWIDTH - g.renderer.draw.scaledviewwidth) / 2;
     R_VideoErase(g, 0_u32, top * SCREENWIDTH + side);
-    ofs = (g.renderer.draw.viewheight + top) * SCREENWIDTH - side;
+    let mut ofs: i32 = (g.renderer.draw.viewheight + top) * SCREENWIDTH - side;
     R_VideoErase(g, ofs as u32, top * SCREENWIDTH + side);
     ofs = top * SCREENWIDTH + SCREENWIDTH - side;
     side <<= 1;

@@ -13,8 +13,7 @@ use crate::w_wad::{patch_height, PatchH, W_Patch};
 use crate::game::GameState;
 use crate::s_sound::S_StartSoundNoOrigin;
 pub fn HU_Init(g: &mut Overlay) {
-    let mut j: i32;
-    j = HU_FONTSTART;
+    let mut j: i32 = HU_FONTSTART;
     for i in 0..HU_FONTSIZE {
         let buffer_s: String = ::alloc::format!("STCFN{:03}", j);
         j += 1;
@@ -198,8 +197,7 @@ pub fn HU_dequeueChatChar(g: &mut Overlay) -> u8 {
 pub fn HU_Responder(g: &mut GameState, ev: &Event) -> bool {
     let mut eatkey: bool = false;
     let c: u8;
-    let mut numplayers: i32;
-    numplayers = 0;
+    let mut numplayers: i32 = 0;
     for i in 0..MAXPLAYERS {
         numplayers = numplayers.wrapping_add(g.world.roster.playeringame[i] as i32);
     }

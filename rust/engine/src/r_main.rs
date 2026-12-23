@@ -137,12 +137,10 @@ pub fn R_PointToAngle2(x1: Fixed, y1: Fixed, x2: Fixed, y2: Fixed) -> Angle {
     vector_angle(x2 - x1, y2 - y1)
 }
 pub fn R_PointToDist(view: &RMainState, x: Fixed, y: Fixed) -> Fixed {
-    let mut dx: Fixed;
-    let mut dy: Fixed;
     let temp: Fixed;
 
-    dx = (x - view.viewx).wrapping_abs();
-    dy = (y - view.viewy).wrapping_abs();
+    let mut dx: Fixed = (x - view.viewx).wrapping_abs();
+    let mut dy: Fixed = (y - view.viewy).wrapping_abs();
     if dy > dx {
         temp = dx;
         dx = dy;
@@ -183,7 +181,6 @@ pub fn R_ScaleFromGlobalAngle(
 pub fn R_InitTables() {}
 pub fn R_InitTextureMapping(g: &mut GameState) {
     let mut i: i32;
-    let mut x: i32;
     let mut t: i32;
 
     let focallength: Fixed = g.renderer.main.centerxfrac
@@ -204,15 +201,13 @@ pub fn R_InitTextureMapping(g: &mut GameState) {
         }
         g.renderer.main.viewangletox[i as usize] = t;
     }
-    x = 0;
-    while x <= g.renderer.draw.viewwidth {
+    for x in 0..=g.renderer.draw.viewwidth {
         i = 0;
         while g.renderer.main.viewangletox[i as usize] > x {
             i += 1;
         }
         g.renderer.main.xtoviewangle[x as usize] =
             Angle((i << ANGLETOFINESHIFT) as u32).wrapping_sub(ANG90);
-        x += 1;
     }
     for i in 0..FINEANGLES / 2 {
         if g.renderer.main.viewangletox[i as usize] == -1 {

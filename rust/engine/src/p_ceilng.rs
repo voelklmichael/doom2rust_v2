@@ -105,12 +105,10 @@ pub fn T_MoveCeiling(g: &mut Sim, ceiling: SpecialRef) {
     };
 }
 pub fn EV_DoCeiling(g: &mut Sim, line: LineRef, type_0: ceiling_e) -> i32 {
-    let mut secnum: Option<SectorRef>;
-    let mut rtn: i32;
     let mut sec: SectorRef;
     let mut ceiling: SpecialRef;
-    secnum = None;
-    rtn = 0;
+    let mut secnum: Option<SectorRef> = None;
+    let mut rtn: i32 = 0;
     if matches!(
         type_0,
         crushAndRaise | fastCrushAndRaise | silentCrushAndRaise
@@ -223,8 +221,7 @@ pub fn P_ActivateInStasisCeiling(g: &mut Sim, line: LineRef) {
     }
 }
 pub fn EV_CeilingCrushStop(g: &mut Sim, line: LineRef) -> i32 {
-    let mut rtn: i32;
-    rtn = 0;
+    let mut rtn: i32 = 0;
     for i in 0..MAXCEILINGS {
         if !g.world.ceilings.activeceilings[i].is_none()
             && g.world

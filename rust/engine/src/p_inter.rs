@@ -170,12 +170,11 @@ pub fn P_GivePower(g: &mut Sim, player: PlayerRef, power: powertype_t) -> bool {
     true
 }
 pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
-    let mut sound: sfxenum_t;
     let delta: Fixed = g.world.thinkers.mobj(special).z - g.world.thinkers.mobj(toucher).z;
     if delta > g.world.thinkers.mobj(toucher).height || delta < -8 * FRACUNIT {
         return;
     }
-    sound = sfx_itemup;
+    let mut sound: sfxenum_t = sfx_itemup;
     let player: PlayerRef = g.world.thinkers.mobj(toucher).player;
     if g.world.thinkers.mobj(toucher).health <= 0 {
         return;

@@ -216,7 +216,8 @@ pub fn P_RunThinkers(g: &mut Sim) {
         Strobe(SpecialRef),
         Glow(SpecialRef),
     }
-    let mut i: usize = 0;
+    // not a `for` loop: thinkers added while running must run in the same pass
+    let mut i = 0;
     while i < g.world.thinkers.thinkers.len() {
         let slot = &mut g.world.thinkers.thinkers[i];
         let run = match &mut slot.kind {

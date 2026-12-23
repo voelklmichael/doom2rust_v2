@@ -105,11 +105,9 @@ pub fn T_PlatRaise(g: &mut Sim, plat: SpecialRef) {
 }
 pub fn EV_DoPlat(g: &mut Sim, line: LineRef, type_0: plattype_e, amount: i32) -> i32 {
     let mut plat: SpecialRef;
-    let mut secnum: Option<SectorRef>;
-    let mut rtn: i32;
     let mut sec: SectorRef;
-    secnum = None;
-    rtn = 0;
+    let mut secnum: Option<SectorRef> = None;
+    let mut rtn: i32 = 0;
     if type_0 == perpetualRaise {
         P_ActivateInStasis(g, line.get(&g.world.level).tag);
     }

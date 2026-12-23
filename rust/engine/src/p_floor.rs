@@ -166,12 +166,10 @@ pub fn T_MoveFloor(g: &mut Sim, floor: SpecialRef) {
     }
 }
 pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
-    let mut secnum: Option<SectorRef>;
-    let mut rtn: i32;
     let mut sec: SectorRef;
     let mut floor: SpecialRef;
-    secnum = None;
-    rtn = 0;
+    let mut secnum: Option<SectorRef> = None;
+    let mut rtn: i32 = 0;
     loop {
         secnum = P_FindSectorFromLineTag(g, line, secnum);
         let Some(found) = secnum else {
@@ -359,19 +357,17 @@ pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
     rtn
 }
 pub fn EV_BuildStairs(g: &mut Sim, line: LineRef, type_0: stair_e) -> i32 {
-    let mut secnum: Option<SectorRef>;
     let mut height: Fixed;
     let mut newsecnum: SectorRef;
     let mut texture: i32;
     let mut ok_0: i32;
-    let mut rtn: i32;
     let mut sec: SectorRef;
     let mut tsec: SectorRef;
     let mut floor: SpecialRef;
     let mut stairsize: Fixed;
     let mut speed: Fixed;
-    secnum = None;
-    rtn = 0;
+    let mut secnum: Option<SectorRef> = None;
+    let mut rtn: i32 = 0;
     loop {
         secnum = P_FindSectorFromLineTag(g, line, secnum);
         let Some(mut found) = secnum else {

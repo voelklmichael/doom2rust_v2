@@ -9,7 +9,6 @@ use crate::v_video::{V_DrawPatch, V_DrawPatchFlipped};
 use crate::w_wad::W_LumpVecName;
 use crate::w_wad::{patch_width, PatchH, W_Patch, W_PatchNum};
 pub fn F_StartFinale(g: &mut GameState) {
-    let mut i: usize;
     g.requests.gameaction = ga_nothing;
     g.g_game.gamestate = GS_FINALE;
     g.g_game.viewactive = false;
@@ -26,7 +25,7 @@ pub fn F_StartFinale(g: &mut GameState) {
     } else {
         S_ChangeMusic(g, mus_read_m, true);
     }
-    i = 0_usize;
+    let mut i: usize = 0_usize;
     while i < ::core::mem::size_of::<[textscreen_t; 22]>()
         .wrapping_div(::core::mem::size_of::<textscreen_t>())
     {
@@ -112,20 +111,17 @@ pub fn F_TextWrite(g: &mut Overlay) {
     let _x: i32 = 0;
     let _y: i32 = 0;
     let mut w: i32;
-    let mut count: i32;
     let mut ch = g.ui.finale.finaletext.bytes();
     let mut c: i32;
-    let mut cx: i32;
-    let mut cy: i32;
     let src = W_LumpVecName(&g.w_wad, g.ui.finale.finaleflat);
     for y in 0..SCREENHEIGHT as usize {
         for x in 0..SCREENWIDTH as usize {
             g.i_video.video[y * SCREENWIDTH as usize + x] = src[((y & 63) << 6) + (x & 63)];
         }
     }
-    cx = 10;
-    cy = 10;
-    count = (g.ui.finale.finalecount as i32 - 10) / TEXTSPEED;
+    let mut cx: i32 = 10;
+    let mut cy: i32 = 10;
+    let mut count: i32 = (g.ui.finale.finalecount as i32 - 10) / TEXTSPEED;
     if count < 0 {
         count = 0;
     }
@@ -329,12 +325,10 @@ pub fn F_DrawPatchCol(g: &mut Overlay, x: i32, patch: PatchH, col: i32) {
     }
 }
 pub fn F_BunnyScroll(g: &mut Overlay) {
-    let mut scrolled: i32;
-
     let mut stage: i32;
     let p1: PatchH = W_Patch(&g.w_wad, "PFUB2");
     let p2: PatchH = W_Patch(&g.w_wad, "PFUB1");
-    scrolled = 320 - (g.ui.finale.finalecount as i32 - 230) / 2;
+    let mut scrolled: i32 = 320 - (g.ui.finale.finalecount as i32 - 230) / 2;
     scrolled = scrolled.clamp(0, 320);
     for x in 0..SCREENWIDTH {
         if x + scrolled < 320 {

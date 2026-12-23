@@ -369,13 +369,12 @@ pub fn WI_drawEL(g: &mut Overlay) {
     );
 }
 pub fn WI_drawOnLnode(g: &mut Overlay, n: usize, c: &[PatchH]) {
-    let mut i: i32;
     let mut left: i32;
     let mut top: i32;
     let mut right: i32;
     let mut bottom: i32;
     let mut fits: bool = false;
-    i = 0;
+    let mut i: i32 = 0;
     loop {
         left = LNODES[g.world.roster.wminfo.epsd][n].x - patch_leftoffset(&g.w_wad, c[i as usize]);
         top = LNODES[g.world.roster.wminfo.epsd][n].y - patch_topoffset(&g.w_wad, c[i as usize]);
@@ -715,9 +714,6 @@ pub fn WI_updateDeathmatchStats(g: &mut Overlay) {
     }
 }
 pub fn WI_drawDeathmatchStats(g: &mut Overlay) {
-    let mut x: i32;
-    let mut y: i32;
-
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
     WI_drawLF(g);
@@ -729,8 +725,8 @@ pub fn WI_drawDeathmatchStats(g: &mut Overlay) {
     );
     V_DrawPatch(g, DM_KILLERSX, DM_KILLERSY, g.ui.intermission.killers);
     V_DrawPatch(g, DM_VICTIMSX, DM_VICTIMSY, g.ui.intermission.victims);
-    x = DM_MATRIXX + DM_SPACINGX;
-    y = DM_MATRIXY;
+    let mut x: i32 = DM_MATRIXX + DM_SPACINGX;
+    let mut y: i32 = DM_MATRIXY;
     for i in 0..MAXPLAYERS {
         if g.world.roster.playeringame[i] {
             V_DrawPatch(
@@ -923,7 +919,6 @@ pub fn WI_updateNetgameStats(g: &mut Overlay) {
 }
 pub fn WI_drawNetgameStats(g: &mut Overlay) {
     let mut x: i32;
-    let mut y: i32;
     let pwidth: i32 = patch_width(&g.w_wad, g.ui.intermission.percent);
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
@@ -966,7 +961,7 @@ pub fn WI_drawNetgameStats(g: &mut Overlay) {
             g.ui.intermission.frags,
         );
     }
-    y = NG_STATSY + patch_height(&g.w_wad, g.ui.intermission.kills);
+    let mut y: i32 = NG_STATSY + patch_height(&g.w_wad, g.ui.intermission.kills);
     for i in 0..MAXPLAYERS {
         if !(!g.world.roster.playeringame[i]) {
             x = 32
