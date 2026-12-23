@@ -2600,9 +2600,10 @@ pub const KEY_SCRLCK: u8 = 0x80 + 0x46;
 pub const KEY_EQUALS: u8 = 0x3d;
 #[derive(Copy, Clone)]
 pub struct menuitem_t {
-    pub status: i16,
+    /// -1: a gap, 0: greyed out, 1: selectable, 2: a slider changed with left and right.
+    pub status: i32,
     pub name: [u8; 10],
-    pub routine: Option<fn(&mut GameState, i32) -> ()>,
+    pub routine: Option<fn(&mut GameState, usize) -> ()>,
     pub alphaKey: u8,
 }
 pub type menu_t = menu_s;
@@ -2613,37 +2614,29 @@ pub struct menu_s {
     pub prevMenu: Option<usize>,
     pub items: Vec<menuitem_t>,
     pub routine: Option<fn(&mut GameState) -> ()>,
-    pub x: i16,
-    pub y: i16,
+    pub x: i32,
+    pub y: i32,
     pub lastOn: usize,
 }
-pub const read2_end: C2RustUnnamed_read2_end = 1;
-pub const read1_end: C2RustUnnamed_read1_end = 1;
-pub const load_end: C2RustUnnamed_load_end = 6;
-pub const scrnsize: C2RustUnnamed_scrnsize = 3;
-pub const mousesens: C2RustUnnamed_scrnsize = 5;
-pub const messages: C2RustUnnamed_scrnsize = 1;
-pub const detail: C2RustUnnamed_scrnsize = 2;
-pub const music_vol: C2RustUnnamed_music_vol = 2;
-pub const sfx_vol: C2RustUnnamed_music_vol = 0;
-pub const sound_end: C2RustUnnamed_music_vol = 4;
-pub const opt_end: C2RustUnnamed_scrnsize = 8;
-pub const ep1: C2RustUnnamed_ep1 = 0;
-pub const hurtme: C2RustUnnamed_hurtme = 2;
-pub const nightmare: C2RustUnnamed_hurtme = 4;
-pub const newg_end: C2RustUnnamed_hurtme = 5;
-pub const ep_end: C2RustUnnamed_ep1 = 4;
-pub const main_end: C2RustUnnamed_main_end = 6;
-pub const quitdoom: C2RustUnnamed_main_end = 5;
-pub const readthis: C2RustUnnamed_main_end = 4;
-pub type C2RustUnnamed_main_end = i32;
-pub type C2RustUnnamed_ep1 = i32;
-pub type C2RustUnnamed_hurtme = i32;
-pub type C2RustUnnamed_scrnsize = i32;
-pub type C2RustUnnamed_read1_end = i32;
-pub type C2RustUnnamed_read2_end = i32;
-pub type C2RustUnnamed_music_vol = i32;
-pub type C2RustUnnamed_load_end = i32;
+pub const read2_end: usize = 1;
+pub const read1_end: usize = 1;
+pub const load_end: usize = 6;
+pub const scrnsize: usize = 3;
+pub const mousesens: usize = 5;
+pub const messages: usize = 1;
+pub const detail: usize = 2;
+pub const music_vol: usize = 2;
+pub const sfx_vol: usize = 0;
+pub const sound_end: usize = 4;
+pub const opt_end: usize = 8;
+pub const ep1: usize = 0;
+pub const hurtme: usize = 2;
+pub const nightmare: usize = 4;
+pub const newg_end: usize = 5;
+pub const ep_end: usize = 4;
+pub const main_end: usize = 6;
+pub const quitdoom: usize = 5;
+pub const readthis: usize = 4;
 pub const KEY_NUMLOCK: u8 = 0x80 + 0x45;
 pub const GAMMALVL0: &str = "Gamma correction OFF";
 pub const GAMMALVL1: &str = "Gamma correction level 1";
