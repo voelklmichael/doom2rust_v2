@@ -269,8 +269,8 @@ pub fn z_movement(g: &mut Sim, mo: MobjRef) {
     }
 }
 pub fn nightmare_respawn(g: &mut Sim, mobj: MobjRef) {
-    let x: Fixed = Fixed((g.world.thinkers.mobj(mobj).spawnpoint.x as i32) << FRACBITS);
-    let y: Fixed = Fixed((g.world.thinkers.mobj(mobj).spawnpoint.y as i32) << FRACBITS);
+    let x: Fixed = Fixed::from_map(g.world.thinkers.mobj(mobj).spawnpoint.x);
+    let y: Fixed = Fixed::from_map(g.world.thinkers.mobj(mobj).spawnpoint.y);
     if !check_position(g, mobj, x, y).0 {
         return;
     }
@@ -434,8 +434,8 @@ pub fn respawn_specials(g: &mut Sim) {
         return;
     }
     let mthing: Mapthing = g.world.respawn.itemrespawnque[g.world.respawn.iquetail as usize];
-    let x: Fixed = Fixed((mthing.x as i32) << FRACBITS);
-    let y: Fixed = Fixed((mthing.y as i32) << FRACBITS);
+    let x: Fixed = Fixed::from_map(mthing.x);
+    let y: Fixed = Fixed::from_map(mthing.y);
     let ss: SubsectorRef = point_in_subsector(&g.world.level, x, y);
     let mut mo: MobjRef = spawn_mobj(
         g,
@@ -473,8 +473,8 @@ pub fn spawn_player(g: &mut GameState, mthing: Mapthing) {
     if p.get(&g.world.roster).playerstate == PlayerState::Reborn {
         player_reborn(g, n);
     }
-    let x: Fixed = Fixed((mthing.x as i32) << FRACBITS);
-    let y: Fixed = Fixed((mthing.y as i32) << FRACBITS);
+    let x: Fixed = Fixed::from_map(mthing.x);
+    let y: Fixed = Fixed::from_map(mthing.y);
     let z: Fixed = Fixed(ONFLOORZ);
     let mobj: MobjRef = spawn_mobj(&mut g.sim(), x, y, z, MobjKind::Player);
     if mthing.type_0 as i32 > 1 {
@@ -556,8 +556,8 @@ pub fn spawn_map_thing(g: &mut GameState, mthing: Mapthing) {
     {
         return;
     }
-    let x: Fixed = Fixed((mthing.x as i32) << FRACBITS);
-    let y: Fixed = Fixed((mthing.y as i32) << FRACBITS);
+    let x: Fixed = Fixed::from_map(mthing.x);
+    let y: Fixed = Fixed::from_map(mthing.y);
     let z: Fixed = if g.info.mobjinfo[kind].flags & MF_SPAWNCEILING != 0 {
         Fixed(ONCEILINGZ)
     } else {

@@ -616,18 +616,17 @@ pub fn player_reborn(g: &mut GameState, player: usize) {
 pub fn check_spot(g: &mut GameState, playernum: usize, mthing: Mapthing) -> bool {
     if !g.world.thinkers.alive(g.world.roster.players[playernum].mo) {
         for i in 0..playernum {
-            if g.world.thinkers.mobj(g.world.roster.players[i].mo).x
-                == Fixed((mthing.x as i32) << FRACBITS)
+            if g.world.thinkers.mobj(g.world.roster.players[i].mo).x == Fixed::from_map(mthing.x)
                 && g.world.thinkers.mobj(g.world.roster.players[i].mo).y
-                    == Fixed((mthing.y as i32) << FRACBITS)
+                    == Fixed::from_map(mthing.y)
             {
                 return false;
             }
         }
         return true;
     }
-    let x: Fixed = Fixed((mthing.x as i32) << FRACBITS);
-    let y: Fixed = Fixed((mthing.y as i32) << FRACBITS);
+    let x: Fixed = Fixed::from_map(mthing.x);
+    let y: Fixed = Fixed::from_map(mthing.y);
     let mo = g.world.roster.players[playernum].mo;
     if !check_position(&mut g.sim(), mo, x, y).0 {
         return false;

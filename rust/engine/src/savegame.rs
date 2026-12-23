@@ -101,9 +101,6 @@ enum SavedSpecial {
 fn whole(x: Fixed) -> i16 {
     (x >> FRACBITS) as i16
 }
-fn from_whole(x: i16) -> Fixed {
-    Fixed(i32::from(x) << FRACBITS)
-}
 
 /// Splits a savegame into its header and the rest; `None` if it is not one of ours.
 fn read_header(data: &[u8]) -> Option<(SaveHeader, &[u8])> {
@@ -243,8 +240,8 @@ fn restore_players(g: &mut GameState, players: [Option<Player>; 4]) {
 fn restore_level(g: &mut GameState, sectors: Vec<SavedSector>, lines: Vec<SavedLine>) {
     let level = &mut g.world.level;
     for (sector, saved) in level.sectors.iter_mut().zip(sectors) {
-        sector.floorheight = from_whole(saved.floor);
-        sector.ceilingheight = from_whole(saved.ceiling);
+        sector.floorheight = Fixed::from_map(saved.floor);
+        sector.ceilingheight = Fixed::from_map(saved.ceiling);
         sector.floorpic = saved.floorpic;
         sector.ceilingpic = saved.ceilingpic;
         sector.lightlevel = saved.lightlevel;
@@ -262,8 +259,8 @@ fn restore_level(g: &mut GameState, sectors: Vec<SavedSector>, lines: Vec<SavedL
                 continue;
             };
             let side = &mut level.sides[side];
-            side.textureoffset = from_whole(saved.textureoffset);
-            side.rowoffset = from_whole(saved.rowoffset);
+            side.textureoffset = Fixed::from_map(saved.textureoffset);
+            side.rowoffset = Fixed::from_map(saved.rowoffset);
             side.toptexture = saved.toptexture;
             side.bottomtexture = saved.bottomtexture;
             side.midtexture = saved.midtexture;

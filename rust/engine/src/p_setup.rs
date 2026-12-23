@@ -64,8 +64,8 @@ pub fn load_vertexes(g: &mut Sim, lump: i32) {
     g.world.level.numvertexes = n;
     g.world.level.vertexes = (0..n)
         .map(|i| Vertex {
-            x: Fixed((rd16(&d, i * 4) as i32) << FRACBITS),
-            y: Fixed((rd16(&d, i * 4 + 2) as i32) << FRACBITS),
+            x: Fixed::from_map(rd16(&d, i * 4)),
+            y: Fixed::from_map(rd16(&d, i * 4 + 2)),
         })
         .collect();
 }
@@ -104,7 +104,7 @@ pub fn load_segs(g: &mut Sim, lump: i32) {
         li.v1 = VertexRef(rd16(&d, o) as usize);
         li.v2 = VertexRef(rd16(&d, o + 2) as usize);
         li.angle = Angle(((rd16(&d, o + 4) as i32) << 16) as u32);
-        li.offset = Fixed((rd16(&d, o + 10) as i32) << 16);
+        li.offset = Fixed::from_map(rd16(&d, o + 10));
         let linedef = rd16(&d, o + 6) as usize;
         let side = rd16(&d, o + 8) as i32;
         let ldef = &g.world.level.lines[linedef];
@@ -145,8 +145,8 @@ pub fn load_sectors(g: &mut Sim, lump: i32) {
     let mut v: Vec<Sector> = vec![Sector::default(); n];
     for (i, ss) in v.iter_mut().enumerate() {
         let o = i * 26;
-        ss.floorheight = Fixed((rd16(&d, o) as i32) << FRACBITS);
-        ss.ceilingheight = Fixed((rd16(&d, o + 2) as i32) << FRACBITS);
+        ss.floorheight = Fixed::from_map(rd16(&d, o));
+        ss.ceilingheight = Fixed::from_map(rd16(&d, o + 2));
         ss.floorpic = flat_num_for_name(g, &rdname(&d, o + 4));
         ss.ceilingpic = flat_num_for_name(g, &rdname(&d, o + 12));
         ss.lightlevel = rd16i(&d, o + 20);
@@ -162,14 +162,14 @@ pub fn load_nodes(g: &mut Sim, lump: i32) {
     let mut v: Vec<Node> = vec![Node::default(); n];
     for (i, no) in v.iter_mut().enumerate() {
         let o = i * 28;
-        no.x = Fixed((rd16(&d, o) as i32) << FRACBITS);
-        no.y = Fixed((rd16(&d, o + 2) as i32) << FRACBITS);
-        no.dx = Fixed((rd16(&d, o + 4) as i32) << FRACBITS);
-        no.dy = Fixed((rd16(&d, o + 6) as i32) << FRACBITS);
+        no.x = Fixed::from_map(rd16(&d, o));
+        no.y = Fixed::from_map(rd16(&d, o + 2));
+        no.dx = Fixed::from_map(rd16(&d, o + 4));
+        no.dy = Fixed::from_map(rd16(&d, o + 6));
         for j in 0..2 {
             no.children[j] = rd16(&d, o + 24 + j * 2) as u16;
             for (k, v) in no.bbox[j].iter_mut().enumerate() {
-                *v = Fixed((rd16(&d, o + 8 + j * 8 + k * 2) as i32) << FRACBITS);
+                *v = Fixed::from_map(rd16(&d, o + 8 + j * 8 + k * 2));
             }
         }
     }
@@ -258,8 +258,8 @@ pub fn load_side_defs(g: &mut Sim, lump: i32) {
     let mut v: Vec<Side> = vec![Side::default(); n];
     for (i, sd) in v.iter_mut().enumerate() {
         let o = i * 30;
-        sd.textureoffset = Fixed((rd16(&d, o) as i32) << FRACBITS);
-        sd.rowoffset = Fixed((rd16(&d, o + 2) as i32) << FRACBITS);
+        sd.textureoffset = Fixed::from_map(rd16(&d, o));
+        sd.rowoffset = Fixed::from_map(rd16(&d, o + 2));
         sd.toptexture = texture_num_for_name(g, &rdname(&d, o + 4)) as i16;
         sd.bottomtexture = texture_num_for_name(g, &rdname(&d, o + 12)) as i16;
         sd.midtexture = texture_num_for_name(g, &rdname(&d, o + 20)) as i16;
@@ -272,8 +272,8 @@ pub fn load_block_map(g: &mut Sim, lump: i32) {
     g.world.level.blockmaplump = (0..d.len() / 2).map(|i| rd16(&d, i * 2)).collect();
     let h = |i: usize| g.world.level.blockmaplump.get(i).copied().unwrap_or(0);
     let (ox, oy, w, ht) = (h(0), h(1), h(2), h(3));
-    g.world.level.bmaporgx = Fixed((ox as i32) << FRACBITS);
-    g.world.level.bmaporgy = Fixed((oy as i32) << FRACBITS);
+    g.world.level.bmaporgx = Fixed::from_map(ox);
+    g.world.level.bmaporgy = Fixed::from_map(oy);
     g.world.level.bmapwidth = w as i32;
     g.world.level.bmapheight = ht as i32;
     g.world.level.blocklinks = vec![
