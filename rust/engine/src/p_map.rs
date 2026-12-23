@@ -102,12 +102,10 @@ pub fn P_TeleportMove(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> bool {
     let yl: i32 = (clip.bbox[BOXBOTTOM] - g.world.level.bmaporgy - 32 * FRACUNIT) >> MAPBLOCKSHIFT;
     let yh: i32 = (clip.bbox[BOXTOP] - g.world.level.bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
     for bx in xl..=xh {
-        let mut by: i32 = yl;
-        while by <= yh {
+        for by in yl..=yh {
             if !P_BlockThingsIterator(g, bx, by, |g, th| stomp_thing(g, &clip, th)) {
                 return false;
             }
-            by += 1;
         }
     }
     P_UnsetThingPosition(g, thing);
@@ -876,12 +874,10 @@ pub fn P_RadiusAttack(g: &mut Sim, spot: MobjRef, source: MobjRef, damage: i32) 
     let xh: i32 = (g.world.thinkers.mobj(spot).x + dist - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
     let xl: i32 = (g.world.thinkers.mobj(spot).x - dist - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
     for y in yl..=yh {
-        let mut x: i32 = xl;
-        while x <= xh {
+        for x in xl..=xh {
             P_BlockThingsIterator(g, x, y, |g, thing| {
                 radius_attack_thing(g, thing, spot, source, damage)
             });
-            x += 1;
         }
     }
 }
@@ -924,10 +920,10 @@ pub fn P_ChangeSector(g: &mut Sim, sector: SectorRef, crunch: bool) -> bool {
     for x in
         sector.get(&g.world.level).blockbox[BOXLEFT]..=sector.get(&g.world.level).blockbox[BOXRIGHT]
     {
-        let mut y: i32 = sector.get(&g.world.level).blockbox[BOXBOTTOM];
-        while y <= sector.get(&g.world.level).blockbox[BOXTOP] {
+        for y in sector.get(&g.world.level).blockbox[BOXBOTTOM]
+            ..=sector.get(&g.world.level).blockbox[BOXTOP]
+        {
             P_BlockThingsIterator(g, x, y, PIT_ChangeSector);
-            y += 1;
         }
     }
     g.world.movement.nofit

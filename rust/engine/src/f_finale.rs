@@ -25,9 +25,9 @@ pub fn F_StartFinale(g: &mut GameState) {
     } else {
         S_ChangeMusic(g, mus_read_m, true);
     }
-    let mut i: usize = 0_usize;
-    while i < ::core::mem::size_of::<[textscreen_t; 22]>()
-        .wrapping_div(::core::mem::size_of::<textscreen_t>())
+    for i in 0_usize
+        ..::core::mem::size_of::<[textscreen_t; 22]>()
+            .wrapping_div(::core::mem::size_of::<textscreen_t>())
     {
         let screen = &mut g.ui.finale.textscreens[i];
         if g.doomstat.gameversion == exe_chex && screen.mission == doom {
@@ -53,7 +53,6 @@ pub fn F_StartFinale(g: &mut GameState) {
             g.ui.finale.finaletext = screen.text;
             g.ui.finale.finaleflat = screen.background;
         }
-        i = i.wrapping_add(1);
     }
     g.ui.finale.finalestage = F_STAGE_TEXT;
     g.ui.finale.finalecount = 0_u32;

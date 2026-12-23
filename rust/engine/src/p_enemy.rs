@@ -853,10 +853,8 @@ pub fn A_VileChase(g: &mut Sim, actor: MobjRef) {
         let xh: i32 = (try_x - g.world.level.bmaporgx + 32 * FRACUNIT * 2) >> MAPBLOCKSHIFT;
         let yl: i32 = (try_y - g.world.level.bmaporgy - 32 * FRACUNIT * 2) >> MAPBLOCKSHIFT;
         let yh: i32 = (try_y - g.world.level.bmaporgy + 32 * FRACUNIT * 2) >> MAPBLOCKSHIFT;
-        let mut bx: i32 = xl;
-        while bx <= xh {
-            let mut by: i32 = yl;
-            while by <= yh {
+        for bx in xl..=xh {
+            for by in yl..=yh {
                 let mut corpse = None;
                 P_BlockThingsIterator(g, bx, by, |g, thing| {
                     let found = vile_can_raise(g, thing, try_x, try_y);
@@ -880,9 +878,7 @@ pub fn A_VileChase(g: &mut Sim, actor: MobjRef) {
                     g.world.thinkers.mobj_mut(corpse).target = MobjRef::NONE;
                     return;
                 }
-                by += 1;
             }
-            bx += 1;
         }
     }
     A_Chase(g, actor);
