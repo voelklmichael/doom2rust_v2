@@ -21,8 +21,8 @@ pub fn think_plat_raise(g: &mut Sim, plat: SpecialRef) {
                 g.world.thinkers.plat(plat).speed,
                 g.world.thinkers.plat(plat).high,
                 g.world.thinkers.plat(plat).crush,
-                0,
-                1,
+                Plane::Floor,
+                Direction::Up,
             );
             if (g.world.thinkers.plat(plat).type_0 == PlatAction::RaiseAndChange
                 || g.world.thinkers.plat(plat).type_0 == PlatAction::RaiseToNearestAndChange)
@@ -68,8 +68,8 @@ pub fn think_plat_raise(g: &mut Sim, plat: SpecialRef) {
                 g.world.thinkers.plat(plat).speed,
                 g.world.thinkers.plat(plat).low,
                 false,
-                0,
-                -1,
+                Plane::Floor,
+                Direction::Down,
             );
             if res == ResultKind::Pastdest {
                 g.world.thinkers.plat_mut(plat).count = g.world.thinkers.plat(plat).wait;

@@ -10,12 +10,12 @@ use crate::types::*;
 pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
     let res: ResultKind;
     match g.world.thinkers.door(door).direction {
-        0 => {
+        Direction::Still => {
             g.world.thinkers.door_mut(door).topcountdown -= 1;
             if g.world.thinkers.door(door).topcountdown == 0 {
                 match g.world.thinkers.door(door).type_0 {
                     DoorKind::BlazeRaise => {
-                        g.world.thinkers.door_mut(door).direction = -1;
+                        g.world.thinkers.door_mut(door).direction = Direction::Down;
                         s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.door(door).sector),
@@ -23,7 +23,7 @@ pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
                         );
                     }
                     DoorKind::Normal => {
-                        g.world.thinkers.door_mut(door).direction = -1;
+                        g.world.thinkers.door_mut(door).direction = Direction::Down;
                         s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.door(door).sector),
@@ -31,7 +31,7 @@ pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
                         );
                     }
                     DoorKind::Close30thenOpen => {
-                        g.world.thinkers.door_mut(door).direction = 1;
+                        g.world.thinkers.door_mut(door).direction = Direction::Up;
                         s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.door(door).sector),
@@ -42,12 +42,12 @@ pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
                 }
             }
         }
-        2 => {
+        Direction::InitialWait => {
             g.world.thinkers.door_mut(door).topcountdown -= 1;
             if g.world.thinkers.door(door).topcountdown == 0
                 && g.world.thinkers.door(door).type_0 == DoorKind::RaiseIn5mins
             {
-                g.world.thinkers.door_mut(door).direction = 1;
+                g.world.thinkers.door_mut(door).direction = Direction::Up;
                 g.world.thinkers.door_mut(door).type_0 = DoorKind::Normal;
                 s_start_sound(
                     g,
@@ -56,7 +56,7 @@ pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
                 );
             }
         }
-        -1 => {
+        Direction::Down => {
             res = think_move_plane(
                 g,
                 g.world.thinkers.door(door).sector,
@@ -65,7 +65,7 @@ pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
                     .get(&g.world.level)
                     .floorheight,
                 false,
-                1,
+                Plane::Ceiling,
                 g.world.thinkers.door(door).direction,
             );
             if res == ResultKind::Pastdest {
@@ -88,7 +88,7 @@ pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
                         remove_special(g, door);
                     }
                     DoorKind::Close30thenOpen => {
-                        g.world.thinkers.door_mut(door).direction = 0;
+                        g.world.thinkers.door_mut(door).direction = Direction::Still;
                         g.world.thinkers.door_mut(door).topcountdown = TICRATE * 30;
                     }
                     _ => {}
@@ -97,7 +97,7 @@ pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
                 match g.world.thinkers.door(door).type_0 {
                     DoorKind::BlazeClose | DoorKind::Close => {}
                     _ => {
-                        g.world.thinkers.door_mut(door).direction = 1;
+                        g.world.thinkers.door_mut(door).direction = Direction::Up;
                         s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.door(door).sector),
@@ -107,20 +107,20 @@ pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
                 }
             }
         }
-        1 => {
+        Direction::Up => {
             res = think_move_plane(
                 g,
                 g.world.thinkers.door(door).sector,
                 g.world.thinkers.door(door).speed,
                 g.world.thinkers.door(door).topheight,
                 false,
-                1,
+                Plane::Ceiling,
                 g.world.thinkers.door(door).direction,
             );
             if res == ResultKind::Pastdest {
                 match g.world.thinkers.door(door).type_0 {
                     DoorKind::BlazeRaise | DoorKind::Normal => {
-                        g.world.thinkers.door_mut(door).direction = 0;
+                        g.world.thinkers.door_mut(door).direction = Direction::Still;
                         g.world.thinkers.door_mut(door).topcountdown =
                             g.world.thinkers.door(door).topwait;
                     }
@@ -134,7 +134,6 @@ pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
                 }
             }
         }
-        _ => {}
     };
 }
 pub fn ev_do_locked_door(g: &mut Sim, line: LineRef, type_0: DoorKind, thing: MobjRef) -> bool {
@@ -209,7 +208,7 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: DoorKind) -> bool {
             DoorKind::BlazeClose => {
                 g.world.thinkers.door_mut(door).topheight = find_lowest_ceiling_surrounding(g, sec);
                 g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
-                g.world.thinkers.door_mut(door).direction = -1;
+                g.world.thinkers.door_mut(door).direction = Direction::Down;
                 g.world.thinkers.door_mut(door).speed = FRACUNIT * 2 * 4;
                 s_start_sound(
                     g,
@@ -220,7 +219,7 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: DoorKind) -> bool {
             DoorKind::Close => {
                 g.world.thinkers.door_mut(door).topheight = find_lowest_ceiling_surrounding(g, sec);
                 g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
-                g.world.thinkers.door_mut(door).direction = -1;
+                g.world.thinkers.door_mut(door).direction = Direction::Down;
                 s_start_sound(
                     g,
                     SoundOrigin::sector(g.world.thinkers.door(door).sector),
@@ -229,7 +228,7 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: DoorKind) -> bool {
             }
             DoorKind::Close30thenOpen => {
                 g.world.thinkers.door_mut(door).topheight = sec.get(&g.world.level).ceilingheight;
-                g.world.thinkers.door_mut(door).direction = -1;
+                g.world.thinkers.door_mut(door).direction = Direction::Down;
                 s_start_sound(
                     g,
                     SoundOrigin::sector(g.world.thinkers.door(door).sector),
@@ -237,7 +236,7 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: DoorKind) -> bool {
                 );
             }
             DoorKind::BlazeRaise | DoorKind::BlazeOpen => {
-                g.world.thinkers.door_mut(door).direction = 1;
+                g.world.thinkers.door_mut(door).direction = Direction::Up;
                 g.world.thinkers.door_mut(door).topheight = find_lowest_ceiling_surrounding(g, sec);
                 g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
                 g.world.thinkers.door_mut(door).speed = FRACUNIT * 2 * 4;
@@ -250,7 +249,7 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: DoorKind) -> bool {
                 }
             }
             DoorKind::Normal | DoorKind::Open => {
-                g.world.thinkers.door_mut(door).direction = 1;
+                g.world.thinkers.door_mut(door).direction = Direction::Up;
                 g.world.thinkers.door_mut(door).topheight = find_lowest_ceiling_surrounding(g, sec);
                 g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
                 if g.world.thinkers.door(door).topheight != sec.get(&g.world.level).ceilingheight {
@@ -323,29 +322,33 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
                 // The word vanilla reads as `door->direction` (C offset 48) is `direction` of a door,
                 // `count` of a plat and `speed` of a ceiling; for a floor it is padding bytes.
                 let (kind, sched) = special_kind(g, door);
-                let dir: i32 = match kind {
-                    SpecialKind::Door => g.world.thinkers.door(door).direction,
-                    SpecialKind::Plat => g.world.thinkers.plat(door).count,
-                    SpecialKind::Ceiling => g.world.thinkers.ceiling(door).speed.0,
-                    _ => 0,
+                let closing = match kind {
+                    SpecialKind::Door => g.world.thinkers.door(door).direction == Direction::Down,
+                    SpecialKind::Plat => g.world.thinkers.plat(door).count == -1,
+                    SpecialKind::Ceiling => g.world.thinkers.ceiling(door).speed.0 == -1,
+                    _ => false,
                 };
-                let set_dir = |g: &mut Sim, v: i32| match kind {
-                    SpecialKind::Door => g.world.thinkers.door_mut(door).direction = v,
-                    SpecialKind::Plat => g.world.thinkers.plat_mut(door).count = v,
-                    SpecialKind::Ceiling => g.world.thinkers.ceiling_mut(door).speed = Fixed(v),
-                    SpecialKind::Floor => {
-                        g.world.thinkers.floor_mut(door).texture = i32::from(v as i16)
+                // Writes `direction` as the word it is in a door.
+                let set_dir = |g: &mut Sim, direction: Direction| {
+                    let word: i32 = if direction == Direction::Up { 1 } else { -1 };
+                    match kind {
+                        SpecialKind::Door => g.world.thinkers.door_mut(door).direction = direction,
+                        SpecialKind::Plat => g.world.thinkers.plat_mut(door).count = word,
+                        SpecialKind::Ceiling => {
+                            g.world.thinkers.ceiling_mut(door).speed = Fixed(word)
+                        }
+                        SpecialKind::Floor => g.world.thinkers.floor_mut(door).texture = word,
+                        SpecialKind::Other => {}
                     }
-                    SpecialKind::Other => {}
                 };
-                if dir == -1 {
-                    set_dir(g, 1);
+                if closing {
+                    set_dir(g, Direction::Up);
                 } else {
                     if g.world.thinkers.mobj(thing).player.is_none() {
                         return;
                     }
                     if kind == SpecialKind::Door {
-                        g.world.thinkers.door_mut(door).direction = -1;
+                        g.world.thinkers.door_mut(door).direction = Direction::Down;
                     } else if kind == SpecialKind::Plat && sched != Sched::Stasis {
                         g.world.thinkers.plat_mut(door).wait = -1;
                     } else {
@@ -353,7 +356,7 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
                             g,
                             "EV_VerticalDoor: Tried to close something that wasn't a door."
                         );
-                        set_dir(g, -1);
+                        set_dir(g, Direction::Down);
                     }
                 }
                 return;
@@ -375,7 +378,7 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
     door = add_special::<Door>(g);
     sec.get_mut(&mut g.world.level).specialdata = door;
     g.world.thinkers.door_mut(door).sector = sec;
-    g.world.thinkers.door_mut(door).direction = 1;
+    g.world.thinkers.door_mut(door).direction = Direction::Up;
     g.world.thinkers.door_mut(door).speed = FRACUNIT * 2;
     g.world.thinkers.door_mut(door).topwait = VDOORWAIT;
     match line.get(&g.world.level).special {
@@ -405,7 +408,7 @@ pub fn spawn_door_close_in30(g: &mut Sim, sec: SectorRef) {
     sec.get_mut(&mut g.world.level).specialdata = door;
     sec.get_mut(&mut g.world.level).special = 0;
     g.world.thinkers.door_mut(door).sector = sec;
-    g.world.thinkers.door_mut(door).direction = 0;
+    g.world.thinkers.door_mut(door).direction = Direction::Still;
     g.world.thinkers.door_mut(door).type_0 = DoorKind::Normal;
     g.world.thinkers.door_mut(door).speed = FRACUNIT * 2;
     g.world.thinkers.door_mut(door).topcountdown = 30 * TICRATE;
@@ -415,7 +418,7 @@ pub fn spawn_door_raise_in5_mins(g: &mut Sim, sec: SectorRef) {
     sec.get_mut(&mut g.world.level).specialdata = door;
     sec.get_mut(&mut g.world.level).special = 0;
     g.world.thinkers.door_mut(door).sector = sec;
-    g.world.thinkers.door_mut(door).direction = 2;
+    g.world.thinkers.door_mut(door).direction = Direction::InitialWait;
     g.world.thinkers.door_mut(door).type_0 = DoorKind::RaiseIn5mins;
     g.world.thinkers.door_mut(door).speed = FRACUNIT * 2;
     g.world.thinkers.door_mut(door).topheight = find_lowest_ceiling_surrounding(g, sec);
