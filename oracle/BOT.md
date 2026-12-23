@@ -139,3 +139,20 @@ floors, keys) and prints the lines that must be triggered, in order (`PLAN` line
 - Any other key event breaks a cheat sequence, stand still while typing.
 - `DG_BOT_SECSTAT=<sectors> DG_BOT_WHY=<tic>` prints which sectors the grid search reaches.
 
+## Whole episodes without cheats (`DG_BOT_NOCHEAT`, scenario `episode1`)
+
+`oracle/run.sh episodes [c|rust]`. One continuous recording per episode on "Hurt me plenty", from the pistol start of the
+first level, secret level included, no key of any cheat. Every monster is killed and the game's item counter is full on
+every level. Things the game refuses (health, armour or ammo is full) may stay behind.
+
+Recording: `oracle/tools/episode.py EP OUTDIR`. A recording replays in a fraction of a second, so a checkpoint is just "replay
+the recording up to here, then let the bot take over" (`DG_BOT_REPLAY`/`DG_BOT_FROM`). Each stretch of ~1000 tics is played
+by N variants from each of the BEAM best states; when nearly all die the search goes back. The bot's memory (used lines, given
+up items) goes along in a `.state` file: without it every checkpoint repeats the tour of all switches.
+
+The last room of E1M8 (sector special 11: 20 damage per 32 tics, the level ends at 10 health) must be cleared in ~400 tics:
+`DG_BOT_STOPEND=1 episode.py` selects for entering with 200/200, `endroom.py` searches in steps of 50 tics over position, target
+order and weapon. The rocket launcher is what makes it possible.
+
+What kept killing the bot: barrels beside it, standing in slime while waiting for something, medikits wasted at 95 health,
+sliding into teleporters.
