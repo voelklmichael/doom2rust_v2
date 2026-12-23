@@ -633,7 +633,7 @@ pub fn update_specials(g: &mut Sim) {
                             .get(&g.world.level)
                             .side(0);
                         g.world.level.sides[side].toptexture =
-                            g.world.switches.buttonlist[i].btexture as i16;
+                            g.world.switches.buttonlist[i].btexture;
                     }
                     crate::types::Bwhere::Middle => {
                         let side = g.world.switches.buttonlist[i]
@@ -641,7 +641,7 @@ pub fn update_specials(g: &mut Sim) {
                             .get(&g.world.level)
                             .side(0);
                         g.world.level.sides[side].midtexture =
-                            g.world.switches.buttonlist[i].btexture as i16;
+                            g.world.switches.buttonlist[i].btexture;
                     }
                     crate::types::Bwhere::Lower => {
                         let side = g.world.switches.buttonlist[i]
@@ -649,7 +649,7 @@ pub fn update_specials(g: &mut Sim) {
                             .get(&g.world.level)
                             .side(0);
                         g.world.level.sides[side].bottomtexture =
-                            g.world.switches.buttonlist[i].btexture as i16;
+                            g.world.switches.buttonlist[i].btexture;
                     }
                 }
                 s_start_sound(g, g.world.switches.buttonlist[i].soundorg, SFX_SWTCHN);

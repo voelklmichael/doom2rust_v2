@@ -7,7 +7,7 @@ pub struct GameRules {
     pub gameepisode: usize,
     pub gamemap: usize,
     pub netgame: bool,
-    pub deathmatch: i32,
+    pub deathmatch: Byte,
     pub timelimit: i32,
     pub consoleplayer: usize,
 }

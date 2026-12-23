@@ -781,7 +781,7 @@ pub struct NetConnectData {
 pub struct NetGamesettings {
     pub ticdup: i32,
     pub extratics: i32,
-    pub deathmatch: i32,
+    pub deathmatch: Byte,
     pub episode: usize,
     pub nomonsters: i32,
     pub fast_monsters: bool,
@@ -793,7 +793,7 @@ pub struct NetGamesettings {
     pub new_sync: i32,
     pub timelimit: i32,
     pub loadgame: Option<i32>,
-    pub num_players: i32,
+    pub num_players: u32,
     pub consoleplayer: usize,
     pub player_classes: [i32; 8],
 }
@@ -1258,7 +1258,7 @@ pub const NF_SUBSECTOR: i32 = 0x8000_i32;
 pub struct Button {
     pub line: LineRef,
     pub where_0: Bwhere,
-    pub btexture: i32,
+    pub btexture: i16,
     pub btimer: i32,
     pub soundorg: crate::s_sound::SoundOrigin,
 }

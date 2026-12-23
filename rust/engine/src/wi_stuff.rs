@@ -368,20 +368,18 @@ pub fn draw_el(g: &mut Overlay) {
 }
 pub fn draw_on_lnode(g: &mut Overlay, n: usize, c: &[PatchH]) {
     let mut fits: bool = false;
-    let mut i: i32 = 0;
+    let mut i: usize = 0;
     loop {
-        let left: i32 =
-            LNODES[g.world.roster.wminfo.epsd][n].x - patch_leftoffset(g.w_wad, c[i as usize]);
-        let top: i32 =
-            LNODES[g.world.roster.wminfo.epsd][n].y - patch_topoffset(g.w_wad, c[i as usize]);
-        let right: i32 = left + patch_width(g.w_wad, c[i as usize]);
-        let bottom: i32 = top + patch_height(g.w_wad, c[i as usize]);
+        let left: i32 = LNODES[g.world.roster.wminfo.epsd][n].x - patch_leftoffset(g.w_wad, c[i]);
+        let top: i32 = LNODES[g.world.roster.wminfo.epsd][n].y - patch_topoffset(g.w_wad, c[i]);
+        let right: i32 = left + patch_width(g.w_wad, c[i]);
+        let bottom: i32 = top + patch_height(g.w_wad, c[i]);
         if left >= 0 && right < SCREENWIDTH && top >= 0 && bottom < SCREENHEIGHT {
             fits = true;
         } else {
             i += 1;
         }
-        if !(!fits && i != 2 && c[i as usize] != PatchH::NONE) {
+        if !(!fits && i != 2 && c[i] != PatchH::NONE) {
             break;
         }
     }
@@ -390,7 +388,7 @@ pub fn draw_on_lnode(g: &mut Overlay, n: usize, c: &[PatchH]) {
             g,
             LNODES[g.world.roster.wminfo.epsd][n].x,
             LNODES[g.world.roster.wminfo.epsd][n].y,
-            c[i as usize],
+            c[i],
         );
     } else {
         host_print!(g, "Could not place patch on level {}", n + 1);

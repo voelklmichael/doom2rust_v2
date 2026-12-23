@@ -761,10 +761,10 @@ pub fn draw_line_character(
             y: Fixed(0),
         },
     };
-    let mut i: i32 = 0;
-    while (i as usize) < lineguy.len() {
-        l.a.x = lineguy[i as usize].a.x;
-        l.a.y = lineguy[i as usize].a.y;
+    let mut i: usize = 0;
+    while i < lineguy.len() {
+        l.a.x = lineguy[i].a.x;
+        l.a.y = lineguy[i].a.y;
         if scale != Fixed(0) {
             l.a.x = scale * l.a.x;
             l.a.y = scale * l.a.y;
@@ -774,8 +774,8 @@ pub fn draw_line_character(
         }
         l.a.x += x;
         l.a.y += y;
-        l.b.x = lineguy[i as usize].b.x;
-        l.b.y = lineguy[i as usize].b.y;
+        l.b.x = lineguy[i].b.x;
+        l.b.y = lineguy[i].b.y;
         if scale != Fixed(0) {
             l.b.x = scale * l.b.x;
             l.b.y = scale * l.b.y;

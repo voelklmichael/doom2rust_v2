@@ -537,32 +537,32 @@ fn load_unload_graphics(g: &mut Overlay) {
     let namebuf_s: String = ::alloc::format!("STFB{}", g.rules.consoleplayer);
     g.ui.status_bar.faceback = w_patch(g.w_wad, &namebuf_s);
     g.ui.status_bar.sbar = w_patch(g.w_wad, "STBAR");
-    let mut facenum: i32 = 0;
+    let mut facenum: usize = 0;
     for i in 0..ST_NUMPAINFACES {
         for j in 0..ST_NUMSTRAIGHTFACES {
             let namebuf_s: String = ::alloc::format!("STFST{}{}", i, j);
-            g.ui.status_bar.faces[facenum as usize] = w_patch(g.w_wad, &namebuf_s);
+            g.ui.status_bar.faces[facenum] = w_patch(g.w_wad, &namebuf_s);
             facenum += 1;
         }
         let namebuf_s: String = ::alloc::format!("STFTR{}0", i);
-        g.ui.status_bar.faces[facenum as usize] = w_patch(g.w_wad, &namebuf_s);
+        g.ui.status_bar.faces[facenum] = w_patch(g.w_wad, &namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::alloc::format!("STFTL{}0", i);
-        g.ui.status_bar.faces[facenum as usize] = w_patch(g.w_wad, &namebuf_s);
+        g.ui.status_bar.faces[facenum] = w_patch(g.w_wad, &namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::alloc::format!("STFOUCH{}", i);
-        g.ui.status_bar.faces[facenum as usize] = w_patch(g.w_wad, &namebuf_s);
+        g.ui.status_bar.faces[facenum] = w_patch(g.w_wad, &namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::alloc::format!("STFEVL{}", i);
-        g.ui.status_bar.faces[facenum as usize] = w_patch(g.w_wad, &namebuf_s);
+        g.ui.status_bar.faces[facenum] = w_patch(g.w_wad, &namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::alloc::format!("STFKILL{}", i);
-        g.ui.status_bar.faces[facenum as usize] = w_patch(g.w_wad, &namebuf_s);
+        g.ui.status_bar.faces[facenum] = w_patch(g.w_wad, &namebuf_s);
         facenum += 1;
     }
-    g.ui.status_bar.faces[facenum as usize] = w_patch(g.w_wad, "STFGOD0");
+    g.ui.status_bar.faces[facenum] = w_patch(g.w_wad, "STFGOD0");
     facenum += 1;
-    g.ui.status_bar.faces[facenum as usize] = w_patch(g.w_wad, "STFDEAD0");
+    g.ui.status_bar.faces[facenum] = w_patch(g.w_wad, "STFDEAD0");
 }
 pub fn load_graphics(g: &mut Overlay) {
     load_unload_graphics(g);

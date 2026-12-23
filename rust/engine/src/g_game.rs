@@ -1138,7 +1138,7 @@ pub fn begin_recording(g: &mut GameState) {
     demo_write(g, g.rules.gameskill as Byte);
     demo_write(g, g.rules.gameepisode as Byte);
     demo_write(g, g.rules.gamemap as Byte);
-    demo_write(g, g.rules.deathmatch as Byte);
+    demo_write(g, g.rules.deathmatch);
     demo_write(g, g.d_main.respawnparm as Byte);
     demo_write(g, g.d_main.fastparm as Byte);
     demo_write(g, g.d_main.nomonsters as Byte);
@@ -1192,7 +1192,7 @@ pub fn do_play_demo(g: &mut GameState) {
     let skill: Skill = Skill::from_i32(demo_read(g) as i32);
     let episode = demo_read(g) as usize;
     let map = demo_read(g) as usize;
-    g.rules.deathmatch = demo_read(g) as i32;
+    g.rules.deathmatch = demo_read(g) as u8;
     g.d_main.respawnparm = (demo_read(g)) != 0;
     g.d_main.fastparm = (demo_read(g)) != 0;
     g.d_main.nomonsters = (demo_read(g)) != 0;
