@@ -246,12 +246,11 @@ pub fn R_FillBackScreen(g: &mut GameState) {
     let name1: &str = "FLOOR7_2";
     let name2: &str = "GRNROCK";
     if g.renderer.draw.scaledviewwidth == SCREENWIDTH {
-        g.renderer.draw.background_buffer = Vec::new();
+        g.v_video.background = Vec::new();
         return;
     }
-    if g.renderer.draw.background_buffer.is_empty() {
-        g.renderer.draw.background_buffer =
-            vec![0u8; (SCREENWIDTH * (SCREENHEIGHT - SBARHEIGHT)) as usize];
+    if g.v_video.background.is_empty() {
+        g.v_video.background = vec![0u8; (SCREENWIDTH * (SCREENHEIGHT - SBARHEIGHT)) as usize];
     }
     let name = if g.doomstat.gamemode == commercial {
         name2
@@ -260,7 +259,7 @@ pub fn R_FillBackScreen(g: &mut GameState) {
     };
     let lump = W_GetNumForName(g, name);
     let flat = &g.w_wad.lumps[lump as usize].data;
-    let bg = &mut g.renderer.draw.background_buffer;
+    let bg = &mut g.v_video.background;
     let mut dest = 0usize;
     for y in 0..(SCREENHEIGHT - SBARHEIGHT) {
         let row = ((y & 63) << 6) as usize;
@@ -352,9 +351,9 @@ pub fn R_FillBackScreen(g: &mut GameState) {
     V_RestoreBuffer(g);
 }
 pub fn R_VideoErase(g: &mut GameState, ofs: u32, count: i32) {
-    if !g.renderer.draw.background_buffer.is_empty() {
+    if !g.v_video.background.is_empty() {
         let (o, c) = (ofs as usize, count as usize);
-        g.i_video.video[o..o + c].copy_from_slice(&g.renderer.draw.background_buffer[o..o + c]);
+        g.i_video.video[o..o + c].copy_from_slice(&g.v_video.background[o..o + c]);
     }
 }
 pub fn R_DrawViewBorder(g: &mut GameState) {
@@ -384,7 +383,6 @@ pub struct RDrawState {
     pub viewwindowy: i32,
     pub ylookup: [usize; 832],
     pub columnofs: [i32; 1120],
-    pub background_buffer: Vec<u8>,
     pub dc_colormap: usize,
     pub dc_x: i32,
     pub dc_yl: i32,
@@ -417,7 +415,6 @@ impl RDrawState {
             viewwindowy: 0,
             ylookup: [0; 832],
             columnofs: [0; 1120],
-            background_buffer: Vec::new(),
             dc_colormap: CM_NULL,
             dc_x: 0,
             dc_yl: 0,

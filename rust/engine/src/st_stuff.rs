@@ -774,7 +774,7 @@ pub fn ST_Stop(g: &mut GameState) {
 }
 pub fn ST_Init(g: &mut GameState) {
     ST_loadData(g);
-    g.ui.status_bar.st_backing_screen = vec![0u8; (ST_WIDTH * ST_HEIGHT) as usize];
+    g.v_video.status_bar_backing = vec![0u8; (ST_WIDTH * ST_HEIGHT) as usize];
 }
 pub fn st_stuff_static_init(g: &mut GameState) {
     g.ui.status_bar.cheat_clev = cheatseq_t {
@@ -914,7 +914,6 @@ pub struct StStuffState {
     lastattackdown: i32,
     oldhealth: i32,
     lastcalc: i32,
-    pub st_backing_screen: Vec<u8>,
     pub plyr: usize,
     st_firsttime: bool,
     lu_palette: i32,
@@ -977,7 +976,6 @@ impl StStuffState {
             lastattackdown: -1,
             oldhealth: -1,
             lastcalc: 0,
-            st_backing_screen: Vec::new(),
             plyr: 0,
             st_firsttime: false,
             lu_palette: 0,
