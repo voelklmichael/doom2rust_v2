@@ -24,15 +24,13 @@ use crate::types::SectorRef;
 use crate::types::SideRef;
 use crate::types::SpecialRef;
 use crate::types::{
-    Animdef, BlazeDwus, Build8, Button, CrushAndRaise, DonutRaise, DownWaitUpStay,
-    FastCrushAndRaise, Fixed, Floormove, LowerAndChange, LowerAndCrush, LowerFloor,
-    LowerFloorToLowest, PerpetualRaise, PwIronfeet, RaiseFloor, RaiseFloor24,
-    RaiseFloor24andChange, RaiseFloorCrush, RaiseFloorToNearest, RaiseFloorTurbo, RaiseToHighest,
-    RaiseToNearestAndChange, RaiseToTexture, SilentCrushAndRaise, Turbo16, TurboLower,
-    VldBlazeClose, VldBlazeOpen, VldBlazeRaise, VldClose, VldClose30thenOpen, VldNormal, VldOpen,
-    CF_GODMODE, DONUT_FLOORHEIGHT_DEFAULT, DONUT_FLOORPIC_DEFAULT, FASTDARK, FLOORSPEED, FRACUNIT,
-    INT_MAX, MAXBUTTONS, MAXCEILINGS, MAXLINEANIMS, MAXPLATS, MAX_ADJOINING_SECTORS, ML_TWOSIDED,
-    SFX_SWTCHN, SLOWDARK, TICRATE,
+    BlazeDwus, Build8, Button, CrushAndRaise, DonutRaise, DownWaitUpStay, FastCrushAndRaise, Fixed,
+    Floormove, LowerAndChange, LowerAndCrush, LowerFloor, LowerFloorToLowest, PerpetualRaise,
+    PwIronfeet, RaiseFloor, RaiseFloor24, RaiseFloor24andChange, RaiseFloorCrush,
+    RaiseFloorToNearest, RaiseFloorTurbo, RaiseToHighest, RaiseToNearestAndChange, RaiseToTexture,
+    SilentCrushAndRaise, Turbo16, TurboLower, VldBlazeClose, VldBlazeOpen, VldBlazeRaise, VldClose,
+    VldClose30thenOpen, VldNormal, VldOpen, CF_GODMODE, FLOORSPEED, FRACUNIT, INT_MAX, MAXBUTTONS,
+    MAXCEILINGS, MAXPLATS, ML_TWOSIDED, SFX_SWTCHN, SLOWDARK, TICRATE,
 };
 use crate::types::{MtBfg, MtBruisershot, MtHeadshot, MtPlasma, MtRocket, MtTroopshot};
 use crate::w_wad::check_num_for_name;
@@ -987,3 +985,16 @@ pub static ANIMDEFS: [Animdef; 23] = {
         },
     ]
 };
+
+#[derive(Copy, Clone)]
+pub struct Animdef {
+    pub istexture: Option<bool>,
+    pub endname: [u8; 9],
+    pub startname: [u8; 9],
+    pub speed: i32,
+}
+pub const FASTDARK: i32 = 15;
+pub const MAXLINEANIMS: i32 = 64;
+pub const MAX_ADJOINING_SECTORS: i32 = 20;
+pub const DONUT_FLOORHEIGHT_DEFAULT: i32 = 0;
+pub const DONUT_FLOORPIC_DEFAULT: i32 = 0x16_i32;

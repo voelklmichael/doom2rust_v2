@@ -981,3 +981,13 @@ impl PMapState {
         }
     }
 }
+
+pub const SFX_NOWAY: Sfxenum = 81;
+pub const MF_TELEPORT: i32 = 32768;
+pub const DEH_DEFAULT_SPECIES_INFIGHTING: i32 = 0;
+pub const DEH_SPECIES_INFIGHTING: i32 = DEH_DEFAULT_SPECIES_INFIGHTING;
+pub const ML_BLOCKING: i32 = 1;
+pub const ML_BLOCKMONSTERS: i32 = 2;
+pub const USERANGE: Fixed = Fixed::from_int(64);
+pub const MAXSPECIALCROSS_ORIGINAL: i32 = 8;
+pub const DEFAULT_SPECHIT_MAGIC: i32 = 0x1c09c98_i32;

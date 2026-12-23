@@ -295,3 +295,6 @@ impl DLoopState {
         }
     }
 }
+
+pub type NetgameStartupCallback = Option<fn(&mut GameState, i32, i32) -> bool>;
+pub const NET_MAXPLAYERS: i32 = 8;

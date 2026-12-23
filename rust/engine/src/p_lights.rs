@@ -220,3 +220,6 @@ pub fn spawn_glowing_light(g: &mut Sim, sector: SectorRef) {
     g.world.thinkers.glow_mut(gl).direction = -1;
     sector.get_mut(&mut g.world.level).special = 0;
 }
+
+pub const GLOWSPEED: i32 = 8;
+pub const STROBEBRIGHT: i32 = 5;

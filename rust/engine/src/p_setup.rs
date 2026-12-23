@@ -623,3 +623,68 @@ macro_rules! arr_ref {
         }
     };
 }
+
+#[derive(Copy, Clone, Default)]
+pub struct Subsector {
+    pub sector: SectorRef,
+    pub numlines: i16,
+    pub firstline: i16,
+}
+#[derive(Copy, Clone, Default)]
+pub struct SectorType {
+    pub floorheight: Fixed,
+    pub ceilingheight: Fixed,
+    pub floorpic: i32,
+    pub ceilingpic: i32,
+    pub lightlevel: i32,
+    pub special: i32,
+    pub tag: i32,
+    pub soundtraversed: i32,
+    pub soundtarget: MobjRef,
+    pub blockbox: [i32; 4],
+    pub soundorg: Degenmobj,
+    pub validcount: i32,
+    pub thinglist: MobjRef,
+    pub specialdata: SpecialRef,
+    pub linecount: usize,
+}
+#[derive(Copy, Clone)]
+pub struct Vertex {
+    pub x: Fixed,
+    pub y: Fixed,
+}
+#[derive(Copy, Clone, Default)]
+pub struct Degenmobj {
+    pub x: Fixed,
+    pub y: Fixed,
+}
+#[derive(Copy, Clone, Default)]
+pub struct Side {
+    pub textureoffset: Fixed,
+    pub rowoffset: Fixed,
+    pub toptexture: i16,
+    pub bottomtexture: i16,
+    pub midtexture: i16,
+    pub sector: SectorRef,
+}
+pub const ML_BLOCKMAP: i32 = 10;
+pub const ML_REJECT: i32 = 9;
+pub const ML_SECTORS: i32 = 8;
+pub const ML_NODES: i32 = 7;
+pub const ML_SSECTORS: i32 = 6;
+pub const ML_SEGS: i32 = 5;
+pub const ML_VERTEXES: i32 = 4;
+pub const ML_SIDEDEFS: i32 = 3;
+pub const ML_LINEDEFS: i32 = 2;
+pub const ML_THINGS: i32 = 1;
+#[derive(Copy, Clone, Default)]
+pub struct Seg {
+    pub v1: VertexRef,
+    pub v2: VertexRef,
+    pub offset: Fixed,
+    pub angle: Angle,
+    pub sidedef: SideRef,
+    pub linedef: LineRef,
+    pub frontsector: crate::p_setup::SectorRef,
+    pub backsector: crate::p_setup::SectorRef,
+}

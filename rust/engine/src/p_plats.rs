@@ -264,3 +264,7 @@ impl PPlatsState {
         }
     }
 }
+
+pub const SFX_PSTART: Sfxenum = 18;
+pub const PLATWAIT: i32 = 3;
+pub const PLATSPEED: i32 = FRACUNIT.0;

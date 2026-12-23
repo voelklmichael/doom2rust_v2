@@ -262,3 +262,5 @@ impl PCeilngState {
         }
     }
 }
+
+pub const CEILSPEED: i32 = FRACUNIT.0;

@@ -8,9 +8,8 @@ use crate::r_things::draw_masked_column;
 use crate::renderer::Scene;
 use crate::types::SegRef;
 use crate::types::{
-    Angle, Byte, Fixed, ANG180, ANG90, FRACBITS, HEIGHTBITS, HEIGHTUNIT, INT_MAX, INT_MIN,
-    LIGHTLEVELS, LIGHTSCALESHIFT, LIGHTSEGSHIFT, MAXDRAWSEGS, MAXLIGHTSCALE, ML_DONTPEGBOTTOM,
-    ML_DONTPEGTOP, ML_MAPPED, SHRT_MAX, SIL_BOTH, SIL_BOTTOM, SIL_TOP,
+    Angle, Byte, Fixed, ANG180, ANG90, FRACBITS, INT_MAX, INT_MIN, LIGHTLEVELS, LIGHTSCALESHIFT,
+    LIGHTSEGSHIFT, MAXDRAWSEGS, MAXLIGHTSCALE, ML_MAPPED, SIL_BOTTOM, SIL_TOP,
 };
 /// Wall light table for a segment in a sector of this light level.
 fn wall_lights(s: &Scene, curline: SegRef, lightlevel: i32) -> [usize; 48] {
@@ -495,3 +494,11 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
     }
     s.view.bsp.ds_p += 1;
 }
+
+pub const SHRT_MAX: i32 = __SHRT_MAX__;
+pub const ML_DONTPEGTOP: i32 = 8;
+pub const ML_DONTPEGBOTTOM: i32 = 16;
+pub const SIL_BOTH: i32 = 3;
+pub const HEIGHTBITS: i32 = 12;
+pub const HEIGHTUNIT: i32 = 1 << HEIGHTBITS;
+pub const __SHRT_MAX__: i32 = 32767;

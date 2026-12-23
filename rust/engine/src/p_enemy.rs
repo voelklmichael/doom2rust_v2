@@ -1490,3 +1490,52 @@ pub static YSPEED: [Fixed; 8] = [
     Fixed(-47000),
 ];
 pub const TRACEANGLE: i32 = 0xc000000_i32;
+
+pub const S_BRAINEXPLODE1: Statenum = 799;
+pub const S_VILE_HEAL1: Statenum = 266;
+pub const SFX_MANATK: Sfxenum = 99;
+pub const SFX_BOSSIT: Sfxenum = 96;
+pub const SFX_FLAMST: Sfxenum = 92;
+pub const SFX_FLAME: Sfxenum = 91;
+pub const SFX_METAL: Sfxenum = 85;
+pub const SFX_HOOF: Sfxenum = 84;
+pub const SFX_BSPWLK: Sfxenum = 79;
+pub const SFX_BGDTH2: Sfxenum = 63;
+pub const SFX_PODTH3: Sfxenum = 61;
+pub const SFX_PDIEHI: Sfxenum = 58;
+pub const SFX_BGSIT2: Sfxenum = 40;
+pub const SFX_DBLOAD: Sfxenum = 7;
+pub const SFX_DBCLS: Sfxenum = 6;
+pub const SFX_DBOPN: Sfxenum = 5;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum Dirtype {
+    DiEast = 0,
+    DiNortheast = 1,
+    DiNorth = 2,
+    DiNorthwest = 3,
+    DiWest = 4,
+    DiSouthwest = 5,
+    DiSouth = 6,
+    DiSoutheast = 7,
+    DiNodir = 8,
+}
+impl Dirtype {
+    pub fn from_i32(v: i32) -> Self {
+        match v {
+            0 => DiEast,
+            1 => DiNortheast,
+            2 => DiNorth,
+            3 => DiNorthwest,
+            4 => DiWest,
+            5 => DiSouthwest,
+            6 => DiSouth,
+            7 => DiSoutheast,
+            8 => DiNodir,
+            _ => panic!("invalid dirtype_t: {}", v),
+        }
+    }
+}
+pub use Dirtype::*;
+pub const ML_SOUNDBLOCK: i32 = 64;
+pub const FATSPREAD: Angle = Angle(ANG90.0 / 8);
+pub const SKULLSPEED: Fixed = Fixed::from_int(20);

@@ -1296,3 +1296,52 @@ pub static CHEAT_PLAYER_ARROW: [Mline; 16] = [
 ];
 pub const FINIT_WIDTH: i32 = SCREENWIDTH;
 pub const FINIT_HEIGHT: i32 = SCREENHEIGHT - 32;
+
+#[derive(Copy, Clone)]
+pub struct Mpoint {
+    pub x: Fixed,
+    pub y: Fixed,
+}
+#[derive(Copy, Clone)]
+pub struct Mline {
+    pub a: Mpoint,
+    pub b: Mpoint,
+}
+#[derive(Copy, Clone)]
+pub struct Fline {
+    pub a: Fpoint,
+    pub b: Fpoint,
+}
+#[derive(Copy, Clone)]
+pub struct Fpoint {
+    pub x: i32,
+    pub y: i32,
+}
+pub const ML_DONTDRAW: i32 = 128;
+pub const REDS: i32 = 256 - 5 * 16;
+pub const REDRANGE: i32 = 16;
+pub const GREENS: i32 = 7 * 16;
+pub const GRAYS: i32 = 6 * 16;
+pub const GRAYSRANGE: i32 = 16;
+pub const BROWNS: i32 = 4 * 16;
+pub const YELLOWS: i32 = 256 - 32 + 7;
+pub const BLACK: i32 = 0;
+pub const WHITE: i32 = 256 - 47;
+pub const BACKGROUND: i32 = BLACK;
+pub const WALLCOLORS: i32 = REDS;
+pub const WALLRANGE: i32 = REDRANGE;
+pub const TSWALLCOLORS: i32 = GRAYS;
+pub const FDWALLCOLORS: i32 = BROWNS;
+pub const CDWALLCOLORS: i32 = YELLOWS;
+pub const THINGCOLORS: i32 = GREENS;
+pub const SECRETWALLCOLORS: i32 = WALLCOLORS;
+pub const GRIDCOLORS: i32 = GRAYS + GRAYSRANGE / 2;
+pub const XHAIRCOLORS: i32 = GRAYS;
+pub const AM_NUMMARKPOINTS: usize = 10;
+pub const INITSCALEMTOF: f64 = 0.2f64 * FRACUNIT.0 as f64;
+pub const M_ZOOMIN: i32 = (1.02f64 * FRACUNIT.0 as f64) as i32;
+pub const M_ZOOMOUT: i32 = (FRACUNIT.0 as f64 / 1.02f64) as i32;
+pub const LINE_NEVERSEE: i32 = ML_DONTDRAW;
+pub const R_0: i32 = 8 * 16 * (1 << FRACBITS) / 7;
+pub const R_1: i32 = 8 * 16 * (1 << FRACBITS) / 7;
+pub const R: i32 = 1 << FRACBITS;

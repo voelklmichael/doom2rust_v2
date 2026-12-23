@@ -422,3 +422,9 @@ pub fn spawn_door_raise_in5_mins(g: &mut Sim, sec: SectorRef) {
     g.world.thinkers.door_mut(door).topwait = VDOORWAIT;
     g.world.thinkers.door_mut(door).topcountdown = 5 * 60 * TICRATE;
 }
+
+pub const SFX_BDCLS: Sfxenum = 89;
+pub const SFX_BDOPN: Sfxenum = 88;
+pub const SFX_DORCLS: Sfxenum = 21;
+pub const SFX_DOROPN: Sfxenum = 20;
+pub const VDOORWAIT: i32 = 150;

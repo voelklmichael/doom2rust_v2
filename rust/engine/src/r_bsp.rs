@@ -352,3 +352,25 @@ pub static CHECKCOORD: [[i32; 4]; 12] = [
     [2, 1, 3, 0],
     [0; 4],
 ];
+
+#[derive(Copy, Clone)]
+pub struct Drawseg {
+    pub curline: SegRef,
+    pub x1: i32,
+    pub x2: i32,
+    pub scale1: Fixed,
+    pub scale2: Fixed,
+    pub scalestep: Fixed,
+    pub silhouette: i32,
+    pub bsilheight: Fixed,
+    pub tsilheight: Fixed,
+    /// offsets into `RPlaneState::clipmem` of column 0 (CLIP_NULL for none)
+    pub sprtopclip: isize,
+    pub sprbottomclip: isize,
+    pub maskedtexturecol: isize,
+}
+#[derive(Copy, Clone)]
+pub struct Cliprange {
+    pub first: i32,
+    pub last: i32,
+}

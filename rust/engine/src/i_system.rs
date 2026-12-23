@@ -1,7 +1,6 @@
 //! System services: zone sizing, ticks, error/quit handling (C: i_system.c).
 use crate::game::GameState;
 use crate::prelude::*;
-use crate::types::*;
 pub fn at_exit(g: &mut GameState, func: AtexitFunc, run_on_error: bool) {
     g.i_system.exit_funcs.push((func, run_on_error));
 }
@@ -70,3 +69,5 @@ impl ISystemState {
         }
     }
 }
+
+pub type AtexitFunc = fn(&mut GameState);

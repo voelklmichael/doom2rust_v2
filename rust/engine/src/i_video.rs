@@ -269,3 +269,32 @@ pub const SCREENSAVER_MODE: bool = false;
 pub const MOUSE_ACCELERATION: f32 = 2.0f32;
 pub const MOUSE_THRESHOLD: i32 = 10;
 pub static RGB565_PALETTE: [u16; 256] = [0; 256];
+
+#[derive(Copy, Clone, Default)]
+pub struct FBScreenInfo {
+    pub xres: u32,
+    pub yres: u32,
+    pub xres_virtual: u32,
+    pub yres_virtual: u32,
+    pub bits_per_pixel: u32,
+    pub red: FBBitField,
+    pub green: FBBitField,
+    pub blue: FBBitField,
+    pub transp: FBBitField,
+}
+#[derive(Copy, Clone, Default)]
+pub struct FBBitField {
+    pub offset: u32,
+    pub length: u32,
+}
+#[derive(Copy, Clone)]
+pub struct Bgra {
+    // bytes in memory order: b, g, r, a
+    pub b_g_r_a: [u8; 4],
+}
+#[derive(Copy, Clone)]
+pub struct Col {
+    pub r: Byte,
+    pub g: Byte,
+    pub b: Byte,
+}
