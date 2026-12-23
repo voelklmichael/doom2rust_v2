@@ -76,7 +76,7 @@ pub fn find_plane(s: &mut Scene, mut height: Fixed, picnum: i32, mut lightlevel:
     if check < s.view.plane.lastvisplane {
         return check;
     }
-    if s.view.plane.lastvisplane == MAXVISPLANES as usize {
+    if s.view.plane.lastvisplane == MAXVISPLANES {
         panic!("R_FindPlane: no more visplanes");
     }
     s.view.plane.lastvisplane += 1;
@@ -114,7 +114,7 @@ pub fn check_plane(s: &mut Scene, mut pl: usize, start: i32, stop: i32) -> usize
         return pl;
     }
     let last = s.view.plane.lastvisplane;
-    if last >= MAXVISPLANES as usize {
+    if last >= MAXVISPLANES {
         panic!("R_CheckPlane: no more visplanes");
     }
     let (h, pic, light) = (
@@ -153,10 +153,10 @@ pub fn make_spans(s: &mut Scene, x: i32, mut t1: i32, mut b1: i32, mut t2: i32, 
     }
 }
 pub fn draw_planes(s: &mut Scene) {
-    if s.view.bsp.ds_p > MAXDRAWSEGS as usize {
+    if s.view.bsp.ds_p > MAXDRAWSEGS {
         panic!("R_DrawPlanes: drawsegs overflow ({})", s.view.bsp.ds_p);
     }
-    if s.view.plane.lastvisplane > MAXVISPLANES as usize {
+    if s.view.plane.lastvisplane > MAXVISPLANES {
         panic!(
             "R_DrawPlanes: visplane overflow ({})",
             s.view.plane.lastvisplane
@@ -316,4 +316,4 @@ impl PlaneState {
 }
 
 pub const ANGLETOSKYSHIFT: i32 = 22;
-pub const MAXVISPLANES: i32 = 128;
+pub const MAXVISPLANES: usize = 128;

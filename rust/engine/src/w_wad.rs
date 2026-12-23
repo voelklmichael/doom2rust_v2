@@ -180,11 +180,9 @@ pub fn generate_hash_table(g: &mut GameState) {
 }
 pub fn check_correct_iwad(g: &mut GameState, mission: GameMission) {
     for u in UNIQUE_LUMPS {
-        if mission != u.mission {
-            if check_num_for_name(&g.w_wad, u.lumpname).is_some() {
-                let msg = ::alloc::format!("\nYou are trying to use a {} IWAD file with the {}{} binary.\nThis isn't going to work.\nYou probably want to use the {}{} binary.", suggest_game_name(u.mission, GameMode::Indetermined), PROGRAM_PREFIX, game_mission_string(mission), PROGRAM_PREFIX, game_mission_string(u.mission));
-                i_error(g, &msg);
-            }
+        if mission != u.mission && check_num_for_name(&g.w_wad, u.lumpname).is_some() {
+            let msg = ::alloc::format!("\nYou are trying to use a {} IWAD file with the {}{} binary.\nThis isn't going to work.\nYou probably want to use the {}{} binary.", suggest_game_name(u.mission, GameMode::Indetermined), PROGRAM_PREFIX, game_mission_string(mission), PROGRAM_PREFIX, game_mission_string(u.mission));
+            i_error(g, &msg);
         }
     }
 }
