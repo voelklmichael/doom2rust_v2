@@ -231,7 +231,7 @@ fn save_clip(s: &mut Scene, floor: bool, start: i32, stop_x: i32) -> isize {
 /// Draws columns `start..=stop` of the current seg (`curline`), seen at `angle1` for its first
 /// vertex, and records them as a drawseg.
 pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
-    if s.view.bsp.ds_p == MAXDRAWSEGS as usize {
+    if s.view.bsp.ds_p == MAXDRAWSEGS {
         return;
     }
     if start >= s.view.draw.viewwidth || start > stop {

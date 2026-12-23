@@ -46,11 +46,9 @@ pub fn init_switch_list(g: &mut Sim) {
     }
 }
 pub fn start_button(g: &mut Sim, line: LineRef, w: Bwhere, texture: i32, time: i32) {
-    for i in 0..MAXBUTTONS {
-        if g.world.switches.buttonlist[i].btimer != 0 && g.world.switches.buttonlist[i].line == line
-        {
-            return;
-        }
+    let buttons = &g.world.switches.buttonlist;
+    if buttons.iter().any(|b| b.btimer != 0 && b.line == line) {
+        return;
     }
     for i in 0..MAXBUTTONS {
         if g.world.switches.buttonlist[i].btimer == 0 {

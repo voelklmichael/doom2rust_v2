@@ -87,7 +87,7 @@ pub fn build_ticcmd(g: &mut GameState, cmd: &mut Ticcmd, maketic: i32) {
     let strafe: bool = g.input.gamekeydown[crate::m_controls::KEY_STRAFE]
         || g.input.mouse_down(crate::m_controls::MOUSEBSTRAFE)
         || g.input.joy_down(crate::m_controls::JOYBSTRAFE);
-    let speed: i32 = (crate::m_controls::JOYBSPEED.is_some_and(|b| b >= MAX_JOY_BUTTONS as usize)
+    let speed: i32 = (crate::m_controls::JOYBSPEED.is_some_and(|b| b >= MAX_JOY_BUTTONS)
         || g.input.gamekeydown[crate::m_controls::KEY_SPEED]
         || g.input.joy_down(crate::m_controls::JOYBSPEED)) as i32;
     let mut side: i32 = 0;
@@ -320,28 +320,28 @@ pub fn do_load_level(g: &mut GameState) {
 }
 fn set_joy_buttons(g: &mut GameState, buttons_mask: u32) {
     for i in 0..MAX_JOY_BUTTONS {
-        let button_on: i32 = (buttons_mask & (1 << i) as u32 != 0_u32) as i32;
-        if !g.input.joyarray[i as usize] && button_on != 0 {
-            if Some(i as usize) == crate::m_controls::JOYBPREVWEAPON {
+        let button_on = buttons_mask & (1 << i) != 0;
+        if !g.input.joyarray[i] && button_on {
+            if Some(i) == crate::m_controls::JOYBPREVWEAPON {
                 g.input.next_weapon = -1;
-            } else if Some(i as usize) == crate::m_controls::JOYBNEXTWEAPON {
+            } else if Some(i) == crate::m_controls::JOYBNEXTWEAPON {
                 g.input.next_weapon = 1;
             }
         }
-        g.input.joyarray[i as usize] = (button_on) != 0;
+        g.input.joyarray[i] = button_on;
     }
 }
 fn set_mouse_buttons(g: &mut GameState, buttons_mask: u32) {
     for i in 0..MAX_MOUSE_BUTTONS {
-        let button_on: u32 = (buttons_mask & (1 << i) as u32 != 0_u32) as i32 as u32;
-        if !g.input.mousearray[i as usize] && button_on != 0 {
-            if Some(i as usize) == crate::m_controls::MOUSEBPREVWEAPON {
+        let button_on = buttons_mask & (1 << i) != 0;
+        if !g.input.mousearray[i] && button_on {
+            if Some(i) == crate::m_controls::MOUSEBPREVWEAPON {
                 g.input.next_weapon = -1;
-            } else if Some(i as usize) == crate::m_controls::MOUSEBNEXTWEAPON {
+            } else if Some(i) == crate::m_controls::MOUSEBNEXTWEAPON {
                 g.input.next_weapon = 1;
             }
         }
-        g.input.mousearray[i as usize] = (button_on) != 0;
+        g.input.mousearray[i] = button_on;
     }
 }
 pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
@@ -1394,7 +1394,7 @@ pub const DEH_INITIAL_BULLETS: i32 = DEH_DEFAULT_INITIAL_BULLETS;
 pub const DOOM_191_VERSION: i32 = 111;
 pub const TURBOTHRESHOLD: i32 = 0x32_i32;
 pub const SLOWTURNTICS: i32 = 6;
-pub const MAX_JOY_BUTTONS: i32 = 20;
+pub const MAX_JOY_BUTTONS: usize = 20;
 pub const BODYQUESIZE: i32 = 32;
 pub const DEMOMARKER: i32 = 0x80_i32;
-pub const MAX_MOUSE_BUTTONS: i32 = 8;
+pub const MAX_MOUSE_BUTTONS: usize = 8;

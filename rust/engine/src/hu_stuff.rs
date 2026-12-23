@@ -12,11 +12,9 @@ use crate::w_wad::{patch_height, w_patch, PatchH};
 use crate::game::GameState;
 use crate::s_sound::start_sound_no_origin;
 pub fn hu_init(g: &mut Overlay) {
-    let mut j: i32 = HU_FONTSTART;
-    for i in 0..HU_FONTSIZE {
+    for (j, font) in (HU_FONTSTART..).zip(g.ui.hud.hu_font.iter_mut()) {
         let buffer_s: String = ::alloc::format!("STCFN{:03}", j);
-        j += 1;
-        g.ui.hud.hu_font[i as usize] = w_patch(g.w_wad, &buffer_s);
+        *font = w_patch(g.w_wad, &buffer_s);
     }
 }
 pub fn hu_stop(g: &mut Overlay) {

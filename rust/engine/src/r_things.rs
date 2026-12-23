@@ -178,8 +178,8 @@ pub fn clear_sprites(s: &mut Scene) {
 }
 /// Index of a new vissprite; at the limit the extra overflow slot (index MAXVISSPRITES) is reused.
 pub fn new_vis_sprite(s: &mut Scene) -> usize {
-    if s.view.things.vissprite_p == MAXVISSPRITES as usize {
-        return MAXVISSPRITES as usize;
+    if s.view.things.vissprite_p == MAXVISSPRITES {
+        return MAXVISSPRITES;
     }
     s.view.things.vissprite_p += 1;
     s.view.things.vissprite_p - 1
@@ -688,6 +688,6 @@ pub struct Vissprite {
     pub mobjflags: i32,
 }
 pub const FF_FULLBRIGHT: i32 = 0x8000_i32;
-pub const MAXVISSPRITES: i32 = 128;
+pub const MAXVISSPRITES: usize = 128;
 pub const MINZ: Fixed = Fixed::from_int(4);
 pub const BASEYCENTER: i32 = 100;
