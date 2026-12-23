@@ -137,10 +137,8 @@ fn OldNetSync(g: &mut GameState) {
 fn PlayersInGame(g: &mut GameState) -> bool {
     let mut result: bool = false;
     if g.dummy.net_client_connected {
-        let mut i: u32 = 0_u32;
-        while i < NET_MAXPLAYERS as u32 {
+        for i in 0_u32..NET_MAXPLAYERS as u32 {
             result = result || g.d_loop.local_playeringame[i as usize];
-            i = i.wrapping_add(1);
         }
     }
     if !g.dummy.drone {
