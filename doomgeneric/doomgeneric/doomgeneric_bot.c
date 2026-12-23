@@ -1733,6 +1733,7 @@ static void bot_tick(long tic)
         const char *l = getenv("DG_BOTLOG"); if (l) botlog = fopen(l, "w");
         const char *m = getenv("DG_BOT_MAP"); if (m) map_target = atoi(m);
         sched_key(40, KEY_ENTER, 2); sched_key(60, KEY_ENTER, 2); sched_key(80, KEY_ENTER, 2); sched_key(100, KEY_ENTER, 2);
+        { const char *ep = getenv("DG_BOT_EPISODE"); if (ep && atoi(ep) > 1) { ns = 0; sched_key(40, KEY_ENTER, 2); sched_key(60, KEY_ENTER, 2); sched_key(68, KEY_DOWNARROW, 2); if (atoi(ep) > 2) sched_key(74, KEY_DOWNARROW, 2); sched_key(80, KEY_ENTER, 2); sched_key(100, KEY_ENTER, 2); } }      // choose the episode
         phase = 0;
         const char *rp = getenv("DG_BOT_REPLAY"); const char *rf = getenv("DG_BOT_FROM");
         if (rp && rf) { load_replay(rp, atol(rf)); phase = 8; ns = si = 0; }
