@@ -53,6 +53,7 @@ mod m_menu;
 mod m_misc;
 mod m_random;
 mod oracle_state;
+mod overlay;
 mod p_ceilng;
 mod p_doors;
 mod p_enemy;

@@ -69,7 +69,7 @@ pub fn D_Display(g: &mut GameState) {
     }
     if g.g_game.gamestate != g.d_main.wipegamestate {
         wipe = true;
-        wipe_StartScreen(g);
+        wipe_StartScreen(&mut g.overlay());
     } else {
         wipe = false;
     }
@@ -90,13 +90,13 @@ pub fn D_Display(g: &mut GameState) {
                 }
                 {
                     let __a0 = g.renderer.draw.viewheight == 200;
-                    ST_Drawer(g, __a0, redrawsbar);
+                    ST_Drawer(&mut g.overlay(), __a0, redrawsbar);
                 };
                 g.d_main.fullscreen = g.renderer.draw.viewheight == 200;
             }
         }
         GS_INTERMISSION => {
-            WI_Drawer(g);
+            WI_Drawer(&mut g.overlay());
         }
         GS_FINALE => {
             F_Drawer(g);
@@ -111,7 +111,7 @@ pub fn D_Display(g: &mut GameState) {
         R_RenderPlayerView(g, g.g_game.displayplayer);
     }
     if g.g_game.gamestate == GS_LEVEL && g.d_loop.gametic != 0 {
-        HU_Drawer(g);
+        HU_Drawer(&mut g.overlay());
     }
     if g.g_game.gamestate != g.d_main.oldgamestate && g.g_game.gamestate != GS_LEVEL {
         {
@@ -164,7 +164,7 @@ pub fn D_Display(g: &mut GameState) {
         I_FinishUpdate(g);
         return;
     }
-    wipe_EndScreen(g, 0, 0, SCREENWIDTH, SCREENHEIGHT);
+    wipe_EndScreen(&mut g.overlay(), 0, 0, SCREENWIDTH, SCREENHEIGHT);
     wipestart = I_GetTime(g) - 1;
     loop {
         loop {
@@ -176,7 +176,7 @@ pub fn D_Display(g: &mut GameState) {
             }
         }
         wipestart = nowtime;
-        done = (wipe_ScreenWipe(g, wipe_Melt, SCREENWIDTH, SCREENHEIGHT, tics)) != 0;
+        done = (wipe_ScreenWipe(&mut g.overlay(), wipe_Melt, SCREENWIDTH, SCREENHEIGHT, tics)) != 0;
         I_UpdateNoBlit();
         M_Drawer(g);
         I_FinishUpdate(g);
@@ -608,9 +608,9 @@ pub fn D_DoomMain(g: &mut GameState) {
     D_CheckNetGame(g);
     PrintGameVersion(g);
     host_println!(g, "HU_Init: Setting up heads up display.");
-    HU_Init(g);
+    HU_Init(&mut g.overlay());
     host_println!(g, "ST_Init: Init status bar.");
-    ST_Init(g);
+    ST_Init(&mut g.overlay());
     if g.doomstat.gamemode == commercial && W_CheckNumForName(&g.w_wad, "map01") < 0 {
         g.d_main.storedemo = true;
     }

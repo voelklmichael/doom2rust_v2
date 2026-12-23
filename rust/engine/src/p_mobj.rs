@@ -515,8 +515,8 @@ pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
         }
     }
     if mthing.type_0 as usize == g.rules.consoleplayer + 1 {
-        ST_Start(g);
-        HU_Start(g);
+        ST_Start(&mut g.overlay());
+        HU_Start(&mut g.overlay());
     }
 }
 pub fn P_SpawnMapThing(g: &mut GameState, mthing: mapthing_t) {
