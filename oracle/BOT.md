@@ -139,7 +139,7 @@ floors, keys) and prints the lines that must be triggered, in order (`PLAN` line
 - Any other key event breaks a cheat sequence, stand still while typing.
 - `DG_BOT_SECSTAT=<sectors> DG_BOT_WHY=<tic>` prints which sectors the grid search reaches.
 
-## Whole episodes without cheats (`DG_BOT_NOCHEAT`, scenarios `episode1`, `episode2`, `episode3`)
+## Whole episodes without cheats (`DG_BOT_NOCHEAT`, scenarios `episode1`, `episode3`)
 
 `oracle/run.sh episodes [c|rust]`. One continuous recording per episode on "Hurt me plenty", from the pistol start of the
 first level, secret level included, no key of any cheat. Every monster is killed and the game's item counter is full on
@@ -150,6 +150,8 @@ every level. Things the game refuses (health, armour or ammo is full) may stay b
 | 1 | 567/567 | 477/477 | 136035 | 64:46 |
 | 2 | 505/505 | 243/243 | 199224 | 94:52 |
 | 3 | 434/434 | 155/155 | 152070 | 72:24 |
+
+Episode 2 is recorded but not a scenario yet: the game state is the same in C and Rust, but one picture (tic 59933, E2M4) differs.
 
 Left behind although the game would have accepted it when the level ended (to be fixed when the runs are made faster): E1M6 2
 green armours, E2M5 14 (9 shells and shotguns, 5 medikits and stimpacks), E2M7 1, E3M9 2, E3M7 8. Nothing on the other levels.
