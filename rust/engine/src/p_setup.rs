@@ -392,7 +392,7 @@ fn P_LoadReject(g: &mut Sim, lumpnum: i32) {
     }
     g.world.level.rejectmatrix = d;
 }
-pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32) {
+pub fn P_SetupLevel(g: &mut GameState, episode: usize, map: usize, _playermask: i32) {
     g.world.roster.wminfo.maxfrags = 0;
     g.world.roster.totalsecret = g.world.roster.wminfo.maxfrags;
     g.world.roster.totalitems = g.world.roster.totalsecret;
@@ -413,11 +413,7 @@ pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32)
             ::alloc::format!("map{}", map)
         }
     } else {
-        ::alloc::format!(
-            "E{}M{}",
-            ('0' as i32 + episode) as u8 as char,
-            ('0' as i32 + map) as u8 as char
-        )
+        ::alloc::format!("E{}M{}", episode, map)
     };
     let lumpnum: i32 = W_GetNumForName(&g.w_wad, &lumpname_s);
     g.world.thinkers.leveltime = 0;

@@ -46,7 +46,7 @@ fn S_StopChannel(g: &mut Sim, cnum: usize) {
     }
 }
 pub fn S_Start(g: &mut GameState) {
-    let mnum: i32;
+    let mnum: usize;
     for cnum in 0..SND_CHANNELS {
         if g.s_sound.channels[cnum].sfxinfo.is_some() {
             S_StopChannel(&mut g.sim(), cnum);
@@ -56,14 +56,14 @@ pub fn S_Start(g: &mut GameState) {
     if g.doomstat.gamemode == commercial {
         mnum = mus_runnin + g.rules.gamemap - 1;
     } else {
-        let spmus: [i32; 9] = [
+        let spmus: [usize; 9] = [
             mus_e3m4, mus_e3m2, mus_e3m3, mus_e1m5, mus_e2m7, mus_e2m4, mus_e2m6, mus_e2m5,
             mus_e1m9,
         ];
         if g.rules.gameepisode < 4 {
             mnum = mus_e1m1 + (g.rules.gameepisode - 1) * 9 + g.rules.gamemap - 1;
         } else {
-            mnum = spmus[(g.rules.gamemap - 1) as usize];
+            mnum = spmus[g.rules.gamemap - 1];
         }
     }
     S_ChangeMusic(g, mnum, true);
@@ -307,11 +307,11 @@ pub fn S_SetSfxVolume(g: &mut GameState, volume: i32) {
     }
     g.s_sound.snd_SfxVolume = volume;
 }
-pub fn S_StartMusic<T: AsSim>(game: &mut T, m_id: i32) {
+pub fn S_StartMusic<T: AsSim>(game: &mut T, m_id: usize) {
     let g = &mut game.sim();
     S_ChangeMusic(g, m_id, false);
 }
-pub fn S_ChangeMusic<T: AsSim>(game: &mut T, mut musicnum: i32, looping: bool) {
+pub fn S_ChangeMusic<T: AsSim>(game: &mut T, mut musicnum: usize, looping: bool) {
     let g = &mut game.sim();
     if musicnum == mus_intro
         && (crate::i_sound::SND_MUSICDEVICE == SNDDEVICE_ADLIB as i32
@@ -319,10 +319,10 @@ pub fn S_ChangeMusic<T: AsSim>(game: &mut T, mut musicnum: i32, looping: bool) {
     {
         musicnum = mus_introa;
     }
-    if musicnum <= mus_None || musicnum >= NUMMUSIC {
+    if musicnum == mus_None || musicnum >= NUMMUSIC {
         panic!("Bad music number {}", musicnum);
     }
-    let music = musicnum as usize;
+    let music = musicnum;
     if g.s_sound.mus_playing == Some(music) {
         return;
     }

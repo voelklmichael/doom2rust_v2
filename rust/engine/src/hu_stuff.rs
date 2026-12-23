@@ -53,23 +53,23 @@ pub fn HU_Start(g: &mut Overlay) {
         g.doomstat.gamemission
     } {
         doom => {
-            s = MAPNAMES[((g.rules.gameepisode - 1) * 9 + g.rules.gamemap - 1) as usize];
+            s = MAPNAMES[(g.rules.gameepisode - 1) * 9 + g.rules.gamemap - 1];
         }
         doom2 => {
-            s = MAPNAMES_COMMERCIAL[(g.rules.gamemap - 1) as usize];
+            s = MAPNAMES_COMMERCIAL[g.rules.gamemap - 1];
         }
         pack_plut => {
-            s = MAPNAMES_COMMERCIAL[(g.rules.gamemap - 1 + 32) as usize];
+            s = MAPNAMES_COMMERCIAL[g.rules.gamemap - 1 + 32];
         }
         pack_tnt => {
-            s = MAPNAMES_COMMERCIAL[(g.rules.gamemap - 1 + 64) as usize];
+            s = MAPNAMES_COMMERCIAL[g.rules.gamemap - 1 + 64];
         }
         _ => {
             s = "Unknown level";
         }
     }
     if g.doomstat.gameversion == exe_chex {
-        s = MAPNAMES[(g.rules.gamemap - 1) as usize];
+        s = MAPNAMES[g.rules.gamemap - 1];
     }
     for b in s.bytes() {
         HUlib_addCharToTextLine(&mut g.ui.hud.w_title, b);

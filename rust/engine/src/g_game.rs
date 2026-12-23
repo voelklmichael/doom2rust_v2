@@ -798,7 +798,7 @@ pub fn G_DoCompleted(g: &mut GameState) {
         }
     }
     g.world.roster.wminfo.didsecret = g.world.roster.players[g.rules.consoleplayer].didsecret;
-    g.world.roster.wminfo.epsd = (g.rules.gameepisode - 1) as usize;
+    g.world.roster.wminfo.epsd = g.rules.gameepisode - 1;
     g.world.roster.wminfo.last = g.rules.gamemap - 1;
     if g.doomstat.gamemode == commercial {
         if g.requests.secretexit {
@@ -847,12 +847,11 @@ pub fn G_DoCompleted(g: &mut GameState) {
     g.world.roster.wminfo.maxsecret = g.world.roster.totalsecret;
     g.world.roster.wminfo.maxfrags = 0;
     if g.doomstat.gamemode == commercial {
-        g.world.roster.wminfo.partime = TICRATE * CPARS[(g.rules.gamemap - 1) as usize];
+        g.world.roster.wminfo.partime = TICRATE * CPARS[g.rules.gamemap - 1];
     } else if g.rules.gameepisode < 4 {
-        g.world.roster.wminfo.partime =
-            TICRATE * PARS[g.rules.gameepisode as usize][g.rules.gamemap as usize];
+        g.world.roster.wminfo.partime = TICRATE * PARS[g.rules.gameepisode][g.rules.gamemap];
     } else {
-        g.world.roster.wminfo.partime = TICRATE * CPARS[g.rules.gamemap as usize];
+        g.world.roster.wminfo.partime = TICRATE * CPARS[g.rules.gamemap];
     }
     g.world.roster.wminfo.pnum = g.rules.consoleplayer;
     for i in 0..MAXPLAYERS {
@@ -999,7 +998,7 @@ pub fn G_DoSaveGame(g: &mut GameState) {
     g.world.roster.players[g.rules.consoleplayer].message = Some("game saved.");
     R_FillBackScreen(g);
 }
-pub fn G_DeferedInitNew(g: &mut GameState, skill: skill_t, episode: i32, map: i32) {
+pub fn G_DeferedInitNew(g: &mut GameState, skill: skill_t, episode: usize, map: usize) {
     g.g_game.d_skill = skill;
     g.g_game.d_episode = episode;
     g.g_game.d_map = map;
@@ -1025,7 +1024,7 @@ pub fn G_DoNewGame(g: &mut GameState) {
     };
     g.requests.gameaction = ga_nothing;
 }
-pub fn G_InitNew(g: &mut GameState, mut skill: skill_t, mut episode: i32, mut map: i32) {
+pub fn G_InitNew(g: &mut GameState, mut skill: skill_t, mut episode: usize, mut map: usize) {
     let skytexturename: &str;
     if g.g_game.paused {
         g.g_game.paused = false;
@@ -1251,8 +1250,8 @@ pub fn G_DoPlayDemo(g: &mut GameState) {
         );
     }
     let skill: skill_t = skill_t::from_i32(demo_read(g) as i32);
-    let episode: i32 = demo_read(g) as i32;
-    let map: i32 = demo_read(g) as i32;
+    let episode = demo_read(g) as usize;
+    let map = demo_read(g) as usize;
     g.rules.deathmatch = demo_read(g) as i32;
     g.d_main.respawnparm = (demo_read(g)) != 0;
     g.d_main.fastparm = (demo_read(g)) != 0;
@@ -1352,8 +1351,8 @@ pub struct GGameState {
     pub savedescription: String,
     pub savename: String,
     pub d_skill: skill_t,
-    pub d_episode: i32,
-    pub d_map: i32,
+    pub d_episode: usize,
+    pub d_map: usize,
     pub consistancy: [[byte; 128]; 4],
 }
 impl GGameState {

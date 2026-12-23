@@ -324,15 +324,15 @@ pub fn WI_drawLF(g: &mut Overlay) {
             let __a0 = (SCREENWIDTH
                 - patch_width(
                     &g.w_wad,
-                    g.ui.intermission.lnames[g.world.roster.wminfo.last as usize],
+                    g.ui.intermission.lnames[g.world.roster.wminfo.last],
                 ))
                 / 2;
-            let __a2 = g.ui.intermission.lnames[g.world.roster.wminfo.last as usize];
+            let __a2 = g.ui.intermission.lnames[g.world.roster.wminfo.last];
             V_DrawPatch(g, __a0, y, __a2);
         };
         y += 5 * patch_height(
             &g.w_wad,
-            g.ui.intermission.lnames[g.world.roster.wminfo.last as usize],
+            g.ui.intermission.lnames[g.world.roster.wminfo.last],
         ) / 4;
         {
             let __a0 = (SCREENWIDTH - patch_width(&g.w_wad, g.ui.intermission.finished)) / 2;
@@ -354,20 +354,20 @@ pub fn WI_drawEL(g: &mut Overlay) {
     };
     y += 5 * patch_height(
         &g.w_wad,
-        g.ui.intermission.lnames[g.world.roster.wminfo.next as usize],
+        g.ui.intermission.lnames[g.world.roster.wminfo.next],
     ) / 4;
     {
         let __a0 = (SCREENWIDTH
             - patch_width(
                 &g.w_wad,
-                g.ui.intermission.lnames[g.world.roster.wminfo.next as usize],
+                g.ui.intermission.lnames[g.world.roster.wminfo.next],
             ))
             / 2;
-        let __a2 = g.ui.intermission.lnames[g.world.roster.wminfo.next as usize];
+        let __a2 = g.ui.intermission.lnames[g.world.roster.wminfo.next];
         V_DrawPatch(g, __a0, y, __a2);
     };
 }
-pub fn WI_drawOnLnode(g: &mut Overlay, n: i32, c: &[PatchH]) {
+pub fn WI_drawOnLnode(g: &mut Overlay, n: usize, c: &[PatchH]) {
     let mut i: i32;
     let mut left: i32;
     let mut top: i32;
@@ -376,10 +376,8 @@ pub fn WI_drawOnLnode(g: &mut Overlay, n: i32, c: &[PatchH]) {
     let mut fits: bool = false;
     i = 0;
     loop {
-        left = LNODES[g.world.roster.wminfo.epsd][n as usize].x
-            - patch_leftoffset(&g.w_wad, c[i as usize]);
-        top = LNODES[g.world.roster.wminfo.epsd][n as usize].y
-            - patch_topoffset(&g.w_wad, c[i as usize]);
+        left = LNODES[g.world.roster.wminfo.epsd][n].x - patch_leftoffset(&g.w_wad, c[i as usize]);
+        top = LNODES[g.world.roster.wminfo.epsd][n].y - patch_topoffset(&g.w_wad, c[i as usize]);
         right = left + patch_width(&g.w_wad, c[i as usize]);
         bottom = top + patch_height(&g.w_wad, c[i as usize]);
         if left >= 0 && right < SCREENWIDTH && top >= 0 && bottom < SCREENHEIGHT {
@@ -393,8 +391,8 @@ pub fn WI_drawOnLnode(g: &mut Overlay, n: i32, c: &[PatchH]) {
     }
     if fits && i < 2 {
         {
-            let __a0 = LNODES[g.world.roster.wminfo.epsd][n as usize].x;
-            let __a1 = LNODES[g.world.roster.wminfo.epsd][n as usize].y;
+            let __a0 = LNODES[g.world.roster.wminfo.epsd][n].x;
+            let __a1 = LNODES[g.world.roster.wminfo.epsd][n].y;
             V_DrawPatch(g, __a0, __a1, c[i as usize]);
         };
     } else {
@@ -453,7 +451,7 @@ pub fn WI_updateAnimatedBack(g: &mut Overlay) {
                 }
                 ANIM_LEVEL
                     if !(g.ui.intermission.state == StatCount && i == 7)
-                        && g.world.roster.wminfo.next == a.data1 =>
+                        && g.world.roster.wminfo.next == a.data1 as usize =>
                 {
                     a.ctr += 1;
                     if a.ctr == a.nanims {
@@ -595,8 +593,6 @@ pub fn WI_updateShowNextLoc(g: &mut Overlay) {
     };
 }
 pub fn WI_drawShowNextLoc(g: &mut Overlay) {
-    let mut i: i32;
-    let last: i32;
     WI_slamBackground(g);
     WI_drawAnimatedBack(g);
     if g.doomstat.gamemode != commercial {
@@ -604,18 +600,14 @@ pub fn WI_drawShowNextLoc(g: &mut Overlay) {
             WI_drawEL(g);
             return;
         }
-        last = if g.world.roster.wminfo.last == 8 {
+        let last = if g.world.roster.wminfo.last == 8 {
             g.world.roster.wminfo.next - 1
         } else {
             g.world.roster.wminfo.last
         };
-        i = 0;
-        while i <= last {
-            {
-                let __a1 = g.ui.intermission.splat;
-                WI_drawOnLnode(g, i, &__a1);
-            };
-            i += 1;
+        for i in 0..=last {
+            let splat = g.ui.intermission.splat;
+            WI_drawOnLnode(g, i, &splat);
         }
         if g.world.roster.wminfo.didsecret {
             {
@@ -1264,7 +1256,7 @@ fn WI_loadUnloadData(g: &mut Overlay, load: bool) {
         for i in 0..g.ui.intermission.NUMCMAPS {
             let name_s: String = ::alloc::format!("CWILV{:02}", i);
             let p = wi_patch(g, load, &name_s);
-            g.ui.intermission.lnames[i as usize] = p;
+            g.ui.intermission.lnames[i] = p;
         }
     } else {
         for i in 0..NUMMAPS {
@@ -1429,7 +1421,7 @@ pub struct WiStuffState {
     cnt_time: i32,
     cnt_par: i32,
     cnt_pause: i32,
-    NUMCMAPS: i32,
+    NUMCMAPS: usize,
     yah: [PatchH; 3],
     splat: [PatchH; 2],
     percent: PatchH,
