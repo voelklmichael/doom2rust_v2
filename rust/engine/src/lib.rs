@@ -3,10 +3,7 @@
 #![forbid(unsafe_code)]
 // c2rust declares every local up front (`let mut x: i32 = 0;`) and assigns later: ~880 dead initial values.
 // Removing them needs per-function late-initialisation rewrites; kept until locals are restructured.
-// Names deliberately match the C identifiers (e.g. `mobj_t`, `P_Random`, `MF_SOLID`) so the port stays greppable against the C tree.
-#![allow(non_camel_case_types)]
-#![allow(non_snake_case)]
-#![allow(non_upper_case_globals)]
+// Names deliberately match the C identifiers (e.g. `mobj_t`, `p_random`, `MF_SOLID`) so the port stays greppable against the C tree.
 
 extern crate alloc;
 
@@ -105,13 +102,13 @@ pub use config::{Config, DemoFile, WadFile};
 pub use engine::Engine;
 pub use host::{Frame, Host};
 pub use types::{
-    doom2, exe_chex, exe_doom_1_666, exe_doom_1_7, exe_doom_1_8, exe_doom_1_9, exe_final,
-    exe_final2, exe_hacx, exe_ultimate, pack_plut, pack_tnt,
+    Doom2, ExeChex, ExeDoom1_666, ExeDoom1_7, ExeDoom1_8, ExeDoom1_9, ExeFinal, ExeFinal2, ExeHacx,
+    ExeUltimate, PackPlut, PackTnt,
 };
 /// Constants the front ends need to fill in a [`Config`] and to feed input.
 pub use types::{
-    skill_t, DOOMGENERIC_RESX, DOOMGENERIC_RESY, KEY_BACKSPACE, KEY_DOWNARROW, KEY_ENTER,
-    KEY_ESCAPE, KEY_F1, KEY_F10, KEY_F11, KEY_F12, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F7,
-    KEY_F8, KEY_F9, KEY_FIRE, KEY_LEFTARROW, KEY_RALT, KEY_RCTRL, KEY_RIGHTARROW, KEY_RSHIFT,
-    KEY_STRAFE_L, KEY_STRAFE_R, KEY_TAB, KEY_UPARROW, KEY_USE,
+    Skill, DOOMGENERIC_RESX, DOOMGENERIC_RESY, KEY_BACKSPACE, KEY_DOWNARROW, KEY_ENTER, KEY_ESCAPE,
+    KEY_F1, KEY_F10, KEY_F11, KEY_F12, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F7, KEY_F8,
+    KEY_F9, KEY_FIRE, KEY_LEFTARROW, KEY_RALT, KEY_RCTRL, KEY_RIGHTARROW, KEY_RSHIFT, KEY_STRAFE_L,
+    KEY_STRAFE_R, KEY_TAB, KEY_UPARROW, KEY_USE,
 };

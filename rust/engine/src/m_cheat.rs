@@ -3,7 +3,7 @@ use crate::types::*;
 fn seq_len(s: &[u8; 25]) -> usize {
     s.iter().position(|&c| c == 0).unwrap_or(25)
 }
-pub fn cht_CheckCheat(cht: &mut cheatseq_t, key: u8) -> bool {
+pub fn check_cheat(cht: &mut Cheatseq, key: u8) -> bool {
     if cht.parameter_chars > 0 && seq_len(&cht.sequence) < cht.sequence_len {
         return false;
     }
@@ -25,7 +25,7 @@ pub fn cht_CheckCheat(cht: &mut cheatseq_t, key: u8) -> bool {
     }
     false
 }
-pub fn cht_GetParam(cht: &cheatseq_t, buffer: &mut [u8]) {
+pub fn get_param(cht: &Cheatseq, buffer: &mut [u8]) {
     let n = cht.parameter_chars as usize;
     buffer[..n].copy_from_slice(&cht.parameter_buf[..n]);
 }

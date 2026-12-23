@@ -2,8 +2,8 @@
 use crate::game::GameState;
 use crate::types::*;
 pub fn sounds_static_init(g: &mut GameState) {
-    g.sounds.S_sfx = [
-        sfxinfo_struct {
+    g.sounds.s_sfx = [
+        SfxinfoStruct {
             name: *b"none\0\0\0\0\0",
             priority: 0,
             link: None,
@@ -11,7 +11,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"pistol\0\0\0",
             priority: 64,
             link: None,
@@ -19,7 +19,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"shotgn\0\0\0",
             priority: 64,
             link: None,
@@ -27,7 +27,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"sgcock\0\0\0",
             priority: 64,
             link: None,
@@ -35,7 +35,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"dshtgn\0\0\0",
             priority: 64,
             link: None,
@@ -43,7 +43,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"dbopn\0\0\0\0",
             priority: 64,
             link: None,
@@ -51,7 +51,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"dbcls\0\0\0\0",
             priority: 64,
             link: None,
@@ -59,7 +59,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"dbload\0\0\0",
             priority: 64,
             link: None,
@@ -67,7 +67,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"plasma\0\0\0",
             priority: 64,
             link: None,
@@ -75,7 +75,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"bfg\0\0\0\0\0\0",
             priority: 64,
             link: None,
@@ -83,7 +83,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"sawup\0\0\0\0",
             priority: 64,
             link: None,
@@ -91,7 +91,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"sawidl\0\0\0",
             priority: 118,
             link: None,
@@ -99,7 +99,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"sawful\0\0\0",
             priority: 64,
             link: None,
@@ -107,7 +107,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"sawhit\0\0\0",
             priority: 64,
             link: None,
@@ -115,7 +115,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"rlaunc\0\0\0",
             priority: 64,
             link: None,
@@ -123,7 +123,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"rxplod\0\0\0",
             priority: 70,
             link: None,
@@ -131,7 +131,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"firsht\0\0\0",
             priority: 70,
             link: None,
@@ -139,7 +139,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"firxpl\0\0\0",
             priority: 70,
             link: None,
@@ -147,7 +147,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"pstart\0\0\0",
             priority: 100,
             link: None,
@@ -155,7 +155,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"pstop\0\0\0\0",
             priority: 100,
             link: None,
@@ -163,7 +163,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"doropn\0\0\0",
             priority: 100,
             link: None,
@@ -171,7 +171,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"dorcls\0\0\0",
             priority: 100,
             link: None,
@@ -179,7 +179,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"stnmov\0\0\0",
             priority: 119,
             link: None,
@@ -187,7 +187,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"swtchn\0\0\0",
             priority: 78,
             link: None,
@@ -195,7 +195,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"swtchx\0\0\0",
             priority: 78,
             link: None,
@@ -203,7 +203,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"plpain\0\0\0",
             priority: 96,
             link: None,
@@ -211,7 +211,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"dmpain\0\0\0",
             priority: 96,
             link: None,
@@ -219,7 +219,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"popain\0\0\0",
             priority: 96,
             link: None,
@@ -227,7 +227,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"vipain\0\0\0",
             priority: 96,
             link: None,
@@ -235,7 +235,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"mnpain\0\0\0",
             priority: 96,
             link: None,
@@ -243,7 +243,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"pepain\0\0\0",
             priority: 96,
             link: None,
@@ -251,7 +251,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"slop\0\0\0\0\0",
             priority: 78,
             link: None,
@@ -259,7 +259,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"itemup\0\0\0",
             priority: 78,
             link: None,
@@ -267,7 +267,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"wpnup\0\0\0\0",
             priority: 78,
             link: None,
@@ -275,7 +275,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"oof\0\0\0\0\0\0",
             priority: 96,
             link: None,
@@ -283,7 +283,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"telept\0\0\0",
             priority: 32,
             link: None,
@@ -291,7 +291,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"posit1\0\0\0",
             priority: 98,
             link: None,
@@ -299,7 +299,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"posit2\0\0\0",
             priority: 98,
             link: None,
@@ -307,7 +307,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"posit3\0\0\0",
             priority: 98,
             link: None,
@@ -315,7 +315,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"bgsit1\0\0\0",
             priority: 98,
             link: None,
@@ -323,7 +323,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"bgsit2\0\0\0",
             priority: 98,
             link: None,
@@ -331,7 +331,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"sgtsit\0\0\0",
             priority: 98,
             link: None,
@@ -339,7 +339,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"cacsit\0\0\0",
             priority: 98,
             link: None,
@@ -347,7 +347,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"brssit\0\0\0",
             priority: 94,
             link: None,
@@ -355,7 +355,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"cybsit\0\0\0",
             priority: 92,
             link: None,
@@ -363,7 +363,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"spisit\0\0\0",
             priority: 90,
             link: None,
@@ -371,7 +371,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"bspsit\0\0\0",
             priority: 90,
             link: None,
@@ -379,7 +379,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"kntsit\0\0\0",
             priority: 90,
             link: None,
@@ -387,7 +387,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"vilsit\0\0\0",
             priority: 90,
             link: None,
@@ -395,7 +395,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"mansit\0\0\0",
             priority: 90,
             link: None,
@@ -403,7 +403,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"pesit\0\0\0\0",
             priority: 90,
             link: None,
@@ -411,7 +411,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"sklatk\0\0\0",
             priority: 70,
             link: None,
@@ -419,7 +419,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"sgtatk\0\0\0",
             priority: 70,
             link: None,
@@ -427,7 +427,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"skepch\0\0\0",
             priority: 70,
             link: None,
@@ -435,7 +435,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"vilatk\0\0\0",
             priority: 70,
             link: None,
@@ -443,7 +443,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"claw\0\0\0\0\0",
             priority: 70,
             link: None,
@@ -451,7 +451,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"skeswg\0\0\0",
             priority: 70,
             link: None,
@@ -459,7 +459,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"pldeth\0\0\0",
             priority: 32,
             link: None,
@@ -467,7 +467,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"pdiehi\0\0\0",
             priority: 32,
             link: None,
@@ -475,7 +475,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"podth1\0\0\0",
             priority: 70,
             link: None,
@@ -483,7 +483,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"podth2\0\0\0",
             priority: 70,
             link: None,
@@ -491,7 +491,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"podth3\0\0\0",
             priority: 70,
             link: None,
@@ -499,7 +499,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"bgdth1\0\0\0",
             priority: 70,
             link: None,
@@ -507,7 +507,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"bgdth2\0\0\0",
             priority: 70,
             link: None,
@@ -515,7 +515,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"sgtdth\0\0\0",
             priority: 70,
             link: None,
@@ -523,7 +523,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"cacdth\0\0\0",
             priority: 70,
             link: None,
@@ -531,7 +531,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"skldth\0\0\0",
             priority: 70,
             link: None,
@@ -539,7 +539,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"brsdth\0\0\0",
             priority: 32,
             link: None,
@@ -547,7 +547,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"cybdth\0\0\0",
             priority: 32,
             link: None,
@@ -555,7 +555,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"spidth\0\0\0",
             priority: 32,
             link: None,
@@ -563,7 +563,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"bspdth\0\0\0",
             priority: 32,
             link: None,
@@ -571,7 +571,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"vildth\0\0\0",
             priority: 32,
             link: None,
@@ -579,7 +579,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"kntdth\0\0\0",
             priority: 32,
             link: None,
@@ -587,7 +587,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"pedth\0\0\0\0",
             priority: 32,
             link: None,
@@ -595,7 +595,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"skedth\0\0\0",
             priority: 32,
             link: None,
@@ -603,7 +603,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"posact\0\0\0",
             priority: 120,
             link: None,
@@ -611,7 +611,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"bgact\0\0\0\0",
             priority: 120,
             link: None,
@@ -619,7 +619,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"dmact\0\0\0\0",
             priority: 120,
             link: None,
@@ -627,7 +627,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"bspact\0\0\0",
             priority: 100,
             link: None,
@@ -635,7 +635,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"bspwlk\0\0\0",
             priority: 100,
             link: None,
@@ -643,7 +643,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"vilact\0\0\0",
             priority: 100,
             link: None,
@@ -651,7 +651,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"noway\0\0\0\0",
             priority: 78,
             link: None,
@@ -659,7 +659,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"barexp\0\0\0",
             priority: 60,
             link: None,
@@ -667,7 +667,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"punch\0\0\0\0",
             priority: 64,
             link: None,
@@ -675,7 +675,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"hoof\0\0\0\0\0",
             priority: 70,
             link: None,
@@ -683,7 +683,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"metal\0\0\0\0",
             priority: 70,
             link: None,
@@ -691,15 +691,15 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"chgun\0\0\0\0",
             priority: 64,
-            link: Some(sfx_pistol as usize),
+            link: Some(SFX_PISTOL),
             volume: 0,
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"tink\0\0\0\0\0",
             priority: 60,
             link: None,
@@ -707,7 +707,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"bdopn\0\0\0\0",
             priority: 100,
             link: None,
@@ -715,7 +715,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"bdcls\0\0\0\0",
             priority: 100,
             link: None,
@@ -723,7 +723,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"itmbk\0\0\0\0",
             priority: 100,
             link: None,
@@ -731,7 +731,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"flame\0\0\0\0",
             priority: 32,
             link: None,
@@ -739,7 +739,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"flamst\0\0\0",
             priority: 32,
             link: None,
@@ -747,7 +747,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"getpow\0\0\0",
             priority: 60,
             link: None,
@@ -755,7 +755,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"bospit\0\0\0",
             priority: 70,
             link: None,
@@ -763,7 +763,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"boscub\0\0\0",
             priority: 70,
             link: None,
@@ -771,7 +771,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"bossit\0\0\0",
             priority: 70,
             link: None,
@@ -779,7 +779,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"bospn\0\0\0\0",
             priority: 70,
             link: None,
@@ -787,7 +787,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"bosdth\0\0\0",
             priority: 70,
             link: None,
@@ -795,7 +795,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"manatk\0\0\0",
             priority: 70,
             link: None,
@@ -803,7 +803,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"mandth\0\0\0",
             priority: 70,
             link: None,
@@ -811,7 +811,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"sssit\0\0\0\0",
             priority: 70,
             link: None,
@@ -819,7 +819,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"ssdth\0\0\0\0",
             priority: 70,
             link: None,
@@ -827,7 +827,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"keenpn\0\0\0",
             priority: 70,
             link: None,
@@ -835,7 +835,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"keendt\0\0\0",
             priority: 70,
             link: None,
@@ -843,7 +843,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"skeact\0\0\0",
             priority: 70,
             link: None,
@@ -851,7 +851,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"skesit\0\0\0",
             priority: 70,
             link: None,
@@ -859,7 +859,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"skeatk\0\0\0",
             priority: 70,
             link: None,
@@ -867,7 +867,7 @@ pub fn sounds_static_init(g: &mut GameState) {
             usefulness: 0,
             lumpnum: 0,
         },
-        sfxinfo_struct {
+        SfxinfoStruct {
             name: *b"radio\0\0\0\0",
             priority: 60,
             link: None,
@@ -879,355 +879,355 @@ pub fn sounds_static_init(g: &mut GameState) {
 }
 
 pub struct SoundsState {
-    pub S_music: [musicinfo_t; 68],
-    pub S_sfx: [sfxinfo_t; 109],
+    pub s_music: [Musicinfo; 68],
+    pub s_sfx: [SfxinfoStruct; 109],
 }
 impl SoundsState {
     pub const fn new() -> Self {
         Self {
-            S_music: [
-                musicinfo_t {
+            s_music: [
+                Musicinfo {
                     name: "",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e1m1",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e1m2",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e1m3",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e1m4",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e1m5",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e1m6",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e1m7",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e1m8",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e1m9",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e2m1",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e2m2",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e2m3",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e2m4",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e2m5",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e2m6",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e2m7",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e2m8",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e2m9",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e3m1",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e3m2",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e3m3",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e3m4",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e3m5",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e3m6",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e3m7",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e3m8",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "e3m9",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "inter",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "intro",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "bunny",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "victor",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "introa",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "runnin",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "stalks",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "countd",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "betwee",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "doom",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "the_da",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "shawn",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "ddtblu",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "in_cit",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "dead",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "stlks2",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "theda2",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "doom2",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "ddtbl2",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "runni2",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "dead2",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "stlks3",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "romero",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "shawn2",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "messag",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "count2",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "ddtbl3",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "ampie",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "theda3",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "adrian",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "messg2",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "romer2",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "tense",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "shawn3",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "openin",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "evil",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "ultima",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "read_m",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "dm2ttl",
                     lumpnum: 0,
                     handle: 0,
                 },
-                musicinfo_t {
+                Musicinfo {
                     name: "dm2int",
                     lumpnum: 0,
                     handle: 0,
                 },
             ],
-            S_sfx: [sfxinfo_struct {
+            s_sfx: [SfxinfoStruct {
                 name: [0; 9],
                 priority: 0,
                 link: None,
@@ -1237,4 +1237,20 @@ impl SoundsState {
             }; 109],
         }
     }
+}
+
+#[derive(Copy, Clone)]
+pub struct SfxinfoStruct {
+    pub name: [u8; 9],
+    pub priority: i32,
+    pub link: Option<usize>,
+    pub volume: i32,
+    pub usefulness: i32,
+    pub lumpnum: i32,
+}
+#[derive(Copy, Clone)]
+pub struct Musicinfo {
+    pub name: &'static str,
+    pub lumpnum: i32,
+    pub handle: usize,
 }

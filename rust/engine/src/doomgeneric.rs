@@ -1,21 +1,21 @@
 //! doomgeneric entry points: create/tick and the framebuffer (C: doomgeneric.c).
-use crate::d_main::D_DoomMain;
+use crate::d_main::doom_main;
 use crate::game::GameState;
 use crate::prelude::*;
 use crate::types::*;
-pub fn doomgeneric_Create(g: &mut GameState, config: crate::config::Config) {
+pub fn doomgeneric_create(g: &mut GameState, config: crate::config::Config) {
     g.config = config;
-    g.doomgeneric.DG_ScreenBuffer = vec![0; (DOOMGENERIC_RESX * DOOMGENERIC_RESY) as usize];
-    D_DoomMain(g);
+    g.doomgeneric.dg_screen_buffer = vec![0; (DOOMGENERIC_RESX * DOOMGENERIC_RESY) as usize];
+    doom_main(g);
 }
 
 pub struct DoomgenericState {
-    pub DG_ScreenBuffer: Vec<pixel_t>,
+    pub dg_screen_buffer: Vec<Pixel>,
 }
 impl DoomgenericState {
     pub const fn new() -> Self {
         Self {
-            DG_ScreenBuffer: Vec::new(),
+            dg_screen_buffer: Vec::new(),
         }
     }
 }

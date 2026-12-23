@@ -1,7 +1,7 @@
 //! SHA-1 (only used for the network handshake wad checksum).
 use crate::types::*;
-pub fn SHA1_Init() -> sha1_context_t {
-    sha1_context_s {
+pub fn sha1_init() -> Sha1Context {
+    Sha1Context {
         h0: 0x67452301,
         h1: 0xefcdab89,
         h2: 0x98badcfe,
@@ -12,7 +12,7 @@ pub fn SHA1_Init() -> sha1_context_t {
         count: 0,
     }
 }
-fn Transform(hd: &mut sha1_context_t, data: &[u8]) {
+fn transform(hd: &mut Sha1Context, data: &[u8]) {
     let mut w = [0u32; 80];
     for i in 0..16 {
         w[i] = u32::from_be_bytes([
@@ -51,11 +51,11 @@ fn Transform(hd: &mut sha1_context_t, data: &[u8]) {
     hd.h3 = hd.h3.wrapping_add(d);
     hd.h4 = hd.h4.wrapping_add(e);
 }
-pub fn SHA1_Update(hd: &mut sha1_context_t, inbuf: &[u8]) {
+pub fn sha1_update(hd: &mut Sha1Context, inbuf: &[u8]) {
     for &b in inbuf {
         if hd.count == 64 {
             let blk = hd.buf;
-            Transform(hd, &blk);
+            transform(hd, &blk);
             hd.count = 0;
             hd.nblocks = hd.nblocks.wrapping_add(1);
         }
@@ -63,32 +63,32 @@ pub fn SHA1_Update(hd: &mut sha1_context_t, inbuf: &[u8]) {
         hd.count += 1;
     }
 }
-pub fn SHA1_Final(hd: &mut sha1_context_t) -> [u8; 20] {
+pub fn sha1_final(hd: &mut Sha1Context) -> [u8; 20] {
     let msb = hd.nblocks >> 26;
     let lsb = hd.nblocks.wrapping_shl(6).wrapping_add(hd.count as u32);
     // total length in bits = (nblocks*64 + count) * 8
     let bits_lo = lsb.wrapping_shl(3);
     let bits_hi = msb.wrapping_shl(3) | (lsb >> 29);
-    SHA1_Update(hd, &[0x80]);
+    sha1_update(hd, &[0x80]);
     while hd.count != 56 {
-        SHA1_Update(hd, &[0]);
+        sha1_update(hd, &[0]);
     }
     let mut tail = [0u8; 8];
     tail[..4].copy_from_slice(&bits_hi.to_be_bytes());
     tail[4..].copy_from_slice(&bits_lo.to_be_bytes());
-    SHA1_Update(hd, &tail);
+    sha1_update(hd, &tail);
     let blk = hd.buf;
-    Transform(hd, &blk);
+    transform(hd, &blk);
     let mut out = [0u8; 20];
     for (i, h) in [hd.h0, hd.h1, hd.h2, hd.h3, hd.h4].iter().enumerate() {
         out[i * 4..i * 4 + 4].copy_from_slice(&h.to_be_bytes());
     }
     out
 }
-pub fn SHA1_UpdateInt32(context: &mut sha1_context_t, val: u32) {
-    SHA1_Update(context, &val.to_be_bytes());
+pub fn sha1_update_int32(context: &mut Sha1Context, val: u32) {
+    sha1_update(context, &val.to_be_bytes());
 }
-pub fn SHA1_UpdateString(context: &mut sha1_context_t, str: &str) {
-    SHA1_Update(context, str.as_bytes());
-    SHA1_Update(context, &[0]);
+pub fn sha1_update_string(context: &mut Sha1Context, str: &str) {
+    sha1_update(context, str.as_bytes());
+    sha1_update(context, &[0]);
 }

@@ -2,7 +2,7 @@
 use crate::types::*;
 
 pub struct GameRules {
-    pub gameskill: skill_t,
+    pub gameskill: Skill,
     pub respawnmonsters: bool,
     pub gameepisode: usize,
     pub gamemap: usize,
@@ -14,7 +14,7 @@ pub struct GameRules {
 impl GameRules {
     pub const fn new() -> Self {
         Self {
-            gameskill: sk_baby,
+            gameskill: SkBaby,
             respawnmonsters: false,
             gameepisode: 0,
             gamemap: 0,

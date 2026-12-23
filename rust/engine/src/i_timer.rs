@@ -1,29 +1,28 @@
 //! Timer: tic counter and sleeping (C: i_timer.c).
 use crate::game::GameState;
 use crate::types::*;
-pub fn I_GetTicks(g: &mut GameState) -> i32 {
+pub fn get_ticks(g: &mut GameState) -> i32 {
     g.host.ticks_ms() as i32
 }
-pub fn I_GetTime(g: &mut GameState) -> i32 {
-    let mut ticks: u32;
-    ticks = I_GetTicks(g) as u32;
+pub fn get_time(g: &mut GameState) -> i32 {
+    let mut ticks: u32 = get_ticks(g) as u32;
     if g.i_timer.basetime == 0_u32 {
         g.i_timer.basetime = ticks;
     }
     ticks = ticks.wrapping_sub(g.i_timer.basetime);
     ticks.wrapping_mul(TICRATE as u32).wrapping_div(1000_u32) as i32
 }
-pub fn I_GetTimeMS(g: &mut GameState) -> i32 {
-    let ticks: u32 = I_GetTicks(g) as u32;
+pub fn get_time_ms(g: &mut GameState) -> i32 {
+    let ticks: u32 = get_ticks(g) as u32;
     if g.i_timer.basetime == 0_u32 {
         g.i_timer.basetime = ticks;
     }
     ticks.wrapping_sub(g.i_timer.basetime) as i32
 }
-pub fn I_Sleep(g: &mut GameState, ms: i32) {
+pub fn i_sleep(g: &mut GameState, ms: i32) {
     g.host.sleep_ms(ms as u32);
 }
-pub fn I_InitTimer() {}
+pub fn init_timer() {}
 
 pub struct ITimerState {
     pub basetime: u32,

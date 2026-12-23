@@ -1,17 +1,17 @@
 //! Ceiling movers: crushers and raising/lowering ceilings (C: p_ceilng.c).
-use crate::p_floor::T_MovePlane;
-use crate::p_spec::{P_FindHighestCeilingSurrounding, P_FindSectorFromLineTag};
-use crate::p_tick::{P_AddSpecial, P_RemoveSpecial, P_SetStasis};
-use crate::s_sound::{S_StartSound, SoundOrigin};
+use crate::p_floor::think_move_plane;
+use crate::p_spec::{find_highest_ceiling_surrounding, find_sector_from_line_tag};
+use crate::p_tick::{add_special, remove_special, set_stasis};
+use crate::s_sound::{s_start_sound, SoundOrigin};
 use crate::sim::Sim;
 use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;
-pub fn T_MoveCeiling(g: &mut Sim, ceiling: SpecialRef) {
-    let res: result_e;
+pub fn think_move_ceiling(g: &mut Sim, ceiling: SpecialRef) {
+    let res: ResultKind;
     match g.world.thinkers.ceiling(ceiling).direction {
         1 => {
-            res = T_MovePlane(
+            res = think_move_plane(
                 g,
                 g.world.thinkers.ceiling(ceiling).sector,
                 g.world.thinkers.ceiling(ceiling).speed,
@@ -22,40 +22,36 @@ pub fn T_MoveCeiling(g: &mut Sim, ceiling: SpecialRef) {
             );
             if g.world.thinkers.leveltime & 7 == 0 {
                 match g.world.thinkers.ceiling(ceiling).type_0 {
-                    silentCrushAndRaise => {}
+                    SilentCrushAndRaise => {}
                     _ => {
-                        S_StartSound(
+                        s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.ceiling(ceiling).sector),
-                            sfx_stnmov,
+                            SFX_STNMOV,
                         );
                     }
                 }
             }
-            if res == pastdest {
-                let current_block_7: u64 = match g.world.thinkers.ceiling(ceiling).type_0 {
-                    raiseToHighest => {
-                        P_RemoveActiveCeiling(g, ceiling);
-                        10599921512955367680
-                    }
-                    silentCrushAndRaise => {
-                        S_StartSound(
+            if res == Pastdest {
+                match g.world.thinkers.ceiling(ceiling).type_0 {
+                    RaiseToHighest => remove_active_ceiling(g, ceiling),
+                    SilentCrushAndRaise => {
+                        s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.ceiling(ceiling).sector),
-                            sfx_pstop,
+                            SFX_PSTOP,
                         );
-                        17225282106077580266
+                        g.world.thinkers.ceiling_mut(ceiling).direction = -1;
                     }
-                    fastCrushAndRaise | crushAndRaise => 17225282106077580266,
-                    _ => 10599921512955367680,
-                };
-                if current_block_7 == 17225282106077580266 {
-                    g.world.thinkers.ceiling_mut(ceiling).direction = -1;
+                    FastCrushAndRaise | CrushAndRaise => {
+                        g.world.thinkers.ceiling_mut(ceiling).direction = -1;
+                    }
+                    _ => {}
                 }
             }
         }
         -1 => {
-            res = T_MovePlane(
+            res = think_move_plane(
                 g,
                 g.world.thinkers.ceiling(ceiling).sector,
                 g.world.thinkers.ceiling(ceiling).speed,
@@ -66,51 +62,39 @@ pub fn T_MoveCeiling(g: &mut Sim, ceiling: SpecialRef) {
             );
             if g.world.thinkers.leveltime & 7 == 0 {
                 match g.world.thinkers.ceiling(ceiling).type_0 {
-                    silentCrushAndRaise => {}
+                    SilentCrushAndRaise => {}
                     _ => {
-                        S_StartSound(
+                        s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.ceiling(ceiling).sector),
-                            sfx_stnmov,
+                            SFX_STNMOV,
                         );
                     }
                 }
             }
-            if res == pastdest {
-                let mut current_block_19: u64;
+            if res == Pastdest {
+                let kind = g.world.thinkers.ceiling(ceiling).type_0;
+                if kind == SilentCrushAndRaise {
+                    s_start_sound(
+                        g,
+                        SoundOrigin::sector(g.world.thinkers.ceiling(ceiling).sector),
+                        SFX_PSTOP,
+                    );
+                }
+                match kind {
+                    SilentCrushAndRaise | CrushAndRaise | FastCrushAndRaise => {
+                        let ceiling = g.world.thinkers.ceiling_mut(ceiling);
+                        if kind != FastCrushAndRaise {
+                            ceiling.speed = Fixed(CEILSPEED);
+                        }
+                        ceiling.direction = 1;
+                    }
+                    LowerAndCrush | LowerToFloor => remove_active_ceiling(g, ceiling),
+                    _ => {}
+                }
+            } else if res == Crushed {
                 match g.world.thinkers.ceiling(ceiling).type_0 {
-                    silentCrushAndRaise => {
-                        S_StartSound(
-                            g,
-                            SoundOrigin::sector(g.world.thinkers.ceiling(ceiling).sector),
-                            sfx_pstop,
-                        );
-                        current_block_19 = 6238849917041036143;
-                    }
-                    crushAndRaise => {
-                        current_block_19 = 6238849917041036143;
-                    }
-                    fastCrushAndRaise => {
-                        current_block_19 = 12984810581895796367;
-                    }
-                    lowerAndCrush | lowerToFloor => {
-                        P_RemoveActiveCeiling(g, ceiling);
-                        current_block_19 = 16924917904204750491;
-                    }
-                    _ => {
-                        current_block_19 = 16924917904204750491;
-                    }
-                }
-                if current_block_19 == 6238849917041036143 {
-                    g.world.thinkers.ceiling_mut(ceiling).speed = Fixed(CEILSPEED);
-                    current_block_19 = 12984810581895796367;
-                }
-                if current_block_19 == 12984810581895796367 {
-                    g.world.thinkers.ceiling_mut(ceiling).direction = 1;
-                }
-            } else if res == crushed {
-                match g.world.thinkers.ceiling(ceiling).type_0 {
-                    silentCrushAndRaise | crushAndRaise | lowerAndCrush => {
+                    SilentCrushAndRaise | CrushAndRaise | LowerAndCrush => {
                         g.world.thinkers.ceiling_mut(ceiling).speed = Fixed(CEILSPEED / 8);
                     }
                     _ => {}
@@ -120,36 +104,32 @@ pub fn T_MoveCeiling(g: &mut Sim, ceiling: SpecialRef) {
         _ => {}
     };
 }
-pub fn EV_DoCeiling(g: &mut Sim, line: LineRef, type_0: ceiling_e) -> i32 {
-    let mut secnum: Option<SectorRef>;
-    let mut rtn: i32;
-    let mut sec: SectorRef;
-    let mut ceiling: SpecialRef;
-    secnum = None;
-    rtn = 0;
+pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> i32 {
+    let mut secnum: Option<SectorRef> = None;
+    let mut rtn: i32 = 0;
     if matches!(
         type_0,
-        crushAndRaise | fastCrushAndRaise | silentCrushAndRaise
+        CrushAndRaise | FastCrushAndRaise | SilentCrushAndRaise
     ) {
-        P_ActivateInStasisCeiling(g, line);
+        activate_in_stasis_ceiling(g, line);
     }
     loop {
-        secnum = P_FindSectorFromLineTag(g, line, secnum);
+        secnum = find_sector_from_line_tag(g, line, secnum);
         let Some(found) = secnum else {
             break;
         };
-        sec = found;
+        let sec: SectorRef = found;
         if !sec.get(&g.world.level).specialdata.is_none() {
             continue;
         }
         rtn = 1;
-        ceiling = P_AddSpecial::<ceiling_t>(g);
+        let ceiling: SpecialRef = add_special::<CeilingType>(g);
         sec.get_mut(&mut g.world.level).specialdata = ceiling;
         g.world.thinkers.ceiling_mut(ceiling).sector = sec;
         g.world.thinkers.ceiling_mut(ceiling).crush = false;
 
-        let current_block_26: u64 = match type_0 {
-            fastCrushAndRaise => {
+        match type_0 {
+            FastCrushAndRaise => {
                 g.world.thinkers.ceiling_mut(ceiling).crush = true;
                 g.world.thinkers.ceiling_mut(ceiling).topheight =
                     sec.get(&g.world.level).ceilingheight;
@@ -157,39 +137,36 @@ pub fn EV_DoCeiling(g: &mut Sim, line: LineRef, type_0: ceiling_e) -> i32 {
                     sec.get(&g.world.level).floorheight + 8 * FRACUNIT;
                 g.world.thinkers.ceiling_mut(ceiling).direction = -1;
                 g.world.thinkers.ceiling_mut(ceiling).speed = Fixed(CEILSPEED * 2);
-                7056779235015430508
             }
-            silentCrushAndRaise | crushAndRaise => {
-                g.world.thinkers.ceiling_mut(ceiling).crush = true;
-                g.world.thinkers.ceiling_mut(ceiling).topheight =
-                    sec.get(&g.world.level).ceilingheight;
-                15397886692596416018
+            SilentCrushAndRaise | CrushAndRaise | LowerAndCrush | LowerToFloor => {
+                if matches!(type_0, SilentCrushAndRaise | CrushAndRaise) {
+                    g.world.thinkers.ceiling_mut(ceiling).crush = true;
+                    g.world.thinkers.ceiling_mut(ceiling).topheight =
+                        sec.get(&g.world.level).ceilingheight;
+                }
+                g.world.thinkers.ceiling_mut(ceiling).bottomheight =
+                    sec.get(&g.world.level).floorheight;
+                if type_0 != LowerToFloor {
+                    g.world.thinkers.ceiling_mut(ceiling).bottomheight += 8 * FRACUNIT;
+                }
+                g.world.thinkers.ceiling_mut(ceiling).direction = -1;
+                g.world.thinkers.ceiling_mut(ceiling).speed = Fixed(CEILSPEED);
             }
-            lowerAndCrush | lowerToFloor => 15397886692596416018,
-            raiseToHighest => {
+            RaiseToHighest => {
                 g.world.thinkers.ceiling_mut(ceiling).topheight =
-                    P_FindHighestCeilingSurrounding(g, sec);
+                    find_highest_ceiling_surrounding(g, sec);
                 g.world.thinkers.ceiling_mut(ceiling).direction = 1;
                 g.world.thinkers.ceiling_mut(ceiling).speed = Fixed(CEILSPEED);
-                7056779235015430508
             }
         };
-        if current_block_26 == 15397886692596416018 {
-            g.world.thinkers.ceiling_mut(ceiling).bottomheight =
-                sec.get(&g.world.level).floorheight;
-            if type_0 != lowerToFloor {
-                g.world.thinkers.ceiling_mut(ceiling).bottomheight += 8 * FRACUNIT;
-            }
-            g.world.thinkers.ceiling_mut(ceiling).direction = -1;
-            g.world.thinkers.ceiling_mut(ceiling).speed = Fixed(CEILSPEED);
-        }
+
         g.world.thinkers.ceiling_mut(ceiling).tag = sec.get(&g.world.level).tag;
         g.world.thinkers.ceiling_mut(ceiling).type_0 = type_0;
-        P_AddActiveCeiling(g, ceiling);
+        add_active_ceiling(g, ceiling);
     }
     rtn
 }
-pub fn P_AddActiveCeiling(g: &mut Sim, c: SpecialRef) {
+pub fn add_active_ceiling(g: &mut Sim, c: SpecialRef) {
     for i in 0..MAXCEILINGS {
         if g.world.ceilings.activeceilings[i].is_none() {
             g.world.ceilings.activeceilings[i] = c;
@@ -197,7 +174,7 @@ pub fn P_AddActiveCeiling(g: &mut Sim, c: SpecialRef) {
         }
     }
 }
-pub fn P_RemoveActiveCeiling(g: &mut Sim, c: SpecialRef) {
+pub fn remove_active_ceiling(g: &mut Sim, c: SpecialRef) {
     let mut i: usize = 0;
     while i < MAXCEILINGS {
         if g.world.ceilings.activeceilings[i] == c {
@@ -207,7 +184,7 @@ pub fn P_RemoveActiveCeiling(g: &mut Sim, c: SpecialRef) {
                 .sector)
                 .get_mut(&mut g.world.level)
                 .specialdata = SpecialRef::NONE;
-            P_RemoveSpecial(g, c);
+            remove_special(g, c);
             g.world.ceilings.activeceilings[i] = SpecialRef::NONE;
             break;
         } else {
@@ -215,7 +192,7 @@ pub fn P_RemoveActiveCeiling(g: &mut Sim, c: SpecialRef) {
         }
     }
 }
-pub fn P_ActivateInStasisCeiling(g: &mut Sim, line: LineRef) {
+pub fn activate_in_stasis_ceiling(g: &mut Sim, line: LineRef) {
     for i in 0..MAXCEILINGS {
         if !g.world.ceilings.activeceilings[i].is_none()
             && g.world
@@ -237,13 +214,12 @@ pub fn P_ActivateInStasisCeiling(g: &mut Sim, line: LineRef) {
                 .thinkers
                 .ceiling(g.world.ceilings.activeceilings[i])
                 .olddirection;
-            P_SetStasis(g, g.world.ceilings.activeceilings[i], false);
+            set_stasis(g, g.world.ceilings.activeceilings[i], false);
         }
     }
 }
-pub fn EV_CeilingCrushStop(g: &mut Sim, line: LineRef) -> i32 {
-    let mut rtn: i32;
-    rtn = 0;
+pub fn ev_ceiling_crush_stop(g: &mut Sim, line: LineRef) -> i32 {
+    let mut rtn: i32 = 0;
     for i in 0..MAXCEILINGS {
         if !g.world.ceilings.activeceilings[i].is_none()
             && g.world
@@ -265,7 +241,7 @@ pub fn EV_CeilingCrushStop(g: &mut Sim, line: LineRef) -> i32 {
                 .thinkers
                 .ceiling(g.world.ceilings.activeceilings[i])
                 .direction;
-            P_SetStasis(g, g.world.ceilings.activeceilings[i], true);
+            set_stasis(g, g.world.ceilings.activeceilings[i], true);
             g.world
                 .thinkers
                 .ceiling_mut(g.world.ceilings.activeceilings[i])
@@ -286,3 +262,5 @@ impl PCeilngState {
         }
     }
 }
+
+pub const CEILSPEED: i32 = FRACUNIT.0;

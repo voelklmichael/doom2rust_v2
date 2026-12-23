@@ -1,23 +1,23 @@
 //! BSP traversal and wall/sector clipping for rendering (C: r_bsp.c).
-use crate::r_main::{R_PointOnSide, R_PointToAngle};
-use crate::r_plane::{R_FindPlane, NOPLANE};
-use crate::r_segs::R_StoreWallRange;
-use crate::r_things::R_AddSprites;
+use crate::r_main::{point_on_side, point_to_angle};
+use crate::r_plane::{find_plane, NOPLANE};
+use crate::r_segs::store_wall_range;
+use crate::r_things::add_sprites;
 use crate::renderer::Scene;
 use crate::types::SegRef;
 use crate::types::*;
 use crate::types::{SideRef, SubsectorRef};
-pub fn R_ClearDrawSegs(s: &mut Scene) {
+pub fn clear_draw_segs(s: &mut Scene) {
     s.view.bsp.ds_p = 0;
 }
-pub fn R_ClipSolidWallSegment(s: &mut Scene, angle1: Angle, first: i32, last: i32) {
+pub fn clip_solid_wall_segment(s: &mut Scene, angle1: Angle, first: i32, last: i32) {
     let mut start = 0usize;
     while s.view.bsp.solidsegs[start].last < first - 1 {
         start += 1;
     }
     if first < s.view.bsp.solidsegs[start].first {
         if last < s.view.bsp.solidsegs[start].first - 1 {
-            R_StoreWallRange(s, angle1, first, last);
+            store_wall_range(s, angle1, first, last);
             let mut next = s.view.bsp.newend;
             s.view.bsp.newend += 1;
             while next != start {
@@ -29,7 +29,7 @@ pub fn R_ClipSolidWallSegment(s: &mut Scene, angle1: Angle, first: i32, last: i3
             return;
         }
         let f = s.view.bsp.solidsegs[start].first - 1;
-        R_StoreWallRange(s, angle1, first, f);
+        store_wall_range(s, angle1, first, f);
         s.view.bsp.solidsegs[start].first = first;
     }
     if last <= s.view.bsp.solidsegs[start].last {
@@ -42,7 +42,7 @@ pub fn R_ClipSolidWallSegment(s: &mut Scene, angle1: Angle, first: i32, last: i3
             s.view.bsp.solidsegs[next].last + 1,
             s.view.bsp.solidsegs[next + 1].first - 1,
         );
-        R_StoreWallRange(s, angle1, a, b);
+        store_wall_range(s, angle1, a, b);
         next += 1;
         if last <= s.view.bsp.solidsegs[next].last {
             s.view.bsp.solidsegs[start].last = s.view.bsp.solidsegs[next].last;
@@ -52,7 +52,7 @@ pub fn R_ClipSolidWallSegment(s: &mut Scene, angle1: Angle, first: i32, last: i3
     }
     if !merged {
         let a = s.view.bsp.solidsegs[next].last + 1;
-        R_StoreWallRange(s, angle1, a, last);
+        store_wall_range(s, angle1, a, last);
         s.view.bsp.solidsegs[start].last = last;
     }
     if next == start {
@@ -69,18 +69,18 @@ pub fn R_ClipSolidWallSegment(s: &mut Scene, angle1: Angle, first: i32, last: i3
     }
     s.view.bsp.newend = start + 1;
 }
-pub fn R_ClipPassWallSegment(s: &mut Scene, angle1: Angle, first: i32, last: i32) {
+pub fn clip_pass_wall_segment(s: &mut Scene, angle1: Angle, first: i32, last: i32) {
     let mut start = 0usize;
     while s.view.bsp.solidsegs[start].last < first - 1 {
         start += 1;
     }
     if first < s.view.bsp.solidsegs[start].first {
         if last < s.view.bsp.solidsegs[start].first - 1 {
-            R_StoreWallRange(s, angle1, first, last);
+            store_wall_range(s, angle1, first, last);
             return;
         }
         let f = s.view.bsp.solidsegs[start].first - 1;
-        R_StoreWallRange(s, angle1, first, f);
+        store_wall_range(s, angle1, first, f);
     }
     if last <= s.view.bsp.solidsegs[start].last {
         return;
@@ -90,34 +90,30 @@ pub fn R_ClipPassWallSegment(s: &mut Scene, angle1: Angle, first: i32, last: i32
             s.view.bsp.solidsegs[start].last + 1,
             s.view.bsp.solidsegs[start + 1].first - 1,
         );
-        R_StoreWallRange(s, angle1, a, b);
+        store_wall_range(s, angle1, a, b);
         start += 1;
         if last <= s.view.bsp.solidsegs[start].last {
             return;
         }
     }
     let a = s.view.bsp.solidsegs[start].last + 1;
-    R_StoreWallRange(s, angle1, a, last);
+    store_wall_range(s, angle1, a, last);
 }
-pub fn R_ClearClipSegs(s: &mut Scene) {
+pub fn clear_clip_segs(s: &mut Scene) {
     s.view.bsp.solidsegs[0_usize].first = -0x7fffffff_i32;
     s.view.bsp.solidsegs[0_usize].last = -1;
     s.view.bsp.solidsegs[1_usize].first = s.view.draw.viewwidth;
     s.view.bsp.solidsegs[1_usize].last = 0x7fffffff_i32;
     s.view.bsp.newend = 2;
 }
-pub fn R_AddLine(s: &mut Scene, line: SegRef) {
-    let mut angle1: Angle;
-    let mut angle2: Angle;
-
-    let mut tspan: Angle;
+pub fn add_line(s: &mut Scene, line: SegRef) {
     s.view.bsp.curline = line;
-    angle1 = R_PointToAngle(
+    let mut angle1: Angle = point_to_angle(
         &s.view.main,
         line.get(&s.level).v1.get(&s.level).x,
         line.get(&s.level).v1.get(&s.level).y,
     );
-    angle2 = R_PointToAngle(
+    let mut angle2: Angle = point_to_angle(
         &s.view.main,
         line.get(&s.level).v2.get(&s.level).x,
         line.get(&s.level).v2.get(&s.level).y,
@@ -129,7 +125,7 @@ pub fn R_AddLine(s: &mut Scene, line: SegRef) {
     let seg_angle1 = angle1;
     angle1 = angle1.wrapping_sub(s.view.main.viewangle);
     angle2 = angle2.wrapping_sub(s.view.main.viewangle);
-    tspan = angle1.wrapping_add(s.view.main.clipangle);
+    let mut tspan: Angle = angle1.wrapping_add(s.view.main.clipangle);
     if tspan > Angle(2).wrapping_mul(s.view.main.clipangle) {
         tspan = tspan.wrapping_sub(Angle(2).wrapping_mul(s.view.main.clipangle));
         if tspan >= span {
@@ -174,19 +170,12 @@ pub fn R_AddLine(s: &mut Scene, line: SegRef) {
         {
             return;
         }
-        R_ClipPassWallSegment(s, seg_angle1, x1, x2 - 1);
+        clip_pass_wall_segment(s, seg_angle1, x1, x2 - 1);
         return;
     }
-    R_ClipSolidWallSegment(s, seg_angle1, x1, x2 - 1);
+    clip_solid_wall_segment(s, seg_angle1, x1, x2 - 1);
 }
-pub fn R_CheckBBox(s: &mut Scene, bspcoord: [Fixed; 4]) -> bool {
-    let mut angle1: Angle;
-    let mut angle2: Angle;
-
-    let mut tspan: Angle;
-    let mut start: usize;
-
-    let mut sx2: i32;
+pub fn check_b_box(s: &mut Scene, bspcoord: [Fixed; 4]) -> bool {
     let boxx: i32 = if s.view.main.viewx <= bspcoord[(BOXLEFT as i32) as usize] {
         0
     } else if s.view.main.viewx < bspcoord[(BOXRIGHT as i32) as usize] {
@@ -209,13 +198,15 @@ pub fn R_CheckBBox(s: &mut Scene, bspcoord: [Fixed; 4]) -> bool {
     let y1: Fixed = bspcoord[(CHECKCOORD[boxpos as usize][1_usize]) as usize];
     let x2: Fixed = bspcoord[(CHECKCOORD[boxpos as usize][2_usize]) as usize];
     let y2: Fixed = bspcoord[(CHECKCOORD[boxpos as usize][3_usize]) as usize];
-    angle1 = R_PointToAngle(&s.view.main, x1, y1).wrapping_sub(s.view.main.viewangle);
-    angle2 = R_PointToAngle(&s.view.main, x2, y2).wrapping_sub(s.view.main.viewangle);
+    let mut angle1: Angle =
+        point_to_angle(&s.view.main, x1, y1).wrapping_sub(s.view.main.viewangle);
+    let mut angle2: Angle =
+        point_to_angle(&s.view.main, x2, y2).wrapping_sub(s.view.main.viewangle);
     let span: Angle = angle1.wrapping_sub(angle2);
     if span >= ANG180 {
         return true;
     }
-    tspan = angle1.wrapping_add(s.view.main.clipangle);
+    let mut tspan: Angle = angle1.wrapping_add(s.view.main.clipangle);
     if tspan > Angle(2).wrapping_mul(s.view.main.clipangle) {
         tspan = tspan.wrapping_sub(Angle(2).wrapping_mul(s.view.main.clipangle));
         if tspan >= span {
@@ -232,82 +223,76 @@ pub fn R_CheckBBox(s: &mut Scene, bspcoord: [Fixed; 4]) -> bool {
         angle2 = s.view.main.clipangle.wrapping_neg();
     }
     let sx1: i32 = s.view.main.viewangletox[angle1.wrapping_add(ANG90).fine()];
-    sx2 = s.view.main.viewangletox[angle2.wrapping_add(ANG90).fine()];
+    let mut sx2: i32 = s.view.main.viewangletox[angle2.wrapping_add(ANG90).fine()];
     if sx1 == sx2 {
         return false;
     }
     sx2 -= 1;
-    start = 0;
+    let mut start: usize = 0;
     while s.view.bsp.solidsegs[start].last < sx2 {
         start += 1;
     }
     !(sx1 >= s.view.bsp.solidsegs[start].first && sx2 <= s.view.bsp.solidsegs[start].last)
 }
-pub fn R_Subsector(s: &mut Scene, num: usize) {
-    let mut count: i32;
-    let mut line: SegRef;
-
+pub fn r_subsector(s: &mut Scene, num: usize) {
     if num >= s.level.numsubsectors {
-        {
-            let __a0 = &::alloc::format!(
+        panic!(
+            "{}",
+            &::alloc::format!(
                 "R_Subsector: ss {} with numss = {}",
                 num,
                 s.level.numsubsectors
-            );
-            panic!("{}", __a0);
-        };
+            )
+        );
     }
     s.view.main.sscount += 1;
     let sub: SubsectorRef = SubsectorRef(num);
     s.view.bsp.frontsector = sub.get(&s.level).sector;
-    count = sub.get(&s.level).numlines as i32;
-    line = SegRef(sub.get(&s.level).firstline as usize);
+    let mut count: i32 = sub.get(&s.level).numlines as i32;
+    let mut line: SegRef = SegRef(sub.get(&s.level).firstline as usize);
     if s.view.bsp.frontsector.get(&s.level).floorheight < s.view.main.viewz {
-        s.view.plane.floorplane = {
-            let __a0 = s.view.bsp.frontsector.get(&s.level).floorheight;
-            let __a1 = s.view.bsp.frontsector.get(&s.level).floorpic;
-            let __a2 = s.view.bsp.frontsector.get(&s.level).lightlevel;
-            R_FindPlane(s, __a0, __a1, __a2)
-        };
+        s.view.plane.floorplane = find_plane(
+            s,
+            s.view.bsp.frontsector.get(&s.level).floorheight,
+            s.view.bsp.frontsector.get(&s.level).floorpic,
+            s.view.bsp.frontsector.get(&s.level).lightlevel,
+        );
     } else {
         s.view.plane.floorplane = NOPLANE;
     }
     if s.view.bsp.frontsector.get(&s.level).ceilingheight > s.view.main.viewz
         || s.view.bsp.frontsector.get(&s.level).ceilingpic == s.view.sky.skyflatnum
     {
-        s.view.plane.ceilingplane = {
-            let __a0 = s.view.bsp.frontsector.get(&s.level).ceilingheight;
-            let __a1 = s.view.bsp.frontsector.get(&s.level).ceilingpic;
-            let __a2 = s.view.bsp.frontsector.get(&s.level).lightlevel;
-            R_FindPlane(s, __a0, __a1, __a2)
-        };
+        s.view.plane.ceilingplane = find_plane(
+            s,
+            s.view.bsp.frontsector.get(&s.level).ceilingheight,
+            s.view.bsp.frontsector.get(&s.level).ceilingpic,
+            s.view.bsp.frontsector.get(&s.level).lightlevel,
+        );
     } else {
         s.view.plane.ceilingplane = NOPLANE;
     }
-    {
-        let __a0 = s.view.bsp.frontsector;
-        R_AddSprites(s, __a0);
-    };
+    add_sprites(s, s.view.bsp.frontsector);
     while count != 0 {
         count -= 1;
-        R_AddLine(s, line);
+        add_line(s, line);
         line = SegRef(line.0 + 1);
     }
 }
-pub fn R_RenderBSPNode(s: &mut Scene, bspnum: i32) {
+pub fn render_bsp_node(s: &mut Scene, bspnum: i32) {
     if bspnum & NF_SUBSECTOR != 0 {
         if bspnum == -1 {
-            R_Subsector(s, 0);
+            r_subsector(s, 0);
         } else {
-            R_Subsector(s, (bspnum & !NF_SUBSECTOR) as usize);
+            r_subsector(s, (bspnum & !NF_SUBSECTOR) as usize);
         }
         return;
     }
     let bsp = s.level.nodes[bspnum as usize];
-    let side = R_PointOnSide(s.view.main.viewx, s.view.main.viewy, &bsp);
-    R_RenderBSPNode(s, bsp.children[side as usize] as i32);
-    if R_CheckBBox(s, bsp.bbox[(side ^ 1) as usize]) {
-        R_RenderBSPNode(s, bsp.children[(side ^ 1) as usize] as i32);
+    let side = point_on_side(s.view.main.viewx, s.view.main.viewy, &bsp);
+    render_bsp_node(s, bsp.children[side as usize] as i32);
+    if check_b_box(s, bsp.bbox[(side ^ 1) as usize]) {
+        render_bsp_node(s, bsp.children[(side ^ 1) as usize] as i32);
     }
 }
 
@@ -316,10 +301,10 @@ pub struct RBspState {
     pub linedef: LineRef,
     pub frontsector: SectorRef,
     pub backsector: SectorRef,
-    pub drawsegs: [drawseg_t; 256],
+    pub drawsegs: [Drawseg; 256],
     pub ds_p: usize,
     pub newend: usize,
-    pub solidsegs: [cliprange_t; 32],
+    pub solidsegs: [Cliprange; 32],
 
     pub curline: SegRef,
 }
@@ -330,7 +315,7 @@ impl RBspState {
             linedef: LineRef::NONE,
             frontsector: SectorRef::NONE,
             backsector: SectorRef::NONE,
-            drawsegs: [drawseg_s {
+            drawsegs: [Drawseg {
                 curline: SegRef::NONE,
                 x1: 0,
                 x2: 0,
@@ -346,7 +331,7 @@ impl RBspState {
             }; 256],
             ds_p: 0,
             newend: 0,
-            solidsegs: [cliprange_t { first: 0, last: 0 }; 32],
+            solidsegs: [Cliprange { first: 0, last: 0 }; 32],
 
             curline: SegRef::NONE,
         }
@@ -367,3 +352,25 @@ pub static CHECKCOORD: [[i32; 4]; 12] = [
     [2, 1, 3, 0],
     [0; 4],
 ];
+
+#[derive(Copy, Clone)]
+pub struct Drawseg {
+    pub curline: SegRef,
+    pub x1: i32,
+    pub x2: i32,
+    pub scale1: Fixed,
+    pub scale2: Fixed,
+    pub scalestep: Fixed,
+    pub silhouette: i32,
+    pub bsilheight: Fixed,
+    pub tsilheight: Fixed,
+    /// offsets into `RPlaneState::clipmem` of column 0 (CLIP_NULL for none)
+    pub sprtopclip: isize,
+    pub sprbottomclip: isize,
+    pub maskedtexturecol: isize,
+}
+#[derive(Copy, Clone)]
+pub struct Cliprange {
+    pub first: i32,
+    pub last: i32,
+}

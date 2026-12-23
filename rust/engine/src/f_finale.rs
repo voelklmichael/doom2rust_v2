@@ -3,72 +3,69 @@ use crate::game::GameState;
 use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::r_data::rd_i32;
-use crate::s_sound::{S_ChangeMusic, S_StartMusic, S_StartSoundNoOrigin};
+use crate::s_sound::{change_music, start_music, start_sound_no_origin};
 use crate::types::*;
-use crate::v_video::{V_DrawPatch, V_DrawPatchFlipped};
-use crate::w_wad::W_LumpVecName;
-use crate::w_wad::{patch_width, PatchH, W_Patch, W_PatchNum};
-pub fn F_StartFinale(g: &mut GameState) {
-    let mut i: usize;
-    g.requests.gameaction = ga_nothing;
-    g.g_game.gamestate = GS_FINALE;
+use crate::v_video::{draw_patch_flipped, v_draw_patch};
+use crate::w_wad::lump_vec_name;
+use crate::w_wad::{patch_num, patch_width, w_patch, PatchH};
+pub fn start_finale(g: &mut GameState) {
+    g.requests.gameaction = GaNothing;
+    g.g_game.gamestate = GsFinale;
     g.g_game.viewactive = false;
     g.ui.automap.automapactive = false;
-    if (if g.doomstat.gamemission == pack_chex {
-        doom
-    } else if g.doomstat.gamemission == pack_hacx {
-        doom2
+    if (if g.doomstat.gamemission == PackChex {
+        Doom
+    } else if g.doomstat.gamemission == PackHacx {
+        Doom2
     } else {
         g.doomstat.gamemission
-    }) == doom
+    }) == Doom
     {
-        S_ChangeMusic(g, mus_victor, true);
+        change_music(g, MUS_VICTOR, true);
     } else {
-        S_ChangeMusic(g, mus_read_m, true);
+        change_music(g, MUS_READ_M, true);
     }
-    i = 0_usize;
-    while i < ::core::mem::size_of::<[textscreen_t; 22]>()
-        .wrapping_div(::core::mem::size_of::<textscreen_t>())
+    for i in 0_usize
+        ..::core::mem::size_of::<[Textscreen; 22]>()
+            .wrapping_div(::core::mem::size_of::<Textscreen>())
     {
         let screen = &mut g.ui.finale.textscreens[i];
-        if g.doomstat.gameversion == exe_chex && screen.mission == doom {
+        if g.doomstat.gameversion == ExeChex && screen.mission == Doom {
             screen.level = 5;
         }
-        if (if g.doomstat.gamemission == pack_chex {
-            doom
-        } else if g.doomstat.gamemission == pack_hacx {
-            doom2
+        if (if g.doomstat.gamemission == PackChex {
+            Doom
+        } else if g.doomstat.gamemission == PackHacx {
+            Doom2
         } else {
             g.doomstat.gamemission
         }) == screen.mission
-            && ((if g.doomstat.gamemission == pack_chex {
-                doom
-            } else if g.doomstat.gamemission == pack_hacx {
-                doom2
+            && ((if g.doomstat.gamemission == PackChex {
+                Doom
+            } else if g.doomstat.gamemission == PackHacx {
+                Doom2
             } else {
                 g.doomstat.gamemission
-            }) != doom
+            }) != Doom
                 || g.rules.gameepisode == screen.episode)
             && g.rules.gamemap == screen.level
         {
             g.ui.finale.finaletext = screen.text;
             g.ui.finale.finaleflat = screen.background;
         }
-        i = i.wrapping_add(1);
     }
-    g.ui.finale.finalestage = F_STAGE_TEXT;
+    g.ui.finale.finalestage = FStageText;
     g.ui.finale.finalecount = 0_u32;
 }
-pub fn F_Responder(g: &mut Overlay, event: &Event) -> bool {
-    if g.ui.finale.finalestage == F_STAGE_CAST {
-        return F_CastResponder(g, event);
+pub fn f_responder(g: &mut Overlay, event: &Event) -> bool {
+    if g.ui.finale.finalestage == FStageCast {
+        return cast_responder(g, event);
     }
     false
 }
-pub fn F_Ticker(g: &mut Overlay) {
-    let mut i: usize;
-    if g.doomstat.gamemode == commercial && g.ui.finale.finalecount > 50_u32 {
-        i = 0_usize;
+pub fn f_ticker(g: &mut Overlay) {
+    if g.doomstat.gamemode == Commercial && g.ui.finale.finalecount > 50_u32 {
+        let mut i: usize = 0_usize;
         while i < MAXPLAYERS {
             if g.world.roster.players[i].cmd.buttons != 0 {
                 break;
@@ -77,21 +74,21 @@ pub fn F_Ticker(g: &mut Overlay) {
         }
         if i < MAXPLAYERS {
             if g.rules.gamemap == 30 {
-                F_StartCast(g);
+                start_cast(g);
             } else {
-                g.requests.gameaction = ga_worlddone;
+                g.requests.gameaction = GaWorlddone;
             }
         }
     }
     g.ui.finale.finalecount = g.ui.finale.finalecount.wrapping_add(1);
-    if g.ui.finale.finalestage == F_STAGE_CAST {
-        F_CastTicker(g);
+    if g.ui.finale.finalestage == FStageCast {
+        cast_ticker(g);
         return;
     }
-    if g.doomstat.gamemode == commercial {
+    if g.doomstat.gamemode == Commercial {
         return;
     }
-    if g.ui.finale.finalestage == F_STAGE_TEXT
+    if g.ui.finale.finalestage == FStageText
         && g.ui.finale.finalecount as usize
             > g.ui
                 .finale
@@ -101,36 +98,31 @@ pub fn F_Ticker(g: &mut Overlay) {
                 .wrapping_add(TEXTWAIT as usize)
     {
         g.ui.finale.finalecount = 0_u32;
-        g.ui.finale.finalestage = F_STAGE_ARTSCREEN;
-        g.d_main.wipegamestate = GS_FORCE_WIPE;
+        g.ui.finale.finalestage = FStageArtscreen;
+        g.d_main.wipegamestate = GsForceWipe;
         if g.rules.gameepisode == 3 {
-            S_StartMusic(g, mus_bunny);
+            start_music(g, MUS_BUNNY);
         }
     }
 }
-pub fn F_TextWrite(g: &mut Overlay) {
+pub fn text_write(g: &mut Overlay) {
     let _x: i32 = 0;
     let _y: i32 = 0;
-    let mut w: i32;
-    let mut count: i32;
     let mut ch = g.ui.finale.finaletext.bytes();
-    let mut c: i32;
-    let mut cx: i32;
-    let mut cy: i32;
-    let src = W_LumpVecName(&g.w_wad, g.ui.finale.finaleflat);
+    let src = lump_vec_name(&g.w_wad, g.ui.finale.finaleflat);
     for y in 0..SCREENHEIGHT as usize {
         for x in 0..SCREENWIDTH as usize {
             g.i_video.video[y * SCREENWIDTH as usize + x] = src[((y & 63) << 6) + (x & 63)];
         }
     }
-    cx = 10;
-    cy = 10;
-    count = (g.ui.finale.finalecount as i32 - 10) / TEXTSPEED;
+    let mut cx: i32 = 10;
+    let mut cy: i32 = 10;
+    let mut count: i32 = (g.ui.finale.finalecount as i32 - 10) / TEXTSPEED;
     if count < 0 {
         count = 0;
     }
     while count != 0 {
-        c = match ch.next() {
+        let mut c: i32 = match ch.next() {
             Some(b) => b as i32,
             None => break,
         };
@@ -142,42 +134,38 @@ pub fn F_TextWrite(g: &mut Overlay) {
             if !(0..=HU_FONTSIZE).contains(&c) {
                 cx += 4;
             } else {
-                w = patch_width(&g.w_wad, g.ui.hud.hu_font[c as usize]);
+                let w: i32 = patch_width(&g.w_wad, g.ui.hud.hu_font[c as usize]);
                 if cx + w > SCREENWIDTH {
                     break;
                 }
-                {
-                    let __a2 = g.ui.hud.hu_font[c as usize];
-                    V_DrawPatch(g, cx, cy, __a2);
-                };
+                v_draw_patch(g, cx, cy, g.ui.hud.hu_font[c as usize]);
                 cx += w;
             }
         }
         count -= 1;
     }
 }
-pub fn F_StartCast(g: &mut Overlay) {
-    g.d_main.wipegamestate = GS_FORCE_WIPE;
+pub fn start_cast(g: &mut Overlay) {
+    g.d_main.wipegamestate = GsForceWipe;
     g.ui.finale.castnum = 0;
     g.ui.finale.caststate = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seestate;
-    g.ui.finale.casttics = g.info.states[g.ui.finale.caststate as usize].tics;
+    g.ui.finale.casttics = g.info.states[g.ui.finale.caststate].tics;
     g.ui.finale.castdeath = false;
-    g.ui.finale.finalestage = F_STAGE_CAST;
+    g.ui.finale.finalestage = FStageCast;
     g.ui.finale.castframes = 0;
     g.ui.finale.castonmelee = 0;
     g.ui.finale.castattacking = false;
-    S_ChangeMusic(g, mus_evil, true);
+    change_music(g, MUS_EVIL, true);
 }
-pub fn F_CastTicker(g: &mut Overlay) {
-    let mut current_block: u64;
-    let st: statenum_t;
-    let sfx: sfxenum_t;
+pub fn cast_ticker(g: &mut Overlay) {
     g.ui.finale.casttics -= 1;
     if g.ui.finale.casttics > 0 {
         return;
     }
-    if g.info.states[g.ui.finale.caststate as usize].tics == -1
-        || g.info.states[g.ui.finale.caststate as usize].nextstate == S_NULL
+    // whether the cast member goes back to walking
+    let mut stop_attack = false;
+    if g.info.states[g.ui.finale.caststate].tics == -1
+        || g.info.states[g.ui.finale.caststate].nextstate == S_NULL
     {
         g.ui.finale.castnum += 1;
         g.ui.finale.castdeath = false;
@@ -185,82 +173,44 @@ pub fn F_CastTicker(g: &mut Overlay) {
             g.ui.finale.castnum = 0;
         }
         if g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seesound != 0 {
-            {
-                let __a1 = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seesound;
-                S_StartSoundNoOrigin(g, __a1);
-            };
+            start_sound_no_origin(
+                g,
+                g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seesound,
+            );
         }
         g.ui.finale.caststate = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seestate;
         g.ui.finale.castframes = 0;
-        current_block = 1356832168064818221;
     } else if g.ui.finale.caststate == S_PLAY_ATK1 {
-        current_block = 9192626021345379930;
+        stop_attack = true;
     } else {
-        st = g.info.states[g.ui.finale.caststate as usize].nextstate;
+        let st = g.info.states[g.ui.finale.caststate].nextstate;
         g.ui.finale.caststate = st;
         g.ui.finale.castframes += 1;
-        match st {
-            154 => {
-                sfx = sfx_dshtgn;
-            }
-            185 => {
-                sfx = sfx_pistol;
-            }
-            218 => {
-                sfx = sfx_shotgn;
-            }
-            256 => {
-                sfx = sfx_vilatk;
-            }
-            336 => {
-                sfx = sfx_skeswg;
-            }
-            338 => {
-                sfx = sfx_skepch;
-            }
-            340 => {
-                sfx = sfx_skeatk;
-            }
-            383 | 380 | 377 => {
-                sfx = sfx_firsht;
-            }
-            417..=419 => {
-                sfx = sfx_shotgn;
-            }
-            454 => {
-                sfx = sfx_claw;
-            }
-            486 => {
-                sfx = sfx_sgtatk;
-            }
-            538 | 567 | 505 => {
-                sfx = sfx_firsht;
-            }
-            590 => {
-                sfx = sfx_sklatk;
-            }
-            616 | 617 => {
-                sfx = sfx_shotgn;
-            }
-            648 => {
-                sfx = sfx_plasma;
-            }
-            685 | 687 | 689 => {
-                sfx = sfx_rlaunc;
-            }
-            710 => {
-                sfx = sfx_sklatk;
-            }
-            _ => {
-                sfx = 0;
-            }
-        }
+        let sfx: Sfxenum = match st {
+            154 => SFX_DSHTGN,
+            185 => SFX_PISTOL,
+            218 => SFX_SHOTGN,
+            256 => SFX_VILATK,
+            336 => SFX_SKESWG,
+            338 => SFX_SKEPCH,
+            340 => SFX_SKEATK,
+            383 | 380 | 377 => SFX_FIRSHT,
+            417..=419 => SFX_SHOTGN,
+            454 => SFX_CLAW,
+            486 => SFX_SGTATK,
+            538 | 567 | 505 => SFX_FIRSHT,
+            590 => SFX_SKLATK,
+            616 | 617 => SFX_SHOTGN,
+            648 => SFX_PLASMA,
+            685 | 687 | 689 => SFX_RLAUNC,
+            710 => SFX_SKLATK,
+            _ => 0,
+        };
         if sfx != 0 {
-            S_StartSoundNoOrigin(g, sfx);
+            start_sound_no_origin(g, sfx);
         }
-        current_block = 1356832168064818221;
     }
-    if current_block == 1356832168064818221 {
+    if !stop_attack {
         if g.ui.finale.castframes == 12 {
             g.ui.finale.castattacking = true;
             if g.ui.finale.castonmelee != 0 {
@@ -281,30 +231,22 @@ pub fn F_CastTicker(g: &mut Overlay) {
                 }
             }
         }
-        if g.ui.finale.castattacking {
-            if g.ui.finale.castframes == 24
+        stop_attack = g.ui.finale.castattacking
+            && (g.ui.finale.castframes == 24
                 || g.ui.finale.caststate
-                    == g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seestate
-            {
-                current_block = 9192626021345379930;
-            } else {
-                current_block = 168769493162332264;
-            }
-        } else {
-            current_block = 168769493162332264;
-        }
+                    == g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seestate);
     }
-    if current_block == 9192626021345379930 {
+    if stop_attack {
         g.ui.finale.castattacking = false;
         g.ui.finale.castframes = 0;
         g.ui.finale.caststate = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seestate;
     }
-    g.ui.finale.casttics = g.info.states[g.ui.finale.caststate as usize].tics;
+    g.ui.finale.casttics = g.info.states[g.ui.finale.caststate].tics;
     if g.ui.finale.casttics == -1 {
         g.ui.finale.casttics = 15;
     }
 }
-pub fn F_CastResponder(g: &mut Overlay, ev: &Event) -> bool {
+pub fn cast_responder(g: &mut Overlay, ev: &Event) -> bool {
     if !matches!(*ev, Event::KeyDown { .. }) {
         return false;
     }
@@ -313,18 +255,18 @@ pub fn F_CastResponder(g: &mut Overlay, ev: &Event) -> bool {
     }
     g.ui.finale.castdeath = true;
     g.ui.finale.caststate = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].deathstate;
-    g.ui.finale.casttics = g.info.states[g.ui.finale.caststate as usize].tics;
+    g.ui.finale.casttics = g.info.states[g.ui.finale.caststate].tics;
     g.ui.finale.castframes = 0;
     g.ui.finale.castattacking = false;
     if g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].deathsound != 0 {
-        {
-            let __a1 = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].deathsound;
-            S_StartSoundNoOrigin(g, __a1);
-        };
+        start_sound_no_origin(
+            g,
+            g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].deathsound,
+        );
     }
     true
 }
-pub fn F_CastPrint(g: &mut Overlay, text: &str) {
+pub fn cast_print(g: &mut Overlay, text: &str) {
     let mut width: i32 = 0;
     for b in text.bytes() {
         let c = crate::cstr::toupper(b as i32) - HU_FONTSTART;
@@ -341,40 +283,29 @@ pub fn F_CastPrint(g: &mut Overlay, text: &str) {
             cx += 4;
         } else {
             let w = patch_width(&g.w_wad, g.ui.hud.hu_font[c as usize]);
-            {
-                let __a2 = g.ui.hud.hu_font[c as usize];
-                V_DrawPatch(g, cx, 180, __a2);
-            };
+            v_draw_patch(g, cx, 180, g.ui.hud.hu_font[c as usize]);
             cx += w;
         }
     }
 }
-pub fn F_CastDrawer(g: &mut GameState) {
+pub fn cast_drawer(g: &mut GameState) {
+    v_draw_patch(g, 0, 0, w_patch(&g.w_wad, "BOSSBACK"));
     {
-        let __a2 = W_Patch(&g.w_wad, "BOSSBACK");
-        V_DrawPatch(g, 0, 0, __a2);
-    };
-    {
-        let __a0 = CASTORDER[g.ui.finale.castnum].name;
-        F_CastPrint(&mut g.overlay(), __a0);
-    };
-    let sprframe = g.renderer.things.sprites
-        [g.info.states[g.ui.finale.caststate as usize].sprite as usize]
-        .spriteframes
-        [(g.info.states[g.ui.finale.caststate as usize].frame & FF_FRAMEMASK) as usize];
+        let text = CASTORDER[g.ui.finale.castnum].name;
+        cast_print(&mut g.overlay(), text);
+    }
+    let sprframe = g.renderer.things.sprites[g.info.states[g.ui.finale.caststate].sprite]
+        .spriteframes[(g.info.states[g.ui.finale.caststate].frame & FF_FRAMEMASK) as usize];
     let lump: i32 = sprframe.lump[0] as i32;
     let flip = sprframe.flip[0];
-    let patch: PatchH = {
-        let __a0 = lump + g.assets.firstspritelump;
-        W_PatchNum(&g.w_wad, __a0)
-    };
+    let patch: PatchH = patch_num(&g.w_wad, lump + g.assets.firstspritelump);
     if flip {
-        V_DrawPatchFlipped(g, 160, 170, patch);
+        draw_patch_flipped(g, 160, 170, patch);
     } else {
-        V_DrawPatch(g, 160, 170, patch);
+        v_draw_patch(g, 160, 170, patch);
     };
 }
-pub fn F_DrawPatchCol(g: &mut Overlay, x: i32, patch: PatchH, col: i32) {
+pub fn draw_patch_col(g: &mut Overlay, x: i32, patch: PatchH, col: i32) {
     let data = &g.w_wad.lumps[patch.0 as usize].data;
     let video = &mut g.i_video.video;
     let mut p = rd_i32(data, 8 + 4 * col as usize) as usize;
@@ -387,34 +318,29 @@ pub fn F_DrawPatchCol(g: &mut Overlay, x: i32, patch: PatchH, col: i32) {
         p += length + 4;
     }
 }
-pub fn F_BunnyScroll(g: &mut Overlay) {
-    let mut scrolled: i32;
-
+pub fn bunny_scroll(g: &mut Overlay) {
     let mut stage: i32;
-    let p1: PatchH = W_Patch(&g.w_wad, "PFUB2");
-    let p2: PatchH = W_Patch(&g.w_wad, "PFUB1");
-    scrolled = 320 - (g.ui.finale.finalecount as i32 - 230) / 2;
+    let p1: PatchH = w_patch(&g.w_wad, "PFUB2");
+    let p2: PatchH = w_patch(&g.w_wad, "PFUB1");
+    let mut scrolled: i32 = 320 - (g.ui.finale.finalecount as i32 - 230) / 2;
     scrolled = scrolled.clamp(0, 320);
     for x in 0..SCREENWIDTH {
         if x + scrolled < 320 {
-            F_DrawPatchCol(g, x, p1, x + scrolled);
+            draw_patch_col(g, x, p1, x + scrolled);
         } else {
-            F_DrawPatchCol(g, x, p2, x + scrolled - 320);
+            draw_patch_col(g, x, p2, x + scrolled - 320);
         }
     }
     if g.ui.finale.finalecount < 1130_u32 {
         return;
     }
     if g.ui.finale.finalecount < 1180_u32 {
-        {
-            let __a2 = W_Patch(&g.w_wad, "END0");
-            V_DrawPatch(
-                g,
-                (SCREENWIDTH - 13 * 8) / 2,
-                (SCREENHEIGHT - 8 * 8) / 2,
-                __a2,
-            );
-        };
+        v_draw_patch(
+            g,
+            (SCREENWIDTH - 13 * 8) / 2,
+            (SCREENHEIGHT - 8 * 8) / 2,
+            w_patch(&g.w_wad, "END0"),
+        );
         g.ui.finale.laststage = 0;
         return;
     }
@@ -427,28 +353,25 @@ pub fn F_BunnyScroll(g: &mut Overlay) {
         stage = 6;
     }
     if stage > g.ui.finale.laststage {
-        S_StartSoundNoOrigin(g, sfx_pistol);
+        start_sound_no_origin(g, SFX_PISTOL);
         g.ui.finale.laststage = stage;
     }
     let name_s: String = ::alloc::format!("END{}", stage);
-    {
-        let __a2 = W_Patch(&g.w_wad, &name_s);
-        V_DrawPatch(
-            g,
-            (SCREENWIDTH - 13 * 8) / 2,
-            (SCREENHEIGHT - 8 * 8) / 2,
-            __a2,
-        );
-    };
+    v_draw_patch(
+        g,
+        (SCREENWIDTH - 13 * 8) / 2,
+        (SCREENHEIGHT - 8 * 8) / 2,
+        w_patch(&g.w_wad, &name_s),
+    );
 }
-fn F_ArtScreenDrawer(g: &mut Overlay) {
-    let lumpname: &str;
+fn art_screen_drawer(g: &mut Overlay) {
     if g.rules.gameepisode == 3 {
-        F_BunnyScroll(g);
+        bunny_scroll(g);
     } else {
+        let lumpname: &str;
         match g.rules.gameepisode {
             1 => {
-                if g.doomstat.gamemode == retail {
+                if g.doomstat.gamemode == Retail {
                     lumpname = "CREDIT";
                 } else {
                     lumpname = "HELP2";
@@ -462,37 +385,34 @@ fn F_ArtScreenDrawer(g: &mut Overlay) {
             }
             _ => return,
         }
-        {
-            let __a2 = W_Patch(&g.w_wad, lumpname);
-            V_DrawPatch(g, 0, 0, __a2);
-        };
+        v_draw_patch(g, 0, 0, w_patch(&g.w_wad, lumpname));
     };
 }
-pub fn F_Drawer(g: &mut GameState) {
+pub fn f_drawer(g: &mut GameState) {
     match g.ui.finale.finalestage {
-        F_STAGE_CAST => {
-            F_CastDrawer(g);
+        FStageCast => {
+            cast_drawer(g);
         }
-        F_STAGE_TEXT => {
-            F_TextWrite(&mut g.overlay());
+        FStageText => {
+            text_write(&mut g.overlay());
         }
-        F_STAGE_ARTSCREEN => {
-            F_ArtScreenDrawer(&mut g.overlay());
+        FStageArtscreen => {
+            art_screen_drawer(&mut g.overlay());
         }
     };
 }
 
 pub struct FFinaleState {
     laststage: i32,
-    finalestage: finalestage_t,
+    finalestage: Finalestage,
     finalecount: u32,
-    textscreens: [textscreen_t; 22],
+    textscreens: [Textscreen; 22],
     finaletext: &'static str,
     finaleflat: &'static str,
 
     castnum: usize,
     casttics: i32,
-    caststate: statenum_t,
+    caststate: Statenum,
     castdeath: bool,
     castframes: i32,
     castonmelee: i32,
@@ -502,158 +422,158 @@ impl FFinaleState {
     pub const fn new() -> Self {
         Self {
             laststage: 0,
-            finalestage: F_STAGE_TEXT,
+            finalestage: FStageText,
             finalecount: 0,
             textscreens: [
-                textscreen_t {
-                    mission: doom,
+                Textscreen {
+                    mission: Doom,
                     episode: 1,
                     level: 8,
                     background: "FLOOR4_8",
                     text: E1TEXT,
                 },
-                textscreen_t {
-                    mission: doom,
+                Textscreen {
+                    mission: Doom,
                     episode: 2,
                     level: 8,
                     background: "SFLR6_1",
                     text: E2TEXT,
                 },
-                textscreen_t {
-                    mission: doom,
+                Textscreen {
+                    mission: Doom,
                     episode: 3,
                     level: 8,
                     background: "MFLR8_4",
                     text: E3TEXT,
                 },
-                textscreen_t {
-                    mission: doom,
+                Textscreen {
+                    mission: Doom,
                     episode: 4,
                     level: 8,
                     background: "MFLR8_3",
                     text: E4TEXT,
                 },
-                textscreen_t {
-                    mission: doom2,
+                Textscreen {
+                    mission: Doom2,
                     episode: 1,
                     level: 6,
                     background: "SLIME16",
                     text: C1TEXT,
                 },
-                textscreen_t {
-                    mission: doom2,
+                Textscreen {
+                    mission: Doom2,
                     episode: 1,
                     level: 11,
                     background: "RROCK14",
                     text: C2TEXT,
                 },
-                textscreen_t {
-                    mission: doom2,
+                Textscreen {
+                    mission: Doom2,
                     episode: 1,
                     level: 20,
                     background: "RROCK07",
                     text: C3TEXT,
                 },
-                textscreen_t {
-                    mission: doom2,
+                Textscreen {
+                    mission: Doom2,
                     episode: 1,
                     level: 30,
                     background: "RROCK17",
                     text: C4TEXT,
                 },
-                textscreen_t {
-                    mission: doom2,
+                Textscreen {
+                    mission: Doom2,
                     episode: 1,
                     level: 15,
                     background: "RROCK13",
                     text: C5TEXT,
                 },
-                textscreen_t {
-                    mission: doom2,
+                Textscreen {
+                    mission: Doom2,
                     episode: 1,
                     level: 31,
                     background: "RROCK19",
                     text: C6TEXT,
                 },
-                textscreen_t {
-                    mission: pack_tnt,
+                Textscreen {
+                    mission: PackTnt,
                     episode: 1,
                     level: 6,
                     background: "SLIME16",
                     text: T1TEXT,
                 },
-                textscreen_t {
-                    mission: pack_tnt,
+                Textscreen {
+                    mission: PackTnt,
                     episode: 1,
                     level: 11,
                     background: "RROCK14",
                     text: T2TEXT,
                 },
-                textscreen_t {
-                    mission: pack_tnt,
+                Textscreen {
+                    mission: PackTnt,
                     episode: 1,
                     level: 20,
                     background: "RROCK07",
                     text: T3TEXT,
                 },
-                textscreen_t {
-                    mission: pack_tnt,
+                Textscreen {
+                    mission: PackTnt,
                     episode: 1,
                     level: 30,
                     background: "RROCK17",
                     text: T4TEXT,
                 },
-                textscreen_t {
-                    mission: pack_tnt,
+                Textscreen {
+                    mission: PackTnt,
                     episode: 1,
                     level: 15,
                     background: "RROCK13",
                     text: T5TEXT,
                 },
-                textscreen_t {
-                    mission: pack_tnt,
+                Textscreen {
+                    mission: PackTnt,
                     episode: 1,
                     level: 31,
                     background: "RROCK19",
                     text: T6TEXT,
                 },
-                textscreen_t {
-                    mission: pack_plut,
+                Textscreen {
+                    mission: PackPlut,
                     episode: 1,
                     level: 6,
                     background: "SLIME16",
                     text: P1TEXT,
                 },
-                textscreen_t {
-                    mission: pack_plut,
+                Textscreen {
+                    mission: PackPlut,
                     episode: 1,
                     level: 11,
                     background: "RROCK14",
                     text: P2TEXT,
                 },
-                textscreen_t {
-                    mission: pack_plut,
+                Textscreen {
+                    mission: PackPlut,
                     episode: 1,
                     level: 20,
                     background: "RROCK07",
                     text: P3TEXT,
                 },
-                textscreen_t {
-                    mission: pack_plut,
+                Textscreen {
+                    mission: PackPlut,
                     episode: 1,
                     level: 30,
                     background: "RROCK17",
                     text: P4TEXT,
                 },
-                textscreen_t {
-                    mission: pack_plut,
+                Textscreen {
+                    mission: PackPlut,
                     episode: 1,
                     level: 15,
                     background: "RROCK13",
                     text: P5TEXT,
                 },
-                textscreen_t {
-                    mission: pack_plut,
+                Textscreen {
+                    mission: PackPlut,
                     episode: 1,
                     level: 31,
                     background: "RROCK19",
@@ -674,77 +594,144 @@ impl FFinaleState {
     }
 }
 
-pub static CASTORDER: [castinfo_t; 18] = [
-    castinfo_t {
+pub static CASTORDER: [Castinfo; 18] = [
+    Castinfo {
         name: CC_ZOMBIE,
-        type_0: MT_POSSESSED,
+        type_0: MtPossessed,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_SHOTGUN,
-        type_0: MT_SHOTGUY,
+        type_0: MtShotguy,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_HEAVY,
-        type_0: MT_CHAINGUY,
+        type_0: MtChainguy,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_IMP,
-        type_0: MT_TROOP,
+        type_0: MtTroop,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_DEMON,
-        type_0: MT_SERGEANT,
+        type_0: MtSergeant,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_LOST,
-        type_0: MT_SKULL,
+        type_0: MtSkull,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_CACO,
-        type_0: MT_HEAD,
+        type_0: MtHead,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_HELL,
-        type_0: MT_KNIGHT,
+        type_0: MtKnight,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_BARON,
-        type_0: MT_BRUISER,
+        type_0: MtBruiser,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_ARACH,
-        type_0: MT_BABY,
+        type_0: MtBaby,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_PAIN,
-        type_0: MT_PAIN,
+        type_0: MtPain,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_REVEN,
-        type_0: MT_UNDEAD,
+        type_0: MtUndead,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_MANCU,
-        type_0: MT_FATSO,
+        type_0: MtFatso,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_ARCH,
-        type_0: MT_VILE,
+        type_0: MtVile,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_SPIDER,
-        type_0: MT_SPIDER,
+        type_0: MtSpider,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_CYBER,
-        type_0: MT_CYBORG,
+        type_0: MtCyborg,
     },
-    castinfo_t {
+    Castinfo {
         name: CC_HERO,
-        type_0: MT_PLAYER,
+        type_0: MtPlayer,
     },
-    castinfo_t {
+    Castinfo {
         name: "",
-        type_0: MT_PLAYER,
+        type_0: MtPlayer,
     },
 ];
+
+pub const MUS_READ_M: usize = 65;
+pub const MUS_EVIL: usize = 63;
+pub const MUS_VICTOR: usize = 31;
+pub const MUS_BUNNY: usize = 30;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum Finalestage {
+    FStageText = 0,
+    FStageArtscreen = 1,
+    FStageCast = 2,
+}
+impl Finalestage {}
+pub use Finalestage::*;
+#[derive(Copy, Clone)]
+pub struct Textscreen {
+    pub mission: GameMission,
+    pub episode: usize,
+    pub level: usize,
+    pub background: &'static str,
+    pub text: &'static str,
+}
+#[derive(Copy, Clone)]
+pub struct Castinfo {
+    pub name: &'static str,
+    pub type_0: Mobjtype,
+}
+pub const E1TEXT: &str = "Once you beat the big badasses and\nclean out the moon base you're supposed\nto win, aren't you? Aren't you? Where's\nyour fat reward and ticket home? What\nthe hell is this? It's not supposed to\nend this way!\n\nIt stinks like rotten meat, but looks\nlike the lost Deimos base.  Looks like\nyou're stuck on The Shores of Hell.\nThe only way out is through.\n\nTo continue the DOOM experience, play\nThe Shores of Hell and its amazing\nsequel, Inferno!\n";
+pub const E2TEXT: &str = "You've done it! The hideous cyber-\ndemon lord that ruled the lost Deimos\nmoon base has been slain and you\nare triumphant! But ... where are\nyou? You clamber to the edge of the\nmoon and look down to see the awful\ntruth.\n\nDeimos floats above Hell itself!\nYou've never heard of anyone escaping\nfrom Hell, but you'll make the bastards\nsorry they ever heard of you! Quickly,\nyou rappel down to  the surface of\nHell.\n\nNow, it's on to the final chapter of\nDOOM! -- Inferno.";
+pub const E3TEXT: &str = "The loathsome spiderdemon that\nmasterminded the invasion of the moon\nbases and caused so much death has had\nits ass kicked for all time.\n\nA hidden doorway opens and you enter.\nYou've proven too tough for Hell to\ncontain, and now Hell at last plays\nfair -- for you emerge from the door\nto see the green fields of Earth!\nHome at last.\n\nYou wonder what's been happening on\nEarth while you were battling evil\nunleashed. It's good that no Hell-\nspawn could have come through that\ndoor with you ...";
+pub const E4TEXT: &str = "the spider mastermind must have sent forth\nits legions of hellspawn before your\nfinal confrontation with that terrible\nbeast from hell.  but you stepped forward\nand brought forth eternal damnation and\nsuffering upon the horde as a true hero\nwould in the face of something so evil.\n\nbesides, someone was gonna pay for what\nhappened to daisy, your pet rabbit.\n\nbut now, you see spread before you more\npotential pain and gibbitude as a nation\nof demons run amok among our cities.\n\nnext stop, hell on earth!";
+pub const C1TEXT: &str = "YOU HAVE ENTERED DEEPLY INTO THE INFESTED\nSTARPORT. BUT SOMETHING IS WRONG. THE\nMONSTERS HAVE BROUGHT THEIR OWN REALITY\nWITH THEM, AND THE STARPORT'S TECHNOLOGY\nIS BEING SUBVERTED BY THEIR PRESENCE.\n\nAHEAD, YOU SEE AN OUTPOST OF HELL, A\nFORTIFIED ZONE. IF YOU CAN GET PAST IT,\nYOU CAN PENETRATE INTO THE HAUNTED HEART\nOF THE STARBASE AND FIND THE CONTROLLING\nSWITCH WHICH HOLDS EARTH'S POPULATION\nHOSTAGE.";
+pub const C2TEXT: &str = "YOU HAVE WON! YOUR VICTORY HAS ENABLED\nHUMANKIND TO EVACUATE EARTH AND ESCAPE\nTHE NIGHTMARE.  NOW YOU ARE THE ONLY\nHUMAN LEFT ON THE FACE OF THE PLANET.\nCANNIBAL MUTATIONS, CARNIVOROUS ALIENS,\nAND EVIL SPIRITS ARE YOUR ONLY NEIGHBORS.\nYOU SIT BACK AND WAIT FOR DEATH, CONTENT\nTHAT YOU HAVE SAVED YOUR SPECIES.\n\nBUT THEN, EARTH CONTROL BEAMS DOWN A\nMESSAGE FROM SPACE: \"SENSORS HAVE LOCATED\nTHE SOURCE OF THE ALIEN INVASION. IF YOU\nGO THERE, YOU MAY BE ABLE TO BLOCK THEIR\nENTRY.  THE ALIEN BASE IS IN THE HEART OF\nYOUR OWN HOME CITY, NOT FAR FROM THE\nSTARPORT.\" SLOWLY AND PAINFULLY YOU GET\nUP AND RETURN TO THE FRAY.";
+pub const C3TEXT: &str = "YOU ARE AT THE CORRUPT HEART OF THE CITY,\nSURROUNDED BY THE CORPSES OF YOUR ENEMIES.\nYOU SEE NO WAY TO DESTROY THE CREATURES'\nENTRYWAY ON THIS SIDE, SO YOU CLENCH YOUR\nTEETH AND PLUNGE THROUGH IT.\n\nTHERE MUST BE A WAY TO CLOSE IT ON THE\nOTHER SIDE. WHAT DO YOU CARE IF YOU'VE\nGOT TO GO THROUGH HELL TO GET TO IT?";
+pub const C4TEXT: &str = "THE HORRENDOUS VISAGE OF THE BIGGEST\nDEMON YOU'VE EVER SEEN CRUMBLES BEFORE\nYOU, AFTER YOU PUMP YOUR ROCKETS INTO\nHIS EXPOSED BRAIN. THE MONSTER SHRIVELS\nUP AND DIES, ITS THRASHING LIMBS\nDEVASTATING UNTOLD MILES OF HELL'S\nSURFACE.\n\nYOU'VE DONE IT. THE INVASION IS OVER.\nEARTH IS SAVED. HELL IS A WRECK. YOU\nWONDER WHERE BAD FOLKS WILL GO WHEN THEY\nDIE, NOW. WIPING THE SWEAT FROM YOUR\nFOREHEAD YOU BEGIN THE LONG TREK BACK\nHOME. REBUILDING EARTH OUGHT TO BE A\nLOT MORE FUN THAN RUINING IT WAS.\n";
+pub const C5TEXT: &str = "CONGRATULATIONS, YOU'VE FOUND THE SECRET\nLEVEL! LOOKS LIKE IT'S BEEN BUILT BY\nHUMANS, RATHER THAN DEMONS. YOU WONDER\nWHO THE INMATES OF THIS CORNER OF HELL\nWILL BE.";
+pub const C6TEXT: &str = "CONGRATULATIONS, YOU'VE FOUND THE\nSUPER SECRET LEVEL!  YOU'D BETTER\nBLAZE THROUGH THIS ONE!\n";
+pub const P1TEXT: &str = "You gloat over the steaming carcass of the\nGuardian.  With its death, you've wrested\nthe Accelerator from the stinking claws\nof Hell.  You relax and glance around the\nroom.  Damn!  There was supposed to be at\nleast one working prototype, but you can't\nsee it. The demons must have taken it.\n\nYou must find the prototype, or all your\nstruggles will have been wasted. Keep\nmoving, keep fighting, keep killing.\nOh yes, keep living, too.";
+pub const P2TEXT: &str = "Even the deadly Arch-Vile labyrinth could\nnot stop you, and you've gotten to the\nprototype Accelerator which is soon\nefficiently and permanently deactivated.\n\nYou're good at that kind of thing.";
+pub const P3TEXT: &str = "You've bashed and battered your way into\nthe heart of the devil-hive.  Time for a\nSearch-and-Destroy mission, aimed at the\nGatekeeper, whose foul offspring is\ncascading to Earth.  Yeah, he's bad. But\nyou know who's worse!\n\nGrinning evilly, you check your gear, and\nget ready to give the bastard a little Hell\nof your own making!";
+pub const P4TEXT: &str = "The Gatekeeper's evil face is splattered\nall over the place.  As its tattered corpse\ncollapses, an inverted Gate forms and\nsucks down the shards of the last\nprototype Accelerator, not to mention the\nfew remaining demons.  You're done. Hell\nhas gone back to pounding bad dead folks \ninstead of good live ones.  Remember to\ntell your grandkids to put a rocket\nlauncher in your coffin. If you go to Hell\nwhen you die, you'll need it for some\nfinal cleaning-up ...";
+pub const P5TEXT: &str = "You've found the second-hardest level we\ngot. Hope you have a saved game a level or\ntwo previous.  If not, be prepared to die\naplenty. For master marines only.";
+pub const P6TEXT: &str = "Betcha wondered just what WAS the hardest\nlevel we had ready for ya?  Now you know.\nNo one gets out alive.";
+pub const T1TEXT: &str = "You've fought your way out of the infested\nexperimental labs.   It seems that UAC has\nonce again gulped it down.  With their\nhigh turnover, it must be hard for poor\nold UAC to buy corporate health insurance\nnowadays..\n\nAhead lies the military complex, now\nswarming with diseased horrors hot to get\ntheir teeth into you. With luck, the\ncomplex still has some warlike ordnance\nlaying around.";
+pub const T2TEXT: &str = "You hear the grinding of heavy machinery\nahead.  You sure hope they're not stamping\nout new hellspawn, but you're ready to\nream out a whole herd if you have to.\nThey might be planning a blood feast, but\nyou feel about as mean as two thousand\nmaniacs packed into one mad killer.\n\nYou don't plan to go down easy.";
+pub const T3TEXT: &str = "The vista opening ahead looks real damn\nfamiliar. Smells familiar, too -- like\nfried excrement. You didn't like this\nplace before, and you sure as hell ain't\nplanning to like it now. The more you\nbrood on it, the madder you get.\nHefting your gun, an evil grin trickles\nonto your face. Time to take some names.";
+pub const T4TEXT: &str = "Suddenly, all is silent, from one horizon\nto the other. The agonizing echo of Hell\nfades away, the nightmare sky turns to\nblue, the heaps of monster corpses start \nto evaporate along with the evil stench \nthat filled the air. Jeeze, maybe you've\ndone it. Have you really won?\n\nSomething rumbles in the distance.\nA blue light begins to glow inside the\nruined skull of the demon-spitter.";
+pub const T5TEXT: &str = "What now? Looks totally different. Kind\nof like King Tut's condo. Well,\nwhatever's here can't be any worse\nthan usual. Can it?  Or maybe it's best\nto let sleeping gods lie..";
+pub const T6TEXT: &str = "Time for a vacation. You've burst the\nbowels of hell and by golly you're ready\nfor a break. You mutter to yourself,\nMaybe someone else can kick Hell's ass\nnext time around. Ahead lies a quiet town,\nwith peaceful flowing water, quaint\nbuildings, and presumably no Hellspawn.\n\nAs you step off the transport, you hear\nthe stomp of a cyberdemon's iron shoe.";
+pub const CC_ZOMBIE: &str = "ZOMBIEMAN";
+pub const CC_SHOTGUN: &str = "SHOTGUN GUY";
+pub const CC_HEAVY: &str = "HEAVY WEAPON DUDE";
+pub const CC_IMP: &str = "IMP";
+pub const CC_DEMON: &str = "DEMON";
+pub const CC_LOST: &str = "LOST SOUL";
+pub const CC_CACO: &str = "CACODEMON";
+pub const CC_HELL: &str = "HELL KNIGHT";
+pub const CC_BARON: &str = "BARON OF HELL";
+pub const CC_ARACH: &str = "ARACHNOTRON";
+pub const CC_PAIN: &str = "PAIN ELEMENTAL";
+pub const CC_REVEN: &str = "REVENANT";
+pub const CC_MANCU: &str = "MANCUBUS";
+pub const CC_ARCH: &str = "ARCH-VILE";
+pub const CC_SPIDER: &str = "THE SPIDER MASTERMIND";
+pub const CC_CYBER: &str = "THE CYBERDEMON";
+pub const CC_HERO: &str = "OUR HERO";
+pub const TEXTSPEED: i32 = 3;
+pub const TEXTWAIT: i32 = 250;

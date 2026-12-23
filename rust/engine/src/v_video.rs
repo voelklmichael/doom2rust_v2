@@ -1,12 +1,12 @@
 //! Video helpers: patch drawing, blocks, screen buffers (C: v_video.c).
 use crate::game::GameState;
-use crate::i_system::I_Error;
-use crate::i_video::I_GetPaletteIndex;
-use crate::m_misc::M_FileExists;
+use crate::i_system::i_error;
+use crate::i_video::get_palette_index;
+use crate::m_misc::m_file_exists;
 use crate::prelude::*;
 use crate::r_data::{rd_i16, rd_i32};
 use crate::types::*;
-use crate::w_wad::{PatchH, WWadState, W_GetNumForName, W_LumpData};
+use crate::w_wad::{get_num_for_name, lump_data, PatchH, WWadState};
 
 /// The buffer the V_Draw* functions write to.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -42,7 +42,7 @@ fn byte_at(d: &[u8], i: usize) -> u8 {
     d.get(i).copied().unwrap_or(0)
 }
 /// Copies a `width` x `height` rectangle from the screen-sized buffer at address `source` to the current destination buffer.
-pub fn V_CopyRect<G: Canvas>(
+pub fn copy_rect<G: Canvas>(
     cv: &mut G,
     srcx: i32,
     srcy: i32,
@@ -155,17 +155,17 @@ fn draw_patch<G: Canvas>(cv: &mut G, mut x: i32, mut y: i32, patch: PatchH, flip
         }
     }
 }
-pub fn V_DrawPatch<G: Canvas>(cv: &mut G, x: i32, y: i32, patch: PatchH) {
+pub fn v_draw_patch<G: Canvas>(cv: &mut G, x: i32, y: i32, patch: PatchH) {
     draw_patch(cv, x, y, patch, false);
 }
-pub fn V_DrawPatchFlipped<G: Canvas>(cv: &mut G, x: i32, y: i32, patch: PatchH) {
+pub fn draw_patch_flipped<G: Canvas>(cv: &mut G, x: i32, y: i32, patch: PatchH) {
     draw_patch(cv, x, y, patch, true);
 }
-pub fn V_DrawPatchDirect<G: Canvas>(cv: &mut G, x: i32, y: i32, patch: PatchH) {
-    V_DrawPatch(cv, x, y, patch);
+pub fn draw_patch_direct<G: Canvas>(cv: &mut G, x: i32, y: i32, patch: PatchH) {
+    v_draw_patch(cv, x, y, patch);
 }
 /// Copies a `width` x `height` block (tightly packed, at address `src`) to the current destination buffer.
-pub fn V_DrawBlock<G: Canvas>(cv: &mut G, x: i32, y: i32, width: i32, height: i32, src: &[u8]) {
+pub fn draw_block<G: Canvas>(cv: &mut G, x: i32, y: i32, width: i32, height: i32, src: &[u8]) {
     let (video, screens, _) = cv.parts();
     if x < 0 || x + width > SCREENWIDTH || y < 0 || y + height > SCREENHEIGHT {
         panic!("Bad V_DrawBlock");
@@ -188,7 +188,7 @@ pub fn V_DrawBlock<G: Canvas>(cv: &mut G, x: i32, y: i32, width: i32, height: i3
         }
     }
 }
-pub fn V_DrawFilledBox<G: Canvas>(cv: &mut G, x: i32, y: i32, w: i32, h: i32, c: i32) {
+pub fn draw_filled_box<G: Canvas>(cv: &mut G, x: i32, y: i32, w: i32, h: i32, c: i32) {
     let (video, _, _) = cv.parts();
     for y1 in 0..h {
         for x1 in 0..w {
@@ -198,7 +198,7 @@ pub fn V_DrawFilledBox<G: Canvas>(cv: &mut G, x: i32, y: i32, w: i32, h: i32, c:
         }
     }
 }
-pub fn V_DrawHorizLine<G: Canvas>(cv: &mut G, x: i32, y: i32, w: i32, c: i32) {
+pub fn draw_horiz_line<G: Canvas>(cv: &mut G, x: i32, y: i32, w: i32, c: i32) {
     let (video, _, _) = cv.parts();
     for x1 in 0..w {
         if let Some(px) = video.get_mut((SCREENWIDTH * y + x + x1) as usize) {
@@ -206,7 +206,7 @@ pub fn V_DrawHorizLine<G: Canvas>(cv: &mut G, x: i32, y: i32, w: i32, c: i32) {
         }
     }
 }
-pub fn V_DrawVertLine<G: Canvas>(cv: &mut G, x: i32, y: i32, h: i32, c: i32) {
+pub fn draw_vert_line<G: Canvas>(cv: &mut G, x: i32, y: i32, h: i32, c: i32) {
     let (video, _, _) = cv.parts();
     for y1 in 0..h {
         if let Some(px) = video.get_mut((SCREENWIDTH * (y + y1) + x) as usize) {
@@ -214,23 +214,23 @@ pub fn V_DrawVertLine<G: Canvas>(cv: &mut G, x: i32, y: i32, h: i32, c: i32) {
         }
     }
 }
-pub fn V_DrawBox<G: Canvas>(cv: &mut G, x: i32, y: i32, w: i32, h: i32, c: i32) {
-    V_DrawHorizLine(cv, x, y, w, c);
-    V_DrawHorizLine(cv, x, y + h - 1, w, c);
-    V_DrawVertLine(cv, x, y, h, c);
-    V_DrawVertLine(cv, x + w - 1, y, h, c);
+pub fn draw_box<G: Canvas>(cv: &mut G, x: i32, y: i32, w: i32, h: i32, c: i32) {
+    draw_horiz_line(cv, x, y, w, c);
+    draw_horiz_line(cv, x, y + h - 1, w, c);
+    draw_vert_line(cv, x, y, h, c);
+    draw_vert_line(cv, x + w - 1, y, h, c);
 }
-pub fn V_Init() {}
+pub fn v_init() {}
 /// Selects the buffer the V_Draw* functions write to.
-pub fn V_UseScreen<G: Canvas>(cv: &mut G, screen: Screen) {
+pub fn use_screen<G: Canvas>(cv: &mut G, screen: Screen) {
     let (_, screens, _) = cv.parts();
     screens.dest_screen = screen;
 }
-pub fn V_RestoreBuffer<G: Canvas>(cv: &mut G) {
+pub fn restore_buffer<G: Canvas>(cv: &mut G) {
     let (_, screens, _) = cv.parts();
     screens.dest_screen = Screen::Video;
 }
-fn WritePCXfile(
+fn write_pc_xfile(
     g: &mut GameState,
     filename: &str,
     data: &[u8],
@@ -262,34 +262,33 @@ fn WritePCXfile(
     out.extend_from_slice(&palette[..768]);
     g.host.write_file(filename, &out);
 }
-pub fn V_ScreenShot(g: &mut GameState) {
+pub fn v_screen_shot(g: &mut GameState) {
     let mut i: i32 = 0;
     let mut lbmname = String::new();
     while i <= 99 {
         lbmname = ::alloc::format!("DOOM{:02}.pcx", i);
-        if !M_FileExists(g, &lbmname) {
+        if !m_file_exists(g, &lbmname) {
             break;
         }
         i += 1;
     }
     if i == 100 {
-        I_Error(g, "V_ScreenShot: Couldn't create a PCX");
+        i_error(g, "V_ScreenShot: Couldn't create a PCX");
     }
-    let pl = W_GetNumForName(&g.w_wad, "PLAYPAL");
-    let palette = W_LumpData(&g.w_wad, pl as u32).to_vec();
+    let pl = get_num_for_name(&g.w_wad, "PLAYPAL");
+    let palette = lump_data(&g.w_wad, pl as u32).to_vec();
     let video = g.i_video.video.clone();
-    WritePCXfile(g, &lbmname, &video, SCREENWIDTH, SCREENHEIGHT, &palette);
+    write_pc_xfile(g, &lbmname, &video, SCREENWIDTH, SCREENHEIGHT, &palette);
 }
-pub fn V_DrawMouseSpeedBox(g: &mut GameState, speed: i32) {
+pub fn draw_mouse_speed_box(g: &mut GameState, speed: i32) {
     let mut original_speed: i32;
 
-    let mut linelen: i32;
-    let bgcolor: i32 = I_GetPaletteIndex(g, 0x77_i32, 0x77_i32, 0x77_i32);
-    let bordercolor: i32 = I_GetPaletteIndex(g, 0x55_i32, 0x55_i32, 0x55_i32);
-    let red: i32 = I_GetPaletteIndex(g, 0xff_i32, 0, 0);
-    let black: i32 = I_GetPaletteIndex(g, 0, 0, 0);
-    let yellow: i32 = I_GetPaletteIndex(g, 0xff_i32, 0xff_i32, 0);
-    let white: i32 = I_GetPaletteIndex(g, 0xff_i32, 0xff_i32, 0xff_i32);
+    let bgcolor: i32 = get_palette_index(g, 0x77_i32, 0x77_i32, 0x77_i32);
+    let bordercolor: i32 = get_palette_index(g, 0x55_i32, 0x55_i32, 0x55_i32);
+    let red: i32 = get_palette_index(g, 0xff_i32, 0, 0);
+    let black: i32 = get_palette_index(g, 0, 0, 0);
+    let yellow: i32 = get_palette_index(g, 0xff_i32, 0xff_i32, 0);
+    let white: i32 = get_palette_index(g, 0xff_i32, 0xff_i32, 0xff_i32);
     if crate::i_video::USEMOUSE == 0
         || ((crate::i_video::MOUSE_ACCELERATION - 1_f32) as f64).abs() < 0.01f64
     {
@@ -297,7 +296,7 @@ pub fn V_DrawMouseSpeedBox(g: &mut GameState, speed: i32) {
     }
     let box_x: i32 = SCREENWIDTH - MOUSE_SPEED_BOX_WIDTH - 10;
     let box_y: i32 = 15;
-    V_DrawFilledBox(
+    draw_filled_box(
         g,
         box_x,
         box_y,
@@ -305,7 +304,7 @@ pub fn V_DrawMouseSpeedBox(g: &mut GameState, speed: i32) {
         MOUSE_SPEED_BOX_HEIGHT,
         bgcolor,
     );
-    V_DrawBox(
+    draw_box(
         g,
         box_x,
         box_y,
@@ -321,13 +320,13 @@ pub fn V_DrawMouseSpeedBox(g: &mut GameState, speed: i32) {
         original_speed = (original_speed as f32 / crate::i_video::MOUSE_ACCELERATION) as i32;
         original_speed += crate::i_video::MOUSE_THRESHOLD;
     }
-    linelen = original_speed * redline_x / crate::i_video::MOUSE_THRESHOLD;
+    let mut linelen: i32 = original_speed * redline_x / crate::i_video::MOUSE_THRESHOLD;
     if linelen > MOUSE_SPEED_BOX_WIDTH - 1 {
         linelen = MOUSE_SPEED_BOX_WIDTH - 1;
     }
-    V_DrawHorizLine(g, box_x + 1, box_y + 4, MOUSE_SPEED_BOX_WIDTH - 2, black);
+    draw_horiz_line(g, box_x + 1, box_y + 4, MOUSE_SPEED_BOX_WIDTH - 2, black);
     if linelen < redline_x {
-        V_DrawHorizLine(
+        draw_horiz_line(
             g,
             box_x + 1,
             box_y + MOUSE_SPEED_BOX_HEIGHT / 2,
@@ -335,14 +334,14 @@ pub fn V_DrawMouseSpeedBox(g: &mut GameState, speed: i32) {
             white,
         );
     } else {
-        V_DrawHorizLine(
+        draw_horiz_line(
             g,
             box_x + 1,
             box_y + MOUSE_SPEED_BOX_HEIGHT / 2,
             redline_x,
             white,
         );
-        V_DrawHorizLine(
+        draw_horiz_line(
             g,
             box_x + redline_x,
             box_y + MOUSE_SPEED_BOX_HEIGHT / 2,
@@ -350,7 +349,7 @@ pub fn V_DrawMouseSpeedBox(g: &mut GameState, speed: i32) {
             yellow,
         );
     }
-    V_DrawVertLine(
+    draw_vert_line(
         g,
         box_x + redline_x,
         box_y + 1,
@@ -375,3 +374,6 @@ impl VVideoState {
         }
     }
 }
+
+pub const MOUSE_SPEED_BOX_WIDTH: i32 = 120;
+pub const MOUSE_SPEED_BOX_HEIGHT: i32 = 9;

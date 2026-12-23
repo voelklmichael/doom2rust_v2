@@ -2,7 +2,7 @@
 use crate::types::*;
 
 pub struct Requests {
-    pub gameaction: gameaction_t,
+    pub gameaction: Gameaction,
     pub secretexit: bool,
     /// The console player died: close the automap after this tic.
     pub stop_automap: bool,
@@ -10,7 +10,7 @@ pub struct Requests {
 impl Requests {
     pub const fn new() -> Self {
         Self {
-            gameaction: ga_nothing,
+            gameaction: GaNothing,
             secretexit: false,
             stop_automap: false,
         }

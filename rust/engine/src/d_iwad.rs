@@ -3,115 +3,115 @@ use crate::types::*;
 
 struct IwadInfo {
     name: &'static str,
-    mission: GameMission_t,
-    mode: GameMode_t,
+    mission: GameMission,
+    mode: GameMode,
     description: &'static str,
 }
 static IWADS: [IwadInfo; 14] = [
     IwadInfo {
         name: "doom2.wad",
-        mission: doom2,
-        mode: commercial,
+        mission: Doom2,
+        mode: Commercial,
         description: "Doom II",
     },
     IwadInfo {
         name: "plutonia.wad",
-        mission: pack_plut,
-        mode: commercial,
+        mission: PackPlut,
+        mode: Commercial,
         description: "Final Doom: Plutonia Experiment",
     },
     IwadInfo {
         name: "tnt.wad",
-        mission: pack_tnt,
-        mode: commercial,
+        mission: PackTnt,
+        mode: Commercial,
         description: "Final Doom: TNT: Evilution",
     },
     IwadInfo {
         name: "doom.wad",
-        mission: doom,
-        mode: retail,
+        mission: Doom,
+        mode: Retail,
         description: "Doom",
     },
     IwadInfo {
         name: "doom1.wad",
-        mission: doom,
-        mode: shareware,
+        mission: Doom,
+        mode: Shareware,
         description: "Doom Shareware",
     },
     IwadInfo {
         name: "chex.wad",
-        mission: pack_chex,
-        mode: shareware,
+        mission: PackChex,
+        mode: Shareware,
         description: "Chex Quest",
     },
     IwadInfo {
         name: "hacx.wad",
-        mission: pack_hacx,
-        mode: commercial,
+        mission: PackHacx,
+        mode: Commercial,
         description: "Hacx",
     },
     IwadInfo {
         name: "freedm.wad",
-        mission: doom2,
-        mode: commercial,
+        mission: Doom2,
+        mode: Commercial,
         description: "FreeDM",
     },
     IwadInfo {
         name: "freedoom2.wad",
-        mission: doom2,
-        mode: commercial,
+        mission: Doom2,
+        mode: Commercial,
         description: "Freedoom: Phase 2",
     },
     IwadInfo {
         name: "freedoom1.wad",
-        mission: doom,
-        mode: retail,
+        mission: Doom,
+        mode: Retail,
         description: "Freedoom: Phase 1",
     },
     IwadInfo {
         name: "heretic.wad",
-        mission: heretic,
-        mode: retail,
+        mission: Heretic,
+        mode: Retail,
         description: "Heretic",
     },
     IwadInfo {
         name: "heretic1.wad",
-        mission: heretic,
-        mode: shareware,
+        mission: Heretic,
+        mode: Shareware,
         description: "Heretic Shareware",
     },
     IwadInfo {
         name: "hexen.wad",
-        mission: hexen,
-        mode: commercial,
+        mission: Hexen,
+        mode: Commercial,
         description: "Hexen",
     },
     IwadInfo {
         name: "strife1.wad",
-        mission: strife,
-        mode: commercial,
+        mission: Strife,
+        mode: Commercial,
         description: "Strife",
     },
 ];
 /// The mission a known IWAD file name stands for (`none` if the name is not recognised).
-pub fn D_IdentifyIWADByName(name: &str) -> GameMission_t {
+pub fn identify_iwad_by_name(name: &str) -> GameMission {
     let name = name.rsplit('/').next().unwrap_or(name);
-    let mask = 1 << doom as i32
-        | 1 << doom2 as i32
-        | 1 << pack_tnt as i32
-        | 1 << pack_plut as i32
-        | 1 << pack_chex as i32
-        | 1 << pack_hacx as i32;
+    let mask = 1 << Doom as i32
+        | 1 << Doom2 as i32
+        | 1 << PackTnt as i32
+        | 1 << PackPlut as i32
+        | 1 << PackChex as i32
+        | 1 << PackHacx as i32;
     for w in IWADS.iter() {
         if 1 << w.mission as i32 & mask != 0 && name.eq_ignore_ascii_case(w.name) {
             return w.mission;
         }
     }
-    none
+    None_
 }
-pub fn D_SuggestGameName(mission: GameMission_t, mode: GameMode_t) -> &'static str {
+pub fn suggest_game_name(mission: GameMission, mode: GameMode) -> &'static str {
     IWADS
         .iter()
-        .find(|w| w.mission == mission && (mode == indetermined || w.mode == mode))
+        .find(|w| w.mission == mission && (mode == Indetermined || w.mode == mode))
         .map_or("Unknown game?", |w| w.description)
 }

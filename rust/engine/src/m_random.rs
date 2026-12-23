@@ -1,15 +1,15 @@
-//! Deterministic random number tables: P_Random/M_Random (C: m_random.c).
+//! Deterministic random number tables: p_random/random_2 (C: m_random.c).
 use crate::game::GameState;
 use crate::sim::Sim;
-pub fn P_Random(g: &mut Sim) -> i32 {
+pub fn p_random(g: &mut Sim) -> i32 {
     g.m_random.prndindex = (g.m_random.prndindex + 1) & 0xff_i32;
     RNDTABLE[g.m_random.prndindex as usize] as i32
 }
-pub fn M_Random(random: &mut MRandomState) -> i32 {
+pub fn random_2(random: &mut MRandomState) -> i32 {
     random.rndindex = (random.rndindex + 1) & 0xff_i32;
     RNDTABLE[random.rndindex as usize] as i32
 }
-pub fn M_ClearRandom(g: &mut GameState) {
+pub fn clear_random(g: &mut GameState) {
     g.m_random.prndindex = 0;
     g.m_random.rndindex = g.m_random.prndindex;
 }

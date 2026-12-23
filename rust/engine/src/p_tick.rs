@@ -1,14 +1,14 @@
 //! Thinker list and per-tic play simulation update (C: p_tick.c).
 use crate::game::GameState;
-use crate::p_ceilng::T_MoveCeiling;
-use crate::p_doors::T_VerticalDoor;
-use crate::p_floor::T_MoveFloor;
-use crate::p_lights::{T_FireFlicker, T_Glow, T_LightFlash, T_StrobeFlash};
-use crate::p_mobj::P_MobjThinker;
-use crate::p_mobj::P_RespawnSpecials;
-use crate::p_plats::T_PlatRaise;
-use crate::p_spec::P_UpdateSpecials;
-use crate::p_user::P_PlayerThink;
+use crate::p_ceilng::think_move_ceiling;
+use crate::p_doors::think_vertical_door;
+use crate::p_floor::think_move_floor;
+use crate::p_lights::{think_fire_flicker, think_glow, think_light_flash, think_strobe_flash};
+use crate::p_mobj::mobj_thinker;
+use crate::p_mobj::respawn_specials;
+use crate::p_plats::think_plat_raise;
+use crate::p_spec::update_specials;
+use crate::p_user::player_think;
 use crate::prelude::*;
 use crate::sim::AsSim;
 use crate::sim::Sim;
@@ -26,7 +26,7 @@ impl MobjRef {
         self.0 == 0
     }
     /// The referenced mobj, or null.
-    pub fn ptr(self, t: &PTickState) -> *mut mobj_t {
+    pub fn ptr(self, t: &PTickState) -> *mut MobjState {
         t.mobj_ptr(self)
     }
 }
@@ -36,28 +36,28 @@ impl MobjRef {
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub struct MobjId(pub u32);
 pub struct MobjEntry {
-    pub mobj: Box<mobj_t>,
+    pub mobj: Box<MobjState>,
 }
 /// One entry of the thinker list. Specials own their data; mobjs are still zone memory.
 pub enum Thinker {
-    /// Slot freed during `P_RunThinkers` (compacted away at the end of the run).
+    /// Slot freed during `run_thinkers` (compacted away at the end of the run).
     None,
     Mobj(MobjId),
-    Door(Box<vldoor_t>),
-    Floor(Box<floormove_t>),
-    Ceiling(Box<ceiling_t>),
-    Plat(Box<plat_t>),
-    FireFlicker(Box<fireflicker_t>),
-    LightFlash(Box<lightflash_t>),
-    Strobe(Box<strobe_t>),
-    Glow(Box<glow_t>),
+    Door(Box<VldoorType>),
+    Floor(Box<Floormove>),
+    Ceiling(Box<CeilingType>),
+    Plat(Box<PlatType>),
+    FireFlicker(Box<Fireflicker>),
+    LightFlash(Box<Lightflash>),
+    Strobe(Box<StrobeType>),
+    Glow(Box<GlowType>),
 }
 #[derive(Copy, Clone, PartialEq, Eq)]
 pub enum Sched {
     Active,
     /// In the list but not run (paused ceilings/plats; C: `function == NULL`).
     Stasis,
-    /// Marked by `P_RemoveSpecial`; freed when `P_RunThinkers` reaches it (C: `function == -1`).
+    /// Marked by `remove_special`; freed when `run_thinkers` reaches it (C: `function == -1`).
     Removed,
 }
 /// Handle of a special (door, floor, ...) in the thinker list (its serial number, 0 = none); a
@@ -89,14 +89,14 @@ macro_rules! special {
         }
     };
 }
-special!(vldoor_t, Door);
-special!(floormove_t, Floor);
-special!(ceiling_t, Ceiling);
-special!(plat_t, Plat);
-special!(fireflicker_t, FireFlicker);
-special!(lightflash_t, LightFlash);
-special!(strobe_t, Strobe);
-special!(glow_t, Glow);
+special!(VldoorType, Door);
+special!(Floormove, Floor);
+special!(CeilingType, Ceiling);
+special!(PlatType, Plat);
+special!(Fireflicker, FireFlicker);
+special!(Lightflash, LightFlash);
+special!(StrobeType, Strobe);
+special!(GlowType, Glow);
 
 macro_rules! special_access {
     ($get:ident, $get_mut:ident, $t:ty, $v:ident) => {
@@ -117,33 +117,33 @@ macro_rules! special_access {
         }
     };
 }
-special_access!(door, door_mut, vldoor_t, Door);
-special_access!(floor, floor_mut, floormove_t, Floor);
-special_access!(ceiling, ceiling_mut, ceiling_t, Ceiling);
-special_access!(plat, plat_mut, plat_t, Plat);
-special_access!(flicker, flicker_mut, fireflicker_t, FireFlicker);
-special_access!(flash, flash_mut, lightflash_t, LightFlash);
-special_access!(strobe, strobe_mut, strobe_t, Strobe);
-special_access!(glow, glow_mut, glow_t, Glow);
+special_access!(door, door_mut, VldoorType, Door);
+special_access!(floor, floor_mut, Floormove, Floor);
+special_access!(ceiling, ceiling_mut, CeilingType, Ceiling);
+special_access!(plat, plat_mut, PlatType, Plat);
+special_access!(flicker, flicker_mut, Fireflicker, FireFlicker);
+special_access!(flash, flash_mut, Lightflash, LightFlash);
+special_access!(strobe, strobe_mut, StrobeType, Strobe);
+special_access!(glow, glow_mut, GlowType, Glow);
 
 #[allow(deprecated)]
-pub fn P_InitThinkers(g: &mut Sim) {
+pub fn init_thinkers(g: &mut Sim) {
     g.world.thinkers.thinkers.clear();
     // Old mobjs may still be referenced for a moment (players[].mo.ptr(&g.world.thinkers) of the previous level, ...):
     // keep the previous arena alive for one more level.
     g.world.thinkers.prev_mobjs = ::core::mem::take(&mut g.world.thinkers.mobjs);
     g.world.thinkers.mobj_gen = (g.world.thinkers.mobj_gen + 1) & 0xff;
 }
-/// Allocates a zeroed mobj in the arena (not yet in the thinker list; see `P_AddThinker`).
-pub fn P_NewMobj(g: &mut Sim) -> MobjRef {
-    let mut b: Box<mobj_t> = Box::new(crate::p_mobj::mobj_zero());
+/// Allocates a zeroed mobj in the arena (not yet in the thinker list; see `add_thinker`).
+pub fn new_mobj(g: &mut Sim) -> MobjRef {
+    let mut b: Box<MobjState> = Box::new(crate::p_mobj::mobj_zero());
     b.thinker.id = (g.world.thinkers.mobj_gen << 24) | g.world.thinkers.mobjs.len() as u32;
     let r = MobjRef(b.thinker.id as u64 + 1);
     g.world.thinkers.mobjs.push(MobjEntry { mobj: b });
     r
 }
-/// Adds a mobj created by `P_NewMobj` (its embedded `thinker_t` is the first field).
-pub fn P_AddThinker(g: &mut Sim, mobj: MobjRef) {
+/// Adds a mobj created by `new_mobj` (its embedded `thinker_t` is the first field).
+pub fn add_thinker(g: &mut Sim, mobj: MobjRef) {
     let id = (mobj.0 - 1) & 0xff_ffff;
     g.world.thinkers.thinkers.push(ThinkerSlot {
         serial: 0,
@@ -152,9 +152,9 @@ pub fn P_AddThinker(g: &mut Sim, mobj: MobjRef) {
     });
 }
 /// Adds a zero-initialised special (the caller fills in the fields) at the end of the thinker list and
-/// returns a pointer to its heap data, which stays valid until `P_RunThinkers` frees it after
-/// `P_RemoveSpecial`.
-pub fn P_AddSpecial<T: Special>(g: &mut Sim) -> SpecialRef {
+/// returns a pointer to its heap data, which stays valid until `run_thinkers` frees it after
+/// `remove_special`.
+pub fn add_special<T: Special>(g: &mut Sim) -> SpecialRef {
     let b: Box<T> = Box::default();
     g.world.thinkers.next_serial += 1;
     let serial = g.world.thinkers.next_serial;
@@ -165,14 +165,14 @@ pub fn P_AddSpecial<T: Special>(g: &mut Sim) -> SpecialRef {
     });
     SpecialRef(serial)
 }
-/// Marks a special for removal (it is freed when `P_RunThinkers` reaches it, never run again).
-pub fn P_RemoveSpecial(g: &mut Sim, p: SpecialRef) {
+/// Marks a special for removal (it is freed when `run_thinkers` reaches it, never run again).
+pub fn remove_special(g: &mut Sim, p: SpecialRef) {
     if let Some(slot) = g.world.thinkers.special_slot(p) {
         slot.sched = Sched::Removed;
     }
 }
 /// Pauses (`true`) or resumes (`false`) a special without removing it.
-pub fn P_SetStasis(g: &mut Sim, p: SpecialRef, stasis: bool) {
+pub fn set_stasis(g: &mut Sim, p: SpecialRef, stasis: bool) {
     if let Some(slot) = g.world.thinkers.special_slot(p) {
         slot.sched = if stasis { Sched::Stasis } else { Sched::Active };
     }
@@ -186,7 +186,7 @@ pub enum SpecialKind {
     Other,
 }
 /// Kind and schedule state of the special `p` points to (C: the thinker's function pointer).
-pub fn P_SpecialKind(g: &mut Sim, p: SpecialRef) -> (SpecialKind, Sched) {
+pub fn special_kind(g: &mut Sim, p: SpecialRef) -> (SpecialKind, Sched) {
     match g.world.thinkers.special_slot(p) {
         Some(s) => (
             match s.kind {
@@ -201,7 +201,7 @@ pub fn P_SpecialKind(g: &mut Sim, p: SpecialRef) -> (SpecialKind, Sched) {
         None => (SpecialKind::Other, Sched::Removed),
     }
 }
-pub fn P_RunThinkers(g: &mut Sim) {
+pub fn run_thinkers(g: &mut Sim) {
     // Thinkers added while running are appended and run in the same pass (as in the linked list).
     enum Run {
         Skip,
@@ -216,7 +216,8 @@ pub fn P_RunThinkers(g: &mut Sim) {
         Strobe(SpecialRef),
         Glow(SpecialRef),
     }
-    let mut i: usize = 0;
+    // not a `for` loop: thinkers added while running must run in the same pass
+    let mut i = 0;
     while i < g.world.thinkers.thinkers.len() {
         let slot = &mut g.world.thinkers.thinkers[i];
         let run = match &mut slot.kind {
@@ -243,17 +244,17 @@ pub fn P_RunThinkers(g: &mut Sim) {
                 if th.removed != 0 {
                     g.world.thinkers.thinkers[i].kind = Thinker::None;
                 } else {
-                    P_MobjThinker(g, MobjRef(th.id as u64 + 1));
+                    mobj_thinker(g, MobjRef(th.id as u64 + 1));
                 }
             }
-            Run::Door(p) => T_VerticalDoor(g, p),
-            Run::Floor(p) => T_MoveFloor(g, p),
-            Run::Ceiling(p) => T_MoveCeiling(g, p),
-            Run::Plat(p) => T_PlatRaise(g, p),
-            Run::FireFlicker(p) => T_FireFlicker(g, p),
-            Run::LightFlash(p) => T_LightFlash(g, p),
-            Run::Strobe(p) => T_StrobeFlash(g, p),
-            Run::Glow(p) => T_Glow(g, p),
+            Run::Door(p) => think_vertical_door(g, p),
+            Run::Floor(p) => think_move_floor(g, p),
+            Run::Ceiling(p) => think_move_ceiling(g, p),
+            Run::Plat(p) => think_plat_raise(g, p),
+            Run::FireFlicker(p) => think_fire_flicker(g, p),
+            Run::LightFlash(p) => think_light_flash(g, p),
+            Run::Strobe(p) => think_strobe_flash(g, p),
+            Run::Glow(p) => think_glow(g, p),
         }
         i += 1;
     }
@@ -262,7 +263,7 @@ pub fn P_RunThinkers(g: &mut Sim) {
         .thinkers
         .retain(|t| !matches!(t.kind, Thinker::None));
 }
-pub fn P_Ticker(g: &mut GameState) {
+pub fn p_ticker(g: &mut GameState) {
     if g.g_game.paused {
         return;
     }
@@ -275,12 +276,12 @@ pub fn P_Ticker(g: &mut GameState) {
     }
     for i in 0..MAXPLAYERS {
         if g.world.roster.playeringame[i] {
-            P_PlayerThink(&mut g.sim(), PlayerRef::from_index(i as i64));
+            player_think(&mut g.sim(), PlayerRef::from_index(i));
         }
     }
-    P_RunThinkers(&mut g.sim());
-    P_UpdateSpecials(&mut g.sim());
-    P_RespawnSpecials(&mut g.sim());
+    run_thinkers(&mut g.sim());
+    update_specials(&mut g.sim());
+    respawn_specials(&mut g.sim());
     g.world.thinkers.leveltime += 1;
 }
 
@@ -315,10 +316,10 @@ impl PTickState {
         self.mobj_slot(r).is_some()
     }
     /// Safe access to the mobj `r` refers to; panics for none/stale references (C: null dereference).
-    pub fn mobj(&self, r: MobjRef) -> &mobj_t {
+    pub fn mobj(&self, r: MobjRef) -> &MobjState {
         &self.mobjs[self.mobj_slot(r).expect("null mobj reference")].mobj
     }
-    pub fn mobj_mut(&mut self, r: MobjRef) -> &mut mobj_t {
+    pub fn mobj_mut(&mut self, r: MobjRef) -> &mut MobjState {
         let i = self.mobj_slot(r).expect("null mobj reference");
         &mut self.mobjs[i].mobj
     }
@@ -337,13 +338,13 @@ impl PTickState {
         }
     }
     /// The mobj `r` refers to, or null (also for references into an earlier level's arena).
-    pub fn mobj_ptr(&self, r: MobjRef) -> *mut mobj_t {
+    pub fn mobj_ptr(&self, r: MobjRef) -> *mut MobjState {
         let v = match r.0.checked_sub(1) {
             Some(v) if (v >> 24) as u32 == self.mobj_gen => v,
             _ => return ::core::ptr::null_mut(),
         };
         match self.mobjs.get((v & 0xff_ffff) as usize) {
-            Some(e) => &*e.mobj as *const mobj_t as *mut mobj_t,
+            Some(e) => &*e.mobj as *const MobjState as *mut MobjState,
             None => ::core::ptr::null_mut(),
         }
     }

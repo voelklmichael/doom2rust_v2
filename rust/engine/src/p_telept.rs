@@ -1,22 +1,12 @@
 //! Teleporters (C: p_telept.c).
-use crate::p_map::P_TeleportMove;
-use crate::p_mobj::P_SpawnMobj;
-use crate::s_sound::{S_StartSound, SoundOrigin};
+use crate::p_map::teleport_move;
+use crate::p_mobj::spawn_mobj;
+use crate::s_sound::{s_start_sound, SoundOrigin};
 use crate::sim::Sim;
 use crate::types::MobjRef;
 use crate::types::*;
 use crate::types::{LineRef, SectorRef};
-pub fn EV_Teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32 {
-    let mut i: usize;
-
-    let mut m: MobjRef;
-    let mut fog: MobjRef;
-    let an: Angle;
-    let mut thinker: MobjRef;
-    let mut sector: SectorRef;
-    let oldx: Fixed;
-    let oldy: Fixed;
-    let oldz: Fixed;
+pub fn ev_teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32 {
     if g.world.thinkers.mobj(thing).flags & MF_MISSILE != 0 {
         return 0;
     }
@@ -24,20 +14,20 @@ pub fn EV_Teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32
         return 0;
     }
     let tag: i32 = line.get(&g.world.level).tag;
-    i = 0;
+    let mut i: usize = 0;
     while i < g.world.level.numsectors {
         if g.world.level.sectors[i].tag == tag {
             let mut ti_thinker: usize = 0;
             while ti_thinker < g.world.thinkers.thinkers.len() {
-                thinker = g.world.thinkers.thinker_mobj(ti_thinker);
+                let thinker: MobjRef = g.world.thinkers.thinker_mobj(ti_thinker);
                 ti_thinker += 1;
                 if thinker.is_none() {
                     continue;
                 }
                 if !thinker.is_none() {
-                    m = thinker;
-                    if g.world.thinkers.mobj(m).type_0 == MT_TELEPORTMAN {
-                        sector = g
+                    let m: MobjRef = thinker;
+                    if g.world.thinkers.mobj(m).type_0 == MtTeleportman {
+                        let sector: SectorRef = g
                             .world
                             .thinkers
                             .mobj(m)
@@ -45,10 +35,10 @@ pub fn EV_Teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32
                             .get(&g.world.level)
                             .sector;
                         if sector.0 == i {
-                            oldx = g.world.thinkers.mobj(thing).x;
-                            oldy = g.world.thinkers.mobj(thing).y;
-                            oldz = g.world.thinkers.mobj(thing).z;
-                            if !P_TeleportMove(
+                            let oldx: Fixed = g.world.thinkers.mobj(thing).x;
+                            let oldy: Fixed = g.world.thinkers.mobj(thing).y;
+                            let oldz: Fixed = g.world.thinkers.mobj(thing).z;
+                            if !teleport_move(
                                 g,
                                 thing,
                                 g.world.thinkers.mobj(m).x,
@@ -56,7 +46,7 @@ pub fn EV_Teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32
                             ) {
                                 return 0;
                             }
-                            if g.doomstat.gameversion != exe_final {
+                            if g.doomstat.gameversion != ExeFinal {
                                 g.world.thinkers.mobj_mut(thing).z =
                                     g.world.thinkers.mobj(thing).floorz;
                             }
@@ -74,15 +64,17 @@ pub fn EV_Teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32
                                         .get(&g.world.roster)
                                         .viewheight;
                             }
-                            fog = P_SpawnMobj(g, oldx, oldy, oldz, MT_TFOG);
-                            S_StartSound(g, SoundOrigin::Mobj(fog), sfx_telept);
-                            an = g.world.thinkers.mobj(m).angle;
-                            fog = {
-                                let __a0 = g.world.thinkers.mobj(m).x + an.cos() * 20;
-                                let __a1 = g.world.thinkers.mobj(m).y + an.sin() * 20;
-                                P_SpawnMobj(g, __a0, __a1, g.world.thinkers.mobj(thing).z, MT_TFOG)
-                            };
-                            S_StartSound(g, SoundOrigin::Mobj(fog), sfx_telept);
+                            let mut fog: MobjRef = spawn_mobj(g, oldx, oldy, oldz, MtTfog);
+                            s_start_sound(g, SoundOrigin::Mobj(fog), SFX_TELEPT);
+                            let an: Angle = g.world.thinkers.mobj(m).angle;
+                            fog = spawn_mobj(
+                                g,
+                                g.world.thinkers.mobj(m).x + an.cos() * 20,
+                                g.world.thinkers.mobj(m).y + an.sin() * 20,
+                                g.world.thinkers.mobj(thing).z,
+                                MtTfog,
+                            );
+                            s_start_sound(g, SoundOrigin::Mobj(fog), SFX_TELEPT);
                             if !g.world.thinkers.mobj(thing).player.is_none() {
                                 g.world.thinkers.mobj_mut(thing).reactiontime = 18;
                             }

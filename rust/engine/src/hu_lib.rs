@@ -2,22 +2,22 @@
 use crate::game::GameState;
 use crate::overlay::Overlay;
 use crate::prelude::*;
-use crate::r_draw::R_VideoErase;
+use crate::r_draw::video_erase;
 use crate::types::*;
-use crate::v_video::V_DrawPatchDirect;
+use crate::v_video::draw_patch_direct;
 use crate::w_wad::{patch_height, patch_width};
 
 /// One line of HUD text (owned bytes; vanilla used an 81 byte buffer, `HU_MAXLINELENGTH` = 80).
 /// The font is always `g.ui.hud.hu_font`.
 #[derive(Clone, Default)]
-pub struct hu_textline_t {
+pub struct HuTextline {
     pub x: i32,
     pub y: i32,
     pub sc: i32,
     pub l: Vec<u8>,
     pub needsupdate: i32,
 }
-impl hu_textline_t {
+impl HuTextline {
     pub const fn new() -> Self {
         Self {
             x: 0,
@@ -30,14 +30,14 @@ impl hu_textline_t {
 }
 /// Scrolling text. Whether it is shown (`on`) is passed by the caller.
 #[derive(Clone, Default)]
-pub struct hu_stext_t {
-    pub l: [hu_textline_t; 4],
+pub struct HuStext {
+    pub l: [HuTextline; 4],
     pub h: i32,
     pub cl: i32,
     pub laston: bool,
 }
-const HU_EMPTY_LINE: hu_textline_t = hu_textline_t::new();
-impl hu_stext_t {
+const HU_EMPTY_LINE: HuTextline = HuTextline::new();
+impl HuStext {
     pub const fn new() -> Self {
         Self {
             l: [HU_EMPTY_LINE; 4],
@@ -49,32 +49,32 @@ impl hu_stext_t {
 }
 /// Input text.
 #[derive(Clone, Default)]
-pub struct hu_itext_t {
-    pub l: hu_textline_t,
+pub struct HuItext {
+    pub l: HuTextline,
     pub lm: i32,
     pub laston: bool,
 }
-impl hu_itext_t {
+impl HuItext {
     pub const fn new() -> Self {
         Self {
-            l: hu_textline_t::new(),
+            l: HuTextline::new(),
             lm: 0,
             laston: false,
         }
     }
 }
 
-pub fn HUlib_clearTextLine(t: &mut hu_textline_t) {
+pub fn clear_text_line(t: &mut HuTextline) {
     t.l.clear();
     t.needsupdate = 1;
 }
-pub fn HUlib_initTextLine(t: &mut hu_textline_t, x: i32, y: i32, sc: i32) {
+pub fn init_text_line(t: &mut HuTextline, x: i32, y: i32, sc: i32) {
     t.x = x;
     t.y = y;
     t.sc = sc;
-    HUlib_clearTextLine(t);
+    clear_text_line(t);
 }
-pub fn HUlib_addCharToTextLine(t: &mut hu_textline_t, ch: u8) -> bool {
+pub fn add_char_to_text_line(t: &mut HuTextline, ch: u8) -> bool {
     if t.l.len() as i32 == HU_MAXLINELENGTH {
         return false;
     }
@@ -82,14 +82,14 @@ pub fn HUlib_addCharToTextLine(t: &mut hu_textline_t, ch: u8) -> bool {
     t.needsupdate = 4;
     true
 }
-pub fn HUlib_delCharFromTextLine(t: &mut hu_textline_t) -> bool {
+pub fn del_char_from_text_line(t: &mut HuTextline) -> bool {
     if t.l.pop().is_none() {
         return false;
     }
     t.needsupdate = 4;
     true
 }
-pub fn HUlib_drawTextLine(g: &mut Overlay, l: &hu_textline_t, drawcursor: bool) {
+pub fn draw_text_line(g: &mut Overlay, l: &HuTextline, drawcursor: bool) {
     let mut x: i32 = l.x;
     for &ch in l.l.iter() {
         let c = ch.to_ascii_uppercase() as i32;
@@ -99,7 +99,7 @@ pub fn HUlib_drawTextLine(g: &mut Overlay, l: &hu_textline_t, drawcursor: bool) 
             if x + w > SCREENWIDTH {
                 break;
             }
-            V_DrawPatchDirect(g, x, l.y, patch);
+            draw_patch_direct(g, x, l.y, patch);
             x += w;
         } else {
             x += 4;
@@ -111,11 +111,11 @@ pub fn HUlib_drawTextLine(g: &mut Overlay, l: &hu_textline_t, drawcursor: bool) 
     if drawcursor {
         let cursor = g.ui.hud.hu_font[('_' as i32 - l.sc) as usize];
         if x + patch_width(&g.w_wad, cursor) <= SCREENWIDTH {
-            V_DrawPatchDirect(g, x, l.y, cursor);
+            draw_patch_direct(g, x, l.y, cursor);
         }
     }
 }
-pub fn HUlib_eraseTextLine(g: &mut GameState, l: &mut hu_textline_t) {
+pub fn erase_text_line(g: &mut GameState, l: &mut HuTextline) {
     if !g.ui.automap.automapactive && g.renderer.draw.viewwindowx != 0 && l.needsupdate != 0 {
         let lh = patch_height(&g.w_wad, g.ui.hud.hu_font[0]) + 1;
         let mut y = l.y;
@@ -124,12 +124,12 @@ pub fn HUlib_eraseTextLine(g: &mut GameState, l: &mut hu_textline_t) {
             if y < g.renderer.draw.viewwindowy
                 || y >= g.renderer.draw.viewwindowy + g.renderer.draw.viewheight
             {
-                R_VideoErase(g, yoffset as u32, SCREENWIDTH);
+                video_erase(g, yoffset as u32, SCREENWIDTH);
             } else {
                 let vx = g.renderer.draw.viewwindowx;
-                R_VideoErase(g, yoffset as u32, vx);
+                video_erase(g, yoffset as u32, vx);
                 let off = (yoffset + vx + g.renderer.draw.viewwidth) as u32;
-                R_VideoErase(g, off, vx);
+                video_erase(g, off, vx);
             }
             y += 1;
             yoffset += SCREENWIDTH;
@@ -139,19 +139,12 @@ pub fn HUlib_eraseTextLine(g: &mut GameState, l: &mut hu_textline_t) {
         l.needsupdate -= 1;
     }
 }
-pub fn HUlib_initSText(
-    s: &mut hu_stext_t,
-    x: i32,
-    y: i32,
-    h: i32,
-    font_height: i32,
-    startchar: i32,
-) {
+pub fn init_s_text(s: &mut HuStext, x: i32, y: i32, h: i32, font_height: i32, startchar: i32) {
     s.h = h;
     s.laston = true;
     s.cl = 0;
     for i in 0..h {
-        HUlib_initTextLine(
+        init_text_line(
             &mut s.l[i as usize],
             x,
             y - i * (font_height + 1),
@@ -159,23 +152,23 @@ pub fn HUlib_initSText(
         );
     }
 }
-pub fn HUlib_addLineToSText(s: &mut hu_stext_t) {
+pub fn add_line_to_s_text(s: &mut HuStext) {
     s.cl += 1;
     if s.cl == s.h {
         s.cl = 0;
     }
-    HUlib_clearTextLine(&mut s.l[s.cl as usize]);
+    clear_text_line(&mut s.l[s.cl as usize]);
     for i in 0..s.h {
         s.l[i as usize].needsupdate = 4;
     }
 }
-pub fn HUlib_addMessageToSText(s: &mut hu_stext_t, prefix: Option<&str>, msg: &str) {
-    HUlib_addLineToSText(s);
+pub fn add_message_to_s_text(s: &mut HuStext, prefix: Option<&str>, msg: &str) {
+    add_line_to_s_text(s);
     for b in prefix.unwrap_or("").bytes().chain(msg.bytes()) {
-        HUlib_addCharToTextLine(&mut s.l[s.cl as usize], b);
+        add_char_to_text_line(&mut s.l[s.cl as usize], b);
     }
 }
-pub fn HUlib_drawSText(g: &mut Overlay, s: &hu_stext_t, on: bool) {
+pub fn draw_s_text(g: &mut Overlay, s: &HuStext, on: bool) {
     if !on {
         return;
     }
@@ -184,53 +177,55 @@ pub fn HUlib_drawSText(g: &mut Overlay, s: &hu_stext_t, on: bool) {
         if idx < 0 {
             idx += s.h;
         }
-        HUlib_drawTextLine(g, &s.l[idx as usize], false);
+        draw_text_line(g, &s.l[idx as usize], false);
     }
 }
-pub fn HUlib_eraseSText(g: &mut GameState, s: &mut hu_stext_t, on: bool) {
+pub fn erase_s_text(g: &mut GameState, s: &mut HuStext, on: bool) {
     for i in 0..s.h {
         if s.laston && !on {
             s.l[i as usize].needsupdate = 4;
         }
-        HUlib_eraseTextLine(g, &mut s.l[i as usize]);
+        erase_text_line(g, &mut s.l[i as usize]);
     }
     s.laston = on;
 }
-pub fn HUlib_initIText(it: &mut hu_itext_t, x: i32, y: i32, startchar: i32) {
+pub fn init_i_text(it: &mut HuItext, x: i32, y: i32, startchar: i32) {
     it.lm = 0;
     it.laston = true;
-    HUlib_initTextLine(&mut it.l, x, y, startchar);
+    init_text_line(&mut it.l, x, y, startchar);
 }
-pub fn HUlib_delCharFromIText(it: &mut hu_itext_t) {
+pub fn del_char_from_i_text(it: &mut HuItext) {
     if it.l.l.len() as i32 != it.lm {
-        HUlib_delCharFromTextLine(&mut it.l);
+        del_char_from_text_line(&mut it.l);
     }
 }
-pub fn HUlib_resetIText(it: &mut hu_itext_t) {
+pub fn reset_i_text(it: &mut HuItext) {
     it.lm = 0;
-    HUlib_clearTextLine(&mut it.l);
+    clear_text_line(&mut it.l);
 }
-pub fn HUlib_keyInIText(it: &mut hu_itext_t, ch: u8) -> bool {
+pub fn key_in_i_text(it: &mut HuItext, ch: u8) -> bool {
     let ch = ch.to_ascii_uppercase();
     if (b' '..=b'_').contains(&ch) {
-        HUlib_addCharToTextLine(&mut it.l, ch);
+        add_char_to_text_line(&mut it.l, ch);
     } else if ch == KEY_BACKSPACE {
-        HUlib_delCharFromIText(it);
+        del_char_from_i_text(it);
     } else if ch != KEY_ENTER {
         return false;
     }
     true
 }
-pub fn HUlib_drawIText(g: &mut Overlay, it: &hu_itext_t, on: bool) {
+pub fn draw_i_text(g: &mut Overlay, it: &HuItext, on: bool) {
     if !on {
         return;
     }
-    HUlib_drawTextLine(g, &it.l, true);
+    draw_text_line(g, &it.l, true);
 }
-pub fn HUlib_eraseIText(g: &mut GameState, it: &mut hu_itext_t, on: bool) {
+pub fn erase_i_text(g: &mut GameState, it: &mut HuItext, on: bool) {
     if it.laston && !on {
         it.l.needsupdate = 4;
     }
-    HUlib_eraseTextLine(g, &mut it.l);
+    erase_text_line(g, &mut it.l);
     it.laston = on;
 }
+
+pub const HU_MAXLINELENGTH: i32 = 80;

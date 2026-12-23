@@ -1,26 +1,26 @@
 //! Level loading: vertices, sectors, lines, nodes, blockmap (C: p_setup.c).
-use crate::g_game::G_DeathMatchSpawnPlayer;
+use crate::g_game::death_match_spawn_player;
 use crate::game::GameState;
-use crate::i_system::I_MemoryValue;
-use crate::m_bbox::{M_AddToBox, M_ClearBox};
-use crate::p_mobj::P_SpawnMapThing;
-use crate::p_spec::{P_InitPicAnims, P_SpawnSpecials};
-use crate::p_switch::P_InitSwitchList;
-use crate::p_tick::P_InitThinkers;
+use crate::i_system::memory_value;
+use crate::m_bbox::{add_to_box, clear_box};
+use crate::p_mobj::spawn_map_thing;
+use crate::p_spec::{init_pic_anims, spawn_specials};
+use crate::p_switch::init_switch_list;
+use crate::p_tick::init_thinkers;
 use crate::prelude::*;
-use crate::r_data::{R_FlatNumForName, R_TextureNumForName};
-use crate::r_things::R_InitSprites;
-use crate::s_sound::S_Start;
+use crate::r_data::{flat_num_for_name, texture_num_for_name};
+use crate::r_things::init_sprites;
+use crate::s_sound::s_start;
 use crate::sim::AsSim;
 use crate::sim::Sim;
 use crate::types::MobjRef;
 use crate::types::SpecialRef;
 use crate::types::*;
-use crate::w_wad::{W_GetNumForName, W_LumpVec};
+use crate::w_wad::{get_num_for_name, lump_vec};
 use serde::{Deserialize, Serialize};
 /// A line outside the level's lines (index `numlines`) holding `l`, for the engine's "fake" trigger lines
 /// (`junk` in vanilla); only its `tag` is used.
-pub fn scratch_line(ps: &mut PSetupState, l: line_t) -> LineRef {
+pub fn scratch_line(ps: &mut PSetupState, l: Line) -> LineRef {
     let n = ps.numlines;
     if ps.lines.len() <= n {
         ps.lines.push(l);
@@ -55,23 +55,23 @@ fn rdname(d: &[u8], o: usize) -> String {
     }
 }
 fn lump_count(g: &mut Sim, lump: i32, size: usize) -> (Vec<u8>, usize) {
-    let d = W_LumpVec(&g.w_wad, lump);
+    let d = lump_vec(&g.w_wad, lump);
     let n = d.len() / size;
     (d, n)
 }
-pub fn P_LoadVertexes(g: &mut Sim, lump: i32) {
+pub fn load_vertexes(g: &mut Sim, lump: i32) {
     let (d, n) = lump_count(g, lump, 4);
     g.world.level.numvertexes = n;
     g.world.level.vertexes = (0..n)
-        .map(|i| vertex_t {
+        .map(|i| Vertex {
             x: Fixed((rd16(&d, i * 4) as i32) << FRACBITS),
             y: Fixed((rd16(&d, i * 4 + 2) as i32) << FRACBITS),
         })
         .collect();
 }
 /// The sector vanilla Doom read from the (emulated DOS) memory at address 0 when a seg's back side was out of range.
-fn null_sector() -> sector_t {
-    let mut s = sector_t {
+fn null_sector() -> SectorType {
+    let mut s = SectorType {
         floorheight: Fixed(0),
         ceilingheight: Fixed(0),
         floorpic: 0,
@@ -82,7 +82,7 @@ fn null_sector() -> sector_t {
         soundtraversed: 0,
         soundtarget: MobjRef::NONE,
         blockbox: [0; 4],
-        soundorg: degenmobj_t {
+        soundorg: Degenmobj {
             x: Fixed(0),
             y: Fixed(0),
         },
@@ -91,14 +91,14 @@ fn null_sector() -> sector_t {
         specialdata: SpecialRef::NONE,
         linecount: 0,
     };
-    s.floorheight = Fixed((I_MemoryValue(0, 4)) as i32);
-    s.ceilingheight = Fixed((I_MemoryValue(4, 4)) as i32);
+    s.floorheight = Fixed((memory_value(0, 4)) as i32);
+    s.ceilingheight = Fixed((memory_value(4, 4)) as i32);
     s
 }
-pub fn P_LoadSegs(g: &mut Sim, lump: i32) {
+pub fn load_segs(g: &mut Sim, lump: i32) {
     let (d, n) = lump_count(g, lump, 12);
     g.world.level.numsegs = n;
-    let mut segs: Vec<seg_t> = vec![seg_t::default(); n];
+    let mut segs: Vec<Seg> = vec![Seg::default(); n];
     for (i, li) in segs.iter_mut().enumerate() {
         let o = i * 12;
         li.v1 = VertexRef(rd16(&d, o) as usize);
@@ -129,26 +129,26 @@ pub fn P_LoadSegs(g: &mut Sim, lump: i32) {
     }
     g.world.level.segs = segs;
 }
-pub fn P_LoadSubsectors(g: &mut Sim, lump: i32) {
+pub fn load_subsectors(g: &mut Sim, lump: i32) {
     let (d, n) = lump_count(g, lump, 4);
     g.world.level.numsubsectors = n;
-    let mut v: Vec<subsector_t> = vec![subsector_t::default(); n];
+    let mut v: Vec<Subsector> = vec![Subsector::default(); n];
     for (i, ss) in v.iter_mut().enumerate() {
         ss.numlines = rd16(&d, i * 4);
         ss.firstline = rd16(&d, i * 4 + 2);
     }
     g.world.level.subsectors = v;
 }
-pub fn P_LoadSectors(g: &mut Sim, lump: i32) {
+pub fn load_sectors(g: &mut Sim, lump: i32) {
     let (d, n) = lump_count(g, lump, 26);
     g.world.level.numsectors = n;
-    let mut v: Vec<sector_t> = vec![sector_t::default(); n];
+    let mut v: Vec<SectorType> = vec![SectorType::default(); n];
     for (i, ss) in v.iter_mut().enumerate() {
         let o = i * 26;
         ss.floorheight = Fixed((rd16(&d, o) as i32) << FRACBITS);
         ss.ceilingheight = Fixed((rd16(&d, o + 2) as i32) << FRACBITS);
-        ss.floorpic = R_FlatNumForName(g, &rdname(&d, o + 4));
-        ss.ceilingpic = R_FlatNumForName(g, &rdname(&d, o + 12));
+        ss.floorpic = flat_num_for_name(g, &rdname(&d, o + 4));
+        ss.ceilingpic = flat_num_for_name(g, &rdname(&d, o + 12));
         ss.lightlevel = rd16i(&d, o + 20);
         ss.special = rd16i(&d, o + 22);
         ss.tag = rd16i(&d, o + 24);
@@ -156,10 +156,10 @@ pub fn P_LoadSectors(g: &mut Sim, lump: i32) {
     }
     g.world.level.sectors = v;
 }
-pub fn P_LoadNodes(g: &mut Sim, lump: i32) {
+pub fn load_nodes(g: &mut Sim, lump: i32) {
     let (d, n) = lump_count(g, lump, 28);
     g.world.level.numnodes = n as i32;
-    let mut v: Vec<node_t> = vec![node_t::default(); n];
+    let mut v: Vec<Node> = vec![Node::default(); n];
     for (i, no) in v.iter_mut().enumerate() {
         let o = i * 28;
         no.x = Fixed((rd16(&d, o) as i32) << FRACBITS);
@@ -175,11 +175,11 @@ pub fn P_LoadNodes(g: &mut Sim, lump: i32) {
     }
     g.world.level.nodes = v;
 }
-pub fn P_LoadThings(g: &mut GameState, lump: i32) {
+pub fn load_things(g: &mut GameState, lump: i32) {
     let (d, numthings) = lump_count(&mut g.sim(), lump, 10);
     for i in 0..numthings {
         let o = i * 10;
-        let spawnthing = mapthing_t {
+        let spawnthing = Mapthing {
             x: rd16(&d, o),
             y: rd16(&d, o + 2),
             angle: rd16(&d, o + 4),
@@ -187,7 +187,7 @@ pub fn P_LoadThings(g: &mut GameState, lump: i32) {
             options: rd16(&d, o + 8),
         };
         // Doom 1 (non-commercial): Doom 2 only monsters are not spawned, and loading stops there.
-        if g.doomstat.gamemode != commercial
+        if g.doomstat.gamemode != Commercial
             && matches!(
                 spawnthing.type_0,
                 64 | 88 | 89 | 69 | 67 | 71 | 65 | 66 | 68 | 84
@@ -195,13 +195,13 @@ pub fn P_LoadThings(g: &mut GameState, lump: i32) {
         {
             break;
         }
-        P_SpawnMapThing(g, spawnthing);
+        spawn_map_thing(g, spawnthing);
     }
 }
-pub fn P_LoadLineDefs(g: &mut Sim, lump: i32) {
+pub fn load_line_defs(g: &mut Sim, lump: i32) {
     let (d, n) = lump_count(g, lump, 14);
     g.world.level.numlines = n;
-    let mut v: Vec<line_t> = vec![line_t::default(); n];
+    let mut v: Vec<Line> = vec![Line::default(); n];
     for (i, ld) in v.iter_mut().enumerate() {
         let o = i * 14;
         ld.flags = rd16i(&d, o + 4);
@@ -214,13 +214,13 @@ pub fn P_LoadLineDefs(g: &mut Sim, lump: i32) {
         ld.dx = v2.x - v1.x;
         ld.dy = v2.y - v1.y;
         if ld.dx == Fixed(0) {
-            ld.slopetype = ST_VERTICAL;
+            ld.slopetype = StVertical;
         } else if ld.dy == Fixed(0) {
-            ld.slopetype = ST_HORIZONTAL;
+            ld.slopetype = StHorizontal;
         } else if (ld.dy / ld.dx) > Fixed(0) {
-            ld.slopetype = ST_POSITIVE;
+            ld.slopetype = StPositive;
         } else {
-            ld.slopetype = ST_NEGATIVE;
+            ld.slopetype = StNegative;
         }
         if v1.x < v2.x {
             ld.bbox[BOXLEFT] = v1.x;
@@ -252,23 +252,23 @@ pub fn P_LoadLineDefs(g: &mut Sim, lump: i32) {
     }
     g.world.level.lines = v;
 }
-pub fn P_LoadSideDefs(g: &mut Sim, lump: i32) {
+pub fn load_side_defs(g: &mut Sim, lump: i32) {
     let (d, n) = lump_count(g, lump, 30);
     g.world.level.numsides = n;
-    let mut v: Vec<side_t> = vec![side_t::default(); n];
+    let mut v: Vec<Side> = vec![Side::default(); n];
     for (i, sd) in v.iter_mut().enumerate() {
         let o = i * 30;
         sd.textureoffset = Fixed((rd16(&d, o) as i32) << FRACBITS);
         sd.rowoffset = Fixed((rd16(&d, o + 2) as i32) << FRACBITS);
-        sd.toptexture = R_TextureNumForName(g, &rdname(&d, o + 4)) as i16;
-        sd.bottomtexture = R_TextureNumForName(g, &rdname(&d, o + 12)) as i16;
-        sd.midtexture = R_TextureNumForName(g, &rdname(&d, o + 20)) as i16;
+        sd.toptexture = texture_num_for_name(g, &rdname(&d, o + 4)) as i16;
+        sd.bottomtexture = texture_num_for_name(g, &rdname(&d, o + 12)) as i16;
+        sd.midtexture = texture_num_for_name(g, &rdname(&d, o + 20)) as i16;
         sd.sector = SectorRef(rd16(&d, o + 28) as usize);
     }
     g.world.level.sides = v;
 }
-pub fn P_LoadBlockMap(g: &mut Sim, lump: i32) {
-    let d = W_LumpVec(&g.w_wad, lump);
+pub fn load_block_map(g: &mut Sim, lump: i32) {
+    let d = lump_vec(&g.w_wad, lump);
     g.world.level.blockmaplump = (0..d.len() / 2).map(|i| rd16(&d, i * 2)).collect();
     let h = |i: usize| g.world.level.blockmaplump.get(i).copied().unwrap_or(0);
     let (ox, oy, w, ht) = (h(0), h(1), h(2), h(3));
@@ -282,7 +282,7 @@ pub fn P_LoadBlockMap(g: &mut Sim, lump: i32) {
             * (g.world.level.bmapheight as usize)
     ];
 }
-pub fn P_GroupLines(g: &mut Sim) {
+pub fn group_lines(g: &mut Sim) {
     let mut bbox: [Fixed; 4] = [Fixed(0); 4];
     let (bmaporgx, bmaporgy, bmapwidth, bmapheight) = (
         g.world.level.bmaporgx,
@@ -326,18 +326,17 @@ pub fn P_GroupLines(g: &mut Sim) {
         }
     }
     for i in 0..g.world.level.numsectors {
-        M_ClearBox(&mut bbox);
+        clear_box(&mut bbox);
         for j in 0..g.world.level.sector_lines[i].len() {
             let li = g.world.level.sector_lines[i][j].get(&g.world.level);
             let (v1, v2) = (li.v1.get(&g.world.level), li.v2.get(&g.world.level));
-            M_AddToBox(&mut bbox, v1.x, v1.y);
-            M_AddToBox(&mut bbox, v2.x, v2.y);
+            add_to_box(&mut bbox, v1.x, v1.y);
+            add_to_box(&mut bbox, v2.x, v2.y);
         }
-        let mut block: i32;
         let sector = &mut g.world.level.sectors[i];
         sector.soundorg.x = (bbox[BOXRIGHT] + bbox[BOXLEFT]) / 2;
         sector.soundorg.y = (bbox[BOXTOP] + bbox[BOXBOTTOM]) / 2;
-        block = (bbox[BOXTOP] - bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
+        let mut block: i32 = (bbox[BOXTOP] - bmaporgy + 32 * FRACUNIT) >> MAPBLOCKSHIFT;
         block = if block >= bmapheight {
             bmapheight - 1
         } else {
@@ -359,7 +358,7 @@ pub fn P_GroupLines(g: &mut Sim) {
         sector.blockbox[BOXLEFT] = block;
     }
 }
-fn PadRejectArray(g: &mut Sim, array: &mut [u8]) {
+fn pad_reject_array(g: &mut Sim, array: &mut [u8]) {
     let len = array.len();
     let rejectpad: [u32; 4] = [
         (((g.world.level.totallines * 4 + 3) & !3) + 24) as u32,
@@ -383,17 +382,17 @@ fn PadRejectArray(g: &mut Sim, array: &mut [u8]) {
         }
     }
 }
-fn P_LoadReject(g: &mut Sim, lumpnum: i32) {
+fn load_reject(g: &mut Sim, lumpnum: i32) {
     let minlength = (g.world.level.numsectors * g.world.level.numsectors + 7) / 8;
-    let mut d = W_LumpVec(&g.w_wad, lumpnum);
+    let mut d = lump_vec(&g.w_wad, lumpnum);
     let lumplen = d.len();
     if lumplen < minlength {
         d.resize(minlength, 0);
-        PadRejectArray(g, &mut d[lumplen..]);
+        pad_reject_array(g, &mut d[lumplen..]);
     }
     g.world.level.rejectmatrix = d;
 }
-pub fn P_SetupLevel(g: &mut GameState, episode: usize, map: usize, _playermask: i32) {
+pub fn setup_level(g: &mut GameState, episode: usize, map: usize, _playermask: i32) {
     g.world.roster.wminfo.maxfrags = 0;
     g.world.roster.totalsecret = g.world.roster.wminfo.maxfrags;
     g.world.roster.totalitems = g.world.roster.totalsecret;
@@ -405,9 +404,9 @@ pub fn P_SetupLevel(g: &mut GameState, episode: usize, map: usize, _playermask: 
         g.world.roster.players[i].killcount = g.world.roster.players[i].secretcount;
     }
     g.world.roster.players[g.rules.consoleplayer].viewz = Fixed(1);
-    S_Start(g);
-    P_InitThinkers(&mut g.sim());
-    let lumpname_s: String = if g.doomstat.gamemode == commercial {
+    s_start(g);
+    init_thinkers(&mut g.sim());
+    let lumpname_s: String = if g.doomstat.gamemode == Commercial {
         if map < 10 {
             ::alloc::format!("map0{}", map)
         } else {
@@ -416,40 +415,40 @@ pub fn P_SetupLevel(g: &mut GameState, episode: usize, map: usize, _playermask: 
     } else {
         ::alloc::format!("E{}M{}", episode, map)
     };
-    let lumpnum: i32 = W_GetNumForName(&g.w_wad, &lumpname_s);
+    let lumpnum: i32 = get_num_for_name(&g.w_wad, &lumpname_s);
     g.world.thinkers.leveltime = 0;
-    P_LoadBlockMap(&mut g.sim(), lumpnum + ML_BLOCKMAP);
-    P_LoadVertexes(&mut g.sim(), lumpnum + ML_VERTEXES);
-    P_LoadSectors(&mut g.sim(), lumpnum + ML_SECTORS);
-    P_LoadSideDefs(&mut g.sim(), lumpnum + ML_SIDEDEFS);
-    P_LoadLineDefs(&mut g.sim(), lumpnum + ML_LINEDEFS);
-    P_LoadSubsectors(&mut g.sim(), lumpnum + ML_SSECTORS);
-    P_LoadNodes(&mut g.sim(), lumpnum + ML_NODES);
-    P_LoadSegs(&mut g.sim(), lumpnum + ML_SEGS);
-    P_GroupLines(&mut g.sim());
-    P_LoadReject(&mut g.sim(), lumpnum + ML_REJECT);
+    load_block_map(&mut g.sim(), lumpnum + ML_BLOCKMAP);
+    load_vertexes(&mut g.sim(), lumpnum + ML_VERTEXES);
+    load_sectors(&mut g.sim(), lumpnum + ML_SECTORS);
+    load_side_defs(&mut g.sim(), lumpnum + ML_SIDEDEFS);
+    load_line_defs(&mut g.sim(), lumpnum + ML_LINEDEFS);
+    load_subsectors(&mut g.sim(), lumpnum + ML_SSECTORS);
+    load_nodes(&mut g.sim(), lumpnum + ML_NODES);
+    load_segs(&mut g.sim(), lumpnum + ML_SEGS);
+    group_lines(&mut g.sim());
+    load_reject(&mut g.sim(), lumpnum + ML_REJECT);
     g.world.roster.bodyqueslot = 0;
     g.world.level.deathmatch_n = 0;
-    P_LoadThings(g, lumpnum + ML_THINGS);
+    load_things(g, lumpnum + ML_THINGS);
     if g.rules.deathmatch != 0 {
         for i in 0..MAXPLAYERS {
             if g.world.roster.playeringame[i] {
                 g.world.roster.players[i].mo = MobjRef::NONE;
-                G_DeathMatchSpawnPlayer(g, i);
+                death_match_spawn_player(g, i);
             }
         }
     }
     g.world.respawn.iquetail = 0;
     g.world.respawn.iquehead = g.world.respawn.iquetail;
-    P_SpawnSpecials(&mut g.sim());
+    spawn_specials(&mut g.sim());
     // R_PrecacheLevel is gone: lumps are always resident (the lump store is never purged).
 }
-pub fn P_Init(g: &mut GameState) {
-    P_InitSwitchList(&mut g.sim());
-    P_InitPicAnims(&mut g.sim());
+pub fn p_init(g: &mut GameState) {
+    init_switch_list(&mut g.sim());
+    init_pic_anims(&mut g.sim());
     {
         let names = crate::info::SPRNAMES;
-        R_InitSprites(g, &names);
+        init_sprites(g, &names);
     }
 }
 
@@ -457,32 +456,32 @@ pub struct PSetupState {
     /// Marks lines and sectors already visited by the current traversal.
     pub validcount: i32,
     pub numvertexes: usize,
-    pub vertexes: Vec<vertex_t>,
+    pub vertexes: Vec<Vertex>,
     pub numsegs: usize,
-    pub segs: Vec<seg_t>,
+    pub segs: Vec<Seg>,
     pub numsectors: usize,
-    pub sectors: Vec<sector_t>,
+    pub sectors: Vec<SectorType>,
     /// Lines touching each sector (the transpiled `sector.lines` array).
     pub sector_lines: Vec<Vec<LineRef>>,
     pub numsubsectors: usize,
-    pub subsectors: Vec<subsector_t>,
+    pub subsectors: Vec<Subsector>,
     pub numnodes: i32,
-    pub nodes: Vec<node_t>,
+    pub nodes: Vec<Node>,
     pub numlines: usize,
     pub numsides: usize,
-    pub sides: Vec<side_t>,
+    pub sides: Vec<Side>,
     pub totallines: usize,
     pub blockmaplump: Vec<i16>,
     pub blocklinks: Vec<MobjRef>,
     pub rejectmatrix: Vec<u8>,
-    pub deathmatchstarts: [mapthing_t; 10],
+    pub deathmatchstarts: [Mapthing; 10],
     pub deathmatch_n: usize,
-    pub lines: Vec<line_t>,
+    pub lines: Vec<Line>,
     pub bmapwidth: i32,
     pub bmapheight: i32,
     pub bmaporgx: Fixed,
     pub bmaporgy: Fixed,
-    pub playerstarts: [mapthing_t; 4],
+    pub playerstarts: [Mapthing; 4],
 }
 impl PSetupState {
     pub const fn new() -> Self {
@@ -492,7 +491,7 @@ impl PSetupState {
             bmapheight: 0,
             bmaporgx: Fixed(0),
             bmaporgy: Fixed(0),
-            playerstarts: [mapthing_t {
+            playerstarts: [Mapthing {
                 x: 0,
                 y: 0,
                 angle: 0,
@@ -517,7 +516,7 @@ impl PSetupState {
             blockmaplump: Vec::new(),
             blocklinks: Vec::new(),
             rejectmatrix: Vec::new(),
-            deathmatchstarts: [mapthing_t {
+            deathmatchstarts: [Mapthing {
                 x: 0,
                 y: 0,
                 angle: 0,
@@ -536,10 +535,10 @@ impl PSetupState {
 pub struct SectorRef(pub usize);
 impl SectorRef {
     pub const NONE: SectorRef = SectorRef(usize::MAX);
-    pub fn get(self, s: &PSetupState) -> &sector_t {
+    pub fn get(self, s: &PSetupState) -> &SectorType {
         &s.sectors[self.0]
     }
-    pub fn get_mut(self, s: &mut PSetupState) -> &mut sector_t {
+    pub fn get_mut(self, s: &mut PSetupState) -> &mut SectorType {
         &mut s.sectors[self.0]
     }
     pub fn is_none(self) -> bool {
@@ -566,36 +565,36 @@ macro_rules! geom_ref {
         }
     };
 }
-geom_ref!(VertexRef, vertex_t, vertexes);
+geom_ref!(VertexRef, Vertex, vertexes);
 impl VertexRef {
-    pub fn get(self, s: &PSetupState) -> &vertex_t {
+    pub fn get(self, s: &PSetupState) -> &Vertex {
         &s.vertexes[self.0]
     }
 }
-geom_ref!(LineRef, line_t, lines);
+geom_ref!(LineRef, Line, lines);
 impl LineRef {
-    pub fn get(self, s: &PSetupState) -> &line_t {
+    pub fn get(self, s: &PSetupState) -> &Line {
         &s.lines[self.0]
     }
-    pub fn get_mut(self, s: &mut PSetupState) -> &mut line_t {
+    pub fn get_mut(self, s: &mut PSetupState) -> &mut Line {
         &mut s.lines[self.0]
     }
 }
-geom_ref!(SideRef, side_t, sides);
+geom_ref!(SideRef, Side, sides);
 impl SideRef {
-    pub fn get(self, s: &PSetupState) -> &side_t {
+    pub fn get(self, s: &PSetupState) -> &Side {
         &s.sides[self.0]
     }
 }
-geom_ref!(SubsectorRef, subsector_t, subsectors);
-geom_ref!(SegRef, seg_t, segs);
+geom_ref!(SubsectorRef, Subsector, subsectors);
+geom_ref!(SegRef, Seg, segs);
 impl SegRef {
-    pub fn get(self, s: &PSetupState) -> &seg_t {
+    pub fn get(self, s: &PSetupState) -> &Seg {
         &s.segs[self.0]
     }
 }
 impl SubsectorRef {
-    pub fn get(self, s: &PSetupState) -> &subsector_t {
+    pub fn get(self, s: &PSetupState) -> &Subsector {
         &s.subsectors[self.0]
     }
 }
@@ -623,4 +622,69 @@ macro_rules! arr_ref {
             }
         }
     };
+}
+
+#[derive(Copy, Clone, Default)]
+pub struct Subsector {
+    pub sector: SectorRef,
+    pub numlines: i16,
+    pub firstline: i16,
+}
+#[derive(Copy, Clone, Default)]
+pub struct SectorType {
+    pub floorheight: Fixed,
+    pub ceilingheight: Fixed,
+    pub floorpic: i32,
+    pub ceilingpic: i32,
+    pub lightlevel: i32,
+    pub special: i32,
+    pub tag: i32,
+    pub soundtraversed: i32,
+    pub soundtarget: MobjRef,
+    pub blockbox: [i32; 4],
+    pub soundorg: Degenmobj,
+    pub validcount: i32,
+    pub thinglist: MobjRef,
+    pub specialdata: SpecialRef,
+    pub linecount: usize,
+}
+#[derive(Copy, Clone)]
+pub struct Vertex {
+    pub x: Fixed,
+    pub y: Fixed,
+}
+#[derive(Copy, Clone, Default)]
+pub struct Degenmobj {
+    pub x: Fixed,
+    pub y: Fixed,
+}
+#[derive(Copy, Clone, Default)]
+pub struct Side {
+    pub textureoffset: Fixed,
+    pub rowoffset: Fixed,
+    pub toptexture: i16,
+    pub bottomtexture: i16,
+    pub midtexture: i16,
+    pub sector: SectorRef,
+}
+pub const ML_BLOCKMAP: i32 = 10;
+pub const ML_REJECT: i32 = 9;
+pub const ML_SECTORS: i32 = 8;
+pub const ML_NODES: i32 = 7;
+pub const ML_SSECTORS: i32 = 6;
+pub const ML_SEGS: i32 = 5;
+pub const ML_VERTEXES: i32 = 4;
+pub const ML_SIDEDEFS: i32 = 3;
+pub const ML_LINEDEFS: i32 = 2;
+pub const ML_THINGS: i32 = 1;
+#[derive(Copy, Clone, Default)]
+pub struct Seg {
+    pub v1: VertexRef,
+    pub v2: VertexRef,
+    pub offset: Fixed,
+    pub angle: Angle,
+    pub sidedef: SideRef,
+    pub linedef: LineRef,
+    pub frontsector: crate::p_setup::SectorRef,
+    pub backsector: crate::p_setup::SectorRef,
 }

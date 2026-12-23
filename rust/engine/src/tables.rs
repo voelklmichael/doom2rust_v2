@@ -1,11 +1,10 @@
 //! Sine/tangent/arctangent lookup tables (C: tables.c).
 use crate::types::*;
-pub fn SlopeDiv(num: u32, den: u32) -> i32 {
-    let ans: u32;
+pub fn slope_div(num: u32, den: u32) -> i32 {
     if den < 512_u32 {
         SLOPERANGE
     } else {
-        ans = (num << 3).wrapping_div(den >> 8);
+        let ans: u32 = (num << 3).wrapping_div(den >> 8);
         if ans <= SLOPERANGE as u32 {
             ans as i32
         } else {
@@ -16404,7 +16403,7 @@ pub static TANTOANGLE: [Angle; 2049] = [
     Angle(536704000),
     Angle(536870912),
 ];
-pub static GAMMATABLE: [[byte; 256]; 5] = [
+pub static GAMMATABLE: [[Byte; 256]; 5] = [
     [
         1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,
         26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48,
@@ -16485,3 +16484,5 @@ pub static GAMMATABLE: [[byte; 256]; 5] = [
         248, 249, 249, 250, 250, 251, 251, 252, 252, 253, 254, 254, 255, 255,
     ],
 ];
+
+pub const SLOPERANGE: i32 = 2048;

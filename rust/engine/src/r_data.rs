@@ -1,12 +1,12 @@
 //! Texture, flat and sprite data loading and lookup (C: r_data.c).
 use crate::game::GameState;
-use crate::i_system::{I_ConsoleStdout, I_Error};
+use crate::i_system::{console_stdout, i_error};
 use crate::prelude::*;
 use crate::r_draw::Src;
 use crate::renderer::Scene;
 use crate::sim::Sim;
 use crate::types::*;
-use crate::w_wad::{lumpname_matches, name_key, W_CheckNumForName, W_GetNumForName, W_LumpData};
+use crate::w_wad::{check_num_for_name, get_num_for_name, lump_data, lumpname_matches, name_key};
 
 /// Little-endian reads from a lump; bytes past the end read as 0 (vanilla read past the lump).
 fn rd_u8(b: &[u8], at: usize) -> u8 {
@@ -40,7 +40,7 @@ pub struct Texture {
 
 /// Copies the posts of one patch column into a composite column of `cacheheight` bytes.
 /// `col` starts at the first post (topdelta, length, pad, data..., pad, ..., 0xff).
-fn R_DrawColumnInCache(col: &[u8], cache: &mut [u8], originy: i32, cacheheight: i32) {
+fn draw_column_in_cache(col: &[u8], cache: &mut [u8], originy: i32, cacheheight: i32) {
     let mut p = 0usize;
     while p < col.len() && col[p] != 0xff {
         let topdelta = col[p] as i32;
@@ -70,7 +70,7 @@ fn R_DrawColumnInCache(col: &[u8], cache: &mut [u8], originy: i32, cacheheight: 
     }
 }
 
-pub fn R_GenerateComposite(s: &mut Scene, texnum: i32) {
+pub fn generate_composite(s: &mut Scene, texnum: i32) {
     let tn = texnum as usize;
     let size = s.assets.texturecompositesize[tn] as usize;
     // zero-initialised (vanilla: uninitialised zone block; the gaps are never drawn)
@@ -90,7 +90,7 @@ pub fn R_GenerateComposite(s: &mut Scene, texnum: i32) {
             if (collump[x as usize] as i32) < 0 {
                 let ofs = rd_i32(realpatch, 8 + 4 * (x - x1) as usize) as usize;
                 let start = (colofs[x as usize] as usize).min(block.len());
-                R_DrawColumnInCache(
+                draw_column_in_cache(
                     realpatch.get(ofs..).unwrap_or(&[]),
                     &mut block[start..],
                     patch.originy as i32,
@@ -103,7 +103,7 @@ pub fn R_GenerateComposite(s: &mut Scene, texnum: i32) {
     s.assets.texturecomposite[tn] = block;
 }
 
-pub fn R_GenerateLookup(g: &mut GameState, texnum: i32) {
+pub fn generate_lookup(g: &mut GameState, texnum: i32) {
     let tn = texnum as usize;
     g.assets.texturecomposite[tn] = Vec::new();
     g.assets.texturecompositesize[tn] = 0;
@@ -146,7 +146,7 @@ pub fn R_GenerateLookup(g: &mut GameState, texnum: i32) {
             collump[x] = -1;
             colofs[x] = compositesize as u16;
             if compositesize > 0x10000 - height {
-                I_Error(
+                i_error(
                     g,
                     &::alloc::format!("R_GenerateLookup: texture {} is >64k", texnum),
                 );
@@ -161,7 +161,7 @@ pub fn R_GenerateLookup(g: &mut GameState, texnum: i32) {
 
 /// Source and offset of column `col` of texture `tex` (the column's first byte, past the
 /// post header for patch based columns). Out-of-range reads of the source read as 0.
-pub fn R_GetColumn(s: &mut Scene, tex: i32, col: i32) -> (Src, usize) {
+pub fn get_column(s: &mut Scene, tex: i32, col: i32) -> (Src, usize) {
     let t = tex as usize;
     let col = (col & s.assets.texturewidthmask[t]) as usize;
     let lump = s.assets.texturecolumnlump[t][col] as i32;
@@ -170,15 +170,15 @@ pub fn R_GetColumn(s: &mut Scene, tex: i32, col: i32) -> (Src, usize) {
         return (Src::Lump(lump as usize), ofs);
     }
     if s.assets.texturecomposite[t].is_empty() && s.assets.texturecompositesize[t] > 0 {
-        R_GenerateComposite(s, tex);
+        generate_composite(s, tex);
     }
     (Src::Composite(t), ofs)
 }
 
-pub fn R_InitTextures(g: &mut GameState) {
+pub fn init_textures(g: &mut GameState) {
     // PNAMES: patch number -> lump
-    let pn_lump = W_GetNumForName(&g.w_wad, "PNAMES");
-    let pnames = W_LumpData(&g.w_wad, pn_lump as u32).to_vec();
+    let pn_lump = get_num_for_name(&g.w_wad, "PNAMES");
+    let pnames = lump_data(&g.w_wad, pn_lump as u32).to_vec();
     let nummappatches = rd_i32(&pnames, 0);
     let mut patchlookup: Vec<i32> = Vec::with_capacity(nummappatches.max(0) as usize);
     for i in 0..nummappatches.max(0) as usize {
@@ -186,13 +186,13 @@ pub fn R_InitTextures(g: &mut GameState) {
         let raw: Vec<u8> = (0..8).map(|k| rd_u8(&pnames, 4 + i * 8 + k)).collect();
         let n = raw.iter().position(|&c| c == 0).unwrap_or(8);
         let name = String::from_utf8_lossy(&raw[..n]).into_owned();
-        patchlookup.push(W_CheckNumForName(&g.w_wad, &name));
+        patchlookup.push(check_num_for_name(&g.w_wad, &name));
     }
-    let l1 = W_GetNumForName(&g.w_wad, "TEXTURE1");
-    let maptex1 = W_LumpData(&g.w_wad, l1 as u32).to_vec();
-    let l2 = W_CheckNumForName(&g.w_wad, "TEXTURE2");
+    let l1 = get_num_for_name(&g.w_wad, "TEXTURE1");
+    let maptex1 = lump_data(&g.w_wad, l1 as u32).to_vec();
+    let l2 = check_num_for_name(&g.w_wad, "TEXTURE2");
     let maptex2: Vec<u8> = if l2 != -1 {
-        W_LumpData(&g.w_wad, l2 as u32).to_vec()
+        lump_data(&g.w_wad, l2 as u32).to_vec()
     } else {
         Vec::new()
     };
@@ -200,10 +200,10 @@ pub fn R_InitTextures(g: &mut GameState) {
     let numtextures2 = if l2 != -1 { rd_i32(&maptex2, 0) } else { 0 };
     let numtextures = numtextures1 + numtextures2;
     g.assets.numtextures = numtextures;
-    let temp1 = W_GetNumForName(&g.w_wad, "S_START");
-    let temp2 = W_GetNumForName(&g.w_wad, "S_END") - 1;
+    let temp1 = get_num_for_name(&g.w_wad, "S_START");
+    let temp2 = get_num_for_name(&g.w_wad, "S_END") - 1;
     let temp3 = (temp2 - temp1 + 63) / 64 + (numtextures + 63) / 64;
-    if I_ConsoleStdout() {
+    if console_stdout() {
         host_print!(g, "[");
         for _ in 0..temp3 + 9 {
             host_print!(g, " ");
@@ -225,7 +225,7 @@ pub fn R_InitTextures(g: &mut GameState) {
         };
         let offset = rd_i32(maptex, 4 + 4 * dir_index as usize);
         if offset > maxoff {
-            I_Error(g, "R_InitTextures: bad texture directory");
+            i_error(g, "R_InitTextures: bad texture directory");
         }
         let m = offset.max(0) as usize;
         let mut name = [0_u8; 8];
@@ -245,7 +245,7 @@ pub fn R_InitTextures(g: &mut GameState) {
                 -1
             };
             if patch == -1 {
-                I_Error(
+                i_error(
                     g,
                     &::alloc::format!(
                         "R_InitTextures: Missing patch in texture {}",
@@ -281,7 +281,7 @@ pub fn R_InitTextures(g: &mut GameState) {
     g.assets.texturecomposite = vec![Vec::new(); n];
     g.assets.texturecompositesize = vec![0; n];
     for i in 0..numtextures {
-        R_GenerateLookup(g, i);
+        generate_lookup(g, i);
     }
     g.assets.texturetranslation = (0..=numtextures).collect();
     // first texture with a given name wins (vanilla: hash chains in index order)
@@ -292,16 +292,16 @@ pub fn R_InitTextures(g: &mut GameState) {
     g.assets.textures_hash = h;
 }
 
-pub fn R_InitFlats(g: &mut GameState) {
-    g.assets.firstflat = W_GetNumForName(&g.w_wad, "F_START") + 1;
-    g.assets.lastflat = W_GetNumForName(&g.w_wad, "F_END") - 1;
+pub fn init_flats(g: &mut GameState) {
+    g.assets.firstflat = get_num_for_name(&g.w_wad, "F_START") + 1;
+    g.assets.lastflat = get_num_for_name(&g.w_wad, "F_END") - 1;
     g.assets.numflats = g.assets.lastflat - g.assets.firstflat + 1;
     g.assets.flattranslation = (0..=g.assets.numflats).collect();
 }
 
-pub fn R_InitSpriteLumps(g: &mut GameState) {
-    g.assets.firstspritelump = W_GetNumForName(&g.w_wad, "S_START") + 1;
-    g.assets.lastspritelump = W_GetNumForName(&g.w_wad, "S_END") - 1;
+pub fn init_sprite_lumps(g: &mut GameState) {
+    g.assets.firstspritelump = get_num_for_name(&g.w_wad, "S_START") + 1;
+    g.assets.lastspritelump = get_num_for_name(&g.w_wad, "S_END") - 1;
     g.assets.numspritelumps = g.assets.lastspritelump - g.assets.firstspritelump + 1;
     g.assets.spritewidth.clear();
     g.assets.spriteoffset.clear();
@@ -324,23 +324,23 @@ pub fn R_InitSpriteLumps(g: &mut GameState) {
     }
 }
 
-pub fn R_InitColormaps(g: &mut GameState) {
-    let lump = W_GetNumForName(&g.w_wad, "COLORMAP");
-    g.assets.colormaps = W_LumpData(&g.w_wad, lump as u32).to_vec();
+pub fn init_colormaps(g: &mut GameState) {
+    let lump = get_num_for_name(&g.w_wad, "COLORMAP");
+    g.assets.colormaps = lump_data(&g.w_wad, lump as u32).to_vec();
 }
 
-pub fn R_InitData(g: &mut GameState) {
-    R_InitTextures(g);
+pub fn r_init_data(g: &mut GameState) {
+    init_textures(g);
     host_print!(g, ".");
-    R_InitFlats(g);
+    init_flats(g);
     host_print!(g, ".");
-    R_InitSpriteLumps(g);
+    init_sprite_lumps(g);
     host_print!(g, ".");
-    R_InitColormaps(g);
+    init_colormaps(g);
 }
 
-pub fn R_FlatNumForName(g: &mut Sim, name: &str) -> i32 {
-    let i = W_CheckNumForName(&g.w_wad, name);
+pub fn flat_num_for_name(g: &mut Sim, name: &str) -> i32 {
+    let i = check_num_for_name(&g.w_wad, name);
     if i == -1 {
         let shown = &name.as_bytes()[..name.len().min(8)];
         panic!(
@@ -351,7 +351,7 @@ pub fn R_FlatNumForName(g: &mut Sim, name: &str) -> i32 {
     i - g.assets.firstflat
 }
 
-pub fn R_CheckTextureNumForName(g: &mut Sim, name: &str) -> i32 {
+pub fn check_texture_num_for_name(g: &mut Sim, name: &str) -> i32 {
     if name.as_bytes().first() == Some(&b'-') {
         return 0;
     }
@@ -367,8 +367,8 @@ pub fn R_CheckTextureNumForName(g: &mut Sim, name: &str) -> i32 {
     }
 }
 
-pub fn R_TextureNumForName(g: &mut Sim, name: &str) -> i32 {
-    let i = R_CheckTextureNumForName(g, name);
+pub fn texture_num_for_name(g: &mut Sim, name: &str) -> i32 {
+    let i = check_texture_num_for_name(g, name);
     if i == -1 {
         panic!("R_TextureNumForName: {} not found", name);
     }

@@ -1,40 +1,34 @@
 //! Status bar: face, cheats and per-frame updates (C: st_stuff.c).
-use crate::g_game::G_DeferedInitNew;
-use crate::i_video::I_SetPaletteBytes;
-use crate::m_cheat::{cht_CheckCheat, cht_GetParam};
+use crate::g_game::defered_init_new;
+use crate::i_video::set_palette_bytes;
+use crate::m_cheat::{check_cheat, get_param};
 use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::sim::AsSim;
 use crate::types::*;
-use crate::w_wad::{PatchH, W_Patch};
+use crate::w_wad::{w_patch, PatchH};
 
 use crate::game::GameState;
-use crate::m_random::M_Random;
-use crate::p_inter::P_GivePower;
-use crate::r_main::R_PointToAngle2;
-use crate::s_sound::S_ChangeMusic;
+use crate::m_random::random_2;
+use crate::p_inter::give_power;
+use crate::r_main::point_to_angle2;
+use crate::s_sound::change_music;
 use crate::st_lib::{
-    st_binicon_t, st_multicon_t, st_number_t, st_percent_t, STlib_init, STlib_initBinIcon,
-    STlib_initMultIcon, STlib_initNum, STlib_initPercent, STlib_updateBinIcon,
-    STlib_updateMultIcon, STlib_updateNum, STlib_updatePercent, StFont, StOn, StVal,
+    init_bin_icon, init_mult_icon, init_num, init_percent, stlib_init, update_bin_icon,
+    update_mult_icon, update_num, update_percent, StBinicon, StFont, StMulticon, StNumber, StOn,
+    StPercent, StVal,
 };
-use crate::v_video::{Screen, V_CopyRect, V_DrawPatch, V_RestoreBuffer, V_UseScreen};
-use crate::w_wad::{W_GetNumForName, W_LumpVec};
-pub fn ST_refreshBackground(g: &mut Overlay) {
+use crate::v_video::{copy_rect, restore_buffer, use_screen, v_draw_patch, Screen};
+use crate::w_wad::{get_num_for_name, lump_vec};
+pub fn refresh_background(g: &mut Overlay) {
     if g.ui.status_bar.st_statusbaron {
-        V_UseScreen(g, Screen::StBacking);
-        {
-            let __a2 = g.ui.status_bar.sbar;
-            V_DrawPatch(g, ST_X, 0, __a2);
-        };
+        use_screen(g, Screen::StBacking);
+        v_draw_patch(g, ST_X, 0, g.ui.status_bar.sbar);
         if g.rules.netgame {
-            {
-                let __a2 = g.ui.status_bar.faceback;
-                V_DrawPatch(g, ST_FX, 0, __a2);
-            };
+            v_draw_patch(g, ST_FX, 0, g.ui.status_bar.faceback);
         }
-        V_RestoreBuffer(g);
-        V_CopyRect(
+        restore_buffer(g);
+        copy_rect(
             g,
             ST_X,
             0,
@@ -45,14 +39,14 @@ pub fn ST_refreshBackground(g: &mut Overlay) {
         );
     }
 }
-pub fn ST_Responder(g: &mut GameState, ev: &Event) -> bool {
+pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
     let _i: i32;
     if *ev == Event::AutomapEntered {
         g.ui.status_bar.st_gamestate = AutomapState;
         g.ui.status_bar.st_firsttime = true;
     } else if let Event::KeyDown { typed, .. } = *ev {
-        if !g.rules.netgame && g.rules.gameskill != sk_nightmare {
-            if cht_CheckCheat(&mut g.ui.status_bar.cheat_god, typed) {
+        if !g.rules.netgame && g.rules.gameskill != SkNightmare {
+            if check_cheat(&mut g.ui.status_bar.cheat_god, typed) {
                 g.world.roster.players[g.ui.status_bar.plyr].cheats ^= CF_GODMODE;
                 if g.world.roster.players[g.ui.status_bar.plyr].cheats & CF_GODMODE != 0 {
                     if !g.world.roster.players[g.ui.status_bar.plyr]
@@ -65,16 +59,16 @@ pub fn ST_Responder(g: &mut GameState, ev: &Event) -> bool {
                             .mobj_mut(g.world.roster.players[g.ui.status_bar.plyr].mo)
                             .health = 100;
                     }
-                    g.world.roster.players[g.ui.status_bar.plyr].health = deh_god_mode_health;
+                    g.world.roster.players[g.ui.status_bar.plyr].health = DEH_GOD_MODE_HEALTH;
                     g.world.roster.players[g.ui.status_bar.plyr].message =
                         Some("Degreelessness Mode On");
                 } else {
                     g.world.roster.players[g.ui.status_bar.plyr].message =
                         Some("Degreelessness Mode Off");
                 }
-            } else if cht_CheckCheat(&mut g.ui.status_bar.cheat_ammonokey, typed) {
-                g.world.roster.players[g.ui.status_bar.plyr].armorpoints = deh_idfa_armor;
-                g.world.roster.players[g.ui.status_bar.plyr].armortype = deh_idfa_armor_class;
+            } else if check_cheat(&mut g.ui.status_bar.cheat_ammonokey, typed) {
+                g.world.roster.players[g.ui.status_bar.plyr].armorpoints = DEH_IDFA_ARMOR;
+                g.world.roster.players[g.ui.status_bar.plyr].armortype = DEH_IDFA_ARMOR_CLASS;
                 for i in 0..WEAPON_COUNT {
                     g.world.roster.players[g.ui.status_bar.plyr].weaponowned[i] = true;
                 }
@@ -83,9 +77,9 @@ pub fn ST_Responder(g: &mut GameState, ev: &Event) -> bool {
                         g.world.roster.players[g.ui.status_bar.plyr].maxammo[i];
                 }
                 g.world.roster.players[g.ui.status_bar.plyr].message = Some("Ammo (no keys) Added");
-            } else if cht_CheckCheat(&mut g.ui.status_bar.cheat_ammo, typed) {
-                g.world.roster.players[g.ui.status_bar.plyr].armorpoints = deh_idkfa_armor;
-                g.world.roster.players[g.ui.status_bar.plyr].armortype = deh_idkfa_armor_class;
+            } else if check_cheat(&mut g.ui.status_bar.cheat_ammo, typed) {
+                g.world.roster.players[g.ui.status_bar.plyr].armorpoints = DEH_IDKFA_ARMOR;
+                g.world.roster.players[g.ui.status_bar.plyr].armortype = DEH_IDKFA_ARMOR_CLASS;
                 for i in 0..WEAPON_COUNT {
                     g.world.roster.players[g.ui.status_bar.plyr].weaponowned[i] = true;
                 }
@@ -98,47 +92,47 @@ pub fn ST_Responder(g: &mut GameState, ev: &Event) -> bool {
                 }
                 g.world.roster.players[g.ui.status_bar.plyr].message =
                     Some("Very Happy Ammo Added");
-            } else if cht_CheckCheat(&mut g.ui.status_bar.cheat_mus, typed) {
+            } else if check_cheat(&mut g.ui.status_bar.cheat_mus, typed) {
                 let mut buf: [u8; 3] = [0; 3];
                 let musnum: usize;
                 g.world.roster.players[g.ui.status_bar.plyr].message = Some("Music Change");
-                cht_GetParam(&g.ui.status_bar.cheat_mus, &mut buf);
-                if g.doomstat.gamemode == commercial || g.doomstat.gameversion < exe_ultimate {
+                get_param(&g.ui.status_bar.cheat_mus, &mut buf);
+                if g.doomstat.gamemode == Commercial || g.doomstat.gameversion < ExeUltimate {
                     let number = (buf[0] as i32 - '0' as i32) * 10 + buf[1] as i32 - '0' as i32;
                     // other characters give numbers that wrap to an invalid track
-                    musnum = mus_runnin.wrapping_add((number - 1) as usize);
+                    musnum = MUS_RUNNIN.wrapping_add((number - 1) as usize);
                     if number > 35 {
                         g.world.roster.players[g.ui.status_bar.plyr].message =
                             Some("IMPOSSIBLE SELECTION");
                     } else {
-                        S_ChangeMusic(g, musnum, true);
+                        change_music(g, musnum, true);
                     }
                 } else {
                     let number = (buf[0] as i32 - '1' as i32) * 9 + buf[1] as i32 - '1' as i32;
-                    musnum = mus_e1m1.wrapping_add(number as usize);
+                    musnum = MUS_E1M1.wrapping_add(number as usize);
                     if number > 31 {
                         g.world.roster.players[g.ui.status_bar.plyr].message =
                             Some("IMPOSSIBLE SELECTION");
                     } else {
-                        S_ChangeMusic(g, musnum, true);
+                        change_music(g, musnum, true);
                     }
                 }
-            } else if (if g.doomstat.gamemission == pack_chex {
-                doom
-            } else if g.doomstat.gamemission == pack_hacx {
-                doom2
+            } else if (if g.doomstat.gamemission == PackChex {
+                Doom
+            } else if g.doomstat.gamemission == PackHacx {
+                Doom2
             } else {
                 g.doomstat.gamemission
-            }) == doom
-                && cht_CheckCheat(&mut g.ui.status_bar.cheat_noclip, typed)
-                || (if g.doomstat.gamemission == pack_chex {
-                    doom
-                } else if g.doomstat.gamemission == pack_hacx {
-                    doom2
+            }) == Doom
+                && check_cheat(&mut g.ui.status_bar.cheat_noclip, typed)
+                || (if g.doomstat.gamemission == PackChex {
+                    Doom
+                } else if g.doomstat.gamemission == PackHacx {
+                    Doom2
                 } else {
                     g.doomstat.gamemission
-                }) != doom
-                    && cht_CheckCheat(&mut g.ui.status_bar.cheat_commercial_noclip, typed)
+                }) != Doom
+                    && check_cheat(&mut g.ui.status_bar.cheat_commercial_noclip, typed)
             {
                 g.world.roster.players[g.ui.status_bar.plyr].cheats ^= CF_NOCLIP;
                 if g.world.roster.players[g.ui.status_bar.plyr].cheats & CF_NOCLIP != 0 {
@@ -149,20 +143,20 @@ pub fn ST_Responder(g: &mut GameState, ev: &Event) -> bool {
                         Some("No Clipping Mode OFF");
                 }
             }
-            const POWERS: [powertype_t; 6] = [
-                pw_invulnerability,
-                pw_strength,
-                pw_invisibility,
-                pw_ironfeet,
-                pw_allmap,
-                pw_infrared,
+            const POWERS: [Powertype; 6] = [
+                PwInvulnerability,
+                PwStrength,
+                PwInvisibility,
+                PwIronfeet,
+                PwAllmap,
+                PwInfrared,
             ];
             for (i, &power) in POWERS.iter().enumerate() {
-                if cht_CheckCheat(&mut g.ui.status_bar.cheat_powerup[i], typed) {
+                if check_cheat(&mut g.ui.status_bar.cheat_powerup[i], typed) {
                     if g.world.roster.players[g.ui.status_bar.plyr].powers[power] == 0 {
-                        let player = PlayerRef::from_index(g.ui.status_bar.plyr as i64);
-                        P_GivePower(&mut g.sim(), player, power);
-                    } else if power != pw_strength {
+                        let player = PlayerRef::from_index(g.ui.status_bar.plyr);
+                        give_power(&mut g.sim(), player, power);
+                    } else if power != PwStrength {
                         g.world.roster.players[g.ui.status_bar.plyr].powers[power] = 1;
                     } else {
                         g.world.roster.players[g.ui.status_bar.plyr].powers[power] = 0;
@@ -170,15 +164,15 @@ pub fn ST_Responder(g: &mut GameState, ev: &Event) -> bool {
                     g.world.roster.players[g.ui.status_bar.plyr].message = Some("Power-up Toggled");
                 }
             }
-            if cht_CheckCheat(&mut g.ui.status_bar.cheat_powerup[6_usize], typed) {
+            if check_cheat(&mut g.ui.status_bar.cheat_powerup[6_usize], typed) {
                 g.world.roster.players[g.ui.status_bar.plyr].message =
                     Some("inVuln, Str, Inviso, Rad, Allmap, or Lite-amp");
-            } else if cht_CheckCheat(&mut g.ui.status_bar.cheat_choppers, typed) {
-                g.world.roster.players[g.ui.status_bar.plyr].weaponowned[wp_chainsaw] = true;
-                g.world.roster.players[g.ui.status_bar.plyr].powers[pw_invulnerability] = 1;
+            } else if check_cheat(&mut g.ui.status_bar.cheat_choppers, typed) {
+                g.world.roster.players[g.ui.status_bar.plyr].weaponowned[WpChainsaw] = true;
+                g.world.roster.players[g.ui.status_bar.plyr].powers[PwInvulnerability] = 1;
                 g.world.roster.players[g.ui.status_bar.plyr].message =
                     Some("... doesn't suck - GM");
-            } else if cht_CheckCheat(&mut g.ui.status_bar.cheat_mypos, typed) {
+            } else if check_cheat(&mut g.ui.status_bar.cheat_mypos, typed) {
                 let buf_0 = ::alloc::format!(
                     "ang=0x{:x};x,y=(0x{:x},0x{:x})",
                     g.world
@@ -199,12 +193,12 @@ pub fn ST_Responder(g: &mut GameState, ev: &Event) -> bool {
                     Some(crate::cstr::intern(g, &buf_0));
             }
         }
-        if !g.rules.netgame && cht_CheckCheat(&mut g.ui.status_bar.cheat_clev, typed) {
+        if !g.rules.netgame && check_cheat(&mut g.ui.status_bar.cheat_clev, typed) {
             let mut buf_1: [u8; 3] = [0; 3];
             let mut epsd: i32;
             let map: i32;
-            cht_GetParam(&g.ui.status_bar.cheat_clev, &mut buf_1);
-            if g.doomstat.gamemode == commercial {
+            get_param(&g.ui.status_bar.cheat_clev, &mut buf_1);
+            if g.doomstat.gamemode == Commercial {
                 epsd = 1;
                 map =
                     (buf_1[0_usize] as i32 - '0' as i32) * 10 + buf_1[1_usize] as i32 - '0' as i32;
@@ -212,7 +206,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &Event) -> bool {
                 epsd = buf_1[0_usize] as i32 - '0' as i32;
                 map = buf_1[1_usize] as i32 - '0' as i32;
             }
-            if g.doomstat.gameversion == exe_chex {
+            if g.doomstat.gameversion == ExeChex {
                 epsd = 1;
             }
             if epsd < 1 {
@@ -221,28 +215,25 @@ pub fn ST_Responder(g: &mut GameState, ev: &Event) -> bool {
             if map < 1 {
                 return false;
             }
-            if g.doomstat.gamemode == retail && (epsd > 4 || map > 9) {
+            if g.doomstat.gamemode == Retail && (epsd > 4 || map > 9) {
                 return false;
             }
-            if g.doomstat.gamemode == registered && (epsd > 3 || map > 9) {
+            if g.doomstat.gamemode == Registered && (epsd > 3 || map > 9) {
                 return false;
             }
-            if g.doomstat.gamemode == shareware && (epsd > 1 || map > 9) {
+            if g.doomstat.gamemode == Shareware && (epsd > 1 || map > 9) {
                 return false;
             }
-            if g.doomstat.gamemode == commercial && (epsd > 1 || map > 40) {
+            if g.doomstat.gamemode == Commercial && (epsd > 1 || map > 40) {
                 return false;
             }
             g.world.roster.players[g.ui.status_bar.plyr].message = Some("Changing Level...");
-            {
-                let __a0 = g.rules.gameskill;
-                G_DeferedInitNew(g, __a0, epsd as usize, map as usize);
-            };
+            defered_init_new(g, g.rules.gameskill, epsd as usize, map as usize);
         }
     }
     false
 }
-pub fn ST_calcPainOffset(g: &mut Overlay) -> i32 {
+pub fn calc_pain_offset(g: &mut Overlay) -> i32 {
     let health: i32 = if g.world.roster.players[g.ui.status_bar.plyr].health > 100 {
         100
     } else {
@@ -254,11 +245,8 @@ pub fn ST_calcPainOffset(g: &mut Overlay) -> i32 {
     }
     g.ui.status_bar.lastcalc
 }
-pub fn ST_updateFaceWidget(g: &mut Overlay) {
+pub fn update_face_widget(g: &mut Overlay) {
     let i: i32;
-    let badguyangle: Angle;
-    let diffang: Angle;
-    let mut doevilgrin: bool;
     if g.ui.status_bar.priority < 10 && g.world.roster.players[g.ui.status_bar.plyr].health == 0 {
         g.ui.status_bar.priority = 9;
         g.ui.status_bar.st_faceindex = ST_DEADFACE;
@@ -266,7 +254,7 @@ pub fn ST_updateFaceWidget(g: &mut Overlay) {
     }
     if g.ui.status_bar.priority < 9 && g.world.roster.players[g.ui.status_bar.plyr].bonuscount != 0
     {
-        doevilgrin = false;
+        let mut doevilgrin: bool = false;
         for i in 0..WEAPON_COUNT {
             if g.ui.status_bar.oldweaponsowned[i]
                 != g.world.roster.players[g.ui.status_bar.plyr].weaponowned[i]
@@ -279,7 +267,7 @@ pub fn ST_updateFaceWidget(g: &mut Overlay) {
         if doevilgrin {
             g.ui.status_bar.priority = 8;
             g.ui.status_bar.st_facecount = ST_EVILGRINCOUNT;
-            g.ui.status_bar.st_faceindex = ST_calcPainOffset(g) + ST_EVILGRINOFFSET;
+            g.ui.status_bar.st_faceindex = calc_pain_offset(g) + ST_EVILGRINOFFSET;
         }
     }
     if g.ui.status_bar.priority < 8
@@ -300,31 +288,27 @@ pub fn ST_updateFaceWidget(g: &mut Overlay) {
             > ST_MUCHPAIN
         {
             g.ui.status_bar.st_facecount = ST_TURNCOUNT;
-            g.ui.status_bar.st_faceindex = ST_calcPainOffset(g) + ST_OUCHOFFSET;
+            g.ui.status_bar.st_faceindex = calc_pain_offset(g) + ST_OUCHOFFSET;
         } else {
-            badguyangle = {
-                let __a0 = g
-                    .world
+            let diffang: Angle;
+            let badguyangle: Angle = point_to_angle2(
+                g.world
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.status_bar.plyr].mo)
-                    .x;
-                let __a1 = g
-                    .world
+                    .x,
+                g.world
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.status_bar.plyr].mo)
-                    .y;
-                let __a2 = g
-                    .world
+                    .y,
+                g.world
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.status_bar.plyr].attacker)
-                    .x;
-                let __a3 = g
-                    .world
+                    .x,
+                g.world
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.status_bar.plyr].attacker)
-                    .y;
-                R_PointToAngle2(__a0, __a1, __a2, __a3)
-            };
+                    .y,
+            );
             if badguyangle
                 > g.world
                     .thinkers
@@ -348,7 +332,7 @@ pub fn ST_updateFaceWidget(g: &mut Overlay) {
                 i = (diffang <= ANG180) as i32;
             }
             g.ui.status_bar.st_facecount = ST_TURNCOUNT;
-            g.ui.status_bar.st_faceindex = ST_calcPainOffset(g);
+            g.ui.status_bar.st_faceindex = calc_pain_offset(g);
             if diffang < ANG45 {
                 g.ui.status_bar.st_faceindex += ST_RAMPAGEOFFSET;
             } else if i != 0 {
@@ -365,11 +349,11 @@ pub fn ST_updateFaceWidget(g: &mut Overlay) {
         {
             g.ui.status_bar.priority = 7;
             g.ui.status_bar.st_facecount = ST_TURNCOUNT;
-            g.ui.status_bar.st_faceindex = ST_calcPainOffset(g) + ST_OUCHOFFSET;
+            g.ui.status_bar.st_faceindex = calc_pain_offset(g) + ST_OUCHOFFSET;
         } else {
             g.ui.status_bar.priority = 6;
             g.ui.status_bar.st_facecount = ST_TURNCOUNT;
-            g.ui.status_bar.st_faceindex = ST_calcPainOffset(g) + ST_RAMPAGEOFFSET;
+            g.ui.status_bar.st_faceindex = calc_pain_offset(g) + ST_RAMPAGEOFFSET;
         }
     }
     if g.ui.status_bar.priority < 6 {
@@ -380,7 +364,7 @@ pub fn ST_updateFaceWidget(g: &mut Overlay) {
                 g.ui.status_bar.lastattackdown -= 1;
                 if g.ui.status_bar.lastattackdown == 0 {
                     g.ui.status_bar.priority = 5;
-                    g.ui.status_bar.st_faceindex = ST_calcPainOffset(g) + ST_RAMPAGEOFFSET;
+                    g.ui.status_bar.st_faceindex = calc_pain_offset(g) + ST_RAMPAGEOFFSET;
                     g.ui.status_bar.st_facecount = 1;
                     g.ui.status_bar.lastattackdown = 1;
                 }
@@ -391,20 +375,20 @@ pub fn ST_updateFaceWidget(g: &mut Overlay) {
     }
     if g.ui.status_bar.priority < 5
         && (g.world.roster.players[g.ui.status_bar.plyr].cheats & CF_GODMODE != 0
-            || g.world.roster.players[g.ui.status_bar.plyr].powers[pw_invulnerability] != 0)
+            || g.world.roster.players[g.ui.status_bar.plyr].powers[PwInvulnerability] != 0)
     {
         g.ui.status_bar.priority = 4;
         g.ui.status_bar.st_faceindex = ST_GODFACE;
         g.ui.status_bar.st_facecount = 1;
     }
     if g.ui.status_bar.st_facecount == 0 {
-        g.ui.status_bar.st_faceindex = ST_calcPainOffset(g) + g.ui.status_bar.st_randomnumber % 3;
+        g.ui.status_bar.st_faceindex = calc_pain_offset(g) + g.ui.status_bar.st_randomnumber % 3;
         g.ui.status_bar.st_facecount = ST_STRAIGHTFACECOUNT;
         g.ui.status_bar.priority = 0;
     }
     g.ui.status_bar.st_facecount -= 1;
 }
-pub fn ST_updateWidgets(g: &mut Overlay) {
+pub fn update_widgets(g: &mut Overlay) {
     let ready_ammo = crate::d_items::WEAPONINFO
         [g.world.roster.players[g.ui.status_bar.plyr].readyweapon as usize]
         .ammo as usize;
@@ -422,7 +406,7 @@ pub fn ST_updateWidgets(g: &mut Overlay) {
             g.ui.status_bar.keyboxes[i as usize] = i + 3;
         }
     }
-    ST_updateFaceWidget(g);
+    update_face_widget(g);
     g.ui.status_bar.st_notdeathmatch = g.rules.deathmatch == 0;
     g.ui.status_bar.st_armson = g.ui.status_bar.st_statusbaron && g.rules.deathmatch == 0;
     g.ui.status_bar.st_fragson = g.rules.deathmatch != 0 && g.ui.status_bar.st_statusbaron;
@@ -439,20 +423,18 @@ pub fn ST_updateWidgets(g: &mut Overlay) {
         g.ui.status_bar.st_chat = g.ui.status_bar.st_oldchat;
     }
 }
-pub fn ST_Ticker(g: &mut Overlay) {
+pub fn st_ticker(g: &mut Overlay) {
     g.ui.status_bar.st_clock = g.ui.status_bar.st_clock.wrapping_add(1);
-    g.ui.status_bar.st_randomnumber = M_Random(&mut g.m_random);
-    ST_updateWidgets(g);
+    g.ui.status_bar.st_randomnumber = random_2(&mut g.m_random);
+    update_widgets(g);
     g.ui.status_bar.st_oldhealth = g.world.roster.players[g.ui.status_bar.plyr].health;
 }
-pub fn ST_doPaletteStuff(g: &mut Overlay) {
+pub fn do_palette_stuff(g: &mut Overlay) {
     let mut palette: i32;
-    let _pal: *mut byte = ::core::ptr::null_mut::<byte>();
-    let mut cnt: i32;
-    let bzc: i32;
-    cnt = g.world.roster.players[g.ui.status_bar.plyr].damagecount;
-    if g.world.roster.players[g.ui.status_bar.plyr].powers[pw_strength] != 0 {
-        bzc = 12 - (g.world.roster.players[g.ui.status_bar.plyr].powers[pw_strength] >> 6);
+    let _pal: *mut Byte = ::core::ptr::null_mut::<Byte>();
+    let mut cnt: i32 = g.world.roster.players[g.ui.status_bar.plyr].damagecount;
+    if g.world.roster.players[g.ui.status_bar.plyr].powers[PwStrength] != 0 {
+        let bzc: i32 = 12 - (g.world.roster.players[g.ui.status_bar.plyr].powers[PwStrength] >> 6);
         if bzc > cnt {
             cnt = bzc;
         }
@@ -469,14 +451,14 @@ pub fn ST_doPaletteStuff(g: &mut Overlay) {
             palette = NUMBONUSPALS - 1;
         }
         palette += STARTBONUSPALS;
-    } else if g.world.roster.players[g.ui.status_bar.plyr].powers[pw_ironfeet] > 4 * 32
-        || g.world.roster.players[g.ui.status_bar.plyr].powers[pw_ironfeet] & 8 != 0
+    } else if g.world.roster.players[g.ui.status_bar.plyr].powers[PwIronfeet] > 4 * 32
+        || g.world.roster.players[g.ui.status_bar.plyr].powers[PwIronfeet] & 8 != 0
     {
         palette = RADIATIONPAL;
     } else {
         palette = 0;
     }
-    if g.doomstat.gameversion == exe_chex
+    if g.doomstat.gameversion == ExeChex
         && (STARTREDPALS..STARTREDPALS + NUMREDPALS).contains(&palette)
     {
         palette = RADIATIONPAL;
@@ -484,12 +466,12 @@ pub fn ST_doPaletteStuff(g: &mut Overlay) {
     if palette != g.ui.status_bar.st_palette {
         g.ui.status_bar.st_palette = palette;
         let lump = g.ui.status_bar.lu_palette;
-        let all = W_LumpVec(&g.w_wad, lump);
+        let all = lump_vec(&g.w_wad, lump);
         let at = (palette * 768) as usize;
-        I_SetPaletteBytes(&mut g.i_video, &all[at..at + 768]);
+        set_palette_bytes(&mut g.i_video, &all[at..at + 768]);
     }
 }
-pub fn ST_drawWidgets(g: &mut Overlay, refresh: bool) {
+pub fn draw_widgets(g: &mut Overlay, refresh: bool) {
     g.ui.status_bar.st_armson = g.ui.status_bar.st_statusbaron && g.rules.deathmatch == 0;
     g.ui.status_bar.st_fragson = g.rules.deathmatch != 0 && g.ui.status_bar.st_statusbaron;
     macro_rules! upd {
@@ -502,7 +484,7 @@ pub fn ST_drawWidgets(g: &mut Overlay, refresh: bool) {
     macro_rules! upd_num {
         ($($place:tt)+) => {{
             let w = g.ui.status_bar.$($place)+;
-            g.ui.status_bar.$($place)+ = STlib_updateNum(g, w);
+            g.ui.status_bar.$($place)+ = update_num(g, w);
         }};
     }
     upd_num!(w_ready);
@@ -511,94 +493,93 @@ pub fn ST_drawWidgets(g: &mut Overlay, refresh: bool) {
         upd_num!(w_maxammo[i]);
     }
     let w = g.ui.status_bar.w_health;
-    g.ui.status_bar.w_health = STlib_updatePercent(g, w, refresh as i32);
+    g.ui.status_bar.w_health = update_percent(g, w, refresh as i32);
     let w = g.ui.status_bar.w_armor;
-    g.ui.status_bar.w_armor = STlib_updatePercent(g, w, refresh as i32);
-    upd!(STlib_updateBinIcon, w_armsbg);
+    g.ui.status_bar.w_armor = update_percent(g, w, refresh as i32);
+    upd!(update_bin_icon, w_armsbg);
     for i in 0..6usize {
-        upd!(STlib_updateMultIcon, w_arms[i]);
+        upd!(update_mult_icon, w_arms[i]);
     }
-    upd!(STlib_updateMultIcon, w_faces);
+    upd!(update_mult_icon, w_faces);
     for i in 0..3usize {
-        upd!(STlib_updateMultIcon, w_keyboxes[i]);
+        upd!(update_mult_icon, w_keyboxes[i]);
     }
     upd_num!(w_frags);
 }
-pub fn ST_doRefresh(g: &mut Overlay) {
+pub fn do_refresh(g: &mut Overlay) {
     g.ui.status_bar.st_firsttime = false;
-    ST_refreshBackground(g);
-    ST_drawWidgets(g, true);
+    refresh_background(g);
+    draw_widgets(g, true);
 }
-pub fn ST_diffDraw(g: &mut Overlay) {
-    ST_drawWidgets(g, false);
+pub fn diff_draw(g: &mut Overlay) {
+    draw_widgets(g, false);
 }
-pub fn ST_Drawer(g: &mut Overlay, fullscreen: bool, refresh: bool) {
+pub fn st_drawer(g: &mut Overlay, fullscreen: bool, refresh: bool) {
     g.ui.status_bar.st_statusbaron = !fullscreen || g.ui.automap.automapactive;
     g.ui.status_bar.st_firsttime = g.ui.status_bar.st_firsttime || refresh;
-    ST_doPaletteStuff(g);
+    do_palette_stuff(g);
     if g.ui.status_bar.st_firsttime {
-        ST_doRefresh(g);
+        do_refresh(g);
     } else {
-        ST_diffDraw(g);
+        diff_draw(g);
     };
 }
-fn ST_loadUnloadGraphics(g: &mut Overlay) {
-    let mut facenum: i32;
+fn load_unload_graphics(g: &mut Overlay) {
     for i in 0..10 {
         let namebuf_s: String = ::alloc::format!("STTNUM{}", i);
-        g.ui.status_bar.tallnum[i as usize] = W_Patch(&g.w_wad, &namebuf_s);
+        g.ui.status_bar.tallnum[i as usize] = w_patch(&g.w_wad, &namebuf_s);
         let namebuf_s: String = ::alloc::format!("STYSNUM{}", i);
-        g.ui.status_bar.shortnum[i as usize] = W_Patch(&g.w_wad, &namebuf_s);
+        g.ui.status_bar.shortnum[i as usize] = w_patch(&g.w_wad, &namebuf_s);
     }
-    g.ui.status_bar.tallpercent = W_Patch(&g.w_wad, "STTPRCNT");
+    g.ui.status_bar.tallpercent = w_patch(&g.w_wad, "STTPRCNT");
     for i in 0..CARD_COUNT {
         let namebuf_s: String = ::alloc::format!("STKEYS{}", i);
-        g.ui.status_bar.keys[i] = W_Patch(&g.w_wad, &namebuf_s);
+        g.ui.status_bar.keys[i] = w_patch(&g.w_wad, &namebuf_s);
     }
-    g.ui.status_bar.armsbg = W_Patch(&g.w_wad, "STARMS");
+    g.ui.status_bar.armsbg = w_patch(&g.w_wad, "STARMS");
     for i in 0..6 {
         let namebuf_s: String = ::alloc::format!("STGNUM{}", i + 2);
-        g.ui.status_bar.arms[i as usize][0] = W_Patch(&g.w_wad, &namebuf_s);
+        g.ui.status_bar.arms[i as usize][0] = w_patch(&g.w_wad, &namebuf_s);
         g.ui.status_bar.arms[i as usize][1_usize] = g.ui.status_bar.shortnum[(i + 2) as usize];
     }
     let namebuf_s: String = ::alloc::format!("STFB{}", g.rules.consoleplayer);
-    g.ui.status_bar.faceback = W_Patch(&g.w_wad, &namebuf_s);
-    g.ui.status_bar.sbar = W_Patch(&g.w_wad, "STBAR");
-    facenum = 0;
+    g.ui.status_bar.faceback = w_patch(&g.w_wad, &namebuf_s);
+    g.ui.status_bar.sbar = w_patch(&g.w_wad, "STBAR");
+    let mut facenum: i32 = 0;
     for i in 0..ST_NUMPAINFACES {
         for j in 0..ST_NUMSTRAIGHTFACES {
             let namebuf_s: String = ::alloc::format!("STFST{}{}", i, j);
-            g.ui.status_bar.faces[facenum as usize] = W_Patch(&g.w_wad, &namebuf_s);
+            g.ui.status_bar.faces[facenum as usize] = w_patch(&g.w_wad, &namebuf_s);
             facenum += 1;
         }
         let namebuf_s: String = ::alloc::format!("STFTR{}0", i);
-        g.ui.status_bar.faces[facenum as usize] = W_Patch(&g.w_wad, &namebuf_s);
+        g.ui.status_bar.faces[facenum as usize] = w_patch(&g.w_wad, &namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::alloc::format!("STFTL{}0", i);
-        g.ui.status_bar.faces[facenum as usize] = W_Patch(&g.w_wad, &namebuf_s);
+        g.ui.status_bar.faces[facenum as usize] = w_patch(&g.w_wad, &namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::alloc::format!("STFOUCH{}", i);
-        g.ui.status_bar.faces[facenum as usize] = W_Patch(&g.w_wad, &namebuf_s);
+        g.ui.status_bar.faces[facenum as usize] = w_patch(&g.w_wad, &namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::alloc::format!("STFEVL{}", i);
-        g.ui.status_bar.faces[facenum as usize] = W_Patch(&g.w_wad, &namebuf_s);
+        g.ui.status_bar.faces[facenum as usize] = w_patch(&g.w_wad, &namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::alloc::format!("STFKILL{}", i);
-        g.ui.status_bar.faces[facenum as usize] = W_Patch(&g.w_wad, &namebuf_s);
+        g.ui.status_bar.faces[facenum as usize] = w_patch(&g.w_wad, &namebuf_s);
         facenum += 1;
     }
-    g.ui.status_bar.faces[facenum as usize] = W_Patch(&g.w_wad, "STFGOD0");
+    g.ui.status_bar.faces[facenum as usize] = w_patch(&g.w_wad, "STFGOD0");
     facenum += 1;
-    g.ui.status_bar.faces[facenum as usize] = W_Patch(&g.w_wad, "STFDEAD0");
+    g.ui.status_bar.faces[facenum as usize] = w_patch(&g.w_wad, "STFDEAD0");
 }
-pub fn ST_loadGraphics(g: &mut Overlay) {
-    ST_loadUnloadGraphics(g);
+pub fn load_graphics(g: &mut Overlay) {
+    load_unload_graphics(g);
 }
-pub fn ST_loadData(g: &mut Overlay) {
-    g.ui.status_bar.lu_palette = W_GetNumForName(&g.w_wad, "PLAYPAL");
-    ST_loadGraphics(g);
+pub fn st_load_data(g: &mut Overlay) {
+    g.ui.status_bar.lu_palette = get_num_for_name(&g.w_wad, "PLAYPAL");
+    load_graphics(g);
 }
-pub fn ST_initData(g: &mut Overlay) {
+pub fn st_init_data(g: &mut Overlay) {
     g.ui.status_bar.st_firsttime = true;
     g.ui.status_bar.plyr = g.rules.consoleplayer;
     g.ui.status_bar.st_clock = 0_u32;
@@ -618,12 +599,12 @@ pub fn ST_initData(g: &mut Overlay) {
     for i in 0..3 {
         g.ui.status_bar.keyboxes[i as usize] = -1;
     }
-    STlib_init(g);
+    stlib_init(g);
 }
-pub fn ST_createWidgets(g: &mut Overlay) {
+pub fn create_widgets(g: &mut Overlay) {
     let plr = g.world.roster.players[g.ui.status_bar.plyr];
     let ready_ammo = crate::d_items::WEAPONINFO[plr.readyweapon].ammo as usize;
-    STlib_initNum(
+    init_num(
         &mut g.ui.status_bar.w_ready,
         ST_AMMOX,
         ST_AMMOY,
@@ -634,7 +615,7 @@ pub fn ST_createWidgets(g: &mut Overlay) {
     );
     g.ui.status_bar.w_ready.data = plr.readyweapon as i32;
     let tallpercent = g.ui.status_bar.tallpercent;
-    STlib_initPercent(
+    init_percent(
         &mut g.ui.status_bar.w_health,
         ST_HEALTHX,
         ST_HEALTHY,
@@ -644,7 +625,7 @@ pub fn ST_createWidgets(g: &mut Overlay) {
         tallpercent,
     );
     let armsbg = g.ui.status_bar.armsbg;
-    STlib_initBinIcon(
+    init_bin_icon(
         &mut g.ui.status_bar.w_armsbg,
         ST_ARMSBGX,
         ST_ARMSBGY,
@@ -654,7 +635,7 @@ pub fn ST_createWidgets(g: &mut Overlay) {
     );
     for (i, w) in g.ui.status_bar.w_arms.iter_mut().enumerate().take(6) {
         let ii = i as i32;
-        STlib_initMultIcon(
+        init_mult_icon(
             w,
             ST_ARMSX + ii % 3 * ST_ARMSXSPACE,
             ST_ARMSY + ii / 3 * ST_ARMSYSPACE,
@@ -663,7 +644,7 @@ pub fn ST_createWidgets(g: &mut Overlay) {
             StOn::ArmsOn,
         );
     }
-    STlib_initNum(
+    init_num(
         &mut g.ui.status_bar.w_frags,
         ST_FRAGSX,
         ST_FRAGSY,
@@ -672,7 +653,7 @@ pub fn ST_createWidgets(g: &mut Overlay) {
         StOn::FragsOn,
         ST_FRAGSWIDTH,
     );
-    STlib_initMultIcon(
+    init_mult_icon(
         &mut g.ui.status_bar.w_faces,
         ST_FACESX,
         ST_FACESY,
@@ -680,7 +661,7 @@ pub fn ST_createWidgets(g: &mut Overlay) {
         StVal::FaceIndex,
         StOn::StatusBar,
     );
-    STlib_initPercent(
+    init_percent(
         &mut g.ui.status_bar.w_armor,
         ST_ARMORX,
         ST_ARMORY,
@@ -695,7 +676,7 @@ pub fn ST_createWidgets(g: &mut Overlay) {
         (ST_KEY2X, ST_KEY2Y),
     ];
     for (i, (kx, ky)) in keypos.into_iter().enumerate() {
-        STlib_initMultIcon(
+        init_mult_icon(
             &mut g.ui.status_bar.w_keyboxes[i],
             kx,
             ky,
@@ -711,7 +692,7 @@ pub fn ST_createWidgets(g: &mut Overlay) {
         (ST_AMMO3X, ST_AMMO3Y, ST_AMMO3WIDTH),
     ];
     for (i, (ax, ay, aw)) in ammopos.into_iter().enumerate() {
-        STlib_initNum(
+        init_num(
             &mut g.ui.status_bar.w_ammo[i],
             ax,
             ay,
@@ -728,7 +709,7 @@ pub fn ST_createWidgets(g: &mut Overlay) {
         (ST_MAXAMMO3X, ST_MAXAMMO3Y, ST_MAXAMMO3WIDTH),
     ];
     for (i, (ax, ay, aw)) in maxpos.into_iter().enumerate() {
-        STlib_initNum(
+        init_num(
             &mut g.ui.status_bar.w_maxammo[i],
             ax,
             ay,
@@ -739,31 +720,31 @@ pub fn ST_createWidgets(g: &mut Overlay) {
         );
     }
 }
-pub fn ST_Start(g: &mut Overlay) {
+pub fn st_start(g: &mut Overlay) {
     if !g.ui.status_bar.st_stopped {
-        ST_Stop(g);
+        st_stop(g);
     }
-    ST_initData(g);
-    ST_createWidgets(g);
+    st_init_data(g);
+    create_widgets(g);
     g.ui.status_bar.st_stopped = false;
 }
-pub fn ST_Stop(g: &mut Overlay) {
+pub fn st_stop(g: &mut Overlay) {
     if g.ui.status_bar.st_stopped {
         return;
     }
     {
         let lump = g.ui.status_bar.lu_palette;
-        let __a0 = W_LumpVec(&g.w_wad, lump);
-        I_SetPaletteBytes(&mut g.i_video, &__a0);
+        let palette = lump_vec(&g.w_wad, lump);
+        set_palette_bytes(&mut g.i_video, &palette);
     };
     g.ui.status_bar.st_stopped = true;
 }
-pub fn ST_Init(g: &mut Overlay) {
-    ST_loadData(g);
+pub fn st_init(g: &mut Overlay) {
+    st_load_data(g);
     g.v_video.status_bar_backing = vec![0u8; (ST_WIDTH * ST_HEIGHT) as usize];
 }
 pub fn st_stuff_static_init(g: &mut Overlay) {
-    g.ui.status_bar.cheat_clev = cheatseq_t {
+    g.ui.status_bar.cheat_clev = Cheatseq {
         sequence: *b"idclev\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 7]>().wrapping_sub(1_usize),
         parameter_chars: 2,
@@ -771,7 +752,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
-    g.ui.status_bar.cheat_mypos = cheatseq_t {
+    g.ui.status_bar.cheat_mypos = Cheatseq {
         sequence: *b"idmypos\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 8]>().wrapping_sub(1_usize),
         parameter_chars: 0,
@@ -779,7 +760,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
-    g.ui.status_bar.cheat_choppers = cheatseq_t {
+    g.ui.status_bar.cheat_choppers = Cheatseq {
         sequence: *b"idchoppers\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 11]>().wrapping_sub(1_usize),
         parameter_chars: 0,
@@ -788,7 +769,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
         parameter_buf: *b"\0\0\0\0\0",
     };
     g.ui.status_bar.cheat_powerup = [
-        cheatseq_t {
+        Cheatseq {
             sequence: *b"idbeholdv\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
             parameter_chars: 0,
@@ -796,7 +777,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
             param_chars_read: 0,
             parameter_buf: *b"\0\0\0\0\0",
         },
-        cheatseq_t {
+        Cheatseq {
             sequence: *b"idbeholds\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
             parameter_chars: 0,
@@ -804,7 +785,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
             param_chars_read: 0,
             parameter_buf: *b"\0\0\0\0\0",
         },
-        cheatseq_t {
+        Cheatseq {
             sequence: *b"idbeholdi\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
             parameter_chars: 0,
@@ -812,7 +793,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
             param_chars_read: 0,
             parameter_buf: *b"\0\0\0\0\0",
         },
-        cheatseq_t {
+        Cheatseq {
             sequence: *b"idbeholdr\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
             parameter_chars: 0,
@@ -820,7 +801,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
             param_chars_read: 0,
             parameter_buf: *b"\0\0\0\0\0",
         },
-        cheatseq_t {
+        Cheatseq {
             sequence: *b"idbeholda\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
             parameter_chars: 0,
@@ -828,7 +809,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
             param_chars_read: 0,
             parameter_buf: *b"\0\0\0\0\0",
         },
-        cheatseq_t {
+        Cheatseq {
             sequence: *b"idbeholdl\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
             parameter_chars: 0,
@@ -836,7 +817,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
             param_chars_read: 0,
             parameter_buf: *b"\0\0\0\0\0",
         },
-        cheatseq_t {
+        Cheatseq {
             sequence: *b"idbehold\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: ::core::mem::size_of::<[i8; 9]>().wrapping_sub(1_usize),
             parameter_chars: 0,
@@ -845,7 +826,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
             parameter_buf: *b"\0\0\0\0\0",
         },
     ];
-    g.ui.status_bar.cheat_commercial_noclip = cheatseq_t {
+    g.ui.status_bar.cheat_commercial_noclip = Cheatseq {
         sequence: *b"idclip\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 7]>().wrapping_sub(1_usize),
         parameter_chars: 0,
@@ -853,7 +834,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
-    g.ui.status_bar.cheat_noclip = cheatseq_t {
+    g.ui.status_bar.cheat_noclip = Cheatseq {
         sequence: *b"idspispopd\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 11]>().wrapping_sub(1_usize),
         parameter_chars: 0,
@@ -861,7 +842,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
-    g.ui.status_bar.cheat_mus = cheatseq_t {
+    g.ui.status_bar.cheat_mus = Cheatseq {
         sequence: *b"idmus\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 6]>().wrapping_sub(1_usize),
         parameter_chars: 2,
@@ -869,7 +850,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
-    g.ui.status_bar.cheat_ammo = cheatseq_t {
+    g.ui.status_bar.cheat_ammo = Cheatseq {
         sequence: *b"idkfa\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 6]>().wrapping_sub(1_usize),
         parameter_chars: 0,
@@ -877,7 +858,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
-    g.ui.status_bar.cheat_ammonokey = cheatseq_t {
+    g.ui.status_bar.cheat_ammonokey = Cheatseq {
         sequence: *b"idfa\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 5]>().wrapping_sub(1_usize),
         parameter_chars: 0,
@@ -885,7 +866,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
-    g.ui.status_bar.cheat_god = cheatseq_t {
+    g.ui.status_bar.cheat_god = Cheatseq {
         sequence: *b"iddqd\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 6]>().wrapping_sub(1_usize),
         parameter_chars: 0,
@@ -905,8 +886,8 @@ pub struct StStuffState {
     lu_palette: i32,
     st_clock: u32,
     st_msgcounter: i32,
-    st_chatstate: st_chatstateenum_t,
-    st_gamestate: st_stateenum_t,
+    st_chatstate: StChatstateenum,
+    st_gamestate: StStateenum,
     pub st_statusbaron: bool,
     st_chat: bool,
     st_oldchat: bool,
@@ -923,16 +904,16 @@ pub struct StStuffState {
     faceback: PatchH,
     armsbg: PatchH,
     pub arms: [[PatchH; 2]; 6],
-    w_ready: st_number_t,
-    w_frags: st_number_t,
-    w_health: st_percent_t,
-    w_armsbg: st_binicon_t,
-    w_arms: [st_multicon_t; 6],
-    w_faces: st_multicon_t,
-    w_keyboxes: [st_multicon_t; 3],
-    w_armor: st_percent_t,
-    w_ammo: [st_number_t; 4],
-    w_maxammo: [st_number_t; 4],
+    w_ready: StNumber,
+    w_frags: StNumber,
+    w_health: StPercent,
+    w_armsbg: StBinicon,
+    w_arms: [StMulticon; 6],
+    w_faces: StMulticon,
+    w_keyboxes: [StMulticon; 3],
+    w_armor: StPercent,
+    w_ammo: [StNumber; 4],
+    w_maxammo: [StNumber; 4],
     pub st_fragscount: i32,
     st_oldhealth: i32,
     oldweaponsowned: [bool; 9],
@@ -940,21 +921,21 @@ pub struct StStuffState {
     pub st_faceindex: i32,
     pub keyboxes: [i32; 3],
     st_randomnumber: i32,
-    cheat_mus: cheatseq_t,
-    cheat_god: cheatseq_t,
-    cheat_ammo: cheatseq_t,
-    cheat_ammonokey: cheatseq_t,
-    cheat_noclip: cheatseq_t,
-    cheat_commercial_noclip: cheatseq_t,
-    cheat_powerup: [cheatseq_t; 7],
-    cheat_choppers: cheatseq_t,
-    cheat_clev: cheatseq_t,
-    cheat_mypos: cheatseq_t,
+    cheat_mus: Cheatseq,
+    cheat_god: Cheatseq,
+    cheat_ammo: Cheatseq,
+    cheat_ammonokey: Cheatseq,
+    cheat_noclip: Cheatseq,
+    cheat_commercial_noclip: Cheatseq,
+    cheat_powerup: [Cheatseq; 7],
+    cheat_choppers: Cheatseq,
+    cheat_clev: Cheatseq,
+    cheat_mypos: Cheatseq,
     st_palette: i32,
     st_stopped: bool,
 }
-const ST_EMPTY_MULTI: st_multicon_t = st_multicon_t::new();
-const ST_EMPTY_NUM: st_number_t = st_number_t::new();
+const ST_EMPTY_MULTI: StMulticon = StMulticon::new();
+const ST_EMPTY_NUM: StNumber = StNumber::new();
 impl StStuffState {
     pub const fn new() -> Self {
         Self {
@@ -985,14 +966,14 @@ impl StStuffState {
             faceback: PatchH::NONE,
             armsbg: PatchH::NONE,
             arms: [[PatchH::NONE; 2]; 6],
-            w_ready: st_number_t::new(),
-            w_frags: st_number_t::new(),
-            w_health: st_percent_t::new(),
-            w_armsbg: st_binicon_t::new(),
+            w_ready: StNumber::new(),
+            w_frags: StNumber::new(),
+            w_health: StPercent::new(),
+            w_armsbg: StBinicon::new(),
             w_arms: [ST_EMPTY_MULTI; 6],
-            w_faces: st_multicon_t::new(),
+            w_faces: StMulticon::new(),
             w_keyboxes: [ST_EMPTY_MULTI; 3],
-            w_armor: st_percent_t::new(),
+            w_armor: StPercent::new(),
             w_ammo: [ST_EMPTY_NUM; 4],
             w_maxammo: [ST_EMPTY_NUM; 4],
             st_fragscount: 0,
@@ -1002,7 +983,7 @@ impl StStuffState {
             st_faceindex: 0,
             keyboxes: [0; 3],
             st_randomnumber: 0,
-            cheat_mus: cheatseq_t {
+            cheat_mus: Cheatseq {
                 sequence: [0; 25],
                 sequence_len: 0,
                 parameter_chars: 0,
@@ -1010,7 +991,7 @@ impl StStuffState {
                 param_chars_read: 0,
                 parameter_buf: [0; 5],
             },
-            cheat_god: cheatseq_t {
+            cheat_god: Cheatseq {
                 sequence: [0; 25],
                 sequence_len: 0,
                 parameter_chars: 0,
@@ -1018,7 +999,7 @@ impl StStuffState {
                 param_chars_read: 0,
                 parameter_buf: [0; 5],
             },
-            cheat_ammo: cheatseq_t {
+            cheat_ammo: Cheatseq {
                 sequence: [0; 25],
                 sequence_len: 0,
                 parameter_chars: 0,
@@ -1026,7 +1007,7 @@ impl StStuffState {
                 param_chars_read: 0,
                 parameter_buf: [0; 5],
             },
-            cheat_ammonokey: cheatseq_t {
+            cheat_ammonokey: Cheatseq {
                 sequence: [0; 25],
                 sequence_len: 0,
                 parameter_chars: 0,
@@ -1034,7 +1015,7 @@ impl StStuffState {
                 param_chars_read: 0,
                 parameter_buf: [0; 5],
             },
-            cheat_noclip: cheatseq_t {
+            cheat_noclip: Cheatseq {
                 sequence: [0; 25],
                 sequence_len: 0,
                 parameter_chars: 0,
@@ -1042,7 +1023,7 @@ impl StStuffState {
                 param_chars_read: 0,
                 parameter_buf: [0; 5],
             },
-            cheat_commercial_noclip: cheatseq_t {
+            cheat_commercial_noclip: Cheatseq {
                 sequence: [0; 25],
                 sequence_len: 0,
                 parameter_chars: 0,
@@ -1050,7 +1031,7 @@ impl StStuffState {
                 param_chars_read: 0,
                 parameter_buf: [0; 5],
             },
-            cheat_powerup: [cheatseq_t {
+            cheat_powerup: [Cheatseq {
                 sequence: [0; 25],
                 sequence_len: 0,
                 parameter_chars: 0,
@@ -1058,7 +1039,7 @@ impl StStuffState {
                 param_chars_read: 0,
                 parameter_buf: [0; 5],
             }; 7],
-            cheat_choppers: cheatseq_t {
+            cheat_choppers: Cheatseq {
                 sequence: [0; 25],
                 sequence_len: 0,
                 parameter_chars: 0,
@@ -1066,7 +1047,7 @@ impl StStuffState {
                 param_chars_read: 0,
                 parameter_buf: [0; 5],
             },
-            cheat_clev: cheatseq_t {
+            cheat_clev: Cheatseq {
                 sequence: [0; 25],
                 sequence_len: 0,
                 parameter_chars: 0,
@@ -1074,7 +1055,7 @@ impl StStuffState {
                 param_chars_read: 0,
                 parameter_buf: [0; 5],
             },
-            cheat_mypos: cheatseq_t {
+            cheat_mypos: Cheatseq {
                 sequence: [0; 25],
                 sequence_len: 0,
                 parameter_chars: 0,
@@ -1089,3 +1070,99 @@ impl StStuffState {
 }
 
 pub const LARGEAMMO: i32 = 1994;
+
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum StStateenum {
+    AutomapState = 0,
+    FirstPersonState = 1,
+}
+impl StStateenum {}
+pub use StStateenum::*;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum StChatstateenum {
+    StartChatState = 0,
+}
+impl StChatstateenum {}
+pub use StChatstateenum::*;
+pub const DEH_DEFAULT_GOD_MODE_HEALTH: i32 = 100;
+pub const DEH_DEFAULT_IDFA_ARMOR: i32 = 200;
+pub const DEH_DEFAULT_IDFA_ARMOR_CLASS: i32 = 2;
+pub const DEH_DEFAULT_IDKFA_ARMOR: i32 = 200;
+pub const DEH_DEFAULT_IDKFA_ARMOR_CLASS: i32 = 2;
+pub const DEH_GOD_MODE_HEALTH: i32 = DEH_DEFAULT_GOD_MODE_HEALTH;
+pub const DEH_IDFA_ARMOR: i32 = DEH_DEFAULT_IDFA_ARMOR;
+pub const DEH_IDFA_ARMOR_CLASS: i32 = DEH_DEFAULT_IDFA_ARMOR_CLASS;
+pub const DEH_IDKFA_ARMOR: i32 = DEH_DEFAULT_IDKFA_ARMOR;
+pub const DEH_IDKFA_ARMOR_CLASS: i32 = DEH_DEFAULT_IDKFA_ARMOR_CLASS;
+pub const ST_WIDTH: i32 = SCREENWIDTH;
+pub const STARTREDPALS: i32 = 1;
+pub const STARTBONUSPALS: i32 = 9;
+pub const NUMREDPALS: i32 = 8;
+pub const NUMBONUSPALS: i32 = 4;
+pub const RADIATIONPAL: i32 = 13;
+pub const ST_X: i32 = 0;
+pub const ST_FX: i32 = 143;
+pub const ST_NUMPAINFACES: i32 = 5;
+pub const ST_NUMSTRAIGHTFACES: i32 = 3;
+pub const ST_NUMTURNFACES: i32 = 2;
+pub const ST_NUMSPECIALFACES: i32 = 3;
+pub const ST_FACESTRIDE: i32 = ST_NUMSTRAIGHTFACES + ST_NUMTURNFACES + ST_NUMSPECIALFACES;
+pub const ST_TURNOFFSET: i32 = 3;
+pub const ST_OUCHOFFSET: i32 = ST_TURNOFFSET + ST_NUMTURNFACES;
+pub const ST_EVILGRINOFFSET: i32 = ST_OUCHOFFSET + 1;
+pub const ST_RAMPAGEOFFSET: i32 = ST_EVILGRINOFFSET + 1;
+pub const ST_GODFACE: i32 = ST_NUMPAINFACES * ST_FACESTRIDE;
+pub const ST_DEADFACE: i32 = ST_GODFACE + 1;
+pub const ST_FACESX: i32 = 143;
+pub const ST_FACESY: i32 = 168;
+pub const ST_EVILGRINCOUNT: i32 = 2 * TICRATE;
+pub const ST_STRAIGHTFACECOUNT: i32 = TICRATE / 2;
+pub const ST_TURNCOUNT: i32 = TICRATE;
+pub const ST_RAMPAGEDELAY: i32 = 2 * TICRATE;
+pub const ST_MUCHPAIN: i32 = 20;
+pub const ST_AMMOWIDTH: i32 = 3;
+pub const ST_AMMOX: i32 = 44;
+pub const ST_AMMOY: i32 = 171;
+pub const ST_HEALTHX: i32 = 90;
+pub const ST_HEALTHY: i32 = 171;
+pub const ST_ARMSX: i32 = 111;
+pub const ST_ARMSY: i32 = 172;
+pub const ST_ARMSBGX: i32 = 104;
+pub const ST_ARMSBGY: i32 = 168;
+pub const ST_ARMSXSPACE: i32 = 12;
+pub const ST_ARMSYSPACE: i32 = 10;
+pub const ST_FRAGSX: i32 = 138;
+pub const ST_FRAGSY: i32 = 171;
+pub const ST_FRAGSWIDTH: i32 = 2;
+pub const ST_ARMORX: i32 = 221;
+pub const ST_ARMORY: i32 = 171;
+pub const ST_KEY0X: i32 = 239;
+pub const ST_KEY0Y: i32 = 171;
+pub const ST_KEY1X: i32 = 239;
+pub const ST_KEY1Y: i32 = 181;
+pub const ST_KEY2X: i32 = 239;
+pub const ST_KEY2Y: i32 = 191;
+pub const ST_AMMO0WIDTH: i32 = 3;
+pub const ST_AMMO0X: i32 = 288;
+pub const ST_AMMO0Y: i32 = 173;
+pub const ST_AMMO1WIDTH: i32 = ST_AMMO0WIDTH;
+pub const ST_AMMO1X: i32 = 288;
+pub const ST_AMMO1Y: i32 = 179;
+pub const ST_AMMO2WIDTH: i32 = ST_AMMO0WIDTH;
+pub const ST_AMMO2X: i32 = 288;
+pub const ST_AMMO2Y: i32 = 191;
+pub const ST_AMMO3WIDTH: i32 = ST_AMMO0WIDTH;
+pub const ST_AMMO3X: i32 = 288;
+pub const ST_AMMO3Y: i32 = 185;
+pub const ST_MAXAMMO0WIDTH: i32 = 3;
+pub const ST_MAXAMMO0X: i32 = 314;
+pub const ST_MAXAMMO0Y: i32 = 173;
+pub const ST_MAXAMMO1WIDTH: i32 = ST_MAXAMMO0WIDTH;
+pub const ST_MAXAMMO1X: i32 = 314;
+pub const ST_MAXAMMO1Y: i32 = 179;
+pub const ST_MAXAMMO2WIDTH: i32 = ST_MAXAMMO0WIDTH;
+pub const ST_MAXAMMO2X: i32 = 314;
+pub const ST_MAXAMMO2Y: i32 = 191;
+pub const ST_MAXAMMO3WIDTH: i32 = ST_MAXAMMO0WIDTH;
+pub const ST_MAXAMMO3X: i32 = 314;
+pub const ST_MAXAMMO3Y: i32 = 185;

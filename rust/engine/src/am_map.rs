@@ -1,46 +1,46 @@
 //! Automap: line/thing drawing, panning, zoom and marks (C: am_map.c).
-use crate::m_cheat::cht_CheckCheat;
+use crate::m_cheat::check_cheat;
 use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::types::*;
-use crate::w_wad::{PatchH, W_Patch};
+use crate::w_wad::{w_patch, PatchH};
 
 use crate::game::GameState;
-use crate::st_stuff::ST_Responder;
-use crate::v_video::V_DrawPatch;
-pub const THINTRIANGLE_GUY: [mline_t; 3] = [
-    mline_t {
-        a: mpoint_t {
+use crate::st_stuff::st_responder;
+use crate::v_video::v_draw_patch;
+pub const THINTRIANGLE_GUY: [Mline; 3] = [
+    Mline {
+        a: Mpoint {
             x: Fixed((-0.5f64 * R as f64) as i32),
             y: Fixed((-0.7f64 * R as f64) as i32),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(1 << FRACBITS),
             y: Fixed(0),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed(1 << FRACBITS),
             y: Fixed(0),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed((-0.5f64 * R as f64) as i32),
             y: Fixed((0.7f64 * R as f64) as i32),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed((-0.5f64 * R as f64) as i32),
             y: Fixed((0.7f64 * R as f64) as i32),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed((-0.5f64 * R as f64) as i32),
             y: Fixed((-0.7f64 * R as f64) as i32),
         },
     },
 ];
-pub fn AM_activateNewScale(g: &mut Overlay) {
+pub fn activate_new_scale(g: &mut Overlay) {
     g.ui.automap.m_x += g.ui.automap.m_w / 2;
     g.ui.automap.m_y += g.ui.automap.m_h / 2;
     g.ui.automap.m_w = (Fixed(g.ui.automap.f_w) << 16) * g.ui.automap.scale_ftom;
@@ -50,13 +50,13 @@ pub fn AM_activateNewScale(g: &mut Overlay) {
     g.ui.automap.m_x2 = g.ui.automap.m_x + g.ui.automap.m_w;
     g.ui.automap.m_y2 = g.ui.automap.m_y + g.ui.automap.m_h;
 }
-pub fn AM_saveScaleAndLoc(g: &mut Overlay) {
+pub fn save_scale_and_loc(g: &mut Overlay) {
     g.ui.automap.old_m_x = g.ui.automap.m_x;
     g.ui.automap.old_m_y = g.ui.automap.m_y;
     g.ui.automap.old_m_w = g.ui.automap.m_w;
     g.ui.automap.old_m_h = g.ui.automap.m_h;
 }
-pub fn AM_restoreScaleAndLoc(g: &mut Overlay) {
+pub fn restore_scale_and_loc(g: &mut Overlay) {
     g.ui.automap.m_w = g.ui.automap.old_m_w;
     g.ui.automap.m_h = g.ui.automap.old_m_h;
     if g.ui.automap.followplayer == 0 {
@@ -81,12 +81,12 @@ pub fn AM_restoreScaleAndLoc(g: &mut Overlay) {
     g.ui.automap.scale_mtof = (Fixed(g.ui.automap.f_w) << FRACBITS) / g.ui.automap.m_w;
     g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
 }
-pub fn AM_addMark(g: &mut Overlay) {
+pub fn add_mark(g: &mut Overlay) {
     g.ui.automap.markpoints[g.ui.automap.markpointnum].x = g.ui.automap.m_x + g.ui.automap.m_w / 2;
     g.ui.automap.markpoints[g.ui.automap.markpointnum].y = g.ui.automap.m_y + g.ui.automap.m_h / 2;
     g.ui.automap.markpointnum = (g.ui.automap.markpointnum + 1) % AM_NUMMARKPOINTS;
 }
-pub fn AM_findMinMaxBoundaries(g: &mut Overlay) {
+pub fn find_min_max_boundaries(g: &mut Overlay) {
     g.ui.automap.min_y = Fixed(INT_MAX);
     g.ui.automap.min_x = g.ui.automap.min_y;
     g.ui.automap.max_y = Fixed(-INT_MAX);
@@ -112,7 +112,7 @@ pub fn AM_findMinMaxBoundaries(g: &mut Overlay) {
     g.ui.automap.min_scale_mtof = if a < b { a } else { b };
     g.ui.automap.max_scale_mtof = (Fixed(g.ui.automap.f_h) << FRACBITS) / (2 * 16 * FRACUNIT);
 }
-pub fn AM_changeWindowLoc(g: &mut Overlay) {
+pub fn change_window_loc(g: &mut Overlay) {
     if g.ui.automap.m_paninc.x != Fixed(0) || g.ui.automap.m_paninc.y != Fixed(0) {
         g.ui.automap.followplayer = 0;
         g.ui.automap.f_oldloc.x = Fixed(INT_MAX);
@@ -132,7 +132,7 @@ pub fn AM_changeWindowLoc(g: &mut Overlay) {
     g.ui.automap.m_x2 = g.ui.automap.m_x + g.ui.automap.m_w;
     g.ui.automap.m_y2 = g.ui.automap.m_y + g.ui.automap.m_h;
 }
-pub fn AM_initVariables(g: &mut GameState) {
+pub fn am_init_variables(g: &mut GameState) {
     let st_notify = Event::AutomapEntered;
     g.ui.automap.automapactive = true;
     g.ui.automap.f_oldloc.x = Fixed(INT_MAX);
@@ -167,33 +167,33 @@ pub fn AM_initVariables(g: &mut GameState) {
         .mobj(g.world.roster.players[g.ui.automap.plr].mo)
         .y
         - g.ui.automap.m_h / 2;
-    AM_changeWindowLoc(&mut g.overlay());
+    change_window_loc(&mut g.overlay());
     g.ui.automap.old_m_x = g.ui.automap.m_x;
     g.ui.automap.old_m_y = g.ui.automap.m_y;
     g.ui.automap.old_m_w = g.ui.automap.m_w;
     g.ui.automap.old_m_h = g.ui.automap.m_h;
-    ST_Responder(g, &st_notify);
+    st_responder(g, &st_notify);
 }
-pub fn AM_loadPics(g: &mut Overlay) {
+pub fn load_pics(g: &mut Overlay) {
     for i in 0..10 {
         let namebuf_s: String = ::alloc::format!("AMMNUM{}", i);
-        g.ui.automap.marknums[i as usize] = W_Patch(&g.w_wad, &namebuf_s);
+        g.ui.automap.marknums[i as usize] = w_patch(&g.w_wad, &namebuf_s);
     }
 }
-pub fn AM_clearMarks(g: &mut Overlay) {
+pub fn clear_marks(g: &mut Overlay) {
     for i in 0..AM_NUMMARKPOINTS {
         g.ui.automap.markpoints[i].x = Fixed(-1);
     }
     g.ui.automap.markpointnum = 0;
 }
-pub fn AM_LevelInit(g: &mut Overlay) {
+pub fn level_init(g: &mut Overlay) {
     g.ui.automap.leveljuststarted = 0;
     g.ui.automap.f_y = 0;
     g.ui.automap.f_x = g.ui.automap.f_y;
     g.ui.automap.f_w = FINIT_WIDTH;
     g.ui.automap.f_h = FINIT_HEIGHT;
-    AM_clearMarks(g);
-    AM_findMinMaxBoundaries(g);
+    clear_marks(g);
+    find_min_max_boundaries(g);
     g.ui.automap.scale_mtof =
         g.ui.automap.min_scale_mtof / (Fixed((0.7f64 * FRACUNIT.0 as f64) as i32));
     if g.ui.automap.scale_mtof > g.ui.automap.max_scale_mtof {
@@ -201,39 +201,38 @@ pub fn AM_LevelInit(g: &mut Overlay) {
     }
     g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
 }
-pub fn AM_Stop(g: &mut GameState) {
+pub fn am_stop(g: &mut GameState) {
     // Vanilla fills this event's fields in the wrong order: the status bar sees a key press
     // (which breaks off half-typed cheats) and never learns that the automap closed.
     let st_notify = Event::KeyDown { key: 0, typed: 0 };
     g.ui.automap.automapactive = false;
-    ST_Responder(g, &st_notify);
+    st_responder(g, &st_notify);
     g.ui.automap.stopped = true;
 }
-pub fn AM_Start(g: &mut GameState) {
+pub fn am_start(g: &mut GameState) {
     if !g.ui.automap.stopped {
-        AM_Stop(g);
+        am_stop(g);
     }
     g.ui.automap.stopped = false;
     if g.ui.automap.lastlevel != Some((g.rules.gameepisode, g.rules.gamemap)) {
-        AM_LevelInit(&mut g.overlay());
+        level_init(&mut g.overlay());
         g.ui.automap.lastlevel = Some((g.rules.gameepisode, g.rules.gamemap));
     }
-    AM_initVariables(g);
-    AM_loadPics(&mut g.overlay());
+    am_init_variables(g);
+    load_pics(&mut g.overlay());
 }
-pub fn AM_minOutWindowScale(g: &mut Overlay) {
+pub fn min_out_window_scale(g: &mut Overlay) {
     g.ui.automap.scale_mtof = g.ui.automap.min_scale_mtof;
     g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
-    AM_activateNewScale(g);
+    activate_new_scale(g);
 }
-pub fn AM_maxOutWindowScale(g: &mut Overlay) {
+pub fn max_out_window_scale(g: &mut Overlay) {
     g.ui.automap.scale_mtof = g.ui.automap.max_scale_mtof;
     g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
-    AM_activateNewScale(g);
+    activate_new_scale(g);
 }
-pub fn AM_Responder(g: &mut GameState, ev: &Event) -> bool {
-    let mut rc: bool;
-    rc = false;
+pub fn am_responder(g: &mut GameState, ev: &Event) -> bool {
+    let mut rc: bool = false;
     if !g.ui.automap.automapactive {
         if matches!(
             *ev,
@@ -242,7 +241,7 @@ pub fn AM_Responder(g: &mut GameState, ev: &Event) -> bool {
                 ..
             }
         ) {
-            AM_Start(g);
+            am_start(g);
             g.g_game.viewactive = false;
             rc = true;
         }
@@ -281,14 +280,14 @@ pub fn AM_Responder(g: &mut GameState, ev: &Event) -> bool {
         } else if key == crate::m_controls::KEY_MAP_TOGGLE {
             g.ui.automap.bigstate = 0;
             g.g_game.viewactive = true;
-            AM_Stop(g);
+            am_stop(g);
         } else if key == crate::m_controls::KEY_MAP_MAXZOOM {
             g.ui.automap.bigstate = (g.ui.automap.bigstate == 0) as i32;
             if g.ui.automap.bigstate != 0 {
-                AM_saveScaleAndLoc(&mut g.overlay());
-                AM_minOutWindowScale(&mut g.overlay());
+                save_scale_and_loc(&mut g.overlay());
+                min_out_window_scale(&mut g.overlay());
             } else {
-                AM_restoreScaleAndLoc(&mut g.overlay());
+                restore_scale_and_loc(&mut g.overlay());
             }
         } else if key == crate::m_controls::KEY_MAP_FOLLOW {
             g.ui.automap.followplayer = (g.ui.automap.followplayer == 0) as i32;
@@ -309,14 +308,14 @@ pub fn AM_Responder(g: &mut GameState, ev: &Event) -> bool {
             let buffer = ::alloc::format!("{} {}", "Marked Spot", g.ui.automap.markpointnum);
             g.world.roster.players[g.ui.automap.plr].message =
                 Some(crate::cstr::intern(g, &buffer));
-            AM_addMark(&mut g.overlay());
+            add_mark(&mut g.overlay());
         } else if key == crate::m_controls::KEY_MAP_CLEARMARK {
-            AM_clearMarks(&mut g.overlay());
+            clear_marks(&mut g.overlay());
             g.world.roster.players[g.ui.automap.plr].message = Some("All Marks Cleared");
         } else {
             rc = false;
         }
-        if g.rules.deathmatch == 0 && cht_CheckCheat(&mut g.ui.automap.cheat_amap, typed) {
+        if g.rules.deathmatch == 0 && check_cheat(&mut g.ui.automap.cheat_amap, typed) {
             rc = false;
             g.ui.automap.cheating = (g.ui.automap.cheating + 1) % 3;
         }
@@ -340,18 +339,18 @@ pub fn AM_Responder(g: &mut GameState, ev: &Event) -> bool {
     }
     rc
 }
-pub fn AM_changeWindowScale(g: &mut Overlay) {
+pub fn change_window_scale(g: &mut Overlay) {
     g.ui.automap.scale_mtof = g.ui.automap.scale_mtof * g.ui.automap.mtof_zoommul;
     g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
     if g.ui.automap.scale_mtof < g.ui.automap.min_scale_mtof {
-        AM_minOutWindowScale(g);
+        min_out_window_scale(g);
     } else if g.ui.automap.scale_mtof > g.ui.automap.max_scale_mtof {
-        AM_maxOutWindowScale(g);
+        max_out_window_scale(g);
     } else {
-        AM_activateNewScale(g);
+        activate_new_scale(g);
     };
 }
-pub fn AM_doFollowPlayer(g: &mut Overlay) {
+pub fn do_follow_player(g: &mut Overlay) {
     if g.ui.automap.f_oldloc.x
         != g.world
             .thinkers
@@ -397,22 +396,22 @@ pub fn AM_doFollowPlayer(g: &mut Overlay) {
             .y;
     }
 }
-pub fn AM_Ticker(g: &mut Overlay) {
+pub fn am_ticker(g: &mut Overlay) {
     if !g.ui.automap.automapactive {
         return;
     }
     g.ui.automap.amclock += 1;
     if g.ui.automap.followplayer != 0 {
-        AM_doFollowPlayer(g);
+        do_follow_player(g);
     }
     if g.ui.automap.ftom_zoommul != FRACUNIT {
-        AM_changeWindowScale(g);
+        change_window_scale(g);
     }
     if g.ui.automap.m_paninc.x != Fixed(0) || g.ui.automap.m_paninc.y != Fixed(0) {
-        AM_changeWindowLoc(g);
+        change_window_loc(g);
     }
 }
-pub fn AM_clearFB(g: &mut Overlay, color: i32) {
+pub fn clear_fb(g: &mut Overlay, color: i32) {
     let n = (g.ui.automap.f_w * g.ui.automap.f_h) as usize;
     g.i_video.video[..n].fill(color as u8);
 }
@@ -477,7 +476,7 @@ impl Outcode {
             || (self.horizontal().is_some() && self.horizontal() == other.horizontal())
     }
 }
-fn map_outcode(g: &Overlay, p: mpoint_t) -> Outcode {
+fn map_outcode(g: &Overlay, p: Mpoint) -> Outcode {
     let v = if p.y > g.ui.automap.m_y2 {
         Some(Edge::Top)
     } else if p.y < g.ui.automap.m_y {
@@ -494,7 +493,7 @@ fn map_outcode(g: &Overlay, p: mpoint_t) -> Outcode {
     };
     Outcode::new(v, h)
 }
-fn screen_outcode(g: &Overlay, p: fpoint_t) -> Outcode {
+fn screen_outcode(g: &Overlay, p: Fpoint) -> Outcode {
     let v = if p.y < 0 {
         Some(Edge::Top)
     } else if p.y >= g.ui.automap.f_h {
@@ -511,8 +510,8 @@ fn screen_outcode(g: &Overlay, p: fpoint_t) -> Outcode {
     };
     Outcode::new(v, h)
 }
-pub fn AM_clipMline(g: &mut Overlay, ml: &mline_t, fl: &mut fline_t) -> bool {
-    let mut tmp: fpoint_t = fpoint_t { x: 0, y: 0 };
+pub fn clip_mline(g: &mut Overlay, ml: &Mline, fl: &mut Fline) -> bool {
+    let mut tmp: Fpoint = Fpoint { x: 0, y: 0 };
     let mut dx: i32;
     let mut dy: i32;
     if map_outcode(g, ml.a).shares_edge(map_outcode(g, ml.b)) {
@@ -579,10 +578,7 @@ pub fn AM_clipMline(g: &mut Overlay, ml: &mline_t, fl: &mut fline_t) -> bool {
     true
 }
 #[allow(deprecated)]
-pub fn AM_drawFline(g: &mut Overlay, fl: &fline_t, color: i32) {
-    let mut x: i32;
-    let mut y: i32;
-
+pub fn draw_fline(g: &mut Overlay, fl: &Fline, color: i32) {
     let mut d: i32;
     if fl.a.x < 0
         || fl.a.x >= g.ui.automap.f_w
@@ -603,12 +599,12 @@ pub fn AM_drawFline(g: &mut Overlay, fl: &fline_t, color: i32) {
     let dy: i32 = fl.b.y - fl.a.y;
     let ay: i32 = 2 * (if dy < 0 { -dy } else { dy });
     let sy: i32 = if dy < 0 { -1 } else { 1 };
-    x = fl.a.x;
-    y = fl.a.y;
+    let mut x: i32 = fl.a.x;
+    let mut y: i32 = fl.a.y;
     if ax > ay {
         d = ay - ax / 2;
         loop {
-            g.i_video.video[(y * g.ui.automap.f_w + x) as usize] = color as byte;
+            g.i_video.video[(y * g.ui.automap.f_w + x) as usize] = color as Byte;
             if x == fl.b.x {
                 return;
             }
@@ -622,7 +618,7 @@ pub fn AM_drawFline(g: &mut Overlay, fl: &fline_t, color: i32) {
     } else {
         d = ax - ay / 2;
         loop {
-            g.i_video.video[(y * g.ui.automap.f_w + x) as usize] = color as byte;
+            g.i_video.video[(y * g.ui.automap.f_w + x) as usize] = color as Byte;
             if y == fl.b.y {
                 return;
             }
@@ -635,43 +631,39 @@ pub fn AM_drawFline(g: &mut Overlay, fl: &fline_t, color: i32) {
         }
     };
 }
-pub fn AM_drawMline(g: &mut Overlay, ml: &mline_t, color: i32) {
-    let mut fl: fline_t = fline_t {
-        a: fpoint_t { x: 0, y: 0 },
-        b: fpoint_t { x: 0, y: 0 },
+pub fn draw_mline(g: &mut Overlay, ml: &Mline, color: i32) {
+    let mut fl: Fline = Fline {
+        a: Fpoint { x: 0, y: 0 },
+        b: Fpoint { x: 0, y: 0 },
     };
-    if AM_clipMline(g, ml, &mut fl) {
-        AM_drawFline(g, &fl, color);
+    if clip_mline(g, ml, &mut fl) {
+        draw_fline(g, &fl, color);
     }
 }
-pub fn AM_drawGrid(g: &mut Overlay, color: i32) {
-    let mut x: Fixed;
-    let mut y: Fixed;
-    let mut start: Fixed;
-    let mut end: Fixed;
-    let mut ml: mline_t = mline_t {
-        a: mpoint_t {
+pub fn draw_grid(g: &mut Overlay, color: i32) {
+    let mut ml: Mline = Mline {
+        a: Mpoint {
             x: Fixed(0),
             y: Fixed(0),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(0),
             y: Fixed(0),
         },
     };
-    start = g.ui.automap.m_x;
+    let mut start: Fixed = g.ui.automap.m_x;
     if (start - g.world.level.bmaporgx) % (MAPBLOCKUNITS << FRACBITS) != Fixed(0) {
         start += Fixed(MAPBLOCKUNITS << FRACBITS)
             - (start - g.world.level.bmaporgx) % (MAPBLOCKUNITS << FRACBITS);
     }
-    end = g.ui.automap.m_x + g.ui.automap.m_w;
+    let mut end: Fixed = g.ui.automap.m_x + g.ui.automap.m_w;
     ml.a.y = g.ui.automap.m_y;
     ml.b.y = g.ui.automap.m_y + g.ui.automap.m_h;
-    x = start;
+    let mut x: Fixed = start;
     while x < end {
         ml.a.x = x;
         ml.b.x = x;
-        AM_drawMline(g, &ml, color);
+        draw_mline(g, &ml, color);
         x += Fixed(MAPBLOCKUNITS << FRACBITS);
     }
     start = g.ui.automap.m_y;
@@ -682,21 +674,21 @@ pub fn AM_drawGrid(g: &mut Overlay, color: i32) {
     end = g.ui.automap.m_y + g.ui.automap.m_h;
     ml.a.x = g.ui.automap.m_x;
     ml.b.x = g.ui.automap.m_x + g.ui.automap.m_w;
-    y = start;
+    let mut y: Fixed = start;
     while y < end {
         ml.a.y = y;
         ml.b.y = y;
-        AM_drawMline(g, &ml, color);
+        draw_mline(g, &ml, color);
         y += Fixed(MAPBLOCKUNITS << FRACBITS);
     }
 }
-pub fn AM_drawWalls(g: &mut Overlay) {
-    let mut l: mline_t = mline_t {
-        a: mpoint_t {
+pub fn draw_walls(g: &mut Overlay) {
+    let mut l: Mline = Mline {
+        a: Mpoint {
             x: Fixed(0),
             y: Fixed(0),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(0),
             y: Fixed(0),
         },
@@ -709,23 +701,14 @@ pub fn AM_drawWalls(g: &mut Overlay) {
         if g.ui.automap.cheating != 0 || g.world.level.lines[i].flags & ML_MAPPED != 0 {
             if !(g.world.level.lines[i].flags & LINE_NEVERSEE != 0 && g.ui.automap.cheating == 0) {
                 if g.world.level.lines[i].backsector.is_none() {
-                    {
-                        let __a1 = WALLCOLORS + g.ui.automap.lightlev;
-                        AM_drawMline(g, &l, __a1);
-                    };
+                    draw_mline(g, &l, WALLCOLORS + g.ui.automap.lightlev);
                 } else if g.world.level.lines[i].special == 39 {
-                    AM_drawMline(g, &l, WALLCOLORS + WALLRANGE / 2);
+                    draw_mline(g, &l, WALLCOLORS + WALLRANGE / 2);
                 } else if g.world.level.lines[i].flags & ML_SECRET != 0 {
                     if g.ui.automap.cheating != 0 {
-                        {
-                            let __a1 = SECRETWALLCOLORS + g.ui.automap.lightlev;
-                            AM_drawMline(g, &l, __a1);
-                        };
+                        draw_mline(g, &l, SECRETWALLCOLORS + g.ui.automap.lightlev);
                     } else {
-                        {
-                            let __a1 = WALLCOLORS + g.ui.automap.lightlev;
-                            AM_drawMline(g, &l, __a1);
-                        };
+                        draw_mline(g, &l, WALLCOLORS + g.ui.automap.lightlev);
                     }
                 } else if (g.world.level.lines[i].backsector)
                     .get(&g.world.level)
@@ -734,10 +717,7 @@ pub fn AM_drawWalls(g: &mut Overlay) {
                         .get(&g.world.level)
                         .floorheight
                 {
-                    {
-                        let __a1 = FDWALLCOLORS + g.ui.automap.lightlev;
-                        AM_drawMline(g, &l, __a1);
-                    };
+                    draw_mline(g, &l, FDWALLCOLORS + g.ui.automap.lightlev);
                 } else if (g.world.level.lines[i].backsector)
                     .get(&g.world.level)
                     .ceilingheight
@@ -745,50 +725,43 @@ pub fn AM_drawWalls(g: &mut Overlay) {
                         .get(&g.world.level)
                         .ceilingheight
                 {
-                    {
-                        let __a1 = CDWALLCOLORS + g.ui.automap.lightlev;
-                        AM_drawMline(g, &l, __a1);
-                    };
+                    draw_mline(g, &l, CDWALLCOLORS + g.ui.automap.lightlev);
                 } else if g.ui.automap.cheating != 0 {
-                    {
-                        let __a1 = TSWALLCOLORS + g.ui.automap.lightlev;
-                        AM_drawMline(g, &l, __a1);
-                    };
+                    draw_mline(g, &l, TSWALLCOLORS + g.ui.automap.lightlev);
                 }
             }
-        } else if g.world.roster.players[g.ui.automap.plr].powers[pw_allmap] != 0
+        } else if g.world.roster.players[g.ui.automap.plr].powers[PwAllmap] != 0
             && g.world.level.lines[i].flags & LINE_NEVERSEE == 0
         {
-            AM_drawMline(g, &l, GRAYS + 3);
+            draw_mline(g, &l, GRAYS + 3);
         }
     }
 }
-pub fn AM_rotate(x: &mut Fixed, y: &mut Fixed, a: Angle) {
+pub fn am_rotate(x: &mut Fixed, y: &mut Fixed, a: Angle) {
     let tmpx: Fixed = ((*x) * a.cos()) - ((*y) * a.sin());
     *y = ((*x) * a.sin()) + ((*y) * a.cos());
     *x = tmpx;
 }
-pub fn AM_drawLineCharacter(
+pub fn draw_line_character(
     g: &mut Overlay,
-    lineguy: &[mline_t],
+    lineguy: &[Mline],
     scale: Fixed,
     angle: Angle,
     color: i32,
     x: Fixed,
     y: Fixed,
 ) {
-    let mut i: i32;
-    let mut l: mline_t = mline_t {
-        a: mpoint_t {
+    let mut l: Mline = Mline {
+        a: Mpoint {
             x: Fixed(0),
             y: Fixed(0),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(0),
             y: Fixed(0),
         },
     };
-    i = 0;
+    let mut i: i32 = 0;
     while (i as usize) < lineguy.len() {
         l.a.x = lineguy[i as usize].a.x;
         l.a.y = lineguy[i as usize].a.y;
@@ -797,7 +770,7 @@ pub fn AM_drawLineCharacter(
             l.a.y = scale * l.a.y;
         }
         if angle != Angle(0) {
-            AM_rotate(&mut l.a.x, &mut l.a.y, angle);
+            am_rotate(&mut l.a.x, &mut l.a.y, angle);
         }
         l.a.x += x;
         l.a.y += y;
@@ -808,93 +781,91 @@ pub fn AM_drawLineCharacter(
             l.b.y = scale * l.b.y;
         }
         if angle != Angle(0) {
-            AM_rotate(&mut l.b.x, &mut l.b.y, angle);
+            am_rotate(&mut l.b.x, &mut l.b.y, angle);
         }
         l.b.x += x;
         l.b.y += y;
-        AM_drawMline(g, &l, color);
+        draw_mline(g, &l, color);
         i += 1;
     }
 }
-pub fn AM_drawPlayers(g: &mut GameState) {
-    let mut p: usize;
+pub fn draw_players(g: &mut GameState) {
     let their_colors: [i32; 4] = [GREENS, GRAYS, BROWNS, REDS];
     let mut their_color: i32 = -1;
-    let mut color: i32;
     if !g.rules.netgame {
         if g.ui.automap.cheating != 0 {
             {
-                let __a0 = CHEAT_PLAYER_ARROW;
-                let __a3 = g
+                let value = CHEAT_PLAYER_ARROW;
+                let angle = g
                     .world
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                     .angle;
-                let __a5 = g
+                let x = g
                     .world
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                     .x;
-                let __a6 = g
+                let y = g
                     .world
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                     .y;
-                AM_drawLineCharacter(&mut g.overlay(), &__a0, Fixed(0), __a3, WHITE, __a5, __a6);
-            };
+                draw_line_character(&mut g.overlay(), &value, Fixed(0), angle, WHITE, x, y);
+            }
         } else {
             {
-                let __a0 = PLAYER_ARROW;
-                let __a3 = g
+                let value = PLAYER_ARROW;
+                let angle = g
                     .world
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                     .angle;
-                let __a5 = g
+                let x = g
                     .world
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                     .x;
-                let __a6 = g
+                let y = g
                     .world
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                     .y;
-                AM_drawLineCharacter(&mut g.overlay(), &__a0, Fixed(0), __a3, WHITE, __a5, __a6);
-            };
+                draw_line_character(&mut g.overlay(), &value, Fixed(0), angle, WHITE, x, y);
+            }
         }
         return;
     }
     for i in 0..MAXPLAYERS {
         their_color += 1;
-        p = i;
+        let p: usize = i;
         if !(g.rules.deathmatch != 0 && !g.demo.singledemo && p != g.ui.automap.plr)
             && !(!g.world.roster.playeringame[i])
         {
-            if g.world.roster.players[p].powers[pw_invisibility] != 0 {
+            let color: i32;
+            if g.world.roster.players[p].powers[PwInvisibility] != 0 {
                 color = 246;
             } else {
                 color = their_colors[their_color as usize];
             }
             {
-                let __a0 = PLAYER_ARROW;
-                let __a3 = g.world.thinkers.mobj(g.world.roster.players[p].mo).angle;
-                let __a5 = g.world.thinkers.mobj(g.world.roster.players[p].mo).x;
-                let __a6 = g.world.thinkers.mobj(g.world.roster.players[p].mo).y;
-                AM_drawLineCharacter(&mut g.overlay(), &__a0, Fixed(0), __a3, color, __a5, __a6);
-            };
+                let value = PLAYER_ARROW;
+                let angle = g.world.thinkers.mobj(g.world.roster.players[p].mo).angle;
+                let x = g.world.thinkers.mobj(g.world.roster.players[p].mo).x;
+                let y = g.world.thinkers.mobj(g.world.roster.players[p].mo).y;
+                draw_line_character(&mut g.overlay(), &value, Fixed(0), angle, color, x, y);
+            }
         }
     }
 }
-pub fn AM_drawThings(g: &mut Overlay, colors: i32) {
-    let mut t: MobjRef;
+pub fn draw_things(g: &mut Overlay, colors: i32) {
     for i in 0..g.world.level.numsectors {
-        t = g.world.level.sectors[i].thinglist;
+        let mut t: MobjRef = g.world.level.sectors[i].thinglist;
         while !t.is_none() {
             let thintriangle_guy = THINTRIANGLE_GUY;
             {
-                let __a4 = colors + g.ui.automap.lightlev;
-                AM_drawLineCharacter(
+                let color = colors + g.ui.automap.lightlev;
+                draw_line_character(
                     g,
                     &thintriangle_guy,
                     Fixed(16) << FRACBITS,
@@ -902,7 +873,7 @@ pub fn AM_drawThings(g: &mut Overlay, colors: i32) {
                         let m = g.world.thinkers.mobj(t);
                         m.angle
                     },
-                    __a4,
+                    color,
                     g.world.thinkers.mobj(t).x,
                     g.world.thinkers.mobj(t).y,
                 );
@@ -911,19 +882,15 @@ pub fn AM_drawThings(g: &mut Overlay, colors: i32) {
         }
     }
 }
-pub fn AM_drawMarks(g: &mut Overlay) {
-    let mut fx: i32;
-    let mut fy: i32;
-    let mut w: i32;
-    let mut h: i32;
+pub fn draw_marks(g: &mut Overlay) {
     for i in 0..AM_NUMMARKPOINTS {
         if g.ui.automap.markpoints[i].x != Fixed(-1) {
-            w = 5;
-            h = 6;
-            fx = g.ui.automap.f_x
+            let w: i32 = 5;
+            let h: i32 = 6;
+            let fx: i32 = g.ui.automap.f_x
                 + (((g.ui.automap.markpoints[i].x - g.ui.automap.m_x) * g.ui.automap.scale_mtof)
                     >> 16);
-            fy = g.ui.automap.f_y
+            let fy: i32 = g.ui.automap.f_y
                 + (g.ui.automap.f_h
                     - (((g.ui.automap.markpoints[i].y - g.ui.automap.m_y)
                         * g.ui.automap.scale_mtof)
@@ -933,36 +900,33 @@ pub fn AM_drawMarks(g: &mut Overlay) {
                 && fy >= g.ui.automap.f_y
                 && fy <= g.ui.automap.f_h - h
             {
-                {
-                    let __a2 = g.ui.automap.marknums[i];
-                    V_DrawPatch(g, fx, fy, __a2);
-                };
+                v_draw_patch(g, fx, fy, g.ui.automap.marknums[i]);
             }
         }
     }
 }
-pub fn AM_drawCrosshair(g: &mut Overlay, color: i32) {
+pub fn draw_crosshair(g: &mut Overlay, color: i32) {
     let at = (g.ui.automap.f_w * (g.ui.automap.f_h + 1) / 2) as usize;
-    g.i_video.video[at] = color as byte;
+    g.i_video.video[at] = color as Byte;
 }
-pub fn AM_Drawer(g: &mut GameState) {
+pub fn am_drawer(g: &mut GameState) {
     if !g.ui.automap.automapactive {
         return;
     }
-    AM_clearFB(&mut g.overlay(), BACKGROUND);
+    clear_fb(&mut g.overlay(), BACKGROUND);
     if g.ui.automap.grid != 0 {
-        AM_drawGrid(&mut g.overlay(), GRIDCOLORS);
+        draw_grid(&mut g.overlay(), GRIDCOLORS);
     }
-    AM_drawWalls(&mut g.overlay());
-    AM_drawPlayers(g);
+    draw_walls(&mut g.overlay());
+    draw_players(g);
     if g.ui.automap.cheating == 2 {
-        AM_drawThings(&mut g.overlay(), THINGCOLORS);
+        draw_things(&mut g.overlay(), THINGCOLORS);
     }
-    AM_drawCrosshair(&mut g.overlay(), XHAIRCOLORS);
-    AM_drawMarks(&mut g.overlay());
+    draw_crosshair(&mut g.overlay(), XHAIRCOLORS);
+    draw_marks(&mut g.overlay());
 }
 pub fn am_map_static_init(g: &mut Overlay) {
-    g.ui.automap.cheat_amap = cheatseq_t {
+    g.ui.automap.cheat_amap = Cheatseq {
         sequence: *b"iddt\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 5]>().wrapping_sub(1_usize),
         parameter_chars: 0,
@@ -990,7 +954,7 @@ pub struct AmMapState {
     f_h: i32,
     lightlev: i32,
     amclock: i32,
-    m_paninc: mpoint_t,
+    m_paninc: Mpoint,
     mtof_zoommul: Fixed,
     ftom_zoommul: Fixed,
     m_y: Fixed,
@@ -1013,15 +977,15 @@ pub struct AmMapState {
     old_m_w: Fixed,
     old_m_y: Fixed,
     old_m_x: Fixed,
-    f_oldloc: mpoint_t,
+    f_oldloc: Mpoint,
     scale_mtof: Fixed,
     scale_ftom: Fixed,
     plr: usize,
     marknums: [PatchH; 10],
-    markpoints: [mpoint_t; 10],
+    markpoints: [Mpoint; 10],
     markpointnum: usize,
     followplayer: i32,
-    cheat_amap: cheatseq_t,
+    cheat_amap: Cheatseq,
     stopped: bool,
 }
 impl AmMapState {
@@ -1043,7 +1007,7 @@ impl AmMapState {
             f_h: 0,
             lightlev: 0,
             amclock: 0,
-            m_paninc: mpoint_t {
+            m_paninc: Mpoint {
                 x: Fixed(0),
                 y: Fixed(0),
             },
@@ -1069,7 +1033,7 @@ impl AmMapState {
             old_m_w: Fixed(0),
             old_m_y: Fixed(0),
             old_m_x: Fixed(0),
-            f_oldloc: mpoint_t {
+            f_oldloc: Mpoint {
                 x: Fixed(0),
                 y: Fixed(0),
             },
@@ -1077,13 +1041,13 @@ impl AmMapState {
             scale_ftom: Fixed(0),
             plr: 0,
             marknums: [PatchH::NONE; 10],
-            markpoints: [mpoint_t {
+            markpoints: [Mpoint {
                 x: Fixed(0),
                 y: Fixed(0),
             }; 10],
             markpointnum: 0,
             followplayer: 1,
-            cheat_amap: cheatseq_t {
+            cheat_amap: Cheatseq {
                 sequence: [0; 25],
                 sequence_len: 0,
                 parameter_chars: 0,
@@ -1096,235 +1060,235 @@ impl AmMapState {
     }
 }
 
-pub static PLAYER_ARROW: [mline_t; 7] = [
-    mline_t {
-        a: mpoint_t {
+pub static PLAYER_ARROW: [Mline; 7] = [
+    Mline {
+        a: Mpoint {
             x: Fixed(-R_0 + R_0 / 8),
             y: Fixed(0),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(R_0),
             y: Fixed(0),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed(R_0),
             y: Fixed(0),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(R_0 - R_0 / 2),
             y: Fixed(R_0 / 4),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed(R_0),
             y: Fixed(0),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(R_0 - R_0 / 2),
             y: Fixed(-R_0 / 4),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed(-R_0 + R_0 / 8),
             y: Fixed(0),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(-R_0 - R_0 / 8),
             y: Fixed(R_0 / 4),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed(-R_0 + R_0 / 8),
             y: Fixed(0),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(-R_0 - R_0 / 8),
             y: Fixed(-R_0 / 4),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed(-R_0 + 3 * R_0 / 8),
             y: Fixed(0),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(-R_0 + R_0 / 8),
             y: Fixed(R_0 / 4),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed(-R_0 + 3 * R_0 / 8),
             y: Fixed(0),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(-R_0 + R_0 / 8),
             y: Fixed(-R_0 / 4),
         },
     },
 ];
-pub static CHEAT_PLAYER_ARROW: [mline_t; 16] = [
-    mline_t {
-        a: mpoint_t {
+pub static CHEAT_PLAYER_ARROW: [Mline; 16] = [
+    Mline {
+        a: Mpoint {
             x: Fixed(-R_1 + R_1 / 8),
             y: Fixed(0),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(R_1),
             y: Fixed(0),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed(R_1),
             y: Fixed(0),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(R_1 - R_1 / 2),
             y: Fixed(R_1 / 6),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed(R_1),
             y: Fixed(0),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(R_1 - R_1 / 2),
             y: Fixed(-R_1 / 6),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed(-R_1 + R_1 / 8),
             y: Fixed(0),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(-R_1 - R_1 / 8),
             y: Fixed(R_1 / 6),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed(-R_1 + R_1 / 8),
             y: Fixed(0),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(-R_1 - R_1 / 8),
             y: Fixed(-R_1 / 6),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed(-R_1 + 3 * R_1 / 8),
             y: Fixed(0),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(-R_1 + R_1 / 8),
             y: Fixed(R_1 / 6),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed(-R_1 + 3 * R_1 / 8),
             y: Fixed(0),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(-R_1 + R_1 / 8),
             y: Fixed(-R_1 / 6),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed(-R_1 / 2),
             y: Fixed(0),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(-R_1 / 2),
             y: Fixed(-R_1 / 6),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed(-R_1 / 2),
             y: Fixed(-R_1 / 6),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(-R_1 / 2 + R_1 / 6),
             y: Fixed(-R_1 / 6),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed(-R_1 / 2 + R_1 / 6),
             y: Fixed(-R_1 / 6),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(-R_1 / 2 + R_1 / 6),
             y: Fixed(R_1 / 4),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed(-R_1 / 6),
             y: Fixed(0),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(-R_1 / 6),
             y: Fixed(-R_1 / 6),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed(-R_1 / 6),
             y: Fixed(-R_1 / 6),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(0),
             y: Fixed(-R_1 / 6),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed(0),
             y: Fixed(-R_1 / 6),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(0),
             y: Fixed(R_1 / 4),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed(R_1 / 6),
             y: Fixed(R_1 / 4),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(R_1 / 6),
             y: Fixed(-R_1 / 7),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed(R_1 / 6),
             y: Fixed(-R_1 / 7),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(R_1 / 6 + R_1 / 32),
             y: Fixed(-R_1 / 7 - R_1 / 32),
         },
     },
-    mline_t {
-        a: mpoint_t {
+    Mline {
+        a: Mpoint {
             x: Fixed(R_1 / 6 + R_1 / 32),
             y: Fixed(-R_1 / 7 - R_1 / 32),
         },
-        b: mpoint_t {
+        b: Mpoint {
             x: Fixed(R_1 / 6 + R_1 / 10),
             y: Fixed(-R_1 / 7),
         },
@@ -1332,3 +1296,52 @@ pub static CHEAT_PLAYER_ARROW: [mline_t; 16] = [
 ];
 pub const FINIT_WIDTH: i32 = SCREENWIDTH;
 pub const FINIT_HEIGHT: i32 = SCREENHEIGHT - 32;
+
+#[derive(Copy, Clone)]
+pub struct Mpoint {
+    pub x: Fixed,
+    pub y: Fixed,
+}
+#[derive(Copy, Clone)]
+pub struct Mline {
+    pub a: Mpoint,
+    pub b: Mpoint,
+}
+#[derive(Copy, Clone)]
+pub struct Fline {
+    pub a: Fpoint,
+    pub b: Fpoint,
+}
+#[derive(Copy, Clone)]
+pub struct Fpoint {
+    pub x: i32,
+    pub y: i32,
+}
+pub const ML_DONTDRAW: i32 = 128;
+pub const REDS: i32 = 256 - 5 * 16;
+pub const REDRANGE: i32 = 16;
+pub const GREENS: i32 = 7 * 16;
+pub const GRAYS: i32 = 6 * 16;
+pub const GRAYSRANGE: i32 = 16;
+pub const BROWNS: i32 = 4 * 16;
+pub const YELLOWS: i32 = 256 - 32 + 7;
+pub const BLACK: i32 = 0;
+pub const WHITE: i32 = 256 - 47;
+pub const BACKGROUND: i32 = BLACK;
+pub const WALLCOLORS: i32 = REDS;
+pub const WALLRANGE: i32 = REDRANGE;
+pub const TSWALLCOLORS: i32 = GRAYS;
+pub const FDWALLCOLORS: i32 = BROWNS;
+pub const CDWALLCOLORS: i32 = YELLOWS;
+pub const THINGCOLORS: i32 = GREENS;
+pub const SECRETWALLCOLORS: i32 = WALLCOLORS;
+pub const GRIDCOLORS: i32 = GRAYS + GRAYSRANGE / 2;
+pub const XHAIRCOLORS: i32 = GRAYS;
+pub const AM_NUMMARKPOINTS: usize = 10;
+pub const INITSCALEMTOF: f64 = 0.2f64 * FRACUNIT.0 as f64;
+pub const M_ZOOMIN: i32 = (1.02f64 * FRACUNIT.0 as f64) as i32;
+pub const M_ZOOMOUT: i32 = (FRACUNIT.0 as f64 / 1.02f64) as i32;
+pub const LINE_NEVERSEE: i32 = ML_DONTDRAW;
+pub const R_0: i32 = 8 * 16 * (1 << FRACBITS) / 7;
+pub const R_1: i32 = 8 * 16 * (1 << FRACBITS) / 7;
+pub const R: i32 = 1 << FRACBITS;

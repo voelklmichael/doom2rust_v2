@@ -1,16 +1,16 @@
 //! Miscellaneous file helpers: read/write, directories, string utils (C: m_misc.c).
 use crate::game::GameState;
 use crate::prelude::*;
-pub fn M_FileExists(g: &mut GameState, filename: &str) -> bool {
+pub fn m_file_exists(g: &mut GameState, filename: &str) -> bool {
     g.host.file_exists(filename)
 }
-pub fn M_WriteFile(g: &mut GameState, name: &str, source: &[u8]) -> bool {
+pub fn m_write_file(g: &mut GameState, name: &str, source: &[u8]) -> bool {
     g.host.write_file(name, source)
 }
-pub fn M_TempFile(s: &str) -> String {
+pub fn temp_file(s: &str) -> String {
     ::alloc::format!("/tmp/{}", s)
 }
-pub fn M_ExtractFileBase(g: &mut GameState, path: &str, dest: &mut [u8; 8]) {
+pub fn extract_file_base(g: &mut GameState, path: &str, dest: &mut [u8; 8]) {
     let filename = path.rsplit('/').next().unwrap_or(path);
     *dest = [0; 8];
     for (length, b) in filename.bytes().enumerate() {

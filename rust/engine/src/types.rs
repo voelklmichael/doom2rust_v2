@@ -2,67 +2,66 @@
 pub use crate::fixed::Angle;
 pub use crate::fixed::{Fixed, FRACBITS, FRACUNIT};
 use crate::game::GameState;
-use crate::prelude::*;
 use serde::{Deserialize, Serialize};
-pub type byte = u8;
+pub type Byte = u8;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
-pub enum weapontype_t {
-    wp_fist = 0,
-    wp_pistol = 1,
-    wp_shotgun = 2,
-    wp_chaingun = 3,
-    wp_missile = 4,
-    wp_plasma = 5,
-    wp_bfg = 6,
-    wp_chainsaw = 7,
-    wp_supershotgun = 8,
+pub enum Weapontype {
+    WpFist = 0,
+    WpPistol = 1,
+    WpShotgun = 2,
+    WpChaingun = 3,
+    WpMissile = 4,
+    WpPlasma = 5,
+    WpBfg = 6,
+    WpChainsaw = 7,
+    WpSupershotgun = 8,
     NUMWEAPONS = 9,
-    wp_nochange = 10,
+    WpNochange = 10,
 }
-impl weapontype_t {
+impl Weapontype {
     pub fn from_i32(v: i32) -> Self {
         match v {
-            0 => wp_fist,
-            1 => wp_pistol,
-            2 => wp_shotgun,
-            3 => wp_chaingun,
-            4 => wp_missile,
-            5 => wp_plasma,
-            6 => wp_bfg,
-            7 => wp_chainsaw,
-            8 => wp_supershotgun,
+            0 => WpFist,
+            1 => WpPistol,
+            2 => WpShotgun,
+            3 => WpChaingun,
+            4 => WpMissile,
+            5 => WpPlasma,
+            6 => WpBfg,
+            7 => WpChainsaw,
+            8 => WpSupershotgun,
             9 => NUMWEAPONS,
-            10 => wp_nochange,
+            10 => WpNochange,
             _ => panic!("invalid weapontype_t: {}", v),
         }
     }
 }
-pub use weapontype_t::*;
+pub use Weapontype::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum powertype_t {
-    pw_invulnerability = 0,
-    pw_strength = 1,
-    pw_invisibility = 2,
-    pw_ironfeet = 3,
-    pw_allmap = 4,
-    pw_infrared = 5,
+pub enum Powertype {
+    PwInvulnerability = 0,
+    PwStrength = 1,
+    PwInvisibility = 2,
+    PwIronfeet = 3,
+    PwAllmap = 4,
+    PwInfrared = 5,
     NUMPOWERS = 6,
 }
-impl powertype_t {
+impl Powertype {
     pub fn from_i32(v: i32) -> Self {
         match v {
-            0 => pw_invulnerability,
-            1 => pw_strength,
-            2 => pw_invisibility,
-            3 => pw_ironfeet,
-            4 => pw_allmap,
-            5 => pw_infrared,
+            0 => PwInvulnerability,
+            1 => PwStrength,
+            2 => PwInvisibility,
+            3 => PwIronfeet,
+            4 => PwAllmap,
+            5 => PwInfrared,
             6 => NUMPOWERS,
             _ => panic!("invalid powertype_t: {}", v),
         }
     }
 }
-pub use powertype_t::*;
+pub use Powertype::*;
 /// An input event. Keys are Doom key codes (`KEY_*`, or the ASCII code of a letter or digit).
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub enum Event {
@@ -93,7 +92,7 @@ pub enum Event {
     AutomapEntered,
 }
 #[derive(Copy, Clone)]
-pub struct cheatseq_t {
+pub struct Cheatseq {
     pub sequence: [u8; 25],
     pub sequence_len: usize,
     pub parameter_chars: i32,
@@ -103,1454 +102,393 @@ pub struct cheatseq_t {
 }
 
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
-pub struct thinker_s {
+pub struct ThinkerState {
     /// `degenmobj_t`/`mobj_t` prefix layout stay identical.
-    /// Set by `P_RemoveMobj`: the mobj is freed when `P_RunThinkers` reaches it (C: function == -1).
+    /// Set by `remove_mobj`: the mobj is freed when `run_thinkers` reaches it (C: function == -1).
     pub removed: u32,
     /// Index of this mobj in the arena `g.world.thinkers.mobjs` (see `MobjRef`).
     pub id: u32,
 }
-pub type thinker_t = thinker_s;
 pub use crate::g_game::PlayerRef;
 pub use crate::info::{InfoRef, StateRef};
 pub use crate::p_setup::{LineRef, SectorRef, SegRef, SideRef, SubsectorRef, VertexRef};
 pub use crate::p_tick::{MobjRef, SpecialRef};
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
-pub struct mapthing_t {
+pub struct Mapthing {
     pub x: i16,
     pub y: i16,
     pub angle: i16,
     pub type_0: i16,
     pub options: i16,
 }
-pub type spritenum_t = u32;
-pub const SPR_TLP2: spritenum_t = 137;
-pub const SPR_TLMP: spritenum_t = 136;
-pub const SPR_BRS1: spritenum_t = 135;
-pub const SPR_POB2: spritenum_t = 134;
-pub const SPR_POB1: spritenum_t = 133;
-pub const SPR_HDB6: spritenum_t = 132;
-pub const SPR_HDB5: spritenum_t = 131;
-pub const SPR_HDB4: spritenum_t = 130;
-pub const SPR_HDB3: spritenum_t = 129;
-pub const SPR_HDB2: spritenum_t = 128;
-pub const SPR_HDB1: spritenum_t = 127;
-pub const SPR_SMRT: spritenum_t = 126;
-pub const SPR_SMGT: spritenum_t = 125;
-pub const SPR_SMBT: spritenum_t = 124;
-pub const SPR_TRED: spritenum_t = 123;
-pub const SPR_TGRN: spritenum_t = 122;
-pub const SPR_TBLU: spritenum_t = 121;
-pub const SPR_COL5: spritenum_t = 120;
-pub const SPR_FSKU: spritenum_t = 119;
-pub const SPR_CEYE: spritenum_t = 118;
-pub const SPR_ELEC: spritenum_t = 117;
-pub const SPR_TRE2: spritenum_t = 116;
-pub const SPR_TRE1: spritenum_t = 115;
-pub const SPR_COL6: spritenum_t = 114;
-pub const SPR_CBRA: spritenum_t = 113;
-pub const SPR_CAND: spritenum_t = 112;
-pub const SPR_COL4: spritenum_t = 111;
-pub const SPR_COL3: spritenum_t = 110;
-pub const SPR_COL2: spritenum_t = 109;
-pub const SPR_COL1: spritenum_t = 108;
-pub const SPR_SMIT: spritenum_t = 107;
-pub const SPR_GOR5: spritenum_t = 106;
-pub const SPR_GOR4: spritenum_t = 105;
-pub const SPR_GOR3: spritenum_t = 104;
-pub const SPR_GOR2: spritenum_t = 103;
-pub const SPR_POL6: spritenum_t = 102;
-pub const SPR_POL1: spritenum_t = 101;
-pub const SPR_POL3: spritenum_t = 100;
-pub const SPR_POL4: spritenum_t = 99;
-pub const SPR_POL5: spritenum_t = 98;
-pub const SPR_POL2: spritenum_t = 97;
-pub const SPR_GOR1: spritenum_t = 96;
-pub const SPR_SMT2: spritenum_t = 95;
-pub const SPR_COLU: spritenum_t = 94;
-pub const SPR_SGN2: spritenum_t = 93;
-pub const SPR_SHOT: spritenum_t = 92;
-pub const SPR_PLAS: spritenum_t = 91;
-pub const SPR_LAUN: spritenum_t = 90;
-pub const SPR_CSAW: spritenum_t = 89;
-pub const SPR_MGUN: spritenum_t = 88;
-pub const SPR_BFUG: spritenum_t = 87;
-pub const SPR_BPAK: spritenum_t = 86;
-pub const SPR_SBOX: spritenum_t = 85;
-pub const SPR_SHEL: spritenum_t = 84;
-pub const SPR_CELP: spritenum_t = 83;
-pub const SPR_CELL: spritenum_t = 82;
-pub const SPR_BROK: spritenum_t = 81;
-pub const SPR_ROCK: spritenum_t = 80;
-pub const SPR_AMMO: spritenum_t = 79;
-pub const SPR_CLIP: spritenum_t = 78;
-pub const SPR_PVIS: spritenum_t = 77;
-pub const SPR_PMAP: spritenum_t = 76;
-pub const SPR_SUIT: spritenum_t = 75;
-pub const SPR_MEGA: spritenum_t = 74;
-pub const SPR_PINS: spritenum_t = 73;
-pub const SPR_PSTR: spritenum_t = 72;
-pub const SPR_PINV: spritenum_t = 71;
-pub const SPR_SOUL: spritenum_t = 70;
-pub const SPR_MEDI: spritenum_t = 69;
-pub const SPR_STIM: spritenum_t = 68;
-pub const SPR_YSKU: spritenum_t = 67;
-pub const SPR_RSKU: spritenum_t = 66;
-pub const SPR_BSKU: spritenum_t = 65;
-pub const SPR_YKEY: spritenum_t = 64;
-pub const SPR_RKEY: spritenum_t = 63;
-pub const SPR_BKEY: spritenum_t = 62;
-pub const SPR_BON2: spritenum_t = 61;
-pub const SPR_BON1: spritenum_t = 60;
-pub const SPR_FCAN: spritenum_t = 59;
-pub const SPR_BEXP: spritenum_t = 58;
-pub const SPR_BAR1: spritenum_t = 57;
-pub const SPR_ARM2: spritenum_t = 56;
-pub const SPR_ARM1: spritenum_t = 55;
-pub const SPR_BOSF: spritenum_t = 54;
-pub const SPR_BBRN: spritenum_t = 53;
-pub const SPR_KEEN: spritenum_t = 52;
-pub const SPR_SSWV: spritenum_t = 51;
-pub const SPR_PAIN: spritenum_t = 50;
-pub const SPR_CYBR: spritenum_t = 49;
-pub const SPR_APBX: spritenum_t = 48;
-pub const SPR_APLS: spritenum_t = 47;
-pub const SPR_BSPI: spritenum_t = 46;
-pub const SPR_SPID: spritenum_t = 45;
-pub const SPR_SKUL: spritenum_t = 44;
-pub const SPR_BOS2: spritenum_t = 43;
-pub const SPR_BOSS: spritenum_t = 42;
-pub const SPR_BAL7: spritenum_t = 41;
-pub const SPR_HEAD: spritenum_t = 40;
-pub const SPR_SARG: spritenum_t = 39;
-pub const SPR_CPOS: spritenum_t = 38;
-pub const SPR_FATT: spritenum_t = 37;
-pub const SPR_MANF: spritenum_t = 36;
-pub const SPR_SKEL: spritenum_t = 35;
-pub const SPR_FBXP: spritenum_t = 34;
-pub const SPR_FATB: spritenum_t = 33;
-pub const SPR_FIRE: spritenum_t = 32;
-pub const SPR_VILE: spritenum_t = 31;
-pub const SPR_SPOS: spritenum_t = 30;
-pub const SPR_POSS: spritenum_t = 29;
-pub const SPR_PLAY: spritenum_t = 28;
-pub const SPR_IFOG: spritenum_t = 27;
-pub const SPR_TFOG: spritenum_t = 26;
-pub const SPR_BFE2: spritenum_t = 25;
-pub const SPR_BFE1: spritenum_t = 24;
-pub const SPR_BFS1: spritenum_t = 23;
-pub const SPR_MISL: spritenum_t = 22;
-pub const SPR_PLSE: spritenum_t = 21;
-pub const SPR_PLSS: spritenum_t = 20;
-pub const SPR_BAL2: spritenum_t = 19;
-pub const SPR_BAL1: spritenum_t = 18;
-pub const SPR_PUFF: spritenum_t = 17;
-pub const SPR_BLUD: spritenum_t = 16;
-pub const SPR_BFGF: spritenum_t = 15;
-pub const SPR_BFGG: spritenum_t = 14;
-pub const SPR_PLSF: spritenum_t = 13;
-pub const SPR_PLSG: spritenum_t = 12;
-pub const SPR_SAWG: spritenum_t = 11;
-pub const SPR_MISF: spritenum_t = 10;
-pub const SPR_MISG: spritenum_t = 9;
-pub const SPR_CHGF: spritenum_t = 8;
-pub const SPR_CHGG: spritenum_t = 7;
-pub const SPR_SHT2: spritenum_t = 6;
-pub const SPR_SHTF: spritenum_t = 5;
-pub const SPR_PISF: spritenum_t = 4;
-pub const SPR_PISG: spritenum_t = 3;
-pub const SPR_PUNG: spritenum_t = 2;
-pub const SPR_SHTG: spritenum_t = 1;
-pub const SPR_TROO: spritenum_t = 0;
-pub type statenum_t = u32;
-pub const S_TECH2LAMP4: statenum_t = 966;
-pub const S_TECH2LAMP3: statenum_t = 965;
-pub const S_TECH2LAMP2: statenum_t = 964;
-pub const S_TECH2LAMP: statenum_t = 963;
-pub const S_TECHLAMP4: statenum_t = 962;
-pub const S_TECHLAMP3: statenum_t = 961;
-pub const S_TECHLAMP2: statenum_t = 960;
-pub const S_TECHLAMP: statenum_t = 959;
-pub const S_BRAINSTEM: statenum_t = 958;
-pub const S_SMALLPOOL: statenum_t = 957;
-pub const S_COLONGIBS: statenum_t = 956;
-pub const S_HANGTNOBRAIN: statenum_t = 955;
-pub const S_HANGTLOOKUP: statenum_t = 954;
-pub const S_HANGTSKULL: statenum_t = 953;
-pub const S_HANGTLOOKDN: statenum_t = 952;
-pub const S_HANGBNOBRAIN: statenum_t = 951;
-pub const S_HANGNOGUTS: statenum_t = 950;
-pub const S_RTORCHSHRT4: statenum_t = 949;
-pub const S_RTORCHSHRT3: statenum_t = 948;
-pub const S_RTORCHSHRT2: statenum_t = 947;
-pub const S_RTORCHSHRT: statenum_t = 946;
-pub const S_GTORCHSHRT4: statenum_t = 945;
-pub const S_GTORCHSHRT3: statenum_t = 944;
-pub const S_GTORCHSHRT2: statenum_t = 943;
-pub const S_GTORCHSHRT: statenum_t = 942;
-pub const S_BTORCHSHRT4: statenum_t = 941;
-pub const S_BTORCHSHRT3: statenum_t = 940;
-pub const S_BTORCHSHRT2: statenum_t = 939;
-pub const S_BTORCHSHRT: statenum_t = 938;
-pub const S_REDTORCH4: statenum_t = 937;
-pub const S_REDTORCH3: statenum_t = 936;
-pub const S_REDTORCH2: statenum_t = 935;
-pub const S_REDTORCH: statenum_t = 934;
-pub const S_GREENTORCH4: statenum_t = 933;
-pub const S_GREENTORCH3: statenum_t = 932;
-pub const S_GREENTORCH2: statenum_t = 931;
-pub const S_GREENTORCH: statenum_t = 930;
-pub const S_BLUETORCH4: statenum_t = 929;
-pub const S_BLUETORCH3: statenum_t = 928;
-pub const S_BLUETORCH2: statenum_t = 927;
-pub const S_BLUETORCH: statenum_t = 926;
-pub const S_HEARTCOL2: statenum_t = 925;
-pub const S_HEARTCOL: statenum_t = 924;
-pub const S_FLOATSKULL3: statenum_t = 923;
-pub const S_FLOATSKULL2: statenum_t = 922;
-pub const S_FLOATSKULL: statenum_t = 921;
-pub const S_EVILEYE4: statenum_t = 920;
-pub const S_EVILEYE3: statenum_t = 919;
-pub const S_EVILEYE2: statenum_t = 918;
-pub const S_EVILEYE: statenum_t = 917;
-pub const S_TECHPILLAR: statenum_t = 916;
-pub const S_BIGTREE: statenum_t = 915;
-pub const S_TORCHTREE: statenum_t = 914;
-pub const S_SKULLCOL: statenum_t = 913;
-pub const S_CANDELABRA: statenum_t = 912;
-pub const S_CANDLESTIK: statenum_t = 911;
-pub const S_SHRTREDCOL: statenum_t = 910;
-pub const S_TALLREDCOL: statenum_t = 909;
-pub const S_SHRTGRNCOL: statenum_t = 908;
-pub const S_TALLGRNCOL: statenum_t = 907;
-pub const S_STALAGTITE: statenum_t = 906;
-pub const S_MEAT5: statenum_t = 905;
-pub const S_MEAT4: statenum_t = 904;
-pub const S_MEAT3: statenum_t = 903;
-pub const S_MEAT2: statenum_t = 902;
-pub const S_LIVESTICK2: statenum_t = 901;
-pub const S_LIVESTICK: statenum_t = 900;
-pub const S_DEADSTICK: statenum_t = 899;
-pub const S_HEADCANDLES2: statenum_t = 898;
-pub const S_HEADCANDLES: statenum_t = 897;
-pub const S_HEADONASTICK: statenum_t = 896;
-pub const S_GIBS: statenum_t = 895;
-pub const S_HEADSONSTICK: statenum_t = 894;
-pub const S_BLOODYTWITCH4: statenum_t = 891;
-pub const S_BLOODYTWITCH3: statenum_t = 890;
-pub const S_BLOODYTWITCH2: statenum_t = 889;
-pub const S_BLOODYTWITCH: statenum_t = 888;
-pub const S_COLU: statenum_t = 886;
-pub const S_SHOT2: statenum_t = 885;
-pub const S_SHOT: statenum_t = 884;
-pub const S_PLAS: statenum_t = 883;
-pub const S_LAUN: statenum_t = 882;
-pub const S_CSAW: statenum_t = 881;
-pub const S_MGUN: statenum_t = 880;
-pub const S_BFUG: statenum_t = 879;
-pub const S_BPAK: statenum_t = 878;
-pub const S_SBOX: statenum_t = 877;
-pub const S_SHEL: statenum_t = 876;
-pub const S_CELP: statenum_t = 875;
-pub const S_CELL: statenum_t = 874;
-pub const S_BROK: statenum_t = 873;
-pub const S_ROCK: statenum_t = 872;
-pub const S_AMMO: statenum_t = 871;
-pub const S_CLIP: statenum_t = 870;
-pub const S_PVIS2: statenum_t = 869;
-pub const S_PVIS: statenum_t = 868;
-pub const S_PMAP6: statenum_t = 867;
-pub const S_PMAP5: statenum_t = 866;
-pub const S_PMAP4: statenum_t = 865;
-pub const S_PMAP3: statenum_t = 864;
-pub const S_PMAP2: statenum_t = 863;
-pub const S_PMAP: statenum_t = 862;
-pub const S_SUIT: statenum_t = 861;
-pub const S_MEGA4: statenum_t = 860;
-pub const S_MEGA3: statenum_t = 859;
-pub const S_MEGA2: statenum_t = 858;
-pub const S_MEGA: statenum_t = 857;
-pub const S_PINS4: statenum_t = 856;
-pub const S_PINS3: statenum_t = 855;
-pub const S_PINS2: statenum_t = 854;
-pub const S_PINS: statenum_t = 853;
-pub const S_PSTR: statenum_t = 852;
-pub const S_PINV4: statenum_t = 851;
-pub const S_PINV3: statenum_t = 850;
-pub const S_PINV2: statenum_t = 849;
-pub const S_PINV: statenum_t = 848;
-pub const S_SOUL6: statenum_t = 847;
-pub const S_SOUL5: statenum_t = 846;
-pub const S_SOUL4: statenum_t = 845;
-pub const S_SOUL3: statenum_t = 844;
-pub const S_SOUL2: statenum_t = 843;
-pub const S_SOUL: statenum_t = 842;
-pub const S_MEDI: statenum_t = 841;
-pub const S_STIM: statenum_t = 840;
-pub const S_YSKULL2: statenum_t = 839;
-pub const S_YSKULL: statenum_t = 838;
-pub const S_RSKULL2: statenum_t = 837;
-pub const S_RSKULL: statenum_t = 836;
-pub const S_BSKULL2: statenum_t = 835;
-pub const S_BSKULL: statenum_t = 834;
-pub const S_YKEY2: statenum_t = 833;
-pub const S_YKEY: statenum_t = 832;
-pub const S_RKEY2: statenum_t = 831;
-pub const S_RKEY: statenum_t = 830;
-pub const S_BKEY2: statenum_t = 829;
-pub const S_BKEY: statenum_t = 828;
-pub const S_BON2E: statenum_t = 827;
-pub const S_BON2D: statenum_t = 826;
-pub const S_BON2C: statenum_t = 825;
-pub const S_BON2B: statenum_t = 824;
-pub const S_BON2A: statenum_t = 823;
-pub const S_BON2: statenum_t = 822;
-pub const S_BON1E: statenum_t = 821;
-pub const S_BON1D: statenum_t = 820;
-pub const S_BON1C: statenum_t = 819;
-pub const S_BON1B: statenum_t = 818;
-pub const S_BON1A: statenum_t = 817;
-pub const S_BON1: statenum_t = 816;
-pub const S_BBAR3: statenum_t = 815;
-pub const S_BBAR2: statenum_t = 814;
-pub const S_BBAR1: statenum_t = 813;
-pub const S_BEXP5: statenum_t = 812;
-pub const S_BEXP4: statenum_t = 811;
-pub const S_BEXP3: statenum_t = 810;
-pub const S_BEXP2: statenum_t = 809;
-pub const S_BEXP: statenum_t = 808;
-pub const S_BAR2: statenum_t = 807;
-pub const S_BAR1: statenum_t = 806;
-pub const S_ARM2A: statenum_t = 805;
-pub const S_ARM2: statenum_t = 804;
-pub const S_ARM1A: statenum_t = 803;
-pub const S_ARM1: statenum_t = 802;
-pub const S_BRAINEXPLODE3: statenum_t = 801;
-pub const S_BRAINEXPLODE2: statenum_t = 800;
-pub const S_BRAINEXPLODE1: statenum_t = 799;
-pub const S_SPAWNFIRE8: statenum_t = 798;
-pub const S_SPAWNFIRE7: statenum_t = 797;
-pub const S_SPAWNFIRE6: statenum_t = 796;
-pub const S_SPAWNFIRE5: statenum_t = 795;
-pub const S_SPAWNFIRE4: statenum_t = 794;
-pub const S_SPAWNFIRE3: statenum_t = 793;
-pub const S_SPAWNFIRE2: statenum_t = 792;
-pub const S_SPAWNFIRE1: statenum_t = 791;
-pub const S_SPAWN4: statenum_t = 790;
-pub const S_SPAWN3: statenum_t = 789;
-pub const S_SPAWN2: statenum_t = 788;
-pub const S_SPAWN1: statenum_t = 787;
-pub const S_BRAINEYE1: statenum_t = 786;
-pub const S_BRAINEYESEE: statenum_t = 785;
-pub const S_BRAINEYE: statenum_t = 784;
-pub const S_BRAIN_DIE4: statenum_t = 783;
-pub const S_BRAIN_DIE3: statenum_t = 782;
-pub const S_BRAIN_DIE2: statenum_t = 781;
-pub const S_BRAIN_DIE1: statenum_t = 780;
-pub const S_BRAIN_PAIN: statenum_t = 779;
-pub const S_BRAIN: statenum_t = 778;
-pub const S_KEENPAIN2: statenum_t = 777;
-pub const S_KEENPAIN: statenum_t = 776;
-pub const S_COMMKEEN12: statenum_t = 775;
-pub const S_COMMKEEN11: statenum_t = 774;
-pub const S_COMMKEEN10: statenum_t = 773;
-pub const S_COMMKEEN9: statenum_t = 772;
-pub const S_COMMKEEN8: statenum_t = 771;
-pub const S_COMMKEEN7: statenum_t = 770;
-pub const S_COMMKEEN6: statenum_t = 769;
-pub const S_COMMKEEN5: statenum_t = 768;
-pub const S_COMMKEEN4: statenum_t = 767;
-pub const S_COMMKEEN3: statenum_t = 766;
-pub const S_COMMKEEN2: statenum_t = 765;
-pub const S_COMMKEEN: statenum_t = 764;
-pub const S_KEENSTND: statenum_t = 763;
-pub const S_SSWV_RAISE5: statenum_t = 762;
-pub const S_SSWV_RAISE4: statenum_t = 761;
-pub const S_SSWV_RAISE3: statenum_t = 760;
-pub const S_SSWV_RAISE2: statenum_t = 759;
-pub const S_SSWV_RAISE1: statenum_t = 758;
-pub const S_SSWV_XDIE9: statenum_t = 757;
-pub const S_SSWV_XDIE8: statenum_t = 756;
-pub const S_SSWV_XDIE7: statenum_t = 755;
-pub const S_SSWV_XDIE6: statenum_t = 754;
-pub const S_SSWV_XDIE5: statenum_t = 753;
-pub const S_SSWV_XDIE4: statenum_t = 752;
-pub const S_SSWV_XDIE3: statenum_t = 751;
-pub const S_SSWV_XDIE2: statenum_t = 750;
-pub const S_SSWV_XDIE1: statenum_t = 749;
-pub const S_SSWV_DIE5: statenum_t = 748;
-pub const S_SSWV_DIE4: statenum_t = 747;
-pub const S_SSWV_DIE3: statenum_t = 746;
-pub const S_SSWV_DIE2: statenum_t = 745;
-pub const S_SSWV_DIE1: statenum_t = 744;
-pub const S_SSWV_PAIN2: statenum_t = 743;
-pub const S_SSWV_PAIN: statenum_t = 742;
-pub const S_SSWV_ATK6: statenum_t = 741;
-pub const S_SSWV_ATK5: statenum_t = 740;
-pub const S_SSWV_ATK4: statenum_t = 739;
-pub const S_SSWV_ATK3: statenum_t = 738;
-pub const S_SSWV_ATK2: statenum_t = 737;
-pub const S_SSWV_ATK1: statenum_t = 736;
-pub const S_SSWV_RUN8: statenum_t = 735;
-pub const S_SSWV_RUN7: statenum_t = 734;
-pub const S_SSWV_RUN6: statenum_t = 733;
-pub const S_SSWV_RUN5: statenum_t = 732;
-pub const S_SSWV_RUN4: statenum_t = 731;
-pub const S_SSWV_RUN3: statenum_t = 730;
-pub const S_SSWV_RUN2: statenum_t = 729;
-pub const S_SSWV_RUN1: statenum_t = 728;
-pub const S_SSWV_STND2: statenum_t = 727;
-pub const S_SSWV_STND: statenum_t = 726;
-pub const S_PAIN_RAISE6: statenum_t = 725;
-pub const S_PAIN_RAISE5: statenum_t = 724;
-pub const S_PAIN_RAISE4: statenum_t = 723;
-pub const S_PAIN_RAISE3: statenum_t = 722;
-pub const S_PAIN_RAISE2: statenum_t = 721;
-pub const S_PAIN_RAISE1: statenum_t = 720;
-pub const S_PAIN_DIE6: statenum_t = 719;
-pub const S_PAIN_DIE5: statenum_t = 718;
-pub const S_PAIN_DIE4: statenum_t = 717;
-pub const S_PAIN_DIE3: statenum_t = 716;
-pub const S_PAIN_DIE2: statenum_t = 715;
-pub const S_PAIN_DIE1: statenum_t = 714;
-pub const S_PAIN_PAIN2: statenum_t = 713;
-pub const S_PAIN_PAIN: statenum_t = 712;
-pub const S_PAIN_ATK4: statenum_t = 711;
-pub const S_PAIN_ATK3: statenum_t = 710;
-pub const S_PAIN_ATK2: statenum_t = 709;
-pub const S_PAIN_ATK1: statenum_t = 708;
-pub const S_PAIN_RUN6: statenum_t = 707;
-pub const S_PAIN_RUN5: statenum_t = 706;
-pub const S_PAIN_RUN4: statenum_t = 705;
-pub const S_PAIN_RUN3: statenum_t = 704;
-pub const S_PAIN_RUN2: statenum_t = 703;
-pub const S_PAIN_RUN1: statenum_t = 702;
-pub const S_PAIN_STND: statenum_t = 701;
-pub const S_CYBER_DIE10: statenum_t = 700;
-pub const S_CYBER_DIE9: statenum_t = 699;
-pub const S_CYBER_DIE8: statenum_t = 698;
-pub const S_CYBER_DIE7: statenum_t = 697;
-pub const S_CYBER_DIE6: statenum_t = 696;
-pub const S_CYBER_DIE5: statenum_t = 695;
-pub const S_CYBER_DIE4: statenum_t = 694;
-pub const S_CYBER_DIE3: statenum_t = 693;
-pub const S_CYBER_DIE2: statenum_t = 692;
-pub const S_CYBER_DIE1: statenum_t = 691;
-pub const S_CYBER_PAIN: statenum_t = 690;
-pub const S_CYBER_ATK6: statenum_t = 689;
-pub const S_CYBER_ATK5: statenum_t = 688;
-pub const S_CYBER_ATK4: statenum_t = 687;
-pub const S_CYBER_ATK3: statenum_t = 686;
-pub const S_CYBER_ATK2: statenum_t = 685;
-pub const S_CYBER_ATK1: statenum_t = 684;
-pub const S_CYBER_RUN8: statenum_t = 683;
-pub const S_CYBER_RUN7: statenum_t = 682;
-pub const S_CYBER_RUN6: statenum_t = 681;
-pub const S_CYBER_RUN5: statenum_t = 680;
-pub const S_CYBER_RUN4: statenum_t = 679;
-pub const S_CYBER_RUN3: statenum_t = 678;
-pub const S_CYBER_RUN2: statenum_t = 677;
-pub const S_CYBER_RUN1: statenum_t = 676;
-pub const S_CYBER_STND2: statenum_t = 675;
-pub const S_CYBER_STND: statenum_t = 674;
-pub const S_ARACH_PLEX5: statenum_t = 673;
-pub const S_ARACH_PLEX4: statenum_t = 672;
-pub const S_ARACH_PLEX3: statenum_t = 671;
-pub const S_ARACH_PLEX2: statenum_t = 670;
-pub const S_ARACH_PLEX: statenum_t = 669;
-pub const S_ARACH_PLAZ2: statenum_t = 668;
-pub const S_ARACH_PLAZ: statenum_t = 667;
-pub const S_BSPI_RAISE7: statenum_t = 666;
-pub const S_BSPI_RAISE6: statenum_t = 665;
-pub const S_BSPI_RAISE5: statenum_t = 664;
-pub const S_BSPI_RAISE4: statenum_t = 663;
-pub const S_BSPI_RAISE3: statenum_t = 662;
-pub const S_BSPI_RAISE2: statenum_t = 661;
-pub const S_BSPI_RAISE1: statenum_t = 660;
-pub const S_BSPI_DIE7: statenum_t = 659;
-pub const S_BSPI_DIE6: statenum_t = 658;
-pub const S_BSPI_DIE5: statenum_t = 657;
-pub const S_BSPI_DIE4: statenum_t = 656;
-pub const S_BSPI_DIE3: statenum_t = 655;
-pub const S_BSPI_DIE2: statenum_t = 654;
-pub const S_BSPI_DIE1: statenum_t = 653;
-pub const S_BSPI_PAIN2: statenum_t = 652;
-pub const S_BSPI_PAIN: statenum_t = 651;
-pub const S_BSPI_ATK4: statenum_t = 650;
-pub const S_BSPI_ATK3: statenum_t = 649;
-pub const S_BSPI_ATK2: statenum_t = 648;
-pub const S_BSPI_ATK1: statenum_t = 647;
-pub const S_BSPI_RUN12: statenum_t = 646;
-pub const S_BSPI_RUN11: statenum_t = 645;
-pub const S_BSPI_RUN10: statenum_t = 644;
-pub const S_BSPI_RUN9: statenum_t = 643;
-pub const S_BSPI_RUN8: statenum_t = 642;
-pub const S_BSPI_RUN7: statenum_t = 641;
-pub const S_BSPI_RUN6: statenum_t = 640;
-pub const S_BSPI_RUN5: statenum_t = 639;
-pub const S_BSPI_RUN4: statenum_t = 638;
-pub const S_BSPI_RUN3: statenum_t = 637;
-pub const S_BSPI_RUN2: statenum_t = 636;
-pub const S_BSPI_RUN1: statenum_t = 635;
-pub const S_BSPI_SIGHT: statenum_t = 634;
-pub const S_BSPI_STND2: statenum_t = 633;
-pub const S_BSPI_STND: statenum_t = 632;
-pub const S_SPID_DIE11: statenum_t = 631;
-pub const S_SPID_DIE10: statenum_t = 630;
-pub const S_SPID_DIE9: statenum_t = 629;
-pub const S_SPID_DIE8: statenum_t = 628;
-pub const S_SPID_DIE7: statenum_t = 627;
-pub const S_SPID_DIE6: statenum_t = 626;
-pub const S_SPID_DIE5: statenum_t = 625;
-pub const S_SPID_DIE4: statenum_t = 624;
-pub const S_SPID_DIE3: statenum_t = 623;
-pub const S_SPID_DIE2: statenum_t = 622;
-pub const S_SPID_DIE1: statenum_t = 621;
-pub const S_SPID_PAIN2: statenum_t = 620;
-pub const S_SPID_PAIN: statenum_t = 619;
-pub const S_SPID_ATK4: statenum_t = 618;
-pub const S_SPID_ATK3: statenum_t = 617;
-pub const S_SPID_ATK2: statenum_t = 616;
-pub const S_SPID_ATK1: statenum_t = 615;
-pub const S_SPID_RUN12: statenum_t = 614;
-pub const S_SPID_RUN11: statenum_t = 613;
-pub const S_SPID_RUN10: statenum_t = 612;
-pub const S_SPID_RUN9: statenum_t = 611;
-pub const S_SPID_RUN8: statenum_t = 610;
-pub const S_SPID_RUN7: statenum_t = 609;
-pub const S_SPID_RUN6: statenum_t = 608;
-pub const S_SPID_RUN5: statenum_t = 607;
-pub const S_SPID_RUN4: statenum_t = 606;
-pub const S_SPID_RUN3: statenum_t = 605;
-pub const S_SPID_RUN2: statenum_t = 604;
-pub const S_SPID_RUN1: statenum_t = 603;
-pub const S_SPID_STND2: statenum_t = 602;
-pub const S_SPID_STND: statenum_t = 601;
-pub const S_SKULL_DIE6: statenum_t = 600;
-pub const S_SKULL_DIE5: statenum_t = 599;
-pub const S_SKULL_DIE4: statenum_t = 598;
-pub const S_SKULL_DIE3: statenum_t = 597;
-pub const S_SKULL_DIE2: statenum_t = 596;
-pub const S_SKULL_DIE1: statenum_t = 595;
-pub const S_SKULL_PAIN2: statenum_t = 594;
-pub const S_SKULL_PAIN: statenum_t = 593;
-pub const S_SKULL_ATK4: statenum_t = 592;
-pub const S_SKULL_ATK3: statenum_t = 591;
-pub const S_SKULL_ATK2: statenum_t = 590;
-pub const S_SKULL_ATK1: statenum_t = 589;
-pub const S_SKULL_RUN2: statenum_t = 588;
-pub const S_SKULL_RUN1: statenum_t = 587;
-pub const S_SKULL_STND2: statenum_t = 586;
-pub const S_SKULL_STND: statenum_t = 585;
-pub const S_BOS2_RAISE7: statenum_t = 584;
-pub const S_BOS2_RAISE6: statenum_t = 583;
-pub const S_BOS2_RAISE5: statenum_t = 582;
-pub const S_BOS2_RAISE4: statenum_t = 581;
-pub const S_BOS2_RAISE3: statenum_t = 580;
-pub const S_BOS2_RAISE2: statenum_t = 579;
-pub const S_BOS2_RAISE1: statenum_t = 578;
-pub const S_BOS2_DIE7: statenum_t = 577;
-pub const S_BOS2_DIE6: statenum_t = 576;
-pub const S_BOS2_DIE5: statenum_t = 575;
-pub const S_BOS2_DIE4: statenum_t = 574;
-pub const S_BOS2_DIE3: statenum_t = 573;
-pub const S_BOS2_DIE2: statenum_t = 572;
-pub const S_BOS2_DIE1: statenum_t = 571;
-pub const S_BOS2_PAIN2: statenum_t = 570;
-pub const S_BOS2_PAIN: statenum_t = 569;
-pub const S_BOS2_ATK3: statenum_t = 568;
-pub const S_BOS2_ATK2: statenum_t = 567;
-pub const S_BOS2_ATK1: statenum_t = 566;
-pub const S_BOS2_RUN8: statenum_t = 565;
-pub const S_BOS2_RUN7: statenum_t = 564;
-pub const S_BOS2_RUN6: statenum_t = 563;
-pub const S_BOS2_RUN5: statenum_t = 562;
-pub const S_BOS2_RUN4: statenum_t = 561;
-pub const S_BOS2_RUN3: statenum_t = 560;
-pub const S_BOS2_RUN2: statenum_t = 559;
-pub const S_BOS2_RUN1: statenum_t = 558;
-pub const S_BOS2_STND2: statenum_t = 557;
-pub const S_BOS2_STND: statenum_t = 556;
-pub const S_BOSS_RAISE7: statenum_t = 555;
-pub const S_BOSS_RAISE6: statenum_t = 554;
-pub const S_BOSS_RAISE5: statenum_t = 553;
-pub const S_BOSS_RAISE4: statenum_t = 552;
-pub const S_BOSS_RAISE3: statenum_t = 551;
-pub const S_BOSS_RAISE2: statenum_t = 550;
-pub const S_BOSS_RAISE1: statenum_t = 549;
-pub const S_BOSS_DIE7: statenum_t = 548;
-pub const S_BOSS_DIE6: statenum_t = 547;
-pub const S_BOSS_DIE5: statenum_t = 546;
-pub const S_BOSS_DIE4: statenum_t = 545;
-pub const S_BOSS_DIE3: statenum_t = 544;
-pub const S_BOSS_DIE2: statenum_t = 543;
-pub const S_BOSS_DIE1: statenum_t = 542;
-pub const S_BOSS_PAIN2: statenum_t = 541;
-pub const S_BOSS_PAIN: statenum_t = 540;
-pub const S_BOSS_ATK3: statenum_t = 539;
-pub const S_BOSS_ATK2: statenum_t = 538;
-pub const S_BOSS_ATK1: statenum_t = 537;
-pub const S_BOSS_RUN8: statenum_t = 536;
-pub const S_BOSS_RUN7: statenum_t = 535;
-pub const S_BOSS_RUN6: statenum_t = 534;
-pub const S_BOSS_RUN5: statenum_t = 533;
-pub const S_BOSS_RUN4: statenum_t = 532;
-pub const S_BOSS_RUN3: statenum_t = 531;
-pub const S_BOSS_RUN2: statenum_t = 530;
-pub const S_BOSS_RUN1: statenum_t = 529;
-pub const S_BOSS_STND2: statenum_t = 528;
-pub const S_BOSS_STND: statenum_t = 527;
-pub const S_BRBALLX3: statenum_t = 526;
-pub const S_BRBALLX2: statenum_t = 525;
-pub const S_BRBALLX1: statenum_t = 524;
-pub const S_BRBALL2: statenum_t = 523;
-pub const S_BRBALL1: statenum_t = 522;
-pub const S_HEAD_RAISE6: statenum_t = 521;
-pub const S_HEAD_RAISE5: statenum_t = 520;
-pub const S_HEAD_RAISE4: statenum_t = 519;
-pub const S_HEAD_RAISE3: statenum_t = 518;
-pub const S_HEAD_RAISE2: statenum_t = 517;
-pub const S_HEAD_RAISE1: statenum_t = 516;
-pub const S_HEAD_DIE6: statenum_t = 515;
-pub const S_HEAD_DIE5: statenum_t = 514;
-pub const S_HEAD_DIE4: statenum_t = 513;
-pub const S_HEAD_DIE3: statenum_t = 512;
-pub const S_HEAD_DIE2: statenum_t = 511;
-pub const S_HEAD_DIE1: statenum_t = 510;
-pub const S_HEAD_PAIN3: statenum_t = 509;
-pub const S_HEAD_PAIN2: statenum_t = 508;
-pub const S_HEAD_PAIN: statenum_t = 507;
-pub const S_HEAD_ATK3: statenum_t = 506;
-pub const S_HEAD_ATK2: statenum_t = 505;
-pub const S_HEAD_ATK1: statenum_t = 504;
-pub const S_HEAD_RUN1: statenum_t = 503;
-pub const S_HEAD_STND: statenum_t = 502;
-pub const S_SARG_RAISE6: statenum_t = 501;
-pub const S_SARG_RAISE5: statenum_t = 500;
-pub const S_SARG_RAISE4: statenum_t = 499;
-pub const S_SARG_RAISE3: statenum_t = 498;
-pub const S_SARG_RAISE2: statenum_t = 497;
-pub const S_SARG_RAISE1: statenum_t = 496;
-pub const S_SARG_DIE6: statenum_t = 495;
-pub const S_SARG_DIE5: statenum_t = 494;
-pub const S_SARG_DIE4: statenum_t = 493;
-pub const S_SARG_DIE3: statenum_t = 492;
-pub const S_SARG_DIE2: statenum_t = 491;
-pub const S_SARG_DIE1: statenum_t = 490;
-pub const S_SARG_PAIN2: statenum_t = 489;
-pub const S_SARG_PAIN: statenum_t = 488;
-pub const S_SARG_ATK3: statenum_t = 487;
-pub const S_SARG_ATK2: statenum_t = 486;
-pub const S_SARG_ATK1: statenum_t = 485;
-pub const S_SARG_RUN8: statenum_t = 484;
-pub const S_SARG_RUN7: statenum_t = 483;
-pub const S_SARG_RUN6: statenum_t = 482;
-pub const S_SARG_RUN5: statenum_t = 481;
-pub const S_SARG_RUN4: statenum_t = 480;
-pub const S_SARG_RUN3: statenum_t = 479;
-pub const S_SARG_RUN2: statenum_t = 478;
-pub const S_SARG_RUN1: statenum_t = 477;
-pub const S_SARG_STND2: statenum_t = 476;
-pub const S_SARG_STND: statenum_t = 475;
-pub const S_TROO_RAISE5: statenum_t = 474;
-pub const S_TROO_RAISE4: statenum_t = 473;
-pub const S_TROO_RAISE3: statenum_t = 472;
-pub const S_TROO_RAISE2: statenum_t = 471;
-pub const S_TROO_RAISE1: statenum_t = 470;
-pub const S_TROO_XDIE8: statenum_t = 469;
-pub const S_TROO_XDIE7: statenum_t = 468;
-pub const S_TROO_XDIE6: statenum_t = 467;
-pub const S_TROO_XDIE5: statenum_t = 466;
-pub const S_TROO_XDIE4: statenum_t = 465;
-pub const S_TROO_XDIE3: statenum_t = 464;
-pub const S_TROO_XDIE2: statenum_t = 463;
-pub const S_TROO_XDIE1: statenum_t = 462;
-pub const S_TROO_DIE5: statenum_t = 461;
-pub const S_TROO_DIE4: statenum_t = 460;
-pub const S_TROO_DIE3: statenum_t = 459;
-pub const S_TROO_DIE2: statenum_t = 458;
-pub const S_TROO_DIE1: statenum_t = 457;
-pub const S_TROO_PAIN2: statenum_t = 456;
-pub const S_TROO_PAIN: statenum_t = 455;
-pub const S_TROO_ATK3: statenum_t = 454;
-pub const S_TROO_ATK2: statenum_t = 453;
-pub const S_TROO_ATK1: statenum_t = 452;
-pub const S_TROO_RUN8: statenum_t = 451;
-pub const S_TROO_RUN7: statenum_t = 450;
-pub const S_TROO_RUN6: statenum_t = 449;
-pub const S_TROO_RUN5: statenum_t = 448;
-pub const S_TROO_RUN4: statenum_t = 447;
-pub const S_TROO_RUN3: statenum_t = 446;
-pub const S_TROO_RUN2: statenum_t = 445;
-pub const S_TROO_RUN1: statenum_t = 444;
-pub const S_TROO_STND2: statenum_t = 443;
-pub const S_TROO_STND: statenum_t = 442;
-pub const S_CPOS_RAISE7: statenum_t = 441;
-pub const S_CPOS_RAISE6: statenum_t = 440;
-pub const S_CPOS_RAISE5: statenum_t = 439;
-pub const S_CPOS_RAISE4: statenum_t = 438;
-pub const S_CPOS_RAISE3: statenum_t = 437;
-pub const S_CPOS_RAISE2: statenum_t = 436;
-pub const S_CPOS_RAISE1: statenum_t = 435;
-pub const S_CPOS_XDIE6: statenum_t = 434;
-pub const S_CPOS_XDIE5: statenum_t = 433;
-pub const S_CPOS_XDIE4: statenum_t = 432;
-pub const S_CPOS_XDIE3: statenum_t = 431;
-pub const S_CPOS_XDIE2: statenum_t = 430;
-pub const S_CPOS_XDIE1: statenum_t = 429;
-pub const S_CPOS_DIE7: statenum_t = 428;
-pub const S_CPOS_DIE6: statenum_t = 427;
-pub const S_CPOS_DIE5: statenum_t = 426;
-pub const S_CPOS_DIE4: statenum_t = 425;
-pub const S_CPOS_DIE3: statenum_t = 424;
-pub const S_CPOS_DIE2: statenum_t = 423;
-pub const S_CPOS_DIE1: statenum_t = 422;
-pub const S_CPOS_PAIN2: statenum_t = 421;
-pub const S_CPOS_PAIN: statenum_t = 420;
-pub const S_CPOS_ATK4: statenum_t = 419;
-pub const S_CPOS_ATK3: statenum_t = 418;
-pub const S_CPOS_ATK2: statenum_t = 417;
-pub const S_CPOS_ATK1: statenum_t = 416;
-pub const S_CPOS_RUN8: statenum_t = 415;
-pub const S_CPOS_RUN7: statenum_t = 414;
-pub const S_CPOS_RUN6: statenum_t = 413;
-pub const S_CPOS_RUN5: statenum_t = 412;
-pub const S_CPOS_RUN4: statenum_t = 411;
-pub const S_CPOS_RUN3: statenum_t = 410;
-pub const S_CPOS_RUN2: statenum_t = 409;
-pub const S_CPOS_RUN1: statenum_t = 408;
-pub const S_CPOS_STND2: statenum_t = 407;
-pub const S_CPOS_STND: statenum_t = 406;
-pub const S_FATT_RAISE8: statenum_t = 405;
-pub const S_FATT_RAISE7: statenum_t = 404;
-pub const S_FATT_RAISE6: statenum_t = 403;
-pub const S_FATT_RAISE5: statenum_t = 402;
-pub const S_FATT_RAISE4: statenum_t = 401;
-pub const S_FATT_RAISE3: statenum_t = 400;
-pub const S_FATT_RAISE2: statenum_t = 399;
-pub const S_FATT_RAISE1: statenum_t = 398;
-pub const S_FATT_DIE10: statenum_t = 397;
-pub const S_FATT_DIE9: statenum_t = 396;
-pub const S_FATT_DIE8: statenum_t = 395;
-pub const S_FATT_DIE7: statenum_t = 394;
-pub const S_FATT_DIE6: statenum_t = 393;
-pub const S_FATT_DIE5: statenum_t = 392;
-pub const S_FATT_DIE4: statenum_t = 391;
-pub const S_FATT_DIE3: statenum_t = 390;
-pub const S_FATT_DIE2: statenum_t = 389;
-pub const S_FATT_DIE1: statenum_t = 388;
-pub const S_FATT_PAIN2: statenum_t = 387;
-pub const S_FATT_PAIN: statenum_t = 386;
-pub const S_FATT_ATK10: statenum_t = 385;
-pub const S_FATT_ATK9: statenum_t = 384;
-pub const S_FATT_ATK8: statenum_t = 383;
-pub const S_FATT_ATK7: statenum_t = 382;
-pub const S_FATT_ATK6: statenum_t = 381;
-pub const S_FATT_ATK5: statenum_t = 380;
-pub const S_FATT_ATK4: statenum_t = 379;
-pub const S_FATT_ATK3: statenum_t = 378;
-pub const S_FATT_ATK2: statenum_t = 377;
-pub const S_FATT_ATK1: statenum_t = 376;
-pub const S_FATT_RUN12: statenum_t = 375;
-pub const S_FATT_RUN11: statenum_t = 374;
-pub const S_FATT_RUN10: statenum_t = 373;
-pub const S_FATT_RUN9: statenum_t = 372;
-pub const S_FATT_RUN8: statenum_t = 371;
-pub const S_FATT_RUN7: statenum_t = 370;
-pub const S_FATT_RUN6: statenum_t = 369;
-pub const S_FATT_RUN5: statenum_t = 368;
-pub const S_FATT_RUN4: statenum_t = 367;
-pub const S_FATT_RUN3: statenum_t = 366;
-pub const S_FATT_RUN2: statenum_t = 365;
-pub const S_FATT_RUN1: statenum_t = 364;
-pub const S_FATT_STND2: statenum_t = 363;
-pub const S_FATT_STND: statenum_t = 362;
-pub const S_FATSHOTX3: statenum_t = 361;
-pub const S_FATSHOTX2: statenum_t = 360;
-pub const S_FATSHOTX1: statenum_t = 359;
-pub const S_FATSHOT2: statenum_t = 358;
-pub const S_FATSHOT1: statenum_t = 357;
-pub const S_SKEL_RAISE6: statenum_t = 356;
-pub const S_SKEL_RAISE5: statenum_t = 355;
-pub const S_SKEL_RAISE4: statenum_t = 354;
-pub const S_SKEL_RAISE3: statenum_t = 353;
-pub const S_SKEL_RAISE2: statenum_t = 352;
-pub const S_SKEL_RAISE1: statenum_t = 351;
-pub const S_SKEL_DIE6: statenum_t = 350;
-pub const S_SKEL_DIE5: statenum_t = 349;
-pub const S_SKEL_DIE4: statenum_t = 348;
-pub const S_SKEL_DIE3: statenum_t = 347;
-pub const S_SKEL_DIE2: statenum_t = 346;
-pub const S_SKEL_DIE1: statenum_t = 345;
-pub const S_SKEL_PAIN2: statenum_t = 344;
-pub const S_SKEL_PAIN: statenum_t = 343;
-pub const S_SKEL_MISS4: statenum_t = 342;
-pub const S_SKEL_MISS3: statenum_t = 341;
-pub const S_SKEL_MISS2: statenum_t = 340;
-pub const S_SKEL_MISS1: statenum_t = 339;
-pub const S_SKEL_FIST4: statenum_t = 338;
-pub const S_SKEL_FIST3: statenum_t = 337;
-pub const S_SKEL_FIST2: statenum_t = 336;
-pub const S_SKEL_FIST1: statenum_t = 335;
-pub const S_SKEL_RUN12: statenum_t = 334;
-pub const S_SKEL_RUN11: statenum_t = 333;
-pub const S_SKEL_RUN10: statenum_t = 332;
-pub const S_SKEL_RUN9: statenum_t = 331;
-pub const S_SKEL_RUN8: statenum_t = 330;
-pub const S_SKEL_RUN7: statenum_t = 329;
-pub const S_SKEL_RUN6: statenum_t = 328;
-pub const S_SKEL_RUN5: statenum_t = 327;
-pub const S_SKEL_RUN4: statenum_t = 326;
-pub const S_SKEL_RUN3: statenum_t = 325;
-pub const S_SKEL_RUN2: statenum_t = 324;
-pub const S_SKEL_RUN1: statenum_t = 323;
-pub const S_SKEL_STND2: statenum_t = 322;
-pub const S_SKEL_STND: statenum_t = 321;
-pub const S_TRACEEXP3: statenum_t = 320;
-pub const S_TRACEEXP2: statenum_t = 319;
-pub const S_TRACEEXP1: statenum_t = 318;
-pub const S_TRACER2: statenum_t = 317;
-pub const S_TRACER: statenum_t = 316;
-pub const S_SMOKE5: statenum_t = 315;
-pub const S_SMOKE4: statenum_t = 314;
-pub const S_SMOKE3: statenum_t = 313;
-pub const S_SMOKE2: statenum_t = 312;
-pub const S_SMOKE1: statenum_t = 311;
-pub const S_FIRE30: statenum_t = 310;
-pub const S_FIRE29: statenum_t = 309;
-pub const S_FIRE28: statenum_t = 308;
-pub const S_FIRE27: statenum_t = 307;
-pub const S_FIRE26: statenum_t = 306;
-pub const S_FIRE25: statenum_t = 305;
-pub const S_FIRE24: statenum_t = 304;
-pub const S_FIRE23: statenum_t = 303;
-pub const S_FIRE22: statenum_t = 302;
-pub const S_FIRE21: statenum_t = 301;
-pub const S_FIRE20: statenum_t = 300;
-pub const S_FIRE19: statenum_t = 299;
-pub const S_FIRE18: statenum_t = 298;
-pub const S_FIRE17: statenum_t = 297;
-pub const S_FIRE16: statenum_t = 296;
-pub const S_FIRE15: statenum_t = 295;
-pub const S_FIRE14: statenum_t = 294;
-pub const S_FIRE13: statenum_t = 293;
-pub const S_FIRE12: statenum_t = 292;
-pub const S_FIRE11: statenum_t = 291;
-pub const S_FIRE10: statenum_t = 290;
-pub const S_FIRE9: statenum_t = 289;
-pub const S_FIRE8: statenum_t = 288;
-pub const S_FIRE7: statenum_t = 287;
-pub const S_FIRE6: statenum_t = 286;
-pub const S_FIRE5: statenum_t = 285;
-pub const S_FIRE4: statenum_t = 284;
-pub const S_FIRE3: statenum_t = 283;
-pub const S_FIRE2: statenum_t = 282;
-pub const S_FIRE1: statenum_t = 281;
-pub const S_VILE_DIE10: statenum_t = 280;
-pub const S_VILE_DIE9: statenum_t = 279;
-pub const S_VILE_DIE8: statenum_t = 278;
-pub const S_VILE_DIE7: statenum_t = 277;
-pub const S_VILE_DIE6: statenum_t = 276;
-pub const S_VILE_DIE5: statenum_t = 275;
-pub const S_VILE_DIE4: statenum_t = 274;
-pub const S_VILE_DIE3: statenum_t = 273;
-pub const S_VILE_DIE2: statenum_t = 272;
-pub const S_VILE_DIE1: statenum_t = 271;
-pub const S_VILE_PAIN2: statenum_t = 270;
-pub const S_VILE_PAIN: statenum_t = 269;
-pub const S_VILE_HEAL3: statenum_t = 268;
-pub const S_VILE_HEAL2: statenum_t = 267;
-pub const S_VILE_HEAL1: statenum_t = 266;
-pub const S_VILE_ATK11: statenum_t = 265;
-pub const S_VILE_ATK10: statenum_t = 264;
-pub const S_VILE_ATK9: statenum_t = 263;
-pub const S_VILE_ATK8: statenum_t = 262;
-pub const S_VILE_ATK7: statenum_t = 261;
-pub const S_VILE_ATK6: statenum_t = 260;
-pub const S_VILE_ATK5: statenum_t = 259;
-pub const S_VILE_ATK4: statenum_t = 258;
-pub const S_VILE_ATK3: statenum_t = 257;
-pub const S_VILE_ATK2: statenum_t = 256;
-pub const S_VILE_ATK1: statenum_t = 255;
-pub const S_VILE_RUN12: statenum_t = 254;
-pub const S_VILE_RUN11: statenum_t = 253;
-pub const S_VILE_RUN10: statenum_t = 252;
-pub const S_VILE_RUN9: statenum_t = 251;
-pub const S_VILE_RUN8: statenum_t = 250;
-pub const S_VILE_RUN7: statenum_t = 249;
-pub const S_VILE_RUN6: statenum_t = 248;
-pub const S_VILE_RUN5: statenum_t = 247;
-pub const S_VILE_RUN4: statenum_t = 246;
-pub const S_VILE_RUN3: statenum_t = 245;
-pub const S_VILE_RUN2: statenum_t = 244;
-pub const S_VILE_RUN1: statenum_t = 243;
-pub const S_VILE_STND2: statenum_t = 242;
-pub const S_VILE_STND: statenum_t = 241;
-pub const S_SPOS_RAISE5: statenum_t = 240;
-pub const S_SPOS_RAISE4: statenum_t = 239;
-pub const S_SPOS_RAISE3: statenum_t = 238;
-pub const S_SPOS_RAISE2: statenum_t = 237;
-pub const S_SPOS_RAISE1: statenum_t = 236;
-pub const S_SPOS_XDIE9: statenum_t = 235;
-pub const S_SPOS_XDIE8: statenum_t = 234;
-pub const S_SPOS_XDIE7: statenum_t = 233;
-pub const S_SPOS_XDIE6: statenum_t = 232;
-pub const S_SPOS_XDIE5: statenum_t = 231;
-pub const S_SPOS_XDIE4: statenum_t = 230;
-pub const S_SPOS_XDIE3: statenum_t = 229;
-pub const S_SPOS_XDIE2: statenum_t = 228;
-pub const S_SPOS_XDIE1: statenum_t = 227;
-pub const S_SPOS_DIE5: statenum_t = 226;
-pub const S_SPOS_DIE4: statenum_t = 225;
-pub const S_SPOS_DIE3: statenum_t = 224;
-pub const S_SPOS_DIE2: statenum_t = 223;
-pub const S_SPOS_DIE1: statenum_t = 222;
-pub const S_SPOS_PAIN2: statenum_t = 221;
-pub const S_SPOS_PAIN: statenum_t = 220;
-pub const S_SPOS_ATK3: statenum_t = 219;
-pub const S_SPOS_ATK2: statenum_t = 218;
-pub const S_SPOS_ATK1: statenum_t = 217;
-pub const S_SPOS_RUN8: statenum_t = 216;
-pub const S_SPOS_RUN7: statenum_t = 215;
-pub const S_SPOS_RUN6: statenum_t = 214;
-pub const S_SPOS_RUN5: statenum_t = 213;
-pub const S_SPOS_RUN4: statenum_t = 212;
-pub const S_SPOS_RUN3: statenum_t = 211;
-pub const S_SPOS_RUN2: statenum_t = 210;
-pub const S_SPOS_RUN1: statenum_t = 209;
-pub const S_SPOS_STND2: statenum_t = 208;
-pub const S_SPOS_STND: statenum_t = 207;
-pub const S_POSS_RAISE4: statenum_t = 206;
-pub const S_POSS_RAISE3: statenum_t = 205;
-pub const S_POSS_RAISE2: statenum_t = 204;
-pub const S_POSS_RAISE1: statenum_t = 203;
-pub const S_POSS_XDIE9: statenum_t = 202;
-pub const S_POSS_XDIE8: statenum_t = 201;
-pub const S_POSS_XDIE7: statenum_t = 200;
-pub const S_POSS_XDIE6: statenum_t = 199;
-pub const S_POSS_XDIE5: statenum_t = 198;
-pub const S_POSS_XDIE4: statenum_t = 197;
-pub const S_POSS_XDIE3: statenum_t = 196;
-pub const S_POSS_XDIE2: statenum_t = 195;
-pub const S_POSS_XDIE1: statenum_t = 194;
-pub const S_POSS_DIE5: statenum_t = 193;
-pub const S_POSS_DIE4: statenum_t = 192;
-pub const S_POSS_DIE3: statenum_t = 191;
-pub const S_POSS_DIE2: statenum_t = 190;
-pub const S_POSS_DIE1: statenum_t = 189;
-pub const S_POSS_PAIN2: statenum_t = 188;
-pub const S_POSS_PAIN: statenum_t = 187;
-pub const S_POSS_ATK3: statenum_t = 186;
-pub const S_POSS_ATK2: statenum_t = 185;
-pub const S_POSS_ATK1: statenum_t = 184;
-pub const S_POSS_RUN8: statenum_t = 183;
-pub const S_POSS_RUN7: statenum_t = 182;
-pub const S_POSS_RUN6: statenum_t = 181;
-pub const S_POSS_RUN5: statenum_t = 180;
-pub const S_POSS_RUN4: statenum_t = 179;
-pub const S_POSS_RUN3: statenum_t = 178;
-pub const S_POSS_RUN2: statenum_t = 177;
-pub const S_POSS_RUN1: statenum_t = 176;
-pub const S_POSS_STND2: statenum_t = 175;
-pub const S_POSS_STND: statenum_t = 174;
-pub const S_PLAY_XDIE9: statenum_t = 173;
-pub const S_PLAY_XDIE8: statenum_t = 172;
-pub const S_PLAY_XDIE7: statenum_t = 171;
-pub const S_PLAY_XDIE6: statenum_t = 170;
-pub const S_PLAY_XDIE5: statenum_t = 169;
-pub const S_PLAY_XDIE4: statenum_t = 168;
-pub const S_PLAY_XDIE3: statenum_t = 167;
-pub const S_PLAY_XDIE2: statenum_t = 166;
-pub const S_PLAY_XDIE1: statenum_t = 165;
-pub const S_PLAY_DIE7: statenum_t = 164;
-pub const S_PLAY_DIE6: statenum_t = 163;
-pub const S_PLAY_DIE5: statenum_t = 162;
-pub const S_PLAY_DIE4: statenum_t = 161;
-pub const S_PLAY_DIE3: statenum_t = 160;
-pub const S_PLAY_DIE2: statenum_t = 159;
-pub const S_PLAY_DIE1: statenum_t = 158;
-pub const S_PLAY_PAIN2: statenum_t = 157;
-pub const S_PLAY_PAIN: statenum_t = 156;
-pub const S_PLAY_ATK2: statenum_t = 155;
-pub const S_PLAY_ATK1: statenum_t = 154;
-pub const S_PLAY_RUN4: statenum_t = 153;
-pub const S_PLAY_RUN3: statenum_t = 152;
-pub const S_PLAY_RUN2: statenum_t = 151;
-pub const S_PLAY_RUN1: statenum_t = 150;
-pub const S_PLAY: statenum_t = 149;
-pub const S_IFOG5: statenum_t = 148;
-pub const S_IFOG4: statenum_t = 147;
-pub const S_IFOG3: statenum_t = 146;
-pub const S_IFOG2: statenum_t = 145;
-pub const S_IFOG02: statenum_t = 144;
-pub const S_IFOG01: statenum_t = 143;
-pub const S_IFOG: statenum_t = 142;
-pub const S_TFOG10: statenum_t = 141;
-pub const S_TFOG9: statenum_t = 140;
-pub const S_TFOG8: statenum_t = 139;
-pub const S_TFOG7: statenum_t = 138;
-pub const S_TFOG6: statenum_t = 137;
-pub const S_TFOG5: statenum_t = 136;
-pub const S_TFOG4: statenum_t = 135;
-pub const S_TFOG3: statenum_t = 134;
-pub const S_TFOG2: statenum_t = 133;
-pub const S_TFOG02: statenum_t = 132;
-pub const S_TFOG01: statenum_t = 131;
-pub const S_TFOG: statenum_t = 130;
-pub const S_EXPLODE3: statenum_t = 129;
-pub const S_EXPLODE2: statenum_t = 128;
-pub const S_EXPLODE1: statenum_t = 127;
-pub const S_BFGEXP4: statenum_t = 126;
-pub const S_BFGEXP3: statenum_t = 125;
-pub const S_BFGEXP2: statenum_t = 124;
-pub const S_BFGEXP: statenum_t = 123;
-pub const S_BFGLAND6: statenum_t = 122;
-pub const S_BFGLAND5: statenum_t = 121;
-pub const S_BFGLAND4: statenum_t = 120;
-pub const S_BFGLAND3: statenum_t = 119;
-pub const S_BFGLAND2: statenum_t = 118;
-pub const S_BFGLAND: statenum_t = 117;
-pub const S_BFGSHOT2: statenum_t = 116;
-pub const S_BFGSHOT: statenum_t = 115;
-pub const S_ROCKET: statenum_t = 114;
-pub const S_PLASEXP5: statenum_t = 113;
-pub const S_PLASEXP4: statenum_t = 112;
-pub const S_PLASEXP3: statenum_t = 111;
-pub const S_PLASEXP2: statenum_t = 110;
-pub const S_PLASEXP: statenum_t = 109;
-pub const S_PLASBALL2: statenum_t = 108;
-pub const S_PLASBALL: statenum_t = 107;
-pub const S_RBALLX3: statenum_t = 106;
-pub const S_RBALLX2: statenum_t = 105;
-pub const S_RBALLX1: statenum_t = 104;
-pub const S_RBALL2: statenum_t = 103;
-pub const S_RBALL1: statenum_t = 102;
-pub const S_TBALLX3: statenum_t = 101;
-pub const S_TBALLX2: statenum_t = 100;
-pub const S_TBALLX1: statenum_t = 99;
-pub const S_TBALL2: statenum_t = 98;
-pub const S_TBALL1: statenum_t = 97;
-pub const S_PUFF4: statenum_t = 96;
-pub const S_PUFF3: statenum_t = 95;
-pub const S_PUFF2: statenum_t = 94;
-pub const S_PUFF1: statenum_t = 93;
-pub const S_BLOOD3: statenum_t = 92;
-pub const S_BLOOD2: statenum_t = 91;
-pub const S_BLOOD1: statenum_t = 90;
-pub const S_BFGFLASH2: statenum_t = 89;
-pub const S_BFGFLASH1: statenum_t = 88;
-pub const S_BFG4: statenum_t = 87;
-pub const S_BFG3: statenum_t = 86;
-pub const S_BFG2: statenum_t = 85;
-pub const S_BFG1: statenum_t = 84;
-pub const S_BFGUP: statenum_t = 83;
-pub const S_BFGDOWN: statenum_t = 82;
-pub const S_BFG: statenum_t = 81;
-pub const S_PLASMAFLASH1: statenum_t = 79;
-pub const S_PLASMA2: statenum_t = 78;
-pub const S_PLASMA1: statenum_t = 77;
-pub const S_PLASMAUP: statenum_t = 76;
-pub const S_PLASMADOWN: statenum_t = 75;
-pub const S_PLASMA: statenum_t = 74;
-pub const S_SAW3: statenum_t = 73;
-pub const S_SAW2: statenum_t = 72;
-pub const S_SAW1: statenum_t = 71;
-pub const S_SAWUP: statenum_t = 70;
-pub const S_SAWDOWN: statenum_t = 69;
-pub const S_SAWB: statenum_t = 68;
-pub const S_SAW: statenum_t = 67;
-pub const S_MISSILEFLASH4: statenum_t = 66;
-pub const S_MISSILEFLASH3: statenum_t = 65;
-pub const S_MISSILEFLASH2: statenum_t = 64;
-pub const S_MISSILEFLASH1: statenum_t = 63;
-pub const S_MISSILE3: statenum_t = 62;
-pub const S_MISSILE2: statenum_t = 61;
-pub const S_MISSILE1: statenum_t = 60;
-pub const S_MISSILEUP: statenum_t = 59;
-pub const S_MISSILEDOWN: statenum_t = 58;
-pub const S_MISSILE: statenum_t = 57;
-pub const S_CHAINFLASH1: statenum_t = 55;
-pub const S_CHAIN3: statenum_t = 54;
-pub const S_CHAIN2: statenum_t = 53;
-pub const S_CHAIN1: statenum_t = 52;
-pub const S_CHAINUP: statenum_t = 51;
-pub const S_CHAINDOWN: statenum_t = 50;
-pub const S_CHAIN: statenum_t = 49;
-pub const S_DSGUNFLASH2: statenum_t = 48;
-pub const S_DSGUNFLASH1: statenum_t = 47;
-pub const S_DSNR2: statenum_t = 46;
-pub const S_DSGUN10: statenum_t = 44;
-pub const S_DSGUN9: statenum_t = 43;
-pub const S_DSGUN8: statenum_t = 42;
-pub const S_DSGUN7: statenum_t = 41;
-pub const S_DSGUN6: statenum_t = 40;
-pub const S_DSGUN5: statenum_t = 39;
-pub const S_DSGUN4: statenum_t = 38;
-pub const S_DSGUN3: statenum_t = 37;
-pub const S_DSGUN2: statenum_t = 36;
-pub const S_DSGUN1: statenum_t = 35;
-pub const S_DSGUNUP: statenum_t = 34;
-pub const S_DSGUNDOWN: statenum_t = 33;
-pub const S_DSGUN: statenum_t = 32;
-pub const S_SGUNFLASH2: statenum_t = 31;
-pub const S_SGUNFLASH1: statenum_t = 30;
-pub const S_SGUN9: statenum_t = 29;
-pub const S_SGUN8: statenum_t = 28;
-pub const S_SGUN7: statenum_t = 27;
-pub const S_SGUN6: statenum_t = 26;
-pub const S_SGUN5: statenum_t = 25;
-pub const S_SGUN4: statenum_t = 24;
-pub const S_SGUN3: statenum_t = 23;
-pub const S_SGUN2: statenum_t = 22;
-pub const S_SGUN1: statenum_t = 21;
-pub const S_SGUNUP: statenum_t = 20;
-pub const S_SGUNDOWN: statenum_t = 19;
-pub const S_SGUN: statenum_t = 18;
-pub const S_PISTOLFLASH: statenum_t = 17;
-pub const S_PISTOL4: statenum_t = 16;
-pub const S_PISTOL3: statenum_t = 15;
-pub const S_PISTOL2: statenum_t = 14;
-pub const S_PISTOL1: statenum_t = 13;
-pub const S_PISTOLUP: statenum_t = 12;
-pub const S_PISTOLDOWN: statenum_t = 11;
-pub const S_PISTOL: statenum_t = 10;
-pub const S_PUNCH5: statenum_t = 9;
-pub const S_PUNCH4: statenum_t = 8;
-pub const S_PUNCH3: statenum_t = 7;
-pub const S_PUNCH2: statenum_t = 6;
-pub const S_PUNCH1: statenum_t = 5;
-pub const S_PUNCHUP: statenum_t = 4;
-pub const S_PUNCHDOWN: statenum_t = 3;
-pub const S_PUNCH: statenum_t = 2;
-pub const S_LIGHTDONE: statenum_t = 1;
-pub const S_NULL: statenum_t = 0;
+pub type Spritenum = usize;
+pub const SPR_TROO: Spritenum = 0;
+pub type Statenum = usize;
+pub const S_GIBS: Statenum = 895;
+pub const S_SARG_PAIN2: Statenum = 489;
+pub const S_SARG_RUN1: Statenum = 477;
+pub const S_PLAY_ATK1: Statenum = 154;
+pub const S_PLAY_RUN1: Statenum = 150;
+pub const S_PLAY: Statenum = 149;
+pub const S_PUFF3: Statenum = 95;
+pub const S_BLOOD3: Statenum = 92;
+pub const S_BLOOD2: Statenum = 91;
+pub const S_BFGUP: Statenum = 83;
+pub const S_BFGDOWN: Statenum = 82;
+pub const S_BFG: Statenum = 81;
+pub const S_PLASMAUP: Statenum = 76;
+pub const S_PLASMADOWN: Statenum = 75;
+pub const S_PLASMA: Statenum = 74;
+pub const S_SAWUP: Statenum = 70;
+pub const S_SAWDOWN: Statenum = 69;
+pub const S_SAW: Statenum = 67;
+pub const S_MISSILEUP: Statenum = 59;
+pub const S_MISSILEDOWN: Statenum = 58;
+pub const S_MISSILE: Statenum = 57;
+pub const S_CHAIN1: Statenum = 52;
+pub const S_CHAINUP: Statenum = 51;
+pub const S_CHAINDOWN: Statenum = 50;
+pub const S_CHAIN: Statenum = 49;
+pub const S_DSGUNUP: Statenum = 34;
+pub const S_DSGUNDOWN: Statenum = 33;
+pub const S_DSGUN: Statenum = 32;
+pub const S_SGUNUP: Statenum = 20;
+pub const S_SGUNDOWN: Statenum = 19;
+pub const S_SGUN: Statenum = 18;
+pub const S_PISTOLUP: Statenum = 12;
+pub const S_PISTOLDOWN: Statenum = 11;
+pub const S_PISTOL: Statenum = 10;
+pub const S_PUNCHUP: Statenum = 4;
+pub const S_PUNCHDOWN: Statenum = 3;
+pub const S_PUNCH: Statenum = 2;
+pub const S_NULL: Statenum = 0;
 #[derive(Copy, Clone)]
-pub struct state_t {
-    pub sprite: spritenum_t,
+pub struct State {
+    pub sprite: Spritenum,
     pub frame: i32,
     pub tics: i32,
     pub action: crate::action::Action,
-    pub nextstate: statenum_t,
+    pub nextstate: Statenum,
     pub misc1: i32,
     pub misc2: i32,
 }
 /// Kinds of things.
 #[allow(dead_code)] // many kinds only appear in the info table
 #[derive(Copy, Clone, PartialEq, Eq, Hash, Debug, Default, Serialize, Deserialize)]
-pub enum mobjtype_t {
+pub enum Mobjtype {
     #[default]
-    MT_PLAYER,
-    MT_POSSESSED,
-    MT_SHOTGUY,
-    MT_VILE,
-    MT_FIRE,
-    MT_UNDEAD,
-    MT_TRACER,
-    MT_SMOKE,
-    MT_FATSO,
-    MT_FATSHOT,
-    MT_CHAINGUY,
-    MT_TROOP,
-    MT_SERGEANT,
-    MT_SHADOWS,
-    MT_HEAD,
-    MT_BRUISER,
-    MT_BRUISERSHOT,
-    MT_KNIGHT,
-    MT_SKULL,
-    MT_SPIDER,
-    MT_BABY,
-    MT_CYBORG,
-    MT_PAIN,
-    MT_WOLFSS,
-    MT_KEEN,
-    MT_BOSSBRAIN,
-    MT_BOSSSPIT,
-    MT_BOSSTARGET,
-    MT_SPAWNSHOT,
-    MT_SPAWNFIRE,
-    MT_BARREL,
-    MT_TROOPSHOT,
-    MT_HEADSHOT,
-    MT_ROCKET,
-    MT_PLASMA,
-    MT_BFG,
-    MT_ARACHPLAZ,
-    MT_PUFF,
-    MT_BLOOD,
-    MT_TFOG,
-    MT_IFOG,
-    MT_TELEPORTMAN,
-    MT_EXTRABFG,
-    MT_MISC0,
-    MT_MISC1,
-    MT_MISC2,
-    MT_MISC3,
-    MT_MISC4,
-    MT_MISC5,
-    MT_MISC6,
-    MT_MISC7,
-    MT_MISC8,
-    MT_MISC9,
-    MT_MISC10,
-    MT_MISC11,
-    MT_MISC12,
-    MT_INV,
-    MT_MISC13,
-    MT_INS,
-    MT_MISC14,
-    MT_MISC15,
-    MT_MISC16,
-    MT_MEGA,
-    MT_CLIP,
-    MT_MISC17,
-    MT_MISC18,
-    MT_MISC19,
-    MT_MISC20,
-    MT_MISC21,
-    MT_MISC22,
-    MT_MISC23,
-    MT_MISC24,
-    MT_MISC25,
-    MT_CHAINGUN,
-    MT_MISC26,
-    MT_MISC27,
-    MT_MISC28,
-    MT_SHOTGUN,
-    MT_SUPERSHOTGUN,
-    MT_MISC29,
-    MT_MISC30,
-    MT_MISC31,
-    MT_MISC32,
-    MT_MISC33,
-    MT_MISC34,
-    MT_MISC35,
-    MT_MISC36,
-    MT_MISC37,
-    MT_MISC38,
-    MT_MISC39,
-    MT_MISC40,
-    MT_MISC41,
-    MT_MISC42,
-    MT_MISC43,
-    MT_MISC44,
-    MT_MISC45,
-    MT_MISC46,
-    MT_MISC47,
-    MT_MISC48,
-    MT_MISC49,
-    MT_MISC50,
-    MT_MISC51,
-    MT_MISC52,
-    MT_MISC53,
-    MT_MISC54,
-    MT_MISC55,
-    MT_MISC56,
-    MT_MISC57,
-    MT_MISC58,
-    MT_MISC59,
-    MT_MISC60,
-    MT_MISC61,
-    MT_MISC62,
-    MT_MISC63,
-    MT_MISC64,
-    MT_MISC65,
-    MT_MISC66,
-    MT_MISC67,
-    MT_MISC68,
-    MT_MISC69,
-    MT_MISC70,
-    MT_MISC71,
-    MT_MISC72,
-    MT_MISC73,
-    MT_MISC74,
-    MT_MISC75,
-    MT_MISC76,
-    MT_MISC77,
-    MT_MISC78,
-    MT_MISC79,
-    MT_MISC80,
-    MT_MISC81,
-    MT_MISC82,
-    MT_MISC83,
-    MT_MISC84,
-    MT_MISC85,
-    MT_MISC86,
+    MtPlayer,
+    MtPossessed,
+    MtShotguy,
+    MtVile,
+    MtFire,
+    MtUndead,
+    MtTracer,
+    MtSmoke,
+    MtFatso,
+    MtFatshot,
+    MtChainguy,
+    MtTroop,
+    MtSergeant,
+    MtShadows,
+    MtHead,
+    MtBruiser,
+    MtBruisershot,
+    MtKnight,
+    MtSkull,
+    MtSpider,
+    MtBaby,
+    MtCyborg,
+    MtPain,
+    MtWolfss,
+    MtKeen,
+    MtBossbrain,
+    MtBossspit,
+    MtBosstarget,
+    MtSpawnshot,
+    MtSpawnfire,
+    MtBarrel,
+    MtTroopshot,
+    MtHeadshot,
+    MtRocket,
+    MtPlasma,
+    MtBfg,
+    MtArachplaz,
+    MtPuff,
+    MtBlood,
+    MtTfog,
+    MtIfog,
+    MtTeleportman,
+    MtExtrabfg,
+    MtMisc0,
+    MtMisc1,
+    MtMisc2,
+    MtMisc3,
+    MtMisc4,
+    MtMisc5,
+    MtMisc6,
+    MtMisc7,
+    MtMisc8,
+    MtMisc9,
+    MtMisc10,
+    MtMisc11,
+    MtMisc12,
+    MtInv,
+    MtMisc13,
+    MtIns,
+    MtMisc14,
+    MtMisc15,
+    MtMisc16,
+    MtMega,
+    MtClip,
+    MtMisc17,
+    MtMisc18,
+    MtMisc19,
+    MtMisc20,
+    MtMisc21,
+    MtMisc22,
+    MtMisc23,
+    MtMisc24,
+    MtMisc25,
+    MtChaingun,
+    MtMisc26,
+    MtMisc27,
+    MtMisc28,
+    MtShotgun,
+    MtSupershotgun,
+    MtMisc29,
+    MtMisc30,
+    MtMisc31,
+    MtMisc32,
+    MtMisc33,
+    MtMisc34,
+    MtMisc35,
+    MtMisc36,
+    MtMisc37,
+    MtMisc38,
+    MtMisc39,
+    MtMisc40,
+    MtMisc41,
+    MtMisc42,
+    MtMisc43,
+    MtMisc44,
+    MtMisc45,
+    MtMisc46,
+    MtMisc47,
+    MtMisc48,
+    MtMisc49,
+    MtMisc50,
+    MtMisc51,
+    MtMisc52,
+    MtMisc53,
+    MtMisc54,
+    MtMisc55,
+    MtMisc56,
+    MtMisc57,
+    MtMisc58,
+    MtMisc59,
+    MtMisc60,
+    MtMisc61,
+    MtMisc62,
+    MtMisc63,
+    MtMisc64,
+    MtMisc65,
+    MtMisc66,
+    MtMisc67,
+    MtMisc68,
+    MtMisc69,
+    MtMisc70,
+    MtMisc71,
+    MtMisc72,
+    MtMisc73,
+    MtMisc74,
+    MtMisc75,
+    MtMisc76,
+    MtMisc77,
+    MtMisc78,
+    MtMisc79,
+    MtMisc80,
+    MtMisc81,
+    MtMisc82,
+    MtMisc83,
+    MtMisc84,
+    MtMisc85,
+    MtMisc86,
 }
-impl mobjtype_t {
+impl Mobjtype {
     /// All kinds in table order.
-    pub const ALL: [mobjtype_t; NUMMOBJTYPES] = [
-        MT_PLAYER,
-        MT_POSSESSED,
-        MT_SHOTGUY,
-        MT_VILE,
-        MT_FIRE,
-        MT_UNDEAD,
-        MT_TRACER,
-        MT_SMOKE,
-        MT_FATSO,
-        MT_FATSHOT,
-        MT_CHAINGUY,
-        MT_TROOP,
-        MT_SERGEANT,
-        MT_SHADOWS,
-        MT_HEAD,
-        MT_BRUISER,
-        MT_BRUISERSHOT,
-        MT_KNIGHT,
-        MT_SKULL,
-        MT_SPIDER,
-        MT_BABY,
-        MT_CYBORG,
-        MT_PAIN,
-        MT_WOLFSS,
-        MT_KEEN,
-        MT_BOSSBRAIN,
-        MT_BOSSSPIT,
-        MT_BOSSTARGET,
-        MT_SPAWNSHOT,
-        MT_SPAWNFIRE,
-        MT_BARREL,
-        MT_TROOPSHOT,
-        MT_HEADSHOT,
-        MT_ROCKET,
-        MT_PLASMA,
-        MT_BFG,
-        MT_ARACHPLAZ,
-        MT_PUFF,
-        MT_BLOOD,
-        MT_TFOG,
-        MT_IFOG,
-        MT_TELEPORTMAN,
-        MT_EXTRABFG,
-        MT_MISC0,
-        MT_MISC1,
-        MT_MISC2,
-        MT_MISC3,
-        MT_MISC4,
-        MT_MISC5,
-        MT_MISC6,
-        MT_MISC7,
-        MT_MISC8,
-        MT_MISC9,
-        MT_MISC10,
-        MT_MISC11,
-        MT_MISC12,
-        MT_INV,
-        MT_MISC13,
-        MT_INS,
-        MT_MISC14,
-        MT_MISC15,
-        MT_MISC16,
-        MT_MEGA,
-        MT_CLIP,
-        MT_MISC17,
-        MT_MISC18,
-        MT_MISC19,
-        MT_MISC20,
-        MT_MISC21,
-        MT_MISC22,
-        MT_MISC23,
-        MT_MISC24,
-        MT_MISC25,
-        MT_CHAINGUN,
-        MT_MISC26,
-        MT_MISC27,
-        MT_MISC28,
-        MT_SHOTGUN,
-        MT_SUPERSHOTGUN,
-        MT_MISC29,
-        MT_MISC30,
-        MT_MISC31,
-        MT_MISC32,
-        MT_MISC33,
-        MT_MISC34,
-        MT_MISC35,
-        MT_MISC36,
-        MT_MISC37,
-        MT_MISC38,
-        MT_MISC39,
-        MT_MISC40,
-        MT_MISC41,
-        MT_MISC42,
-        MT_MISC43,
-        MT_MISC44,
-        MT_MISC45,
-        MT_MISC46,
-        MT_MISC47,
-        MT_MISC48,
-        MT_MISC49,
-        MT_MISC50,
-        MT_MISC51,
-        MT_MISC52,
-        MT_MISC53,
-        MT_MISC54,
-        MT_MISC55,
-        MT_MISC56,
-        MT_MISC57,
-        MT_MISC58,
-        MT_MISC59,
-        MT_MISC60,
-        MT_MISC61,
-        MT_MISC62,
-        MT_MISC63,
-        MT_MISC64,
-        MT_MISC65,
-        MT_MISC66,
-        MT_MISC67,
-        MT_MISC68,
-        MT_MISC69,
-        MT_MISC70,
-        MT_MISC71,
-        MT_MISC72,
-        MT_MISC73,
-        MT_MISC74,
-        MT_MISC75,
-        MT_MISC76,
-        MT_MISC77,
-        MT_MISC78,
-        MT_MISC79,
-        MT_MISC80,
-        MT_MISC81,
-        MT_MISC82,
-        MT_MISC83,
-        MT_MISC84,
-        MT_MISC85,
-        MT_MISC86,
+    pub const ALL: [Mobjtype; NUMMOBJTYPES] = [
+        MtPlayer,
+        MtPossessed,
+        MtShotguy,
+        MtVile,
+        MtFire,
+        MtUndead,
+        MtTracer,
+        MtSmoke,
+        MtFatso,
+        MtFatshot,
+        MtChainguy,
+        MtTroop,
+        MtSergeant,
+        MtShadows,
+        MtHead,
+        MtBruiser,
+        MtBruisershot,
+        MtKnight,
+        MtSkull,
+        MtSpider,
+        MtBaby,
+        MtCyborg,
+        MtPain,
+        MtWolfss,
+        MtKeen,
+        MtBossbrain,
+        MtBossspit,
+        MtBosstarget,
+        MtSpawnshot,
+        MtSpawnfire,
+        MtBarrel,
+        MtTroopshot,
+        MtHeadshot,
+        MtRocket,
+        MtPlasma,
+        MtBfg,
+        MtArachplaz,
+        MtPuff,
+        MtBlood,
+        MtTfog,
+        MtIfog,
+        MtTeleportman,
+        MtExtrabfg,
+        MtMisc0,
+        MtMisc1,
+        MtMisc2,
+        MtMisc3,
+        MtMisc4,
+        MtMisc5,
+        MtMisc6,
+        MtMisc7,
+        MtMisc8,
+        MtMisc9,
+        MtMisc10,
+        MtMisc11,
+        MtMisc12,
+        MtInv,
+        MtMisc13,
+        MtIns,
+        MtMisc14,
+        MtMisc15,
+        MtMisc16,
+        MtMega,
+        MtClip,
+        MtMisc17,
+        MtMisc18,
+        MtMisc19,
+        MtMisc20,
+        MtMisc21,
+        MtMisc22,
+        MtMisc23,
+        MtMisc24,
+        MtMisc25,
+        MtChaingun,
+        MtMisc26,
+        MtMisc27,
+        MtMisc28,
+        MtShotgun,
+        MtSupershotgun,
+        MtMisc29,
+        MtMisc30,
+        MtMisc31,
+        MtMisc32,
+        MtMisc33,
+        MtMisc34,
+        MtMisc35,
+        MtMisc36,
+        MtMisc37,
+        MtMisc38,
+        MtMisc39,
+        MtMisc40,
+        MtMisc41,
+        MtMisc42,
+        MtMisc43,
+        MtMisc44,
+        MtMisc45,
+        MtMisc46,
+        MtMisc47,
+        MtMisc48,
+        MtMisc49,
+        MtMisc50,
+        MtMisc51,
+        MtMisc52,
+        MtMisc53,
+        MtMisc54,
+        MtMisc55,
+        MtMisc56,
+        MtMisc57,
+        MtMisc58,
+        MtMisc59,
+        MtMisc60,
+        MtMisc61,
+        MtMisc62,
+        MtMisc63,
+        MtMisc64,
+        MtMisc65,
+        MtMisc66,
+        MtMisc67,
+        MtMisc68,
+        MtMisc69,
+        MtMisc70,
+        MtMisc71,
+        MtMisc72,
+        MtMisc73,
+        MtMisc74,
+        MtMisc75,
+        MtMisc76,
+        MtMisc77,
+        MtMisc78,
+        MtMisc79,
+        MtMisc80,
+        MtMisc81,
+        MtMisc82,
+        MtMisc83,
+        MtMisc84,
+        MtMisc85,
+        MtMisc86,
     ];
 }
-pub use mobjtype_t::*;
+pub use Mobjtype::*;
 pub const NUMMOBJTYPES: usize = 137;
 #[derive(Copy, Clone)]
-pub struct mobjinfo_t {
+pub struct Mobjinfo {
     pub doomednum: i16,
-    pub spawnstate: statenum_t,
+    pub spawnstate: Statenum,
     pub spawnhealth: i32,
-    pub seestate: statenum_t,
-    pub seesound: sfxenum_t,
+    pub seestate: Statenum,
+    pub seesound: Sfxenum,
     pub reactiontime: i32,
-    pub attacksound: sfxenum_t,
-    pub painstate: statenum_t,
+    pub attacksound: Sfxenum,
+    pub painstate: Statenum,
     pub painchance: i32,
-    pub painsound: sfxenum_t,
-    pub meleestate: statenum_t,
-    pub missilestate: statenum_t,
-    pub deathstate: statenum_t,
-    pub xdeathstate: statenum_t,
-    pub deathsound: sfxenum_t,
+    pub painsound: Sfxenum,
+    pub meleestate: Statenum,
+    pub missilestate: Statenum,
+    pub deathstate: Statenum,
+    pub xdeathstate: Statenum,
+    pub deathsound: Sfxenum,
     pub speed: i32,
     pub radius: Fixed,
     pub height: Fixed,
     pub mass: i32,
     pub damage: i32,
-    pub activesound: sfxenum_t,
+    pub activesound: Sfxenum,
     pub flags: i32,
-    pub raisestate: statenum_t,
+    pub raisestate: Statenum,
 }
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
-pub struct mobj_s {
+pub struct MobjState {
     #[serde(skip)]
-    pub thinker: thinker_t,
+    pub thinker: ThinkerState,
     pub x: Fixed,
     pub y: Fixed,
     pub z: Fixed,
@@ -1559,7 +497,7 @@ pub struct mobj_s {
     #[serde(skip)]
     pub sprev: MobjRef,
     pub angle: Angle,
-    pub sprite: spritenum_t,
+    pub sprite: Spritenum,
     pub frame: i32,
     #[serde(skip)]
     pub bnext: MobjRef,
@@ -1575,7 +513,7 @@ pub struct mobj_s {
     pub momy: Fixed,
     pub momz: Fixed,
     pub validcount: i32,
-    pub type_0: mobjtype_t,
+    pub type_0: Mobjtype,
     #[serde(skip)]
     pub info: InfoRef,
     pub tics: i32,
@@ -1590,16 +528,16 @@ pub struct mobj_s {
     pub threshold: i32,
     pub player: PlayerRef,
     pub lastlook: usize,
-    pub spawnpoint: mapthing_t,
+    pub spawnpoint: Mapthing,
     #[serde(skip)]
     pub tracer: MobjRef,
 }
 #[derive(Copy, Clone, Serialize, Deserialize)]
-pub struct player_s {
+pub struct Player {
     #[serde(skip)]
     pub mo: MobjRef,
-    pub playerstate: playerstate_t,
-    pub cmd: ticcmd_t,
+    pub playerstate: Playerstate,
+    pub cmd: Ticcmd,
     pub viewz: Fixed,
     pub viewheight: Fixed,
     pub deltaviewheight: Fixed,
@@ -1611,8 +549,8 @@ pub struct player_s {
     pub cards: [bool; 6],
     pub backpack: bool,
     pub frags: [i32; 4],
-    pub readyweapon: weapontype_t,
-    pub pendingweapon: weapontype_t,
+    pub readyweapon: Weapontype,
+    pub pendingweapon: Weapontype,
     pub weaponowned: [bool; 9],
     pub ammo: [i32; 4],
     pub maxammo: [i32; 4],
@@ -1632,15 +570,15 @@ pub struct player_s {
     pub extralight: i32,
     pub fixedcolormap: i32,
     pub colormap: i32,
-    pub psprites: [pspdef_t; 2],
+    pub psprites: [Pspdef; 2],
     pub didsecret: bool,
 }
-impl player_s {
+impl Player {
     pub const fn zeroed() -> Self {
-        player_s {
+        Player {
             mo: MobjRef::NONE,
-            playerstate: PST_LIVE,
-            cmd: ticcmd_t {
+            playerstate: PstLive,
+            cmd: Ticcmd {
                 forwardmove: 0,
                 sidemove: 0,
                 angleturn: 0,
@@ -1659,8 +597,8 @@ impl player_s {
             cards: [false; 6],
             backpack: false,
             frags: [0; 4],
-            readyweapon: wp_fist,
-            pendingweapon: wp_fist,
+            readyweapon: WpFist,
+            pendingweapon: WpFist,
             weaponowned: [false; 9],
             ammo: [0; 4],
             maxammo: [0; 4],
@@ -1678,7 +616,7 @@ impl player_s {
             extralight: 0,
             fixedcolormap: 0,
             colormap: 0,
-            psprites: [pspdef_t {
+            psprites: [Pspdef {
                 state: StateRef::NONE,
                 tics: 0,
                 sx: Fixed(0),
@@ -1689,23 +627,22 @@ impl player_s {
     }
 }
 #[derive(Copy, Clone, Serialize, Deserialize)]
-pub struct pspdef_t {
+pub struct Pspdef {
     pub state: StateRef,
     pub tics: i32,
     pub sx: Fixed,
     pub sy: Fixed,
 }
-pub type mobj_t = mobj_s;
 #[derive(Copy, Clone, Serialize, Deserialize)]
-pub struct ticcmd_t {
+pub struct Ticcmd {
     pub forwardmove: i8,
     pub sidemove: i8,
     pub angleturn: i16,
-    pub chatchar: byte,
-    pub buttons: byte,
-    pub consistancy: byte,
+    pub chatchar: Byte,
+    pub buttons: Byte,
+    pub consistancy: Byte,
 }
-impl ticcmd_t {
+impl Ticcmd {
     pub const fn zeroed() -> Self {
         Self {
             forwardmove: 0,
@@ -1718,39 +655,15 @@ impl ticcmd_t {
     }
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
-pub enum playerstate_t {
-    PST_LIVE = 0,
-    PST_DEAD = 1,
-    PST_REBORN = 2,
+pub enum Playerstate {
+    PstLive = 0,
+    PstDead = 1,
+    PstReborn = 2,
 }
-impl playerstate_t {}
-pub use playerstate_t::*;
+impl Playerstate {}
+pub use Playerstate::*;
 #[derive(Copy, Clone, Default)]
-pub struct subsector_s {
-    pub sector: SectorRef,
-    pub numlines: i16,
-    pub firstline: i16,
-}
-#[derive(Copy, Clone, Default)]
-pub struct sector_t {
-    pub floorheight: Fixed,
-    pub ceilingheight: Fixed,
-    pub floorpic: i32,
-    pub ceilingpic: i32,
-    pub lightlevel: i32,
-    pub special: i32,
-    pub tag: i32,
-    pub soundtraversed: i32,
-    pub soundtarget: MobjRef,
-    pub blockbox: [i32; 4],
-    pub soundorg: degenmobj_t,
-    pub validcount: i32,
-    pub thinglist: MobjRef,
-    pub specialdata: SpecialRef,
-    pub linecount: usize,
-}
-#[derive(Copy, Clone, Default)]
-pub struct line_s {
+pub struct Line {
     pub v1: VertexRef,
     pub v2: VertexRef,
     pub dx: Fixed,
@@ -1761,195 +674,119 @@ pub struct line_s {
     /// Front and back side.
     pub sidenum: [Option<usize>; 2],
     pub bbox: [Fixed; 4],
-    pub slopetype: slopetype_t,
+    pub slopetype: Slopetype,
     pub frontsector: crate::p_setup::SectorRef,
     pub backsector: crate::p_setup::SectorRef,
     pub validcount: i32,
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
-pub enum slopetype_t {
+pub enum Slopetype {
     #[default]
-    ST_HORIZONTAL = 0,
-    ST_VERTICAL = 1,
-    ST_POSITIVE = 2,
-    ST_NEGATIVE = 3,
+    StHorizontal = 0,
+    StVertical = 1,
+    StPositive = 2,
+    StNegative = 3,
 }
-impl slopetype_t {}
-pub use slopetype_t::*;
-#[derive(Copy, Clone)]
-pub struct vertex_t {
-    pub x: Fixed,
-    pub y: Fixed,
-}
-#[derive(Copy, Clone, Default)]
-pub struct degenmobj_t {
-    pub x: Fixed,
-    pub y: Fixed,
-}
-pub type line_t = line_s;
-impl line_s {
+impl Slopetype {}
+pub use Slopetype::*;
+impl Line {
     /// Index of the front (0) or back (1) side, which must exist.
     pub fn side(&self, i: usize) -> usize {
         self.sidenum[i].expect("line has no such side")
     }
 }
-pub type player_t = player_s;
-#[derive(Copy, Clone)]
-pub struct mpoint_t {
-    pub x: Fixed,
-    pub y: Fixed,
-}
-#[derive(Copy, Clone)]
-pub struct mline_t {
-    pub a: mpoint_t,
-    pub b: mpoint_t,
-}
-#[derive(Copy, Clone)]
-pub struct fline_t {
-    pub a: fpoint_t,
-    pub b: fpoint_t,
-}
-#[derive(Copy, Clone)]
-pub struct fpoint_t {
-    pub x: i32,
-    pub y: i32,
-}
 pub const INT_MAX: i32 = __INT_MAX__;
 pub const MAXPLAYERS: usize = 4;
 pub const ANGLETOFINESHIFT: i32 = 19;
 pub const ML_SECRET: i32 = 32;
-pub const ML_DONTDRAW: i32 = 128;
 pub const ML_MAPPED: i32 = 256;
 pub const SCREENWIDTH: i32 = 320;
 pub const SCREENHEIGHT: i32 = 200;
 pub const MAPBLOCKUNITS: i32 = 128;
-pub const REDS: i32 = 256 - 5 * 16;
-pub const REDRANGE: i32 = 16;
-pub const GREENS: i32 = 7 * 16;
-pub const GRAYS: i32 = 6 * 16;
-pub const GRAYSRANGE: i32 = 16;
-pub const BROWNS: i32 = 4 * 16;
-pub const YELLOWS: i32 = 256 - 32 + 7;
-pub const BLACK: i32 = 0;
-pub const WHITE: i32 = 256 - 47;
-pub const BACKGROUND: i32 = BLACK;
-pub const WALLCOLORS: i32 = REDS;
-pub const WALLRANGE: i32 = REDRANGE;
-pub const TSWALLCOLORS: i32 = GRAYS;
-pub const FDWALLCOLORS: i32 = BROWNS;
-pub const CDWALLCOLORS: i32 = YELLOWS;
-pub const THINGCOLORS: i32 = GREENS;
-pub const SECRETWALLCOLORS: i32 = WALLCOLORS;
-pub const GRIDCOLORS: i32 = GRAYS + GRAYSRANGE / 2;
-pub const XHAIRCOLORS: i32 = GRAYS;
-pub const AM_NUMMARKPOINTS: usize = 10;
-pub const INITSCALEMTOF: f64 = 0.2f64 * FRACUNIT.0 as f64;
-pub const M_ZOOMIN: i32 = (1.02f64 * FRACUNIT.0 as f64) as i32;
-pub const M_ZOOMOUT: i32 = (FRACUNIT.0 as f64 / 1.02f64) as i32;
-pub const LINE_NEVERSEE: i32 = ML_DONTDRAW;
-pub const R_0: i32 = 8 * 16 * (1 << FRACBITS) / 7;
-pub const R_1: i32 = 8 * 16 * (1 << FRACBITS) / 7;
-pub const R: i32 = 1 << FRACBITS;
 pub const __INT_MAX__: i32 = 2147483647;
-pub const MAXEVENTS: i32 = 64;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum ammotype_t {
-    am_clip = 0,
-    am_shell = 1,
-    am_cell = 2,
-    am_misl = 3,
+pub enum Ammotype {
+    AmClip = 0,
+    AmShell = 1,
+    AmCell = 2,
+    AmMisl = 3,
     NUMAMMO = 4,
-    am_noammo = 5,
+    AmNoammo = 5,
 }
-impl ammotype_t {
+impl Ammotype {
     pub fn from_i32(v: i32) -> Self {
         match v {
-            0 => am_clip,
-            1 => am_shell,
-            2 => am_cell,
-            3 => am_misl,
+            0 => AmClip,
+            1 => AmShell,
+            2 => AmCell,
+            3 => AmMisl,
             4 => NUMAMMO,
-            5 => am_noammo,
+            5 => AmNoammo,
             _ => panic!("invalid ammotype_t: {}", v),
         }
     }
 }
-pub use ammotype_t::*;
-#[derive(Copy, Clone)]
-pub struct weaponinfo_t {
-    pub ammo: ammotype_t,
-    pub upstate: statenum_t,
-    pub downstate: statenum_t,
-    pub readystate: statenum_t,
-    pub atkstate: statenum_t,
-    pub flashstate: statenum_t,
-}
+pub use Ammotype::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum GameMission_t {
-    doom = 0,
-    doom2 = 1,
-    pack_tnt = 2,
-    pack_plut = 3,
-    pack_chex = 4,
-    pack_hacx = 5,
-    heretic = 6,
-    hexen = 7,
-    strife = 8,
-    none = 9,
+pub enum GameMission {
+    Doom = 0,
+    Doom2 = 1,
+    PackTnt = 2,
+    PackPlut = 3,
+    PackChex = 4,
+    PackHacx = 5,
+    Heretic = 6,
+    Hexen = 7,
+    Strife = 8,
+    None_ = 9,
 }
-impl GameMission_t {
+impl GameMission {
     pub fn from_i32(v: i32) -> Self {
         match v {
-            0 => doom,
-            1 => doom2,
-            2 => pack_tnt,
-            3 => pack_plut,
-            4 => pack_chex,
-            5 => pack_hacx,
-            6 => heretic,
-            7 => hexen,
-            8 => strife,
-            9 => none,
+            0 => Doom,
+            1 => Doom2,
+            2 => PackTnt,
+            3 => PackPlut,
+            4 => PackChex,
+            5 => PackHacx,
+            6 => Heretic,
+            7 => Hexen,
+            8 => Strife,
+            9 => None_,
             _ => panic!("invalid GameMission_t: {}", v),
         }
     }
 }
-pub use GameMission_t::*;
+pub use GameMission::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum GameMode_t {
-    shareware = 0,
-    registered = 1,
-    commercial = 2,
-    retail = 3,
-    indetermined = 4,
+pub enum GameMode {
+    Shareware = 0,
+    Registered = 1,
+    Commercial = 2,
+    Retail = 3,
+    Indetermined = 4,
 }
-impl GameMode_t {}
-pub use GameMode_t::*;
-pub const BTS_SAVESHIFT: u8 = 2;
-pub const BTS_SAVEMASK: u8 = 28;
-pub const BTS_SAVEGAME: u8 = 2;
-pub const BTS_PAUSE: u8 = 1;
+impl GameMode {}
+pub use GameMode::*;
 pub const BT_WEAPONSHIFT: u8 = 3;
-pub const BT_WEAPONMASK: u8 = 56;
 pub const BT_CHANGE: u8 = 4;
-pub const BT_SPECIALMASK: u8 = 3;
 pub const BT_SPECIAL: u8 = 128;
 pub const BT_USE: u8 = 2;
 pub const BT_ATTACK: u8 = 1;
-pub type sha1_digest_t = [byte; 20];
+pub type Sha1Digest = [Byte; 20];
 #[derive(Copy, Clone)]
-pub struct net_connect_data_t {
+pub struct NetConnectData {
     pub gamemode: i32,
     pub gamemission: i32,
     pub lowres_turn: i32,
     pub drone: bool,
     pub max_players: i32,
     pub is_freedoom: i32,
-    pub wad_sha1sum: sha1_digest_t,
+    pub wad_sha1sum: Sha1Digest,
     pub player_class: i32,
 }
 #[derive(Copy, Clone)]
-pub struct net_gamesettings_t {
+pub struct NetGamesettings {
     pub ticdup: i32,
     pub extratics: i32,
     pub deathmatch: i32,
@@ -1968,142 +805,111 @@ pub struct net_gamesettings_t {
     pub consoleplayer: usize,
     pub player_classes: [i32; 8],
 }
-pub type netgame_startup_callback_t = Option<fn(&mut GameState, i32, i32) -> bool>;
 #[derive(Copy, Clone)]
-pub struct loop_interface_t {
-    pub ProcessEvents: fn(&mut GameState) -> (),
-    pub BuildTiccmd: fn(&mut GameState, &mut ticcmd_t, i32) -> (),
-    pub RunTic: fn(&mut GameState, &ticcmd_set_t) -> (),
-    pub RunMenu: fn(&mut GameState) -> (),
+pub struct LoopInterface {
+    pub process_events_hook: fn(&mut GameState) -> (),
+    pub build_ticcmd_hook: fn(&mut GameState, &mut Ticcmd, i32) -> (),
+    pub run_tic: fn(&mut GameState, &TiccmdSet) -> (),
+    pub run_menu: fn(&mut GameState) -> (),
 }
 #[derive(Copy, Clone)]
-pub struct ticcmd_set_t {
-    pub cmds: [ticcmd_t; 8],
+pub struct TiccmdSet {
+    pub cmds: [Ticcmd; 8],
     pub ingame: [bool; 8],
 }
-pub type atexit_func_t = fn(&mut GameState);
-pub const NET_MAXPLAYERS: i32 = 8;
 pub const BACKUPTICS: i32 = 128;
 pub const TICRATE: i32 = 35;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum GameVersion_t {
-    exe_doom_1_2 = 0,
-    exe_doom_1_666 = 1,
-    exe_doom_1_7 = 2,
-    exe_doom_1_8 = 3,
-    exe_doom_1_9 = 4,
-    exe_hacx = 5,
-    exe_ultimate = 6,
-    exe_final = 7,
-    exe_final2 = 8,
-    exe_chex = 9,
-    exe_heretic_1_3 = 10,
-    exe_hexen_1_1 = 11,
-    exe_strife_1_2 = 12,
-    exe_strife_1_31 = 13,
+pub enum GameVersion {
+    ExeDoom1_2 = 0,
+    ExeDoom1_666 = 1,
+    ExeDoom1_7 = 2,
+    ExeDoom1_8 = 3,
+    ExeDoom1_9 = 4,
+    ExeHacx = 5,
+    ExeUltimate = 6,
+    ExeFinal = 7,
+    ExeFinal2 = 8,
+    ExeChex = 9,
+    ExeHeretic1_3 = 10,
+    ExeHexen1_1 = 11,
+    ExeStrife1_2 = 12,
+    ExeStrife1_31 = 13,
 }
-impl GameVersion_t {
+impl GameVersion {
     pub fn from_i32(v: i32) -> Self {
         match v {
-            0 => exe_doom_1_2,
-            1 => exe_doom_1_666,
-            2 => exe_doom_1_7,
-            3 => exe_doom_1_8,
-            4 => exe_doom_1_9,
-            5 => exe_hacx,
-            6 => exe_ultimate,
-            7 => exe_final,
-            8 => exe_final2,
-            9 => exe_chex,
-            10 => exe_heretic_1_3,
-            11 => exe_hexen_1_1,
-            12 => exe_strife_1_2,
-            13 => exe_strife_1_31,
+            0 => ExeDoom1_2,
+            1 => ExeDoom1_666,
+            2 => ExeDoom1_7,
+            3 => ExeDoom1_8,
+            4 => ExeDoom1_9,
+            5 => ExeHacx,
+            6 => ExeUltimate,
+            7 => ExeFinal,
+            8 => ExeFinal2,
+            9 => ExeChex,
+            10 => ExeHeretic1_3,
+            11 => ExeHexen1_1,
+            12 => ExeStrife1_2,
+            13 => ExeStrife1_31,
             _ => panic!("invalid GameVersion_t: {}", v),
         }
     }
 }
-pub use GameVersion_t::*;
+pub use GameVersion::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
-pub enum skill_t {
-    sk_baby = 0,
-    sk_easy = 1,
-    sk_medium = 2,
-    sk_hard = 3,
-    sk_nightmare = 4,
+pub enum Skill {
+    SkBaby = 0,
+    SkEasy = 1,
+    SkMedium = 2,
+    SkHard = 3,
+    SkNightmare = 4,
 }
-impl skill_t {
+impl Skill {
     pub fn from_i32(v: i32) -> Self {
         match v {
-            0 => sk_baby,
-            1 => sk_easy,
-            2 => sk_medium,
-            3 => sk_hard,
-            4 => sk_nightmare,
+            0 => SkBaby,
+            1 => SkEasy,
+            2 => SkMedium,
+            3 => SkHard,
+            4 => SkNightmare,
             _ => panic!("invalid skill_t: {}", v),
         }
     }
 }
-pub use skill_t::*;
+pub use Skill::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum gamestate_t {
-    GS_FORCE_WIPE = -1,
-    GS_LEVEL = 0,
-    GS_INTERMISSION = 1,
-    GS_FINALE = 2,
-    GS_DEMOSCREEN = 3,
+pub enum Gamestate {
+    GsForceWipe = -1,
+    GsLevel = 0,
+    GsIntermission = 1,
+    GsFinale = 2,
+    GsDemoscreen = 3,
 }
-impl gamestate_t {}
-pub use gamestate_t::*;
+impl Gamestate {}
+pub use Gamestate::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum gameaction_t {
-    ga_nothing = 0,
-    ga_loadlevel = 1,
-    ga_newgame = 2,
-    ga_loadgame = 3,
-    ga_savegame = 4,
-    ga_playdemo = 5,
-    ga_completed = 6,
-    ga_victory = 7,
-    ga_worlddone = 8,
-    ga_screenshot = 9,
+pub enum Gameaction {
+    GaNothing = 0,
+    GaLoadlevel = 1,
+    GaNewgame = 2,
+    GaLoadgame = 3,
+    GaSavegame = 4,
+    GaPlaydemo = 5,
+    GaCompleted = 6,
+    GaVictory = 7,
+    GaWorlddone = 8,
+    GaScreenshot = 9,
 }
-impl gameaction_t {}
-pub use gameaction_t::*;
-pub type C2RustUnnamed_NUMMUSIC = usize;
-pub const NUMMUSIC: C2RustUnnamed_NUMMUSIC = 68;
-pub const mus_dm2int: C2RustUnnamed_NUMMUSIC = 67;
-pub const mus_dm2ttl: C2RustUnnamed_NUMMUSIC = 66;
-pub const mus_read_m: C2RustUnnamed_NUMMUSIC = 65;
-pub const mus_evil: C2RustUnnamed_NUMMUSIC = 63;
-pub const mus_runnin: C2RustUnnamed_NUMMUSIC = 33;
-pub const mus_introa: C2RustUnnamed_NUMMUSIC = 32;
-pub const mus_victor: C2RustUnnamed_NUMMUSIC = 31;
-pub const mus_bunny: C2RustUnnamed_NUMMUSIC = 30;
-pub const mus_intro: C2RustUnnamed_NUMMUSIC = 29;
-pub const mus_inter: C2RustUnnamed_NUMMUSIC = 28;
-pub const mus_e3m4: C2RustUnnamed_NUMMUSIC = 22;
-pub const mus_e3m3: C2RustUnnamed_NUMMUSIC = 21;
-pub const mus_e3m2: C2RustUnnamed_NUMMUSIC = 20;
-pub const mus_e2m7: C2RustUnnamed_NUMMUSIC = 16;
-pub const mus_e2m6: C2RustUnnamed_NUMMUSIC = 15;
-pub const mus_e2m5: C2RustUnnamed_NUMMUSIC = 14;
-pub const mus_e2m4: C2RustUnnamed_NUMMUSIC = 13;
-pub const mus_e1m9: C2RustUnnamed_NUMMUSIC = 9;
-pub const mus_e1m5: C2RustUnnamed_NUMMUSIC = 5;
-pub const mus_e1m1: C2RustUnnamed_NUMMUSIC = 1;
-pub const mus_None: C2RustUnnamed_NUMMUSIC = 0;
-pub type C2RustUnnamed_wipe_NUMWIPES = i32;
-pub const wipe_Melt: C2RustUnnamed_wipe_NUMWIPES = 1;
-pub const PACKAGE_STRING: &str = "Doom Generic 0.1";
-pub const D_DEVSTR: &str = "Development mode ON.\n";
-pub const HUSTR_KEYGREEN: u8 = b'g';
-pub const HUSTR_KEYINDIGO: u8 = b'i';
-pub const HUSTR_KEYBROWN: u8 = b'b';
-pub const HUSTR_KEYRED: u8 = b'r';
+impl Gameaction {}
+pub use Gameaction::*;
+pub const MUS_RUNNIN: usize = 33;
+pub const MUS_INTRO: usize = 29;
+pub const MUS_E1M1: usize = 1;
 pub const ANG90: Angle = Angle(0x40000000);
 pub const ANG270: Angle = Angle(0xc0000000);
-pub type pixel_t = u32;
+pub type Pixel = u32;
 pub const DOOMGENERIC_RESX: i32 = 640;
 pub const DOOMGENERIC_RESY: i32 = 400;
 pub const KEY_ENTER: u8 = 13;
@@ -2133,567 +939,131 @@ pub const KEY_F12: u8 = 0x80 + 0x58;
 pub const KEY_RSHIFT: u8 = 0x80 + 0x36;
 pub const KEY_RCTRL: u8 = 0x80 + 0x1d;
 pub const KEY_RALT: u8 = 0x80 + 0x38;
-pub type sfxenum_t = u32;
-pub const NUMSFX: sfxenum_t = 109;
-pub const sfx_radio: sfxenum_t = 108;
-pub const sfx_skeatk: sfxenum_t = 107;
-pub const sfx_skesit: sfxenum_t = 106;
-pub const sfx_skeact: sfxenum_t = 105;
-pub const sfx_keendt: sfxenum_t = 104;
-pub const sfx_keenpn: sfxenum_t = 103;
-pub const sfx_ssdth: sfxenum_t = 102;
-pub const sfx_sssit: sfxenum_t = 101;
-pub const sfx_mandth: sfxenum_t = 100;
-pub const sfx_manatk: sfxenum_t = 99;
-pub const sfx_bosdth: sfxenum_t = 98;
-pub const sfx_bospn: sfxenum_t = 97;
-pub const sfx_bossit: sfxenum_t = 96;
-pub const sfx_boscub: sfxenum_t = 95;
-pub const sfx_bospit: sfxenum_t = 94;
-pub const sfx_getpow: sfxenum_t = 93;
-pub const sfx_flamst: sfxenum_t = 92;
-pub const sfx_flame: sfxenum_t = 91;
-pub const sfx_itmbk: sfxenum_t = 90;
-pub const sfx_bdcls: sfxenum_t = 89;
-pub const sfx_bdopn: sfxenum_t = 88;
-pub const sfx_tink: sfxenum_t = 87;
-pub const sfx_metal: sfxenum_t = 85;
-pub const sfx_hoof: sfxenum_t = 84;
-pub const sfx_punch: sfxenum_t = 83;
-pub const sfx_barexp: sfxenum_t = 82;
-pub const sfx_noway: sfxenum_t = 81;
-pub const sfx_vilact: sfxenum_t = 80;
-pub const sfx_bspwlk: sfxenum_t = 79;
-pub const sfx_bspact: sfxenum_t = 78;
-pub const sfx_dmact: sfxenum_t = 77;
-pub const sfx_bgact: sfxenum_t = 76;
-pub const sfx_posact: sfxenum_t = 75;
-pub const sfx_skedth: sfxenum_t = 74;
-pub const sfx_pedth: sfxenum_t = 73;
-pub const sfx_kntdth: sfxenum_t = 72;
-pub const sfx_vildth: sfxenum_t = 71;
-pub const sfx_bspdth: sfxenum_t = 70;
-pub const sfx_spidth: sfxenum_t = 69;
-pub const sfx_cybdth: sfxenum_t = 68;
-pub const sfx_brsdth: sfxenum_t = 67;
-pub const sfx_cacdth: sfxenum_t = 65;
-pub const sfx_sgtdth: sfxenum_t = 64;
-pub const sfx_bgdth1: sfxenum_t = 62;
-pub const sfx_bgdth2: sfxenum_t = 63;
-pub const sfx_podth2: sfxenum_t = 60;
-pub const sfx_podth3: sfxenum_t = 61;
-pub const sfx_podth1: sfxenum_t = 59;
-pub const sfx_pdiehi: sfxenum_t = 58;
-pub const sfx_pldeth: sfxenum_t = 57;
-pub const sfx_skeswg: sfxenum_t = 56;
-pub const sfx_claw: sfxenum_t = 55;
-pub const sfx_vilatk: sfxenum_t = 54;
-pub const sfx_skepch: sfxenum_t = 53;
-pub const sfx_sgtatk: sfxenum_t = 52;
-pub const sfx_sklatk: sfxenum_t = 51;
-pub const sfx_pesit: sfxenum_t = 50;
-pub const sfx_mansit: sfxenum_t = 49;
-pub const sfx_vilsit: sfxenum_t = 48;
-pub const sfx_kntsit: sfxenum_t = 47;
-pub const sfx_bspsit: sfxenum_t = 46;
-pub const sfx_spisit: sfxenum_t = 45;
-pub const sfx_cybsit: sfxenum_t = 44;
-pub const sfx_brssit: sfxenum_t = 43;
-pub const sfx_cacsit: sfxenum_t = 42;
-pub const sfx_sgtsit: sfxenum_t = 41;
-pub const sfx_bgsit1: sfxenum_t = 39;
-pub const sfx_bgsit2: sfxenum_t = 40;
-pub const sfx_posit3: sfxenum_t = 38;
-pub const sfx_posit2: sfxenum_t = 37;
-pub const sfx_posit1: sfxenum_t = 36;
-pub const sfx_telept: sfxenum_t = 35;
-pub const sfx_oof: sfxenum_t = 34;
-pub const sfx_wpnup: sfxenum_t = 33;
-pub const sfx_itemup: sfxenum_t = 32;
-pub const sfx_slop: sfxenum_t = 31;
-pub const sfx_pepain: sfxenum_t = 30;
-pub const sfx_mnpain: sfxenum_t = 29;
-pub const sfx_vipain: sfxenum_t = 28;
-pub const sfx_popain: sfxenum_t = 27;
-pub const sfx_dmpain: sfxenum_t = 26;
-pub const sfx_plpain: sfxenum_t = 25;
-pub const sfx_swtchx: sfxenum_t = 24;
-pub const sfx_swtchn: sfxenum_t = 23;
-pub const sfx_stnmov: sfxenum_t = 22;
-pub const sfx_dorcls: sfxenum_t = 21;
-pub const sfx_doropn: sfxenum_t = 20;
-pub const sfx_pstop: sfxenum_t = 19;
-pub const sfx_pstart: sfxenum_t = 18;
-pub const sfx_firxpl: sfxenum_t = 17;
-pub const sfx_firsht: sfxenum_t = 16;
-pub const sfx_rxplod: sfxenum_t = 15;
-pub const sfx_rlaunc: sfxenum_t = 14;
-pub const sfx_sawhit: sfxenum_t = 13;
-pub const sfx_sawful: sfxenum_t = 12;
-pub const sfx_sawidl: sfxenum_t = 11;
-pub const sfx_sawup: sfxenum_t = 10;
-pub const sfx_bfg: sfxenum_t = 9;
-pub const sfx_plasma: sfxenum_t = 8;
-pub const sfx_dbload: sfxenum_t = 7;
-pub const sfx_dbcls: sfxenum_t = 6;
-pub const sfx_dbopn: sfxenum_t = 5;
-pub const sfx_dshtgn: sfxenum_t = 4;
-pub const sfx_sgcock: sfxenum_t = 3;
-pub const sfx_shotgn: sfxenum_t = 2;
-pub const sfx_pistol: sfxenum_t = 1;
-pub const sfx_None: sfxenum_t = 0;
-#[derive(Copy, Clone)]
-pub struct spriteframe_t {
-    /// Whether the frame looks different from each of 8 directions.
-    pub rotate: bool,
-    /// Lump of each direction, counted from the first sprite lump.
-    pub lump: [usize; 8],
-    pub flip: [bool; 8],
-}
-#[derive(Clone, Default)]
-pub struct spritedef_t {
-    pub spriteframes: Vec<spriteframe_t>,
-}
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum finalestage_t {
-    F_STAGE_TEXT = 0,
-    F_STAGE_ARTSCREEN = 1,
-    F_STAGE_CAST = 2,
-}
-impl finalestage_t {}
-pub use finalestage_t::*;
-#[derive(Copy, Clone)]
-pub struct textscreen_t {
-    pub mission: GameMission_t,
-    pub episode: usize,
-    pub level: usize,
-    pub background: &'static str,
-    pub text: &'static str,
-}
-#[derive(Copy, Clone)]
-pub struct castinfo_t {
-    pub name: &'static str,
-    pub type_0: mobjtype_t,
-}
-pub const E1TEXT: &str = "Once you beat the big badasses and\nclean out the moon base you're supposed\nto win, aren't you? Aren't you? Where's\nyour fat reward and ticket home? What\nthe hell is this? It's not supposed to\nend this way!\n\nIt stinks like rotten meat, but looks\nlike the lost Deimos base.  Looks like\nyou're stuck on The Shores of Hell.\nThe only way out is through.\n\nTo continue the DOOM experience, play\nThe Shores of Hell and its amazing\nsequel, Inferno!\n";
-pub const E2TEXT: &str = "You've done it! The hideous cyber-\ndemon lord that ruled the lost Deimos\nmoon base has been slain and you\nare triumphant! But ... where are\nyou? You clamber to the edge of the\nmoon and look down to see the awful\ntruth.\n\nDeimos floats above Hell itself!\nYou've never heard of anyone escaping\nfrom Hell, but you'll make the bastards\nsorry they ever heard of you! Quickly,\nyou rappel down to  the surface of\nHell.\n\nNow, it's on to the final chapter of\nDOOM! -- Inferno.";
-pub const E3TEXT: &str = "The loathsome spiderdemon that\nmasterminded the invasion of the moon\nbases and caused so much death has had\nits ass kicked for all time.\n\nA hidden doorway opens and you enter.\nYou've proven too tough for Hell to\ncontain, and now Hell at last plays\nfair -- for you emerge from the door\nto see the green fields of Earth!\nHome at last.\n\nYou wonder what's been happening on\nEarth while you were battling evil\nunleashed. It's good that no Hell-\nspawn could have come through that\ndoor with you ...";
-pub const E4TEXT: &str = "the spider mastermind must have sent forth\nits legions of hellspawn before your\nfinal confrontation with that terrible\nbeast from hell.  but you stepped forward\nand brought forth eternal damnation and\nsuffering upon the horde as a true hero\nwould in the face of something so evil.\n\nbesides, someone was gonna pay for what\nhappened to daisy, your pet rabbit.\n\nbut now, you see spread before you more\npotential pain and gibbitude as a nation\nof demons run amok among our cities.\n\nnext stop, hell on earth!";
-pub const C1TEXT: &str = "YOU HAVE ENTERED DEEPLY INTO THE INFESTED\nSTARPORT. BUT SOMETHING IS WRONG. THE\nMONSTERS HAVE BROUGHT THEIR OWN REALITY\nWITH THEM, AND THE STARPORT'S TECHNOLOGY\nIS BEING SUBVERTED BY THEIR PRESENCE.\n\nAHEAD, YOU SEE AN OUTPOST OF HELL, A\nFORTIFIED ZONE. IF YOU CAN GET PAST IT,\nYOU CAN PENETRATE INTO THE HAUNTED HEART\nOF THE STARBASE AND FIND THE CONTROLLING\nSWITCH WHICH HOLDS EARTH'S POPULATION\nHOSTAGE.";
-pub const C2TEXT: &str = "YOU HAVE WON! YOUR VICTORY HAS ENABLED\nHUMANKIND TO EVACUATE EARTH AND ESCAPE\nTHE NIGHTMARE.  NOW YOU ARE THE ONLY\nHUMAN LEFT ON THE FACE OF THE PLANET.\nCANNIBAL MUTATIONS, CARNIVOROUS ALIENS,\nAND EVIL SPIRITS ARE YOUR ONLY NEIGHBORS.\nYOU SIT BACK AND WAIT FOR DEATH, CONTENT\nTHAT YOU HAVE SAVED YOUR SPECIES.\n\nBUT THEN, EARTH CONTROL BEAMS DOWN A\nMESSAGE FROM SPACE: \"SENSORS HAVE LOCATED\nTHE SOURCE OF THE ALIEN INVASION. IF YOU\nGO THERE, YOU MAY BE ABLE TO BLOCK THEIR\nENTRY.  THE ALIEN BASE IS IN THE HEART OF\nYOUR OWN HOME CITY, NOT FAR FROM THE\nSTARPORT.\" SLOWLY AND PAINFULLY YOU GET\nUP AND RETURN TO THE FRAY.";
-pub const C3TEXT: &str = "YOU ARE AT THE CORRUPT HEART OF THE CITY,\nSURROUNDED BY THE CORPSES OF YOUR ENEMIES.\nYOU SEE NO WAY TO DESTROY THE CREATURES'\nENTRYWAY ON THIS SIDE, SO YOU CLENCH YOUR\nTEETH AND PLUNGE THROUGH IT.\n\nTHERE MUST BE A WAY TO CLOSE IT ON THE\nOTHER SIDE. WHAT DO YOU CARE IF YOU'VE\nGOT TO GO THROUGH HELL TO GET TO IT?";
-pub const C4TEXT: &str = "THE HORRENDOUS VISAGE OF THE BIGGEST\nDEMON YOU'VE EVER SEEN CRUMBLES BEFORE\nYOU, AFTER YOU PUMP YOUR ROCKETS INTO\nHIS EXPOSED BRAIN. THE MONSTER SHRIVELS\nUP AND DIES, ITS THRASHING LIMBS\nDEVASTATING UNTOLD MILES OF HELL'S\nSURFACE.\n\nYOU'VE DONE IT. THE INVASION IS OVER.\nEARTH IS SAVED. HELL IS A WRECK. YOU\nWONDER WHERE BAD FOLKS WILL GO WHEN THEY\nDIE, NOW. WIPING THE SWEAT FROM YOUR\nFOREHEAD YOU BEGIN THE LONG TREK BACK\nHOME. REBUILDING EARTH OUGHT TO BE A\nLOT MORE FUN THAN RUINING IT WAS.\n";
-pub const C5TEXT: &str = "CONGRATULATIONS, YOU'VE FOUND THE SECRET\nLEVEL! LOOKS LIKE IT'S BEEN BUILT BY\nHUMANS, RATHER THAN DEMONS. YOU WONDER\nWHO THE INMATES OF THIS CORNER OF HELL\nWILL BE.";
-pub const C6TEXT: &str = "CONGRATULATIONS, YOU'VE FOUND THE\nSUPER SECRET LEVEL!  YOU'D BETTER\nBLAZE THROUGH THIS ONE!\n";
-pub const P1TEXT: &str = "You gloat over the steaming carcass of the\nGuardian.  With its death, you've wrested\nthe Accelerator from the stinking claws\nof Hell.  You relax and glance around the\nroom.  Damn!  There was supposed to be at\nleast one working prototype, but you can't\nsee it. The demons must have taken it.\n\nYou must find the prototype, or all your\nstruggles will have been wasted. Keep\nmoving, keep fighting, keep killing.\nOh yes, keep living, too.";
-pub const P2TEXT: &str = "Even the deadly Arch-Vile labyrinth could\nnot stop you, and you've gotten to the\nprototype Accelerator which is soon\nefficiently and permanently deactivated.\n\nYou're good at that kind of thing.";
-pub const P3TEXT: &str = "You've bashed and battered your way into\nthe heart of the devil-hive.  Time for a\nSearch-and-Destroy mission, aimed at the\nGatekeeper, whose foul offspring is\ncascading to Earth.  Yeah, he's bad. But\nyou know who's worse!\n\nGrinning evilly, you check your gear, and\nget ready to give the bastard a little Hell\nof your own making!";
-pub const P4TEXT: &str = "The Gatekeeper's evil face is splattered\nall over the place.  As its tattered corpse\ncollapses, an inverted Gate forms and\nsucks down the shards of the last\nprototype Accelerator, not to mention the\nfew remaining demons.  You're done. Hell\nhas gone back to pounding bad dead folks \ninstead of good live ones.  Remember to\ntell your grandkids to put a rocket\nlauncher in your coffin. If you go to Hell\nwhen you die, you'll need it for some\nfinal cleaning-up ...";
-pub const P5TEXT: &str = "You've found the second-hardest level we\ngot. Hope you have a saved game a level or\ntwo previous.  If not, be prepared to die\naplenty. For master marines only.";
-pub const P6TEXT: &str = "Betcha wondered just what WAS the hardest\nlevel we had ready for ya?  Now you know.\nNo one gets out alive.";
-pub const T1TEXT: &str = "You've fought your way out of the infested\nexperimental labs.   It seems that UAC has\nonce again gulped it down.  With their\nhigh turnover, it must be hard for poor\nold UAC to buy corporate health insurance\nnowadays..\n\nAhead lies the military complex, now\nswarming with diseased horrors hot to get\ntheir teeth into you. With luck, the\ncomplex still has some warlike ordnance\nlaying around.";
-pub const T2TEXT: &str = "You hear the grinding of heavy machinery\nahead.  You sure hope they're not stamping\nout new hellspawn, but you're ready to\nream out a whole herd if you have to.\nThey might be planning a blood feast, but\nyou feel about as mean as two thousand\nmaniacs packed into one mad killer.\n\nYou don't plan to go down easy.";
-pub const T3TEXT: &str = "The vista opening ahead looks real damn\nfamiliar. Smells familiar, too -- like\nfried excrement. You didn't like this\nplace before, and you sure as hell ain't\nplanning to like it now. The more you\nbrood on it, the madder you get.\nHefting your gun, an evil grin trickles\nonto your face. Time to take some names.";
-pub const T4TEXT: &str = "Suddenly, all is silent, from one horizon\nto the other. The agonizing echo of Hell\nfades away, the nightmare sky turns to\nblue, the heaps of monster corpses start \nto evaporate along with the evil stench \nthat filled the air. Jeeze, maybe you've\ndone it. Have you really won?\n\nSomething rumbles in the distance.\nA blue light begins to glow inside the\nruined skull of the demon-spitter.";
-pub const T5TEXT: &str = "What now? Looks totally different. Kind\nof like King Tut's condo. Well,\nwhatever's here can't be any worse\nthan usual. Can it?  Or maybe it's best\nto let sleeping gods lie..";
-pub const T6TEXT: &str = "Time for a vacation. You've burst the\nbowels of hell and by golly you're ready\nfor a break. You mutter to yourself,\nMaybe someone else can kick Hell's ass\nnext time around. Ahead lies a quiet town,\nwith peaceful flowing water, quaint\nbuildings, and presumably no Hellspawn.\n\nAs you step off the transport, you hear\nthe stomp of a cyberdemon's iron shoe.";
-pub const CC_ZOMBIE: &str = "ZOMBIEMAN";
-pub const CC_SHOTGUN: &str = "SHOTGUN GUY";
-pub const CC_HEAVY: &str = "HEAVY WEAPON DUDE";
-pub const CC_IMP: &str = "IMP";
-pub const CC_DEMON: &str = "DEMON";
-pub const CC_LOST: &str = "LOST SOUL";
-pub const CC_CACO: &str = "CACODEMON";
-pub const CC_HELL: &str = "HELL KNIGHT";
-pub const CC_BARON: &str = "BARON OF HELL";
-pub const CC_ARACH: &str = "ARACHNOTRON";
-pub const CC_PAIN: &str = "PAIN ELEMENTAL";
-pub const CC_REVEN: &str = "REVENANT";
-pub const CC_MANCU: &str = "MANCUBUS";
-pub const CC_ARCH: &str = "ARCH-VILE";
-pub const CC_SPIDER: &str = "THE SPIDER MASTERMIND";
-pub const CC_CYBER: &str = "THE CYBERDEMON";
-pub const CC_HERO: &str = "OUR HERO";
+pub type Sfxenum = usize;
+pub const SFX_SKEATK: Sfxenum = 107;
+pub const SFX_BOSDTH: Sfxenum = 98;
+pub const SFX_BOSPN: Sfxenum = 97;
+pub const SFX_BOSCUB: Sfxenum = 95;
+pub const SFX_BOSPIT: Sfxenum = 94;
+pub const SFX_GETPOW: Sfxenum = 93;
+pub const SFX_BAREXP: Sfxenum = 82;
+pub const SFX_VILACT: Sfxenum = 80;
+pub const SFX_BSPACT: Sfxenum = 78;
+pub const SFX_KNTDTH: Sfxenum = 72;
+pub const SFX_BGDTH1: Sfxenum = 62;
+pub const SFX_PODTH2: Sfxenum = 60;
+pub const SFX_PODTH1: Sfxenum = 59;
+pub const SFX_PLDETH: Sfxenum = 57;
+pub const SFX_SKESWG: Sfxenum = 56;
+pub const SFX_CLAW: Sfxenum = 55;
+pub const SFX_VILATK: Sfxenum = 54;
+pub const SFX_SKEPCH: Sfxenum = 53;
+pub const SFX_SGTATK: Sfxenum = 52;
+pub const SFX_SKLATK: Sfxenum = 51;
+pub const SFX_BGSIT1: Sfxenum = 39;
+pub const SFX_POSIT3: Sfxenum = 38;
+pub const SFX_POSIT2: Sfxenum = 37;
+pub const SFX_POSIT1: Sfxenum = 36;
+pub const SFX_TELEPT: Sfxenum = 35;
+pub const SFX_OOF: Sfxenum = 34;
+pub const SFX_SLOP: Sfxenum = 31;
+pub const SFX_POPAIN: Sfxenum = 27;
+pub const SFX_DMPAIN: Sfxenum = 26;
+pub const SFX_SWTCHX: Sfxenum = 24;
+pub const SFX_SWTCHN: Sfxenum = 23;
+pub const SFX_STNMOV: Sfxenum = 22;
+pub const SFX_PSTOP: Sfxenum = 19;
+pub const SFX_FIRSHT: Sfxenum = 16;
+pub const SFX_RLAUNC: Sfxenum = 14;
+pub const SFX_PLASMA: Sfxenum = 8;
+pub const SFX_DSHTGN: Sfxenum = 4;
+pub const SFX_SHOTGN: Sfxenum = 2;
+pub const SFX_PISTOL: Sfxenum = 1;
 pub const FF_FRAMEMASK: i32 = 0x7fff_i32;
-pub const TEXTSPEED: i32 = 3;
-pub const TEXTWAIT: i32 = 250;
 pub const HU_FONTSTART: i32 = '!' as i32;
 pub const HU_FONTEND: i32 = '_' as i32;
 pub const HU_FONTSIZE: i32 = HU_FONTEND - HU_FONTSTART + 1;
-pub type C2RustUnnamed_MF_TRANSSHIFT = i32;
-pub const MF_TRANSSHIFT: C2RustUnnamed_MF_TRANSSHIFT = 26;
-pub const MF_TRANSLATION: C2RustUnnamed_MF_TRANSSHIFT = 201326592;
-pub const MF_NOTDMATCH: C2RustUnnamed_MF_TRANSSHIFT = 33554432;
-pub const MF_SKULLFLY: C2RustUnnamed_MF_TRANSSHIFT = 16777216;
-pub const MF_COUNTITEM: C2RustUnnamed_MF_TRANSSHIFT = 8388608;
-pub const MF_COUNTKILL: C2RustUnnamed_MF_TRANSSHIFT = 4194304;
-pub const MF_INFLOAT: C2RustUnnamed_MF_TRANSSHIFT = 2097152;
-pub const MF_CORPSE: C2RustUnnamed_MF_TRANSSHIFT = 1048576;
-pub const MF_NOBLOOD: C2RustUnnamed_MF_TRANSSHIFT = 524288;
-pub const MF_SHADOW: C2RustUnnamed_MF_TRANSSHIFT = 262144;
-pub const MF_DROPPED: C2RustUnnamed_MF_TRANSSHIFT = 131072;
-pub const MF_MISSILE: C2RustUnnamed_MF_TRANSSHIFT = 65536;
-pub const MF_TELEPORT: C2RustUnnamed_MF_TRANSSHIFT = 32768;
-pub const MF_FLOAT: C2RustUnnamed_MF_TRANSSHIFT = 16384;
-pub const MF_NOCLIP: C2RustUnnamed_MF_TRANSSHIFT = 4096;
-pub const MF_PICKUP: C2RustUnnamed_MF_TRANSSHIFT = 2048;
-pub const MF_DROPOFF: C2RustUnnamed_MF_TRANSSHIFT = 1024;
-pub const MF_NOGRAVITY: C2RustUnnamed_MF_TRANSSHIFT = 512;
-pub const MF_SPAWNCEILING: C2RustUnnamed_MF_TRANSSHIFT = 256;
-pub const MF_JUSTATTACKED: C2RustUnnamed_MF_TRANSSHIFT = 128;
-pub const MF_JUSTHIT: C2RustUnnamed_MF_TRANSSHIFT = 64;
-pub const MF_AMBUSH: C2RustUnnamed_MF_TRANSSHIFT = 32;
-pub const MF_NOBLOCKMAP: C2RustUnnamed_MF_TRANSSHIFT = 16;
-pub const MF_NOSECTOR: C2RustUnnamed_MF_TRANSSHIFT = 8;
-pub const MF_SHOOTABLE: C2RustUnnamed_MF_TRANSSHIFT = 4;
-pub const MF_SOLID: C2RustUnnamed_MF_TRANSSHIFT = 2;
-pub const MF_SPECIAL: C2RustUnnamed_MF_TRANSSHIFT = 1;
-#[derive(Copy, Clone)]
-pub struct wbplayerstruct_t {
-    pub in_0: bool,
-    pub skills: i32,
-    pub sitems: i32,
-    pub ssecret: i32,
-    pub stime: i32,
-    pub frags: [i32; 4],
-}
-#[derive(Copy, Clone)]
-pub struct wbstartstruct_t {
-    pub epsd: usize,
-    pub didsecret: bool,
-    /// Map numbers counted from 0 of the finished and the next level.
-    pub last: usize,
-    pub next: usize,
-    pub maxkills: i32,
-    pub maxitems: i32,
-    pub maxsecret: i32,
-    pub maxfrags: i32,
-    pub partime: i32,
-    pub pnum: usize,
-    pub plyr: [wbplayerstruct_t; 4],
-}
-pub type subsector_t = subsector_s;
-#[derive(Copy, Clone)]
-pub struct C2RustUnnamed_8f3a1846 {
-    pub weapon: weapontype_t,
-    pub weapon_num: weapontype_t,
-}
-pub const DEH_DEFAULT_INITIAL_HEALTH: i32 = 100;
-pub const DEH_DEFAULT_INITIAL_BULLETS: i32 = 50;
-pub const deh_initial_health: i32 = DEH_DEFAULT_INITIAL_HEALTH;
-pub const deh_initial_bullets: i32 = DEH_DEFAULT_INITIAL_BULLETS;
-pub const DOOM_191_VERSION: i32 = 111;
+pub const MF_TRANSSHIFT: i32 = 26;
+pub const MF_NOTDMATCH: i32 = 33554432;
+pub const MF_SKULLFLY: i32 = 16777216;
+pub const MF_COUNTITEM: i32 = 8388608;
+pub const MF_COUNTKILL: i32 = 4194304;
+pub const MF_INFLOAT: i32 = 2097152;
+pub const MF_CORPSE: i32 = 1048576;
+pub const MF_NOBLOOD: i32 = 524288;
+pub const MF_SHADOW: i32 = 262144;
+pub const MF_DROPPED: i32 = 131072;
+pub const MF_MISSILE: i32 = 65536;
+pub const MF_FLOAT: i32 = 16384;
+pub const MF_NOCLIP: i32 = 4096;
+pub const MF_PICKUP: i32 = 2048;
+pub const MF_DROPOFF: i32 = 1024;
+pub const MF_NOGRAVITY: i32 = 512;
+pub const MF_SPAWNCEILING: i32 = 256;
+pub const MF_JUSTATTACKED: i32 = 128;
+pub const MF_JUSTHIT: i32 = 64;
+pub const MF_AMBUSH: i32 = 32;
+pub const MF_NOBLOCKMAP: i32 = 16;
+pub const MF_NOSECTOR: i32 = 8;
+pub const MF_SHOOTABLE: i32 = 4;
+pub const MF_SOLID: i32 = 2;
+pub const MF_SPECIAL: i32 = 1;
 pub const ANG45: Angle = Angle(0x20000000);
-pub const TURBOTHRESHOLD: i32 = 0x32_i32;
-pub const SLOWTURNTICS: i32 = 6;
-pub const MAX_JOY_BUTTONS: i32 = 20;
-pub const BODYQUESIZE: i32 = 32;
-pub const DEMOMARKER: i32 = 0x80_i32;
-pub const MAX_MOUSE_BUTTONS: i32 = 8;
-pub const HU_MAXLINELENGTH: i32 = 80;
-pub const KEY_LALT: u8 = KEY_RALT;
-pub const HU_BROADCAST: u8 = 5;
-pub const HU_MSGX: i32 = 0;
-pub const HU_MSGY: i32 = 0;
-pub const HU_MSGHEIGHT: i32 = 1;
-pub const HU_MSGTIMEOUT: i32 = 4 * TICRATE;
-pub const HUSTR_E1M1: &str = "E1M1: Hangar";
-pub const HUSTR_E1M2: &str = "E1M2: Nuclear Plant";
-pub const HUSTR_E1M3: &str = "E1M3: Toxin Refinery";
-pub const HUSTR_E1M4: &str = "E1M4: Command Control";
-pub const HUSTR_E1M5: &str = "E1M5: Phobos Lab";
-pub const HUSTR_E1M6: &str = "E1M6: Central Processing";
-pub const HUSTR_E1M7: &str = "E1M7: Computer Station";
-pub const HUSTR_E1M8: &str = "E1M8: Phobos Anomaly";
-pub const HUSTR_E1M9: &str = "E1M9: Military Base";
-pub const HUSTR_E2M1: &str = "E2M1: Deimos Anomaly";
-pub const HUSTR_E2M2: &str = "E2M2: Containment Area";
-pub const HUSTR_E2M3: &str = "E2M3: Refinery";
-pub const HUSTR_E2M4: &str = "E2M4: Deimos Lab";
-pub const HUSTR_E2M5: &str = "E2M5: Command Center";
-pub const HUSTR_E2M6: &str = "E2M6: Halls of the Damned";
-pub const HUSTR_E2M7: &str = "E2M7: Spawning Vats";
-pub const HUSTR_E2M8: &str = "E2M8: Tower of Babel";
-pub const HUSTR_E2M9: &str = "E2M9: Fortress of Mystery";
-pub const HUSTR_E3M1: &str = "E3M1: Hell Keep";
-pub const HUSTR_E3M2: &str = "E3M2: Slough of Despair";
-pub const HUSTR_E3M3: &str = "E3M3: Pandemonium";
-pub const HUSTR_E3M4: &str = "E3M4: House of Pain";
-pub const HUSTR_E3M5: &str = "E3M5: Unholy Cathedral";
-pub const HUSTR_E3M6: &str = "E3M6: Mt. Erebus";
-pub const HUSTR_E3M7: &str = "E3M7: Limbo";
-pub const HUSTR_E3M8: &str = "E3M8: Dis";
-pub const HUSTR_E3M9: &str = "E3M9: Warrens";
-pub const HUSTR_E4M1: &str = "E4M1: Hell Beneath";
-pub const HUSTR_E4M2: &str = "E4M2: Perfect Hatred";
-pub const HUSTR_E4M3: &str = "E4M3: Sever The Wicked";
-pub const HUSTR_E4M4: &str = "E4M4: Unruly Evil";
-pub const HUSTR_E4M5: &str = "E4M5: They Will Repent";
-pub const HUSTR_E4M6: &str = "E4M6: Against Thee Wickedly";
-pub const HUSTR_E4M7: &str = "E4M7: And Hell Followed";
-pub const HUSTR_E4M8: &str = "E4M8: Unto The Cruel";
-pub const HUSTR_E4M9: &str = "E4M9: Fear";
-pub const HUSTR_1: &str = "level 1: entryway";
-pub const HUSTR_2: &str = "level 2: underhalls";
-pub const HUSTR_3: &str = "level 3: the gantlet";
-pub const HUSTR_4: &str = "level 4: the focus";
-pub const HUSTR_5: &str = "level 5: the waste tunnels";
-pub const HUSTR_6: &str = "level 6: the crusher";
-pub const HUSTR_7: &str = "level 7: dead simple";
-pub const HUSTR_8: &str = "level 8: tricks and traps";
-pub const HUSTR_9: &str = "level 9: the pit";
-pub const HUSTR_10: &str = "level 10: refueling base";
-pub const HUSTR_11: &str = "level 11: 'o' of destruction!";
-pub const HUSTR_12: &str = "level 12: the factory";
-pub const HUSTR_13: &str = "level 13: downtown";
-pub const HUSTR_14: &str = "level 14: the inmost dens";
-pub const HUSTR_15: &str = "level 15: industrial zone";
-pub const HUSTR_16: &str = "level 16: suburbs";
-pub const HUSTR_17: &str = "level 17: tenements";
-pub const HUSTR_18: &str = "level 18: the courtyard";
-pub const HUSTR_19: &str = "level 19: the citadel";
-pub const HUSTR_20: &str = "level 20: gotcha!";
-pub const HUSTR_21: &str = "level 21: nirvana";
-pub const HUSTR_22: &str = "level 22: the catacombs";
-pub const HUSTR_23: &str = "level 23: barrels o' fun";
-pub const HUSTR_24: &str = "level 24: the chasm";
-pub const HUSTR_25: &str = "level 25: bloodfalls";
-pub const HUSTR_26: &str = "level 26: the abandoned mines";
-pub const HUSTR_27: &str = "level 27: monster condo";
-pub const HUSTR_28: &str = "level 28: the spirit world";
-pub const HUSTR_29: &str = "level 29: the living end";
-pub const HUSTR_30: &str = "level 30: icon of sin";
-pub const HUSTR_31: &str = "level 31: wolfenstein";
-pub const HUSTR_32: &str = "level 32: grosse";
-pub const PHUSTR_1: &str = "level 1: congo";
-pub const PHUSTR_2: &str = "level 2: well of souls";
-pub const PHUSTR_3: &str = "level 3: aztec";
-pub const PHUSTR_4: &str = "level 4: caged";
-pub const PHUSTR_5: &str = "level 5: ghost town";
-pub const PHUSTR_6: &str = "level 6: baron's lair";
-pub const PHUSTR_7: &str = "level 7: caughtyard";
-pub const PHUSTR_8: &str = "level 8: realm";
-pub const PHUSTR_9: &str = "level 9: abattoire";
-pub const PHUSTR_10: &str = "level 10: onslaught";
-pub const PHUSTR_11: &str = "level 11: hunted";
-pub const PHUSTR_12: &str = "level 12: speed";
-pub const PHUSTR_13: &str = "level 13: the crypt";
-pub const PHUSTR_14: &str = "level 14: genesis";
-pub const PHUSTR_15: &str = "level 15: the twilight";
-pub const PHUSTR_16: &str = "level 16: the omen";
-pub const PHUSTR_17: &str = "level 17: compound";
-pub const PHUSTR_18: &str = "level 18: neurosphere";
-pub const PHUSTR_19: &str = "level 19: nme";
-pub const PHUSTR_20: &str = "level 20: the death domain";
-pub const PHUSTR_21: &str = "level 21: slayer";
-pub const PHUSTR_22: &str = "level 22: impossible mission";
-pub const PHUSTR_23: &str = "level 23: tombstone";
-pub const PHUSTR_24: &str = "level 24: the final frontier";
-pub const PHUSTR_25: &str = "level 25: the temple of darkness";
-pub const PHUSTR_26: &str = "level 26: bunker";
-pub const PHUSTR_27: &str = "level 27: anti-christ";
-pub const PHUSTR_28: &str = "level 28: the sewers";
-pub const PHUSTR_29: &str = "level 29: odyssey of noises";
-pub const PHUSTR_30: &str = "level 30: the gateway of hell";
-pub const PHUSTR_31: &str = "level 31: cyberden";
-pub const PHUSTR_32: &str = "level 32: go 2 it";
-pub const THUSTR_1: &str = "level 1: system control";
-pub const THUSTR_2: &str = "level 2: human bbq";
-pub const THUSTR_3: &str = "level 3: power control";
-pub const THUSTR_4: &str = "level 4: wormhole";
-pub const THUSTR_5: &str = "level 5: hanger";
-pub const THUSTR_6: &str = "level 6: open season";
-pub const THUSTR_7: &str = "level 7: prison";
-pub const THUSTR_8: &str = "level 8: metal";
-pub const THUSTR_9: &str = "level 9: stronghold";
-pub const THUSTR_10: &str = "level 10: redemption";
-pub const THUSTR_11: &str = "level 11: storage facility";
-pub const THUSTR_12: &str = "level 12: crater";
-pub const THUSTR_13: &str = "level 13: nukage processing";
-pub const THUSTR_14: &str = "level 14: steel works";
-pub const THUSTR_15: &str = "level 15: dead zone";
-pub const THUSTR_16: &str = "level 16: deepest reaches";
-pub const THUSTR_17: &str = "level 17: processing area";
-pub const THUSTR_18: &str = "level 18: mill";
-pub const THUSTR_19: &str = "level 19: shipping/respawning";
-pub const THUSTR_20: &str = "level 20: central processing";
-pub const THUSTR_21: &str = "level 21: administration center";
-pub const THUSTR_22: &str = "level 22: habitat";
-pub const THUSTR_23: &str = "level 23: lunar mining project";
-pub const THUSTR_24: &str = "level 24: quarry";
-pub const THUSTR_25: &str = "level 25: baron's den";
-pub const THUSTR_26: &str = "level 26: ballistyx";
-pub const THUSTR_27: &str = "level 27: mount pain";
-pub const THUSTR_28: &str = "level 28: heck";
-pub const THUSTR_29: &str = "level 29: river styx";
-pub const THUSTR_30: &str = "level 30: last call";
-pub const THUSTR_31: &str = "level 31: pharaoh";
-pub const THUSTR_32: &str = "level 32: caribbean";
-pub const HUSTR_CHATMACRO1: &str = "I'm ready to kick butt!";
-pub const HUSTR_CHATMACRO2: &str = "I'm OK.";
-pub const HUSTR_CHATMACRO3: &str = "I'm not looking too good!";
-pub const HUSTR_CHATMACRO4: &str = "Help!";
-pub const HUSTR_CHATMACRO5: &str = "You suck!";
-pub const HUSTR_CHATMACRO6: &str = "Next time, scumbag...";
-pub const HUSTR_CHATMACRO7: &str = "Come here!";
-pub const HUSTR_CHATMACRO8: &str = "I'll take care of it.";
-pub const HUSTR_CHATMACRO9: &str = "Yes";
-pub const HUSTR_CHATMACRO0: &str = "No";
-pub const HUSTR_PLRGREEN: &str = "Green: ";
-pub const HUSTR_PLRINDIGO: &str = "Indigo: ";
-pub const HUSTR_PLRBROWN: &str = "Brown: ";
-pub const HUSTR_PLRRED: &str = "Red: ";
-pub const HU_TITLEX: i32 = 0;
-pub const HU_INPUTX: i32 = HU_MSGX;
-pub const QUEUESIZE: i32 = 128;
-#[derive(Copy, Clone)]
-pub struct sfxinfo_struct {
-    pub name: [u8; 9],
-    pub priority: i32,
-    pub link: Option<usize>,
-    pub volume: i32,
-    pub usefulness: i32,
-    pub lumpnum: i32,
-}
-pub type sfxinfo_t = sfxinfo_struct;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum snddevice_t {
-    SNDDEVICE_ADLIB = 2,
-    SNDDEVICE_SB = 3,
+pub enum Snddevice {
+    SnddeviceAdlib = 2,
+    SnddeviceSb = 3,
 }
-impl snddevice_t {}
-pub use snddevice_t::*;
-#[derive(Copy, Clone, Default)]
-pub struct FB_ScreenInfo {
-    pub xres: u32,
-    pub yres: u32,
-    pub xres_virtual: u32,
-    pub yres_virtual: u32,
-    pub bits_per_pixel: u32,
-    pub red: FB_BitField,
-    pub green: FB_BitField,
-    pub blue: FB_BitField,
-    pub transp: FB_BitField,
-}
-#[derive(Copy, Clone, Default)]
-pub struct FB_BitField {
-    pub offset: u32,
-    pub length: u32,
-}
-#[derive(Copy, Clone)]
-pub struct color {
-    // bytes in memory order: b, g, r, a
-    pub b_g_r_a: [u8; 4],
-}
-#[derive(Copy, Clone)]
-pub struct col_t {
-    pub r: byte,
-    pub g: byte,
-    pub b: byte,
-}
-pub type C2RustUnnamed_BOXRIGHT = usize;
-pub const BOXRIGHT: C2RustUnnamed_BOXRIGHT = 3;
-pub const BOXLEFT: C2RustUnnamed_BOXRIGHT = 2;
-pub const BOXBOTTOM: C2RustUnnamed_BOXRIGHT = 1;
-pub const BOXTOP: C2RustUnnamed_BOXRIGHT = 0;
+impl Snddevice {}
+pub use Snddevice::*;
+pub const BOXRIGHT: usize = 3;
+pub const BOXLEFT: usize = 2;
+pub const BOXBOTTOM: usize = 1;
+pub const BOXTOP: usize = 0;
 pub const INT_MIN: i32 = -__INT_MAX__ - 1;
 pub const KEY_PAUSE: u8 = 0xff;
-pub const KEY_MINUS: u8 = 0x2d;
-pub const KEY_CAPSLOCK: u8 = 0x80 + 0x3a;
-pub const KEY_SCRLCK: u8 = 0x80 + 0x46;
-pub const KEY_EQUALS: u8 = 0x3d;
-#[derive(Copy, Clone)]
-pub struct menuitem_t {
-    /// -1: a gap, 0: greyed out, 1: selectable, 2: a slider changed with left and right.
-    pub status: i32,
-    pub name: [u8; 10],
-    pub routine: Option<fn(&mut GameState, usize) -> ()>,
-    pub alphaKey: u8,
-}
-pub type menu_t = menu_s;
-#[derive(Clone)]
-pub struct menu_s {
-    pub numitems: usize,
-    /// index into `MMenuState::menus` (`MENU_*`)
-    pub prevMenu: Option<usize>,
-    pub items: Vec<menuitem_t>,
-    pub routine: Option<fn(&mut GameState) -> ()>,
-    pub x: i32,
-    pub y: i32,
-    pub lastOn: usize,
-}
-pub const read2_end: usize = 1;
-pub const read1_end: usize = 1;
-pub const load_end: usize = 6;
-pub const scrnsize: usize = 3;
-pub const mousesens: usize = 5;
-pub const messages: usize = 1;
-pub const detail: usize = 2;
-pub const music_vol: usize = 2;
-pub const sfx_vol: usize = 0;
-pub const sound_end: usize = 4;
-pub const opt_end: usize = 8;
-pub const ep1: usize = 0;
-pub const hurtme: usize = 2;
-pub const nightmare: usize = 4;
-pub const newg_end: usize = 5;
-pub const ep_end: usize = 4;
-pub const main_end: usize = 6;
-pub const quitdoom: usize = 5;
-pub const readthis: usize = 4;
-pub const KEY_NUMLOCK: u8 = 0x80 + 0x45;
-pub const GAMMALVL0: &str = "Gamma correction OFF";
-pub const GAMMALVL1: &str = "Gamma correction level 1";
-pub const GAMMALVL2: &str = "Gamma correction level 2";
-pub const GAMMALVL3: &str = "Gamma correction level 3";
-pub const GAMMALVL4: &str = "Gamma correction level 4";
-pub const EMPTYSTRING: &str = "empty slot";
-pub const NUM_QUITMESSAGES: i32 = 8;
-pub const SAVESTRINGSIZE: i32 = 24;
-pub const SKULLXOFF: i32 = -32;
-pub const LINEHEIGHT: i32 = 16;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum card_t {
-    it_bluecard = 0,
-    it_yellowcard = 1,
-    it_redcard = 2,
-    it_blueskull = 3,
-    it_yellowskull = 4,
-    it_redskull = 5,
+pub enum Card {
+    ItBluecard = 0,
+    ItYellowcard = 1,
+    ItRedcard = 2,
+    ItBlueskull = 3,
+    ItYellowskull = 4,
+    ItRedskull = 5,
     NUMCARDS = 6,
 }
-impl card_t {
+impl Card {
     pub fn from_i32(v: i32) -> Self {
         match v {
-            0 => it_bluecard,
-            1 => it_yellowcard,
-            2 => it_redcard,
-            3 => it_blueskull,
-            4 => it_yellowskull,
-            5 => it_redskull,
+            0 => ItBluecard,
+            1 => ItYellowcard,
+            2 => ItRedcard,
+            3 => ItBlueskull,
+            4 => ItYellowskull,
+            5 => ItRedskull,
             6 => NUMCARDS,
             _ => panic!("invalid card_t: {}", v),
         }
     }
 }
-pub use card_t::*;
+pub use Card::*;
 #[derive(
     Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
 )]
-pub enum ceiling_e {
+pub enum CeilingKind {
     #[default]
-    lowerToFloor = 0,
-    raiseToHighest = 1,
-    lowerAndCrush = 2,
-    crushAndRaise = 3,
-    fastCrushAndRaise = 4,
-    silentCrushAndRaise = 5,
+    LowerToFloor = 0,
+    RaiseToHighest = 1,
+    LowerAndCrush = 2,
+    CrushAndRaise = 3,
+    FastCrushAndRaise = 4,
+    SilentCrushAndRaise = 5,
 }
-impl ceiling_e {}
-pub use ceiling_e::*;
+impl CeilingKind {}
+pub use CeilingKind::*;
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
-pub struct ceiling_t {
-    pub type_0: ceiling_e,
+pub struct CeilingType {
+    pub type_0: CeilingKind,
     pub sector: SectorRef,
     pub bottomheight: Fixed,
     pub topheight: Fixed,
@@ -2704,92 +1074,82 @@ pub struct ceiling_t {
     pub olddirection: i32,
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum result_e {
-    ok = 0,
-    crushed = 1,
-    pastdest = 2,
+pub enum ResultKind {
+    Moved = 0,
+    Crushed = 1,
+    Pastdest = 2,
 }
-impl result_e {}
-pub use result_e::*;
-pub const CEILSPEED: i32 = FRACUNIT.0;
+impl ResultKind {}
+pub use ResultKind::*;
 pub const MAXCEILINGS: usize = 30;
-#[derive(Copy, Clone, Default)]
-pub struct side_t {
-    pub textureoffset: Fixed,
-    pub rowoffset: Fixed,
-    pub toptexture: i16,
-    pub bottomtexture: i16,
-    pub midtexture: i16,
-    pub sector: SectorRef,
-}
 #[derive(
     Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
 )]
-pub enum plat_e {
+pub enum PlatKind {
     #[default]
-    up = 0,
-    down = 1,
-    waiting = 2,
-    in_stasis = 3,
+    Up = 0,
+    Down = 1,
+    Waiting = 2,
+    InStasis = 3,
 }
-impl plat_e {
+impl PlatKind {
     pub fn from_i32(v: i32) -> Self {
         match v {
-            0 => up,
-            1 => down,
-            2 => waiting,
-            3 => in_stasis,
+            0 => Up,
+            1 => Down,
+            2 => Waiting,
+            3 => InStasis,
             _ => panic!("invalid plat_e: {}", v),
         }
     }
 }
-pub use plat_e::*;
+pub use PlatKind::*;
 #[derive(
     Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
 )]
-pub enum plattype_e {
+pub enum Plattype {
     #[default]
-    perpetualRaise = 0,
-    downWaitUpStay = 1,
-    raiseAndChange = 2,
-    raiseToNearestAndChange = 3,
-    blazeDWUS = 4,
+    PerpetualRaise = 0,
+    DownWaitUpStay = 1,
+    RaiseAndChange = 2,
+    RaiseToNearestAndChange = 3,
+    BlazeDwus = 4,
 }
-impl plattype_e {}
-pub use plattype_e::*;
+impl Plattype {}
+pub use Plattype::*;
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
-pub struct plat_t {
+pub struct PlatType {
     pub sector: SectorRef,
     pub speed: Fixed,
     pub low: Fixed,
     pub high: Fixed,
     pub wait: i32,
     pub count: i32,
-    pub status: plat_e,
-    pub oldstatus: plat_e,
+    pub status: PlatKind,
+    pub oldstatus: PlatKind,
     pub crush: bool,
     pub tag: i32,
-    pub type_0: plattype_e,
+    pub type_0: Plattype,
 }
 #[derive(
     Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
 )]
-pub enum vldoor_e {
+pub enum Vldoor {
     #[default]
-    vld_normal = 0,
-    vld_close30ThenOpen = 1,
-    vld_close = 2,
-    vld_open = 3,
-    vld_raiseIn5Mins = 4,
-    vld_blazeRaise = 5,
-    vld_blazeOpen = 6,
-    vld_blazeClose = 7,
+    VldNormal = 0,
+    VldClose30thenOpen = 1,
+    VldClose = 2,
+    VldOpen = 3,
+    VldRaiseIn5mins = 4,
+    VldBlazeRaise = 5,
+    VldBlazeOpen = 6,
+    VldBlazeClose = 7,
 }
-impl vldoor_e {}
-pub use vldoor_e::*;
+impl Vldoor {}
+pub use Vldoor::*;
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
-pub struct vldoor_t {
-    pub type_0: vldoor_e,
+pub struct VldoorType {
+    pub type_0: Vldoor,
     pub sector: SectorRef,
     pub topheight: Fixed,
     pub speed: Fixed,
@@ -2797,76 +1157,43 @@ pub struct vldoor_t {
     pub topwait: i32,
     pub topcountdown: i32,
 }
-pub const VDOORWAIT: i32 = 150;
 #[derive(
     Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
 )]
-pub enum floor_e {
+pub enum FloorKind {
     #[default]
-    lowerFloor = 0,
-    lowerFloorToLowest = 1,
-    turboLower = 2,
-    raiseFloor = 3,
-    raiseFloorToNearest = 4,
-    raiseToTexture = 5,
-    lowerAndChange = 6,
-    raiseFloor24 = 7,
-    raiseFloor24AndChange = 8,
-    raiseFloorCrush = 9,
-    raiseFloorTurbo = 10,
-    donutRaise = 11,
-    raiseFloor512 = 12,
+    LowerFloor = 0,
+    LowerFloorToLowest = 1,
+    TurboLower = 2,
+    RaiseFloor = 3,
+    RaiseFloorToNearest = 4,
+    RaiseToTexture = 5,
+    LowerAndChange = 6,
+    RaiseFloor24 = 7,
+    RaiseFloor24andChange = 8,
+    RaiseFloorCrush = 9,
+    RaiseFloorTurbo = 10,
+    DonutRaise = 11,
+    RaiseFloor512 = 12,
 }
-impl floor_e {}
-pub use floor_e::*;
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum dirtype_t {
-    DI_EAST = 0,
-    DI_NORTHEAST = 1,
-    DI_NORTH = 2,
-    DI_NORTHWEST = 3,
-    DI_WEST = 4,
-    DI_SOUTHWEST = 5,
-    DI_SOUTH = 6,
-    DI_SOUTHEAST = 7,
-    DI_NODIR = 8,
-}
-impl dirtype_t {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => DI_EAST,
-            1 => DI_NORTHEAST,
-            2 => DI_NORTH,
-            3 => DI_NORTHWEST,
-            4 => DI_WEST,
-            5 => DI_SOUTHWEST,
-            6 => DI_SOUTH,
-            7 => DI_SOUTHEAST,
-            8 => DI_NODIR,
-            _ => panic!("invalid dirtype_t: {}", v),
-        }
-    }
-}
-pub use dirtype_t::*;
+impl FloorKind {}
+pub use FloorKind::*;
 pub const ANG180: Angle = Angle(0x80000000);
 pub const ML_TWOSIDED: i32 = 4;
-pub const ML_SOUNDBLOCK: i32 = 64;
 pub const FLOATSPEED: Fixed = Fixed::from_int(4);
 pub const MAPBLOCKSHIFT: i32 = FRACBITS + 7;
 pub const MELEERANGE: Fixed = Fixed::from_int(64);
 pub const MISSILERANGE: Fixed = Fixed::from_int(32 * 64);
-pub const FATSPREAD: Angle = Angle(ANG90.0 / 8);
-pub const SKULLSPEED: Fixed = Fixed::from_int(20);
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum stair_e {
-    build8 = 0,
-    turbo16 = 1,
+pub enum Stair {
+    Build8 = 0,
+    Turbo16 = 1,
 }
-impl stair_e {}
-pub use stair_e::*;
+impl Stair {}
+pub use Stair::*;
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
-pub struct floormove_t {
-    pub type_0: floor_e,
+pub struct Floormove {
+    pub type_0: FloorKind,
     pub crush: bool,
     pub sector: SectorRef,
     pub direction: i32,
@@ -2876,42 +1203,19 @@ pub struct floormove_t {
     pub speed: Fixed,
 }
 pub const FLOORSPEED: i32 = FRACUNIT.0;
-pub type C2RustUnnamed_IRONTICS = i32;
-pub const IRONTICS: C2RustUnnamed_IRONTICS = 2100;
-pub const INFRATICS: C2RustUnnamed_IRONTICS = 4200;
-pub const INVISTICS: C2RustUnnamed_IRONTICS = 2100;
-pub const INVULNTICS: C2RustUnnamed_IRONTICS = 1050;
-pub type C2RustUnnamed_CF_NOMOMENTUM = i32;
-pub const CF_NOMOMENTUM: C2RustUnnamed_CF_NOMOMENTUM = 4;
-pub const CF_GODMODE: C2RustUnnamed_CF_NOMOMENTUM = 2;
-pub const CF_NOCLIP: C2RustUnnamed_CF_NOMOMENTUM = 1;
-pub const DEH_DEFAULT_MAX_HEALTH: i32 = 200;
-pub const DEH_DEFAULT_MAX_ARMOR: i32 = 200;
-pub const DEH_DEFAULT_GREEN_ARMOR_CLASS: i32 = 1;
-pub const DEH_DEFAULT_BLUE_ARMOR_CLASS: i32 = 2;
-pub const DEH_DEFAULT_MAX_SOULSPHERE: i32 = 200;
-pub const DEH_DEFAULT_SOULSPHERE_HEALTH: i32 = 100;
-pub const DEH_DEFAULT_MEGASPHERE_HEALTH: i32 = 200;
-pub const deh_max_health: i32 = DEH_DEFAULT_MAX_HEALTH;
-pub const deh_max_armor: i32 = DEH_DEFAULT_MAX_ARMOR;
-pub const deh_green_armor_class: i32 = DEH_DEFAULT_GREEN_ARMOR_CLASS;
-pub const deh_blue_armor_class: i32 = DEH_DEFAULT_BLUE_ARMOR_CLASS;
-pub const deh_max_soulsphere: i32 = DEH_DEFAULT_MAX_SOULSPHERE;
-pub const deh_soulsphere_health: i32 = DEH_DEFAULT_SOULSPHERE_HEALTH;
-pub const deh_megasphere_health: i32 = DEH_DEFAULT_MEGASPHERE_HEALTH;
-pub const MAXHEALTH: i32 = 100;
-pub const BASETHRESHOLD: i32 = 100;
+pub const CF_NOMOMENTUM: i32 = 4;
+pub const CF_GODMODE: i32 = 2;
+pub const CF_NOCLIP: i32 = 1;
 pub const ONFLOORZ: i32 = INT_MIN;
-pub const BONUSADD: i32 = 6;
 #[derive(Copy, Clone, Default)]
-pub struct fireflicker_t {
+pub struct Fireflicker {
     pub sector: SectorRef,
     pub count: i32,
     pub maxlight: i32,
     pub minlight: i32,
 }
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
-pub struct lightflash_t {
+pub struct Lightflash {
     pub sector: SectorRef,
     pub count: i32,
     pub maxlight: i32,
@@ -2920,7 +1224,7 @@ pub struct lightflash_t {
     pub mintime: i32,
 }
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
-pub struct strobe_t {
+pub struct StrobeType {
     pub sector: SectorRef,
     pub count: i32,
     pub minlight: i32,
@@ -2929,88 +1233,40 @@ pub struct strobe_t {
     pub brighttime: i32,
 }
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
-pub struct glow_t {
+pub struct GlowType {
     pub sector: SectorRef,
     pub minlight: i32,
     pub maxlight: i32,
     pub direction: i32,
 }
-pub const GLOWSPEED: i32 = 8;
-pub const STROBEBRIGHT: i32 = 5;
 pub const SLOWDARK: i32 = 35;
 #[derive(Copy, Clone)]
-pub struct divline_t {
+pub struct Divline {
     pub x: Fixed,
     pub y: Fixed,
     pub dx: Fixed,
     pub dy: Fixed,
 }
 #[derive(Copy, Clone)]
-pub struct intercept_t {
+pub struct Intercept {
     pub frac: Fixed,
     pub isaline: bool,
-    pub d: C2RustUnnamed_98e6d6ff,
+    pub d: InterceptTarget,
 }
 #[derive(Copy, Clone)]
-pub struct C2RustUnnamed_98e6d6ff {
+pub struct InterceptTarget {
     pub thing: MobjRef,
     pub line: LineRef,
 }
-pub const DEH_DEFAULT_SPECIES_INFIGHTING: i32 = 0;
-pub const deh_species_infighting: i32 = DEH_DEFAULT_SPECIES_INFIGHTING;
-pub const ML_BLOCKING: i32 = 1;
-pub const ML_BLOCKMONSTERS: i32 = 2;
-pub const USERANGE: Fixed = Fixed::from_int(64);
 pub const PT_ADDLINES: i32 = 1;
 pub const PT_ADDTHINGS: i32 = 2;
-pub const MAXSPECIALCROSS_ORIGINAL: i32 = 8;
-pub const DEFAULT_SPECHIT_MAGIC: i32 = 0x1c09c98_i32;
-pub const MAPBLOCKSIZE: Fixed = Fixed::from_int(MAPBLOCKUNITS);
-pub const MAPBTOFRAC: i32 = MAPBLOCKSHIFT - FRACBITS;
-pub const MAXINTERCEPTS_ORIGINAL: i32 = 128;
-pub const PT_EARLYOUT: i32 = 4;
-pub const MTF_AMBUSH: i32 = 8;
 pub const VIEWHEIGHT: Fixed = Fixed::from_int(41);
-pub const GRAVITY: i32 = FRACUNIT.0;
-pub const MAXMOVE: Fixed = Fixed::from_int(30);
-pub const ONCEILINGZ: i32 = INT_MAX;
-pub const ITEMQUESIZE: i32 = 128;
-pub const STOPSPEED: i32 = 0x1000_i32;
-pub const FRICTION: i32 = 0xe800_i32;
-pub const PLATWAIT: i32 = 3;
-pub const PLATSPEED: i32 = FRACUNIT.0;
 pub const MAXPLATS: usize = 30;
 pub const NUMPSPRITES: usize = 2;
-pub const ps_flash: usize = 1;
-pub const ps_weapon: usize = 0;
-pub const DEH_DEFAULT_BFG_CELLS_PER_SHOT: i32 = 40;
-pub const deh_bfg_cells_per_shot: i32 = DEH_DEFAULT_BFG_CELLS_PER_SHOT;
 pub const FINEANGLES: i32 = 8192;
 pub const FINEMASK: i32 = FINEANGLES - 1;
-pub type C2RustUnnamed_ML_BLOCKMAP = i32;
-pub const ML_BLOCKMAP: C2RustUnnamed_ML_BLOCKMAP = 10;
-pub const ML_REJECT: C2RustUnnamed_ML_BLOCKMAP = 9;
-pub const ML_SECTORS: C2RustUnnamed_ML_BLOCKMAP = 8;
-pub const ML_NODES: C2RustUnnamed_ML_BLOCKMAP = 7;
-pub const ML_SSECTORS: C2RustUnnamed_ML_BLOCKMAP = 6;
-pub const ML_SEGS: C2RustUnnamed_ML_BLOCKMAP = 5;
-pub const ML_VERTEXES: C2RustUnnamed_ML_BLOCKMAP = 4;
-pub const ML_SIDEDEFS: C2RustUnnamed_ML_BLOCKMAP = 3;
-pub const ML_LINEDEFS: C2RustUnnamed_ML_BLOCKMAP = 2;
-pub const ML_THINGS: C2RustUnnamed_ML_BLOCKMAP = 1;
 #[derive(Copy, Clone, Default)]
-pub struct seg_t {
-    pub v1: VertexRef,
-    pub v2: VertexRef,
-    pub offset: Fixed,
-    pub angle: Angle,
-    pub sidedef: SideRef,
-    pub linedef: LineRef,
-    pub frontsector: crate::p_setup::SectorRef,
-    pub backsector: crate::p_setup::SectorRef,
-}
-#[derive(Copy, Clone, Default)]
-pub struct node_t {
+pub struct Node {
     pub x: Fixed,
     pub y: Fixed,
     pub dx: Fixed,
@@ -3020,284 +1276,44 @@ pub struct node_t {
 }
 pub const NF_SUBSECTOR: i32 = 0x8000_i32;
 #[derive(Copy, Clone)]
-pub struct animdef_t {
-    pub istexture: Option<bool>,
-    pub endname: [u8; 9],
-    pub startname: [u8; 9],
-    pub speed: i32,
-}
-#[derive(Copy, Clone)]
-pub struct button_t {
+pub struct Button {
     pub line: LineRef,
-    pub where_0: bwhere_e,
+    pub where_0: Bwhere,
     pub btexture: i32,
     pub btimer: i32,
     pub soundorg: crate::s_sound::SoundOrigin,
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum bwhere_e {
-    top = 0,
-    middle = 1,
-    bottom = 2,
+pub enum Bwhere {
+    Upper = 0,
+    Middle = 1,
+    Lower = 2,
 }
-impl bwhere_e {}
-pub use bwhere_e::*;
-pub const FASTDARK: i32 = 15;
+impl Bwhere {}
+pub use Bwhere::*;
 pub const MAXBUTTONS: usize = 16;
-pub const MAXLINEANIMS: i32 = 64;
-pub const MAX_ADJOINING_SECTORS: i32 = 20;
-pub const DONUT_FLOORHEIGHT_DEFAULT: i32 = 0;
-pub const DONUT_FLOORPIC_DEFAULT: i32 = 0x16_i32;
-#[derive(Copy, Clone)]
-pub struct switchlist_t {
-    pub name1: [u8; 9],
-    pub name2: [u8; 9],
-    pub episode: i16,
-}
-pub const MAXSWITCHES: i32 = 50;
-pub const BUTTONTIME: i32 = 35;
-pub const INVERSECOLORMAP: i32 = 32;
-pub const MAXBOB: i32 = 0x100000_i32;
-pub const ANG5: Angle = Angle(ANG90.0 / 18);
-#[derive(Copy, Clone)]
-pub struct drawseg_s {
-    pub curline: SegRef,
-    pub x1: i32,
-    pub x2: i32,
-    pub scale1: Fixed,
-    pub scale2: Fixed,
-    pub scalestep: Fixed,
-    pub silhouette: i32,
-    pub bsilheight: Fixed,
-    pub tsilheight: Fixed,
-    /// offsets into `RPlaneState::clipmem` of column 0 (CLIP_NULL for none)
-    pub sprtopclip: isize,
-    pub sprbottomclip: isize,
-    pub maskedtexturecol: isize,
-}
-pub type drawseg_t = drawseg_s;
-#[derive(Copy, Clone)]
-pub struct cliprange_t {
-    pub first: i32,
-    pub last: i32,
-}
-pub const SBARHEIGHT: i32 = 32;
-pub const FUZZTABLE: i32 = 50;
-pub const FUZZOFF: i32 = 320;
-pub const SLOPEBITS: i32 = 11;
-pub const DBITS: i32 = FRACBITS - SLOPEBITS;
-pub const FIELDOFVIEW: i32 = 2048;
-pub const DISTMAP: i32 = 2;
 pub const LIGHTLEVELS: i32 = 16;
 pub const MAXLIGHTSCALE: i32 = 48;
 pub const LIGHTSCALESHIFT: i32 = 12;
 pub const MAXLIGHTZ: i32 = 128;
 pub const LIGHTZSHIFT: i32 = 20;
-pub const NUMCOLORMAPS: i32 = 32;
 pub const MAXDRAWSEGS: i32 = 256;
 pub const LIGHTSEGSHIFT: i32 = 4;
-pub const ANGLETOSKYSHIFT: i32 = 22;
-pub const MAXVISPLANES: i32 = 128;
-pub const SHRT_MAX: i32 = __SHRT_MAX__;
-pub const ML_DONTPEGTOP: i32 = 8;
-pub const ML_DONTPEGBOTTOM: i32 = 16;
 pub const SIL_BOTTOM: i32 = 1;
 pub const SIL_TOP: i32 = 2;
-pub const SIL_BOTH: i32 = 3;
-pub const HEIGHTBITS: i32 = 12;
-pub const HEIGHTUNIT: i32 = 1 << HEIGHTBITS;
-pub const __SHRT_MAX__: i32 = 32767;
 #[derive(Copy, Clone)]
-pub struct vissprite_s {
-    pub x1: i32,
-    pub x2: i32,
-    pub gx: Fixed,
-    pub gy: Fixed,
-    pub gz: Fixed,
-    pub gzt: Fixed,
-    pub startfrac: Fixed,
-    pub scale: Fixed,
-    pub xiscale: Fixed,
-    pub texturemid: Fixed,
-    pub patch: usize,
-    pub colormap: usize,
-    pub mobjflags: i32,
-}
-pub type vissprite_t = vissprite_s;
-pub const FF_FULLBRIGHT: i32 = 0x8000_i32;
-pub const MAXVISSPRITES: i32 = 128;
-pub const MINZ: Fixed = Fixed::from_int(4);
-pub const BASEYCENTER: i32 = 100;
-#[derive(Copy, Clone)]
-pub struct musicinfo_t {
-    pub name: &'static str,
-    pub lumpnum: i32,
-    pub handle: usize,
-}
-#[derive(Copy, Clone)]
-pub struct channel_t {
-    pub sfxinfo: Option<usize>,
-    pub origin: crate::s_sound::SoundOrigin,
-    pub handle: usize,
-}
-pub const S_CLIPPING_DIST: Fixed = Fixed::from_int(1200);
-pub const S_CLOSE_DIST: Fixed = Fixed::from_int(200);
-pub const S_ATTENUATOR: i32 = (S_CLIPPING_DIST.0 - S_CLOSE_DIST.0) >> FRACBITS;
-pub const S_STEREO_SWING: Fixed = Fixed::from_int(96);
-pub const NORM_SEP: i32 = 128;
-#[derive(Copy, Clone)]
-pub struct sha1_context_s {
+pub struct Sha1Context {
     pub h0: u32,
     pub h1: u32,
     pub h2: u32,
     pub h3: u32,
     pub h4: u32,
     pub nblocks: u32,
-    pub buf: [byte; 64],
+    pub buf: [Byte; 64],
     pub count: i32,
 }
-pub type sha1_context_t = sha1_context_s;
 pub const ST_HEIGHT: i32 = 32;
 pub const ST_Y: i32 = SCREENHEIGHT - ST_HEIGHT;
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum st_stateenum_t {
-    AutomapState = 0,
-    FirstPersonState = 1,
-}
-impl st_stateenum_t {}
-pub use st_stateenum_t::*;
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum st_chatstateenum_t {
-    StartChatState = 0,
-}
-impl st_chatstateenum_t {}
-pub use st_chatstateenum_t::*;
-pub const DEH_DEFAULT_GOD_MODE_HEALTH: i32 = 100;
-pub const DEH_DEFAULT_IDFA_ARMOR: i32 = 200;
-pub const DEH_DEFAULT_IDFA_ARMOR_CLASS: i32 = 2;
-pub const DEH_DEFAULT_IDKFA_ARMOR: i32 = 200;
-pub const DEH_DEFAULT_IDKFA_ARMOR_CLASS: i32 = 2;
-pub const deh_god_mode_health: i32 = DEH_DEFAULT_GOD_MODE_HEALTH;
-pub const deh_idfa_armor: i32 = DEH_DEFAULT_IDFA_ARMOR;
-pub const deh_idfa_armor_class: i32 = DEH_DEFAULT_IDFA_ARMOR_CLASS;
-pub const deh_idkfa_armor: i32 = DEH_DEFAULT_IDKFA_ARMOR;
-pub const deh_idkfa_armor_class: i32 = DEH_DEFAULT_IDKFA_ARMOR_CLASS;
-pub const ST_WIDTH: i32 = SCREENWIDTH;
-pub const STARTREDPALS: i32 = 1;
-pub const STARTBONUSPALS: i32 = 9;
-pub const NUMREDPALS: i32 = 8;
-pub const NUMBONUSPALS: i32 = 4;
-pub const RADIATIONPAL: i32 = 13;
-pub const ST_X: i32 = 0;
-pub const ST_FX: i32 = 143;
-pub const ST_NUMPAINFACES: i32 = 5;
-pub const ST_NUMSTRAIGHTFACES: i32 = 3;
-pub const ST_NUMTURNFACES: i32 = 2;
-pub const ST_NUMSPECIALFACES: i32 = 3;
-pub const ST_FACESTRIDE: i32 = ST_NUMSTRAIGHTFACES + ST_NUMTURNFACES + ST_NUMSPECIALFACES;
-pub const ST_TURNOFFSET: i32 = 3;
-pub const ST_OUCHOFFSET: i32 = ST_TURNOFFSET + ST_NUMTURNFACES;
-pub const ST_EVILGRINOFFSET: i32 = ST_OUCHOFFSET + 1;
-pub const ST_RAMPAGEOFFSET: i32 = ST_EVILGRINOFFSET + 1;
-pub const ST_GODFACE: i32 = ST_NUMPAINFACES * ST_FACESTRIDE;
-pub const ST_DEADFACE: i32 = ST_GODFACE + 1;
-pub const ST_FACESX: i32 = 143;
-pub const ST_FACESY: i32 = 168;
-pub const ST_EVILGRINCOUNT: i32 = 2 * TICRATE;
-pub const ST_STRAIGHTFACECOUNT: i32 = TICRATE / 2;
-pub const ST_TURNCOUNT: i32 = TICRATE;
-pub const ST_RAMPAGEDELAY: i32 = 2 * TICRATE;
-pub const ST_MUCHPAIN: i32 = 20;
-pub const ST_AMMOWIDTH: i32 = 3;
-pub const ST_AMMOX: i32 = 44;
-pub const ST_AMMOY: i32 = 171;
-pub const ST_HEALTHX: i32 = 90;
-pub const ST_HEALTHY: i32 = 171;
-pub const ST_ARMSX: i32 = 111;
-pub const ST_ARMSY: i32 = 172;
-pub const ST_ARMSBGX: i32 = 104;
-pub const ST_ARMSBGY: i32 = 168;
-pub const ST_ARMSXSPACE: i32 = 12;
-pub const ST_ARMSYSPACE: i32 = 10;
-pub const ST_FRAGSX: i32 = 138;
-pub const ST_FRAGSY: i32 = 171;
-pub const ST_FRAGSWIDTH: i32 = 2;
-pub const ST_ARMORX: i32 = 221;
-pub const ST_ARMORY: i32 = 171;
-pub const ST_KEY0X: i32 = 239;
-pub const ST_KEY0Y: i32 = 171;
-pub const ST_KEY1X: i32 = 239;
-pub const ST_KEY1Y: i32 = 181;
-pub const ST_KEY2X: i32 = 239;
-pub const ST_KEY2Y: i32 = 191;
-pub const ST_AMMO0WIDTH: i32 = 3;
-pub const ST_AMMO0X: i32 = 288;
-pub const ST_AMMO0Y: i32 = 173;
-pub const ST_AMMO1WIDTH: i32 = ST_AMMO0WIDTH;
-pub const ST_AMMO1X: i32 = 288;
-pub const ST_AMMO1Y: i32 = 179;
-pub const ST_AMMO2WIDTH: i32 = ST_AMMO0WIDTH;
-pub const ST_AMMO2X: i32 = 288;
-pub const ST_AMMO2Y: i32 = 191;
-pub const ST_AMMO3WIDTH: i32 = ST_AMMO0WIDTH;
-pub const ST_AMMO3X: i32 = 288;
-pub const ST_AMMO3Y: i32 = 185;
-pub const ST_MAXAMMO0WIDTH: i32 = 3;
-pub const ST_MAXAMMO0X: i32 = 314;
-pub const ST_MAXAMMO0Y: i32 = 173;
-pub const ST_MAXAMMO1WIDTH: i32 = ST_MAXAMMO0WIDTH;
-pub const ST_MAXAMMO1X: i32 = 314;
-pub const ST_MAXAMMO1Y: i32 = 179;
-pub const ST_MAXAMMO2WIDTH: i32 = ST_MAXAMMO0WIDTH;
-pub const ST_MAXAMMO2X: i32 = 314;
-pub const ST_MAXAMMO2Y: i32 = 191;
-pub const ST_MAXAMMO3WIDTH: i32 = ST_MAXAMMO0WIDTH;
-pub const ST_MAXAMMO3X: i32 = 314;
-pub const ST_MAXAMMO3Y: i32 = 185;
-pub const SLOPERANGE: i32 = 2048;
-pub const MOUSE_SPEED_BOX_WIDTH: i32 = 120;
-pub const MOUSE_SPEED_BOX_HEIGHT: i32 = 9;
-#[derive(Copy, Clone)]
-pub struct C2RustUnnamed_3b60098b {
-    pub mission: GameMission_t,
-    pub lumpname: &'static str,
-}
-pub const PROGRAM_PREFIX: &str = "doomgeneric";
-pub type stateenum_t = i32;
-pub const ShowNextLoc: stateenum_t = 1;
-pub const StatCount: stateenum_t = 0;
-pub const NoState: stateenum_t = -1;
-#[derive(Copy, Clone)]
-pub struct point_t {
-    pub x: i32,
-    pub y: i32,
-}
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum animenum_t {
-    ANIM_ALWAYS = 0,
-    ANIM_RANDOM = 1,
-    ANIM_LEVEL = 2,
-}
-impl animenum_t {}
-pub use animenum_t::*;
-pub const NUMMAPS: usize = 9;
-pub const WI_TITLEY: i32 = 2;
-pub const WI_SPACINGY: i32 = 33;
-pub const SP_STATSX: i32 = 50;
-pub const SP_STATSY: i32 = 50;
-pub const SP_TIMEX: i32 = 16;
-pub const SP_TIMEY: i32 = SCREENHEIGHT - 32;
-pub const NG_STATSY: i32 = 50;
-pub const NG_SPACINGX: i32 = 64;
-pub const DM_MATRIXX: i32 = 42;
-pub const DM_MATRIXY: i32 = 68;
-pub const DM_SPACINGX: i32 = 40;
-pub const DM_TOTALSX: i32 = 269;
-pub const DM_KILLERSX: i32 = 10;
-pub const DM_KILLERSY: i32 = 100;
-pub const DM_VICTIMSX: i32 = 5;
-pub const DM_VICTIMSY: i32 = 50;
-pub const SHOWNEXTLOCDELAY: i32 = 4;
 
 /// Lets the arrays with one slot per variant be indexed by the enum itself.
 macro_rules! index_by_enum {
@@ -3315,11 +1331,10 @@ macro_rules! index_by_enum {
         }
     };
 }
-index_by_enum!(weapontype_t, 9);
-index_by_enum!(powertype_t, 6);
-index_by_enum!(card_t, 6);
-index_by_enum!(ammotype_t, 4);
+index_by_enum!(Weapontype, 9);
+index_by_enum!(Powertype, 6);
+index_by_enum!(Card, 6);
+index_by_enum!(Ammotype, 4);
 pub const AMMO_COUNT: usize = 4;
 pub const WEAPON_COUNT: usize = 9;
 pub const CARD_COUNT: usize = 6;
-pub const POWER_COUNT: usize = 6;

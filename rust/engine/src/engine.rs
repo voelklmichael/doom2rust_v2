@@ -1,9 +1,9 @@
 //! Public entry point: create the engine on a [`Host`] and tick it.
-use crate::doomgeneric::doomgeneric_Create;
+use crate::doomgeneric::doomgeneric_create;
 use crate::game::GameState;
 use crate::host::Host;
 use crate::prelude::*;
-use crate::types::pixel_t;
+use crate::types::Pixel;
 
 pub struct Engine {
     g: &'static mut GameState,
@@ -13,19 +13,19 @@ impl Engine {
     /// Boots the game with the given WAD data and options.
     pub fn new(host: Box<dyn Host>, config: crate::config::Config) -> Engine {
         let g = GameState::new_leaked(host);
-        doomgeneric_Create(g, config);
+        doomgeneric_create(g, config);
         Engine { g }
     }
     /// Runs one frame: input, game tics, drawing; calls `Host::present` when a frame is shown.
     pub fn tick(&mut self) {
-        crate::d_main::doomgeneric_Tick(self.g);
+        crate::d_main::doomgeneric_tick(self.g);
     }
     /// Game tics run so far.
     pub fn gametic(&self) -> i32 {
         self.g.d_loop.gametic
     }
     /// The last frame, `DOOMGENERIC_RESX * DOOMGENERIC_RESY` pixels as `0x00RRGGBB`.
-    pub fn screen(&self) -> &[pixel_t] {
-        &self.g.doomgeneric.DG_ScreenBuffer
+    pub fn screen(&self) -> &[Pixel] {
+        &self.g.doomgeneric.dg_screen_buffer
     }
 }

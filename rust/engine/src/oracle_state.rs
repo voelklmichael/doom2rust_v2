@@ -8,7 +8,7 @@ fn mix(h: &mut u64, v: u32) {
         *h = h.wrapping_mul(1099511628211);
     }
 }
-pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> u64 {
+pub extern "C" fn oracle_state_hash(g: &mut GameState) -> u64 {
     let mut h: u64 = 1469598103934665603;
     mix(&mut h, g.g_game.gamestate as i32 as u32);
     mix(&mut h, g.rules.gamemap as u32);
@@ -16,7 +16,7 @@ pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> u64 {
     mix(&mut h, g.world.thinkers.leveltime as u32);
     mix(&mut h, g.m_random.prndindex as u32);
     mix(&mut h, g.m_random.rndindex as u32);
-    if g.g_game.gamestate != GS_LEVEL {
+    if g.g_game.gamestate != GsLevel {
         return h;
     }
     // Number of live mobjs only (not the walk over them).
@@ -72,3 +72,5 @@ pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> u64 {
     }
     h
 }
+
+pub const POWER_COUNT: usize = 6;

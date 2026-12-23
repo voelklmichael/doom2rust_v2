@@ -7,8 +7,8 @@ use crate::types::MobjRef;
 use crate::types::SubsectorRef;
 use crate::types::*;
 
-use crate::r_main::R_PointInSubsector;
-pub fn P_AproxDistance(mut dx: Fixed, mut dy: Fixed) -> Fixed {
+use crate::r_main::point_in_subsector;
+pub fn aprox_distance(mut dx: Fixed, mut dy: Fixed) -> Fixed {
     dx = dx.wrapping_abs();
     dy = dy.wrapping_abs();
     if dx < dy {
@@ -16,7 +16,7 @@ pub fn P_AproxDistance(mut dx: Fixed, mut dy: Fixed) -> Fixed {
     }
     dx + dy - Fixed(dy >> 1)
 }
-pub fn P_PointOnLineSide(ps: &PSetupState, x: Fixed, y: Fixed, line: LineRef) -> i32 {
+pub fn point_on_line_side(ps: &PSetupState, x: Fixed, y: Fixed, line: LineRef) -> i32 {
     if line.get(ps).dx == Fixed(0) {
         if x <= line.get(ps).v1.get(ps).x {
             return (line.get(ps).dy > Fixed(0)) as i32;
@@ -38,11 +38,11 @@ pub fn P_PointOnLineSide(ps: &PSetupState, x: Fixed, y: Fixed, line: LineRef) ->
     }
     1
 }
-pub fn P_BoxOnLineSide(ps: &PSetupState, tmbox: &[Fixed; 4], ld: LineRef) -> i32 {
+pub fn box_on_line_side(ps: &PSetupState, tmbox: &[Fixed; 4], ld: LineRef) -> i32 {
     let mut p1: i32;
     let mut p2: i32;
     match ld.get(ps).slopetype {
-        ST_HORIZONTAL => {
+        StHorizontal => {
             p1 = (tmbox[BOXTOP] > ld.get(ps).v1.get(ps).y) as i32;
             p2 = (tmbox[BOXBOTTOM] > ld.get(ps).v1.get(ps).y) as i32;
             if ld.get(ps).dx < Fixed(0) {
@@ -50,7 +50,7 @@ pub fn P_BoxOnLineSide(ps: &PSetupState, tmbox: &[Fixed; 4], ld: LineRef) -> i32
                 p2 ^= 1;
             }
         }
-        ST_VERTICAL => {
+        StVertical => {
             p1 = (tmbox[BOXRIGHT] < ld.get(ps).v1.get(ps).x) as i32;
             p2 = (tmbox[BOXLEFT] < ld.get(ps).v1.get(ps).x) as i32;
             if ld.get(ps).dy < Fixed(0) {
@@ -58,13 +58,13 @@ pub fn P_BoxOnLineSide(ps: &PSetupState, tmbox: &[Fixed; 4], ld: LineRef) -> i32
                 p2 ^= 1;
             }
         }
-        ST_POSITIVE => {
-            p1 = P_PointOnLineSide(ps, tmbox[BOXLEFT], tmbox[BOXTOP], ld);
-            p2 = P_PointOnLineSide(ps, tmbox[BOXRIGHT], tmbox[BOXBOTTOM], ld);
+        StPositive => {
+            p1 = point_on_line_side(ps, tmbox[BOXLEFT], tmbox[BOXTOP], ld);
+            p2 = point_on_line_side(ps, tmbox[BOXRIGHT], tmbox[BOXBOTTOM], ld);
         }
-        ST_NEGATIVE => {
-            p1 = P_PointOnLineSide(ps, tmbox[BOXRIGHT], tmbox[BOXTOP], ld);
-            p2 = P_PointOnLineSide(ps, tmbox[BOXLEFT], tmbox[BOXBOTTOM], ld);
+        StNegative => {
+            p1 = point_on_line_side(ps, tmbox[BOXRIGHT], tmbox[BOXTOP], ld);
+            p2 = point_on_line_side(ps, tmbox[BOXLEFT], tmbox[BOXBOTTOM], ld);
         }
     }
     if p1 == p2 {
@@ -72,7 +72,7 @@ pub fn P_BoxOnLineSide(ps: &PSetupState, tmbox: &[Fixed; 4], ld: LineRef) -> i32
     }
     -1
 }
-pub fn P_PointOnDivlineSide(x: Fixed, y: Fixed, line: divline_t) -> i32 {
+pub fn point_on_divline_side(x: Fixed, y: Fixed, line: Divline) -> i32 {
     if line.dx == Fixed(0) {
         if x <= line.x {
             return (line.dy > Fixed(0)) as i32;
@@ -100,16 +100,16 @@ pub fn P_PointOnDivlineSide(x: Fixed, y: Fixed, line: divline_t) -> i32 {
     }
     1
 }
-pub fn P_MakeDivline(ps: &PSetupState, li: LineRef) -> divline_t {
+pub fn make_divline(ps: &PSetupState, li: LineRef) -> Divline {
     let v1 = li.get(ps).v1.get(ps);
-    divline_t {
+    Divline {
         x: v1.x,
         y: v1.y,
         dx: li.get(ps).dx,
         dy: li.get(ps).dy,
     }
 }
-pub fn P_InterceptVector(v2: divline_t, v1: divline_t) -> Fixed {
+pub fn p_intercept_vector(v2: Divline, v1: Divline) -> Fixed {
     let den: Fixed = (Fixed(v1.dy >> 8) * v2.dx) - (Fixed(v1.dx >> 8) * v2.dy);
     if den == Fixed(0) {
         return Fixed(0);
@@ -130,7 +130,7 @@ pub struct LineOpening {
 /// The opening of `linedef`. A one-sided line only closes the range: like C, the other
 /// values are then those of the line looked at before.
 #[allow(deprecated)]
-pub fn P_LineOpening(level: &PSetupState, mu: &mut PMaputlState, linedef: LineRef) -> LineOpening {
+pub fn line_opening(level: &PSetupState, mu: &mut PMaputlState, linedef: LineRef) -> LineOpening {
     let open = &mut mu.opening;
     let line = linedef.get(level);
     if line.sidenum[1].is_none() {
@@ -145,9 +145,7 @@ pub fn P_LineOpening(level: &PSetupState, mu: &mut PMaputlState, linedef: LineRe
     open.range = open.top - open.bottom;
     *open
 }
-pub fn P_UnsetThingPosition(g: &mut Sim, thing: MobjRef) {
-    let blockx: i32;
-    let blocky: i32;
+pub fn unset_thing_position(g: &mut Sim, thing: MobjRef) {
     if g.world.thinkers.mobj(thing).flags & MF_NOSECTOR == 0 {
         if !!g.world.thinkers.alive(g.world.thinkers.mobj(thing).snext) {
             g.world
@@ -181,8 +179,10 @@ pub fn P_UnsetThingPosition(g: &mut Sim, thing: MobjRef) {
                 .mobj_mut(g.world.thinkers.mobj(thing).bprev)
                 .bnext = g.world.thinkers.mobj(thing).bnext;
         } else {
-            blockx = (g.world.thinkers.mobj(thing).x - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
-            blocky = (g.world.thinkers.mobj(thing).y - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
+            let blockx: i32 =
+                (g.world.thinkers.mobj(thing).x - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
+            let blocky: i32 =
+                (g.world.thinkers.mobj(thing).y - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
             if blockx >= 0
                 && blockx < g.world.level.bmapwidth
                 && blocky >= 0
@@ -194,19 +194,16 @@ pub fn P_UnsetThingPosition(g: &mut Sim, thing: MobjRef) {
         }
     }
 }
-pub fn P_SetThingPosition(g: &mut Sim, thing: MobjRef) {
-    let sec: SectorRef;
-    let blockx: i32;
-    let blocky: i32;
-    let _link: *mut *mut mobj_t = ::core::ptr::null_mut::<*mut mobj_t>();
-    let ss: SubsectorRef = R_PointInSubsector(
+pub fn set_thing_position(g: &mut Sim, thing: MobjRef) {
+    let _link: *mut *mut MobjState = ::core::ptr::null_mut::<*mut MobjState>();
+    let ss: SubsectorRef = point_in_subsector(
         &g.world.level,
         g.world.thinkers.mobj(thing).x,
         g.world.thinkers.mobj(thing).y,
     );
     g.world.thinkers.mobj_mut(thing).subsector = ss;
     if g.world.thinkers.mobj(thing).flags & MF_NOSECTOR == 0 {
-        sec = ss.get(&g.world.level).sector;
+        let sec: SectorRef = ss.get(&g.world.level).sector;
         g.world.thinkers.mobj_mut(thing).sprev = MobjRef::NONE;
         g.world.thinkers.mobj_mut(thing).snext = sec.get(&g.world.level).thinglist;
         if !!g.world.thinkers.alive(sec.get(&g.world.level).thinglist) {
@@ -218,8 +215,10 @@ pub fn P_SetThingPosition(g: &mut Sim, thing: MobjRef) {
         sec.get_mut(&mut g.world.level).thinglist = thing;
     }
     if g.world.thinkers.mobj(thing).flags & MF_NOBLOCKMAP == 0 {
-        blockx = (g.world.thinkers.mobj(thing).x - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
-        blocky = (g.world.thinkers.mobj(thing).y - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
+        let blockx: i32 =
+            (g.world.thinkers.mobj(thing).x - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
+        let blocky: i32 =
+            (g.world.thinkers.mobj(thing).y - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
         if blockx >= 0
             && blockx < g.world.level.bmapwidth
             && blocky >= 0
@@ -239,18 +238,16 @@ pub fn P_SetThingPosition(g: &mut Sim, thing: MobjRef) {
         }
     }
 }
-pub fn P_BlockLinesIterator(
+pub fn block_lines_iterator(
     g: &mut Sim,
     x: i32,
     y: i32,
     mut func: impl FnMut(&mut Sim, LineRef) -> bool,
 ) -> bool {
-    let mut offset: i32;
-    let mut ld: LineRef;
     if x < 0 || y < 0 || x >= g.world.level.bmapwidth || y >= g.world.level.bmapheight {
         return true;
     }
-    offset = y * g.world.level.bmapwidth + x;
+    let mut offset: i32 = y * g.world.level.bmapwidth + x;
     offset = g
         .world
         .level
@@ -260,7 +257,7 @@ pub fn P_BlockLinesIterator(
         .unwrap_or(-1) as i32;
     let mut list = offset as usize;
     while g.world.level.blockmaplump.get(list).copied().unwrap_or(-1) != -1 {
-        ld = LineRef((g.world.level.blockmaplump[list]) as usize);
+        let ld: LineRef = LineRef((g.world.level.blockmaplump[list]) as usize);
         if ld.get(&g.world.level).validcount != g.world.level.validcount {
             ld.get_mut(&mut g.world.level).validcount = g.world.level.validcount;
             if !func(g, ld) {
@@ -271,17 +268,16 @@ pub fn P_BlockLinesIterator(
     }
     true
 }
-pub fn P_BlockThingsIterator(
+pub fn block_things_iterator(
     g: &mut Sim,
     x: i32,
     y: i32,
     mut func: impl FnMut(&mut Sim, MobjRef) -> bool,
 ) -> bool {
-    let mut mobj: MobjRef;
     if x < 0 || y < 0 || x >= g.world.level.bmapwidth || y >= g.world.level.bmapheight {
         return true;
     }
-    mobj = g.world.level.blocklinks[(y * g.world.level.bmapwidth + x) as usize];
+    let mut mobj: MobjRef = g.world.level.blocklinks[(y * g.world.level.bmapwidth + x) as usize];
     while !mobj.is_none() {
         if !func(g, mobj) {
             return false;
@@ -290,7 +286,7 @@ pub fn P_BlockThingsIterator(
     }
     true
 }
-pub fn PIT_AddLineIntercepts(g: &mut Sim, ld: LineRef) -> bool {
+pub fn visit_add_line_intercepts(g: &mut Sim, ld: LineRef) -> bool {
     let s1: i32;
     let s2: i32;
 
@@ -299,33 +295,35 @@ pub fn PIT_AddLineIntercepts(g: &mut Sim, ld: LineRef) -> bool {
         || g.world.traversal.trace.dx < -FRACUNIT * 16
         || g.world.traversal.trace.dy < -FRACUNIT * 16
     {
-        s1 = P_PointOnDivlineSide(
+        s1 = point_on_divline_side(
             ld.get(&g.world.level).v1.get(&g.world.level).x,
             ld.get(&g.world.level).v1.get(&g.world.level).y,
             g.world.traversal.trace,
         );
-        s2 = P_PointOnDivlineSide(
+        s2 = point_on_divline_side(
             ld.get(&g.world.level).v2.get(&g.world.level).x,
             ld.get(&g.world.level).v2.get(&g.world.level).y,
             g.world.traversal.trace,
         );
     } else {
-        s1 = {
-            let __a0 = g.world.traversal.trace.x;
-            let __a1 = g.world.traversal.trace.y;
-            P_PointOnLineSide(&g.world.level, __a0, __a1, ld)
-        };
-        s2 = {
-            let __a0 = g.world.traversal.trace.x + g.world.traversal.trace.dx;
-            let __a1 = g.world.traversal.trace.y + g.world.traversal.trace.dy;
-            P_PointOnLineSide(&g.world.level, __a0, __a1, ld)
-        };
+        s1 = point_on_line_side(
+            &g.world.level,
+            g.world.traversal.trace.x,
+            g.world.traversal.trace.y,
+            ld,
+        );
+        s2 = point_on_line_side(
+            &g.world.level,
+            g.world.traversal.trace.x + g.world.traversal.trace.dx,
+            g.world.traversal.trace.y + g.world.traversal.trace.dy,
+            ld,
+        );
     }
     if s1 == s2 {
         return true;
     }
-    let dl: divline_t = P_MakeDivline(&g.world.level, ld);
-    let frac: Fixed = P_InterceptVector(g.world.traversal.trace, dl);
+    let dl: Divline = make_divline(&g.world.level, ld);
+    let frac: Fixed = p_intercept_vector(g.world.traversal.trace, dl);
     if frac < Fixed(0) {
         return true;
     }
@@ -334,25 +332,25 @@ pub fn PIT_AddLineIntercepts(g: &mut Sim, ld: LineRef) -> bool {
         return false;
     }
     let n = g.world.traversal.intercepts.len() as i32;
-    let ic = intercept_t {
+    let ic = Intercept {
         frac,
         isaline: true,
-        d: C2RustUnnamed_98e6d6ff {
+        d: InterceptTarget {
             thing: MobjRef::NONE,
             line: ld,
         },
     };
     g.world.traversal.intercepts.push(ic);
-    InterceptsOverrun(g, n, ic);
+    intercepts_overrun(g, n, ic);
     true
 }
-pub fn PIT_AddThingIntercepts(g: &mut Sim, thing: MobjRef) -> bool {
+pub fn visit_add_thing_intercepts(g: &mut Sim, thing: MobjRef) -> bool {
     let x1: Fixed;
     let y1: Fixed;
     let x2: Fixed;
     let y2: Fixed;
 
-    let mut dl: divline_t = divline_t {
+    let mut dl: Divline = Divline {
         x: Fixed(0),
         y: Fixed(0),
         dx: Fixed(0),
@@ -371,8 +369,8 @@ pub fn PIT_AddThingIntercepts(g: &mut Sim, thing: MobjRef) -> bool {
         x2 = g.world.thinkers.mobj(thing).x + g.world.thinkers.mobj(thing).radius;
         y2 = g.world.thinkers.mobj(thing).y + g.world.thinkers.mobj(thing).radius;
     }
-    let s1: i32 = P_PointOnDivlineSide(x1, y1, g.world.traversal.trace);
-    let s2: i32 = P_PointOnDivlineSide(x2, y2, g.world.traversal.trace);
+    let s1: i32 = point_on_divline_side(x1, y1, g.world.traversal.trace);
+    let s2: i32 = point_on_divline_side(x2, y2, g.world.traversal.trace);
     if s1 == s2 {
         return true;
     }
@@ -380,35 +378,34 @@ pub fn PIT_AddThingIntercepts(g: &mut Sim, thing: MobjRef) -> bool {
     dl.y = y1;
     dl.dx = x2 - x1;
     dl.dy = y2 - y1;
-    let frac: Fixed = P_InterceptVector(g.world.traversal.trace, dl);
+    let frac: Fixed = p_intercept_vector(g.world.traversal.trace, dl);
     if frac < Fixed(0) {
         return true;
     }
     let n = g.world.traversal.intercepts.len() as i32;
-    let ic = intercept_t {
+    let ic = Intercept {
         frac,
         isaline: false,
-        d: C2RustUnnamed_98e6d6ff {
+        d: InterceptTarget {
             thing,
             line: LineRef::NONE,
         },
     };
     g.world.traversal.intercepts.push(ic);
-    InterceptsOverrun(g, n, ic);
+    intercepts_overrun(g, n, ic);
     true
 }
-pub fn P_TraverseIntercepts(
+pub fn traverse_intercepts(
     g: &mut Sim,
-    mut func: impl FnMut(&mut Sim, intercept_t) -> bool,
+    mut func: impl FnMut(&mut Sim, Intercept) -> bool,
     maxfrac: Fixed,
 ) -> bool {
     let _count: i32 = 0;
-    let mut dist: Fixed;
     let mut in_0: usize = 0;
     let mut count = g.world.traversal.intercepts.len() as i32;
     while count != 0 {
         count -= 1;
-        dist = Fixed(INT_MAX);
+        let mut dist: Fixed = Fixed(INT_MAX);
         for (k, sc) in g.world.traversal.intercepts.iter().enumerate() {
             if sc.frac < dist {
                 dist = sc.frac;
@@ -467,7 +464,7 @@ const INTERCEPTS_OVERRUN: [(i32, Ovr); 23] = [
     (0, Ovr::None),
 ];
 #[allow(deprecated)]
-fn InterceptsMemoryOverrun(g: &mut Sim, location: i32, value: i32) {
+fn intercepts_memory_overrun(g: &mut Sim, location: i32, value: i32) {
     let mut i = 0usize;
     let mut offset = 0;
     while INTERCEPTS_OVERRUN[i].0 != 0 {
@@ -508,14 +505,14 @@ fn InterceptsMemoryOverrun(g: &mut Sim, location: i32, value: i32) {
         }
     }
 }
-fn InterceptsOverrun(g: &mut Sim, num_intercepts: i32, intercept: intercept_t) {
+fn intercepts_overrun(g: &mut Sim, num_intercepts: i32, intercept: Intercept) {
     if num_intercepts <= MAXINTERCEPTS_ORIGINAL {
         return;
     }
     let location: i32 = (num_intercepts - MAXINTERCEPTS_ORIGINAL - 1) * 12;
-    InterceptsMemoryOverrun(g, location, intercept.frac.0);
-    InterceptsMemoryOverrun(g, location + 4, intercept.isaline as i32);
-    InterceptsMemoryOverrun(
+    intercepts_memory_overrun(g, location, intercept.frac.0);
+    intercepts_memory_overrun(g, location + 4, intercept.isaline as i32);
+    intercepts_memory_overrun(
         g,
         location + 8,
         if intercept.isaline {
@@ -525,22 +522,18 @@ fn InterceptsOverrun(g: &mut Sim, num_intercepts: i32, intercept: intercept_t) {
         },
     );
 }
-pub fn P_PathTraverse(
+pub fn path_traverse(
     g: &mut Sim,
     mut x1: Fixed,
     mut y1: Fixed,
     mut x2: Fixed,
     mut y2: Fixed,
     flags: i32,
-    trav: impl FnMut(&mut Sim, intercept_t) -> bool,
+    trav: impl FnMut(&mut Sim, Intercept) -> bool,
 ) -> bool {
     let xstep: Fixed;
     let ystep: Fixed;
     let mut partial: Fixed;
-    let mut xintercept: Fixed;
-    let mut yintercept: Fixed;
-    let mut mapx: i32;
-    let mut mapy: i32;
     let mapxstep: i32;
     let mapystep: i32;
     g.world.traversal.earlyout = (flags & PT_EARLYOUT) != 0;
@@ -577,7 +570,7 @@ pub fn P_PathTraverse(
         partial = FRACUNIT;
         ystep = 256 * FRACUNIT;
     }
-    yintercept = y1.sar(MAPBTOFRAC) + (partial * ystep);
+    let mut yintercept: Fixed = y1.sar(MAPBTOFRAC) + (partial * ystep);
     if yt2 > yt1 {
         mapystep = 1;
         partial = FRACUNIT - (y1.sar(MAPBTOFRAC) & (FRACUNIT - Fixed(1)));
@@ -591,15 +584,17 @@ pub fn P_PathTraverse(
         partial = FRACUNIT;
         xstep = 256 * FRACUNIT;
     }
-    xintercept = x1.sar(MAPBTOFRAC) + (partial * xstep);
-    mapx = xt1.0;
-    mapy = yt1.0;
+    let mut xintercept: Fixed = x1.sar(MAPBTOFRAC) + (partial * xstep);
+    let mut mapx: i32 = xt1.0;
+    let mut mapy: i32 = yt1.0;
     for _ in 0..64 {
-        if flags & PT_ADDLINES != 0 && !P_BlockLinesIterator(g, mapx, mapy, PIT_AddLineIntercepts) {
+        if flags & PT_ADDLINES != 0
+            && !block_lines_iterator(g, mapx, mapy, visit_add_line_intercepts)
+        {
             return false;
         }
         if flags & PT_ADDTHINGS != 0
-            && !P_BlockThingsIterator(g, mapx, mapy, PIT_AddThingIntercepts)
+            && !block_things_iterator(g, mapx, mapy, visit_add_thing_intercepts)
         {
             return false;
         }
@@ -614,14 +609,14 @@ pub fn P_PathTraverse(
             mapy += mapystep;
         }
     }
-    P_TraverseIntercepts(g, trav, FRACUNIT)
+    traverse_intercepts(g, trav, FRACUNIT)
 }
 
 pub struct PMaputlState {
-    pub intercepts: Vec<intercept_t>,
-    pub trace: divline_t,
+    pub intercepts: Vec<Intercept>,
+    pub trace: Divline,
     pub earlyout: bool,
-    /// The last line opening; use the value `P_LineOpening` returns instead.
+    /// The last line opening; use the value `line_opening` returns instead.
     #[deprecated(
         note = "C compatibility: one-sided lines and the intercepts overrun see the previous values"
     )]
@@ -638,7 +633,7 @@ impl PMaputlState {
                 lowfloor: Fixed(0),
             },
             intercepts: Vec::new(),
-            trace: divline_t {
+            trace: Divline {
                 x: Fixed(0),
                 y: Fixed(0),
                 dx: Fixed(0),
@@ -648,3 +643,8 @@ impl PMaputlState {
         }
     }
 }
+
+pub const MAPBLOCKSIZE: Fixed = Fixed::from_int(MAPBLOCKUNITS);
+pub const MAPBTOFRAC: i32 = MAPBLOCKSHIFT - FRACBITS;
+pub const MAXINTERCEPTS_ORIGINAL: i32 = 128;
+pub const PT_EARLYOUT: i32 = 4;

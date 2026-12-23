@@ -1,14 +1,14 @@
 //! Single-player stub of the netgame layer: game settings and tic commands (C: d_net.c).
-use crate::d_loop::{D_InitNetGame, D_RegisterLoopCallbacks, D_StartNetGame};
-use crate::d_main::{D_DoAdvanceDemo, D_ProcessEvents};
-use crate::g_game::{G_BuildTiccmd, G_CheckDemoStatus, G_Ticker};
-use crate::m_menu::M_Ticker;
+use crate::d_loop::{init_net_game, register_loop_callbacks, start_net_game};
+use crate::d_main::{do_advance_demo, process_events};
+use crate::g_game::{build_ticcmd, check_demo_status, g_ticker};
+use crate::m_menu::m_ticker;
 use crate::types::*;
 
 use crate::game::GameState;
-use crate::w_checksum::W_Checksum;
-use crate::w_wad::W_CheckNumForName;
-fn PlayerQuitGame(g: &mut GameState, player_num: usize) {
+use crate::w_checksum::checksum_2;
+use crate::w_wad::check_num_for_name;
+fn player_quit_game(g: &mut GameState, player_num: usize) {
     let exitmsg = ::alloc::format!(
         "Player {} left the game",
         ((b'1' as u32).wrapping_add(player_num as u32) as u8) as char
@@ -16,27 +16,26 @@ fn PlayerQuitGame(g: &mut GameState, player_num: usize) {
     g.world.roster.playeringame[player_num] = false;
     g.world.roster.players[g.rules.consoleplayer].message = Some(crate::cstr::intern(g, &exitmsg));
     if g.demo.demorecording {
-        G_CheckDemoStatus(g);
+        check_demo_status(g);
     }
 }
-fn RunTic(g: &mut GameState, set: &ticcmd_set_t) {
+fn run_tic(g: &mut GameState, set: &TiccmdSet) {
     for i in 0..MAXPLAYERS {
         if !g.demo.demoplayback && g.world.roster.playeringame[i] && !set.ingame[i] {
-            PlayerQuitGame(g, i);
+            player_quit_game(g, i);
         }
     }
     g.d_net.netcmds.copy_from_slice(&set.cmds[..MAXPLAYERS]);
     if g.d_main.advancedemo {
-        D_DoAdvanceDemo(g);
+        do_advance_demo(g);
     }
-    G_Ticker(g);
+    g_ticker(g);
 }
-fn LoadGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
-    let mut i: u32;
+fn load_game_settings(g: &mut GameState, settings: &mut NetGamesettings) {
     g.rules.deathmatch = settings.deathmatch;
     g.d_main.startepisode = settings.episode;
     g.d_main.startmap = settings.map;
-    g.d_main.startskill = skill_t::from_i32(settings.skill);
+    g.d_main.startskill = Skill::from_i32(settings.skill);
     g.d_main.startloadgame = settings.loadgame;
     g.demo.lowres_turn = (settings.lowres_turn) != 0;
     g.d_main.nomonsters = (settings.nomonsters) != 0;
@@ -47,13 +46,11 @@ fn LoadGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
     if g.demo.lowres_turn {
         host_println!(g, "NOTE: Turning resolution is reduced; this is probably because there is a client recording a Vanilla demo.");
     }
-    i = 0_u32;
-    while i < MAXPLAYERS as u32 {
+    for i in 0_u32..MAXPLAYERS as u32 {
         g.world.roster.playeringame[i as usize] = i < settings.num_players as u32;
-        i = i.wrapping_add(1);
     }
 }
-fn SaveGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
+fn save_game_settings(g: &mut GameState, settings: &mut NetGamesettings) {
     settings.deathmatch = g.rules.deathmatch;
     settings.episode = g.d_main.startepisode;
     settings.map = g.d_main.startmap;
@@ -66,17 +63,17 @@ fn SaveGameSettings(g: &mut GameState, settings: &mut net_gamesettings_t) {
     settings.timelimit = g.rules.timelimit;
     settings.lowres_turn = (g.config.record.is_some() && !g.config.longtics) as i32;
 }
-fn InitConnectData(g: &mut GameState, connect_data: &mut net_connect_data_t) {
+fn init_connect_data(g: &mut GameState, connect_data: &mut NetConnectData) {
     connect_data.max_players = MAXPLAYERS as i32;
     connect_data.drone = false;
     connect_data.gamemode = g.doomstat.gamemode as i32;
     connect_data.gamemission = g.doomstat.gamemission as i32;
     connect_data.lowres_turn = (g.config.record.is_some() && !g.config.longtics) as i32;
-    connect_data.wad_sha1sum = W_Checksum(g);
-    connect_data.is_freedoom = (W_CheckNumForName(&g.w_wad, "FREEDOOM") >= 0) as i32;
+    connect_data.wad_sha1sum = checksum_2(g);
+    connect_data.is_freedoom = (check_num_for_name(&g.w_wad, "FREEDOOM") >= 0) as i32;
 }
-pub fn D_ConnectNetGame(g: &mut GameState) {
-    let mut connect_data: net_connect_data_t = net_connect_data_t {
+pub fn connect_net_game(g: &mut GameState) {
+    let mut connect_data: NetConnectData = NetConnectData {
         gamemode: 0,
         gamemission: 0,
         lowres_turn: 0,
@@ -86,11 +83,11 @@ pub fn D_ConnectNetGame(g: &mut GameState) {
         wad_sha1sum: [0; 20],
         player_class: 0,
     };
-    InitConnectData(g, &mut connect_data);
-    g.rules.netgame = D_InitNetGame(g, &mut connect_data);
+    init_connect_data(g, &mut connect_data);
+    g.rules.netgame = init_net_game(g, &mut connect_data);
 }
-pub fn D_CheckNetGame(g: &mut GameState) {
-    let mut settings: net_gamesettings_t = net_gamesettings_t {
+pub fn check_net_game(g: &mut GameState) {
+    let mut settings: NetGamesettings = NetGamesettings {
         ticdup: 0,
         extratics: 0,
         deathmatch: 0,
@@ -114,11 +111,11 @@ pub fn D_CheckNetGame(g: &mut GameState) {
     }
     {
         let li = g.d_net.doom_loop_interface;
-        D_RegisterLoopCallbacks(g, li);
+        register_loop_callbacks(g, li);
     };
-    SaveGameSettings(g, &mut settings);
-    D_StartNetGame(g, &mut settings, None);
-    LoadGameSettings(g, &mut settings);
+    save_game_settings(g, &mut settings);
+    start_net_game(g, &mut settings, None);
+    load_game_settings(g, &mut settings);
     host_println!(
         g,
         "startskill {} deathmatch: {} startmap: {} startepisode: {}",
@@ -144,19 +141,19 @@ pub fn D_CheckNetGame(g: &mut GameState) {
 }
 
 pub struct DNetState {
-    pub netcmds: [ticcmd_t; MAXPLAYERS],
-    pub doom_loop_interface: loop_interface_t,
+    pub netcmds: [Ticcmd; MAXPLAYERS],
+    pub doom_loop_interface: LoopInterface,
 }
 impl DNetState {
     pub const fn new() -> Self {
         Self {
-            netcmds: [ticcmd_t::zeroed(); MAXPLAYERS],
+            netcmds: [Ticcmd::zeroed(); MAXPLAYERS],
             doom_loop_interface: {
-                loop_interface_t {
-                    ProcessEvents: D_ProcessEvents,
-                    BuildTiccmd: G_BuildTiccmd,
-                    RunTic,
-                    RunMenu: M_Ticker,
+                LoopInterface {
+                    process_events_hook: process_events,
+                    build_ticcmd_hook: build_ticcmd,
+                    run_tic,
+                    run_menu: m_ticker,
                 }
             },
         }

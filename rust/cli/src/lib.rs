@@ -89,7 +89,7 @@ pub fn parse(args: &[String]) -> Result<Config, String> {
         c.demo = Some(demo_file(p, true)?);
     }
     c.record = arg("-record").map(String::from);
-    c.skill = arg("-skill").map(|s| skill_t::from_i32(first_digit(s) - 1));
+    c.skill = arg("-skill").map(|s| Skill::from_i32(first_digit(s) - 1));
     c.episode = arg("-episode").map(|s| level_number(first_digit(s)));
     if let Some(i) = find("-warp", 1) {
         let second = args.get(i + 2).map_or(1, |s| first_digit(s));
@@ -99,9 +99,9 @@ pub fn parse(args: &[String]) -> Result<Config, String> {
     c.pack = match arg("-pack") {
         None => None,
         Some(p) => Some(match p.to_ascii_lowercase().as_str() {
-            "doom2" => doom2,
-            "tnt" => pack_tnt,
-            "plutonia" => pack_plut,
+            "doom2" => Doom2,
+            "tnt" => PackTnt,
+            "plutonia" => PackPlut,
             _ => {
                 return Err(format!(
                     "Unknown mission pack name: {} (doom2, tnt, plutonia)",
@@ -113,15 +113,15 @@ pub fn parse(args: &[String]) -> Result<Config, String> {
     c.gameversion = match arg("-gameversion") {
         None => None,
         Some(v) => Some(match v {
-            "1.666" => exe_doom_1_666,
-            "1.7" => exe_doom_1_7,
-            "1.8" => exe_doom_1_8,
-            "1.9" => exe_doom_1_9,
-            "hacx" => exe_hacx,
-            "ultimate" => exe_ultimate,
-            "final" => exe_final,
-            "final2" => exe_final2,
-            "chex" => exe_chex,
+            "1.666" => ExeDoom1_666,
+            "1.7" => ExeDoom1_7,
+            "1.8" => ExeDoom1_8,
+            "1.9" => ExeDoom1_9,
+            "hacx" => ExeHacx,
+            "ultimate" => ExeUltimate,
+            "final" => ExeFinal,
+            "final2" => ExeFinal2,
+            "chex" => ExeChex,
             _ => return Err(format!("Unknown game version '{}'", v)),
         }),
     };
