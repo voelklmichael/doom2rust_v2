@@ -92,15 +92,15 @@ pub fn AM_findMinMaxBoundaries(g: &mut Overlay) {
     g.ui.automap.max_y = Fixed(-INT_MAX);
     g.ui.automap.max_x = g.ui.automap.max_y;
     for i in 0..g.world.level.numvertexes {
-        if g.world.level.vertexes[(i) as usize].x < g.ui.automap.min_x {
-            g.ui.automap.min_x = g.world.level.vertexes[(i) as usize].x;
-        } else if g.world.level.vertexes[(i) as usize].x > g.ui.automap.max_x {
-            g.ui.automap.max_x = g.world.level.vertexes[(i) as usize].x;
+        if g.world.level.vertexes[i].x < g.ui.automap.min_x {
+            g.ui.automap.min_x = g.world.level.vertexes[i].x;
+        } else if g.world.level.vertexes[i].x > g.ui.automap.max_x {
+            g.ui.automap.max_x = g.world.level.vertexes[i].x;
         }
-        if g.world.level.vertexes[(i) as usize].y < g.ui.automap.min_y {
-            g.ui.automap.min_y = g.world.level.vertexes[(i) as usize].y;
-        } else if g.world.level.vertexes[(i) as usize].y > g.ui.automap.max_y {
-            g.ui.automap.max_y = g.world.level.vertexes[(i) as usize].y;
+        if g.world.level.vertexes[i].y < g.ui.automap.min_y {
+            g.ui.automap.min_y = g.world.level.vertexes[i].y;
+        } else if g.world.level.vertexes[i].y > g.ui.automap.max_y {
+            g.ui.automap.max_y = g.world.level.vertexes[i].y;
         }
     }
     g.ui.automap.max_w = g.ui.automap.max_x - g.ui.automap.min_x;
@@ -704,22 +704,20 @@ pub fn AM_drawWalls(g: &mut Overlay) {
         },
     };
     for i in 0..g.world.level.numlines {
-        l.a.x = (g.world.level.lines[(i) as usize].v1).get(&g.world.level).x;
-        l.a.y = (g.world.level.lines[(i) as usize].v1).get(&g.world.level).y;
-        l.b.x = (g.world.level.lines[(i) as usize].v2).get(&g.world.level).x;
-        l.b.y = (g.world.level.lines[(i) as usize].v2).get(&g.world.level).y;
-        if g.ui.automap.cheating != 0 || g.world.level.lines[(i) as usize].flags & ML_MAPPED != 0 {
-            if !(g.world.level.lines[(i) as usize].flags & LINE_NEVERSEE != 0
-                && g.ui.automap.cheating == 0)
-            {
-                if g.world.level.lines[(i) as usize].backsector.is_none() {
+        l.a.x = (g.world.level.lines[i].v1).get(&g.world.level).x;
+        l.a.y = (g.world.level.lines[i].v1).get(&g.world.level).y;
+        l.b.x = (g.world.level.lines[i].v2).get(&g.world.level).x;
+        l.b.y = (g.world.level.lines[i].v2).get(&g.world.level).y;
+        if g.ui.automap.cheating != 0 || g.world.level.lines[i].flags & ML_MAPPED != 0 {
+            if !(g.world.level.lines[i].flags & LINE_NEVERSEE != 0 && g.ui.automap.cheating == 0) {
+                if g.world.level.lines[i].backsector.is_none() {
                     {
                         let __a1 = WALLCOLORS + g.ui.automap.lightlev;
                         AM_drawMline(g, &l, __a1);
                     };
-                } else if g.world.level.lines[(i) as usize].special == 39 {
+                } else if g.world.level.lines[i].special == 39 {
                     AM_drawMline(g, &l, WALLCOLORS + WALLRANGE / 2);
-                } else if g.world.level.lines[(i) as usize].flags & ML_SECRET != 0 {
+                } else if g.world.level.lines[i].flags & ML_SECRET != 0 {
                     if g.ui.automap.cheating != 0 {
                         {
                             let __a1 = SECRETWALLCOLORS + g.ui.automap.lightlev;
@@ -731,10 +729,10 @@ pub fn AM_drawWalls(g: &mut Overlay) {
                             AM_drawMline(g, &l, __a1);
                         };
                     }
-                } else if (g.world.level.lines[(i) as usize].backsector)
+                } else if (g.world.level.lines[i].backsector)
                     .get(&g.world.level)
                     .floorheight
-                    != (g.world.level.lines[(i) as usize].frontsector)
+                    != (g.world.level.lines[i].frontsector)
                         .get(&g.world.level)
                         .floorheight
                 {
@@ -742,10 +740,10 @@ pub fn AM_drawWalls(g: &mut Overlay) {
                         let __a1 = FDWALLCOLORS + g.ui.automap.lightlev;
                         AM_drawMline(g, &l, __a1);
                     };
-                } else if (g.world.level.lines[(i) as usize].backsector)
+                } else if (g.world.level.lines[i].backsector)
                     .get(&g.world.level)
                     .ceilingheight
-                    != (g.world.level.lines[(i) as usize].frontsector)
+                    != (g.world.level.lines[i].frontsector)
                         .get(&g.world.level)
                         .ceilingheight
                 {
@@ -761,7 +759,7 @@ pub fn AM_drawWalls(g: &mut Overlay) {
                 }
             }
         } else if g.world.roster.players[g.ui.automap.plr].powers[pw_allmap] != 0
-            && g.world.level.lines[(i) as usize].flags & LINE_NEVERSEE == 0
+            && g.world.level.lines[i].flags & LINE_NEVERSEE == 0
         {
             AM_drawMline(g, &l, GRAYS + 3);
         }
@@ -893,7 +891,7 @@ pub fn AM_drawPlayers(g: &mut GameState) {
 pub fn AM_drawThings(g: &mut Overlay, colors: i32) {
     let mut t: MobjRef;
     for i in 0..g.world.level.numsectors {
-        t = g.world.level.sectors[(i) as usize].thinglist;
+        t = g.world.level.sectors[i].thinglist;
         while !t.is_none() {
             let thintriangle_guy = THINTRIANGLE_GUY;
             {

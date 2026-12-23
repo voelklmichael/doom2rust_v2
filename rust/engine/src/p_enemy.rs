@@ -38,7 +38,7 @@ pub fn P_RecursiveSound(g: &mut Sim, target: MobjRef, sec: SectorRef, soundblock
     sec.get_mut(&mut g.world.level).soundtraversed = soundblocks + 1;
     sec.get_mut(&mut g.world.level).soundtarget = target;
     for i in 0..sec.get(&g.world.level).linecount {
-        check = sec.line(&g.world.level, (i) as usize);
+        check = sec.line(&g.world.level, i);
         if check.get(&g.world.level).flags & ML_TWOSIDED != 0 {
             let open = P_LineOpening(&g.world.level, &mut g.world.traversal, check);
             if open.range > Fixed(0) {

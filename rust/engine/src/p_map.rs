@@ -983,7 +983,7 @@ fn SpechitOverrun(g: &mut Sim, clip: &mut Clip, ld: LineRef) {
     if g.world.movement.baseaddr == 0_u32 {
         g.world.movement.baseaddr = DEFAULT_SPECHIT_MAGIC as u32;
     }
-    let addr: u32 = (g.world.movement.baseaddr as i64 + ld.0 * 0x3e_i64) as u32;
+    let addr: u32 = (g.world.movement.baseaddr as i64 + ld.0 as i64 * 0x3e) as u32;
     match clip.numspechit {
         9..=12 => {
             clip.bbox[(clip.numspechit - 9) as usize] = Fixed((addr) as i32);

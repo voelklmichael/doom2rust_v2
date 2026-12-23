@@ -87,23 +87,17 @@ pub fn P_InitPicAnims(g: &mut Sim) {
         i += 1;
     }
 }
-pub fn getSide(g: &mut Sim, currentSector: i32, line: i32, side: i32) -> SideRef {
-    let l = g.world.level.sector_lines[currentSector as usize][line as usize]
-        .get(&g.world.level)
-        .side(side as usize);
-    SideRef(l as i64)
+pub fn getSide(g: &mut Sim, sector: SectorRef, line: usize, side: usize) -> SideRef {
+    let line = sector.line(&g.world.level, line);
+    SideRef(line.get(&g.world.level).side(side))
 }
-pub fn getSector(g: &mut Sim, currentSector: i32, line: i32, side: i32) -> SectorRef {
-    let l = g.world.level.sector_lines[currentSector as usize][line as usize]
-        .get(&g.world.level)
-        .side(side as usize);
-    g.world.level.sides[l].sector
+pub fn getSector(g: &mut Sim, sector: SectorRef, line: usize, side: usize) -> SectorRef {
+    let side = getSide(g, sector, line, side);
+    side.get(&g.world.level).sector
 }
-pub fn twoSided(g: &mut Sim, sector: i32, line: i32) -> i32 {
-    g.world.level.sector_lines[sector as usize][line as usize]
-        .get(&g.world.level)
-        .flags
-        & ML_TWOSIDED
+pub fn twoSided(g: &mut Sim, sector: SectorRef, line: usize) -> i32 {
+    let line = sector.line(&g.world.level, line);
+    line.get(&g.world.level).flags & ML_TWOSIDED
 }
 pub fn getNextSector(g: &mut Sim, line: LineRef, sec: SectorRef) -> SectorRef {
     if line.get(&g.world.level).flags & ML_TWOSIDED == 0 {
@@ -119,7 +113,7 @@ pub fn P_FindLowestFloorSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     let mut other: SectorRef;
     let mut floor: Fixed = sec.get(&g.world.level).floorheight;
     for i in 0..sec.get(&g.world.level).linecount {
-        check = sec.line(&g.world.level, (i) as usize);
+        check = sec.line(&g.world.level, i);
         other = getNextSector(g, check, sec);
         if !other.is_none() && other.get(&g.world.level).floorheight < floor {
             floor = other.get(&g.world.level).floorheight;
@@ -132,7 +126,7 @@ pub fn P_FindHighestFloorSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     let mut other: SectorRef;
     let mut floor: Fixed = -Fixed(500) * FRACUNIT.0;
     for i in 0..sec.get(&g.world.level).linecount {
-        check = sec.line(&g.world.level, (i) as usize);
+        check = sec.line(&g.world.level, i);
         other = getNextSector(g, check, sec);
         if !other.is_none() && other.get(&g.world.level).floorheight > floor {
             floor = other.get(&g.world.level).floorheight;
@@ -141,7 +135,7 @@ pub fn P_FindHighestFloorSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     floor
 }
 pub fn P_FindNextHighestFloor(g: &mut Sim, sec: SectorRef, currentheight: i32) -> Fixed {
-    let mut i: i32;
+    let mut i: usize;
     let mut h: i32;
     let mut min: i32;
     let mut check: LineRef;
@@ -151,7 +145,7 @@ pub fn P_FindNextHighestFloor(g: &mut Sim, sec: SectorRef, currentheight: i32) -
     i = 0;
     h = 0;
     while i < sec.get(&g.world.level).linecount {
-        check = sec.line(&g.world.level, (i) as usize);
+        check = sec.line(&g.world.level, i);
         other = getNextSector(g, check, sec);
         if !other.is_none() && other.get(&g.world.level).floorheight > height {
             if h == MAX_ADJOINING_SECTORS + 1 {
@@ -180,7 +174,7 @@ pub fn P_FindLowestCeilingSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     let mut other: SectorRef;
     let mut height: Fixed = Fixed(INT_MAX);
     for i in 0..sec.get(&g.world.level).linecount {
-        check = sec.line(&g.world.level, (i) as usize);
+        check = sec.line(&g.world.level, i);
         other = getNextSector(g, check, sec);
         if !other.is_none() && other.get(&g.world.level).ceilingheight < height {
             height = other.get(&g.world.level).ceilingheight;
@@ -193,7 +187,7 @@ pub fn P_FindHighestCeilingSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     let mut other: SectorRef;
     let mut height: Fixed = Fixed(0);
     for i in 0..sec.get(&g.world.level).linecount {
-        check = sec.line(&g.world.level, (i) as usize);
+        check = sec.line(&g.world.level, i);
         other = getNextSector(g, check, sec);
         if !other.is_none() && other.get(&g.world.level).ceilingheight > height {
             height = other.get(&g.world.level).ceilingheight;
@@ -201,16 +195,17 @@ pub fn P_FindHighestCeilingSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     }
     height
 }
-pub fn P_FindSectorFromLineTag(g: &mut Sim, line: LineRef, start: i32) -> i32 {
-    let mut i: i32;
-    i = start + 1;
-    while i < g.world.level.numsectors {
-        if g.world.level.sectors[(i) as usize].tag == line.get(&g.world.level).tag {
-            return i;
-        }
-        i += 1;
-    }
-    -1
+/// The first sector after `after` with the tag of `line`.
+pub fn P_FindSectorFromLineTag(
+    g: &mut Sim,
+    line: LineRef,
+    after: Option<SectorRef>,
+) -> Option<SectorRef> {
+    let tag = line.get(&g.world.level).tag;
+    let start = after.map_or(0, |sector| sector.0 + 1);
+    (start..g.world.level.numsectors)
+        .find(|&i| g.world.level.sectors[i].tag == tag)
+        .map(SectorRef)
 }
 pub fn P_FindMinSurroundingLight(g: &mut Sim, sector: SectorRef, max: i32) -> i32 {
     let mut min: i32;
@@ -218,7 +213,7 @@ pub fn P_FindMinSurroundingLight(g: &mut Sim, sector: SectorRef, max: i32) -> i3
     let mut check: SectorRef;
     min = max;
     for i in 0..sector.get(&g.world.level).linecount {
-        line = sector.line(&g.world.level, (i) as usize);
+        line = sector.line(&g.world.level, i);
         check = getNextSector(g, line, sector);
         if !check.is_none() && (check.get(&g.world.level).lightlevel as i32) < min {
             min = check.get(&g.world.level).lightlevel;
@@ -228,7 +223,7 @@ pub fn P_FindMinSurroundingLight(g: &mut Sim, sector: SectorRef, max: i32) -> i3
 }
 pub fn P_CrossSpecialLine(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) {
     let mut ok: i32;
-    let line: LineRef = LineRef(linenum as i64);
+    let line: LineRef = LineRef(linenum as usize);
     if g.world.thinkers.mobj(thing).player.is_none() {
         match g.world.thinkers.mobj(thing).type_0 {
             MT_ROCKET | MT_PLASMA | MT_BFG | MT_TROOPSHOT | MT_HEADSHOT | MT_BRUISERSHOT => return,
@@ -708,20 +703,20 @@ pub fn EV_DoDonut(g: &mut Sim, line: LineRef) -> i32 {
     let mut s1: SectorRef;
     let mut s2: SectorRef;
     let mut s3: SectorRef;
-    let mut secnum: i32;
+    let mut secnum: Option<SectorRef>;
     let mut rtn: i32;
-    let mut i: i32;
+    let mut i: usize;
     let mut floor: SpecialRef;
     let mut s3_floorheight: Fixed;
     let mut s3_floorpic: i32;
-    secnum = -1;
+    secnum = None;
     rtn = 0;
     loop {
         secnum = P_FindSectorFromLineTag(g, line, secnum);
-        if secnum < 0 {
+        let Some(found) = secnum else {
             break;
-        }
-        s1 = SectorRef(secnum as i64);
+        };
+        s1 = found;
         if !s1.get(&g.world.level).specialdata.is_none() {
             continue;
         }
@@ -733,10 +728,7 @@ pub fn EV_DoDonut(g: &mut Sim, line: LineRef) -> i32 {
         } else {
             i = 0;
             while i < s2.get(&g.world.level).linecount {
-                s3 = s2
-                    .line(&g.world.level, (i) as usize)
-                    .get(&g.world.level)
-                    .backsector;
+                s3 = s2.line(&g.world.level, i).get(&g.world.level).backsector;
                 if s3 == s1 {
                     i += 1;
                 } else {
@@ -774,7 +766,7 @@ pub fn EV_DoDonut(g: &mut Sim, line: LineRef) -> i32 {
 }
 pub fn P_SpawnSpecials(g: &mut Sim) {
     let mut sector: SectorRef;
-    let mut i: i32;
+    let mut i: usize;
     if g.rules.timelimit > 0 && g.rules.deathmatch != 0 {
         g.world.specials.levelTimer = true;
         g.world.specials.levelTimeCount = g.rules.timelimit * 60 * TICRATE;
@@ -828,12 +820,12 @@ pub fn P_SpawnSpecials(g: &mut Sim) {
     }
     g.world.specials.numlinespecials = 0_i16;
     for i in 0..g.world.level.numlines {
-        if g.world.level.lines[(i) as usize].special == 48 {
+        if g.world.level.lines[i].special == 48 {
             if g.world.specials.numlinespecials as i32 >= MAXLINEANIMS {
                 panic!("Too many scrolling wall linedefs! (Vanilla limit is 64)");
             }
             g.world.specials.linespeciallist[g.world.specials.numlinespecials as usize] =
-                LineRef(i as i64);
+                LineRef(i);
             g.world.specials.numlinespecials += 1;
         }
     }

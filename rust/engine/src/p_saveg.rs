@@ -367,7 +367,7 @@ fn saveg_write_player_t(g: &mut GameState, str: &player_t) {
 fn saveg_read_ceiling_t(g: &mut GameState, str: &mut ceiling_t) {
     str.type_0 = ceiling_e::from_i32(saveg_read32(g));
     let sector: i32 = saveg_read32(g);
-    str.sector = SectorRef(sector as i64);
+    str.sector = SectorRef(sector as usize);
     str.bottomheight = Fixed(saveg_read32(g));
     str.topheight = Fixed(saveg_read32(g));
     str.speed = Fixed(saveg_read32(g));
@@ -393,7 +393,7 @@ fn saveg_write_ceiling_t(g: &mut GameState, str: &ceiling_t) {
 fn saveg_read_vldoor_t(g: &mut GameState, str: &mut vldoor_t) {
     str.type_0 = vldoor_e::from_i32(saveg_read32(g));
     let sector: i32 = saveg_read32(g);
-    str.sector = SectorRef(sector as i64);
+    str.sector = SectorRef(sector as usize);
     str.topheight = Fixed(saveg_read32(g));
     str.speed = Fixed(saveg_read32(g));
     str.direction = saveg_read32(g);
@@ -416,7 +416,7 @@ fn saveg_read_floormove_t(g: &mut GameState, str: &mut floormove_t) {
     str.type_0 = floor_e::from_i32(saveg_read32(g));
     str.crush = (saveg_read32(g)) != 0;
     let sector: i32 = saveg_read32(g);
-    str.sector = SectorRef(sector as i64);
+    str.sector = SectorRef(sector as usize);
     str.direction = saveg_read32(g);
     str.newspecial = saveg_read32(g);
     str.texture = saveg_read16i(g);
@@ -438,7 +438,7 @@ fn saveg_write_floormove_t(g: &mut GameState, str: &floormove_t) {
 }
 fn saveg_read_plat_t(g: &mut GameState, str: &mut plat_t) {
     let sector: i32 = saveg_read32(g);
-    str.sector = SectorRef(sector as i64);
+    str.sector = SectorRef(sector as usize);
     str.speed = Fixed(saveg_read32(g));
     str.low = Fixed(saveg_read32(g));
     str.high = Fixed(saveg_read32(g));
@@ -468,7 +468,7 @@ fn saveg_write_plat_t(g: &mut GameState, str: &plat_t) {
 }
 fn saveg_read_lightflash_t(g: &mut GameState, str: &mut lightflash_t) {
     let sector: i32 = saveg_read32(g);
-    str.sector = SectorRef(sector as i64);
+    str.sector = SectorRef(sector as usize);
     str.count = saveg_read32(g);
     str.maxlight = saveg_read32(g);
     str.minlight = saveg_read32(g);
@@ -488,7 +488,7 @@ fn saveg_write_lightflash_t(g: &mut GameState, str: &lightflash_t) {
 }
 fn saveg_read_strobe_t(g: &mut GameState, str: &mut strobe_t) {
     let sector: i32 = saveg_read32(g);
-    str.sector = SectorRef(sector as i64);
+    str.sector = SectorRef(sector as usize);
     str.count = saveg_read32(g);
     str.minlight = saveg_read32(g);
     str.maxlight = saveg_read32(g);
@@ -508,7 +508,7 @@ fn saveg_write_strobe_t(g: &mut GameState, str: &strobe_t) {
 }
 fn saveg_read_glow_t(g: &mut GameState, str: &mut glow_t) {
     let sector: i32 = saveg_read32(g);
-    str.sector = SectorRef(sector as i64);
+    str.sector = SectorRef(sector as usize);
     str.minlight = saveg_read32(g);
     str.maxlight = saveg_read32(g);
     str.direction = saveg_read32(g);
@@ -634,7 +634,7 @@ pub fn P_UnArchivePlayers(g: &mut GameState) {
     }
 }
 pub fn P_ArchiveWorld(g: &mut GameState) {
-    for i in 0..g.world.level.numsectors as usize {
+    for i in 0..g.world.level.numsectors {
         let sec = g.world.level.sectors[i];
         saveg_write16(g, (sec.floorheight >> FRACBITS) as i16);
         saveg_write16(g, (sec.ceilingheight >> FRACBITS) as i16);
@@ -644,7 +644,7 @@ pub fn P_ArchiveWorld(g: &mut GameState) {
         saveg_write16i(g, sec.special);
         saveg_write16i(g, sec.tag);
     }
-    for i in 0..g.world.level.numlines as usize {
+    for i in 0..g.world.level.numlines {
         let li = g.world.level.lines[i];
         saveg_write16i(g, li.flags);
         saveg_write16i(g, li.special);
@@ -662,7 +662,7 @@ pub fn P_ArchiveWorld(g: &mut GameState) {
     }
 }
 pub fn P_UnArchiveWorld(g: &mut GameState) {
-    for i in 0..g.world.level.numsectors as usize {
+    for i in 0..g.world.level.numsectors {
         let floorheight = (saveg_read16(g) as i32) << FRACBITS;
         let ceilingheight = (saveg_read16(g) as i32) << FRACBITS;
         let floorpic = saveg_read16i(g);
@@ -681,7 +681,7 @@ pub fn P_UnArchiveWorld(g: &mut GameState) {
         sec.specialdata = SpecialRef::NONE;
         sec.soundtarget = MobjRef::NONE;
     }
-    for i in 0..g.world.level.numlines as usize {
+    for i in 0..g.world.level.numlines {
         let flags = saveg_read16i(g);
         let special = saveg_read16i(g);
         let tag = saveg_read16i(g);

@@ -112,15 +112,15 @@ pub fn P_SpawnStrobeFlash(g: &mut Sim, sector: SectorRef, fastOrSlow: i32, inSyn
     };
 }
 pub fn EV_StartLightStrobing(g: &mut Sim, line: LineRef) {
-    let mut secnum: i32;
+    let mut secnum: Option<SectorRef>;
     let mut sec: SectorRef;
-    secnum = -1;
+    secnum = None;
     loop {
         secnum = P_FindSectorFromLineTag(g, line, secnum);
-        if secnum < 0 {
+        let Some(found) = secnum else {
             break;
-        }
-        sec = SectorRef(secnum as i64);
+        };
+        sec = found;
         if !sec.get(&g.world.level).specialdata.is_none() {
             continue;
         }
@@ -128,7 +128,7 @@ pub fn EV_StartLightStrobing(g: &mut Sim, line: LineRef) {
     }
 }
 pub fn EV_TurnTagLightsOff(g: &mut Sim, line: LineRef) {
-    let mut j: i32;
+    let mut j: usize;
     let mut min: i32;
     let mut sector: SectorRef;
     let mut tsec: SectorRef;
@@ -139,7 +139,7 @@ pub fn EV_TurnTagLightsOff(g: &mut Sim, line: LineRef) {
         if sector.get(&g.world.level).tag == line.get(&g.world.level).tag {
             min = sector.get(&g.world.level).lightlevel;
             for i in 0..sector.get(&g.world.level).linecount {
-                templine = sector.line(&g.world.level, (i) as usize);
+                templine = sector.line(&g.world.level, i);
                 tsec = getNextSector(g, templine, sector);
                 if !tsec.is_none() && (tsec.get(&g.world.level).lightlevel as i32) < min {
                     min = tsec.get(&g.world.level).lightlevel;
@@ -152,7 +152,7 @@ pub fn EV_TurnTagLightsOff(g: &mut Sim, line: LineRef) {
     }
 }
 pub fn EV_LightTurnOn(g: &mut Sim, line: LineRef, mut bright: i32) {
-    let mut i: i32;
+    let mut i: usize;
     let mut sector: SectorRef;
     let mut temp: SectorRef;
     let mut templine: LineRef;
@@ -162,7 +162,7 @@ pub fn EV_LightTurnOn(g: &mut Sim, line: LineRef, mut bright: i32) {
         if sector.get(&g.world.level).tag == line.get(&g.world.level).tag {
             if bright == 0 {
                 for j in 0..sector.get(&g.world.level).linecount {
-                    templine = sector.line(&g.world.level, (j) as usize);
+                    templine = sector.line(&g.world.level, j);
                     temp = getNextSector(g, templine, sector);
                     if !temp.is_none() && temp.get(&g.world.level).lightlevel > bright {
                         bright = temp.get(&g.world.level).lightlevel;

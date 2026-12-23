@@ -180,7 +180,7 @@ impl Host for Headless {
         Some(r)
     }
     fn sound(&mut self, _cmd: SoundCmd) {}
-    fn sfx_playing(&mut self, _channel: i32) -> bool {
+    fn sfx_playing(&mut self, _channel: usize) -> bool {
         false
     }
     fn set_title(&mut self, _title: &str) {}

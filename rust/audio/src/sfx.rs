@@ -61,10 +61,10 @@ impl SfxMixer {
         }
     }
 
-    pub fn start(&mut self, channel: i32, lump: i32, data: &[u8], vol: i32, sep: i32) {
-        let Some(slot) = usize::try_from(channel).ok().filter(|&c| c < MAX_CHANNELS) else {
+    pub fn start(&mut self, channel: usize, lump: i32, data: &[u8], vol: i32, sep: i32) {
+        if channel >= MAX_CHANNELS {
             return;
-        };
+        }
         let sound = match self.cache.get(&lump) {
             Some(s) => s.clone(),
             None => {
@@ -78,7 +78,7 @@ impl SfxMixer {
         };
         let (left, right) = gains(vol, sep);
         let step = ((sound.rate as u64) << 16) / self.out_rate as u64;
-        self.voices[slot] = Some(Voice {
+        self.voices[channel] = Some(Voice {
             sound,
             pos: 0,
             step,
@@ -87,31 +87,22 @@ impl SfxMixer {
         });
     }
 
-    pub fn update(&mut self, channel: i32, vol: i32, sep: i32) {
-        if let Some(Some(v)) = usize::try_from(channel)
-            .ok()
-            .and_then(|c| self.voices.get_mut(c))
-        {
+    pub fn update(&mut self, channel: usize, vol: i32, sep: i32) {
+        if let Some(Some(v)) = self.voices.get_mut(channel) {
             let (l, r) = gains(vol, sep);
             v.left = l;
             v.right = r;
         }
     }
 
-    pub fn stop(&mut self, channel: i32) {
-        if let Some(v) = usize::try_from(channel)
-            .ok()
-            .and_then(|c| self.voices.get_mut(c))
-        {
+    pub fn stop(&mut self, channel: usize) {
+        if let Some(v) = self.voices.get_mut(channel) {
             *v = None;
         }
     }
 
-    pub fn playing(&self, channel: i32) -> bool {
-        usize::try_from(channel)
-            .ok()
-            .and_then(|c| self.voices.get(c))
-            .is_some_and(|v| v.is_some())
+    pub fn playing(&self, channel: usize) -> bool {
+        self.voices.get(channel).is_some_and(|v| v.is_some())
     }
 
     pub fn next_frame(&mut self) -> (i32, i32) {
