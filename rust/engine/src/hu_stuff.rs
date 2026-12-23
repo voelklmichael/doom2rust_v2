@@ -290,7 +290,7 @@ pub fn hu_responder(g: &mut GameState, ev: &Event) -> bool {
     eatkey
 }
 
-pub struct HuStuffState {
+pub struct HudState {
     num_nobrainers: i32,
     altdown: bool,
 
@@ -315,7 +315,7 @@ pub struct HuStuffState {
     tail: i32,
 }
 const HU_EMPTY_ITEXT: HuItext = HuItext::new();
-impl HuStuffState {
+impl HudState {
     pub const fn new() -> Self {
         Self {
             num_nobrainers: 0,
@@ -384,8 +384,8 @@ pub static MAPNAMES_COMMERCIAL: [&'static str; 96] = [
     THUSTR_32,
 ];
 
-pub const SFX_RADIO: Sfxenum = 108;
-pub const SFX_TINK: Sfxenum = 87;
+pub const SFX_RADIO: SfxId = 108;
+pub const SFX_TINK: SfxId = 87;
 pub const KEY_LALT: u8 = KEY_RALT;
 pub const HU_BROADCAST: u8 = 5;
 pub const HU_MSGX: i32 = 0;

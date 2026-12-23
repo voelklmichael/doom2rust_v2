@@ -1,35 +1,35 @@
 //! State of everything drawn over or instead of the 3D view: menu, HUD, status bar, automap,
 //! intermission, finale and screen wipe.
 use crate::am_map::AmMapState;
-use crate::f_finale::FFinaleState;
-use crate::f_wipe::FWipeState;
-use crate::hu_stuff::HuStuffState;
-use crate::m_menu::MMenuState;
-use crate::st_lib::StLibState;
-use crate::st_stuff::StStuffState;
-use crate::wi_stuff::WiStuffState;
+use crate::f_finale::FinaleState;
+use crate::f_wipe::WipeState;
+use crate::hu_stuff::HudState;
+use crate::m_menu::MenuState;
+use crate::st_lib::WidgetState;
+use crate::st_stuff::StatusBarState;
+use crate::wi_stuff::IntermissionState;
 
 pub struct Ui {
-    pub menu: MMenuState,
-    pub hud: HuStuffState,
-    pub status_bar: StStuffState,
-    pub widgets: StLibState,
+    pub menu: MenuState,
+    pub hud: HudState,
+    pub status_bar: StatusBarState,
+    pub widgets: WidgetState,
     pub automap: AmMapState,
-    pub intermission: WiStuffState,
-    pub finale: FFinaleState,
-    pub wipe: FWipeState,
+    pub intermission: IntermissionState,
+    pub finale: FinaleState,
+    pub wipe: WipeState,
 }
 impl Ui {
     pub const fn new() -> Self {
         Self {
-            menu: MMenuState::new(),
-            hud: HuStuffState::new(),
-            status_bar: StStuffState::new(),
-            widgets: StLibState::new(),
+            menu: MenuState::new(),
+            hud: HudState::new(),
+            status_bar: StatusBarState::new(),
+            widgets: WidgetState::new(),
             automap: AmMapState::new(),
-            intermission: WiStuffState::new(),
-            finale: FFinaleState::new(),
-            wipe: FWipeState::new(),
+            intermission: IntermissionState::new(),
+            finale: FinaleState::new(),
+            wipe: WipeState::new(),
         }
     }
 }

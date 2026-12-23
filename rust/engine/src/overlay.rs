@@ -1,21 +1,21 @@
 //! What the UI layers (status bar, HUD, automap, intermission, finale, wipe) work on: no
 //! renderer, demo, input or game flow state.
-use crate::d_loop::DLoopState;
-use crate::d_main::DMainState;
+use crate::d_loop::LoopState;
+use crate::d_main::StartState;
 use crate::doomstat::DoomstatState;
 use crate::game::GameState;
-use crate::i_sound::ISoundState;
-use crate::i_video::IVideoState;
+use crate::i_sound::SongState;
+use crate::i_video::VideoState;
 use crate::info::InfoState;
-use crate::m_random::MRandomState;
+use crate::m_random::RandomState;
 use crate::prelude::Box;
-use crate::r_data::RDataState;
-use crate::r_sky::RSkyState;
-use crate::s_sound::SSoundState;
+use crate::r_data::Assets;
+use crate::r_sky::SkyState;
+use crate::s_sound::ChannelState;
 use crate::sim::{AsSim, Sim};
 use crate::sounds::SoundsState;
-use crate::v_video::{Canvas, VVideoState};
-use crate::w_wad::WWadState;
+use crate::v_video::{Canvas, ScreenState};
+use crate::w_wad::Wad;
 
 pub struct Overlay<'a> {
     pub ui: &'a mut crate::ui::Ui,
@@ -23,20 +23,20 @@ pub struct Overlay<'a> {
     pub rules: &'a mut crate::rules::GameRules,
     pub doomstat: &'a mut DoomstatState,
     pub requests: &'a mut crate::requests::Requests,
-    pub i_video: &'a mut IVideoState,
-    pub v_video: &'a mut VVideoState,
-    pub w_wad: &'a mut WWadState,
-    pub s_sound: &'a mut SSoundState,
-    pub i_sound: &'a mut ISoundState,
+    pub i_video: &'a mut VideoState,
+    pub v_video: &'a mut ScreenState,
+    pub w_wad: &'a mut Wad,
+    pub s_sound: &'a mut ChannelState,
+    pub i_sound: &'a mut SongState,
     pub sounds: &'a mut SoundsState,
     pub host: &'a mut Box<dyn crate::host::Host>,
-    pub m_random: &'a mut MRandomState,
+    pub m_random: &'a mut RandomState,
     pub info: &'a mut InfoState,
-    pub assets: &'a mut RDataState,
-    pub d_main: &'a mut DMainState,
-    pub d_loop: &'a mut DLoopState,
+    pub assets: &'a mut Assets,
+    pub d_main: &'a mut StartState,
+    pub d_loop: &'a mut LoopState,
     /// Only lent on to the simulation's view.
-    sky: &'a RSkyState,
+    sky: &'a SkyState,
 }
 
 impl GameState {
@@ -87,7 +87,7 @@ impl AsSim for Overlay<'_> {
 }
 
 impl Canvas for Overlay<'_> {
-    fn parts(&mut self) -> (&mut [u8], &mut VVideoState, &WWadState) {
+    fn parts(&mut self) -> (&mut [u8], &mut ScreenState, &Wad) {
         (&mut self.i_video.video, self.v_video, self.w_wad)
     }
 }

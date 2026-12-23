@@ -169,7 +169,7 @@ pub fn finish_update(g: &mut GameState) {
     });
 }
 /// `palette` holds 256 RGB triples.
-pub fn set_palette_bytes(video: &mut IVideoState, palette: &[u8]) {
+pub fn set_palette_bytes(video: &mut VideoState, palette: &[u8]) {
     for i in 0..256usize {
         let gamma = &crate::tables::GAMMATABLE[video.usegamma as usize];
         let (r, gr, b) = (
@@ -213,7 +213,7 @@ pub fn graphics_check_command_line() {}
 pub fn enable_loading_disk() {}
 pub fn check_is_screensaver() {}
 
-pub struct IVideoState {
+pub struct VideoState {
     #[deprecated(note = "C compatibility: describes the Linux framebuffer the C port emulated")]
     pub s_fb: FBScreenInfo,
     pub fb_scaling: i32,
@@ -225,7 +225,7 @@ pub struct IVideoState {
 
     pub usegamma: i32,
 }
-impl IVideoState {
+impl VideoState {
     #[allow(deprecated)]
     pub const fn new() -> Self {
         Self {

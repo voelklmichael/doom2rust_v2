@@ -1359,10 +1359,10 @@ pub fn wi_stuff_static_init(g: &mut Overlay) {
     ];
 }
 
-pub struct WiStuffState {
+pub struct IntermissionState {
     anims: [Vec<Anim>; 3],
     p: [PatchH; 4],
-    state: Stateenum,
+    state: FinaleStage,
 
     numanims: [i32; 4],
     acceleratestage: i32,
@@ -1410,7 +1410,7 @@ pub struct WiStuffState {
     ng_state: i32,
     sp_state: i32,
 }
-impl WiStuffState {
+impl IntermissionState {
     pub const fn new() -> Self {
         Self {
             anims: [Vec::new(), Vec::new(), Vec::new()],
@@ -1505,11 +1505,11 @@ pub static LNODES: [[Point; 9]; 4] = [
 
 pub const MUS_DM2INT: usize = 67;
 pub const MUS_INTER: usize = 28;
-pub const SFX_SGCOCK: Sfxenum = 3;
-pub type Stateenum = i32;
-pub const SHOW_NEXT_LOC: Stateenum = 1;
-pub const STAT_COUNT: Stateenum = 0;
-pub const NO_STATE: Stateenum = -1;
+pub const SFX_SGCOCK: SfxId = 3;
+pub type FinaleStage = i32;
+pub const SHOW_NEXT_LOC: FinaleStage = 1;
+pub const STAT_COUNT: FinaleStage = 0;
+pub const NO_STATE: FinaleStage = -1;
 #[derive(Copy, Clone)]
 pub struct Point {
     pub x: i32,

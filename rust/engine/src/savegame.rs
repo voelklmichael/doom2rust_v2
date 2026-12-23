@@ -50,7 +50,7 @@ pub struct SaveBody {
     sectors: Vec<SavedSector>,
     lines: Vec<SavedLine>,
     /// In thinker order, which decides the order they act in.
-    mobjs: Vec<MobjState>,
+    mobjs: Vec<Mobj>,
     specials: Vec<SavedSpecial>,
 }
 
@@ -86,15 +86,15 @@ struct SavedSide {
 enum SavedSpecial {
     /// The only special kept while paused.
     Ceiling {
-        ceiling: CeilingType,
+        ceiling: Ceiling,
         running: bool,
     },
-    Door(VldoorType),
-    Floor(Floormove),
-    Plat(PlatType),
-    LightFlash(Lightflash),
-    Strobe(StrobeType),
-    Glow(GlowType),
+    Door(Door),
+    Floor(FloorMover),
+    Plat(Plat),
+    LightFlash(LightFlash),
+    Strobe(Strobe),
+    Glow(Glow),
 }
 
 /// The whole map units of a height or offset.
@@ -271,7 +271,7 @@ fn restore_level(g: &mut GameState, sectors: Vec<SavedSector>, lines: Vec<SavedL
     }
 }
 
-fn restore_mobjs(g: &mut GameState, mobjs: Vec<MobjState>) {
+fn restore_mobjs(g: &mut GameState, mobjs: Vec<Mobj>) {
     // drop the things the level started with
     for i in 0..g.world.thinkers.thinkers.len() {
         let mobj = g.world.thinkers.thinker_mobj(i);
@@ -313,7 +313,7 @@ fn restore_specials(g: &mut Sim, specials: Vec<SavedSpecial>) {
     for special in specials {
         match special {
             SavedSpecial::Ceiling { ceiling, running } => {
-                let handle = add_special::<CeilingType>(g);
+                let handle = add_special::<Ceiling>(g);
                 *g.world.thinkers.ceiling_mut(handle) = ceiling;
                 ceiling.sector.get_mut(&mut g.world.level).specialdata = handle;
                 if !running {
@@ -322,31 +322,31 @@ fn restore_specials(g: &mut Sim, specials: Vec<SavedSpecial>) {
                 add_active_ceiling(g, handle);
             }
             SavedSpecial::Door(door) => {
-                let handle = add_special::<VldoorType>(g);
+                let handle = add_special::<Door>(g);
                 *g.world.thinkers.door_mut(handle) = door;
                 door.sector.get_mut(&mut g.world.level).specialdata = handle;
             }
             SavedSpecial::Floor(floor) => {
-                let handle = add_special::<Floormove>(g);
+                let handle = add_special::<FloorMover>(g);
                 *g.world.thinkers.floor_mut(handle) = floor;
                 floor.sector.get_mut(&mut g.world.level).specialdata = handle;
             }
             SavedSpecial::Plat(plat) => {
-                let handle = add_special::<PlatType>(g);
+                let handle = add_special::<Plat>(g);
                 *g.world.thinkers.plat_mut(handle) = plat;
                 plat.sector.get_mut(&mut g.world.level).specialdata = handle;
                 add_active_plat(g, handle);
             }
             SavedSpecial::LightFlash(flash) => {
-                let handle = add_special::<Lightflash>(g);
+                let handle = add_special::<LightFlash>(g);
                 *g.world.thinkers.flash_mut(handle) = flash;
             }
             SavedSpecial::Strobe(strobe) => {
-                let handle = add_special::<StrobeType>(g);
+                let handle = add_special::<Strobe>(g);
                 *g.world.thinkers.strobe_mut(handle) = strobe;
             }
             SavedSpecial::Glow(glow) => {
-                let handle = add_special::<GlowType>(g);
+                let handle = add_special::<Glow>(g);
                 *g.world.thinkers.glow_mut(handle) = glow;
             }
         }

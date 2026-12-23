@@ -374,7 +374,7 @@ pub fn action_look(g: &mut Sim, actor: MobjRef) {
         return;
     }
     if g.world.thinkers.mobj(actor).info.get(&g.info).seesound != 0 {
-        let sound: Sfxenum = match g.world.thinkers.mobj(actor).info.get(&g.info).seesound {
+        let sound: SfxId = match g.world.thinkers.mobj(actor).info.get(&g.info).seesound {
             36..=38 => [SFX_POSIT1, SFX_POSIT2, SFX_POSIT3][p_random(g) as usize % 3],
             39 | 40 => [SFX_BGSIT1, SFX_BGSIT2][p_random(g) as usize % 2],
             _ => g.world.thinkers.mobj(actor).info.get(&g.info).seesound,
@@ -1107,7 +1107,7 @@ pub fn action_pain_die(g: &mut Sim, actor: MobjRef) {
     );
 }
 pub fn action_scream(g: &mut Sim, actor: MobjRef) {
-    let sound: Sfxenum = match g.world.thinkers.mobj(actor).info.get(&g.info).deathsound {
+    let sound: SfxId = match g.world.thinkers.mobj(actor).info.get(&g.info).deathsound {
         0 => return,
         59..=61 => [SFX_PODTH1, SFX_PODTH2, SFX_PODTH3][p_random(g) as usize % 3],
         62 | 63 => [SFX_BGDTH1, SFX_BGDTH2][p_random(g) as usize % 2],
@@ -1139,7 +1139,7 @@ pub fn action_fall(g: &mut Sim, actor: MobjRef) {
 pub fn action_explode(g: &mut Sim, thingy: MobjRef) {
     radius_attack(g, thingy, g.world.thinkers.mobj(thingy).target, 128);
 }
-fn check_boss_end(g: &mut Sim, motype: Mobjtype) -> bool {
+fn check_boss_end(g: &mut Sim, motype: MobjKind) -> bool {
     if g.doomstat.gameversion < ExeUltimate {
         if g.rules.gamemap != 8 {
             return false;
@@ -1387,7 +1387,7 @@ pub fn action_spawn_fly(g: &mut Sim, mo: MobjRef) {
     );
     s_start_sound(g, SoundOrigin::Mobj(fog), SFX_TELEPT);
     let r: i32 = p_random(g);
-    let type_0: Mobjtype = if r < 50 {
+    let type_0: MobjKind = if r < 50 {
         MtTroop
     } else if r < 90 {
         MtSergeant
@@ -1433,20 +1433,20 @@ pub fn action_spawn_fly(g: &mut Sim, mo: MobjRef) {
     remove_mobj(g, mo);
 }
 pub fn action_player_scream(g: &mut Sim, mo: MobjRef) {
-    let mut sound: Sfxenum = SFX_PLDETH;
+    let mut sound: SfxId = SFX_PLDETH;
     if g.doomstat.gamemode == Commercial && g.world.thinkers.mobj(mo).health < -50 {
         sound = SFX_PDIEHI;
     }
     s_start_sound(g, SoundOrigin::Mobj(mo), sound);
 }
 
-pub struct PEnemyState {
+pub struct Monsters {
     pub easy: i32,
     pub braintargets: [MobjRef; 32],
     pub numbraintargets: i32,
     pub braintargeton: i32,
 }
-impl PEnemyState {
+impl Monsters {
     pub const fn new() -> Self {
         Self {
             easy: 0,
@@ -1491,22 +1491,22 @@ pub static YSPEED: [Fixed; 8] = [
 ];
 pub const TRACEANGLE: i32 = 0xc000000_i32;
 
-pub const S_BRAINEXPLODE1: Statenum = 799;
-pub const S_VILE_HEAL1: Statenum = 266;
-pub const SFX_MANATK: Sfxenum = 99;
-pub const SFX_BOSSIT: Sfxenum = 96;
-pub const SFX_FLAMST: Sfxenum = 92;
-pub const SFX_FLAME: Sfxenum = 91;
-pub const SFX_METAL: Sfxenum = 85;
-pub const SFX_HOOF: Sfxenum = 84;
-pub const SFX_BSPWLK: Sfxenum = 79;
-pub const SFX_BGDTH2: Sfxenum = 63;
-pub const SFX_PODTH3: Sfxenum = 61;
-pub const SFX_PDIEHI: Sfxenum = 58;
-pub const SFX_BGSIT2: Sfxenum = 40;
-pub const SFX_DBLOAD: Sfxenum = 7;
-pub const SFX_DBCLS: Sfxenum = 6;
-pub const SFX_DBOPN: Sfxenum = 5;
+pub const S_BRAINEXPLODE1: StateId = 799;
+pub const S_VILE_HEAL1: StateId = 266;
+pub const SFX_MANATK: SfxId = 99;
+pub const SFX_BOSSIT: SfxId = 96;
+pub const SFX_FLAMST: SfxId = 92;
+pub const SFX_FLAME: SfxId = 91;
+pub const SFX_METAL: SfxId = 85;
+pub const SFX_HOOF: SfxId = 84;
+pub const SFX_BSPWLK: SfxId = 79;
+pub const SFX_BGDTH2: SfxId = 63;
+pub const SFX_PODTH3: SfxId = 61;
+pub const SFX_PDIEHI: SfxId = 58;
+pub const SFX_BGSIT2: SfxId = 40;
+pub const SFX_DBLOAD: SfxId = 7;
+pub const SFX_DBCLS: SfxId = 6;
+pub const SFX_DBOPN: SfxId = 5;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum Dirtype {
     DiEast = 0,

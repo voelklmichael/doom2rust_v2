@@ -143,7 +143,7 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                         Some("No Clipping Mode OFF");
                 }
             }
-            const POWERS: [Powertype; 6] = [
+            const POWERS: [PowerType; 6] = [
                 PwInvulnerability,
                 PwStrength,
                 PwInvisibility,
@@ -876,7 +876,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
     };
 }
 
-pub struct StStuffState {
+pub struct StatusBarState {
     priority: i32,
     lastattackdown: i32,
     oldhealth: i32,
@@ -936,7 +936,7 @@ pub struct StStuffState {
 }
 const ST_EMPTY_MULTI: StMulticon = StMulticon::new();
 const ST_EMPTY_NUM: StNumber = StNumber::new();
-impl StStuffState {
+impl StatusBarState {
     pub const fn new() -> Self {
         Self {
             priority: 0,

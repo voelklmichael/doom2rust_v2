@@ -267,7 +267,7 @@ pub const CLIP_TOP: isize = CLIP_BOT + 320;
 pub const CLIP_LEN: usize = (CLIP_TOP + 320) as usize;
 pub const NOPLANE: usize = usize::MAX;
 
-pub struct RPlaneState {
+pub struct PlaneState {
     pub visplanes: [Visplane; 128],
     pub lastvisplane: usize,
     pub floorplane: usize,
@@ -289,7 +289,7 @@ pub struct RPlaneState {
     pub cachedxstep: [Fixed; 200],
     pub cachedystep: [Fixed; 200],
 }
-impl RPlaneState {
+impl PlaneState {
     pub const fn new() -> Self {
         Self {
             visplanes: [Visplane::new(); 128],

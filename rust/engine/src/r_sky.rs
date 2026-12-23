@@ -5,12 +5,12 @@ pub fn init_sky_map(g: &mut GameState) {
     g.renderer.sky.skytexturemid = (100 * FRACUNIT).0;
 }
 
-pub struct RSkyState {
+pub struct SkyState {
     pub skyflatnum: i32,
     pub skytexture: i32,
     pub skytexturemid: i32,
 }
-impl RSkyState {
+impl SkyState {
     pub const fn new() -> Self {
         Self {
             skyflatnum: 0,

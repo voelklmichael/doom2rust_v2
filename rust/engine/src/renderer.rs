@@ -1,15 +1,15 @@
 //! Everything the 3D view keeps between calls.
 use crate::game::GameState;
 use crate::info::InfoState;
-use crate::p_setup::PSetupState;
-use crate::p_tick::PTickState;
-use crate::r_bsp::RBspState;
-use crate::r_data::RDataState;
-use crate::r_draw::RDrawState;
-use crate::r_main::RMainState;
-use crate::r_plane::RPlaneState;
-use crate::r_sky::RSkyState;
-use crate::r_things::RThingsState;
+use crate::p_setup::Level;
+use crate::p_tick::Thinkers;
+use crate::r_bsp::BspState;
+use crate::r_data::Assets;
+use crate::r_draw::DrawState;
+use crate::r_main::ViewState;
+use crate::r_plane::PlaneState;
+use crate::r_sky::SkyState;
+use crate::r_things::SpriteState;
 use crate::roster::RosterState;
 use crate::w_wad::Lump;
 
@@ -17,12 +17,12 @@ use crate::w_wad::Lump;
 pub struct Scene<'a> {
     pub view: &'a mut Renderer,
     /// Mutable only for the "seen on the automap" line flag and the visit marks.
-    pub level: &'a mut PSetupState,
+    pub level: &'a mut Level,
     /// Mutable for the composite texture cache.
-    pub assets: &'a mut RDataState,
+    pub assets: &'a mut Assets,
     pub lumps: &'a [Lump],
     pub video: &'a mut [u8],
-    pub thinkers: &'a PTickState,
+    pub thinkers: &'a Thinkers,
     pub roster: &'a RosterState,
     pub info: &'a InfoState,
 }
@@ -42,22 +42,22 @@ pub fn scene(g: &mut GameState) -> Scene<'_> {
 }
 
 pub struct Renderer {
-    pub bsp: RBspState,
-    pub main: RMainState,
-    pub plane: RPlaneState,
-    pub things: RThingsState,
-    pub draw: RDrawState,
-    pub sky: RSkyState,
+    pub bsp: BspState,
+    pub main: ViewState,
+    pub plane: PlaneState,
+    pub things: SpriteState,
+    pub draw: DrawState,
+    pub sky: SkyState,
 }
 impl Renderer {
     pub const fn new() -> Self {
         Self {
-            bsp: RBspState::new(),
-            main: RMainState::new(),
-            plane: RPlaneState::new(),
-            things: RThingsState::new(),
-            draw: RDrawState::new(),
-            sky: RSkyState::new(),
+            bsp: BspState::new(),
+            main: ViewState::new(),
+            plane: PlaneState::new(),
+            things: SpriteState::new(),
+            draw: DrawState::new(),
+            sky: SkyState::new(),
         }
     }
 }

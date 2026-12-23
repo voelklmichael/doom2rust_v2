@@ -296,7 +296,7 @@ pub fn render_bsp_node(s: &mut Scene, bspnum: i32) {
     }
 }
 
-pub struct RBspState {
+pub struct BspState {
     pub sidedef: SideRef,
     pub linedef: LineRef,
     pub frontsector: SectorRef,
@@ -308,7 +308,7 @@ pub struct RBspState {
 
     pub curline: SegRef,
 }
-impl RBspState {
+impl BspState {
     pub const fn new() -> Self {
         Self {
             sidedef: SideRef::NONE,

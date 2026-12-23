@@ -1,5 +1,5 @@
 //! Map geometry utilities: blockmap iteration, line sides, intercepts (C: p_maputl.c).
-use crate::p_setup::PSetupState;
+use crate::p_setup::Level;
 use crate::prelude::*;
 use crate::sim::Sim;
 use crate::types::LineRef;
@@ -16,7 +16,7 @@ pub fn aprox_distance(mut dx: Fixed, mut dy: Fixed) -> Fixed {
     }
     dx + dy - Fixed(dy >> 1)
 }
-pub fn point_on_line_side(ps: &PSetupState, x: Fixed, y: Fixed, line: LineRef) -> i32 {
+pub fn point_on_line_side(ps: &Level, x: Fixed, y: Fixed, line: LineRef) -> i32 {
     if line.get(ps).dx == Fixed(0) {
         if x <= line.get(ps).v1.get(ps).x {
             return (line.get(ps).dy > Fixed(0)) as i32;
@@ -38,7 +38,7 @@ pub fn point_on_line_side(ps: &PSetupState, x: Fixed, y: Fixed, line: LineRef) -
     }
     1
 }
-pub fn box_on_line_side(ps: &PSetupState, tmbox: &[Fixed; 4], ld: LineRef) -> i32 {
+pub fn box_on_line_side(ps: &Level, tmbox: &[Fixed; 4], ld: LineRef) -> i32 {
     let mut p1: i32;
     let mut p2: i32;
     match ld.get(ps).slopetype {
@@ -100,7 +100,7 @@ pub fn point_on_divline_side(x: Fixed, y: Fixed, line: Divline) -> i32 {
     }
     1
 }
-pub fn make_divline(ps: &PSetupState, li: LineRef) -> Divline {
+pub fn make_divline(ps: &Level, li: LineRef) -> Divline {
     let v1 = li.get(ps).v1.get(ps);
     Divline {
         x: v1.x,
@@ -130,7 +130,7 @@ pub struct LineOpening {
 /// The opening of `linedef`. A one-sided line only closes the range: like C, the other
 /// values are then those of the line looked at before.
 #[allow(deprecated)]
-pub fn line_opening(level: &PSetupState, mu: &mut PMaputlState, linedef: LineRef) -> LineOpening {
+pub fn line_opening(level: &Level, mu: &mut Traversal, linedef: LineRef) -> LineOpening {
     let open = &mut mu.opening;
     let line = linedef.get(level);
     if line.sidenum[1].is_none() {
@@ -195,7 +195,7 @@ pub fn unset_thing_position(g: &mut Sim, thing: MobjRef) {
     }
 }
 pub fn set_thing_position(g: &mut Sim, thing: MobjRef) {
-    let _link: *mut *mut MobjState = ::core::ptr::null_mut::<*mut MobjState>();
+    let _link: *mut *mut Mobj = ::core::ptr::null_mut::<*mut Mobj>();
     let ss: SubsectorRef = point_in_subsector(
         &g.world.level,
         g.world.thinkers.mobj(thing).x,
@@ -612,7 +612,7 @@ pub fn path_traverse(
     traverse_intercepts(g, trav, FRACUNIT)
 }
 
-pub struct PMaputlState {
+pub struct Traversal {
     pub intercepts: Vec<Intercept>,
     pub trace: Divline,
     pub earlyout: bool,
@@ -622,7 +622,7 @@ pub struct PMaputlState {
     )]
     pub opening: LineOpening,
 }
-impl PMaputlState {
+impl Traversal {
     #[allow(deprecated)]
     pub const fn new() -> Self {
         Self {

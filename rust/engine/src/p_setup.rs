@@ -20,7 +20,7 @@ use crate::w_wad::{get_num_for_name, lump_vec};
 use serde::{Deserialize, Serialize};
 /// A line outside the level's lines (index `numlines`) holding `l`, for the engine's "fake" trigger lines
 /// (`junk` in vanilla); only its `tag` is used.
-pub fn scratch_line(ps: &mut PSetupState, l: Line) -> LineRef {
+pub fn scratch_line(ps: &mut Level, l: Line) -> LineRef {
     let n = ps.numlines;
     if ps.lines.len() <= n {
         ps.lines.push(l);
@@ -70,8 +70,8 @@ pub fn load_vertexes(g: &mut Sim, lump: i32) {
         .collect();
 }
 /// The sector vanilla Doom read from the (emulated DOS) memory at address 0 when a seg's back side was out of range.
-fn null_sector() -> SectorType {
-    let mut s = SectorType {
+fn null_sector() -> Sector {
+    let mut s = Sector {
         floorheight: Fixed(0),
         ceilingheight: Fixed(0),
         floorpic: 0,
@@ -82,7 +82,7 @@ fn null_sector() -> SectorType {
         soundtraversed: 0,
         soundtarget: MobjRef::NONE,
         blockbox: [0; 4],
-        soundorg: Degenmobj {
+        soundorg: SoundPoint {
             x: Fixed(0),
             y: Fixed(0),
         },
@@ -142,7 +142,7 @@ pub fn load_subsectors(g: &mut Sim, lump: i32) {
 pub fn load_sectors(g: &mut Sim, lump: i32) {
     let (d, n) = lump_count(g, lump, 26);
     g.world.level.numsectors = n;
-    let mut v: Vec<SectorType> = vec![SectorType::default(); n];
+    let mut v: Vec<Sector> = vec![Sector::default(); n];
     for (i, ss) in v.iter_mut().enumerate() {
         let o = i * 26;
         ss.floorheight = Fixed((rd16(&d, o) as i32) << FRACBITS);
@@ -452,7 +452,7 @@ pub fn p_init(g: &mut GameState) {
     }
 }
 
-pub struct PSetupState {
+pub struct Level {
     /// Marks lines and sectors already visited by the current traversal.
     pub validcount: i32,
     pub numvertexes: usize,
@@ -460,7 +460,7 @@ pub struct PSetupState {
     pub numsegs: usize,
     pub segs: Vec<Seg>,
     pub numsectors: usize,
-    pub sectors: Vec<SectorType>,
+    pub sectors: Vec<Sector>,
     /// Lines touching each sector (the transpiled `sector.lines` array).
     pub sector_lines: Vec<Vec<LineRef>>,
     pub numsubsectors: usize,
@@ -483,7 +483,7 @@ pub struct PSetupState {
     pub bmaporgy: Fixed,
     pub playerstarts: [Mapthing; 4],
 }
-impl PSetupState {
+impl Level {
     pub const fn new() -> Self {
         Self {
             validcount: 1,
@@ -535,16 +535,16 @@ impl PSetupState {
 pub struct SectorRef(pub usize);
 impl SectorRef {
     pub const NONE: SectorRef = SectorRef(usize::MAX);
-    pub fn get(self, s: &PSetupState) -> &SectorType {
+    pub fn get(self, s: &Level) -> &Sector {
         &s.sectors[self.0]
     }
-    pub fn get_mut(self, s: &mut PSetupState) -> &mut SectorType {
+    pub fn get_mut(self, s: &mut Level) -> &mut Sector {
         &mut s.sectors[self.0]
     }
     pub fn is_none(self) -> bool {
         self == SectorRef::NONE
     }
-    pub fn line(self, s: &PSetupState, i: usize) -> LineRef {
+    pub fn line(self, s: &Level, i: usize) -> LineRef {
         s.sector_lines[self.0][i]
     }
 }
@@ -567,34 +567,34 @@ macro_rules! geom_ref {
 }
 geom_ref!(VertexRef, Vertex, vertexes);
 impl VertexRef {
-    pub fn get(self, s: &PSetupState) -> &Vertex {
+    pub fn get(self, s: &Level) -> &Vertex {
         &s.vertexes[self.0]
     }
 }
 geom_ref!(LineRef, Line, lines);
 impl LineRef {
-    pub fn get(self, s: &PSetupState) -> &Line {
+    pub fn get(self, s: &Level) -> &Line {
         &s.lines[self.0]
     }
-    pub fn get_mut(self, s: &mut PSetupState) -> &mut Line {
+    pub fn get_mut(self, s: &mut Level) -> &mut Line {
         &mut s.lines[self.0]
     }
 }
 geom_ref!(SideRef, Side, sides);
 impl SideRef {
-    pub fn get(self, s: &PSetupState) -> &Side {
+    pub fn get(self, s: &Level) -> &Side {
         &s.sides[self.0]
     }
 }
 geom_ref!(SubsectorRef, Subsector, subsectors);
 geom_ref!(SegRef, Seg, segs);
 impl SegRef {
-    pub fn get(self, s: &PSetupState) -> &Seg {
+    pub fn get(self, s: &Level) -> &Seg {
         &s.segs[self.0]
     }
 }
 impl SubsectorRef {
-    pub fn get(self, s: &PSetupState) -> &Subsector {
+    pub fn get(self, s: &Level) -> &Subsector {
         &s.subsectors[self.0]
     }
 }
@@ -631,7 +631,7 @@ pub struct Subsector {
     pub firstline: i16,
 }
 #[derive(Copy, Clone, Default)]
-pub struct SectorType {
+pub struct Sector {
     pub floorheight: Fixed,
     pub ceilingheight: Fixed,
     pub floorpic: i32,
@@ -642,7 +642,7 @@ pub struct SectorType {
     pub soundtraversed: i32,
     pub soundtarget: MobjRef,
     pub blockbox: [i32; 4],
-    pub soundorg: Degenmobj,
+    pub soundorg: SoundPoint,
     pub validcount: i32,
     pub thinglist: MobjRef,
     pub specialdata: SpecialRef,
@@ -654,7 +654,7 @@ pub struct Vertex {
     pub y: Fixed,
 }
 #[derive(Copy, Clone, Default)]
-pub struct Degenmobj {
+pub struct SoundPoint {
     pub x: Fixed,
     pub y: Fixed,
 }

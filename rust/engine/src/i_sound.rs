@@ -72,10 +72,10 @@ pub fn play_song(g: &mut Sim, looping: bool) {
 pub fn stop_song(g: &mut Sim) {
     g.host.sound(SoundCmd::StopSong);
 }
-pub struct ISoundState {
+pub struct SongState {
     pub song: Vec<u8>,
 }
-impl ISoundState {
+impl SongState {
     pub const fn new() -> Self {
         Self { song: Vec::new() }
     }

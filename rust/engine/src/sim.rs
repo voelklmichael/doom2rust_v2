@@ -1,37 +1,37 @@
 //! What the game simulation works on: a view of the game state without the renderer, menus,
 //! HUD, status bar, automap or screen.
-use crate::d_loop::DLoopState;
-use crate::d_main::DMainState;
+use crate::d_loop::LoopState;
+use crate::d_main::StartState;
 use crate::doomstat::DoomstatState;
 use crate::game::GameState;
-use crate::i_sound::ISoundState;
+use crate::i_sound::SongState;
 use crate::info::InfoState;
-use crate::m_random::MRandomState;
+use crate::m_random::RandomState;
 use crate::prelude::Box;
-use crate::r_data::RDataState;
-use crate::r_sky::RSkyState;
+use crate::r_data::Assets;
+use crate::r_sky::SkyState;
 use crate::requests::Requests;
 use crate::rules::GameRules;
-use crate::s_sound::SSoundState;
+use crate::s_sound::ChannelState;
 use crate::sounds::SoundsState;
-use crate::w_wad::WWadState;
+use crate::w_wad::Wad;
 
 pub struct Sim<'a> {
     pub world: &'a mut crate::world::World,
     pub rules: &'a GameRules,
     pub requests: &'a mut Requests,
-    pub m_random: &'a mut MRandomState,
+    pub m_random: &'a mut RandomState,
     pub info: &'a mut InfoState,
     pub doomstat: &'a mut DoomstatState,
-    pub assets: &'a mut RDataState,
-    pub s_sound: &'a mut SSoundState,
-    pub i_sound: &'a mut ISoundState,
+    pub assets: &'a mut Assets,
+    pub s_sound: &'a mut ChannelState,
+    pub i_sound: &'a mut SongState,
     pub sounds: &'a mut SoundsState,
     pub host: &'a mut Box<dyn crate::host::Host>,
-    pub w_wad: &'a mut WWadState,
-    pub d_main: &'a mut DMainState,
-    pub d_loop: &'a mut DLoopState,
-    pub sky: &'a RSkyState,
+    pub w_wad: &'a mut Wad,
+    pub d_main: &'a mut StartState,
+    pub d_loop: &'a mut LoopState,
+    pub sky: &'a SkyState,
 }
 
 impl AsSim for GameState {

@@ -57,11 +57,11 @@ pub fn memory_value(offset: usize, size: usize) -> u32 {
     })
 }
 
-pub struct ISystemState {
+pub struct ExitState {
     pub exit_funcs: Vec<(AtexitFunc, bool)>,
     pub already_quitting: bool,
 }
-impl ISystemState {
+impl ExitState {
     pub const fn new() -> Self {
         Self {
             exit_funcs: Vec::new(),

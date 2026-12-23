@@ -7,7 +7,7 @@ use crate::s_sound::{s_start_sound, SoundOrigin};
 use crate::sim::Sim;
 use crate::types::MobjRef;
 use crate::types::*;
-pub fn give_ammo(g: &mut Sim, player: PlayerRef, ammo: Ammotype, mut num: i32) -> bool {
+pub fn give_ammo(g: &mut Sim, player: PlayerRef, ammo: AmmoType, mut num: i32) -> bool {
     if ammo == AmNoammo {
         return false;
     }
@@ -69,7 +69,7 @@ pub fn give_ammo(g: &mut Sim, player: PlayerRef, ammo: Ammotype, mut num: i32) -
     }
     true
 }
-pub fn give_weapon(g: &mut Sim, player: PlayerRef, weapon: Weapontype, dropped: bool) -> bool {
+pub fn give_weapon(g: &mut Sim, player: PlayerRef, weapon: WeaponType, dropped: bool) -> bool {
     let gaveammo: bool;
     let gaveweapon: bool;
     if g.rules.netgame && g.rules.deathmatch != 2 && !dropped {
@@ -137,7 +137,7 @@ pub fn give_card(g: &mut Sim, player: PlayerRef, card: Card) {
     player.get_mut(&mut g.world.roster).bonuscount = BONUSADD;
     player.get_mut(&mut g.world.roster).cards[card] = true;
 }
-pub fn give_power(g: &mut Sim, player: PlayerRef, power: Powertype) -> bool {
+pub fn give_power(g: &mut Sim, player: PlayerRef, power: PowerType) -> bool {
     if power == PwInvulnerability {
         player.get_mut(&mut g.world.roster).powers[power] = INVULNTICS;
         return true;
@@ -174,7 +174,7 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
     if delta > g.world.thinkers.mobj(toucher).height || delta < -8 * FRACUNIT {
         return;
     }
-    let mut sound: Sfxenum = SFX_ITEMUP;
+    let mut sound: SfxId = SFX_ITEMUP;
     let player: PlayerRef = g.world.thinkers.mobj(toucher).player;
     if g.world.thinkers.mobj(toucher).health <= 0 {
         return;
@@ -557,7 +557,7 @@ pub fn kill_mobj(g: &mut Sim, source: MobjRef, target: MobjRef) {
     if g.doomstat.gameversion == ExeChex {
         return;
     }
-    let item: Mobjtype = match g.world.thinkers.mobj(target).type_0 {
+    let item: MobjKind = match g.world.thinkers.mobj(target).type_0 {
         MtWolfss | MtPossessed => MtClip,
         MtShotguy => MtShotgun,
         MtChainguy => MtChaingun,
@@ -707,8 +707,8 @@ pub fn damage_mobj(
 pub static CLIPAMMO: [i32; 4] = [10, 4, 20, 1];
 pub static MAXAMMO: [i32; 4] = [200, 50, 300, 50];
 
-pub const SFX_WPNUP: Sfxenum = 33;
-pub const SFX_ITEMUP: Sfxenum = 32;
+pub const SFX_WPNUP: SfxId = 33;
+pub const SFX_ITEMUP: SfxId = 32;
 pub const IRONTICS: i32 = 2100;
 pub const INFRATICS: i32 = 4200;
 pub const INVISTICS: i32 = 2100;

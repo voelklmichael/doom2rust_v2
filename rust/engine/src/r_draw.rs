@@ -371,7 +371,7 @@ pub fn draw_view_border(g: &mut GameState) {
     }
 }
 
-pub struct RDrawState {
+pub struct DrawState {
     pub viewwidth: i32,
     pub scaledviewwidth: i32,
     pub viewheight: i32,
@@ -401,7 +401,7 @@ pub struct RDrawState {
     pub ds_ystep: Fixed,
     pub ds_source: usize,
 }
-impl RDrawState {
+impl DrawState {
     pub const fn new() -> Self {
         Self {
             viewwidth: 0,

@@ -144,7 +144,7 @@ pub fn wipe_screen_wipe(g: &mut Overlay, wipeno: i32, width: i32, height: i32, t
     (!g.ui.wipe.go) as i32
 }
 
-pub struct FWipeState {
+pub struct WipeState {
     go: bool,
     wipe_scr_start: Vec<u8>,
     wipe_scr_end: Vec<u8>,
@@ -152,7 +152,7 @@ pub struct FWipeState {
     end_s: Vec<u16>,
     y: Vec<i32>,
 }
-impl FWipeState {
+impl WipeState {
     pub const fn new() -> Self {
         Self {
             go: false,

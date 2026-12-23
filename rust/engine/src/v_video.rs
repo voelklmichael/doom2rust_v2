@@ -6,7 +6,7 @@ use crate::m_misc::m_file_exists;
 use crate::prelude::*;
 use crate::r_data::{rd_i16, rd_i32};
 use crate::types::*;
-use crate::w_wad::{get_num_for_name, lump_data, PatchH, WWadState};
+use crate::w_wad::{get_num_for_name, lump_data, PatchH, Wad};
 
 /// The buffer the V_Draw* functions write to.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -19,10 +19,10 @@ pub enum Screen {
 /// What 2D drawing works on.
 pub trait Canvas {
     /// The frame, the other screen buffers with the current target, and the lumps.
-    fn parts(&mut self) -> (&mut [u8], &mut VVideoState, &WWadState);
+    fn parts(&mut self) -> (&mut [u8], &mut ScreenState, &Wad);
 }
 impl Canvas for GameState {
-    fn parts(&mut self) -> (&mut [u8], &mut VVideoState, &WWadState) {
+    fn parts(&mut self) -> (&mut [u8], &mut ScreenState, &Wad) {
         (&mut self.i_video.video, &mut self.v_video, &self.w_wad)
     }
 }
@@ -358,14 +358,14 @@ pub fn draw_mouse_speed_box(g: &mut GameState, speed: i32) {
     );
 }
 
-pub struct VVideoState {
+pub struct ScreenState {
     pub dest_screen: Screen,
     /// The border around a shrunken view.
     pub background: Vec<u8>,
     /// The status bar without its numbers and icons.
     pub status_bar_backing: Vec<u8>,
 }
-impl VVideoState {
+impl ScreenState {
     pub const fn new() -> Self {
         Self {
             dest_screen: Screen::Video,

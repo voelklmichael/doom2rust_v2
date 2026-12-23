@@ -954,7 +954,7 @@ fn spechit_overrun(g: &mut Sim, clip: &mut Clip, ld: LineRef) {
     };
 }
 
-pub struct PMapState {
+pub struct Movement {
     #[deprecated(
         note = "C compatibility: emulates the address vanilla wrote to on a spechit overrun"
     )]
@@ -969,7 +969,7 @@ pub struct PMapState {
     pub crushchange: bool,
     pub nofit: bool,
 }
-impl PMapState {
+impl Movement {
     #[allow(deprecated)]
     pub const fn new() -> Self {
         Self {
@@ -982,7 +982,7 @@ impl PMapState {
     }
 }
 
-pub const SFX_NOWAY: Sfxenum = 81;
+pub const SFX_NOWAY: SfxId = 81;
 pub const MF_TELEPORT: i32 = 32768;
 pub const DEH_DEFAULT_SPECIES_INFIGHTING: i32 = 0;
 pub const DEH_SPECIES_INFIGHTING: i32 = DEH_DEFAULT_SPECIES_INFIGHTING;
