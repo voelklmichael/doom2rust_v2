@@ -686,12 +686,20 @@ static int item_accepted(int i)
     return 1;
 }
 static int mons_left(void) { int n = 0; for (int i = 0; i < nmons; i++) n += mon_alive(mons[i].mo) && mons[i].fails <= 4; return n; }
+static struct { int kind, a, b; } route[128]; static int nroute;
+// Rd<x>,<y> in the plan: save this item until all monsters are gone (it is close to the exit, others like it are not)
+static int saved_item(int i)
+{
+    for (int r = 0; r < nroute; r++) if (route[r].kind == 'd' && abs(items[i].x - route[r].a) < 8 && abs(items[i].y - route[r].b) < 8) return 1;
+    return 0;
+}
 // would the game let us pick it up right now?
 static int item_wanted(int i)
 {
     if (!nocheat()) return 1;
     if (cur_tic < item_later[i]) return 0;
     player_t *p = &players[consoleplayer];
+    if (saved_item(i) && mons_left() && p->health > 40) return 0;
     if (item_later[i] && !mons_left() && all_done_tic && cur_tic - all_done_tic > 5000 && !(is_health(items[i].spr) && p->health < 60)) return 0;      // it was refused once (full) and the level is clear: it may stay
     switch (items[i].spr) {
     case SPR_STIM: return p->health < 100 && (p->health <= 88 || !mons_left());
@@ -1166,7 +1174,6 @@ static void parse_step(const char *t)
 static struct { int trig, line, x, y, tx, ty, state, tries, done; } timed[8]; static int ntimed, tcur = -1;
 static int plan_lines[256], plan_rush[256], nplan, plan_loaded;
 // plan tokens Ri<x>,<y> (item there), Rl<line>, Rk<number of the S token>: stops of a hand-made route, in this order
-static struct { int kind, a, b; } route[128]; static int nroute;
 static int rehearse_line = -1; static unsigned char rehearsed[8192];
 static int have_key_for(int sp)
 {
