@@ -506,14 +506,15 @@ impl MusicPlayer {
         let a = SEMITONES[s];
         let b = SEMITONES[s + 1];
         let mult = a * 64 + (b - a) * frac; // 2^(s/12) * 1024 * 64
-                                            // block 0, f-number x16 for C0 (8.1758 Hz): 172.4 * 16
-        let f0 = (2758u64 * mult << oct) >> 16;
+                                            // block 0, f-number x16 for MIDI note 0 (8.1758 Hz): 172.44 * 16
+        let f0 = (2759u64 * mult << oct) >> 16;
+        // the lowest block whose f-number (rounded to nearest) fits its 10 bits
+        let rounded = |block: u8| (f0 + (8 << block)) >> (4 + block);
         let mut block = 0u8;
-        let mut fnum = f0 >> 4;
-        while fnum >= 1024 && block < 7 {
+        while rounded(block) >= 1024 && block < 7 {
             block += 1;
-            fnum = f0 >> (4 + block as u32);
         }
+        let fnum = rounded(block);
         (fnum.min(1023) as u16, block)
     }
 }
