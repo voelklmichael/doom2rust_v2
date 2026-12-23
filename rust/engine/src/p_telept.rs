@@ -23,10 +23,10 @@ pub fn EV_Teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32
     if side == 1 {
         return 0;
     }
-    let tag: i32 = line.get(&g.world.level).tag as i32;
+    let tag: i32 = line.get(&g.world.level).tag;
     i = 0;
     while i < g.world.level.numsectors {
-        if g.world.level.sectors[(i) as usize].tag as i32 == tag {
+        if g.world.level.sectors[(i) as usize].tag == tag {
             let mut ti_thinker: usize = 0;
             while ti_thinker < g.world.thinkers.thinkers.len() {
                 thinker = g.world.thinkers.thinker_mobj(ti_thinker);

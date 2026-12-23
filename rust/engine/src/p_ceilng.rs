@@ -183,7 +183,7 @@ pub fn EV_DoCeiling(g: &mut Sim, line: LineRef, type_0: ceiling_e) -> i32 {
             g.world.thinkers.ceiling_mut(ceiling).direction = -1;
             g.world.thinkers.ceiling_mut(ceiling).speed = Fixed(CEILSPEED);
         }
-        g.world.thinkers.ceiling_mut(ceiling).tag = sec.get(&g.world.level).tag as i32;
+        g.world.thinkers.ceiling_mut(ceiling).tag = sec.get(&g.world.level).tag;
         g.world.thinkers.ceiling_mut(ceiling).type_0 = type_0;
         P_AddActiveCeiling(g, ceiling);
     }
@@ -222,7 +222,7 @@ pub fn P_ActivateInStasisCeiling(g: &mut Sim, line: LineRef) {
                 .thinkers
                 .ceiling(g.world.ceilings.activeceilings[i])
                 .tag
-                == line.get(&g.world.level).tag as i32
+                == line.get(&g.world.level).tag
             && g.world
                 .thinkers
                 .ceiling(g.world.ceilings.activeceilings[i])
@@ -250,7 +250,7 @@ pub fn EV_CeilingCrushStop(g: &mut Sim, line: LineRef) -> i32 {
                 .thinkers
                 .ceiling(g.world.ceilings.activeceilings[i])
                 .tag
-                == line.get(&g.world.level).tag as i32
+                == line.get(&g.world.level).tag
             && g.world
                 .thinkers
                 .ceiling(g.world.ceilings.activeceilings[i])

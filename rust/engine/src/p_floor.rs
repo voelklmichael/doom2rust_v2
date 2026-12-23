@@ -142,7 +142,7 @@ pub fn T_MoveFloor(g: &mut Sim, floor: SpecialRef) {
             if g.world.thinkers.floor(floor).type_0 == donutRaise {
                 (g.world.thinkers.floor(floor).sector)
                     .get_mut(&mut g.world.level)
-                    .special = g.world.thinkers.floor(floor).newspecial as i16;
+                    .special = g.world.thinkers.floor(floor).newspecial;
                 (g.world.thinkers.floor(floor).sector)
                     .get_mut(&mut g.world.level)
                     .floorpic = g.world.thinkers.floor(floor).texture;
@@ -152,7 +152,7 @@ pub fn T_MoveFloor(g: &mut Sim, floor: SpecialRef) {
         {
             (g.world.thinkers.floor(floor).sector)
                 .get_mut(&mut g.world.level)
-                .special = g.world.thinkers.floor(floor).newspecial as i16;
+                .special = g.world.thinkers.floor(floor).newspecial;
             (g.world.thinkers.floor(floor).sector)
                 .get_mut(&mut g.world.level)
                 .floorpic = g.world.thinkers.floor(floor).texture;
@@ -331,7 +331,7 @@ pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
                                 g.world.thinkers.floor_mut(floor).texture =
                                     sec.get(&g.world.level).floorpic;
                                 g.world.thinkers.floor_mut(floor).newspecial =
-                                    sec.get(&g.world.level).special as i32;
+                                    sec.get(&g.world.level).special;
                                 break;
                             }
                         } else {
@@ -342,7 +342,7 @@ pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
                                 g.world.thinkers.floor_mut(floor).texture =
                                     sec.get(&g.world.level).floorpic;
                                 g.world.thinkers.floor_mut(floor).newspecial =
-                                    sec.get(&g.world.level).special as i32;
+                                    sec.get(&g.world.level).special;
                                 break;
                             }
                         }
@@ -410,14 +410,14 @@ pub fn EV_BuildStairs(g: &mut Sim, line: LineRef, type_0: stair_e) -> i32 {
         g.world.thinkers.floor_mut(floor).speed = speed;
         height = sec.get(&g.world.level).floorheight + stairsize;
         g.world.thinkers.floor_mut(floor).floordestheight = Fixed(height.0);
-        texture = sec.get(&g.world.level).floorpic as i32;
+        texture = sec.get(&g.world.level).floorpic;
         loop {
             ok_0 = 0;
             for i in 0..sec.get(&g.world.level).linecount {
                 if sec
                     .line(&g.world.level, (i) as usize)
                     .get(&g.world.level)
-                    .flags as i32
+                    .flags
                     & ML_TWOSIDED
                     != 0
                 {
@@ -432,7 +432,7 @@ pub fn EV_BuildStairs(g: &mut Sim, line: LineRef, type_0: stair_e) -> i32 {
                             .get(&g.world.level)
                             .backsector;
                         newsecnum = tsec.0 as i32;
-                        if tsec.get(&g.world.level).floorpic as i32 == texture {
+                        if tsec.get(&g.world.level).floorpic == texture {
                             height += stairsize;
                             if tsec.get(&g.world.level).specialdata.is_none() {
                                 sec = tsec;

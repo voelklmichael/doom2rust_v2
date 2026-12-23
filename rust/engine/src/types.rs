@@ -1731,11 +1731,11 @@ pub struct subsector_s {
 pub struct sector_t {
     pub floorheight: Fixed,
     pub ceilingheight: Fixed,
-    pub floorpic: i16,
-    pub ceilingpic: i16,
-    pub lightlevel: i16,
-    pub special: i16,
-    pub tag: i16,
+    pub floorpic: i32,
+    pub ceilingpic: i32,
+    pub lightlevel: i32,
+    pub special: i32,
+    pub tag: i32,
     pub soundtraversed: i32,
     pub soundtarget: MobjRef,
     pub blockbox: [i32; 4],
@@ -1751,10 +1751,11 @@ pub struct line_s {
     pub v2: VertexRef,
     pub dx: Fixed,
     pub dy: Fixed,
-    pub flags: i16,
-    pub special: i16,
-    pub tag: i16,
-    pub sidenum: [i16; 2],
+    pub flags: i32,
+    pub special: i32,
+    pub tag: i32,
+    /// Front and back side.
+    pub sidenum: [Option<usize>; 2],
     pub bbox: [Fixed; 4],
     pub slopetype: slopetype_t,
     pub frontsector: crate::p_setup::SectorRef,
@@ -1782,6 +1783,12 @@ pub struct degenmobj_t {
     pub y: Fixed,
 }
 pub type line_t = line_s;
+impl line_s {
+    /// Index of the front (0) or back (1) side, which must exist.
+    pub fn side(&self, i: usize) -> usize {
+        self.sidenum[i].expect("line has no such side")
+    }
+}
 pub type player_t = player_s;
 #[derive(Copy, Clone)]
 pub struct mpoint_t {
@@ -2913,7 +2920,7 @@ pub struct floormove_t {
     pub sector: SectorRef,
     pub direction: i32,
     pub newspecial: i32,
-    pub texture: i16,
+    pub texture: i32,
     pub floordestheight: Fixed,
     pub speed: Fixed,
 }

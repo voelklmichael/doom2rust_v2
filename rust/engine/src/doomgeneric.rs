@@ -5,8 +5,7 @@ use crate::prelude::*;
 use crate::types::*;
 pub fn doomgeneric_Create(g: &mut GameState, config: crate::config::Config) {
     g.config = config;
-    g.doomgeneric.DG_ScreenBuffer =
-        vec![0 as pixel_t; (DOOMGENERIC_RESX * DOOMGENERIC_RESY) as usize];
+    g.doomgeneric.DG_ScreenBuffer = vec![0; (DOOMGENERIC_RESX * DOOMGENERIC_RESY) as usize];
     D_DoomMain(g);
 }
 

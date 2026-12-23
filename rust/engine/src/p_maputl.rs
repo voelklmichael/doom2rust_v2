@@ -133,7 +133,7 @@ pub struct LineOpening {
 pub fn P_LineOpening(level: &PSetupState, mu: &mut PMaputlState, linedef: LineRef) -> LineOpening {
     let open = &mut mu.opening;
     let line = linedef.get(level);
-    if line.sidenum[1] as i32 == -1 {
+    if line.sidenum[1].is_none() {
         open.range = Fixed(0);
         return *open;
     }

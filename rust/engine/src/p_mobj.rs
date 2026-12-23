@@ -118,7 +118,7 @@ pub fn P_XYMovement(g: &mut Sim, mo: MobjRef) {
                         .is_none()
                     && (attempt.clip.ceilingline.get(&g.world.level).backsector)
                         .get(&g.world.level)
-                        .ceilingpic as i32
+                        .ceilingpic
                         == g.sky.skyflatnum
                 {
                     P_RemoveMobj(g, mo);

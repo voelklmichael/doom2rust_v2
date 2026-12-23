@@ -99,9 +99,7 @@ impl SightTrace {
             {
                 continue;
             }
-            if line.get(level).backsector.is_none()
-                || line.get(level).flags as i32 & ML_TWOSIDED == 0
-            {
+            if line.get(level).backsector.is_none() || line.get(level).flags & ML_TWOSIDED == 0 {
                 return false;
             }
             let front = seg.get(level).frontsector.get(level);

@@ -35,6 +35,10 @@ fn rd16(d: &[u8], o: usize) -> i16 {
         None => 0,
     }
 }
+/// The same, widened to the engine's integer type.
+fn rd16i(d: &[u8], o: usize) -> i32 {
+    i32::from(rd16(d, o))
+}
 /// 8 byte lump/texture name at `o` (up to the first NUL, valid UTF-8 prefix only).
 fn rdname(d: &[u8], o: usize) -> String {
     let mut b = [0u8; 8];
@@ -104,19 +108,20 @@ pub fn P_LoadSegs(g: &mut Sim, lump: i32) {
         let side = rd16(&d, o + 8) as i32;
         let ldef = &g.world.level.lines[linedef];
         li.linedef = LineRef(linedef as i64);
-        li.sidedef = SideRef(ldef.sidenum[side as usize] as i64);
-        li.frontsector = g.world.level.sides[ldef.sidenum[side as usize] as usize].sector;
-        if ldef.flags as i32 & ML_TWOSIDED != 0 {
-            let sidenum = ldef.sidenum[(side ^ 1) as usize] as i32;
-            if sidenum < 0 || sidenum >= g.world.level.numsides {
+        li.sidedef = SideRef(ldef.side(side as usize) as i64);
+        li.frontsector = g.world.level.sides[ldef.side(side as usize)].sector;
+        if ldef.flags & ML_TWOSIDED != 0 {
+            let back =
+                ldef.sidenum[(side ^ 1) as usize].filter(|&n| n < g.world.level.numsides as usize);
+            if let Some(back) = back {
+                li.backsector = g.world.level.sides[back].sector;
+            } else {
                 // the "null sector" lives one past the level's sectors
                 if g.world.level.sectors.len() == g.world.level.numsectors as usize {
                     let ns = null_sector();
                     g.world.level.sectors.push(ns);
                 }
                 li.backsector = SectorRef(g.world.level.numsectors as i64);
-            } else {
-                li.backsector = g.world.level.sides[sidenum as usize].sector;
             }
         } else {
             li.backsector = SectorRef::NONE;
@@ -142,11 +147,11 @@ pub fn P_LoadSectors(g: &mut Sim, lump: i32) {
         let o = i * 26;
         ss.floorheight = Fixed((rd16(&d, o) as i32) << FRACBITS);
         ss.ceilingheight = Fixed((rd16(&d, o + 2) as i32) << FRACBITS);
-        ss.floorpic = R_FlatNumForName(g, &rdname(&d, o + 4)) as i16;
-        ss.ceilingpic = R_FlatNumForName(g, &rdname(&d, o + 12)) as i16;
-        ss.lightlevel = rd16(&d, o + 20);
-        ss.special = rd16(&d, o + 22);
-        ss.tag = rd16(&d, o + 24);
+        ss.floorpic = R_FlatNumForName(g, &rdname(&d, o + 4));
+        ss.ceilingpic = R_FlatNumForName(g, &rdname(&d, o + 12));
+        ss.lightlevel = rd16i(&d, o + 20);
+        ss.special = rd16i(&d, o + 22);
+        ss.tag = rd16i(&d, o + 24);
         ss.thinglist = MobjRef::NONE;
     }
     g.world.level.sectors = v;
@@ -199,9 +204,9 @@ pub fn P_LoadLineDefs(g: &mut Sim, lump: i32) {
     let mut v: Vec<line_t> = vec![line_t::default(); n];
     for (i, ld) in v.iter_mut().enumerate() {
         let o = i * 14;
-        ld.flags = rd16(&d, o + 4);
-        ld.special = rd16(&d, o + 6);
-        ld.tag = rd16(&d, o + 8);
+        ld.flags = rd16i(&d, o + 4);
+        ld.special = rd16i(&d, o + 6);
+        ld.tag = rd16i(&d, o + 8);
         ld.v1 = VertexRef((rd16(&d, o) as usize) as i64);
         ld.v2 = VertexRef((rd16(&d, o + 2) as usize) as i64);
         let v1 = g.world.level.vertexes[rd16(&d, o) as usize];
@@ -231,15 +236,16 @@ pub fn P_LoadLineDefs(g: &mut Sim, lump: i32) {
             ld.bbox[BOXBOTTOM] = v2.y;
             ld.bbox[BOXTOP] = v1.y;
         }
-        ld.sidenum[0] = rd16(&d, o + 10);
-        ld.sidenum[1] = rd16(&d, o + 12);
-        ld.frontsector = if ld.sidenum[0] != -1 {
-            g.world.level.sides[ld.sidenum[0] as usize].sector
+        // -1: no side
+        ld.sidenum[0] = usize::try_from(rd16(&d, o + 10)).ok();
+        ld.sidenum[1] = usize::try_from(rd16(&d, o + 12)).ok();
+        ld.frontsector = if let Some(side) = ld.sidenum[0] {
+            g.world.level.sides[side].sector
         } else {
             SectorRef::NONE
         };
-        ld.backsector = if ld.sidenum[1] != -1 {
-            g.world.level.sides[ld.sidenum[1] as usize].sector
+        ld.backsector = if let Some(side) = ld.sidenum[1] {
+            g.world.level.sides[side].sector
         } else {
             SectorRef::NONE
         };

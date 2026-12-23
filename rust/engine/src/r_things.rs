@@ -397,8 +397,7 @@ pub fn R_AddSprites(s: &mut Scene, sec: SectorRef) {
         return;
     }
     sec.get_mut(&mut s.level).validcount = s.level.validcount;
-    let lightnum: i32 =
-        (sec.get(&s.level).lightlevel as i32 >> LIGHTSEGSHIFT) + s.view.main.extralight;
+    let lightnum: i32 = (sec.get(&s.level).lightlevel >> LIGHTSEGSHIFT) + s.view.main.extralight;
     if lightnum < 0 {
         s.view.things.spritelights = s.view.main.scalelight[0_usize];
     } else if lightnum >= LIGHTLEVELS {
@@ -496,8 +495,7 @@ pub fn R_DrawPlayerSprites(s: &mut Scene) {
     let mo = s.roster.players[s.view.main.viewplayer].mo;
     let sub = s.thinkers.mobj(mo).subsector;
     let sector = sub.get(&s.level).sector;
-    let lightnum =
-        (sector.get(&s.level).lightlevel as i32 >> LIGHTSEGSHIFT) + s.view.main.extralight;
+    let lightnum = (sector.get(&s.level).lightlevel >> LIGHTSEGSHIFT) + s.view.main.extralight;
     if lightnum < 0 {
         s.view.things.spritelights = s.view.main.scalelight[0];
     } else if lightnum >= LIGHTLEVELS {

@@ -172,7 +172,7 @@ pub fn HU_Ticker(g: &mut Overlay) {
                         HUlib_resetIText(&mut g.ui.hud.w_inputbuffer[i]);
                     }
                 }
-                g.world.roster.players[i].cmd.chatchar = 0 as byte;
+                g.world.roster.players[i].cmd.chatchar = 0;
             }
         }
     }
