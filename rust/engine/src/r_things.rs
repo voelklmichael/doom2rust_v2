@@ -657,3 +657,37 @@ impl RThingsState {
         }
     }
 }
+
+#[derive(Copy, Clone)]
+pub struct Spriteframe {
+    /// Whether the frame looks different from each of 8 directions.
+    pub rotate: bool,
+    /// Lump of each direction, counted from the first sprite lump.
+    pub lump: [usize; 8],
+    pub flip: [bool; 8],
+}
+#[derive(Clone, Default)]
+pub struct Spritedef {
+    pub spriteframes: Vec<Spriteframe>,
+}
+pub const MF_TRANSLATION: i32 = 201326592;
+#[derive(Copy, Clone)]
+pub struct Vissprite {
+    pub x1: i32,
+    pub x2: i32,
+    pub gx: Fixed,
+    pub gy: Fixed,
+    pub gz: Fixed,
+    pub gzt: Fixed,
+    pub startfrac: Fixed,
+    pub scale: Fixed,
+    pub xiscale: Fixed,
+    pub texturemid: Fixed,
+    pub patch: usize,
+    pub colormap: usize,
+    pub mobjflags: i32,
+}
+pub const FF_FULLBRIGHT: i32 = 0x8000_i32;
+pub const MAXVISSPRITES: i32 = 128;
+pub const MINZ: Fixed = Fixed::from_int(4);
+pub const BASEYCENTER: i32 = 100;

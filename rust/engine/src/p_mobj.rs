@@ -803,3 +803,12 @@ impl PMobjState {
         }
     }
 }
+
+pub const SFX_ITMBK: Sfxenum = 90;
+pub const MTF_AMBUSH: i32 = 8;
+pub const GRAVITY: i32 = FRACUNIT.0;
+pub const MAXMOVE: Fixed = Fixed::from_int(30);
+pub const ONCEILINGZ: i32 = INT_MAX;
+pub const ITEMQUESIZE: i32 = 128;
+pub const STOPSPEED: i32 = 0x1000_i32;
+pub const FRICTION: i32 = 0xe800_i32;

@@ -75,3 +75,28 @@ pub static WEAPONINFO: [Weaponinfo; 9] = [
         flashstate: S_DSGUNFLASH1,
     },
 ];
+
+pub const S_BFGFLASH1: Statenum = 88;
+pub const S_BFG1: Statenum = 84;
+pub const S_PLASMAFLASH1: Statenum = 79;
+pub const S_PLASMA1: Statenum = 77;
+pub const S_SAW1: Statenum = 71;
+pub const S_MISSILEFLASH1: Statenum = 63;
+pub const S_MISSILE1: Statenum = 60;
+pub const S_CHAINFLASH1: Statenum = 55;
+pub const S_DSGUNFLASH1: Statenum = 47;
+pub const S_DSGUN1: Statenum = 35;
+pub const S_SGUNFLASH1: Statenum = 30;
+pub const S_SGUN1: Statenum = 21;
+pub const S_PISTOLFLASH: Statenum = 17;
+pub const S_PISTOL1: Statenum = 13;
+pub const S_PUNCH1: Statenum = 5;
+#[derive(Copy, Clone)]
+pub struct Weaponinfo {
+    pub ammo: Ammotype,
+    pub upstate: Statenum,
+    pub downstate: Statenum,
+    pub readystate: Statenum,
+    pub atkstate: Statenum,
+    pub flashstate: Statenum,
+}

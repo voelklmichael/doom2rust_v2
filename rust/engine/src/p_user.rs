@@ -356,3 +356,8 @@ fn weapon_for_number(number: u8) -> Weapontype {
         _ => WpChainsaw,
     }
 }
+
+pub const BT_WEAPONMASK: u8 = 56;
+pub const INVERSECOLORMAP: i32 = 32;
+pub const MAXBOB: i32 = 0x100000_i32;
+pub const ANG5: Angle = Angle(ANG90.0 / 18);

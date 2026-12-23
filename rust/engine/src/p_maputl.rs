@@ -643,3 +643,8 @@ impl PMaputlState {
         }
     }
 }
+
+pub const MAPBLOCKSIZE: Fixed = Fixed::from_int(MAPBLOCKUNITS);
+pub const MAPBTOFRAC: i32 = MAPBLOCKSHIFT - FRACBITS;
+pub const MAXINTERCEPTS_ORIGINAL: i32 = 128;
+pub const PT_EARLYOUT: i32 = 4;

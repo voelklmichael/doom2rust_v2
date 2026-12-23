@@ -456,3 +456,12 @@ pub static ALPHSWITCHLIST: [Switchlist; 41] = {
         },
     ]
 };
+
+#[derive(Copy, Clone)]
+pub struct Switchlist {
+    pub name1: [u8; 9],
+    pub name2: [u8; 9],
+    pub episode: i16,
+}
+pub const MAXSWITCHES: i32 = 50;
+pub const BUTTONTIME: i32 = 35;

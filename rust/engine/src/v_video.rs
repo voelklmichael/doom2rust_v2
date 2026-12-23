@@ -374,3 +374,6 @@ impl VVideoState {
         }
     }
 }
+
+pub const MOUSE_SPEED_BOX_WIDTH: i32 = 120;
+pub const MOUSE_SPEED_BOX_HEIGHT: i32 = 9;

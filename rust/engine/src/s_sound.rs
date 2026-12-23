@@ -370,3 +370,28 @@ impl SSoundState {
 }
 
 pub const SND_CHANNELS: usize = 8;
+
+pub const NUMMUSIC: usize = 68;
+pub const MUS_INTROA: usize = 32;
+pub const MUS_E3M4: usize = 22;
+pub const MUS_E3M3: usize = 21;
+pub const MUS_E3M2: usize = 20;
+pub const MUS_E2M7: usize = 16;
+pub const MUS_E2M6: usize = 15;
+pub const MUS_E2M5: usize = 14;
+pub const MUS_E2M4: usize = 13;
+pub const MUS_E1M9: usize = 9;
+pub const MUS_E1M5: usize = 5;
+pub const MUS_NONE: usize = 0;
+pub const NUMSFX: Sfxenum = 109;
+#[derive(Copy, Clone)]
+pub struct ChannelType {
+    pub sfxinfo: Option<usize>,
+    pub origin: crate::s_sound::SoundOrigin,
+    pub handle: usize,
+}
+pub const S_CLIPPING_DIST: Fixed = Fixed::from_int(1200);
+pub const S_CLOSE_DIST: Fixed = Fixed::from_int(200);
+pub const S_ATTENUATOR: i32 = (S_CLIPPING_DIST.0 - S_CLOSE_DIST.0) >> FRACBITS;
+pub const S_STEREO_SWING: Fixed = Fixed::from_int(96);
+pub const NORM_SEP: i32 = 128;

@@ -227,3 +227,5 @@ pub fn erase_i_text(g: &mut GameState, it: &mut HuItext, on: bool) {
     erase_text_line(g, &mut it.l);
     it.laston = on;
 }
+
+pub const HU_MAXLINELENGTH: i32 = 80;

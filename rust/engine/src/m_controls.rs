@@ -83,3 +83,6 @@ pub const JOYBPREVWEAPON: i32 = -1;
 pub const JOYBNEXTWEAPON: i32 = -1;
 pub const JOYBMENU: i32 = -1;
 pub const DCLICK_USE: i32 = 1;
+
+pub const KEY_MINUS: u8 = 0x2d;
+pub const KEY_EQUALS: u8 = 0x3d;

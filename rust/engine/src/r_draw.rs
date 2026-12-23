@@ -2,9 +2,7 @@
 use crate::game::GameState;
 use crate::prelude::*;
 use crate::renderer::Scene;
-use crate::types::{
-    Byte, Commercial, Fixed, FRACBITS, FUZZOFF, FUZZTABLE, SBARHEIGHT, SCREENHEIGHT, SCREENWIDTH,
-};
+use crate::types::{Byte, Commercial, Fixed, FRACBITS, SCREENHEIGHT, SCREENWIDTH};
 use crate::v_video::{restore_buffer, use_screen, v_draw_patch, Screen};
 use crate::w_wad::get_num_for_name;
 use crate::w_wad::w_patch;
@@ -445,3 +443,7 @@ pub static FUZZOFFSET: [i32; 50] = [
     -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, -FUZZOFF, -FUZZOFF,
     -FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF,
 ];
+
+pub const SBARHEIGHT: i32 = 32;
+pub const FUZZTABLE: i32 = 50;
+pub const FUZZOFF: i32 = 320;

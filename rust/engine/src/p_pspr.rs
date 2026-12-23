@@ -626,3 +626,15 @@ impl PPsprState {
         }
     }
 }
+
+pub const S_PLAY_ATK2: Statenum = 155;
+pub const SFX_PUNCH: Sfxenum = 83;
+pub const SFX_SAWHIT: Sfxenum = 13;
+pub const SFX_SAWFUL: Sfxenum = 12;
+pub const SFX_SAWIDL: Sfxenum = 11;
+pub const SFX_SAWUP: Sfxenum = 10;
+pub const SFX_BFG: Sfxenum = 9;
+pub const PS_FLASH: usize = 1;
+pub const PS_WEAPON: usize = 0;
+pub const DEH_DEFAULT_BFG_CELLS_PER_SHOT: i32 = 40;
+pub const DEH_BFG_CELLS_PER_SHOT: i32 = DEH_DEFAULT_BFG_CELLS_PER_SHOT;

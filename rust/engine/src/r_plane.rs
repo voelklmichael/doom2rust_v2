@@ -314,3 +314,6 @@ impl RPlaneState {
         }
     }
 }
+
+pub const ANGLETOSKYSHIFT: i32 = 22;
+pub const MAXVISPLANES: i32 = 128;

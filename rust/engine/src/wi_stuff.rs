@@ -2,18 +2,15 @@
 use crate::g_game::world_done;
 use crate::overlay::Overlay;
 use crate::prelude::*;
+use crate::types::*;
 use crate::w_wad::{patch_height, patch_leftoffset, patch_topoffset, patch_width, w_patch, PatchH};
 
 use crate::game::GameState;
 use crate::m_random::random_2;
 use crate::s_sound::{change_music, start_sound_no_origin};
 use crate::types::{
-    AnimAlways, AnimLevel, AnimRandom, Animenum, Commercial, Point, Retail, Stateenum, BT_ATTACK,
-    BT_USE, DM_KILLERSX, DM_KILLERSY, DM_MATRIXX, DM_MATRIXY, DM_SPACINGX, DM_TOTALSX, DM_VICTIMSX,
-    DM_VICTIMSY, MAXPLAYERS, MUS_DM2INT, MUS_INTER, NG_SPACINGX, NG_STATSY, NO_STATE, NUMMAPS,
-    SCREENHEIGHT, SCREENWIDTH, SFX_BAREXP, SFX_PISTOL, SFX_PLDETH, SFX_SGCOCK, SFX_SLOP,
-    SHOWNEXTLOCDELAY, SHOW_NEXT_LOC, SP_STATSX, SP_STATSY, SP_TIMEX, SP_TIMEY, STAT_COUNT, TICRATE,
-    WI_SPACINGY, WI_TITLEY,
+    Commercial, Retail, BT_ATTACK, BT_USE, MAXPLAYERS, SCREENHEIGHT, SCREENWIDTH, SFX_BAREXP,
+    SFX_PISTOL, SFX_PLDETH, SFX_SLOP, TICRATE,
 };
 use crate::v_video::v_draw_patch;
 use crate::w_wad::check_num_for_name;
@@ -1505,3 +1502,42 @@ pub static LNODES: [[Point; 9]; 4] = [
     ],
     [Point { x: 0, y: 0 }; 9],
 ];
+
+pub const MUS_DM2INT: usize = 67;
+pub const MUS_INTER: usize = 28;
+pub const SFX_SGCOCK: Sfxenum = 3;
+pub type Stateenum = i32;
+pub const SHOW_NEXT_LOC: Stateenum = 1;
+pub const STAT_COUNT: Stateenum = 0;
+pub const NO_STATE: Stateenum = -1;
+#[derive(Copy, Clone)]
+pub struct Point {
+    pub x: i32,
+    pub y: i32,
+}
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum Animenum {
+    AnimAlways = 0,
+    AnimRandom = 1,
+    AnimLevel = 2,
+}
+impl Animenum {}
+pub use Animenum::*;
+pub const NUMMAPS: usize = 9;
+pub const WI_TITLEY: i32 = 2;
+pub const WI_SPACINGY: i32 = 33;
+pub const SP_STATSX: i32 = 50;
+pub const SP_STATSY: i32 = 50;
+pub const SP_TIMEX: i32 = 16;
+pub const SP_TIMEY: i32 = SCREENHEIGHT - 32;
+pub const NG_STATSY: i32 = 50;
+pub const NG_SPACINGX: i32 = 64;
+pub const DM_MATRIXX: i32 = 42;
+pub const DM_MATRIXY: i32 = 68;
+pub const DM_SPACINGX: i32 = 40;
+pub const DM_TOTALSX: i32 = 269;
+pub const DM_KILLERSX: i32 = 10;
+pub const DM_KILLERSY: i32 = 100;
+pub const DM_VICTIMSX: i32 = 5;
+pub const DM_VICTIMSY: i32 = 50;
+pub const SHOWNEXTLOCDELAY: i32 = 4;

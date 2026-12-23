@@ -244,3 +244,10 @@ pub static UNIQUE_LUMPS: [UniqueLump; 4] = [
         lumpname: "AGRDA1",
     },
 ];
+
+#[derive(Copy, Clone)]
+pub struct UniqueLump {
+    pub mission: GameMission,
+    pub lumpname: &'static str,
+}
+pub const PROGRAM_PREFIX: &str = "doomgeneric";

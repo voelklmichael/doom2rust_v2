@@ -1,5 +1,5 @@
 //! The players, who is in the game, and the level's totals.
-use crate::types::{MobjRef, Player, Wbplayerstruct, Wbstartstruct};
+use crate::types::{MobjRef, Player};
 
 pub struct RosterState {
     pub playeringame: [bool; 4],
@@ -44,4 +44,29 @@ impl RosterState {
             },
         }
     }
+}
+
+#[derive(Copy, Clone)]
+pub struct Wbplayerstruct {
+    pub in_0: bool,
+    pub skills: i32,
+    pub sitems: i32,
+    pub ssecret: i32,
+    pub stime: i32,
+    pub frags: [i32; 4],
+}
+#[derive(Copy, Clone)]
+pub struct Wbstartstruct {
+    pub epsd: usize,
+    pub didsecret: bool,
+    /// Map numbers counted from 0 of the finished and the next level.
+    pub last: usize,
+    pub next: usize,
+    pub maxkills: i32,
+    pub maxitems: i32,
+    pub maxsecret: i32,
+    pub maxfrags: i32,
+    pub partime: i32,
+    pub pnum: usize,
+    pub plyr: [Wbplayerstruct; 4],
 }

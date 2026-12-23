@@ -28,3 +28,5 @@ impl DEventState {
         }
     }
 }
+
+pub const MAXEVENTS: i32 = 64;

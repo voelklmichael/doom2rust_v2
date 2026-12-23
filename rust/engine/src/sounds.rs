@@ -1238,3 +1238,19 @@ impl SoundsState {
         }
     }
 }
+
+#[derive(Copy, Clone)]
+pub struct SfxinfoStruct {
+    pub name: [u8; 9],
+    pub priority: i32,
+    pub link: Option<usize>,
+    pub volume: i32,
+    pub usefulness: i32,
+    pub lumpnum: i32,
+}
+#[derive(Copy, Clone)]
+pub struct Musicinfo {
+    pub name: &'static str,
+    pub lumpnum: i32,
+    pub handle: usize,
+}

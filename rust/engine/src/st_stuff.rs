@@ -1070,3 +1070,99 @@ impl StStuffState {
 }
 
 pub const LARGEAMMO: i32 = 1994;
+
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum StStateenum {
+    AutomapState = 0,
+    FirstPersonState = 1,
+}
+impl StStateenum {}
+pub use StStateenum::*;
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum StChatstateenum {
+    StartChatState = 0,
+}
+impl StChatstateenum {}
+pub use StChatstateenum::*;
+pub const DEH_DEFAULT_GOD_MODE_HEALTH: i32 = 100;
+pub const DEH_DEFAULT_IDFA_ARMOR: i32 = 200;
+pub const DEH_DEFAULT_IDFA_ARMOR_CLASS: i32 = 2;
+pub const DEH_DEFAULT_IDKFA_ARMOR: i32 = 200;
+pub const DEH_DEFAULT_IDKFA_ARMOR_CLASS: i32 = 2;
+pub const DEH_GOD_MODE_HEALTH: i32 = DEH_DEFAULT_GOD_MODE_HEALTH;
+pub const DEH_IDFA_ARMOR: i32 = DEH_DEFAULT_IDFA_ARMOR;
+pub const DEH_IDFA_ARMOR_CLASS: i32 = DEH_DEFAULT_IDFA_ARMOR_CLASS;
+pub const DEH_IDKFA_ARMOR: i32 = DEH_DEFAULT_IDKFA_ARMOR;
+pub const DEH_IDKFA_ARMOR_CLASS: i32 = DEH_DEFAULT_IDKFA_ARMOR_CLASS;
+pub const ST_WIDTH: i32 = SCREENWIDTH;
+pub const STARTREDPALS: i32 = 1;
+pub const STARTBONUSPALS: i32 = 9;
+pub const NUMREDPALS: i32 = 8;
+pub const NUMBONUSPALS: i32 = 4;
+pub const RADIATIONPAL: i32 = 13;
+pub const ST_X: i32 = 0;
+pub const ST_FX: i32 = 143;
+pub const ST_NUMPAINFACES: i32 = 5;
+pub const ST_NUMSTRAIGHTFACES: i32 = 3;
+pub const ST_NUMTURNFACES: i32 = 2;
+pub const ST_NUMSPECIALFACES: i32 = 3;
+pub const ST_FACESTRIDE: i32 = ST_NUMSTRAIGHTFACES + ST_NUMTURNFACES + ST_NUMSPECIALFACES;
+pub const ST_TURNOFFSET: i32 = 3;
+pub const ST_OUCHOFFSET: i32 = ST_TURNOFFSET + ST_NUMTURNFACES;
+pub const ST_EVILGRINOFFSET: i32 = ST_OUCHOFFSET + 1;
+pub const ST_RAMPAGEOFFSET: i32 = ST_EVILGRINOFFSET + 1;
+pub const ST_GODFACE: i32 = ST_NUMPAINFACES * ST_FACESTRIDE;
+pub const ST_DEADFACE: i32 = ST_GODFACE + 1;
+pub const ST_FACESX: i32 = 143;
+pub const ST_FACESY: i32 = 168;
+pub const ST_EVILGRINCOUNT: i32 = 2 * TICRATE;
+pub const ST_STRAIGHTFACECOUNT: i32 = TICRATE / 2;
+pub const ST_TURNCOUNT: i32 = TICRATE;
+pub const ST_RAMPAGEDELAY: i32 = 2 * TICRATE;
+pub const ST_MUCHPAIN: i32 = 20;
+pub const ST_AMMOWIDTH: i32 = 3;
+pub const ST_AMMOX: i32 = 44;
+pub const ST_AMMOY: i32 = 171;
+pub const ST_HEALTHX: i32 = 90;
+pub const ST_HEALTHY: i32 = 171;
+pub const ST_ARMSX: i32 = 111;
+pub const ST_ARMSY: i32 = 172;
+pub const ST_ARMSBGX: i32 = 104;
+pub const ST_ARMSBGY: i32 = 168;
+pub const ST_ARMSXSPACE: i32 = 12;
+pub const ST_ARMSYSPACE: i32 = 10;
+pub const ST_FRAGSX: i32 = 138;
+pub const ST_FRAGSY: i32 = 171;
+pub const ST_FRAGSWIDTH: i32 = 2;
+pub const ST_ARMORX: i32 = 221;
+pub const ST_ARMORY: i32 = 171;
+pub const ST_KEY0X: i32 = 239;
+pub const ST_KEY0Y: i32 = 171;
+pub const ST_KEY1X: i32 = 239;
+pub const ST_KEY1Y: i32 = 181;
+pub const ST_KEY2X: i32 = 239;
+pub const ST_KEY2Y: i32 = 191;
+pub const ST_AMMO0WIDTH: i32 = 3;
+pub const ST_AMMO0X: i32 = 288;
+pub const ST_AMMO0Y: i32 = 173;
+pub const ST_AMMO1WIDTH: i32 = ST_AMMO0WIDTH;
+pub const ST_AMMO1X: i32 = 288;
+pub const ST_AMMO1Y: i32 = 179;
+pub const ST_AMMO2WIDTH: i32 = ST_AMMO0WIDTH;
+pub const ST_AMMO2X: i32 = 288;
+pub const ST_AMMO2Y: i32 = 191;
+pub const ST_AMMO3WIDTH: i32 = ST_AMMO0WIDTH;
+pub const ST_AMMO3X: i32 = 288;
+pub const ST_AMMO3Y: i32 = 185;
+pub const ST_MAXAMMO0WIDTH: i32 = 3;
+pub const ST_MAXAMMO0X: i32 = 314;
+pub const ST_MAXAMMO0Y: i32 = 173;
+pub const ST_MAXAMMO1WIDTH: i32 = ST_MAXAMMO0WIDTH;
+pub const ST_MAXAMMO1X: i32 = 314;
+pub const ST_MAXAMMO1Y: i32 = 179;
+pub const ST_MAXAMMO2WIDTH: i32 = ST_MAXAMMO0WIDTH;
+pub const ST_MAXAMMO2X: i32 = 314;
+pub const ST_MAXAMMO2Y: i32 = 191;
+pub const ST_MAXAMMO3WIDTH: i32 = ST_MAXAMMO0WIDTH;
+pub const ST_MAXAMMO3X: i32 = 314;
+pub const ST_MAXAMMO3Y: i32 = 185;

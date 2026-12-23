@@ -14,9 +14,9 @@ use crate::tables::slope_div;
 use crate::types::SegRef;
 use crate::types::SubsectorRef;
 use crate::types::{
-    Angle, Fixed, Node, ANG180, ANG270, ANG90, ANGLETOFINESHIFT, DBITS, DISTMAP, FIELDOFVIEW,
-    FINEANGLES, FRACBITS, FRACUNIT, LIGHTLEVELS, LIGHTSCALESHIFT, LIGHTZSHIFT, MAXLIGHTSCALE,
-    MAXLIGHTZ, NF_SUBSECTOR, NUMCOLORMAPS, SCREENHEIGHT, SCREENWIDTH,
+    Angle, Fixed, Node, ANG180, ANG270, ANG90, ANGLETOFINESHIFT, FINEANGLES, FRACBITS, FRACUNIT,
+    LIGHTLEVELS, LIGHTSCALESHIFT, LIGHTZSHIFT, MAXLIGHTSCALE, MAXLIGHTZ, NF_SUBSECTOR,
+    SCREENHEIGHT, SCREENWIDTH,
 };
 pub fn point_on_side(x: Fixed, y: Fixed, node: &Node) -> i32 {
     if node.dx == Fixed(0) {
@@ -438,3 +438,9 @@ impl RMainState {
 }
 
 pub const VIEWANGLEOFFSET: i32 = 0;
+
+pub const SLOPEBITS: i32 = 11;
+pub const DBITS: i32 = FRACBITS - SLOPEBITS;
+pub const FIELDOFVIEW: i32 = 2048;
+pub const DISTMAP: i32 = 2;
+pub const NUMCOLORMAPS: i32 = 32;

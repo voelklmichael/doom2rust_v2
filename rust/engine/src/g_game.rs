@@ -1366,3 +1366,25 @@ pub static CPARS: [i32; 32] = [
     240, 150, 180, 150, 150, 300, 330, 420, 300, 180, 120, 30,
 ];
 pub static ANGLETURN: [i32; 3] = [640, 1280, 320];
+
+pub const BTS_SAVESHIFT: u8 = 2;
+pub const BTS_SAVEMASK: u8 = 28;
+pub const BTS_SAVEGAME: u8 = 2;
+pub const BTS_PAUSE: u8 = 1;
+pub const BT_SPECIALMASK: u8 = 3;
+#[derive(Copy, Clone)]
+pub struct WeaponOrder {
+    pub weapon: Weapontype,
+    pub weapon_num: Weapontype,
+}
+pub const DEH_DEFAULT_INITIAL_HEALTH: i32 = 100;
+pub const DEH_DEFAULT_INITIAL_BULLETS: i32 = 50;
+pub const DEH_INITIAL_HEALTH: i32 = DEH_DEFAULT_INITIAL_HEALTH;
+pub const DEH_INITIAL_BULLETS: i32 = DEH_DEFAULT_INITIAL_BULLETS;
+pub const DOOM_191_VERSION: i32 = 111;
+pub const TURBOTHRESHOLD: i32 = 0x32_i32;
+pub const SLOWTURNTICS: i32 = 6;
+pub const MAX_JOY_BUTTONS: i32 = 20;
+pub const BODYQUESIZE: i32 = 32;
+pub const DEMOMARKER: i32 = 0x80_i32;
+pub const MAX_MOUSE_BUTTONS: i32 = 8;

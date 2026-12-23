@@ -692,3 +692,12 @@ impl DMainState {
 }
 
 pub const SHOW_ENDOOM: i32 = 1;
+
+pub const MUS_DM2TTL: usize = 66;
+pub const WIPE_MELT: i32 = 1;
+pub const PACKAGE_STRING: &str = "Doom Generic 0.1";
+pub const D_DEVSTR: &str = "Development mode ON.\n";
+pub const HUSTR_KEYGREEN: u8 = b'g';
+pub const HUSTR_KEYINDIGO: u8 = b'i';
+pub const HUSTR_KEYBROWN: u8 = b'b';
+pub const HUSTR_KEYRED: u8 = b'r';

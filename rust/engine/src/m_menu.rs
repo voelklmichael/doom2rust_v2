@@ -1533,3 +1533,55 @@ pub static QUITSOUNDS: [Sfxenum; 8] = [
 pub static QUITSOUNDS2: [Sfxenum; 8] = [
     SFX_VILACT, SFX_GETPOW, SFX_BOSCUB, SFX_SLOP, SFX_SKESWG, SFX_KNTDTH, SFX_BSPACT, SFX_SGTATK,
 ];
+
+pub const KEY_CAPSLOCK: u8 = 0x80 + 0x3a;
+pub const KEY_SCRLCK: u8 = 0x80 + 0x46;
+#[derive(Copy, Clone)]
+pub struct Menuitem {
+    /// -1: a gap, 0: greyed out, 1: selectable, 2: a slider changed with left and right.
+    pub status: i32,
+    pub name: [u8; 10],
+    pub routine: Option<fn(&mut GameState, usize) -> ()>,
+    pub alpha_key: u8,
+}
+#[derive(Clone)]
+pub struct Menu {
+    pub numitems: usize,
+    /// index into `MMenuState::menus` (`MENU_*`)
+    pub prev_menu: Option<usize>,
+    pub items: Vec<Menuitem>,
+    pub routine: Option<fn(&mut GameState) -> ()>,
+    pub x: i32,
+    pub y: i32,
+    pub last_on: usize,
+}
+pub const READ2_END: usize = 1;
+pub const READ1_END: usize = 1;
+pub const LOAD_END: usize = 6;
+pub const SCRNSIZE: usize = 3;
+pub const MOUSESENS: usize = 5;
+pub const MESSAGES: usize = 1;
+pub const DETAIL: usize = 2;
+pub const MUSIC_VOL: usize = 2;
+pub const SFX_VOL: usize = 0;
+pub const SOUND_END: usize = 4;
+pub const OPT_END: usize = 8;
+pub const EP1: usize = 0;
+pub const HURTME: usize = 2;
+pub const NIGHTMARE: usize = 4;
+pub const NEWG_END: usize = 5;
+pub const EP_END: usize = 4;
+pub const MAIN_END: usize = 6;
+pub const QUITDOOM: usize = 5;
+pub const READTHIS: usize = 4;
+pub const KEY_NUMLOCK: u8 = 0x80 + 0x45;
+pub const GAMMALVL0: &str = "Gamma correction OFF";
+pub const GAMMALVL1: &str = "Gamma correction level 1";
+pub const GAMMALVL2: &str = "Gamma correction level 2";
+pub const GAMMALVL3: &str = "Gamma correction level 3";
+pub const GAMMALVL4: &str = "Gamma correction level 4";
+pub const EMPTYSTRING: &str = "empty slot";
+pub const NUM_QUITMESSAGES: i32 = 8;
+pub const SAVESTRINGSIZE: i32 = 24;
+pub const SKULLXOFF: i32 = -32;
+pub const LINEHEIGHT: i32 = 16;
