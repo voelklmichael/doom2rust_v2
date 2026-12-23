@@ -52,8 +52,10 @@ static const char *key_name(int k)
     snprintf(b, sizeof b, "%d", k); return b;
 }
 
+static int shooting;      // DG_BOT_SHOOT: keep firing, whatever the controller wants
 static void emit(long tic, int pressed, int key)
 {
+    if (key == KEY_FIRE && shooting) pressed = 1;
     if (held[key] == pressed) return;
     held[key] = pressed;
     q[qt++ & 4095] = (ev_t){tic, pressed, key};
@@ -1895,17 +1897,17 @@ static void load_replay(const char *path, long until)
 int Bot_Done(void) { return phase == 5 && 0; }
 static long next_level_tic;     // the next level has started: the recording can be continued from here
 // DG_BOT_STATEEVERY=N: the bot's memory every N tics as <STATEOUT>.<tic> (checkpoints without a stop) and the progress in <STATEOUT>.prog;
-// DG_BOT_REF=<.prog of the best run>: stop when we have less than it had 2000 tics ago
+// DG_BOT_REF=<.prog of the best run>: stop when we have less than it had DG_BOT_REFLAG (2000) tics ago
 static int checkpoint(long tic)
 {
-    static int every = -1, nref; static long last; static int (*ref)[2]; static FILE *prog; static const char *f;
+    static int every = -1, nref, lag = 2000; static long last; static int (*ref)[2]; static FILE *prog; static const char *f;
     if (every < 0) { const char *e = getenv("DG_BOT_STATEEVERY"); every = e ? atoi(e) : 0; f = getenv("DG_BOT_STATEOUT"); char b[600]; if (every && f) { snprintf(b, sizeof b, "%s.prog", f); prog = fopen(b, "w"); }
-        const char *r = getenv("DG_BOT_REF"); FILE *q = r ? fopen(r, "r") : NULL; if (q) { ref = malloc(sizeof *ref * 4000); while (nref < 4000 && fscanf(q, "%d %d", &ref[nref][0], &ref[nref][1]) == 2) nref++; fclose(q); } }
+        const char *g = getenv("DG_BOT_REFLAG"); if (g) lag = atoi(g); const char *r = getenv("DG_BOT_REF"); FILE *q = r ? fopen(r, "r") : NULL; if (q) { ref = malloc(sizeof *ref * 4000); while (nref < 4000 && fscanf(q, "%d %d", &ref[nref][0], &ref[nref][1]) == 2) nref++; fclose(q); } }
     if (!every || !f || phase != 4 || gamestate != GS_LEVEL || tic == last || tic % 250) return 0;
     last = tic; player_t *p = &players[consoleplayer]; int n = p->killcount + p->itemcount; if (p->playerstate == PST_DEAD) return 0;
     if (prog) { fprintf(prog, "%ld %d\n", tic, n); fflush(prog); }
     if (tic % every == 0) { char b[600]; snprintf(b, sizeof b, "%s.%ld", f, tic); save_state(b); }
-    int was = 0; for (int i = 0; i < nref && ref[i][0] <= tic - 2000; i++) was = ref[i][1];
+    int was = 0; for (int i = 0; i < nref && ref[i][0] <= tic - lag; i++) was = ref[i][1];
     return n < was - 3;
 }
 int Bot_Finished(long tic) { if (checkpoint(tic)) return 1; static int stop_end = -1; if (stop_end < 0) stop_end = getenv("DG_BOT_STOPEND") != NULL; if (stop_end && phase == 4 && gamestate == GS_LEVEL && players[consoleplayer].mo && in_end_room()) { fprintf(stderr, "endroom entered %ld\n", tic); return 1; }
@@ -1919,13 +1921,25 @@ static void typestr(long t, const char *s)
 }
 
 // DG_BOT_EVENTS=<file>: which lever moved which sectors, kills and items, for looking at a finished recording
+extern int prndindex;
+// fingerprint of a freshly started level (everything but the player, and the random number position): same value = the level plays the same with the same keys
+static unsigned level_sig(void)
+{
+    unsigned h = 2166136261u + prndindex + leveltime * 256;
+    for (thinker_t *t = thinkercap.next; t != &thinkercap; t = t->next) if (t->function.acp1 == (actionf_p1)P_MobjThinker) { mobj_t *m = (mobj_t *)t; if (m->player) continue; int v[6] = {m->x, m->y, m->tics, m->type, m->lastlook, m->health}; for (int i = 0; i < 6; i++) h = (h ^ (unsigned)v[i]) * 16777619u; }
+    return h;
+}
+static unsigned next_sig; static int next_rnd;
 static void log_events(long tic)
 {
-    static FILE *f; static int init, lm, lk, li; static unsigned char mv[4096];
+    static FILE *f; static int init, lm, lk, li, fresh; static unsigned char mv[4096];
     if (!init) { init = 1; const char *e = getenv("DG_BOT_EVENTS"); if (e) f = fopen(e, "w"); }
     if (!f || gamestate != GS_LEVEL || !players[consoleplayer].mo) return;
     player_t *p = &players[consoleplayer]; int px = FI(p->mo->x), py = FI(p->mo->y);
-    if (gameepisode * 10 + gamemap != lm) { lm = gameepisode * 10 + gamemap; lk = li = 0; memset(mv, 0, sizeof mv); fprintf(f, "%ld level %d\n", tic, lm); }
+    if (gameepisode * 10 + gamemap != lm) { lm = gameepisode * 10 + gamemap; lk = li = 0; memset(mv, 0, sizeof mv); fprintf(f, "%ld level %d\n", tic, lm); fresh = 1; }
+    if (fresh && leveltime >= 1) { fresh = 0; fprintf(f, "%ld start %d sig=%x rnd=%d weapon=%d health=%d armor=%d bullets=%d shells=%d cells=%d rockets=%d\n", tic, lm, level_sig(), prndindex, p->readyweapon, p->health, p->armorpoints, p->ammo[am_clip], p->ammo[am_shell], p->ammo[am_cell], p->ammo[am_misl]); }
+    { static int v = -1; if (v < 0) v = getenv("DG_BOT_EVRND") != NULL; if (v) { int mh = 0, n = 0; for (thinker_t *t = thinkercap.next; t != &thinkercap; t = t->next) if (t->function.acp1 == (actionf_p1)P_MobjThinker) { mobj_t *m = (mobj_t *)t; mh = mh * 31 + (m->x >> 8) + (m->y >> 8) * 7 + m->tics + m->health * 3 * (m != p->mo) + m->reactiontime + m->threshold * 5 + m->movecount * 3; n++; } fprintf(f, "%ld rnd %d lt=%d things=%d hash=%x sprite=%d,%d\n", tic, prndindex, leveltime, n, mh, (int)(p->psprites[0].state - states), p->psprites[0].tics); } }
+    { static int low = 999; if (leveltime <= 1) low = 999; if (p->health < low && p->health > 0 && getenv("DG_BOT_EVHP")) { low = p->health; fprintf(f, "%ld low %d\n", tic, low); } }      // lowest health of the level so far
     if (p->killcount != lk) { lk = p->killcount; fprintf(f, "%ld kill %d at %d %d\n", tic, lk, px, py); }
     if (p->itemcount != li) { li = p->itemcount; fprintf(f, "%ld item %d at %d %d\n", tic, li, px, py); }
     for (int i = 0; i < numsectors && i < 4096; i++) {
@@ -1939,9 +1953,40 @@ static void log_events(long tic)
     }
     fflush(f);
 }
+// what a replayed recording has done in this level: levers that moved something and the way walked; the bot goes on from there
+static unsigned char rep_line[8192]; static int (*trail)[2]; static int ntrail;
+static void watch_replay(void)
+{
+    static int lm; static unsigned char mv[4096]; if (gamestate != GS_LEVEL || !players[consoleplayer].mo) return;
+    int px = FI(players[consoleplayer].mo->x), py = FI(players[consoleplayer].mo->y);
+    if (!trail) trail = malloc(sizeof *trail * 100000);
+    if (gameepisode * 10 + gamemap != lm) { lm = gameepisode * 10 + gamemap; memset(rep_line, 0, sizeof rep_line); memset(mv, 0, sizeof mv); ntrail = 0; }
+    if (leveltime % 4 == 0 && ntrail < 100000) { trail[ntrail][0] = px; trail[ntrail++][1] = py; }
+    for (int i = 0; i < numsectors && i < 4096; i++) {
+        int m = sectors[i].specialdata != NULL;
+        if (m && !mv[i] && sectors[i].tag) {
+            int bl = -1; double bd = 120;
+            for (int k = 0; k < numlines && k < 8192; k++) if (lines[k].tag == sectors[i].tag) { double d = hypot((FI(lines[k].v1->x) + FI(lines[k].v2->x)) / 2.0 - px, (FI(lines[k].v1->y) + FI(lines[k].v2->y)) / 2.0 - py); if (d < bd) { bd = d; bl = k; } }
+            if (bl >= 0) rep_line[bl] = 1;
+        }
+        mv[i] = m;
+    }
+}
+static void after_replay(void)
+{
+    if (getenv("DG_BOT_STATEIN") || !ntrail) return;
+    if (!plan_loaded) { rebuild(); plan_pick(cell_of(FI(players[consoleplayer].mo->x), FI(players[consoleplayer].mo->y)), 0); goal_kind = G_NONE; }
+    for (int i = 0; i < numlines && i < 8192; i++) if (rep_line[i]) line_tried[i] = 1;
+    for (int i = 0; i < ntimed; i++) if (timed[i].line >= 0 && timed[i].line < 8192 && rep_line[timed[i].line]) timed[i].done = 1;
+    for (int i = 0; i < nsteps; i++) { if (!steps[i].n) continue; int x = steps[i].op[steps[i].n - 1].a, y = steps[i].op[steps[i].n - 1].b; if (steps[i].op[steps[i].n - 1].op != 'g') { x = steps[i].x; y = steps[i].y; }
+        for (int k = 0; k < ntrail; k++) if (hypot(trail[k][0] - x, trail[k][1] - y) < 24) { steps[i].done = 1; break; } }
+}
 static void bot_tick(long tic)
 {
     log_events(tic);
+    if (phase == 8) watch_replay();
+    { static int a = -1, n; if (a < 0) { a = 0; const char *e = getenv("DG_BOT_SHOOT"); if (e) sscanf(e, "%d,%d", &a, &n); }      // DG_BOT_SHOOT=T,N: from tic T on fire for N tics (moves the random number position)
+      int on = n && phase == 4 && tic >= a && tic < a + n; if (on) { shooting = 1; emit(tic, 1, KEY_FIRE); } else if (shooting) { shooting = 0; emit(tic, 0, KEY_FIRE); } }
     static int started;
     if (!started) {
         started = 1;
@@ -1991,7 +2036,7 @@ static void bot_tick(long tic)
         }
     }
     if (phase == 5 && nocheat() && !next_level_tic) {     // skip the statistics screens
-        if (gamestate == GS_LEVEL && leveltime >= 1) { release_all(tic); next_level_tic = tic; }
+        if (gamestate == GS_LEVEL && leveltime >= 1) { release_all(tic); next_level_tic = tic; next_sig = level_sig(); next_rnd = prndindex; }
         else if (gamestate == GS_FINALE) next_level_tic = tic;
         else if (tic - done_tic > 20) emit(tic, (tic / 6) & 1, KEY_USE);
     }
@@ -1999,7 +2044,7 @@ static void bot_tick(long tic)
         static int inited;
         if (!inited) {
             // first play tic: scan the level
-            level_init(); level_start_scan(); cur_tic = tic; load_state(); inited = 1; next_plan = 0; goal_kind = G_NONE; lastpos_tic = tic;
+            level_init(); level_start_scan(); cur_tic = tic; load_state(); after_replay(); inited = 1; next_plan = 0; goal_kind = G_NONE; lastpos_tic = tic;
             if (getenv("DG_BOT_PROBE")) {
                 int x0, x1, y, st; sscanf(getenv("DG_BOT_PROBE"), "%d,%d,%d,%d", &x0, &x1, &y, &st);
                 rebuild();
@@ -2070,8 +2115,8 @@ void Bot_Summary(void)
     if (nocheat()) {
         if (phase != 5) { note_end(); save_state(getenv("DG_BOT_STATEOUT")); }
         int mhp = 0; for (int i = 0; i < nmons; i++) if (mon_alive(mons[i].mo)) mhp += mons[i].mo->health;
-        fprintf(stderr, "nc: endroom=%d mhp=%d result=%s exit=%ld next=%ld health=%d armor=%d bullets=%d shells=%d cells=%d rockets=%d weapons=%x kills=%d/%d items=%d/%d secrets=%d map=%d%d\n", phase == 4 && in_end_room(), mhp, phase == 5 ? "exit" : phase == 6 ? "dead" : "timeout",
-                done_tic, next_level_tic, end_health, end_armor, end_ammo[am_clip], end_ammo[am_shell], end_ammo[am_cell], end_ammo[am_misl], end_weapons, end_kills, end_tkills, end_items, end_titems, end_secrets, gameepisode, gamemap);
+        fprintf(stderr, "nc: endroom=%d mhp=%d result=%s exit=%ld next=%ld health=%d armor=%d bullets=%d shells=%d cells=%d rockets=%d weapons=%x kills=%d/%d items=%d/%d secrets=%d map=%d%d sig=%x rnd=%d rw=%d\n", phase == 4 && in_end_room(), mhp, phase == 5 ? "exit" : phase == 6 ? "dead" : "timeout",
+                done_tic, next_level_tic, end_health, end_armor, end_ammo[am_clip], end_ammo[am_shell], end_ammo[am_cell], end_ammo[am_misl], end_weapons, end_kills, end_tkills, end_items, end_titems, end_secrets, gameepisode, gamemap, next_sig, next_rnd, players[consoleplayer].readyweapon);
         for (int i = 0; i < nitems; i++) if (!items[i].done && !items[i].extra) fprintf(stderr, "left item type=%d spr=%d at %d,%d owed=%d\n", items[i].type, items[i].spr, items[i].x, items[i].y, item_accepted(i));
     }
     if (outf) fclose(outf);
