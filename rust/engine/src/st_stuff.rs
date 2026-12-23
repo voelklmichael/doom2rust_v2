@@ -234,9 +234,9 @@ pub fn calc_pain_offset(g: &mut Overlay) -> i32 {
     } else {
         g.world.roster.players[g.ui.status_bar.plyr].health
     };
-    if health != g.ui.status_bar.oldhealth {
+    if Some(health) != g.ui.status_bar.oldhealth {
         g.ui.status_bar.lastcalc = ST_FACESTRIDE * ((100 - health) * ST_NUMPAINFACES / 101);
-        g.ui.status_bar.oldhealth = health;
+        g.ui.status_bar.oldhealth = Some(health);
     }
     g.ui.status_bar.lastcalc
 }
@@ -353,19 +353,19 @@ pub fn update_face_widget(g: &mut Overlay) {
     }
     if g.ui.status_bar.priority < 6 {
         if g.world.roster.players[g.ui.status_bar.plyr].attackdown {
-            if g.ui.status_bar.lastattackdown == -1 {
-                g.ui.status_bar.lastattackdown = ST_RAMPAGEDELAY;
-            } else {
-                g.ui.status_bar.lastattackdown -= 1;
-                if g.ui.status_bar.lastattackdown == 0 {
-                    g.ui.status_bar.priority = 5;
-                    g.ui.status_bar.st_faceindex = calc_pain_offset(g) + ST_RAMPAGEOFFSET;
-                    g.ui.status_bar.st_facecount = 1;
-                    g.ui.status_bar.lastattackdown = 1;
-                }
+            let tics =
+                g.ui.status_bar
+                    .lastattackdown
+                    .map_or(ST_RAMPAGEDELAY, |t| t - 1);
+            g.ui.status_bar.lastattackdown = Some(tics);
+            if tics == 0 {
+                g.ui.status_bar.priority = 5;
+                g.ui.status_bar.st_faceindex = calc_pain_offset(g) + ST_RAMPAGEOFFSET;
+                g.ui.status_bar.st_facecount = 1;
+                g.ui.status_bar.lastattackdown = Some(1);
             }
         } else {
-            g.ui.status_bar.lastattackdown = -1;
+            g.ui.status_bar.lastattackdown = None;
         }
     }
     if g.ui.status_bar.priority < 5
@@ -392,13 +392,9 @@ pub fn update_widgets(g: &mut Overlay) {
     g.ui.status_bar.w_ready.data = g.world.roster.players[g.ui.status_bar.plyr].readyweapon as i32;
     for i in 0..3 {
         g.ui.status_bar.keyboxes[i as usize] =
-            if g.world.roster.players[g.ui.status_bar.plyr].cards[i as usize] {
-                i
-            } else {
-                -1
-            };
+            g.world.roster.players[g.ui.status_bar.plyr].cards[i as usize].then_some(i as usize);
         if g.world.roster.players[g.ui.status_bar.plyr].cards[(i + 3) as usize] {
-            g.ui.status_bar.keyboxes[i as usize] = i + 3;
+            g.ui.status_bar.keyboxes[i as usize] = Some(i as usize + 3);
         }
     }
     update_face_widget(g);
@@ -459,8 +455,8 @@ pub fn do_palette_stuff(g: &mut Overlay) {
     {
         palette = RADIATIONPAL;
     }
-    if palette != g.ui.status_bar.st_palette {
-        g.ui.status_bar.st_palette = palette;
+    if Some(palette) != g.ui.status_bar.st_palette {
+        g.ui.status_bar.st_palette = Some(palette);
         let lump = g.ui.status_bar.lu_palette;
         let all = lump_vec(g.w_wad, lump);
         let at = (palette * 768) as usize;
@@ -586,14 +582,14 @@ pub fn st_init_data(g: &mut Overlay) {
     g.ui.status_bar.st_oldchat = g.ui.status_bar.st_chat;
     g.ui.status_bar.st_cursoron = false;
     g.ui.status_bar.st_faceindex = 0;
-    g.ui.status_bar.st_palette = -1;
+    g.ui.status_bar.st_palette = None;
     g.ui.status_bar.st_oldhealth = -1;
     for i in 0..WEAPON_COUNT {
         g.ui.status_bar.oldweaponsowned[i] =
             g.world.roster.players[g.ui.status_bar.plyr].weaponowned[i];
     }
     for i in 0..3 {
-        g.ui.status_bar.keyboxes[i as usize] = -1;
+        g.ui.status_bar.keyboxes[i as usize] = None;
     }
     stlib_init(g);
 }
@@ -874,8 +870,8 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
 
 pub struct StatusBarState {
     priority: i32,
-    lastattackdown: i32,
-    oldhealth: i32,
+    lastattackdown: Option<i32>,
+    oldhealth: Option<i32>,
     lastcalc: i32,
     pub plyr: usize,
     st_firsttime: bool,
@@ -915,7 +911,7 @@ pub struct StatusBarState {
     oldweaponsowned: [bool; 9],
     st_facecount: i32,
     pub st_faceindex: i32,
-    pub keyboxes: [i32; 3],
+    pub keyboxes: [Option<usize>; 3],
     st_randomnumber: i32,
     cheat_mus: Cheatseq,
     cheat_god: Cheatseq,
@@ -927,7 +923,7 @@ pub struct StatusBarState {
     cheat_choppers: Cheatseq,
     cheat_clev: Cheatseq,
     cheat_mypos: Cheatseq,
-    st_palette: i32,
+    st_palette: Option<i32>,
     st_stopped: bool,
 }
 const ST_EMPTY_MULTI: StMulticon = StMulticon::new();
@@ -936,8 +932,8 @@ impl StatusBarState {
     pub const fn new() -> Self {
         Self {
             priority: 0,
-            lastattackdown: -1,
-            oldhealth: -1,
+            lastattackdown: None,
+            oldhealth: None,
             lastcalc: 0,
             plyr: 0,
             st_firsttime: false,
@@ -977,7 +973,7 @@ impl StatusBarState {
             oldweaponsowned: [false; 9],
             st_facecount: 0,
             st_faceindex: 0,
-            keyboxes: [0; 3],
+            keyboxes: [Some(0); 3],
             st_randomnumber: 0,
             cheat_mus: Cheatseq {
                 sequence: [0; 25],
@@ -1059,7 +1055,7 @@ impl StatusBarState {
                 param_chars_read: 0,
                 parameter_buf: [0; 5],
             },
-            st_palette: 0,
+            st_palette: Some(0),
             st_stopped: true,
         }
     }

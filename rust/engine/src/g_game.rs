@@ -85,12 +85,11 @@ pub fn build_ticcmd(g: &mut GameState, cmd: &mut Ticcmd, maketic: i32) {
     *cmd = Ticcmd::zeroed();
     cmd.consistancy = g.g_game.consistancy[g.rules.consoleplayer][(maketic % BACKUPTICS) as usize];
     let strafe: bool = g.input.gamekeydown[crate::m_controls::KEY_STRAFE]
-        || g.input.mousearray[((crate::m_controls::MOUSEBSTRAFE) + 1) as usize]
-        || g.input.joyarray[((crate::m_controls::JOYBSTRAFE) + 1) as usize];
-    let speed: i32 = (crate::m_controls::JOYBSPEED >= MAX_JOY_BUTTONS
+        || g.input.mouse_down(crate::m_controls::MOUSEBSTRAFE)
+        || g.input.joy_down(crate::m_controls::JOYBSTRAFE);
+    let speed: i32 = (crate::m_controls::JOYBSPEED.is_some_and(|b| b >= MAX_JOY_BUTTONS as usize)
         || g.input.gamekeydown[crate::m_controls::KEY_SPEED]
-        || g.input.joyarray[((crate::m_controls::JOYBSPEED) + 1) as usize])
-        as i32;
+        || g.input.joy_down(crate::m_controls::JOYBSPEED)) as i32;
     let mut side: i32 = 0;
     let mut forward: i32 = side;
     if g.input.joyxmove != 0
@@ -146,29 +145,29 @@ pub fn build_ticcmd(g: &mut GameState, cmd: &mut Ticcmd, maketic: i32) {
         forward -= g.input.forwardmove[speed as usize];
     }
     if g.input.gamekeydown[crate::m_controls::KEY_STRAFELEFT]
-        || g.input.joyarray[((crate::m_controls::JOYBSTRAFELEFT) + 1) as usize]
-        || g.input.mousearray[((crate::m_controls::MOUSEBSTRAFELEFT) + 1) as usize]
+        || g.input.joy_down(crate::m_controls::JOYBSTRAFELEFT)
+        || g.input.mouse_down(crate::m_controls::MOUSEBSTRAFELEFT)
         || g.input.joystrafemove < 0
     {
         side -= g.input.sidemove[speed as usize];
     }
     if g.input.gamekeydown[crate::m_controls::KEY_STRAFERIGHT]
-        || g.input.joyarray[((crate::m_controls::JOYBSTRAFERIGHT) + 1) as usize]
-        || g.input.mousearray[((crate::m_controls::MOUSEBSTRAFERIGHT) + 1) as usize]
+        || g.input.joy_down(crate::m_controls::JOYBSTRAFERIGHT)
+        || g.input.mouse_down(crate::m_controls::MOUSEBSTRAFERIGHT)
         || g.input.joystrafemove > 0
     {
         side += g.input.sidemove[speed as usize];
     }
     cmd.chatchar = dequeue_chat_char(&mut g.overlay());
     if g.input.gamekeydown[crate::types::KEY_FIRE]
-        || g.input.mousearray[((crate::m_controls::MOUSEBFIRE) + 1) as usize]
-        || g.input.joyarray[((crate::m_controls::JOYBFIRE) + 1) as usize]
+        || g.input.mouse_down(crate::m_controls::MOUSEBFIRE)
+        || g.input.joy_down(crate::m_controls::JOYBFIRE)
     {
         cmd.buttons |= BT_ATTACK;
     }
     if g.input.gamekeydown[crate::types::KEY_USE]
-        || g.input.joyarray[((crate::m_controls::JOYBUSE) + 1) as usize]
-        || g.input.mousearray[((crate::m_controls::MOUSEBUSE) + 1) as usize]
+        || g.input.joy_down(crate::m_controls::JOYBUSE)
+        || g.input.mouse_down(crate::m_controls::MOUSEBUSE)
     {
         cmd.buttons |= BT_USE;
         g.input.dclicks = 0;
@@ -187,19 +186,17 @@ pub fn build_ticcmd(g: &mut GameState, cmd: &mut Ticcmd, maketic: i32) {
         }
     }
     g.input.next_weapon = 0;
-    if g.input.mousearray[((crate::m_controls::MOUSEBFORWARD) + 1) as usize] {
+    if g.input.mouse_down(crate::m_controls::MOUSEBFORWARD) {
         forward += g.input.forwardmove[speed as usize];
     }
-    if g.input.mousearray[((crate::m_controls::MOUSEBBACKWARD) + 1) as usize] {
+    if g.input.mouse_down(crate::m_controls::MOUSEBBACKWARD) {
         forward -= g.input.forwardmove[speed as usize];
     }
     if crate::m_controls::DCLICK_USE != 0 {
-        if g.input.mousearray[((crate::m_controls::MOUSEBFORWARD) + 1) as usize]
-            != g.input.dclickstate
+        if g.input.mouse_down(crate::m_controls::MOUSEBFORWARD) != g.input.dclickstate
             && g.input.dclicktime > 1
         {
-            g.input.dclickstate =
-                g.input.mousearray[((crate::m_controls::MOUSEBFORWARD) + 1) as usize];
+            g.input.dclickstate = g.input.mouse_down(crate::m_controls::MOUSEBFORWARD);
             if g.input.dclickstate {
                 g.input.dclicks += 1;
             }
@@ -216,8 +213,8 @@ pub fn build_ticcmd(g: &mut GameState, cmd: &mut Ticcmd, maketic: i32) {
                 g.input.dclickstate = false;
             }
         }
-        let bstrafe: bool = g.input.mousearray[((crate::m_controls::MOUSEBSTRAFE) + 1) as usize]
-            || g.input.joyarray[((crate::m_controls::JOYBSTRAFE) + 1) as usize];
+        let bstrafe: bool = g.input.mouse_down(crate::m_controls::MOUSEBSTRAFE)
+            || g.input.joy_down(crate::m_controls::JOYBSTRAFE);
         if bstrafe != g.input.dclickstate2 && g.input.dclicktime2 > 1 {
             g.input.dclickstate2 = bstrafe;
             if g.input.dclickstate2 {
@@ -324,27 +321,27 @@ pub fn do_load_level(g: &mut GameState) {
 fn set_joy_buttons(g: &mut GameState, buttons_mask: u32) {
     for i in 0..MAX_JOY_BUTTONS {
         let button_on: i32 = (buttons_mask & (1 << i) as u32 != 0_u32) as i32;
-        if !g.input.joyarray[((i) + 1) as usize] && button_on != 0 {
-            if i == crate::m_controls::JOYBPREVWEAPON {
+        if !g.input.joyarray[i as usize] && button_on != 0 {
+            if Some(i as usize) == crate::m_controls::JOYBPREVWEAPON {
                 g.input.next_weapon = -1;
-            } else if i == crate::m_controls::JOYBNEXTWEAPON {
+            } else if Some(i as usize) == crate::m_controls::JOYBNEXTWEAPON {
                 g.input.next_weapon = 1;
             }
         }
-        g.input.joyarray[((i) + 1) as usize] = (button_on) != 0;
+        g.input.joyarray[i as usize] = (button_on) != 0;
     }
 }
 fn set_mouse_buttons(g: &mut GameState, buttons_mask: u32) {
     for i in 0..MAX_MOUSE_BUTTONS {
         let button_on: u32 = (buttons_mask & (1 << i) as u32 != 0_u32) as i32 as u32;
-        if !g.input.mousearray[((i) + 1) as usize] && button_on != 0 {
-            if i == crate::m_controls::MOUSEBPREVWEAPON {
+        if !g.input.mousearray[i as usize] && button_on != 0 {
+            if Some(i as usize) == crate::m_controls::MOUSEBPREVWEAPON {
                 g.input.next_weapon = -1;
-            } else if i == crate::m_controls::MOUSEBNEXTWEAPON {
+            } else if Some(i as usize) == crate::m_controls::MOUSEBNEXTWEAPON {
                 g.input.next_weapon = 1;
             }
         }
-        g.input.mousearray[((i) + 1) as usize] = (button_on) != 0;
+        g.input.mousearray[i as usize] = (button_on) != 0;
     }
 }
 pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
@@ -748,8 +745,8 @@ pub fn exit_level(g: &mut Sim) {
     g.requests.gameaction = GameAction::Completed;
 }
 pub fn secret_exit_level(g: &mut Sim) {
-    g.requests.secretexit =
-        !(g.doomstat.gamemode == GameMode::Commercial && check_num_for_name(g.w_wad, "map31") < 0);
+    g.requests.secretexit = !(g.doomstat.gamemode == GameMode::Commercial
+        && check_num_for_name(g.w_wad, "map31").is_none());
     g.requests.gameaction = GameAction::Completed;
 }
 pub fn do_completed(g: &mut GameState) {

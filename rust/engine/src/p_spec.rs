@@ -51,14 +51,14 @@ pub fn init_pic_anims(g: &mut Sim) {
         let endname = name_u8(&d.endname);
         let (picnum, basepic);
         if d.istexture == Some(true) {
-            if check_texture_num_for_name(g, &startname) == -1 {
+            if check_texture_num_for_name(g, &startname).is_none() {
                 i += 1;
                 continue;
             }
             picnum = texture_num_for_name(g, &endname);
             basepic = texture_num_for_name(g, &startname);
         } else {
-            if check_num_for_name(g.w_wad, &startname) == -1 {
+            if check_num_for_name(g.w_wad, &startname).is_none() {
                 i += 1;
                 continue;
             }

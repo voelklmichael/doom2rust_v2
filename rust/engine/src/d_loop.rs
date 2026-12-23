@@ -103,20 +103,17 @@ fn get_low_tic(g: &mut GameState) -> i32 {
     lowtic
 }
 fn old_net_sync(g: &mut GameState) {
-    let mut keyplayer: i32 = -1;
     g.d_loop.frameon += 1;
-    let mut i: u32 = 0_u32;
-    while i < NET_MAXPLAYERS as u32 {
-        if g.d_loop.local_playeringame[i as usize] {
-            keyplayer = i as i32;
-            break;
-        } else {
-            i = i.wrapping_add(1);
-        }
-    }
-    if keyplayer < 0 {
+    let Some(keyplayer) = g
+        .d_loop
+        .local_playeringame
+        .iter()
+        .take(NET_MAXPLAYERS as usize)
+        .position(|&in_game| in_game)
+    else {
         return;
-    }
+    };
+    let keyplayer = keyplayer as i32;
     if g.d_loop.localplayer != keyplayer {
         if g.d_loop.maketic <= g.d_loop.recvtic {
             g.d_loop.lasttime -= 1;

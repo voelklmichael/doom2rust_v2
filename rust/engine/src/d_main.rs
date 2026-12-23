@@ -295,7 +295,7 @@ pub fn do_advance_demo(g: &mut GameState) {
     }
     if g.d_main.bfgedition
         && g.d_main.pagename.eq_ignore_ascii_case("TITLEPIC")
-        && check_num_for_name(&g.w_wad, "titlepic") < 0
+        && check_num_for_name(&g.w_wad, "titlepic").is_none()
     {
         g.d_main.pagename = "INTERPIC";
     }
@@ -331,9 +331,9 @@ pub fn identify_version(g: &mut GameState) {
         g.doomstat.gamemission
     }) == GameMission::Doom
     {
-        if check_num_for_name(&g.w_wad, "E4M1") > 0 {
+        if check_num_for_name(&g.w_wad, "E4M1").is_some() {
             g.doomstat.gamemode = GameMode::Retail;
-        } else if check_num_for_name(&g.w_wad, "E3M1") > 0 {
+        } else if check_num_for_name(&g.w_wad, "E3M1").is_some() {
             g.doomstat.gamemode = GameMode::Registered;
         } else {
             g.doomstat.gamemode = GameMode::Shareware;
@@ -346,8 +346,8 @@ pub fn identify_version(g: &mut GameState) {
     };
 }
 pub fn set_game_description(g: &mut GameState) {
-    let is_freedoom = check_num_for_name(&g.w_wad, "FREEDOOM") >= 0;
-    let is_freedm = check_num_for_name(&g.w_wad, "FREEDM") >= 0;
+    let is_freedoom = check_num_for_name(&g.w_wad, "FREEDOOM").is_some();
+    let is_freedm = check_num_for_name(&g.w_wad, "FREEDM").is_some();
     g.doomstat.gamedescription = "Unknown";
     // Chex Quest plays as Doom, Hacx as Doom II.
     let mission = if g.doomstat.gamemission == GameMission::PackChex {
@@ -463,7 +463,7 @@ fn load_wads(g: &mut GameState) {
     check_correct_iwad(g, GameMission::Doom);
     identify_version(g);
     init_game_version(g);
-    if check_num_for_name(&g.w_wad, "dmenupic") >= 0 {
+    if check_num_for_name(&g.w_wad, "dmenupic").is_some() {
         host_println!(g, "BFG Edition: Using workarounds as needed.");
         g.d_main.bfgedition = true;
     }
@@ -497,7 +497,7 @@ fn check_modified_game(g: &mut GameState) {
     }
     if g.doomstat.gamemode == GameMode::Registered {
         for n in name {
-            if check_num_for_name(&g.w_wad, n) < 0 {
+            if check_num_for_name(&g.w_wad, n).is_none() {
                 i_error(g, "\nThis is not the registered version.");
             }
         }
@@ -534,7 +534,7 @@ fn apply_start_options(g: &mut GameState) {
         g.d_main.autostart = true;
         g.g_game.testcontrols = true;
     }
-    g.d_main.startloadgame = g.config.loadgame.unwrap_or(-1);
+    g.d_main.startloadgame = g.config.loadgame;
 }
 /// Boots the game from `g.config`, then runs the first frame.
 pub fn doom_main(g: &mut GameState) {
@@ -571,13 +571,16 @@ pub fn doom_main(g: &mut GameState) {
     if g.doomstat.modifiedgame {
         check_modified_game(g);
     }
-    if check_num_for_name(&g.w_wad, "SS_START") >= 0 || check_num_for_name(&g.w_wad, "FF_END") >= 0
+    if check_num_for_name(&g.w_wad, "SS_START").is_some()
+        || check_num_for_name(&g.w_wad, "FF_END").is_some()
     {
         print_divider(g);
         host_print!(g, " WARNING: The loaded WAD file contains modified sprites or\n floor textures. You may want to use the '-merge' command\n line option instead of '-file'.\n");
     }
     print_startup_banner(g, g.doomstat.gamedescription);
-    if check_num_for_name(&g.w_wad, "FREEDOOM") >= 0 && check_num_for_name(&g.w_wad, "FREEDM") < 0 {
+    if check_num_for_name(&g.w_wad, "FREEDOOM").is_some()
+        && check_num_for_name(&g.w_wad, "FREEDM").is_none()
+    {
         host_print!(g, " WARNING: You are playing using one of the Freedoom IWAD\n files, which might not work in this port. See this page\n for more information on how to play using Freedoom:\n http://www.chocolate-doom.org/wiki/index.php/Freedoom\n");
         print_divider(g);
     }
@@ -603,7 +606,9 @@ pub fn doom_main(g: &mut GameState) {
     hu_init(&mut g.overlay());
     host_println!(g, "ST_Init: Init status bar.");
     st_init(&mut g.overlay());
-    if g.doomstat.gamemode == GameMode::Commercial && check_num_for_name(&g.w_wad, "map01") < 0 {
+    if g.doomstat.gamemode == GameMode::Commercial
+        && check_num_for_name(&g.w_wad, "map01").is_none()
+    {
         g.d_main.storedemo = true;
     }
     if let Some(name) = g.config.record.clone() {
@@ -620,7 +625,7 @@ pub fn doom_main(g: &mut GameState) {
         doom_loop(g);
         return;
     }
-    if let Ok(slot) = usize::try_from(g.d_main.startloadgame) {
+    if let Some(slot) = g.d_main.startloadgame.and_then(|n| usize::try_from(n).ok()) {
         let savefile = save_game_file(&mut g.sim(), slot);
         g_load_game(g, &savefile);
     }
@@ -655,7 +660,7 @@ pub struct StartState {
     pub startepisode: usize,
     pub startmap: usize,
     pub autostart: bool,
-    pub startloadgame: i32,
+    pub startloadgame: Option<i32>,
     pub advancedemo: bool,
     pub storedemo: bool,
     pub bfgedition: bool,
@@ -685,7 +690,7 @@ impl StartState {
             startepisode: 0,
             startmap: 0,
             autostart: false,
-            startloadgame: 0,
+            startloadgame: Some(0),
             advancedemo: false,
             storedemo: false,
             bfgedition: false,

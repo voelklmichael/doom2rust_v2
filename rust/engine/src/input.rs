@@ -3,7 +3,7 @@
 pub struct InputState {
     pub gamekeydown: Keys,
     pub turnheld: i32,
-    pub mousearray: [bool; 9],
+    pub mousearray: [bool; 8],
     pub mousex: i32,
     pub mousey: i32,
     pub dclicktime: i32,
@@ -15,7 +15,7 @@ pub struct InputState {
     pub joyxmove: i32,
     pub joyymove: i32,
     pub joystrafemove: i32,
-    pub joyarray: [bool; 21],
+    pub joyarray: [bool; 20],
     pub next_weapon: i32,
     pub forwardmove: [i32; 2],
     pub sidemove: [i32; 2],
@@ -25,7 +25,7 @@ impl InputState {
         Self {
             gamekeydown: Keys([false; 256]),
             turnheld: 0,
-            mousearray: [false; 9],
+            mousearray: [false; 8],
             mousex: 0,
             mousey: 0,
             dclicktime: 0,
@@ -37,7 +37,7 @@ impl InputState {
             joyxmove: 0,
             joyymove: 0,
             joystrafemove: 0,
-            joyarray: [false; 21],
+            joyarray: [false; 20],
             next_weapon: 0,
             forwardmove: [0x19, 0x32],
             sidemove: [0x18, 0x28],
@@ -61,5 +61,16 @@ impl core::ops::Index<u8> for Keys {
 impl core::ops::IndexMut<u8> for Keys {
     fn index_mut(&mut self, key: u8) -> &mut bool {
         &mut self.0[usize::from(key)]
+    }
+}
+
+impl InputState {
+    /// Is the mouse button down that a control is bound to?
+    pub fn mouse_down(&self, button: Option<usize>) -> bool {
+        button.is_some_and(|b| self.mousearray[b])
+    }
+    /// Is the joystick button down that a control is bound to?
+    pub fn joy_down(&self, button: Option<usize>) -> bool {
+        button.is_some_and(|b| self.joyarray[b])
     }
 }

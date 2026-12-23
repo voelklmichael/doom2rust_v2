@@ -1251,7 +1251,7 @@ fn load_unload_data(g: &mut Overlay, load: bool) {
     g.ui.intermission.kills = wi_patch(g, load, "WIOSTK");
     g.ui.intermission.secret = wi_patch(g, load, "WIOSTS");
     g.ui.intermission.sp_secret = wi_patch(g, load, "WISCRT2");
-    let items = if check_num_for_name(g.w_wad, "WIOBJ") >= 0
+    let items = if check_num_for_name(g.w_wad, "WIOBJ").is_some()
         && g.rules.netgame
         && g.rules.deathmatch == 0
     {

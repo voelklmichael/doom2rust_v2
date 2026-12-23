@@ -49,9 +49,16 @@ pub fn st_val(g: &Overlay, v: StVal) -> i32 {
         StVal::ArmorPoints => plr.armorpoints,
         StVal::FragsCount => g.ui.status_bar.st_fragscount,
         StVal::FaceIndex => g.ui.status_bar.st_faceindex,
-        StVal::KeyBox(i) => g.ui.status_bar.keyboxes[i],
+        StVal::KeyBox(_) => unreachable!("key boxes are icons, see `st_icon`"),
         StVal::WeaponOwned(i) => plr.weaponowned[i] as i32,
         StVal::NotDeathmatch => g.ui.status_bar.st_notdeathmatch as i32,
+    }
+}
+/// The picture a multi-icon widget shows, if any.
+fn st_icon(g: &Overlay, v: StVal) -> Option<usize> {
+    match v {
+        StVal::KeyBox(i) => g.ui.status_bar.keyboxes[i],
+        _ => usize::try_from(st_val(g, v)).ok(),
     }
 }
 pub fn st_on(g: &Overlay, o: StOn) -> bool {
@@ -115,7 +122,7 @@ impl StPercent {
 pub struct StMulticon {
     pub x: i32,
     pub y: i32,
-    pub oldinum: i32,
+    pub oldinum: Option<usize>,
     pub inum: StVal,
     pub on: StOn,
     pub p: StFont,
@@ -125,7 +132,7 @@ impl StMulticon {
         Self {
             x: 0,
             y: 0,
-            oldinum: 0,
+            oldinum: Some(0),
             inum: StVal::Health,
             on: StOn::StatusBar,
             p: StFont::Tall,
@@ -247,16 +254,18 @@ pub fn update_percent(g: &mut Overlay, mut per: StPercent, refresh: i32) -> StPe
 pub fn init_mult_icon(i: &mut StMulticon, x: i32, y: i32, il: StFont, inum: StVal, on: StOn) {
     i.x = x;
     i.y = y;
-    i.oldinum = -1;
+    i.oldinum = None;
     i.inum = inum;
     i.on = on;
     i.p = il;
 }
 pub fn update_mult_icon(g: &mut Overlay, mut mi: StMulticon, refresh: bool) -> StMulticon {
-    let inum = st_val(g, mi.inum);
-    if st_on(g, mi.on) && (mi.oldinum != inum || refresh) && inum != -1 {
-        if mi.oldinum != -1 {
-            let old = st_font(g, mi.p)[mi.oldinum as usize];
+    let Some(inum) = st_icon(g, mi.inum) else {
+        return mi;
+    };
+    if st_on(g, mi.on) && (mi.oldinum != Some(inum) || refresh) {
+        if let Some(oldinum) = mi.oldinum {
+            let old = st_font(g, mi.p)[oldinum];
             let x = mi.x - patch_leftoffset(g.w_wad, old);
             let y = mi.y - patch_topoffset(g.w_wad, old);
             let w = patch_width(g.w_wad, old);
@@ -266,9 +275,9 @@ pub fn update_mult_icon(g: &mut Overlay, mut mi: StMulticon, refresh: bool) -> S
             }
             copy_rect(g, x, y - ST_Y, Screen::StBacking, (w, h), x, y);
         }
-        let pat = st_font(g, mi.p)[inum as usize];
+        let pat = st_font(g, mi.p)[inum];
         v_draw_patch(g, mi.x, mi.y, pat);
-        mi.oldinum = inum;
+        mi.oldinum = Some(inum);
     }
     mi
 }
