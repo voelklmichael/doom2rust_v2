@@ -115,25 +115,25 @@ pub fn P_CheckMissileRange(g: &mut Sim, actor: MobjRef) -> bool {
         dist -= 128 * FRACUNIT;
     }
     dist >>= 16;
-    if g.world.thinkers.mobj(actor).type_0 == MT_VILE as i32 as u32 && dist > Fixed(14 * 64) {
+    if g.world.thinkers.mobj(actor).type_0 == MT_VILE && dist > Fixed(14 * 64) {
         return false;
     }
-    if g.world.thinkers.mobj(actor).type_0 == MT_UNDEAD as i32 as u32 {
+    if g.world.thinkers.mobj(actor).type_0 == MT_UNDEAD {
         if dist < Fixed(196) {
             return false;
         }
         dist >>= 1;
     }
-    if g.world.thinkers.mobj(actor).type_0 == MT_CYBORG as i32 as u32
-        || g.world.thinkers.mobj(actor).type_0 == MT_SPIDER as i32 as u32
-        || g.world.thinkers.mobj(actor).type_0 == MT_SKULL as i32 as u32
+    if g.world.thinkers.mobj(actor).type_0 == MT_CYBORG
+        || g.world.thinkers.mobj(actor).type_0 == MT_SPIDER
+        || g.world.thinkers.mobj(actor).type_0 == MT_SKULL
     {
         dist >>= 1;
     }
     if dist > Fixed(200) {
         dist = Fixed(200);
     }
-    if g.world.thinkers.mobj(actor).type_0 == MT_CYBORG as i32 as u32 && dist > Fixed(160) {
+    if g.world.thinkers.mobj(actor).type_0 == MT_CYBORG && dist > Fixed(160) {
         dist = Fixed(160);
     }
     P_Random(g) >= dist.0
@@ -424,8 +424,8 @@ pub fn A_Look(g: &mut Sim, actor: MobjRef) {
             39 | 40 => [sfx_bgsit1, sfx_bgsit2][P_Random(g) as usize % 2],
             _ => g.world.thinkers.mobj(actor).info.get(&g.info).seesound,
         };
-        if g.world.thinkers.mobj(actor).type_0 == MT_SPIDER as i32 as u32
-            || g.world.thinkers.mobj(actor).type_0 == MT_CYBORG as i32 as u32
+        if g.world.thinkers.mobj(actor).type_0 == MT_SPIDER
+            || g.world.thinkers.mobj(actor).type_0 == MT_CYBORG
         {
             S_StartSound(g, SoundOrigin::None, sound);
         } else {
@@ -880,9 +880,8 @@ fn vile_can_raise(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> bool {
     if g.world.thinkers.mobj(thing).info.get(&g.info).raisestate == S_NULL {
         return false;
     }
-    let maxdist: i32 = (g.world.thinkers.mobj(thing).info.get(&g.info).radius
-        + g.info.mobjinfo[MT_VILE as i32 as usize].radius)
-        .0;
+    let maxdist: i32 =
+        (g.world.thinkers.mobj(thing).info.get(&g.info).radius + g.info.mobjinfo[MT_VILE].radius).0;
     if (g.world.thinkers.mobj(thing).x - x).wrapping_abs() > Fixed(maxdist)
         || (g.world.thinkers.mobj(thing).y - y).wrapping_abs() > Fixed(maxdist)
     {
@@ -1136,7 +1135,7 @@ pub fn A_PainShootSkull(g: &mut Sim, actor: MobjRef, angle: Angle) {
         if currentthinker.is_none() {
             continue;
         }
-        if g.world.thinkers.mobj(currentthinker).type_0 == MT_SKULL as i32 as u32 {
+        if g.world.thinkers.mobj(currentthinker).type_0 == MT_SKULL {
             count += 1;
         }
     }
@@ -1147,7 +1146,7 @@ pub fn A_PainShootSkull(g: &mut Sim, actor: MobjRef, angle: Angle) {
     let prestep: i32 = (4 * FRACUNIT
         + Fixed(
             (3 * (g.world.thinkers.mobj(actor).info.get(&g.info).radius
-                + g.info.mobjinfo[MT_SKULL as i32 as usize].radius)
+                + g.info.mobjinfo[MT_SKULL].radius)
                 / 2)
             .0,
         ))
@@ -1202,8 +1201,8 @@ pub fn A_Scream(g: &mut Sim, actor: MobjRef) {
         62 | 63 => [sfx_bgdth1, sfx_bgdth2][P_Random(g) as usize % 2],
         _ => g.world.thinkers.mobj(actor).info.get(&g.info).deathsound,
     };
-    if g.world.thinkers.mobj(actor).type_0 == MT_SPIDER as i32 as u32
-        || g.world.thinkers.mobj(actor).type_0 == MT_CYBORG as i32 as u32
+    if g.world.thinkers.mobj(actor).type_0 == MT_SPIDER
+        || g.world.thinkers.mobj(actor).type_0 == MT_CYBORG
     {
         S_StartSound(g, SoundOrigin::None, sound);
     } else {
@@ -1233,18 +1232,18 @@ fn CheckBossEnd(g: &mut Sim, motype: mobjtype_t) -> bool {
         if g.rules.gamemap != 8 {
             return false;
         }
-        if motype == MT_BRUISER as i32 as u32 && g.rules.gameepisode != 1 {
+        if motype == MT_BRUISER && g.rules.gameepisode != 1 {
             return false;
         }
         true
     } else {
         match g.rules.gameepisode {
-            1 => g.rules.gamemap == 8 && motype == MT_BRUISER as i32 as u32,
-            2 => g.rules.gamemap == 8 && motype == MT_CYBORG as i32 as u32,
-            3 => g.rules.gamemap == 8 && motype == MT_SPIDER as i32 as u32,
+            1 => g.rules.gamemap == 8 && motype == MT_BRUISER,
+            2 => g.rules.gamemap == 8 && motype == MT_CYBORG,
+            3 => g.rules.gamemap == 8 && motype == MT_SPIDER,
             4 => {
-                g.rules.gamemap == 6 && motype == MT_CYBORG as i32 as u32
-                    || g.rules.gamemap == 8 && motype == MT_SPIDER as i32 as u32
+                g.rules.gamemap == 6 && motype == MT_CYBORG
+                    || g.rules.gamemap == 8 && motype == MT_SPIDER
             }
             _ => g.rules.gamemap == 8,
         }
@@ -1272,8 +1271,8 @@ pub fn A_BossDeath(g: &mut Sim, mo: MobjRef) {
         if g.rules.gamemap != 7 {
             return;
         }
-        if g.world.thinkers.mobj(mo).type_0 != MT_FATSO as i32 as u32
-            && g.world.thinkers.mobj(mo).type_0 != MT_BABY as i32 as u32
+        if g.world.thinkers.mobj(mo).type_0 != MT_FATSO
+            && g.world.thinkers.mobj(mo).type_0 != MT_BABY
         {
             return;
         }
@@ -1304,7 +1303,7 @@ pub fn A_BossDeath(g: &mut Sim, mo: MobjRef) {
     }
     if g.doomstat.gamemode == commercial {
         if g.rules.gamemap == 7 {
-            if g.world.thinkers.mobj(mo).type_0 == MT_FATSO as i32 as u32 {
+            if g.world.thinkers.mobj(mo).type_0 == MT_FATSO {
                 junk.tag = 666_i16;
                 {
                     let __j = scratch_line(&mut g.world.level, junk);
@@ -1312,7 +1311,7 @@ pub fn A_BossDeath(g: &mut Sim, mo: MobjRef) {
                 }
                 return;
             }
-            if g.world.thinkers.mobj(mo).type_0 == MT_BABY as i32 as u32 {
+            if g.world.thinkers.mobj(mo).type_0 == MT_BABY {
                 junk.tag = 667_i16;
                 {
                     let __j = scratch_line(&mut g.world.level, junk);
@@ -1403,7 +1402,7 @@ pub fn A_BrainAwake(g: &mut Sim, _mo: MobjRef) {
         }
         if !thinker.is_none() {
             m = thinker;
-            if g.world.thinkers.mobj(m).type_0 == MT_BOSSTARGET as i32 as u32 {
+            if g.world.thinkers.mobj(m).type_0 == MT_BOSSTARGET {
                 g.world.monsters.braintargets[g.world.monsters.numbraintargets as usize] = m;
                 g.world.monsters.numbraintargets += 1;
             }

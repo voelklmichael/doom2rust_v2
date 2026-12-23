@@ -1081,16 +1081,16 @@ pub fn G_InitNew(g: &mut GameState, mut skill: skill_t, mut episode: i32, mut ma
         for state in S_SARG_RUN1..=S_SARG_PAIN2 {
             g.info.states[state as usize].tics >>= 1;
         }
-        g.info.mobjinfo[MT_BRUISERSHOT as i32 as usize].speed = (20 * FRACUNIT).0;
-        g.info.mobjinfo[MT_HEADSHOT as i32 as usize].speed = (20 * FRACUNIT).0;
-        g.info.mobjinfo[MT_TROOPSHOT as i32 as usize].speed = (20 * FRACUNIT).0;
+        g.info.mobjinfo[MT_BRUISERSHOT].speed = (20 * FRACUNIT).0;
+        g.info.mobjinfo[MT_HEADSHOT].speed = (20 * FRACUNIT).0;
+        g.info.mobjinfo[MT_TROOPSHOT].speed = (20 * FRACUNIT).0;
     } else if skill != sk_nightmare && g.rules.gameskill == sk_nightmare {
         for state in S_SARG_RUN1..=S_SARG_PAIN2 {
             g.info.states[state as usize].tics <<= 1;
         }
-        g.info.mobjinfo[MT_BRUISERSHOT as i32 as usize].speed = (15 * FRACUNIT).0;
-        g.info.mobjinfo[MT_HEADSHOT as i32 as usize].speed = (10 * FRACUNIT).0;
-        g.info.mobjinfo[MT_TROOPSHOT as i32 as usize].speed = (10 * FRACUNIT).0;
+        g.info.mobjinfo[MT_BRUISERSHOT].speed = (15 * FRACUNIT).0;
+        g.info.mobjinfo[MT_HEADSHOT].speed = (10 * FRACUNIT).0;
+        g.info.mobjinfo[MT_TROOPSHOT].speed = (10 * FRACUNIT).0;
     }
     for i in 0..MAXPLAYERS {
         g.world.roster.players[i].playerstate = PST_REBORN;

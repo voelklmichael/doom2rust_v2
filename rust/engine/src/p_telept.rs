@@ -36,7 +36,7 @@ pub fn EV_Teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32
                 }
                 if !thinker.is_none() {
                     m = thinker;
-                    if g.world.thinkers.mobj(m).type_0 == MT_TELEPORTMAN as i32 as u32 {
+                    if g.world.thinkers.mobj(m).type_0 == MT_TELEPORTMAN {
                         sector = g
                             .world
                             .thinkers
