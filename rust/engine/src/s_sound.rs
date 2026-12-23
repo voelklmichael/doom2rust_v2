@@ -6,12 +6,14 @@ use crate::i_sound::{
 };
 use crate::i_system::{I_AtExit, I_Error};
 use crate::prelude::*;
+use crate::sim::Sim;
 use crate::types::SectorRef;
 use crate::types::*;
 
 use crate::game::GameState;
 use crate::r_main::R_PointToAngle2;
-use crate::w_wad::{W_GetNumForName, W_LumpVec, W_ReleaseLumpNum};
+use crate::sim::AsSim;
+use crate::w_wad::{W_GetNumForName, W_LumpVec};
 pub fn S_Init(g: &mut GameState, sfxVolume_0: i32, musicVolume_0: i32) {
     S_SetSfxVolume(g, sfxVolume_0);
     S_SetMusicVolume(g, musicVolume_0);
@@ -33,7 +35,7 @@ pub fn S_Init(g: &mut GameState, sfxVolume_0: i32, musicVolume_0: i32) {
 pub fn S_Shutdown(_g: &mut GameState) {
     I_ShutdownMusic();
 }
-fn S_StopChannel(g: &mut GameState, cnum: i32) {
+fn S_StopChannel(g: &mut Sim, cnum: i32) {
     let c = g.s_sound.channels[cnum as usize];
     if let Some(sfx) = c.sfxinfo {
         if I_SoundIsPlaying(g, c.handle) {
@@ -47,26 +49,26 @@ pub fn S_Start(g: &mut GameState) {
     let mnum: i32;
     for cnum in 0..SND_CHANNELS {
         if g.s_sound.channels[cnum as usize].sfxinfo.is_some() {
-            S_StopChannel(g, cnum);
+            S_StopChannel(&mut g.sim(), cnum);
         }
     }
     g.s_sound.mus_paused = false;
     if g.doomstat.gamemode == commercial {
-        mnum = mus_runnin + g.g_game.gamemap - 1;
+        mnum = mus_runnin + g.rules.gamemap - 1;
     } else {
         let spmus: [i32; 9] = [
             mus_e3m4, mus_e3m2, mus_e3m3, mus_e1m5, mus_e2m7, mus_e2m4, mus_e2m6, mus_e2m5,
             mus_e1m9,
         ];
-        if g.g_game.gameepisode < 4 {
-            mnum = mus_e1m1 + (g.g_game.gameepisode - 1) * 9 + g.g_game.gamemap - 1;
+        if g.rules.gameepisode < 4 {
+            mnum = mus_e1m1 + (g.rules.gameepisode - 1) * 9 + g.rules.gamemap - 1;
         } else {
-            mnum = spmus[(g.g_game.gamemap - 1) as usize];
+            mnum = spmus[(g.rules.gamemap - 1) as usize];
         }
     }
     S_ChangeMusic(g, mnum, true);
 }
-pub fn S_StopSound(g: &mut GameState, origin: SoundOrigin) {
+pub fn S_StopSound(g: &mut Sim, origin: SoundOrigin) {
     for cnum in 0..SND_CHANNELS {
         let c = g.s_sound.channels[cnum as usize];
         if c.sfxinfo.is_some() && c.origin == origin {
@@ -75,7 +77,7 @@ pub fn S_StopSound(g: &mut GameState, origin: SoundOrigin) {
         }
     }
 }
-fn S_GetChannel(g: &mut GameState, origin: SoundOrigin, sfxinfo: usize) -> i32 {
+fn S_GetChannel(g: &mut Sim, origin: SoundOrigin, sfxinfo: usize) -> i32 {
     let mut cnum = 0;
     while cnum < SND_CHANNELS {
         let c = g.s_sound.channels[cnum as usize];
@@ -113,13 +115,13 @@ fn S_GetChannel(g: &mut GameState, origin: SoundOrigin, sfxinfo: usize) -> i32 {
     cnum
 }
 fn S_AdjustSoundParams(
-    g: &mut GameState,
+    g: &mut Sim,
     listener: MobjRef,
     source: SoundOrigin,
     vol: &mut i32,
     sep: &mut i32,
 ) -> i32 {
-    let listener = *g.p_tick.mobj(listener);
+    let listener = *g.world.thinkers.mobj(listener);
     let (sx, sy) = origin_xy(g, source);
     let mut approx_dist: Fixed;
 
@@ -127,10 +129,10 @@ fn S_AdjustSoundParams(
     let adx: Fixed = (listener.x - sx).wrapping_abs();
     let ady: Fixed = (listener.y - sy).wrapping_abs();
     approx_dist = adx + ady - Fixed((if adx < ady { adx } else { ady }) >> 1);
-    if g.g_game.gamemap != 8 && approx_dist > S_CLIPPING_DIST {
+    if g.rules.gamemap != 8 && approx_dist > S_CLIPPING_DIST {
         return 0;
     }
-    angle = R_PointToAngle2(g, listener.x, listener.y, sx, sy);
+    angle = R_PointToAngle2(listener.x, listener.y, sx, sy);
     if angle > listener.angle {
         angle = angle.wrapping_sub(listener.angle);
     } else {
@@ -139,7 +141,7 @@ fn S_AdjustSoundParams(
     *sep = (Fixed(128) - Fixed((S_STEREO_SWING * angle.sin()) >> FRACBITS)).0;
     if approx_dist < S_CLOSE_DIST {
         *vol = g.s_sound.snd_SfxVolume;
-    } else if g.g_game.gamemap == 8 {
+    } else if g.rules.gamemap == 8 {
         if approx_dist > S_CLIPPING_DIST {
             approx_dist = S_CLIPPING_DIST;
         }
@@ -171,32 +173,33 @@ impl SoundOrigin {
         SoundOrigin::Sector(sec.0 as usize)
     }
 }
-fn origin_xy(g: &GameState, o: SoundOrigin) -> (Fixed, Fixed) {
+fn origin_xy(g: &Sim, o: SoundOrigin) -> (Fixed, Fixed) {
     match o {
         SoundOrigin::None => (Fixed(0), Fixed(0)),
         SoundOrigin::Mobj(r) => {
-            if !g.p_tick.alive(r) {
+            if !g.world.thinkers.alive(r) {
                 (Fixed(0), Fixed(0))
             } else {
-                let m = g.p_tick.mobj(r);
+                let m = g.world.thinkers.mobj(r);
                 (m.x, m.y)
             }
         }
         SoundOrigin::Sector(i) => {
-            let so = &g.p_setup.sectors[i].soundorg;
+            let so = &g.world.level.sectors[i].soundorg;
             (so.x, so.y)
         }
     }
 }
 /// `S_StartSound` without an origin (menus, intermission, HUD): always full volume, centred.
-pub fn S_StartSoundNoOrigin(g: &mut GameState, sfx_id: sfxenum_t) {
+pub fn S_StartSoundNoOrigin<T: AsSim>(game: &mut T, sfx_id: sfxenum_t) {
+    let g = &mut game.sim();
     S_StartSound(g, SoundOrigin::None, sfx_id)
 }
-pub fn S_StartSound(g: &mut GameState, origin: SoundOrigin, sfx_id: sfxenum_t) {
+pub fn S_StartSound(g: &mut Sim, origin: SoundOrigin, sfx_id: sfxenum_t) {
     let mut sep: i32 = 0;
     let mut volume = g.s_sound.snd_SfxVolume;
     if sfx_id < 1 || sfx_id > NUMSFX {
-        I_Error(g, &::alloc::format!("Bad sfx #: {}", sfx_id));
+        panic!("Bad sfx #: {}", sfx_id);
     }
     let sfx = sfx_id as usize;
     if g.sounds.S_sfx[sfx].link.is_some() {
@@ -208,12 +211,12 @@ pub fn S_StartSound(g: &mut GameState, origin: SoundOrigin, sfx_id: sfxenum_t) {
             volume = g.s_sound.snd_SfxVolume;
         }
     }
-    let console_mo = g.g_game.players[g.g_game.consoleplayer].mo;
+    let console_mo = g.world.roster.players[g.rules.consoleplayer].mo;
     if origin != SoundOrigin::None && origin != SoundOrigin::mobj(console_mo) {
         let rc = S_AdjustSoundParams(g, console_mo, origin, &mut volume, &mut sep);
         let (ox, oy) = origin_xy(g, origin);
         let (cx, cy) = {
-            let m = g.p_tick.mobj(console_mo);
+            let m = g.world.thinkers.mobj(console_mo);
             (m.x, m.y)
         };
         if ox == cx && oy == cy {
@@ -249,7 +252,7 @@ pub fn S_PauseSound(g: &mut GameState) {
 }
 pub fn S_ResumeSound(g: &mut GameState) {
     if g.s_sound.mus_playing.is_some() && g.s_sound.mus_paused {
-        I_ResumeSong(g);
+        I_ResumeSong(&mut g.sim());
         g.s_sound.mus_paused = false;
     }
 }
@@ -261,13 +264,13 @@ pub fn S_UpdateSounds(g: &mut GameState, listener_ref: MobjRef) {
             Some(s) => s,
             None => continue,
         };
-        if I_SoundIsPlaying(g, c.handle) {
+        if I_SoundIsPlaying(&mut g.sim(), c.handle) {
             let mut volume = g.s_sound.snd_SfxVolume;
             let mut sep = NORM_SEP;
             if g.sounds.S_sfx[sfx].link.is_some() {
                 volume += g.sounds.S_sfx[sfx].volume;
                 if volume < 1 {
-                    S_StopChannel(g, cnum);
+                    S_StopChannel(&mut g.sim(), cnum);
                     continue;
                 }
                 if volume > g.s_sound.snd_SfxVolume {
@@ -275,14 +278,15 @@ pub fn S_UpdateSounds(g: &mut GameState, listener_ref: MobjRef) {
                 }
             }
             if c.origin != SoundOrigin::None && SoundOrigin::mobj(listener) != c.origin {
-                if S_AdjustSoundParams(g, listener, c.origin, &mut volume, &mut sep) == 0 {
-                    S_StopChannel(g, cnum);
+                if S_AdjustSoundParams(&mut g.sim(), listener, c.origin, &mut volume, &mut sep) == 0
+                {
+                    S_StopChannel(&mut g.sim(), cnum);
                 } else {
                     I_UpdateSoundParams(g, c.handle, volume, sep);
                 }
             }
         } else {
-            S_StopChannel(g, cnum);
+            S_StopChannel(&mut g.sim(), cnum);
         }
     }
 }
@@ -304,10 +308,12 @@ pub fn S_SetSfxVolume(g: &mut GameState, volume: i32) {
     }
     g.s_sound.snd_SfxVolume = volume;
 }
-pub fn S_StartMusic(g: &mut GameState, m_id: i32) {
+pub fn S_StartMusic<T: AsSim>(game: &mut T, m_id: i32) {
+    let g = &mut game.sim();
     S_ChangeMusic(g, m_id, false);
 }
-pub fn S_ChangeMusic(g: &mut GameState, mut musicnum: i32, looping: bool) {
+pub fn S_ChangeMusic<T: AsSim>(game: &mut T, mut musicnum: i32, looping: bool) {
+    let g = &mut game.sim();
     if musicnum == mus_intro
         && (crate::i_sound::SND_MUSICDEVICE == SNDDEVICE_ADLIB as i32
             || crate::i_sound::SND_MUSICDEVICE == SNDDEVICE_SB as i32)
@@ -315,7 +321,7 @@ pub fn S_ChangeMusic(g: &mut GameState, mut musicnum: i32, looping: bool) {
         musicnum = mus_introa;
     }
     if musicnum <= mus_None || musicnum >= NUMMUSIC {
-        I_Error(g, &::alloc::format!("Bad music number {}", musicnum));
+        panic!("Bad music number {}", musicnum);
     }
     let music = musicnum as usize;
     if g.s_sound.mus_playing == Some(music) {
@@ -324,24 +330,23 @@ pub fn S_ChangeMusic(g: &mut GameState, mut musicnum: i32, looping: bool) {
     S_StopMusic(g);
     if g.sounds.S_music[music].lumpnum == 0 {
         let namebuf_s: String = ::alloc::format!("d_{}", g.sounds.S_music[music].name);
-        g.sounds.S_music[music].lumpnum = W_GetNumForName(g, &namebuf_s);
+        g.sounds.S_music[music].lumpnum = W_GetNumForName(&g.w_wad, &namebuf_s);
     }
     let lumpnum = g.sounds.S_music[music].lumpnum;
-    let data = W_LumpVec(g, lumpnum);
+    let data = W_LumpVec(&g.w_wad, lumpnum);
     let handle = I_RegisterSong(g, &data);
     g.sounds.S_music[music].handle = handle;
     I_PlaySong(g, looping);
     g.s_sound.mus_playing = Some(music);
 }
-pub fn S_StopMusic(g: &mut GameState) {
-    if let Some(m) = g.s_sound.mus_playing {
+pub fn S_StopMusic<T: AsSim>(game: &mut T) {
+    let g = &mut game.sim();
+    if g.s_sound.mus_playing.is_some() {
         if g.s_sound.mus_paused {
             I_ResumeSong(g);
         }
         I_StopSong(g);
-        let l = g.sounds.S_music[m].lumpnum;
         I_UnRegisterSong(g);
-        W_ReleaseLumpNum(g, l);
         g.s_sound.mus_playing = None;
     }
 }

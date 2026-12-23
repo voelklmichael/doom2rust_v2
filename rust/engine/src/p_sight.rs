@@ -1,11 +1,28 @@
 //! Line-of-sight checks (C: p_sight.c).
-use crate::game::GameState;
-use crate::i_system::I_Error;
-use crate::types::LineRef;
-use crate::types::SegRef;
-use crate::types::*;
-use crate::types::{SubsectorRef, VertexRef};
-pub fn P_DivlineSide(x: Fixed, y: Fixed, node: divline_t) -> i32 {
+use crate::p_setup::PSetupState;
+use crate::sim::Sim;
+use crate::types::{
+    divline_t, Fixed, MobjRef, SegRef, SubsectorRef, FRACBITS, ML_TWOSIDED, NF_SUBSECTOR,
+};
+
+/// One line of sight from a looker's eyes to a target, narrowed by the openings it crosses.
+struct SightTrace {
+    /// Eye height of the looker.
+    zstart: Fixed,
+    /// Highest and lowest slope from the eyes that still reaches the target.
+    topslope: Fixed,
+    bottomslope: Fixed,
+    /// From the looker to the target.
+    line: divline_t,
+    /// Target position.
+    t2x: Fixed,
+    t2y: Fixed,
+    /// Marks lines already checked (`line_t::validcount`).
+    validcount: i32,
+}
+
+/// Which side of `node` the point is on: 0 front, 1 back, 2 on the line.
+fn divline_side(x: Fixed, y: Fixed, node: divline_t) -> i32 {
     if node.dx == Fixed(0) {
         if x == node.x {
             return 2;
@@ -16,6 +33,7 @@ pub fn P_DivlineSide(x: Fixed, y: Fixed, node: divline_t) -> i32 {
         return (node.dy < Fixed(0)) as i32;
     }
     if node.dy == Fixed(0) {
+        // vanilla bug, kept: compares x with the line's y
         if x == node.y {
             return 2;
         }
@@ -24,230 +42,153 @@ pub fn P_DivlineSide(x: Fixed, y: Fixed, node: divline_t) -> i32 {
         }
         return (node.dx > Fixed(0)) as i32;
     }
-    let dx: Fixed = x - node.x;
-    let dy: Fixed = y - node.y;
-    let left: Fixed = Fixed((node.dy >> FRACBITS) * (dx >> FRACBITS));
-    let right: Fixed = Fixed((dy >> FRACBITS) * (node.dx >> FRACBITS));
+    let dx = x - node.x;
+    let dy = y - node.y;
+    let left = Fixed((node.dy >> FRACBITS) * (dx >> FRACBITS));
+    let right = Fixed((dy >> FRACBITS) * (node.dx >> FRACBITS));
     if right < left {
-        return 0;
+        0
+    } else if left == right {
+        2
+    } else {
+        1
     }
-    if left == right {
-        return 2;
-    }
-    1
 }
-pub fn P_InterceptVector2(v2: divline_t, v1: divline_t) -> Fixed {
-    let den: Fixed = (Fixed(v1.dy >> 8) * v2.dx) - (Fixed(v1.dx >> 8) * v2.dy);
+
+/// Fraction along `v2` at which `v1` crosses it (0 if parallel).
+fn intercept_vector(v2: divline_t, v1: divline_t) -> Fixed {
+    let den = (Fixed(v1.dy >> 8) * v2.dx) - (Fixed(v1.dx >> 8) * v2.dy);
     if den == Fixed(0) {
         return Fixed(0);
     }
-    let num: Fixed = (Fixed((v1.x - v2.x) >> 8) * v1.dy) + (Fixed((v2.y - v1.y) >> 8) * v1.dx);
-    let frac: Fixed = num / den;
-    frac
+    let num = (Fixed((v1.x - v2.x) >> 8) * v1.dy) + (Fixed((v2.y - v1.y) >> 8) * v1.dx);
+    num / den
 }
-pub fn P_CrossSubsector(g: &mut GameState, num: i32) -> bool {
-    let mut seg: SegRef;
-    let mut line: LineRef;
-    let mut s1: i32;
-    let mut s2: i32;
-    let mut count: i32;
 
-    let mut front: SectorRef;
-    let mut back: SectorRef;
-    let _opentop: Fixed = Fixed(0);
-    let _openbottom: Fixed = Fixed(0);
-    let mut divl: divline_t = divline_t {
-        x: Fixed(0),
-        y: Fixed(0),
-        dx: Fixed(0),
-        dy: Fixed(0),
-    };
-    let mut v1: VertexRef;
-    let mut v2: VertexRef;
-    let mut frac: Fixed;
-    let mut slope: Fixed;
-    if num >= g.p_setup.numsubsectors {
-        {
-            let __a0 = &::alloc::format!(
-                "P_CrossSubsector: ss {} with numss = {}",
-                num,
-                g.p_setup.numsubsectors
-            );
-            I_Error(g, __a0);
-        };
-    }
-    let sub: SubsectorRef = SubsectorRef(num as i64);
-    count = sub.get(&g.p_setup).numlines as i32;
-    seg = SegRef(((sub.get(&g.p_setup).firstline) as usize) as i64);
-    while count != 0 {
-        line = seg.get(&g.p_setup).linedef;
-        if line.get(&g.p_setup).validcount != g.r_main.validcount {
-            line.get_mut(&mut g.p_setup).validcount = g.r_main.validcount;
-            v1 = line.get(&g.p_setup).v1;
-            v2 = line.get(&g.p_setup).v2;
-            s1 = P_DivlineSide(v1.get(&g.p_setup).x, v1.get(&g.p_setup).y, g.p_sight.strace);
-            s2 = P_DivlineSide(v2.get(&g.p_setup).x, v2.get(&g.p_setup).y, g.p_sight.strace);
-            if s1 != s2 {
-                divl.x = v1.get(&g.p_setup).x;
-                divl.y = v1.get(&g.p_setup).y;
-                divl.dx = v2.get(&g.p_setup).x - v1.get(&g.p_setup).x;
-                divl.dy = v2.get(&g.p_setup).y - v1.get(&g.p_setup).y;
-                s1 = P_DivlineSide(g.p_sight.strace.x, g.p_sight.strace.y, divl);
-                s2 = P_DivlineSide(g.p_sight.t2x, g.p_sight.t2y, divl);
-                if s1 != s2 {
-                    if line.get(&g.p_setup).backsector.is_none() {
-                        return false;
-                    }
-                    if line.get(&g.p_setup).flags as i32 & ML_TWOSIDED == 0 {
-                        return false;
-                    }
-                    front = seg.get(&g.p_setup).frontsector;
-                    back = seg.get(&g.p_setup).backsector;
-                    if !(front.get(&g.p_setup).floorheight == back.get(&g.p_setup).floorheight
-                        && front.get(&g.p_setup).ceilingheight
-                            == back.get(&g.p_setup).ceilingheight)
-                    {
-                        if front.get(&g.p_setup).ceilingheight < back.get(&g.p_setup).ceilingheight
-                        {
-                            g.p_maputl.opentop = front.get(&g.p_setup).ceilingheight;
-                        } else {
-                            g.p_maputl.opentop = back.get(&g.p_setup).ceilingheight;
-                        }
-                        if front.get(&g.p_setup).floorheight > back.get(&g.p_setup).floorheight {
-                            g.p_maputl.openbottom = front.get(&g.p_setup).floorheight;
-                        } else {
-                            g.p_maputl.openbottom = back.get(&g.p_setup).floorheight;
-                        }
-                        if g.p_maputl.openbottom >= g.p_maputl.opentop {
-                            return false;
-                        }
-                        frac = P_InterceptVector2(g.p_sight.strace, divl);
-                        if front.get(&g.p_setup).floorheight != back.get(&g.p_setup).floorheight {
-                            slope = (g.p_maputl.openbottom - g.p_sight.sightzstart) / frac;
-                            if slope > g.p_sight.bottomslope {
-                                g.p_sight.bottomslope = slope;
-                            }
-                        }
-                        if front.get(&g.p_setup).ceilingheight != back.get(&g.p_setup).ceilingheight
-                        {
-                            slope = (g.p_maputl.opentop - g.p_sight.sightzstart) / frac;
-                            if slope < g.p_sight.topslope {
-                                g.p_sight.topslope = slope;
-                            }
-                        }
-                        if g.p_sight.topslope <= g.p_sight.bottomslope {
-                            return false;
-                        }
-                    }
-                }
+impl SightTrace {
+    /// False if a line of subsector `num` blocks the sight.
+    fn cross_subsector(&mut self, level: &mut PSetupState, num: i32) -> bool {
+        assert!(
+            num < level.numsubsectors,
+            "P_CrossSubsector: ss {num} with numss = {}",
+            level.numsubsectors
+        );
+        let sub = SubsectorRef(num as i64);
+        let first = sub.get(level).firstline as usize;
+        for i in 0..sub.get(level).numlines as usize {
+            let seg = SegRef((first + i) as i64);
+            let line = seg.get(level).linedef;
+            if line.get(level).validcount == self.validcount {
+                continue;
+            }
+            line.get_mut(level).validcount = self.validcount;
+
+            let v1 = *line.get(level).v1.get(level);
+            let v2 = *line.get(level).v2.get(level);
+            if divline_side(v1.x, v1.y, self.line) == divline_side(v2.x, v2.y, self.line) {
+                continue;
+            }
+            let divl = divline_t {
+                x: v1.x,
+                y: v1.y,
+                dx: v2.x - v1.x,
+                dy: v2.y - v1.y,
+            };
+            if divline_side(self.line.x, self.line.y, divl)
+                == divline_side(self.t2x, self.t2y, divl)
+            {
+                continue;
+            }
+            if line.get(level).backsector.is_none()
+                || line.get(level).flags as i32 & ML_TWOSIDED == 0
+            {
+                return false;
+            }
+            let front = seg.get(level).frontsector.get(level);
+            let back = seg.get(level).backsector.get(level);
+            if front.floorheight == back.floorheight && front.ceilingheight == back.ceilingheight {
+                continue;
+            }
+            let opentop = front.ceilingheight.min(back.ceilingheight);
+            let openbottom = front.floorheight.max(back.floorheight);
+            if openbottom >= opentop {
+                return false;
+            }
+            let frac = intercept_vector(self.line, divl);
+            if front.floorheight != back.floorheight {
+                self.bottomslope = self.bottomslope.max((openbottom - self.zstart) / frac);
+            }
+            if front.ceilingheight != back.ceilingheight {
+                self.topslope = self.topslope.min((opentop - self.zstart) / frac);
+            }
+            if self.topslope <= self.bottomslope {
+                return false;
             }
         }
-        seg = SegRef(seg.0 + 1);
-        count -= 1;
+        true
     }
-    true
-}
-pub fn P_CrossBSPNode(g: &mut GameState, bspnum: i32) -> bool {
-    let mut side: i32;
-    if bspnum & NF_SUBSECTOR != 0 {
-        if bspnum == -1 {
-            return P_CrossSubsector(g, 0);
-        } else {
-            return P_CrossSubsector(g, bspnum & !NF_SUBSECTOR);
+
+    /// False if something below BSP node `bspnum` blocks the sight.
+    fn cross_bsp_node(&mut self, level: &mut PSetupState, bspnum: i32) -> bool {
+        if bspnum & NF_SUBSECTOR != 0 {
+            let num = if bspnum == -1 {
+                0
+            } else {
+                bspnum & !NF_SUBSECTOR
+            };
+            return self.cross_subsector(level, num);
         }
-    }
-    let bsp: node_t = g.p_setup.nodes[bspnum as usize];
-    side = P_DivlineSide(
-        g.p_sight.strace.x,
-        g.p_sight.strace.y,
-        divline_t {
+        let bsp = level.nodes[bspnum as usize];
+        let partition = divline_t {
             x: bsp.x,
             y: bsp.y,
             dx: bsp.dx,
             dy: bsp.dy,
-        },
-    );
-    if side == 2 {
-        side = 0;
-    }
-    if !P_CrossBSPNode(g, bsp.children[side as usize] as i32) {
-        return false;
-    }
-    if side
-        == P_DivlineSide(
-            g.p_sight.t2x,
-            g.p_sight.t2y,
-            divline_t {
-                x: bsp.x,
-                y: bsp.y,
-                dx: bsp.dx,
-                dy: bsp.dy,
-            },
-        )
-    {
-        return true;
-    }
-    P_CrossBSPNode(g, bsp.children[(side ^ 1) as usize] as i32)
-}
-pub fn P_CheckSight(g: &mut GameState, t1: MobjRef, t2: MobjRef) -> bool {
-    let s1: i32 = g.p_tick.mobj(t1).subsector.get(&g.p_setup).sector.0 as i32;
-    let s2: i32 = g.p_tick.mobj(t2).subsector.get(&g.p_setup).sector.0 as i32;
-    let pnum: i32 = s1 * g.p_setup.numsectors + s2;
-    let bytenum: i32 = pnum >> 3;
-    let bitnum: i32 = 1 << (pnum & 7);
-    if g.p_setup
-        .rejectmatrix
-        .get(bytenum as usize)
-        .copied()
-        .unwrap_or(0) as i32
-        & bitnum
-        != 0
-    {
-        g.p_sight.sightcounts[0_usize] += 1;
-        return false;
-    }
-    g.p_sight.sightcounts[1_usize] += 1;
-    g.r_main.validcount += 1;
-    g.p_sight.sightzstart =
-        g.p_tick.mobj(t1).z + g.p_tick.mobj(t1).height - Fixed(g.p_tick.mobj(t1).height >> 2);
-    g.p_sight.topslope = g.p_tick.mobj(t2).z + g.p_tick.mobj(t2).height - g.p_sight.sightzstart;
-    g.p_sight.bottomslope = g.p_tick.mobj(t2).z - g.p_sight.sightzstart;
-    g.p_sight.strace.x = g.p_tick.mobj(t1).x;
-    g.p_sight.strace.y = g.p_tick.mobj(t1).y;
-    g.p_sight.t2x = g.p_tick.mobj(t2).x;
-    g.p_sight.t2y = g.p_tick.mobj(t2).y;
-    g.p_sight.strace.dx = g.p_tick.mobj(t2).x - g.p_tick.mobj(t1).x;
-    g.p_sight.strace.dy = g.p_tick.mobj(t2).y - g.p_tick.mobj(t1).y;
-    {
-        let __a0 = g.p_setup.numnodes - 1;
-        P_CrossBSPNode(g, __a0)
+        };
+        let mut side = divline_side(self.line.x, self.line.y, partition);
+        if side == 2 {
+            side = 0;
+        }
+        if !self.cross_bsp_node(level, bsp.children[side as usize] as i32) {
+            return false;
+        }
+        if side == divline_side(self.t2x, self.t2y, partition) {
+            return true;
+        }
+        self.cross_bsp_node(level, bsp.children[(side ^ 1) as usize] as i32)
     }
 }
 
-pub struct PSightState {
-    pub sightzstart: Fixed,
-    pub topslope: Fixed,
-    pub bottomslope: Fixed,
-    pub strace: divline_t,
-    pub t2x: Fixed,
-    pub t2y: Fixed,
-    pub sightcounts: [i32; 2],
-}
-impl PSightState {
-    pub const fn new() -> Self {
-        Self {
-            sightzstart: Fixed(0),
-            topslope: Fixed(0),
-            bottomslope: Fixed(0),
-            strace: divline_t {
-                x: Fixed(0),
-                y: Fixed(0),
-                dx: Fixed(0),
-                dy: Fixed(0),
-            },
-            t2x: Fixed(0),
-            t2y: Fixed(0),
-            sightcounts: [0; 2],
-        }
+/// True if `t1` can see any part of `t2`.
+pub fn P_CheckSight(g: &mut Sim, t1: MobjRef, t2: MobjRef) -> bool {
+    let looker = g.world.thinkers.mobj(t1);
+    let target = g.world.thinkers.mobj(t2);
+
+    // The REJECT lump rules out most sector pairs.
+    let s1 = looker.subsector.get(&g.world.level).sector.0 as i32;
+    let s2 = target.subsector.get(&g.world.level).sector.0 as i32;
+    let pnum = s1 * g.world.level.numsectors + s2;
+    let reject = g.world.level.rejectmatrix.get((pnum >> 3) as usize);
+    if reject.copied().unwrap_or(0) as i32 & (1 << (pnum & 7)) != 0 {
+        return false;
     }
+
+    g.world.level.validcount += 1;
+    let zstart = looker.z + looker.height - Fixed(looker.height >> 2);
+    let mut trace = SightTrace {
+        zstart,
+        topslope: target.z + target.height - zstart,
+        bottomslope: target.z - zstart,
+        line: divline_t {
+            x: looker.x,
+            y: looker.y,
+            dx: target.x - looker.x,
+            dy: target.y - looker.y,
+        },
+        t2x: target.x,
+        t2y: target.y,
+        validcount: g.world.level.validcount,
+    };
+    let root = g.world.level.numnodes - 1;
+    trace.cross_bsp_node(&mut g.world.level, root)
 }

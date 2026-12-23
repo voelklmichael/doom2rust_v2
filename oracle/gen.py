@@ -64,18 +64,20 @@ def sweep(s, t0, t1, rng, weapons="2345", fire=0.6, run=True):
 
 import math, struct, glob
 
-def wad_things(m, ep=1, skillmask=2):
-    """(x, y, angle_deg, type) of the THINGS lump of map ExMy from the shareware WAD"""
-    path = os.environ.get("DG_WAD") or os.path.expanduser("~/Downloads/Doom1.WAD")
+def wad_things(m, ep=1, skillmask=2, wad="Doom1.WAD"):
+    """(x, y, angle_deg, type) of the THINGS lump of map ExMy (MAPnn if m is that string)"""
+    env = "DG_WAD2" if wad == "DOOM2.WAD" else "DG_WAD"
+    path = os.environ.get(env) or os.path.expanduser("~/Downloads/" + wad)
     if not os.path.exists(path):
-        path = "/run/user/1000/doc/2d83d3b0/Downloads/Doom1.WAD"
+        path = "/run/user/1000/doc/2d83d3b0/Downloads/" + wad
     d = open(path, "rb").read()
     n, off = struct.unpack_from("<ii", d, 4)
     names = []
     for i in range(n):
         fp, sz, nm = struct.unpack_from("<ii8s", d, off + 16 * i)
         names.append((nm.rstrip(b"\0").decode(), fp, sz))
-    idx = [i for i, e in enumerate(names) if e[0] == f"E{ep}M{m}"][0]
+    label = m if isinstance(m, str) else f"E{ep}M{m}"
+    idx = [i for i, e in enumerate(names) if e[0] == label][0]
     _, fp, sz = names[idx + 1]
     out = []
     for i in range(sz // 10):
@@ -138,7 +140,7 @@ def tour(s, sim, t, t1, mons, rng, stop=110, weapons="54", turn_fire=True, refil
         # fire
         for i, w in enumerate(weapons):
             s.tap(t, w); t += 6
-            dur = 40 if w == "5" else 50
+            dur = 40 if w == "5" else (90 if w == "7" else 50)
             tk = "left" if i % 2 == 0 else "right"
             s.hold(t, "fire", dur)
             if turn_fire: s.hold(t, tk, dur - 2)
@@ -184,6 +186,34 @@ def monsters(budget=1000):
         sim = Sim(start[0], start[1], start[2])
         t = tour(s, sim, t, t + budget, mons, rng) + 20
     s.write("monsters", t + 20)
+
+# (map, monsters to kill, tic budget for that, watch tics, weapon): found by searching for resurrections in C
+VILE_RUNS = [(14, 6, 1000, 900, "7"), (16, 14, 1000, 900, "6")]
+
+def doom2_viles():
+    s = Script("Doom II Arch-viles (needs DOOM2.WAD): for MAP14 and MAP16: idclev, iddqd, idkfa, idclip, wake the Arch-vile,\n"
+               "kill the monsters around it, then stand among the bodies so it raises them (A_VileChase, PIT_VileCheck).")
+    t = s.new_game()
+    for m, count, budget, wait, weapon in VILE_RUNS:
+        th = wad_things(f"MAP{m}", wad="DOOM2.WAD")
+        start = [x for x in th if x[3] == 1][0]
+        vile = [x for x in th if x[3] == 64][0]
+        near = lambda x: math.hypot(x[0] - vile[0], x[1] - vile[1])
+        mons = sorted((x for x in th if x[3] in MONSTERS and x[3] != 64), key=near)[:count]
+        rng = random.Random(666)
+        t = s.typ(t, f"idclev{m}") + 40
+        for c in ("iddqd", "idkfa", "idclip"):
+            t = s.typ(t, c)
+        t += 5
+        sim = Sim(start[0], start[1], start[2])
+        t = tour(s, sim, t, t + 600, [vile], rng, stop=120, weapons="2", turn_fire=False) + 5
+        end = t + budget
+        for mo in mons:
+            if t < end:
+                t = tour(s, sim, t, end, [mo], rng, stop=200, weapons=weapon) + 2
+        cx = sum(x[0] for x in mons[:3]) / 3; cy = sum(x[1] for x in mons[:3]) / 3
+        t = tour(s, sim, t, t + 200, [(cx, cy, 0, 0)], rng, stop=40, weapons="") + 5 + wait
+    s.write("doom2_viles", t + 20)
 
 def real_state(s, t, sim):
     """closed loop: run the script so far on the C build and re-seed the simulator with the real position/angle at tic t"""

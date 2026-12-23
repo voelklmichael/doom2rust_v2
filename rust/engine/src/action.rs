@@ -1,6 +1,5 @@
 //! Think/action functions of `states[]`: a plain enum instead of C function pointers.
 use crate::g_game::PlayerRef;
-use crate::game::GameState;
 use crate::p_enemy::{
     A_BabyMetal, A_BossDeath, A_BrainAwake, A_BrainDie, A_BrainExplode, A_BrainPain, A_BrainScream,
     A_BrainSpit, A_BruisAttack, A_BspiAttack, A_CPosAttack, A_CPosRefire, A_Chase, A_CloseShotgun2,
@@ -16,6 +15,7 @@ use crate::p_pspr::{
     A_FirePlasma, A_FireShotgun, A_FireShotgun2, A_GunFlash, A_Light0, A_Light1, A_Light2, A_Lower,
     A_Punch, A_Raise, A_ReFire, A_Saw, A_WeaponReady,
 };
+use crate::sim::Sim;
 use crate::types::*;
 
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
@@ -98,7 +98,7 @@ pub enum Action {
 }
 impl Action {
     /// Runs a monster/object action (`state_t::action` of a mobj state).
-    pub fn call_mobj(self, g: &mut GameState, mobj: MobjRef) {
+    pub fn call_mobj(self, g: &mut Sim, mobj: MobjRef) {
         match self {
             Action::BFGSpray => A_BFGSpray(g, mobj),
             Action::BabyMetal => A_BabyMetal(g, mobj),
@@ -156,7 +156,7 @@ impl Action {
         }
     }
     /// Runs a weapon action (`state_t::action` of a player sprite state).
-    pub fn call_weapon(self, g: &mut GameState, player: PlayerRef, psp: usize) {
+    pub fn call_weapon(self, g: &mut Sim, player: PlayerRef, psp: usize) {
         match self {
             Action::BFGsound => A_BFGsound(g, player, psp),
             Action::CheckReload => A_CheckReload(g, player, psp),

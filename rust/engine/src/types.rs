@@ -95,7 +95,7 @@ pub struct thinker_s {
     /// `degenmobj_t`/`mobj_t` prefix layout stay identical.
     /// Set by `P_RemoveMobj`: the mobj is freed when `P_RunThinkers` reaches it (C: function == -1).
     pub removed: u32,
-    /// Index of this mobj in the arena `g.p_tick.mobjs` (see `MobjRef`).
+    /// Index of this mobj in the arena `g.world.thinkers.mobjs` (see `MobjRef`).
     pub id: u32,
 }
 pub type thinker_t = thinker_s;
@@ -1528,8 +1528,6 @@ pub struct degenmobj_t {
     pub x: Fixed,
     pub y: Fixed,
 }
-#[derive(Copy, Clone)]
-pub struct patch_t {}
 pub type line_t = line_s;
 pub type player_t = player_s;
 #[derive(Copy, Clone)]
@@ -1769,6 +1767,7 @@ pub enum skill_t {
     sk_baby = 0,
     sk_easy = 1,
     sk_medium = 2,
+    sk_hard = 3,
     sk_nightmare = 4,
 }
 impl skill_t {
@@ -1777,6 +1776,7 @@ impl skill_t {
             0 => sk_baby,
             1 => sk_easy,
             2 => sk_medium,
+            3 => sk_hard,
             4 => sk_nightmare,
             _ => panic!("invalid skill_t: {}", v),
         }
@@ -1869,9 +1869,6 @@ pub const KEY_F12: i32 = 0x80_i32 + 0x58_i32;
 pub const KEY_RSHIFT: i32 = 0x80_i32 + 0x36_i32;
 pub const KEY_RCTRL: i32 = 0x80_i32 + 0x1d_i32;
 pub const KEY_RALT: i32 = 0x80_i32 + 0x38_i32;
-#[derive(Copy, Clone)]
-pub struct post_t {}
-pub type column_t = post_t;
 pub type sfxenum_t = u32;
 pub const NUMSFX: sfxenum_t = 109;
 pub const sfx_radio: sfxenum_t = 108;
@@ -2757,7 +2754,6 @@ pub const PT_ADDLINES: i32 = 1;
 pub const PT_ADDTHINGS: i32 = 2;
 pub const MAXSPECIALCROSS_ORIGINAL: i32 = 8;
 pub const DEFAULT_SPECHIT_MAGIC: i32 = 0x1c09c98_i32;
-pub type traverser_t = Option<fn(&mut GameState, intercept_t) -> bool>;
 pub const MAPBLOCKSIZE: Fixed = Fixed::from_int(MAPBLOCKUNITS);
 pub const MAPBTOFRAC: i32 = MAPBLOCKSHIFT - FRACBITS;
 pub const MAXINTERCEPTS_ORIGINAL: i32 = 128;

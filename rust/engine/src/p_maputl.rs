@@ -1,12 +1,12 @@
 //! Map geometry utilities: blockmap iteration, line sides, intercepts (C: p_maputl.c).
 use crate::p_setup::PSetupState;
 use crate::prelude::*;
+use crate::sim::Sim;
 use crate::types::LineRef;
 use crate::types::MobjRef;
 use crate::types::SubsectorRef;
 use crate::types::*;
 
-use crate::game::GameState;
 use crate::r_main::R_PointInSubsector;
 pub fn P_AproxDistance(mut dx: Fixed, mut dy: Fixed) -> Fixed {
     dx = dx.wrapping_abs();
@@ -118,124 +118,152 @@ pub fn P_InterceptVector(v2: divline_t, v1: divline_t) -> Fixed {
     let frac: Fixed = num / den;
     frac
 }
-pub fn P_LineOpening(g: &mut GameState, linedef: LineRef) {
-    if linedef.get(&g.p_setup).sidenum[1_usize] as i32 == -1 {
-        g.p_maputl.openrange = Fixed(0);
-        return;
-    }
-    let front: SectorRef = linedef.get(&g.p_setup).frontsector;
-    let back: SectorRef = linedef.get(&g.p_setup).backsector;
-    if front.get(&g.p_setup).ceilingheight < back.get(&g.p_setup).ceilingheight {
-        g.p_maputl.opentop = front.get(&g.p_setup).ceilingheight;
-    } else {
-        g.p_maputl.opentop = back.get(&g.p_setup).ceilingheight;
-    }
-    if front.get(&g.p_setup).floorheight > back.get(&g.p_setup).floorheight {
-        g.p_maputl.openbottom = front.get(&g.p_setup).floorheight;
-        g.p_maputl.lowfloor = back.get(&g.p_setup).floorheight;
-    } else {
-        g.p_maputl.openbottom = back.get(&g.p_setup).floorheight;
-        g.p_maputl.lowfloor = front.get(&g.p_setup).floorheight;
-    }
-    g.p_maputl.openrange = g.p_maputl.opentop - g.p_maputl.openbottom;
+/// The vertical gap a two-sided line leaves between its sectors.
+#[derive(Copy, Clone)]
+pub struct LineOpening {
+    pub top: Fixed,
+    pub bottom: Fixed,
+    pub range: Fixed,
+    /// The lower of the two floors.
+    pub lowfloor: Fixed,
 }
-pub fn P_UnsetThingPosition(g: &mut GameState, thing: MobjRef) {
+/// The opening of `linedef`. A one-sided line only closes the range: like C, the other
+/// values are then those of the line looked at before.
+#[allow(deprecated)]
+pub fn P_LineOpening(level: &PSetupState, mu: &mut PMaputlState, linedef: LineRef) -> LineOpening {
+    let open = &mut mu.opening;
+    let line = linedef.get(level);
+    if line.sidenum[1] as i32 == -1 {
+        open.range = Fixed(0);
+        return *open;
+    }
+    let front = line.frontsector.get(level);
+    let back = line.backsector.get(level);
+    open.top = front.ceilingheight.min(back.ceilingheight);
+    open.bottom = front.floorheight.max(back.floorheight);
+    open.lowfloor = front.floorheight.min(back.floorheight);
+    open.range = open.top - open.bottom;
+    *open
+}
+pub fn P_UnsetThingPosition(g: &mut Sim, thing: MobjRef) {
     let blockx: i32;
     let blocky: i32;
-    if g.p_tick.mobj(thing).flags & MF_NOSECTOR == 0 {
-        if !!g.p_tick.alive(g.p_tick.mobj(thing).snext) {
-            g.p_tick.mobj_mut(g.p_tick.mobj(thing).snext).sprev = g.p_tick.mobj(thing).sprev;
+    if g.world.thinkers.mobj(thing).flags & MF_NOSECTOR == 0 {
+        if !!g.world.thinkers.alive(g.world.thinkers.mobj(thing).snext) {
+            g.world
+                .thinkers
+                .mobj_mut(g.world.thinkers.mobj(thing).snext)
+                .sprev = g.world.thinkers.mobj(thing).sprev;
         }
-        if !!g.p_tick.alive(g.p_tick.mobj(thing).sprev) {
-            g.p_tick.mobj_mut(g.p_tick.mobj(thing).sprev).snext = g.p_tick.mobj(thing).snext;
+        if !!g.world.thinkers.alive(g.world.thinkers.mobj(thing).sprev) {
+            g.world
+                .thinkers
+                .mobj_mut(g.world.thinkers.mobj(thing).sprev)
+                .snext = g.world.thinkers.mobj(thing).snext;
         } else {
-            ((g.p_tick.mobj(thing).subsector).get(&g.p_setup).sector)
-                .get_mut(&mut g.p_setup)
-                .thinglist = g.p_tick.mobj(thing).snext;
+            ((g.world.thinkers.mobj(thing).subsector)
+                .get(&g.world.level)
+                .sector)
+                .get_mut(&mut g.world.level)
+                .thinglist = g.world.thinkers.mobj(thing).snext;
         }
     }
-    if g.p_tick.mobj(thing).flags & MF_NOBLOCKMAP == 0 {
-        if !!g.p_tick.alive(g.p_tick.mobj(thing).bnext) {
-            g.p_tick.mobj_mut(g.p_tick.mobj(thing).bnext).bprev = g.p_tick.mobj(thing).bprev;
+    if g.world.thinkers.mobj(thing).flags & MF_NOBLOCKMAP == 0 {
+        if !!g.world.thinkers.alive(g.world.thinkers.mobj(thing).bnext) {
+            g.world
+                .thinkers
+                .mobj_mut(g.world.thinkers.mobj(thing).bnext)
+                .bprev = g.world.thinkers.mobj(thing).bprev;
         }
-        if !!g.p_tick.alive(g.p_tick.mobj(thing).bprev) {
-            g.p_tick.mobj_mut(g.p_tick.mobj(thing).bprev).bnext = g.p_tick.mobj(thing).bnext;
+        if !!g.world.thinkers.alive(g.world.thinkers.mobj(thing).bprev) {
+            g.world
+                .thinkers
+                .mobj_mut(g.world.thinkers.mobj(thing).bprev)
+                .bnext = g.world.thinkers.mobj(thing).bnext;
         } else {
-            blockx = (g.p_tick.mobj(thing).x - g.p_setup.bmaporgx) >> MAPBLOCKSHIFT;
-            blocky = (g.p_tick.mobj(thing).y - g.p_setup.bmaporgy) >> MAPBLOCKSHIFT;
+            blockx = (g.world.thinkers.mobj(thing).x - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
+            blocky = (g.world.thinkers.mobj(thing).y - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
             if blockx >= 0
-                && blockx < g.p_setup.bmapwidth
+                && blockx < g.world.level.bmapwidth
                 && blocky >= 0
-                && blocky < g.p_setup.bmapheight
+                && blocky < g.world.level.bmapheight
             {
-                g.p_setup.blocklinks[(blocky * g.p_setup.bmapwidth + blockx) as usize] =
-                    g.p_tick.mobj(thing).bnext;
+                g.world.level.blocklinks[(blocky * g.world.level.bmapwidth + blockx) as usize] =
+                    g.world.thinkers.mobj(thing).bnext;
             }
         }
     }
 }
-pub fn P_SetThingPosition(g: &mut GameState, thing: MobjRef) {
+pub fn P_SetThingPosition(g: &mut Sim, thing: MobjRef) {
     let sec: SectorRef;
     let blockx: i32;
     let blocky: i32;
     let _link: *mut *mut mobj_t = ::core::ptr::null_mut::<*mut mobj_t>();
-    let ss: SubsectorRef = R_PointInSubsector(g, g.p_tick.mobj(thing).x, g.p_tick.mobj(thing).y);
-    g.p_tick.mobj_mut(thing).subsector = ss;
-    if g.p_tick.mobj(thing).flags & MF_NOSECTOR == 0 {
-        sec = ss.get(&g.p_setup).sector;
-        g.p_tick.mobj_mut(thing).sprev = MobjRef::NONE;
-        g.p_tick.mobj_mut(thing).snext = sec.get(&g.p_setup).thinglist;
-        if !!g.p_tick.alive(sec.get(&g.p_setup).thinglist) {
-            g.p_tick.mobj_mut(sec.get(&g.p_setup).thinglist).sprev = thing;
+    let ss: SubsectorRef = R_PointInSubsector(
+        &g.world.level,
+        g.world.thinkers.mobj(thing).x,
+        g.world.thinkers.mobj(thing).y,
+    );
+    g.world.thinkers.mobj_mut(thing).subsector = ss;
+    if g.world.thinkers.mobj(thing).flags & MF_NOSECTOR == 0 {
+        sec = ss.get(&g.world.level).sector;
+        g.world.thinkers.mobj_mut(thing).sprev = MobjRef::NONE;
+        g.world.thinkers.mobj_mut(thing).snext = sec.get(&g.world.level).thinglist;
+        if !!g.world.thinkers.alive(sec.get(&g.world.level).thinglist) {
+            g.world
+                .thinkers
+                .mobj_mut(sec.get(&g.world.level).thinglist)
+                .sprev = thing;
         }
-        sec.get_mut(&mut g.p_setup).thinglist = thing;
+        sec.get_mut(&mut g.world.level).thinglist = thing;
     }
-    if g.p_tick.mobj(thing).flags & MF_NOBLOCKMAP == 0 {
-        blockx = (g.p_tick.mobj(thing).x - g.p_setup.bmaporgx) >> MAPBLOCKSHIFT;
-        blocky = (g.p_tick.mobj(thing).y - g.p_setup.bmaporgy) >> MAPBLOCKSHIFT;
+    if g.world.thinkers.mobj(thing).flags & MF_NOBLOCKMAP == 0 {
+        blockx = (g.world.thinkers.mobj(thing).x - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
+        blocky = (g.world.thinkers.mobj(thing).y - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
         if blockx >= 0
-            && blockx < g.p_setup.bmapwidth
+            && blockx < g.world.level.bmapwidth
             && blocky >= 0
-            && blocky < g.p_setup.bmapheight
+            && blocky < g.world.level.bmapheight
         {
-            let idx = (blocky * g.p_setup.bmapwidth + blockx) as usize;
-            let head = g.p_setup.blocklinks[idx];
-            g.p_tick.mobj_mut(thing).bprev = MobjRef::NONE;
-            g.p_tick.mobj_mut(thing).bnext = g.p_setup.blocklinks[idx];
+            let idx = (blocky * g.world.level.bmapwidth + blockx) as usize;
+            let head = g.world.level.blocklinks[idx];
+            g.world.thinkers.mobj_mut(thing).bprev = MobjRef::NONE;
+            g.world.thinkers.mobj_mut(thing).bnext = g.world.level.blocklinks[idx];
             if !head.is_none() {
-                g.p_tick.mobj_mut(head).bprev = thing;
+                g.world.thinkers.mobj_mut(head).bprev = thing;
             }
-            g.p_setup.blocklinks[idx] = thing;
+            g.world.level.blocklinks[idx] = thing;
         } else {
-            g.p_tick.mobj_mut(thing).bprev = MobjRef::NONE;
-            g.p_tick.mobj_mut(thing).bnext = g.p_tick.mobj(thing).bprev;
+            g.world.thinkers.mobj_mut(thing).bprev = MobjRef::NONE;
+            g.world.thinkers.mobj_mut(thing).bnext = g.world.thinkers.mobj(thing).bprev;
         }
     }
 }
 pub fn P_BlockLinesIterator(
-    g: &mut GameState,
+    g: &mut Sim,
     x: i32,
     y: i32,
-    func: Option<fn(&mut GameState, LineRef) -> bool>,
+    mut func: impl FnMut(&mut Sim, LineRef) -> bool,
 ) -> bool {
     let mut offset: i32;
     let mut ld: LineRef;
-    if x < 0 || y < 0 || x >= g.p_setup.bmapwidth || y >= g.p_setup.bmapheight {
+    if x < 0 || y < 0 || x >= g.world.level.bmapwidth || y >= g.world.level.bmapheight {
         return true;
     }
-    offset = y * g.p_setup.bmapwidth + x;
+    offset = y * g.world.level.bmapwidth + x;
     offset = g
-        .p_setup
+        .world
+        .level
         .blockmaplump
         .get(4 + offset as usize)
         .copied()
         .unwrap_or(-1) as i32;
     let mut list = offset as usize;
-    while g.p_setup.blockmaplump.get(list).copied().unwrap_or(-1) != -1 {
-        ld = LineRef(((g.p_setup.blockmaplump[list]) as usize) as i64);
-        if ld.get(&g.p_setup).validcount != g.r_main.validcount {
-            ld.get_mut(&mut g.p_setup).validcount = g.r_main.validcount;
-            if !func.expect("non-null function pointer")(g, ld) {
+    while g.world.level.blockmaplump.get(list).copied().unwrap_or(-1) != -1 {
+        ld = LineRef(((g.world.level.blockmaplump[list]) as usize) as i64);
+        if ld.get(&g.world.level).validcount != g.world.level.validcount {
+            ld.get_mut(&mut g.world.level).validcount = g.world.level.validcount;
+            if !func(g, ld) {
                 return false;
             }
         }
@@ -244,67 +272,68 @@ pub fn P_BlockLinesIterator(
     true
 }
 pub fn P_BlockThingsIterator(
-    g: &mut GameState,
+    g: &mut Sim,
     x: i32,
     y: i32,
-    func: Option<fn(&mut GameState, MobjRef) -> bool>,
+    mut func: impl FnMut(&mut Sim, MobjRef) -> bool,
 ) -> bool {
     let mut mobj: MobjRef;
-    if x < 0 || y < 0 || x >= g.p_setup.bmapwidth || y >= g.p_setup.bmapheight {
+    if x < 0 || y < 0 || x >= g.world.level.bmapwidth || y >= g.world.level.bmapheight {
         return true;
     }
-    mobj = g.p_setup.blocklinks[(y * g.p_setup.bmapwidth + x) as usize];
+    mobj = g.world.level.blocklinks[(y * g.world.level.bmapwidth + x) as usize];
     while !mobj.is_none() {
-        if !func.expect("non-null function pointer")(g, mobj) {
+        if !func(g, mobj) {
             return false;
         }
-        mobj = g.p_tick.mobj(mobj).bnext;
+        mobj = g.world.thinkers.mobj(mobj).bnext;
     }
     true
 }
-pub fn PIT_AddLineIntercepts(g: &mut GameState, ld: LineRef) -> bool {
+pub fn PIT_AddLineIntercepts(g: &mut Sim, ld: LineRef) -> bool {
     let s1: i32;
     let s2: i32;
 
-    if g.p_maputl.trace.dx > FRACUNIT * 16
-        || g.p_maputl.trace.dy > FRACUNIT * 16
-        || g.p_maputl.trace.dx < -FRACUNIT * 16
-        || g.p_maputl.trace.dy < -FRACUNIT * 16
+    if g.world.traversal.trace.dx > FRACUNIT * 16
+        || g.world.traversal.trace.dy > FRACUNIT * 16
+        || g.world.traversal.trace.dx < -FRACUNIT * 16
+        || g.world.traversal.trace.dy < -FRACUNIT * 16
     {
         s1 = P_PointOnDivlineSide(
-            ld.get(&g.p_setup).v1.get(&g.p_setup).x,
-            ld.get(&g.p_setup).v1.get(&g.p_setup).y,
-            g.p_maputl.trace,
+            ld.get(&g.world.level).v1.get(&g.world.level).x,
+            ld.get(&g.world.level).v1.get(&g.world.level).y,
+            g.world.traversal.trace,
         );
         s2 = P_PointOnDivlineSide(
-            ld.get(&g.p_setup).v2.get(&g.p_setup).x,
-            ld.get(&g.p_setup).v2.get(&g.p_setup).y,
-            g.p_maputl.trace,
+            ld.get(&g.world.level).v2.get(&g.world.level).x,
+            ld.get(&g.world.level).v2.get(&g.world.level).y,
+            g.world.traversal.trace,
         );
     } else {
         s1 = {
-            let __a0 = g.p_maputl.trace.x;
-            let __a1 = g.p_maputl.trace.y;
-            P_PointOnLineSide(&g.p_setup, __a0, __a1, ld)
+            let __a0 = g.world.traversal.trace.x;
+            let __a1 = g.world.traversal.trace.y;
+            P_PointOnLineSide(&g.world.level, __a0, __a1, ld)
         };
         s2 = {
-            let __a0 = g.p_maputl.trace.x + g.p_maputl.trace.dx;
-            let __a1 = g.p_maputl.trace.y + g.p_maputl.trace.dy;
-            P_PointOnLineSide(&g.p_setup, __a0, __a1, ld)
+            let __a0 = g.world.traversal.trace.x + g.world.traversal.trace.dx;
+            let __a1 = g.world.traversal.trace.y + g.world.traversal.trace.dy;
+            P_PointOnLineSide(&g.world.level, __a0, __a1, ld)
         };
     }
     if s1 == s2 {
         return true;
     }
-    let dl: divline_t = P_MakeDivline(&g.p_setup, ld);
-    let frac: Fixed = P_InterceptVector(g.p_maputl.trace, dl);
+    let dl: divline_t = P_MakeDivline(&g.world.level, ld);
+    let frac: Fixed = P_InterceptVector(g.world.traversal.trace, dl);
     if frac < Fixed(0) {
         return true;
     }
-    if g.p_maputl.earlyout && frac < FRACUNIT && ld.get(&g.p_setup).backsector.is_none() {
+    if g.world.traversal.earlyout && frac < FRACUNIT && ld.get(&g.world.level).backsector.is_none()
+    {
         return false;
     }
-    let n = g.p_maputl.intercepts.len() as i32;
+    let n = g.world.traversal.intercepts.len() as i32;
     let ic = intercept_t {
         frac,
         isaline: true,
@@ -313,11 +342,11 @@ pub fn PIT_AddLineIntercepts(g: &mut GameState, ld: LineRef) -> bool {
             line: ld,
         },
     };
-    g.p_maputl.intercepts.push(ic);
+    g.world.traversal.intercepts.push(ic);
     InterceptsOverrun(g, n, ic);
     true
 }
-pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> bool {
+pub fn PIT_AddThingIntercepts(g: &mut Sim, thing: MobjRef) -> bool {
     let x1: Fixed;
     let y1: Fixed;
     let x2: Fixed;
@@ -330,20 +359,20 @@ pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> bool {
         dy: Fixed(0),
     };
 
-    let tracepositive: bool = g.p_maputl.trace.dx ^ g.p_maputl.trace.dy > Fixed(0);
+    let tracepositive: bool = g.world.traversal.trace.dx ^ g.world.traversal.trace.dy > Fixed(0);
     if tracepositive {
-        x1 = g.p_tick.mobj(thing).x - g.p_tick.mobj(thing).radius;
-        y1 = g.p_tick.mobj(thing).y + g.p_tick.mobj(thing).radius;
-        x2 = g.p_tick.mobj(thing).x + g.p_tick.mobj(thing).radius;
-        y2 = g.p_tick.mobj(thing).y - g.p_tick.mobj(thing).radius;
+        x1 = g.world.thinkers.mobj(thing).x - g.world.thinkers.mobj(thing).radius;
+        y1 = g.world.thinkers.mobj(thing).y + g.world.thinkers.mobj(thing).radius;
+        x2 = g.world.thinkers.mobj(thing).x + g.world.thinkers.mobj(thing).radius;
+        y2 = g.world.thinkers.mobj(thing).y - g.world.thinkers.mobj(thing).radius;
     } else {
-        x1 = g.p_tick.mobj(thing).x - g.p_tick.mobj(thing).radius;
-        y1 = g.p_tick.mobj(thing).y - g.p_tick.mobj(thing).radius;
-        x2 = g.p_tick.mobj(thing).x + g.p_tick.mobj(thing).radius;
-        y2 = g.p_tick.mobj(thing).y + g.p_tick.mobj(thing).radius;
+        x1 = g.world.thinkers.mobj(thing).x - g.world.thinkers.mobj(thing).radius;
+        y1 = g.world.thinkers.mobj(thing).y - g.world.thinkers.mobj(thing).radius;
+        x2 = g.world.thinkers.mobj(thing).x + g.world.thinkers.mobj(thing).radius;
+        y2 = g.world.thinkers.mobj(thing).y + g.world.thinkers.mobj(thing).radius;
     }
-    let s1: i32 = P_PointOnDivlineSide(x1, y1, g.p_maputl.trace);
-    let s2: i32 = P_PointOnDivlineSide(x2, y2, g.p_maputl.trace);
+    let s1: i32 = P_PointOnDivlineSide(x1, y1, g.world.traversal.trace);
+    let s2: i32 = P_PointOnDivlineSide(x2, y2, g.world.traversal.trace);
     if s1 == s2 {
         return true;
     }
@@ -351,11 +380,11 @@ pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> bool {
     dl.y = y1;
     dl.dx = x2 - x1;
     dl.dy = y2 - y1;
-    let frac: Fixed = P_InterceptVector(g.p_maputl.trace, dl);
+    let frac: Fixed = P_InterceptVector(g.world.traversal.trace, dl);
     if frac < Fixed(0) {
         return true;
     }
-    let n = g.p_maputl.intercepts.len() as i32;
+    let n = g.world.traversal.intercepts.len() as i32;
     let ic = intercept_t {
         frac,
         isaline: false,
@@ -364,19 +393,23 @@ pub fn PIT_AddThingIntercepts(g: &mut GameState, thing: MobjRef) -> bool {
             line: LineRef::NONE,
         },
     };
-    g.p_maputl.intercepts.push(ic);
+    g.world.traversal.intercepts.push(ic);
     InterceptsOverrun(g, n, ic);
     true
 }
-pub fn P_TraverseIntercepts(g: &mut GameState, func: traverser_t, maxfrac: Fixed) -> bool {
+pub fn P_TraverseIntercepts(
+    g: &mut Sim,
+    mut func: impl FnMut(&mut Sim, intercept_t) -> bool,
+    maxfrac: Fixed,
+) -> bool {
     let _count: i32 = 0;
     let mut dist: Fixed;
     let mut in_0: usize = 0;
-    let mut count = g.p_maputl.intercepts.len() as i32;
+    let mut count = g.world.traversal.intercepts.len() as i32;
     while count != 0 {
         count -= 1;
         dist = Fixed(INT_MAX);
-        for (k, sc) in g.p_maputl.intercepts.iter().enumerate() {
+        for (k, sc) in g.world.traversal.intercepts.iter().enumerate() {
             if sc.frac < dist {
                 dist = sc.frac;
                 in_0 = k;
@@ -385,11 +418,11 @@ pub fn P_TraverseIntercepts(g: &mut GameState, func: traverser_t, maxfrac: Fixed
         if dist > maxfrac {
             return true;
         }
-        let ic = g.p_maputl.intercepts[in_0];
-        if !func.expect("non-null function pointer")(g, ic) {
+        let ic = g.world.traversal.intercepts[in_0];
+        if !func(g, ic) {
             return false;
         }
-        g.p_maputl.intercepts[in_0].frac = Fixed(INT_MAX);
+        g.world.traversal.intercepts[in_0].frac = Fixed(INT_MAX);
     }
     true
 }
@@ -433,7 +466,8 @@ const INTERCEPTS_OVERRUN: [(i32, Ovr); 23] = [
     (4, Ovr::BmapHeight),
     (0, Ovr::None),
 ];
-fn InterceptsMemoryOverrun(g: &mut GameState, location: i32, value: i32) {
+#[allow(deprecated)]
+fn InterceptsMemoryOverrun(g: &mut Sim, location: i32, value: i32) {
     let mut i = 0usize;
     let mut offset = 0;
     while INTERCEPTS_OVERRUN[i].0 != 0 {
@@ -441,19 +475,19 @@ fn InterceptsMemoryOverrun(g: &mut GameState, location: i32, value: i32) {
         if offset + len > location {
             match t {
                 Ovr::None => {}
-                Ovr::LowFloor => g.p_maputl.lowfloor = Fixed(value),
-                Ovr::OpenBottom => g.p_maputl.openbottom = Fixed(value),
-                Ovr::OpenTop => g.p_maputl.opentop = Fixed(value),
-                Ovr::OpenRange => g.p_maputl.openrange = Fixed(value),
-                Ovr::BulletSlope => g.p_pspr.bulletslope = Fixed(value),
-                Ovr::BmapWidth => g.p_setup.bmapwidth = value,
-                Ovr::BmapOrgX => g.p_setup.bmaporgx = Fixed(value),
-                Ovr::BmapOrgY => g.p_setup.bmaporgy = Fixed(value),
-                Ovr::BmapHeight => g.p_setup.bmapheight = value,
+                Ovr::LowFloor => g.world.traversal.opening.lowfloor = Fixed(value),
+                Ovr::OpenBottom => g.world.traversal.opening.bottom = Fixed(value),
+                Ovr::OpenTop => g.world.traversal.opening.top = Fixed(value),
+                Ovr::OpenRange => g.world.traversal.opening.range = Fixed(value),
+                Ovr::BulletSlope => g.world.weapons.bulletslope = Fixed(value),
+                Ovr::BmapWidth => g.world.level.bmapwidth = value,
+                Ovr::BmapOrgX => g.world.level.bmaporgx = Fixed(value),
+                Ovr::BmapOrgY => g.world.level.bmaporgy = Fixed(value),
+                Ovr::BmapHeight => g.world.level.bmapheight = value,
                 Ovr::PlayerStarts => {
                     let index = ((location - offset) / 2) as usize;
-                    let set = |g: &mut GameState, k: usize, v: i16| {
-                        if let Some(p) = g.p_setup.playerstarts.get_mut(k / 5) {
+                    let set = |g: &mut Sim, k: usize, v: i16| {
+                        if let Some(p) = g.world.level.playerstarts.get_mut(k / 5) {
                             match k % 5 {
                                 0 => p.x = v,
                                 1 => p.y = v,
@@ -474,7 +508,7 @@ fn InterceptsMemoryOverrun(g: &mut GameState, location: i32, value: i32) {
         }
     }
 }
-fn InterceptsOverrun(g: &mut GameState, num_intercepts: i32, intercept: intercept_t) {
+fn InterceptsOverrun(g: &mut Sim, num_intercepts: i32, intercept: intercept_t) {
     if num_intercepts <= MAXINTERCEPTS_ORIGINAL {
         return;
     }
@@ -492,13 +526,13 @@ fn InterceptsOverrun(g: &mut GameState, num_intercepts: i32, intercept: intercep
     );
 }
 pub fn P_PathTraverse(
-    g: &mut GameState,
+    g: &mut Sim,
     mut x1: Fixed,
     mut y1: Fixed,
     mut x2: Fixed,
     mut y2: Fixed,
     flags: i32,
-    trav: Option<fn(&mut GameState, intercept_t) -> bool>,
+    trav: impl FnMut(&mut Sim, intercept_t) -> bool,
 ) -> bool {
     let xstep: Fixed;
     let ystep: Fixed;
@@ -509,25 +543,25 @@ pub fn P_PathTraverse(
     let mut mapy: i32;
     let mapxstep: i32;
     let mapystep: i32;
-    g.p_maputl.earlyout = (flags & PT_EARLYOUT) != 0;
-    g.r_main.validcount += 1;
-    g.p_maputl.intercepts.clear();
-    if (x1 - g.p_setup.bmaporgx) & (MAPBLOCKSIZE - Fixed(1)) == Fixed(0) {
+    g.world.traversal.earlyout = (flags & PT_EARLYOUT) != 0;
+    g.world.level.validcount += 1;
+    g.world.traversal.intercepts.clear();
+    if (x1 - g.world.level.bmaporgx) & (MAPBLOCKSIZE - Fixed(1)) == Fixed(0) {
         x1 += FRACUNIT;
     }
-    if (y1 - g.p_setup.bmaporgy) & (MAPBLOCKSIZE - Fixed(1)) == Fixed(0) {
+    if (y1 - g.world.level.bmaporgy) & (MAPBLOCKSIZE - Fixed(1)) == Fixed(0) {
         y1 += FRACUNIT;
     }
-    g.p_maputl.trace.x = x1;
-    g.p_maputl.trace.y = y1;
-    g.p_maputl.trace.dx = x2 - x1;
-    g.p_maputl.trace.dy = y2 - y1;
-    x1 -= g.p_setup.bmaporgx;
-    y1 -= g.p_setup.bmaporgy;
+    g.world.traversal.trace.x = x1;
+    g.world.traversal.trace.y = y1;
+    g.world.traversal.trace.dx = x2 - x1;
+    g.world.traversal.trace.dy = y2 - y1;
+    x1 -= g.world.level.bmaporgx;
+    y1 -= g.world.level.bmaporgy;
     let xt1: Fixed = Fixed(x1 >> MAPBLOCKSHIFT);
     let yt1: Fixed = Fixed(y1 >> MAPBLOCKSHIFT);
-    x2 -= g.p_setup.bmaporgx;
-    y2 -= g.p_setup.bmaporgy;
+    x2 -= g.world.level.bmaporgx;
+    y2 -= g.world.level.bmaporgy;
     let xt2: Fixed = Fixed(x2 >> MAPBLOCKSHIFT);
     let yt2: Fixed = Fixed(y2 >> MAPBLOCKSHIFT);
     if xt2 > xt1 {
@@ -561,13 +595,11 @@ pub fn P_PathTraverse(
     mapx = xt1.0;
     mapy = yt1.0;
     for _ in 0..64 {
-        if flags & PT_ADDLINES != 0
-            && !P_BlockLinesIterator(g, mapx, mapy, Some(PIT_AddLineIntercepts))
-        {
+        if flags & PT_ADDLINES != 0 && !P_BlockLinesIterator(g, mapx, mapy, PIT_AddLineIntercepts) {
             return false;
         }
         if flags & PT_ADDTHINGS != 0
-            && !P_BlockThingsIterator(g, mapx, mapy, Some(PIT_AddThingIntercepts))
+            && !P_BlockThingsIterator(g, mapx, mapy, PIT_AddThingIntercepts)
         {
             return false;
         }
@@ -589,18 +621,22 @@ pub struct PMaputlState {
     pub intercepts: Vec<intercept_t>,
     pub trace: divline_t,
     pub earlyout: bool,
-    pub opentop: Fixed,
-    pub openbottom: Fixed,
-    pub openrange: Fixed,
-    pub lowfloor: Fixed,
+    /// The last line opening; use the value `P_LineOpening` returns instead.
+    #[deprecated(
+        note = "C compatibility: one-sided lines and the intercepts overrun see the previous values"
+    )]
+    pub opening: LineOpening,
 }
 impl PMaputlState {
+    #[allow(deprecated)]
     pub const fn new() -> Self {
         Self {
-            opentop: Fixed(0),
-            openbottom: Fixed(0),
-            openrange: Fixed(0),
-            lowfloor: Fixed(0),
+            opening: LineOpening {
+                top: Fixed(0),
+                bottom: Fixed(0),
+                range: Fixed(0),
+                lowfloor: Fixed(0),
+            },
             intercepts: Vec::new(),
             trace: divline_t {
                 x: Fixed(0),

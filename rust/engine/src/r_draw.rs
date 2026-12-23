@@ -1,7 +1,7 @@
 //! Low-level column and span drawing routines (C: r_draw.c).
 use crate::game::GameState;
-use crate::i_system::I_Error;
 use crate::prelude::*;
+use crate::renderer::Scene;
 use crate::types::{
     byte, commercial, Fixed, FRACBITS, FUZZOFF, FUZZTABLE, SBARHEIGHT, SCREENHEIGHT, SCREENWIDTH,
 };
@@ -30,51 +30,44 @@ pub fn src_bytes<'a>(lumps: &'a [Lump], composites: &'a [Vec<u8>], s: Src) -> &'
 /// Colormap offset meaning "no colormap" (vanilla NULL pointer).
 pub const CM_NULL: usize = usize::MAX;
 
-fn column_error(g: &mut GameState, name: &str, x: i32) -> ! {
-    I_Error(
-        g,
-        &::alloc::format!(
-            "{}: {} to {} at {}",
-            name,
-            g.r_draw.dc_yl,
-            g.r_draw.dc_yh,
-            x
-        ),
+fn column_error(s: &mut Scene, name: &str, x: i32) -> ! {
+    panic!(
+        "{}: {} to {} at {}",
+        name, s.view.draw.dc_yl, s.view.draw.dc_yh, x
     )
 }
 
 /// Common body of the wall/sprite column drawers: `xs` are the screen columns (2 for the low
 /// detail variants), `translated` selects the translation table lookup.
-fn draw_column(g: &mut GameState, xs: [i32; 2], n: usize, translated: bool) {
-    let count = g.r_draw.dc_yh - g.r_draw.dc_yl;
+fn draw_column(s: &mut Scene, xs: [i32; 2], n: usize, translated: bool) {
+    let count = s.view.draw.dc_yh - s.view.draw.dc_yl;
     if count < 0 {
         return;
     }
     for &x in &xs[..n] {
-        if x as u32 >= SCREENWIDTH as u32 || g.r_draw.dc_yl < 0 || g.r_draw.dc_yh >= SCREENHEIGHT {
-            column_error(g, "R_DrawColumn", x);
+        if x as u32 >= SCREENWIDTH as u32
+            || s.view.draw.dc_yl < 0
+            || s.view.draw.dc_yh >= SCREENHEIGHT
+        {
+            column_error(s, "R_DrawColumn", x);
         }
     }
-    let yl = g.r_draw.dc_yl as usize;
+    let yl = s.view.draw.dc_yl as usize;
     let mut dest = [0usize; 2];
     for k in 0..n {
-        dest[k] = g.r_draw.ylookup[yl] + g.r_draw.columnofs[xs[k] as usize] as usize;
+        dest[k] = s.view.draw.ylookup[yl] + s.view.draw.columnofs[xs[k] as usize] as usize;
     }
-    let fracstep = g.r_draw.dc_iscale;
-    let mut frac = g.r_draw.dc_texturemid.wrapping_add(Fixed(
-        (g.r_draw.dc_yl - g.r_main.centery).wrapping_mul(fracstep.0),
+    let fracstep = s.view.draw.dc_iscale;
+    let mut frac = s.view.draw.dc_texturemid.wrapping_add(Fixed(
+        (s.view.draw.dc_yl - s.view.main.centery).wrapping_mul(fracstep.0),
     ));
-    let src = src_bytes(
-        &g.w_wad.lumps,
-        &g.r_data.texturecomposite,
-        g.r_draw.dc_source,
-    );
-    let sofs = g.r_draw.dc_source_ofs;
-    let cm = &g.r_data.colormaps;
-    let dcm = g.r_draw.dc_colormap;
-    let tr = &g.r_draw.translationtables;
-    let trofs = g.r_draw.dc_translation;
-    let video = &mut g.i_video.video;
+    let src = src_bytes(&s.lumps, &s.assets.texturecomposite, s.view.draw.dc_source);
+    let sofs = s.view.draw.dc_source_ofs;
+    let cm = &s.assets.colormaps;
+    let dcm = s.view.draw.dc_colormap;
+    let tr = &s.view.draw.translationtables;
+    let trofs = s.view.draw.dc_translation;
+    let video = &mut s.video;
     let mut c = count;
     loop {
         // reads past the end of the source buffer read as 0
@@ -100,55 +93,42 @@ fn draw_column(g: &mut GameState, xs: [i32; 2], n: usize, translated: bool) {
         }
     }
 }
-pub fn R_DrawColumn(g: &mut GameState) {
-    let x = g.r_draw.dc_x;
-    draw_column(g, [x, 0], 1, false);
-}
-pub fn R_DrawColumnLow(g: &mut GameState) {
-    let x = g.r_draw.dc_x << 1;
-    draw_column(g, [x, x + 1], 2, false);
-}
-pub fn R_DrawTranslatedColumn(g: &mut GameState) {
-    let x = g.r_draw.dc_x;
-    draw_column(g, [x, 0], 1, true);
-}
-pub fn R_DrawTranslatedColumnLow(g: &mut GameState) {
-    let x = g.r_draw.dc_x << 1;
-    draw_column(g, [x, x + 1], 2, true);
-}
-fn draw_fuzz_column(g: &mut GameState, xs: [i32; 2], n: usize) {
-    if g.r_draw.dc_yl == 0 {
-        g.r_draw.dc_yl = 1;
+fn draw_fuzz_column(s: &mut Scene, xs: [i32; 2], n: usize) {
+    if s.view.draw.dc_yl == 0 {
+        s.view.draw.dc_yl = 1;
     }
-    if g.r_draw.dc_yh == g.r_draw.viewheight - 1 {
-        g.r_draw.dc_yh = g.r_draw.viewheight - 2;
+    if s.view.draw.dc_yh == s.view.draw.viewheight - 1 {
+        s.view.draw.dc_yh = s.view.draw.viewheight - 2;
     }
-    let count = g.r_draw.dc_yh - g.r_draw.dc_yl;
+    let count = s.view.draw.dc_yh - s.view.draw.dc_yl;
     if count < 0 {
         return;
     }
     for &x in &xs[..n] {
-        if x as u32 >= SCREENWIDTH as u32 || g.r_draw.dc_yl < 0 || g.r_draw.dc_yh >= SCREENHEIGHT {
-            column_error(g, "R_DrawFuzzColumn", x);
+        if x as u32 >= SCREENWIDTH as u32
+            || s.view.draw.dc_yl < 0
+            || s.view.draw.dc_yh >= SCREENHEIGHT
+        {
+            column_error(s, "R_DrawFuzzColumn", x);
         }
     }
-    let yl = g.r_draw.dc_yl as usize;
+    let yl = s.view.draw.dc_yl as usize;
     let mut dest = [0usize; 2];
     for k in 0..n {
-        dest[k] = g.r_draw.ylookup[yl] + g.r_draw.columnofs[xs[k] as usize] as usize;
+        dest[k] = s.view.draw.ylookup[yl] + s.view.draw.columnofs[xs[k] as usize] as usize;
     }
-    let cm = &g.r_data.colormaps;
-    let video = &mut g.i_video.video;
+    let cm = &s.assets.colormaps;
+    let video = &mut s.video;
     let mut c = count;
     loop {
-        let off = FUZZOFFSET[g.r_draw.fuzzpos as usize] as isize;
+        let off = FUZZOFFSET[s.view.draw.fuzzpos as usize] as isize;
         for k in 0..n {
             let nb = video[(dest[k] as isize + off) as usize];
             video[dest[k]] = cm[6 * 256 + nb as usize];
         }
-        g.r_draw.fuzzpos += 1;
-        if g.r_draw.fuzzpos == FUZZTABLE {
-            g.r_draw.fuzzpos = 0;
+        s.view.draw.fuzzpos += 1;
+        if s.view.draw.fuzzpos == FUZZTABLE {
+            s.view.draw.fuzzpos = 0;
         }
         for d in dest.iter_mut().take(n) {
             *d += SCREENWIDTH as usize;
@@ -160,13 +140,25 @@ fn draw_fuzz_column(g: &mut GameState, xs: [i32; 2], n: usize) {
         }
     }
 }
-pub fn R_DrawFuzzColumn(g: &mut GameState) {
-    let x = g.r_draw.dc_x;
-    draw_fuzz_column(g, [x, 0], 1);
+/// How wall and sprite columns are drawn.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum ColumnStyle {
+    Normal,
+    /// The shimmering partial invisibility.
+    Fuzz,
+    /// Player colours remapped through a translation table.
+    Translated,
 }
-pub fn R_DrawFuzzColumnLow(g: &mut GameState) {
-    let x = g.r_draw.dc_x << 1;
-    draw_fuzz_column(g, [x, x + 1], 2);
+/// Draws the column set up in `dc_*`, two pixels wide in low detail.
+pub fn R_Column(s: &mut Scene) {
+    let low = s.view.main.detailshift != 0;
+    let x = s.view.draw.dc_x << low as i32;
+    let (xs, n) = ([x, x + 1], if low { 2 } else { 1 });
+    match s.view.main.column_style {
+        ColumnStyle::Normal => draw_column(s, xs, n, false),
+        ColumnStyle::Translated => draw_column(s, xs, n, true),
+        ColumnStyle::Fuzz => draw_fuzz_column(s, xs, n),
+    }
 }
 pub fn R_InitTranslationTables(g: &mut GameState) {
     let mut t = vec![0u8; 256 * 3];
@@ -181,42 +173,37 @@ pub fn R_InitTranslationTables(g: &mut GameState) {
             t[i + 512] = i as byte;
         }
     }
-    g.r_draw.translationtables = t;
+    g.renderer.draw.translationtables = t;
 }
-fn draw_span(g: &mut GameState, low: bool) {
-    if g.r_draw.ds_x2 < g.r_draw.ds_x1
-        || g.r_draw.ds_x1 < 0
-        || g.r_draw.ds_x2 >= SCREENWIDTH
-        || g.r_draw.ds_y as u32 > SCREENHEIGHT as u32
+fn draw_span(s: &mut Scene, low: bool) {
+    if s.view.draw.ds_x2 < s.view.draw.ds_x1
+        || s.view.draw.ds_x1 < 0
+        || s.view.draw.ds_x2 >= SCREENWIDTH
+        || s.view.draw.ds_y as u32 > SCREENHEIGHT as u32
     {
-        I_Error(
-            g,
-            &::alloc::format!(
-                "R_DrawSpan: {} to {} at {}",
-                g.r_draw.ds_x1,
-                g.r_draw.ds_x2,
-                g.r_draw.ds_y
-            ),
+        panic!(
+            "R_DrawSpan: {} to {} at {}",
+            s.view.draw.ds_x1, s.view.draw.ds_x2, s.view.draw.ds_y
         );
     }
-    let mut position: u32 =
-        (g.r_draw.ds_xfrac << 10).0 as u32 & 0xffff0000 | (g.r_draw.ds_yfrac >> 6 & 0xffff) as u32;
-    let step: u32 =
-        (g.r_draw.ds_xstep << 10).0 as u32 & 0xffff0000 | (g.r_draw.ds_ystep >> 6 & 0xffff) as u32;
-    let mut count = g.r_draw.ds_x2 - g.r_draw.ds_x1;
+    let mut position: u32 = (s.view.draw.ds_xfrac << 10).0 as u32 & 0xffff0000
+        | (s.view.draw.ds_yfrac >> 6 & 0xffff) as u32;
+    let step: u32 = (s.view.draw.ds_xstep << 10).0 as u32 & 0xffff0000
+        | (s.view.draw.ds_ystep >> 6 & 0xffff) as u32;
+    let mut count = s.view.draw.ds_x2 - s.view.draw.ds_x1;
     let x1 = if low {
-        g.r_draw.ds_x1 <<= 1;
-        g.r_draw.ds_x2 <<= 1;
-        g.r_draw.ds_x1
+        s.view.draw.ds_x1 <<= 1;
+        s.view.draw.ds_x2 <<= 1;
+        s.view.draw.ds_x1
     } else {
-        g.r_draw.ds_x1
+        s.view.draw.ds_x1
     };
-    let mut dest =
-        g.r_draw.ylookup[g.r_draw.ds_y as usize] + g.r_draw.columnofs[x1 as usize] as usize;
-    let src = &g.w_wad.lumps[g.r_draw.ds_source].data;
-    let cm = &g.r_data.colormaps;
-    let dcm = g.r_draw.ds_colormap;
-    let video = &mut g.i_video.video;
+    let mut dest = s.view.draw.ylookup[s.view.draw.ds_y as usize]
+        + s.view.draw.columnofs[x1 as usize] as usize;
+    let src = &s.lumps[s.view.draw.ds_source].data;
+    let cm = &s.assets.colormaps;
+    let dcm = s.view.draw.ds_colormap;
+    let video = &mut s.video;
     loop {
         let ytemp = position >> 4 & 0xfc0;
         let xtemp = position >> 26;
@@ -236,45 +223,43 @@ fn draw_span(g: &mut GameState, low: bool) {
         }
     }
 }
-pub fn R_DrawSpan(g: &mut GameState) {
-    draw_span(g, false);
-}
-pub fn R_DrawSpanLow(g: &mut GameState) {
-    draw_span(g, true);
+/// Draws the floor or ceiling span set up in `ds_*`, two pixels wide in low detail.
+pub fn R_Span(s: &mut Scene) {
+    draw_span(s, s.view.main.detailshift != 0);
 }
 pub fn R_InitBuffer(g: &mut GameState, width: i32, height: i32) {
-    g.r_draw.viewwindowx = (SCREENWIDTH - width) >> 1;
+    g.renderer.draw.viewwindowx = (SCREENWIDTH - width) >> 1;
     for i in 0..width {
-        g.r_draw.columnofs[i as usize] = g.r_draw.viewwindowx + i;
+        g.renderer.draw.columnofs[i as usize] = g.renderer.draw.viewwindowx + i;
     }
     if width == SCREENWIDTH {
-        g.r_draw.viewwindowy = 0;
+        g.renderer.draw.viewwindowy = 0;
     } else {
-        g.r_draw.viewwindowy = (SCREENHEIGHT - SBARHEIGHT - height) >> 1;
+        g.renderer.draw.viewwindowy = (SCREENHEIGHT - SBARHEIGHT - height) >> 1;
     }
     for i in 0..height {
-        g.r_draw.ylookup[i as usize] = ((i + g.r_draw.viewwindowy) * SCREENWIDTH) as usize;
+        g.renderer.draw.ylookup[i as usize] =
+            ((i + g.renderer.draw.viewwindowy) * SCREENWIDTH) as usize;
     }
 }
 pub fn R_FillBackScreen(g: &mut GameState) {
     let name1: &str = "FLOOR7_2";
     let name2: &str = "GRNROCK";
-    if g.r_draw.scaledviewwidth == SCREENWIDTH {
-        g.r_draw.background_buffer = Vec::new();
+    if g.renderer.draw.scaledviewwidth == SCREENWIDTH {
+        g.v_video.background = Vec::new();
         return;
     }
-    if g.r_draw.background_buffer.is_empty() {
-        g.r_draw.background_buffer =
-            vec![0u8; (SCREENWIDTH * (SCREENHEIGHT - SBARHEIGHT)) as usize];
+    if g.v_video.background.is_empty() {
+        g.v_video.background = vec![0u8; (SCREENWIDTH * (SCREENHEIGHT - SBARHEIGHT)) as usize];
     }
     let name = if g.doomstat.gamemode == commercial {
         name2
     } else {
         name1
     };
-    let lump = W_GetNumForName(g, name);
+    let lump = W_GetNumForName(&g.w_wad, name);
     let flat = &g.w_wad.lumps[lump as usize].data;
-    let bg = &mut g.r_draw.background_buffer;
+    let bg = &mut g.v_video.background;
     let mut dest = 0usize;
     for y in 0..(SCREENHEIGHT - SBARHEIGHT) {
         let row = ((y & 63) << 6) as usize;
@@ -291,85 +276,100 @@ pub fn R_FillBackScreen(g: &mut GameState) {
         dest += rem;
     }
     V_UseScreen(g, Screen::Background);
-    let mut patch = W_Patch(g, "brdr_t");
+    let mut patch = W_Patch(&g.w_wad, "brdr_t");
     let mut x = 0;
-    while x < g.r_draw.scaledviewwidth {
-        V_DrawPatch(g, g.r_draw.viewwindowx + x, g.r_draw.viewwindowy - 8, patch);
+    while x < g.renderer.draw.scaledviewwidth {
+        V_DrawPatch(
+            g,
+            g.renderer.draw.viewwindowx + x,
+            g.renderer.draw.viewwindowy - 8,
+            patch,
+        );
         x += 8;
     }
-    patch = W_Patch(g, "brdr_b");
+    patch = W_Patch(&g.w_wad, "brdr_b");
     x = 0;
-    while x < g.r_draw.scaledviewwidth {
+    while x < g.renderer.draw.scaledviewwidth {
         V_DrawPatch(
             g,
-            g.r_draw.viewwindowx + x,
-            g.r_draw.viewwindowy + g.r_draw.viewheight,
+            g.renderer.draw.viewwindowx + x,
+            g.renderer.draw.viewwindowy + g.renderer.draw.viewheight,
             patch,
         );
         x += 8;
     }
-    patch = W_Patch(g, "brdr_l");
+    patch = W_Patch(&g.w_wad, "brdr_l");
     let mut y = 0;
-    while y < g.r_draw.viewheight {
-        V_DrawPatch(g, g.r_draw.viewwindowx - 8, g.r_draw.viewwindowy + y, patch);
-        y += 8;
-    }
-    patch = W_Patch(g, "brdr_r");
-    y = 0;
-    while y < g.r_draw.viewheight {
+    while y < g.renderer.draw.viewheight {
         V_DrawPatch(
             g,
-            g.r_draw.viewwindowx + g.r_draw.scaledviewwidth,
-            g.r_draw.viewwindowy + y,
+            g.renderer.draw.viewwindowx - 8,
+            g.renderer.draw.viewwindowy + y,
             patch,
         );
         y += 8;
     }
-    let p = W_Patch(g, "brdr_tl");
-    V_DrawPatch(g, g.r_draw.viewwindowx - 8, g.r_draw.viewwindowy - 8, p);
-    let p = W_Patch(g, "brdr_tr");
+    patch = W_Patch(&g.w_wad, "brdr_r");
+    y = 0;
+    while y < g.renderer.draw.viewheight {
+        V_DrawPatch(
+            g,
+            g.renderer.draw.viewwindowx + g.renderer.draw.scaledviewwidth,
+            g.renderer.draw.viewwindowy + y,
+            patch,
+        );
+        y += 8;
+    }
+    let p = W_Patch(&g.w_wad, "brdr_tl");
     V_DrawPatch(
         g,
-        g.r_draw.viewwindowx + g.r_draw.scaledviewwidth,
-        g.r_draw.viewwindowy - 8,
+        g.renderer.draw.viewwindowx - 8,
+        g.renderer.draw.viewwindowy - 8,
         p,
     );
-    let p = W_Patch(g, "brdr_bl");
+    let p = W_Patch(&g.w_wad, "brdr_tr");
     V_DrawPatch(
         g,
-        g.r_draw.viewwindowx - 8,
-        g.r_draw.viewwindowy + g.r_draw.viewheight,
+        g.renderer.draw.viewwindowx + g.renderer.draw.scaledviewwidth,
+        g.renderer.draw.viewwindowy - 8,
         p,
     );
-    let p = W_Patch(g, "brdr_br");
+    let p = W_Patch(&g.w_wad, "brdr_bl");
     V_DrawPatch(
         g,
-        g.r_draw.viewwindowx + g.r_draw.scaledviewwidth,
-        g.r_draw.viewwindowy + g.r_draw.viewheight,
+        g.renderer.draw.viewwindowx - 8,
+        g.renderer.draw.viewwindowy + g.renderer.draw.viewheight,
+        p,
+    );
+    let p = W_Patch(&g.w_wad, "brdr_br");
+    V_DrawPatch(
+        g,
+        g.renderer.draw.viewwindowx + g.renderer.draw.scaledviewwidth,
+        g.renderer.draw.viewwindowy + g.renderer.draw.viewheight,
         p,
     );
     V_RestoreBuffer(g);
 }
 pub fn R_VideoErase(g: &mut GameState, ofs: u32, count: i32) {
-    if !g.r_draw.background_buffer.is_empty() {
+    if !g.v_video.background.is_empty() {
         let (o, c) = (ofs as usize, count as usize);
-        g.i_video.video[o..o + c].copy_from_slice(&g.r_draw.background_buffer[o..o + c]);
+        g.i_video.video[o..o + c].copy_from_slice(&g.v_video.background[o..o + c]);
     }
 }
 pub fn R_DrawViewBorder(g: &mut GameState) {
     let mut side: i32;
     let mut ofs: i32;
-    if g.r_draw.scaledviewwidth == SCREENWIDTH {
+    if g.renderer.draw.scaledviewwidth == SCREENWIDTH {
         return;
     }
-    let top: i32 = (SCREENHEIGHT - SBARHEIGHT - g.r_draw.viewheight) / 2;
-    side = (SCREENWIDTH - g.r_draw.scaledviewwidth) / 2;
+    let top: i32 = (SCREENHEIGHT - SBARHEIGHT - g.renderer.draw.viewheight) / 2;
+    side = (SCREENWIDTH - g.renderer.draw.scaledviewwidth) / 2;
     R_VideoErase(g, 0_u32, top * SCREENWIDTH + side);
-    ofs = (g.r_draw.viewheight + top) * SCREENWIDTH - side;
+    ofs = (g.renderer.draw.viewheight + top) * SCREENWIDTH - side;
     R_VideoErase(g, ofs as u32, top * SCREENWIDTH + side);
     ofs = top * SCREENWIDTH + SCREENWIDTH - side;
     side <<= 1;
-    for _ in 1..g.r_draw.viewheight {
+    for _ in 1..g.renderer.draw.viewheight {
         R_VideoErase(g, ofs as u32, side);
         ofs += SCREENWIDTH;
     }
@@ -383,7 +383,6 @@ pub struct RDrawState {
     pub viewwindowy: i32,
     pub ylookup: [usize; 832],
     pub columnofs: [i32; 1120],
-    pub background_buffer: Vec<u8>,
     pub dc_colormap: usize,
     pub dc_x: i32,
     pub dc_yl: i32,
@@ -416,7 +415,6 @@ impl RDrawState {
             viewwindowy: 0,
             ylookup: [0; 832],
             columnofs: [0; 1120],
-            background_buffer: Vec::new(),
             dc_colormap: CM_NULL,
             dc_x: 0,
             dc_yl: 0,

@@ -4,14 +4,12 @@ use crate::game::GameState;
 use crate::p_setup::PSetupState;
 use crate::r_bsp::{R_ClearClipSegs, R_ClearDrawSegs, R_RenderBSPNode};
 use crate::r_data::R_InitData;
-use crate::r_draw::{
-    R_DrawColumn, R_DrawColumnLow, R_DrawFuzzColumn, R_DrawFuzzColumnLow, R_DrawSpan,
-    R_DrawSpanLow, R_DrawTranslatedColumn, R_DrawTranslatedColumnLow, R_InitBuffer,
-    R_InitTranslationTables, CM_NULL,
-};
+use crate::r_draw::ColumnStyle;
+use crate::r_draw::{R_InitBuffer, R_InitTranslationTables, CM_NULL};
 use crate::r_plane::{R_ClearPlanes, R_DrawPlanes, R_InitPlanes, CLIP_SCREENH};
 use crate::r_sky::R_InitSkyMap;
 use crate::r_things::{R_ClearSprites, R_DrawMasked};
+use crate::renderer::{scene, Scene};
 use crate::tables::SlopeDiv;
 use crate::types::SegRef;
 use crate::types::SubsectorRef;
@@ -80,9 +78,12 @@ pub fn R_PointOnSegSide(ps: &PSetupState, x: Fixed, y: Fixed, line: SegRef) -> i
     }
     1
 }
-pub fn R_PointToAngle(g: &mut GameState, mut x: Fixed, mut y: Fixed) -> Angle {
-    x -= g.r_main.viewx;
-    y -= g.r_main.viewy;
+/// Angle from the view point to `(x, y)`.
+pub fn R_PointToAngle(view: &RMainState, x: Fixed, y: Fixed) -> Angle {
+    vector_angle(x - view.viewx, y - view.viewy)
+}
+/// Angle of the vector `(x, y)`.
+fn vector_angle(mut x: Fixed, mut y: Fixed) -> Angle {
     if x == Fixed(0) && y == Fixed(0) {
         return Angle(0);
     }
@@ -131,18 +132,17 @@ pub fn R_PointToAngle(g: &mut GameState, mut x: Fixed, mut y: Fixed) -> Angle {
         }
     }
 }
-pub fn R_PointToAngle2(g: &mut GameState, x1: Fixed, y1: Fixed, x2: Fixed, y2: Fixed) -> Angle {
-    g.r_main.viewx = x1;
-    g.r_main.viewy = y1;
-    R_PointToAngle(g, x2, y2)
+/// Angle from `(x1, y1)` to `(x2, y2)`.
+pub fn R_PointToAngle2(x1: Fixed, y1: Fixed, x2: Fixed, y2: Fixed) -> Angle {
+    vector_angle(x2 - x1, y2 - y1)
 }
-pub fn R_PointToDist(g: &mut GameState, x: Fixed, y: Fixed) -> Fixed {
+pub fn R_PointToDist(view: &RMainState, x: Fixed, y: Fixed) -> Fixed {
     let mut dx: Fixed;
     let mut dy: Fixed;
     let temp: Fixed;
 
-    dx = (x - g.r_main.viewx).wrapping_abs();
-    dy = (y - g.r_main.viewy).wrapping_abs();
+    dx = (x - view.viewx).wrapping_abs();
+    dy = (y - view.viewy).wrapping_abs();
     if dy > dx {
         temp = dx;
         dx = dy;
@@ -154,15 +154,20 @@ pub fn R_PointToDist(g: &mut GameState, x: Fixed, y: Fixed) -> Fixed {
     dist
 }
 pub fn R_InitPointToAngle() {}
-pub fn R_ScaleFromGlobalAngle(g: &mut GameState, visangle: Angle) -> Fixed {
+pub fn R_ScaleFromGlobalAngle(
+    s: &Scene,
+    visangle: Angle,
+    normalangle: Angle,
+    distance: Fixed,
+) -> Fixed {
     let mut scale: Fixed;
 
-    let anglea: Angle = (ANG90).wrapping_add(visangle.wrapping_sub(g.r_main.viewangle));
-    let angleb: Angle = (ANG90).wrapping_add(visangle.wrapping_sub(g.r_segs.rw_normalangle));
+    let anglea: Angle = (ANG90).wrapping_add(visangle.wrapping_sub(s.view.main.viewangle));
+    let angleb: Angle = (ANG90).wrapping_add(visangle.wrapping_sub(normalangle));
     let sinea: Fixed = anglea.sin();
     let sineb: Fixed = angleb.sin();
-    let num: Fixed = (g.r_main.projection * sineb) << g.r_main.detailshift;
-    let den: i32 = (g.r_segs.rw_distance * sinea).0;
+    let num: Fixed = (s.view.main.projection * sineb) << s.view.main.detailshift;
+    let den: i32 = (distance * sinea).0;
     if den > num >> 16 {
         scale = num / Fixed(den);
         if scale > 64 * FRACUNIT {
@@ -181,42 +186,42 @@ pub fn R_InitTextureMapping(g: &mut GameState) {
     let mut x: i32;
     let mut t: i32;
 
-    let focallength: Fixed = g.r_main.centerxfrac
+    let focallength: Fixed = g.renderer.main.centerxfrac
         / crate::tables::FINETANGENT[(FINEANGLES / 4 + FIELDOFVIEW / 2) as usize];
     for i in 0..FINEANGLES / 2 {
         if crate::tables::FINETANGENT[i as usize] > FRACUNIT * 2 {
             t = -1;
         } else if crate::tables::FINETANGENT[i as usize] < -FRACUNIT * 2 {
-            t = g.r_draw.viewwidth + 1;
+            t = g.renderer.draw.viewwidth + 1;
         } else {
             t = (crate::tables::FINETANGENT[i as usize] * focallength).0;
-            t = (g.r_main.centerxfrac - Fixed(t) + FRACUNIT - Fixed(1)) >> FRACBITS;
+            t = (g.renderer.main.centerxfrac - Fixed(t) + FRACUNIT - Fixed(1)) >> FRACBITS;
             if t < -1 {
                 t = -1;
-            } else if t > g.r_draw.viewwidth + 1 {
-                t = g.r_draw.viewwidth + 1;
+            } else if t > g.renderer.draw.viewwidth + 1 {
+                t = g.renderer.draw.viewwidth + 1;
             }
         }
-        g.r_main.viewangletox[i as usize] = t;
+        g.renderer.main.viewangletox[i as usize] = t;
     }
     x = 0;
-    while x <= g.r_draw.viewwidth {
+    while x <= g.renderer.draw.viewwidth {
         i = 0;
-        while g.r_main.viewangletox[i as usize] > x {
+        while g.renderer.main.viewangletox[i as usize] > x {
             i += 1;
         }
-        g.r_main.xtoviewangle[x as usize] =
+        g.renderer.main.xtoviewangle[x as usize] =
             Angle((i << ANGLETOFINESHIFT) as u32).wrapping_sub(ANG90);
         x += 1;
     }
     for i in 0..FINEANGLES / 2 {
-        if g.r_main.viewangletox[i as usize] == -1 {
-            g.r_main.viewangletox[i as usize] = 0;
-        } else if g.r_main.viewangletox[i as usize] == g.r_draw.viewwidth + 1 {
-            g.r_main.viewangletox[i as usize] = g.r_draw.viewwidth;
+        if g.renderer.main.viewangletox[i as usize] == -1 {
+            g.renderer.main.viewangletox[i as usize] = 0;
+        } else if g.renderer.main.viewangletox[i as usize] == g.renderer.draw.viewwidth + 1 {
+            g.renderer.main.viewangletox[i as usize] = g.renderer.draw.viewwidth;
         }
     }
-    g.r_main.clipangle = g.r_main.xtoviewangle[0_usize];
+    g.renderer.main.clipangle = g.renderer.main.xtoviewangle[0_usize];
 }
 pub fn R_InitLightTables(g: &mut GameState) {
     let mut level: i32;
@@ -234,86 +239,78 @@ pub fn R_InitLightTables(g: &mut GameState) {
             if level >= NUMCOLORMAPS {
                 level = NUMCOLORMAPS - 1;
             }
-            g.r_main.zlight[i as usize][j as usize] = (level * 256) as usize;
+            g.renderer.main.zlight[i as usize][j as usize] = (level * 256) as usize;
         }
     }
 }
 pub fn R_SetViewSize(g: &mut GameState, blocks: i32, detail: i32) {
-    g.r_main.setsizeneeded = true;
-    g.r_main.setblocks = blocks;
-    g.r_main.setdetail = detail;
+    g.renderer.main.setsizeneeded = true;
+    g.renderer.main.setblocks = blocks;
+    g.renderer.main.setdetail = detail;
 }
 pub fn R_ExecuteSetViewSize(g: &mut GameState) {
     let mut cosadj: Fixed;
     let mut dy: Fixed;
     let mut level: i32;
     let mut startmap: i32;
-    g.r_main.setsizeneeded = false;
-    if g.r_main.setblocks == 11 {
-        g.r_draw.scaledviewwidth = SCREENWIDTH;
-        g.r_draw.viewheight = SCREENHEIGHT;
+    g.renderer.main.setsizeneeded = false;
+    if g.renderer.main.setblocks == 11 {
+        g.renderer.draw.scaledviewwidth = SCREENWIDTH;
+        g.renderer.draw.viewheight = SCREENHEIGHT;
     } else {
-        g.r_draw.scaledviewwidth = g.r_main.setblocks * 32;
-        g.r_draw.viewheight = (g.r_main.setblocks * 168 / 10) & !7;
+        g.renderer.draw.scaledviewwidth = g.renderer.main.setblocks * 32;
+        g.renderer.draw.viewheight = (g.renderer.main.setblocks * 168 / 10) & !7;
     }
-    g.r_main.detailshift = g.r_main.setdetail;
-    g.r_draw.viewwidth = g.r_draw.scaledviewwidth >> g.r_main.detailshift;
-    g.r_main.centery = g.r_draw.viewheight / 2;
-    g.r_main.centerx = g.r_draw.viewwidth / 2;
-    g.r_main.centerxfrac = Fixed(g.r_main.centerx << FRACBITS);
-    g.r_main.centeryfrac = Fixed(g.r_main.centery << FRACBITS);
-    g.r_main.projection = g.r_main.centerxfrac;
-    if g.r_main.detailshift == 0 {
-        g.r_main.basecolfunc = Some(R_DrawColumn as fn(&mut GameState));
-        g.r_main.colfunc = g.r_main.basecolfunc;
-        g.r_main.fuzzcolfunc = Some(R_DrawFuzzColumn as fn(&mut GameState));
-        g.r_main.transcolfunc = Some(R_DrawTranslatedColumn as fn(&mut GameState));
-        g.r_main.spanfunc = Some(R_DrawSpan as fn(&mut GameState));
-    } else {
-        g.r_main.basecolfunc = Some(R_DrawColumnLow as fn(&mut GameState));
-        g.r_main.colfunc = g.r_main.basecolfunc;
-        g.r_main.fuzzcolfunc = Some(R_DrawFuzzColumnLow as fn(&mut GameState));
-        g.r_main.transcolfunc = Some(R_DrawTranslatedColumnLow as fn(&mut GameState));
-        g.r_main.spanfunc = Some(R_DrawSpanLow as fn(&mut GameState));
-    }
+    g.renderer.main.detailshift = g.renderer.main.setdetail;
+    g.renderer.draw.viewwidth = g.renderer.draw.scaledviewwidth >> g.renderer.main.detailshift;
+    g.renderer.main.centery = g.renderer.draw.viewheight / 2;
+    g.renderer.main.centerx = g.renderer.draw.viewwidth / 2;
+    g.renderer.main.centerxfrac = Fixed(g.renderer.main.centerx << FRACBITS);
+    g.renderer.main.centeryfrac = Fixed(g.renderer.main.centery << FRACBITS);
+    g.renderer.main.projection = g.renderer.main.centerxfrac;
+    g.renderer.main.column_style = ColumnStyle::Normal;
     {
-        let __a0 = g.r_draw.scaledviewwidth;
-        let __a1 = g.r_draw.viewheight;
+        let __a0 = g.renderer.draw.scaledviewwidth;
+        let __a1 = g.renderer.draw.viewheight;
         R_InitBuffer(g, __a0, __a1);
     };
     R_InitTextureMapping(g);
-    g.r_things.pspritescale = FRACUNIT * g.r_draw.viewwidth / SCREENWIDTH;
-    g.r_things.pspriteiscale = FRACUNIT * SCREENWIDTH / g.r_draw.viewwidth;
-    for i in 0..g.r_draw.viewwidth {
-        g.r_plane.clipmem[(CLIP_SCREENH + i as isize) as usize] = g.r_draw.viewheight as i16;
+    g.renderer.things.pspritescale = FRACUNIT * g.renderer.draw.viewwidth / SCREENWIDTH;
+    g.renderer.things.pspriteiscale = FRACUNIT * SCREENWIDTH / g.renderer.draw.viewwidth;
+    for i in 0..g.renderer.draw.viewwidth {
+        g.renderer.plane.clipmem[(CLIP_SCREENH + i as isize) as usize] =
+            g.renderer.draw.viewheight as i16;
     }
-    for i in 0..g.r_draw.viewheight {
-        dy = Fixed((i - g.r_draw.viewheight / 2) << FRACBITS) + FRACUNIT / 2;
+    for i in 0..g.renderer.draw.viewheight {
+        dy = Fixed((i - g.renderer.draw.viewheight / 2) << FRACBITS) + FRACUNIT / 2;
         dy = Fixed(dy.0.wrapping_abs());
-        g.r_plane.yslope[i as usize] =
-            ((Fixed(g.r_draw.viewwidth) << g.r_main.detailshift) / 2 * FRACUNIT.0) / dy;
+        g.renderer.plane.yslope[i as usize] =
+            ((Fixed(g.renderer.draw.viewwidth) << g.renderer.main.detailshift) / 2 * FRACUNIT.0)
+                / dy;
     }
-    for i in 0..g.r_draw.viewwidth {
+    for i in 0..g.renderer.draw.viewwidth {
         cosadj = Fixed(
             (crate::tables::FINESINE
-                [2048 + (g.r_main.xtoviewangle[i as usize] >> ANGLETOFINESHIFT) as usize]
+                [2048 + (g.renderer.main.xtoviewangle[i as usize] >> ANGLETOFINESHIFT) as usize]
                 .wrapping_abs())
             .0,
         );
-        g.r_plane.distscale[i as usize] = FRACUNIT / cosadj;
+        g.renderer.plane.distscale[i as usize] = FRACUNIT / cosadj;
     }
     for i in 0..LIGHTLEVELS {
         startmap = (LIGHTLEVELS - 1 - i) * 2 * NUMCOLORMAPS / LIGHTLEVELS;
         for j in 0..MAXLIGHTSCALE {
-            level =
-                startmap - j * SCREENWIDTH / (g.r_draw.viewwidth << g.r_main.detailshift) / DISTMAP;
+            level = startmap
+                - j * SCREENWIDTH
+                    / (g.renderer.draw.viewwidth << g.renderer.main.detailshift)
+                    / DISTMAP;
             if level < 0 {
                 level = 0;
             }
             if level >= NUMCOLORMAPS {
                 level = NUMCOLORMAPS - 1;
             }
-            g.r_main.scalelight[i as usize][j as usize] = (level * 256) as usize;
+            g.renderer.main.scalelight[i as usize][j as usize] = (level * 256) as usize;
         }
     }
 }
@@ -325,8 +322,8 @@ pub fn R_Init(g: &mut GameState) {
     R_InitTables();
     host_print!(g, ".");
     {
-        let __a0 = g.m_menu.screenblocks;
-        let __a1 = g.m_menu.detailLevel;
+        let __a0 = g.ui.menu.screenblocks;
+        let __a1 = g.ui.menu.detailLevel;
         R_SetViewSize(g, __a0, __a1);
     };
     R_InitPlanes();
@@ -336,66 +333,67 @@ pub fn R_Init(g: &mut GameState) {
     R_InitSkyMap(g);
     R_InitTranslationTables(g);
     host_print!(g, ".");
-    g.r_main.framecount = 0;
+    g.renderer.main.framecount = 0;
 }
-pub fn R_PointInSubsector(g: &mut GameState, x: Fixed, y: Fixed) -> SubsectorRef {
-    if g.p_setup.numnodes == 0 {
+pub fn R_PointInSubsector(level: &PSetupState, x: Fixed, y: Fixed) -> SubsectorRef {
+    if level.numnodes == 0 {
         return SubsectorRef(0);
     }
-    let mut nodenum: i32 = g.p_setup.numnodes - 1;
+    let mut nodenum: i32 = level.numnodes - 1;
     while nodenum & NF_SUBSECTOR == 0 {
-        let node = &g.p_setup.nodes[nodenum as usize];
+        let node = &level.nodes[nodenum as usize];
         let side = R_PointOnSide(x, y, node);
         nodenum = node.children[side as usize] as i32;
     }
     SubsectorRef((nodenum & !NF_SUBSECTOR) as i64)
 }
-pub fn R_SetupFrame(g: &mut GameState, player_num: usize) {
-    let player = g.g_game.players[player_num];
-    g.r_main.viewplayer = player_num;
-    g.r_main.viewx = g.p_tick.mobj(player.mo).x;
-    g.r_main.viewy = g.p_tick.mobj(player.mo).y;
-    g.r_main.viewangle = g
-        .p_tick
+pub fn R_SetupFrame(s: &mut Scene, player_num: usize) {
+    let player = s.roster.players[player_num];
+    s.view.main.viewplayer = player_num;
+    s.view.main.viewx = s.thinkers.mobj(player.mo).x;
+    s.view.main.viewy = s.thinkers.mobj(player.mo).y;
+    s.view.main.viewangle = s
+        .thinkers
         .mobj(player.mo)
         .angle
         .wrapping_add(Angle(VIEWANGLEOFFSET as u32));
-    g.r_main.extralight = player.extralight;
-    g.r_main.viewz = player.viewz;
-    g.r_main.viewsin = Fixed(g.r_main.viewangle.sin().0);
-    g.r_main.viewcos = Fixed(g.r_main.viewangle.cos().0);
-    g.r_main.sscount = 0;
+    s.view.main.extralight = player.extralight;
+    s.view.main.viewz = player.viewz;
+    s.view.main.viewsin = Fixed(s.view.main.viewangle.sin().0);
+    s.view.main.viewcos = Fixed(s.view.main.viewangle.cos().0);
+    s.view.main.sscount = 0;
     if player.fixedcolormap != 0 {
-        g.r_main.fixedcolormap = (player.fixedcolormap * 256) as usize;
+        s.view.main.fixedcolormap = (player.fixedcolormap * 256) as usize;
         for i in 0..MAXLIGHTSCALE {
-            g.r_main.scalelightfixed[i as usize] = g.r_main.fixedcolormap;
+            s.view.main.scalelightfixed[i as usize] = s.view.main.fixedcolormap;
         }
-        g.r_segs.walllights = g.r_main.scalelightfixed;
     } else {
-        g.r_main.fixedcolormap = CM_NULL;
+        s.view.main.fixedcolormap = CM_NULL;
     }
-    g.r_main.framecount += 1;
-    g.r_main.validcount += 1;
+    s.view.main.framecount += 1;
+    s.level.validcount += 1;
 }
 pub fn R_RenderPlayerView(g: &mut GameState, player: usize) {
-    R_SetupFrame(g, player);
-    R_ClearClipSegs(g);
-    R_ClearDrawSegs(g);
-    R_ClearPlanes(g);
-    R_ClearSprites(g);
+    R_SetupFrame(&mut scene(g), player);
+    R_ClearClipSegs(&mut scene(g));
+    R_ClearDrawSegs(&mut scene(g));
+    R_ClearPlanes(&mut scene(g));
+    R_ClearSprites(&mut scene(g));
     NetUpdate(g);
     {
-        let __a0 = g.p_setup.numnodes - 1;
-        R_RenderBSPNode(g, __a0);
+        let __a0 = g.world.level.numnodes - 1;
+        R_RenderBSPNode(&mut scene(g), __a0);
     };
     NetUpdate(g);
-    R_DrawPlanes(g);
+    R_DrawPlanes(&mut scene(g));
     NetUpdate(g);
-    R_DrawMasked(g);
+    R_DrawMasked(&mut scene(g));
     NetUpdate(g);
 }
 
 pub struct RMainState {
+    /// How the next columns are drawn.
+    pub column_style: ColumnStyle,
     pub fixedcolormap: usize,
     pub centerx: i32,
     pub centery: i32,
@@ -419,19 +417,14 @@ pub struct RMainState {
     pub scalelightfixed: [usize; 48],
     pub zlight: [[usize; 128]; 16],
     pub extralight: i32,
-    pub colfunc: Option<fn(&mut GameState)>,
-    pub basecolfunc: Option<fn(&mut GameState)>,
-    pub fuzzcolfunc: Option<fn(&mut GameState)>,
-    pub transcolfunc: Option<fn(&mut GameState)>,
-    pub spanfunc: Option<fn(&mut GameState)>,
     pub setsizeneeded: bool,
     pub setblocks: i32,
     pub setdetail: i32,
-    pub validcount: i32,
 }
 impl RMainState {
     pub const fn new() -> Self {
         Self {
+            column_style: ColumnStyle::Normal,
             fixedcolormap: CM_NULL,
             centerx: 0,
             centery: 0,
@@ -455,15 +448,9 @@ impl RMainState {
             scalelightfixed: [0; 48],
             zlight: [[0; 128]; 16],
             extralight: 0,
-            colfunc: None,
-            basecolfunc: None,
-            fuzzcolfunc: None,
-            transcolfunc: None,
-            spanfunc: None,
             setsizeneeded: false,
             setblocks: 0,
             setdetail: 0,
-            validcount: 1,
         }
     }
 }

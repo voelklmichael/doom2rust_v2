@@ -2,24 +2,25 @@
 use crate::game::GameState;
 use crate::host::SoundCmd;
 use crate::prelude::*;
+use crate::sim::Sim;
 use crate::types::*;
 use crate::w_wad::{W_CheckNumForName, W_LumpVec};
 /// Lump number of the `DS*` lump of sound `sfxinfo` (following its link), -1 if the WAD has none.
-pub fn I_GetSfxLumpNum(g: &mut GameState, sfxinfo: usize) -> i32 {
+pub fn I_GetSfxLumpNum(g: &mut Sim, sfxinfo: usize) -> i32 {
     let src = g.sounds.S_sfx[sfxinfo].link.unwrap_or(sfxinfo);
     let name = g.sounds.S_sfx[src].name;
     let len = name.iter().position(|&c| c == 0).unwrap_or(name.len());
     let lump = format!("ds{}", String::from_utf8_lossy(&name[..len]));
-    W_CheckNumForName(g, &lump)
+    W_CheckNumForName(&g.w_wad, &lump)
 }
 pub fn I_UpdateSoundParams(g: &mut GameState, channel: i32, vol: i32, sep: i32) {
     g.host.sound(SoundCmd::UpdateSfx { channel, vol, sep });
 }
 /// Starts the sound on `channel`; the handle is the channel number.
-pub fn I_StartSound(g: &mut GameState, sfxinfo: usize, channel: i32, vol: i32, sep: i32) -> i32 {
+pub fn I_StartSound(g: &mut Sim, sfxinfo: usize, channel: i32, vol: i32, sep: i32) -> i32 {
     let lump = g.sounds.S_sfx[sfxinfo].lumpnum;
     if lump >= 0 {
-        let data = W_LumpVec(g, lump);
+        let data = W_LumpVec(&g.w_wad, lump);
         g.host.sound(SoundCmd::StartSfx {
             channel,
             lump,
@@ -30,15 +31,15 @@ pub fn I_StartSound(g: &mut GameState, sfxinfo: usize, channel: i32, vol: i32, s
     }
     channel
 }
-pub fn I_StopSound(g: &mut GameState, channel: i32) {
+pub fn I_StopSound(g: &mut Sim, channel: i32) {
     g.host.sound(SoundCmd::StopSfx { channel });
 }
-pub fn I_SoundIsPlaying(g: &mut GameState, channel: i32) -> bool {
+pub fn I_SoundIsPlaying(g: &mut Sim, channel: i32) -> bool {
     g.host.sfx_playing(channel)
 }
 pub fn I_InitMusic(g: &mut GameState) {
-    if W_CheckNumForName(g, "GENMIDI") >= 0 {
-        let genmidi = crate::w_wad::W_LumpVecName(g, "GENMIDI");
+    if W_CheckNumForName(&g.w_wad, "GENMIDI") >= 0 {
+        let genmidi = crate::w_wad::W_LumpVecName(&g.w_wad, "GENMIDI");
         g.host.sound(SoundCmd::InitMusic { genmidi: &genmidi });
     }
 }
@@ -49,18 +50,18 @@ pub fn I_SetMusicVolume(g: &mut GameState, volume: i32) {
 pub fn I_PauseSong(g: &mut GameState) {
     g.host.sound(SoundCmd::PauseSong);
 }
-pub fn I_ResumeSong(g: &mut GameState) {
+pub fn I_ResumeSong(g: &mut Sim) {
     g.host.sound(SoundCmd::ResumeSong);
 }
 /// Keeps the MUS data until the song is played; the handle is always 1.
-pub fn I_RegisterSong(g: &mut GameState, data: &[u8]) -> usize {
+pub fn I_RegisterSong(g: &mut Sim, data: &[u8]) -> usize {
     g.i_sound.song = data.to_vec();
     1
 }
-pub fn I_UnRegisterSong(g: &mut GameState) {
+pub fn I_UnRegisterSong(g: &mut Sim) {
     g.i_sound.song = Vec::new();
 }
-pub fn I_PlaySong(g: &mut GameState, looping: bool) {
+pub fn I_PlaySong(g: &mut Sim, looping: bool) {
     let data = core::mem::take(&mut g.i_sound.song);
     g.host.sound(SoundCmd::PlaySong {
         data: &data,
@@ -68,7 +69,7 @@ pub fn I_PlaySong(g: &mut GameState, looping: bool) {
     });
     g.i_sound.song = data;
 }
-pub fn I_StopSong(g: &mut GameState) {
+pub fn I_StopSong(g: &mut Sim) {
     g.host.sound(SoundCmd::StopSong);
 }
 pub struct ISoundState {

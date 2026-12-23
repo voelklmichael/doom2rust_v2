@@ -1,6 +1,5 @@
 //! Status bar widget library: numbers, icons, percents (C: st_lib.c).
-use crate::game::GameState;
-use crate::i_system::I_Error;
+use crate::overlay::Overlay;
 use crate::types::*;
 use crate::v_video::{Screen, V_CopyRect, V_DrawPatch};
 use crate::w_wad::{patch_height, patch_leftoffset, patch_topoffset, patch_width, PatchH, W_Patch};
@@ -35,8 +34,8 @@ pub enum StFont {
     Arms(usize),
     Faces,
 }
-pub fn st_val(g: &GameState, v: StVal) -> i32 {
-    let plr = &g.g_game.players[g.st_stuff.plyr];
+pub fn st_val(g: &Overlay, v: StVal) -> i32 {
+    let plr = &g.world.roster.players[g.ui.status_bar.plyr];
     match v {
         StVal::Ammo(i) => {
             if i < 4 {
@@ -48,27 +47,27 @@ pub fn st_val(g: &GameState, v: StVal) -> i32 {
         StVal::MaxAmmo(i) => plr.maxammo[i],
         StVal::Health => plr.health,
         StVal::ArmorPoints => plr.armorpoints,
-        StVal::FragsCount => g.st_stuff.st_fragscount,
-        StVal::FaceIndex => g.st_stuff.st_faceindex,
-        StVal::KeyBox(i) => g.st_stuff.keyboxes[i],
+        StVal::FragsCount => g.ui.status_bar.st_fragscount,
+        StVal::FaceIndex => g.ui.status_bar.st_faceindex,
+        StVal::KeyBox(i) => g.ui.status_bar.keyboxes[i],
         StVal::WeaponOwned(i) => plr.weaponowned[i] as i32,
-        StVal::NotDeathmatch => g.st_stuff.st_notdeathmatch as i32,
+        StVal::NotDeathmatch => g.ui.status_bar.st_notdeathmatch as i32,
     }
 }
-pub fn st_on(g: &GameState, o: StOn) -> bool {
+pub fn st_on(g: &Overlay, o: StOn) -> bool {
     match o {
-        StOn::StatusBar => g.st_stuff.st_statusbaron,
-        StOn::ArmsOn => g.st_stuff.st_armson,
-        StOn::FragsOn => g.st_stuff.st_fragson,
+        StOn::StatusBar => g.ui.status_bar.st_statusbaron,
+        StOn::ArmsOn => g.ui.status_bar.st_armson,
+        StOn::FragsOn => g.ui.status_bar.st_fragson,
     }
 }
-pub fn st_font(g: &GameState, f: StFont) -> &[PatchH] {
+pub fn st_font<'a>(g: &'a Overlay, f: StFont) -> &'a [PatchH] {
     match f {
-        StFont::Tall => &g.st_stuff.tallnum,
-        StFont::Short => &g.st_stuff.shortnum,
-        StFont::Keys => &g.st_stuff.keys,
-        StFont::Arms(i) => &g.st_stuff.arms[i],
-        StFont::Faces => &g.st_stuff.faces,
+        StFont::Tall => &g.ui.status_bar.tallnum,
+        StFont::Short => &g.ui.status_bar.shortnum,
+        StFont::Keys => &g.ui.status_bar.keys,
+        StFont::Arms(i) => &g.ui.status_bar.arms[i],
+        StFont::Faces => &g.ui.status_bar.faces,
     }
 }
 
@@ -156,8 +155,8 @@ impl st_binicon_t {
     }
 }
 
-pub fn STlib_init(g: &mut GameState) {
-    g.st_lib.sttminus = W_Patch(g, "STTMINUS");
+pub fn STlib_init(g: &mut Overlay) {
+    g.ui.widgets.sttminus = W_Patch(&g.w_wad, "STTMINUS");
 }
 pub fn STlib_initNum(
     n: &mut st_number_t,
@@ -177,13 +176,13 @@ pub fn STlib_initNum(
     n.p = pl;
 }
 /// Widgets are `Copy`: callers copy a widget out of `g`, call this, and store the result back.
-pub fn STlib_drawNum(g: &mut GameState, mut n: st_number_t) -> st_number_t {
+pub fn STlib_drawNum(g: &mut Overlay, mut n: st_number_t) -> st_number_t {
     let mut numdigits: i32 = n.width;
     let value = st_val(g, n.num);
     let mut num: i32 = value;
     let font0 = st_font(g, n.p)[0];
-    let w: i32 = patch_width(g, font0);
-    let h: i32 = patch_height(g, font0);
+    let w: i32 = patch_width(&g.w_wad, font0);
+    let h: i32 = patch_height(&g.w_wad, font0);
     n.oldnum = value;
     let neg = num < 0;
     if neg {
@@ -196,7 +195,7 @@ pub fn STlib_drawNum(g: &mut GameState, mut n: st_number_t) -> st_number_t {
     }
     let mut x = n.x - numdigits * w;
     if n.y - ST_Y < 0 {
-        I_Error(g, "drawNum: n->y - ST_Y < 0");
+        panic!("drawNum: n->y - ST_Y < 0");
     }
     V_CopyRect(
         g,
@@ -223,12 +222,12 @@ pub fn STlib_drawNum(g: &mut GameState, mut n: st_number_t) -> st_number_t {
         num /= 10;
     }
     if neg {
-        let minus = g.st_lib.sttminus;
+        let minus = g.ui.widgets.sttminus;
         V_DrawPatch(g, x - 8, n.y, minus);
     }
     n
 }
-pub fn STlib_updateNum(g: &mut GameState, n: st_number_t) -> st_number_t {
+pub fn STlib_updateNum(g: &mut Overlay, n: st_number_t) -> st_number_t {
     if st_on(g, n.on) {
         return STlib_drawNum(g, n);
     }
@@ -246,7 +245,7 @@ pub fn STlib_initPercent(
     STlib_initNum(&mut p.n, x, y, pl, num, on, 3);
     p.p = percent;
 }
-pub fn STlib_updatePercent(g: &mut GameState, mut per: st_percent_t, refresh: i32) -> st_percent_t {
+pub fn STlib_updatePercent(g: &mut Overlay, mut per: st_percent_t, refresh: i32) -> st_percent_t {
     if refresh != 0 && st_on(g, per.n.on) {
         V_DrawPatch(g, per.n.x, per.n.y, per.p);
     }
@@ -269,7 +268,7 @@ pub fn STlib_initMultIcon(
     i.p = il;
 }
 pub fn STlib_updateMultIcon(
-    g: &mut GameState,
+    g: &mut Overlay,
     mut mi: st_multicon_t,
     refresh: bool,
 ) -> st_multicon_t {
@@ -277,12 +276,12 @@ pub fn STlib_updateMultIcon(
     if st_on(g, mi.on) && (mi.oldinum != inum || refresh) && inum != -1 {
         if mi.oldinum != -1 {
             let old = st_font(g, mi.p)[mi.oldinum as usize];
-            let x = mi.x - patch_leftoffset(g, old);
-            let y = mi.y - patch_topoffset(g, old);
-            let w = patch_width(g, old);
-            let h = patch_height(g, old);
+            let x = mi.x - patch_leftoffset(&g.w_wad, old);
+            let y = mi.y - patch_topoffset(&g.w_wad, old);
+            let w = patch_width(&g.w_wad, old);
+            let h = patch_height(&g.w_wad, old);
             if y - ST_Y < 0 {
-                I_Error(g, "updateMultIcon: y - ST_Y < 0");
+                panic!("updateMultIcon: y - ST_Y < 0");
             }
             V_CopyRect(g, x, y - ST_Y, Screen::StBacking, (w, h), x, y);
         }
@@ -300,15 +299,15 @@ pub fn STlib_initBinIcon(b: &mut st_binicon_t, x: i32, y: i32, i: PatchH, val: S
     b.on = on;
     b.p = i;
 }
-pub fn STlib_updateBinIcon(g: &mut GameState, mut bi: st_binicon_t, refresh: bool) -> st_binicon_t {
+pub fn STlib_updateBinIcon(g: &mut Overlay, mut bi: st_binicon_t, refresh: bool) -> st_binicon_t {
     let val = (st_val(g, bi.val)) != 0;
     if st_on(g, bi.on) && (bi.oldval != val || refresh) {
-        let x = bi.x - patch_leftoffset(g, bi.p);
-        let y = bi.y - patch_topoffset(g, bi.p);
-        let w = patch_width(g, bi.p);
-        let h = patch_height(g, bi.p);
+        let x = bi.x - patch_leftoffset(&g.w_wad, bi.p);
+        let y = bi.y - patch_topoffset(&g.w_wad, bi.p);
+        let w = patch_width(&g.w_wad, bi.p);
+        let h = patch_height(&g.w_wad, bi.p);
         if y - ST_Y < 0 {
-            I_Error(g, "updateBinIcon: y - ST_Y < 0");
+            panic!("updateBinIcon: y - ST_Y < 0");
         }
         if val {
             V_DrawPatch(g, bi.x, bi.y, bi.p);
@@ -321,7 +320,7 @@ pub fn STlib_updateBinIcon(g: &mut GameState, mut bi: st_binicon_t, refresh: boo
 }
 
 pub struct StLibState {
-    pub sttminus: PatchH,
+    sttminus: PatchH,
 }
 impl StLibState {
     pub const fn new() -> Self {

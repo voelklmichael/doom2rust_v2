@@ -3,6 +3,8 @@ use crate::game::GameState;
 use crate::i_system::{I_ConsoleStdout, I_Error};
 use crate::prelude::*;
 use crate::r_draw::Src;
+use crate::renderer::Scene;
+use crate::sim::Sim;
 use crate::types::*;
 use crate::w_wad::{lumpname_matches, name_key, W_CheckNumForName, W_GetNumForName, W_LumpData};
 
@@ -68,16 +70,16 @@ fn R_DrawColumnInCache(col: &[u8], cache: &mut [u8], originy: i32, cacheheight: 
     }
 }
 
-pub fn R_GenerateComposite(g: &mut GameState, texnum: i32) {
+pub fn R_GenerateComposite(s: &mut Scene, texnum: i32) {
     let tn = texnum as usize;
-    let size = g.r_data.texturecompositesize[tn] as usize;
+    let size = s.assets.texturecompositesize[tn] as usize;
     // zero-initialised (vanilla: uninitialised zone block; the gaps are never drawn)
     let mut block = vec![0u8; size];
-    let texture = &g.r_data.textures[tn];
-    let collump = &g.r_data.texturecolumnlump[tn];
-    let colofs = &g.r_data.texturecolumnofs[tn];
+    let texture = &s.assets.textures[tn];
+    let collump = &s.assets.texturecolumnlump[tn];
+    let colofs = &s.assets.texturecolumnofs[tn];
     for patch in texture.patches.iter() {
-        let realpatch = &g.w_wad.lumps[patch.patch as usize].data;
+        let realpatch = &s.lumps[patch.patch as usize].data;
         let x1 = patch.originx as i32;
         let mut x2 = x1 + rd_i16(realpatch, 0) as i32;
         let mut x = if x1 < 0 { 0 } else { x1 };
@@ -98,20 +100,20 @@ pub fn R_GenerateComposite(g: &mut GameState, texnum: i32) {
             x += 1;
         }
     }
-    g.r_data.texturecomposite[tn] = block;
+    s.assets.texturecomposite[tn] = block;
 }
 
 pub fn R_GenerateLookup(g: &mut GameState, texnum: i32) {
     let tn = texnum as usize;
-    g.r_data.texturecomposite[tn] = Vec::new();
-    g.r_data.texturecompositesize[tn] = 0;
-    let width = g.r_data.textures[tn].width as usize;
-    let height = g.r_data.textures[tn].height as i32;
+    g.assets.texturecomposite[tn] = Vec::new();
+    g.assets.texturecompositesize[tn] = 0;
+    let width = g.assets.textures[tn].width as usize;
+    let height = g.assets.textures[tn].height as i32;
     let mut patchcount = vec![0u8; width];
     let mut collump = vec![0i16; width];
     let mut colofs = vec![0u16; width];
     let mut compositesize = 0i32;
-    let patches = g.r_data.textures[tn].patches.clone();
+    let patches = g.assets.textures[tn].patches.clone();
     for patch in patches.iter() {
         let realpatch = &g.w_wad.lumps[patch.patch as usize].data;
         let x1 = patch.originx as i32;
@@ -132,12 +134,12 @@ pub fn R_GenerateLookup(g: &mut GameState, texnum: i32) {
             host_println!(
                 g,
                 "R_GenerateLookup: column without a patch ({})",
-                crate::cstr::name8(&g.r_data.textures[tn].name)
+                crate::cstr::name8(&g.assets.textures[tn].name)
             );
             // vanilla returns here, leaving the remaining columns unset
-            g.r_data.texturecolumnlump[tn] = collump;
-            g.r_data.texturecolumnofs[tn] = colofs;
-            g.r_data.texturecompositesize[tn] = compositesize;
+            g.assets.texturecolumnlump[tn] = collump;
+            g.assets.texturecolumnofs[tn] = colofs;
+            g.assets.texturecompositesize[tn] = compositesize;
             return;
         }
         if patchcount[x] > 1 {
@@ -152,32 +154,31 @@ pub fn R_GenerateLookup(g: &mut GameState, texnum: i32) {
             compositesize += height;
         }
     }
-    g.r_data.texturecolumnlump[tn] = collump;
-    g.r_data.texturecolumnofs[tn] = colofs;
-    g.r_data.texturecompositesize[tn] = compositesize;
+    g.assets.texturecolumnlump[tn] = collump;
+    g.assets.texturecolumnofs[tn] = colofs;
+    g.assets.texturecompositesize[tn] = compositesize;
 }
 
 /// Source and offset of column `col` of texture `tex` (the column's first byte, past the
 /// post header for patch based columns). Out-of-range reads of the source read as 0.
-pub fn R_GetColumn(g: &mut GameState, tex: i32, col: i32) -> (Src, usize) {
+pub fn R_GetColumn(s: &mut Scene, tex: i32, col: i32) -> (Src, usize) {
     let t = tex as usize;
-    let col = (col & g.r_data.texturewidthmask[t]) as usize;
-    let lump = g.r_data.texturecolumnlump[t][col] as i32;
-    let ofs = g.r_data.texturecolumnofs[t][col] as usize;
+    let col = (col & s.assets.texturewidthmask[t]) as usize;
+    let lump = s.assets.texturecolumnlump[t][col] as i32;
+    let ofs = s.assets.texturecolumnofs[t][col] as usize;
     if lump > 0 {
-        W_LumpData(g, lump as u32);
         return (Src::Lump(lump as usize), ofs);
     }
-    if g.r_data.texturecomposite[t].is_empty() && g.r_data.texturecompositesize[t] > 0 {
-        R_GenerateComposite(g, tex);
+    if s.assets.texturecomposite[t].is_empty() && s.assets.texturecompositesize[t] > 0 {
+        R_GenerateComposite(s, tex);
     }
     (Src::Composite(t), ofs)
 }
 
 pub fn R_InitTextures(g: &mut GameState) {
     // PNAMES: patch number -> lump
-    let pn_lump = W_GetNumForName(g, "PNAMES");
-    let pnames = W_LumpData(g, pn_lump as u32).to_vec();
+    let pn_lump = W_GetNumForName(&g.w_wad, "PNAMES");
+    let pnames = W_LumpData(&g.w_wad, pn_lump as u32).to_vec();
     let nummappatches = rd_i32(&pnames, 0);
     let mut patchlookup: Vec<i32> = Vec::with_capacity(nummappatches.max(0) as usize);
     for i in 0..nummappatches.max(0) as usize {
@@ -185,22 +186,22 @@ pub fn R_InitTextures(g: &mut GameState) {
         let raw: Vec<u8> = (0..8).map(|k| rd_u8(&pnames, 4 + i * 8 + k)).collect();
         let n = raw.iter().position(|&c| c == 0).unwrap_or(8);
         let name = String::from_utf8_lossy(&raw[..n]).into_owned();
-        patchlookup.push(W_CheckNumForName(g, &name));
+        patchlookup.push(W_CheckNumForName(&g.w_wad, &name));
     }
-    let l1 = W_GetNumForName(g, "TEXTURE1");
-    let maptex1 = W_LumpData(g, l1 as u32).to_vec();
-    let l2 = W_CheckNumForName(g, "TEXTURE2");
+    let l1 = W_GetNumForName(&g.w_wad, "TEXTURE1");
+    let maptex1 = W_LumpData(&g.w_wad, l1 as u32).to_vec();
+    let l2 = W_CheckNumForName(&g.w_wad, "TEXTURE2");
     let maptex2: Vec<u8> = if l2 != -1 {
-        W_LumpData(g, l2 as u32).to_vec()
+        W_LumpData(&g.w_wad, l2 as u32).to_vec()
     } else {
         Vec::new()
     };
     let numtextures1 = rd_i32(&maptex1, 0);
     let numtextures2 = if l2 != -1 { rd_i32(&maptex2, 0) } else { 0 };
     let numtextures = numtextures1 + numtextures2;
-    g.r_data.numtextures = numtextures;
-    let temp1 = W_GetNumForName(g, "S_START");
-    let temp2 = W_GetNumForName(g, "S_END") - 1;
+    g.assets.numtextures = numtextures;
+    let temp1 = W_GetNumForName(&g.w_wad, "S_START");
+    let temp2 = W_GetNumForName(&g.w_wad, "S_END") - 1;
     let temp3 = (temp2 - temp1 + 63) / 64 + (numtextures + 63) / 64;
     if I_ConsoleStdout() {
         host_print!(g, "[");
@@ -262,8 +263,8 @@ pub fn R_InitTextures(g: &mut GameState) {
         while j * 2 <= width as i32 {
             j <<= 1;
         }
-        g.r_data.texturewidthmask.push(j - 1);
-        g.r_data
+        g.assets.texturewidthmask.push(j - 1);
+        g.assets
             .textureheight
             .push(Fixed((height as i32) << FRACBITS));
         textures.push(Texture {
@@ -274,18 +275,18 @@ pub fn R_InitTextures(g: &mut GameState) {
         });
     }
     let n = numtextures.max(0) as usize;
-    g.r_data.textures = textures;
-    g.r_data.texturecolumnlump = vec![Vec::new(); n];
-    g.r_data.texturecolumnofs = vec![Vec::new(); n];
-    g.r_data.texturecomposite = vec![Vec::new(); n];
-    g.r_data.texturecompositesize = vec![0; n];
+    g.assets.textures = textures;
+    g.assets.texturecolumnlump = vec![Vec::new(); n];
+    g.assets.texturecolumnofs = vec![Vec::new(); n];
+    g.assets.texturecomposite = vec![Vec::new(); n];
+    g.assets.texturecompositesize = vec![0; n];
     for i in 0..numtextures {
         R_GenerateLookup(g, i);
     }
-    g.r_data.texturetranslation = (0..=numtextures).collect();
+    g.assets.texturetranslation = (0..=numtextures).collect();
     // first texture with a given name wins (vanilla: hash chains in index order)
     let mut h = ::alloc::collections::BTreeMap::new();
-    for (i, t) in g.r_data.textures.iter().enumerate() {
+    for (i, t) in g.assets.textures.iter().enumerate() {
         let b: [u8; 8] = [
             t.name[0] as u8,
             t.name[1] as u8,
@@ -298,44 +299,44 @@ pub fn R_InitTextures(g: &mut GameState) {
         ];
         h.entry(name_key(&b)).or_insert(i as i32);
     }
-    g.r_data.textures_hash = h;
+    g.assets.textures_hash = h;
 }
 
 pub fn R_InitFlats(g: &mut GameState) {
-    g.r_data.firstflat = W_GetNumForName(g, "F_START") + 1;
-    g.r_data.lastflat = W_GetNumForName(g, "F_END") - 1;
-    g.r_data.numflats = g.r_data.lastflat - g.r_data.firstflat + 1;
-    g.r_data.flattranslation = (0..=g.r_data.numflats).collect();
+    g.assets.firstflat = W_GetNumForName(&g.w_wad, "F_START") + 1;
+    g.assets.lastflat = W_GetNumForName(&g.w_wad, "F_END") - 1;
+    g.assets.numflats = g.assets.lastflat - g.assets.firstflat + 1;
+    g.assets.flattranslation = (0..=g.assets.numflats).collect();
 }
 
 pub fn R_InitSpriteLumps(g: &mut GameState) {
-    g.r_data.firstspritelump = W_GetNumForName(g, "S_START") + 1;
-    g.r_data.lastspritelump = W_GetNumForName(g, "S_END") - 1;
-    g.r_data.numspritelumps = g.r_data.lastspritelump - g.r_data.firstspritelump + 1;
-    g.r_data.spritewidth.clear();
-    g.r_data.spriteoffset.clear();
-    g.r_data.spritetopoffset.clear();
-    for i in 0..g.r_data.numspritelumps {
+    g.assets.firstspritelump = W_GetNumForName(&g.w_wad, "S_START") + 1;
+    g.assets.lastspritelump = W_GetNumForName(&g.w_wad, "S_END") - 1;
+    g.assets.numspritelumps = g.assets.lastspritelump - g.assets.firstspritelump + 1;
+    g.assets.spritewidth.clear();
+    g.assets.spriteoffset.clear();
+    g.assets.spritetopoffset.clear();
+    for i in 0..g.assets.numspritelumps {
         if i & 63 == 0 {
             host_print!(g, ".");
         }
-        let lump = (g.r_data.firstspritelump + i) as usize;
+        let lump = (g.assets.firstspritelump + i) as usize;
         let d = &g.w_wad.lumps[lump].data;
-        g.r_data
+        g.assets
             .spritewidth
             .push(Fixed((rd_i16(d, 0) as i32) << FRACBITS));
-        g.r_data
+        g.assets
             .spriteoffset
             .push(Fixed((rd_i16(d, 4) as i32) << FRACBITS));
-        g.r_data
+        g.assets
             .spritetopoffset
             .push(Fixed((rd_i16(d, 6) as i32) << FRACBITS));
     }
 }
 
 pub fn R_InitColormaps(g: &mut GameState) {
-    let lump = W_GetNumForName(g, "COLORMAP");
-    g.r_data.colormaps = W_LumpData(g, lump as u32).to_vec();
+    let lump = W_GetNumForName(&g.w_wad, "COLORMAP");
+    g.assets.colormaps = W_LumpData(&g.w_wad, lump as u32).to_vec();
 }
 
 pub fn R_InitData(g: &mut GameState) {
@@ -348,29 +349,26 @@ pub fn R_InitData(g: &mut GameState) {
     R_InitColormaps(g);
 }
 
-pub fn R_FlatNumForName(g: &mut GameState, name: &str) -> i32 {
-    let i = W_CheckNumForName(g, name);
+pub fn R_FlatNumForName(g: &mut Sim, name: &str) -> i32 {
+    let i = W_CheckNumForName(&g.w_wad, name);
     if i == -1 {
         let shown = &name.as_bytes()[..name.len().min(8)];
-        I_Error(
-            g,
-            &::alloc::format!(
-                "R_FlatNumForName: {} not found",
-                String::from_utf8_lossy(shown)
-            ),
+        panic!(
+            "R_FlatNumForName: {} not found",
+            String::from_utf8_lossy(shown)
         );
     }
-    i - g.r_data.firstflat
+    i - g.assets.firstflat
 }
 
-pub fn R_CheckTextureNumForName(g: &mut GameState, name: &str) -> i32 {
+pub fn R_CheckTextureNumForName(g: &mut Sim, name: &str) -> i32 {
     if name.as_bytes().first() == Some(&b'-') {
         return 0;
     }
-    match g.r_data.textures_hash.get(&name_key(name.as_bytes())) {
+    match g.assets.textures_hash.get(&name_key(name.as_bytes())) {
         Some(&i) => {
             debug_assert!(lumpname_matches(
-                &g.r_data.textures[i as usize].name,
+                &g.assets.textures[i as usize].name,
                 name.as_bytes()
             ));
             i
@@ -379,13 +377,10 @@ pub fn R_CheckTextureNumForName(g: &mut GameState, name: &str) -> i32 {
     }
 }
 
-pub fn R_TextureNumForName(g: &mut GameState, name: &str) -> i32 {
+pub fn R_TextureNumForName(g: &mut Sim, name: &str) -> i32 {
     let i = R_CheckTextureNumForName(g, name);
     if i == -1 {
-        I_Error(
-            g,
-            &::alloc::format!("R_TextureNumForName: {} not found", name),
-        );
+        panic!("R_TextureNumForName: {} not found", name);
     }
     i
 }

@@ -11,9 +11,9 @@ fn mix(h: &mut u64, v: u32) {
 pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> u64 {
     let mut h: u64 = 1469598103934665603;
     mix(&mut h, g.g_game.gamestate as i32 as u32);
-    mix(&mut h, g.g_game.gamemap as u32);
-    mix(&mut h, g.g_game.gameepisode as u32);
-    mix(&mut h, g.p_tick.leveltime as u32);
+    mix(&mut h, g.rules.gamemap as u32);
+    mix(&mut h, g.rules.gameepisode as u32);
+    mix(&mut h, g.world.thinkers.leveltime as u32);
     mix(&mut h, g.m_random.prndindex as u32);
     mix(&mut h, g.m_random.rndindex as u32);
     if g.g_game.gamestate != GS_LEVEL {
@@ -21,23 +21,24 @@ pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> u64 {
     }
     // Number of live mobjs only (not the walk over them).
     let nmobj = g
-        .p_tick
+        .world
+        .thinkers
         .thinkers
         .iter()
         .filter(|slot| match slot.kind {
-            Thinker::Mobj(id) => g.p_tick.mobjs[id.0 as usize].mobj.thinker.removed == 0,
+            Thinker::Mobj(id) => g.world.thinkers.mobjs[id.0 as usize].mobj.thinker.removed == 0,
             _ => false,
         })
         .count();
     mix(&mut h, nmobj as u32);
     for i in 0..MAXPLAYERS {
-        if !g.g_game.playeringame[i] {
+        if !g.world.roster.playeringame[i] {
             continue;
         }
-        let p = &g.g_game.players[i];
+        let p = &g.world.roster.players[i];
         mix(&mut h, p.playerstate as u32);
-        if g.p_tick.alive(p.mo) {
-            let m = g.p_tick.mobj(p.mo);
+        if g.world.thinkers.alive(p.mo) {
+            let m = g.world.thinkers.mobj(p.mo);
             mix(&mut h, m.x.0 as u32);
             mix(&mut h, m.y.0 as u32);
             mix(&mut h, m.z.0 as u32);

@@ -1,5 +1,6 @@
 //! Heads-up display widget library: text lines and input lines (C: hu_lib.c).
 use crate::game::GameState;
+use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::r_draw::R_VideoErase;
 use crate::types::*;
@@ -10,7 +11,7 @@ pub const KEY_ENTER: i32 = 13;
 pub const KEY_BACKSPACE: i32 = 0x7f_i32;
 
 /// One line of HUD text (owned bytes; vanilla used an 81 byte buffer, `HU_MAXLINELENGTH` = 80).
-/// The font is always `g.hu_stuff.hu_font`.
+/// The font is always `g.ui.hud.hu_font`.
 #[derive(Clone, Default)]
 pub struct hu_textline_t {
     pub x: i32,
@@ -91,13 +92,13 @@ pub fn HUlib_delCharFromTextLine(t: &mut hu_textline_t) -> bool {
     t.needsupdate = 4;
     true
 }
-pub fn HUlib_drawTextLine(g: &mut GameState, l: &hu_textline_t, drawcursor: bool) {
+pub fn HUlib_drawTextLine(g: &mut Overlay, l: &hu_textline_t, drawcursor: bool) {
     let mut x: i32 = l.x;
     for &ch in l.l.iter() {
         let c = ch.to_ascii_uppercase() as i32;
         if c != ' ' as i32 && c >= l.sc && c <= '_' as i32 {
-            let patch = g.hu_stuff.hu_font[(c - l.sc) as usize];
-            let w = patch_width(g, patch);
+            let patch = g.ui.hud.hu_font[(c - l.sc) as usize];
+            let w = patch_width(&g.w_wad, patch);
             if x + w > SCREENWIDTH {
                 break;
             }
@@ -111,24 +112,26 @@ pub fn HUlib_drawTextLine(g: &mut GameState, l: &hu_textline_t, drawcursor: bool
         }
     }
     if drawcursor {
-        let cursor = g.hu_stuff.hu_font[('_' as i32 - l.sc) as usize];
-        if x + patch_width(g, cursor) <= SCREENWIDTH {
+        let cursor = g.ui.hud.hu_font[('_' as i32 - l.sc) as usize];
+        if x + patch_width(&g.w_wad, cursor) <= SCREENWIDTH {
             V_DrawPatchDirect(g, x, l.y, cursor);
         }
     }
 }
 pub fn HUlib_eraseTextLine(g: &mut GameState, l: &mut hu_textline_t) {
-    if !g.am_map.automapactive && g.r_draw.viewwindowx != 0 && l.needsupdate != 0 {
-        let lh = patch_height(g, g.hu_stuff.hu_font[0]) + 1;
+    if !g.ui.automap.automapactive && g.renderer.draw.viewwindowx != 0 && l.needsupdate != 0 {
+        let lh = patch_height(&g.w_wad, g.ui.hud.hu_font[0]) + 1;
         let mut y = l.y;
         let mut yoffset = y * SCREENWIDTH;
         while y < l.y + lh {
-            if y < g.r_draw.viewwindowy || y >= g.r_draw.viewwindowy + g.r_draw.viewheight {
+            if y < g.renderer.draw.viewwindowy
+                || y >= g.renderer.draw.viewwindowy + g.renderer.draw.viewheight
+            {
                 R_VideoErase(g, yoffset as u32, SCREENWIDTH);
             } else {
-                let vx = g.r_draw.viewwindowx;
+                let vx = g.renderer.draw.viewwindowx;
                 R_VideoErase(g, yoffset as u32, vx);
-                let off = (yoffset + vx + g.r_draw.viewwidth) as u32;
+                let off = (yoffset + vx + g.renderer.draw.viewwidth) as u32;
                 R_VideoErase(g, off, vx);
             }
             y += 1;
@@ -175,7 +178,7 @@ pub fn HUlib_addMessageToSText(s: &mut hu_stext_t, prefix: Option<&str>, msg: &s
         HUlib_addCharToTextLine(&mut s.l[s.cl as usize], b);
     }
 }
-pub fn HUlib_drawSText(g: &mut GameState, s: &hu_stext_t, on: bool) {
+pub fn HUlib_drawSText(g: &mut Overlay, s: &hu_stext_t, on: bool) {
     if !on {
         return;
     }
@@ -221,7 +224,7 @@ pub fn HUlib_keyInIText(it: &mut hu_itext_t, ch: u8) -> bool {
     }
     true
 }
-pub fn HUlib_drawIText(g: &mut GameState, it: &hu_itext_t, on: bool) {
+pub fn HUlib_drawIText(g: &mut Overlay, it: &hu_itext_t, on: bool) {
     if !on {
         return;
     }
