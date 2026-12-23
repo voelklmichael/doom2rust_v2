@@ -24,7 +24,10 @@ def play(m, rec, frm, end, base, extra):
     if m in ('13', '25', '36'): e['DG_BOT_SECRET'] = '1'
     for n in ('nc_', ''):
         f = f'{ROOT}/oracle/plans/{n}e{m[0]}m{m[1]}.txt'
-        if os.path.exists(f): e['DG_BOT_PLAN'] = f; break
+        if os.path.exists(f):
+            e['DG_BOT_PLAN'] = f; q = open(f).read()
+            if 'S+@' in q and extra and random.random() < .6: q = re.sub(r'S\+@', lambda _: random.choice(['S@', 'S@', 'S+@']), q); e['DG_BOT_PLAN'] = base + '.plan'; open(base + '.plan', 'w').write(q)      # special routes not only at the very end
+            break
     try: o = subprocess.run(['nice', BOT, '-iwad', os.path.expanduser('~/Downloads/' + ('Doom1.WAD' if m[0] == '1' else 'DOOM.WAD'))], cwd=out, env=e, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace', timeout=900).stdout
     except subprocess.TimeoutExpired: return None
     x = re.search(r'nc: (.*)', o)

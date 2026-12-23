@@ -11,6 +11,10 @@
 // something is unreachable, then leave through the normal exit.
 //
 // Environment: DG_BOT_MAP=<ep><map> e.g. 11, 12 ... DG_BOTOUT, DG_BOTLOG (position trace)
+#include <fcntl.h>
+#include <strings.h>
+#include <sys/wait.h>
+#include <unistd.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -52,6 +56,7 @@ static const char *key_name(int k)
     snprintf(b, sizeof b, "%d", k); return b;
 }
 
+static int sh_a, sh_n, forked; static char sh_w1, sh_w2;
 static int shooting;      // DG_BOT_SHOOT: keep firing, whatever the controller wants
 static void emit(long tic, int pressed, int key)
 {
@@ -1230,13 +1235,16 @@ static int step_pick(int start, int late)
     if (!plan_loaded) plan_pick(start, 0);
     int pend = 0; for (int i = 0; i < nsteps; i++) pend += !steps[i].done && (late || !steps[i].late);
     if (!pend) return 0;
-    pass_mode = 1; allow_drop = 0; dijkstra(start);
-    for (int i = 0; i < nsteps; i++) {
-        if (steps[i].done || (steps[i].late && !late) || step_useless(i)) continue;
-        int c = best_cell_near(steps[i].x, steps[i].y, 16); if (c < 0) continue;
-        if (!late && dist[c] >= TELE_COST) continue;       // not through a teleporter while this area is not finished
-        goal_kind = G_STEP; goal_idx = i; goal_cell = c; goal_fx = steps[i].x; goal_fy = steps[i].y; return 1;
+    for (int drop = 0; drop < 2; drop++) {      // the start of a special route may lie below a ledge
+        pass_mode = 1; allow_drop = drop; dijkstra(start);
+        for (int i = 0; i < nsteps; i++) {
+            if (steps[i].done || (steps[i].late && !late) || step_useless(i)) continue;
+            int c = best_cell_near(steps[i].x, steps[i].y, 16); if (c < 0) continue;
+            if (!late && dist[c] >= TELE_COST) continue;       // not through a teleporter while this area is not finished
+            goal_kind = G_STEP; goal_idx = i; goal_cell = c; goal_fx = steps[i].x; goal_fy = steps[i].y; return 1;
+        }
     }
+    allow_drop = 0;
     return 0;
 }
 // executes the current manoeuvre; returns 0 when it is over
@@ -1934,7 +1942,7 @@ static void log_events(long tic)
 {
     static FILE *f; static int init, lm, lk, li, fresh; static unsigned char mv[4096];
     if (!init) { init = 1; const char *e = getenv("DG_BOT_EVENTS"); if (e) f = fopen(e, "w"); }
-    if (!f || gamestate != GS_LEVEL || !players[consoleplayer].mo) return;
+    if (!f || forked || gamestate != GS_LEVEL || !players[consoleplayer].mo) return;
     player_t *p = &players[consoleplayer]; int px = FI(p->mo->x), py = FI(p->mo->y);
     if (gameepisode * 10 + gamemap != lm) { lm = gameepisode * 10 + gamemap; lk = li = 0; memset(mv, 0, sizeof mv); fprintf(f, "%ld level %d\n", tic, lm); fresh = 1; }
     if (fresh && leveltime >= 1) { fresh = 0; fprintf(f, "%ld start %d sig=%x rnd=%d weapon=%d health=%d armor=%d bullets=%d shells=%d cells=%d rockets=%d\n", tic, lm, level_sig(), prndindex, p->readyweapon, p->health, p->armorpoints, p->ammo[am_clip], p->ammo[am_shell], p->ammo[am_cell], p->ammo[am_misl]); }
@@ -1978,15 +1986,66 @@ static void after_replay(void)
     if (!plan_loaded) { rebuild(); plan_pick(cell_of(FI(players[consoleplayer].mo->x), FI(players[consoleplayer].mo->y)), 0); goal_kind = G_NONE; }
     for (int i = 0; i < numlines && i < 8192; i++) if (rep_line[i]) line_tried[i] = 1;
     for (int i = 0; i < ntimed; i++) if (timed[i].line >= 0 && timed[i].line < 8192 && rep_line[timed[i].line]) timed[i].done = 1;
-    for (int i = 0; i < nsteps; i++) { if (!steps[i].n) continue; int x = steps[i].op[steps[i].n - 1].a, y = steps[i].op[steps[i].n - 1].b; if (steps[i].op[steps[i].n - 1].op != 'g') { x = steps[i].x; y = steps[i].y; }
-        for (int k = 0; k < ntrail; k++) if (hypot(trail[k][0] - x, trail[k][1] - y) < 24) { steps[i].done = 1; break; } }
+    for (int i = 0; i < nsteps; i++) {      // a special route is done when every point of it was walked
+        int pts = 0, was = 0;
+        for (int o = 0; o < steps[i].n; o++) if (steps[i].op[o].op == 'g') { pts++; for (int k = 0; k < ntrail; k++) if (hypot(trail[k][0] - steps[i].op[o].a, trail[k][1] - steps[i].op[o].b) < 40) { was++; break; } }
+        if (pts && was == pts) steps[i].done = 1;
+    }
+}
+// DG_BOT_ENDS=T,COUNT,SPAN,JOBS,A,B with DG_BOT_ENDSOUT=<file>: at tic T split into COUNT processes that end the level in different ways (fire from
+// some tic within SPAN on, for a while, every other one with weapon key A and back to B), one line each: T,N[,A,B] next sig weapon ...
+static int item_accepted(int i);
+static void fork_ends(long tic)
+{
+    static int init, t0, count, span, jobs; static char wa, wb;
+    if (!init) { init = 1; const char *e = getenv("DG_BOT_ENDS"); if (e) sscanf(e, "%d,%d,%d,%d,%c,%c", &t0, &count, &span, &jobs, &wa, &wb); }
+    if (!count || forked || (phase != 4 && phase != 8) || tic != t0) return;
+    if (outf) fflush(outf); if (botlog) fflush(botlog); fflush(stderr); fflush(stdout);
+    unsigned r = 12345; int active = 0;
+    for (int i = 0; i < count; i++) {
+        r = r * 1103515245u + 12345u; int a = (r >> 8) % span; r = r * 1103515245u + 12345u; int n = 1 + (r >> 8) % (span - a + 10);
+        if (active >= jobs) { wait(NULL); active--; }
+        pid_t p = fork();
+        if (p < 0) { perror("fork"); break; }
+        if (p) { active++; continue; }
+        forked = 1; sh_a = (int)tic + 1 + a; sh_n = n; if (wa && i & 1) { sh_w1 = wa; sh_w2 = wb; }
+        outf = botlog = NULL;
+        for (int fd = 3; fd < 64; fd++) {       // the WAD: an own file position for every process
+            char l[64], path[600]; snprintf(l, sizeof l, "/proc/self/fd/%d", fd); ssize_t k = readlink(l, path, sizeof path - 1); if (k <= 4) continue; path[k] = 0;
+            if (strcasecmp(path + k - 4, ".wad")) continue;
+            off_t o = lseek(fd, 0, SEEK_CUR); int q = open(path, O_RDONLY); if (q < 0) _exit(1); lseek(q, o, SEEK_SET); dup2(q, fd); close(q);
+        }
+        return;
+    }
+    while (wait(NULL) > 0) ;
+    _exit(0);
+}
+static void forked_report(void)
+{
+    int owed = 0; if (phase == 4) for (int i = 0; i < nitems; i++) if (!items[i].done && !items[i].extra && item_accepted(i) == 1) owed++;
+    char b[400], w[8] = ""; if (sh_w1) snprintf(w, sizeof w, ",%c,%c", sh_w1, sh_w2);
+    int n = snprintf(b, sizeof b, "shoot=%d,%d%s result=%s next=%ld sig=%x rw=%d health=%d armor=%d bullets=%d shells=%d cells=%d rockets=%d owed=%d\n", sh_a, sh_n, w, phase == 5 ? "exit" : "no", next_level_tic, next_sig, players[consoleplayer].readyweapon, end_health, end_armor, end_ammo[am_clip], end_ammo[am_shell], end_ammo[am_cell], end_ammo[am_misl], owed);
+    int fd = open(getenv("DG_BOT_ENDSOUT"), O_WRONLY | O_APPEND | O_CREAT, 0644); if (fd >= 0) { if (write(fd, b, n) != n) {} close(fd); }
+    _exit(0);
+}
+// the endings of a replay: the recorded way to the exit with other shots; report as soon as the next level has started
+static void forked_replay(long tic)
+{
+    static int lm; int m = gameepisode * 10 + gamemap; if (!lm) lm = m;
+    if (gamestate != GS_LEVEL || m == lm || leveltime < 1) return;
+    player_t *p = &players[consoleplayer]; next_level_tic = tic; next_sig = level_sig(); phase = 5;
+    end_health = p->health; end_armor = p->armorpoints; for (int i = 0; i < NUMAMMO; i++) end_ammo[i] = p->ammo[i];
+    forked_report();
 }
 static void bot_tick(long tic)
 {
+    if (forked && phase == 8) forked_replay(tic);
     log_events(tic);
     if (phase == 8) watch_replay();
-    { static int a = -1, n; if (a < 0) { a = 0; const char *e = getenv("DG_BOT_SHOOT"); if (e) sscanf(e, "%d,%d", &a, &n); }      // DG_BOT_SHOOT=T,N: from tic T on fire for N tics (moves the random number position)
-      int on = n && phase == 4 && tic >= a && tic < a + n; if (on) { shooting = 1; emit(tic, 1, KEY_FIRE); } else if (shooting) { shooting = 0; emit(tic, 0, KEY_FIRE); } }
+    { static int first = 1; if (first) { first = 0; const char *e = getenv("DG_BOT_SHOOT"); if (e) sscanf(e, "%d,%d,%c,%c", &sh_a, &sh_n, &sh_w1, &sh_w2); }
+      fork_ends(tic);
+      if (sh_n && sh_w1 && (phase == 4 || phase == 8) && (tic == sh_a || tic == sh_a + sh_n)) { ns = si = 0; sched_key(tic, tic == sh_a ? sh_w1 : sh_w2, 3); }      // DG_BOT_SHOOT=T,N[,A,B]: from tic T on fire for N tics, with weapon key A, then back to B (moves the random number position)
+      int on = sh_n && gamestate == GS_LEVEL && (phase == 4 || phase == 8) && tic >= sh_a && tic < sh_a + sh_n; if (on) { shooting = 1; emit(tic, 1, KEY_FIRE); } else if (shooting) { shooting = 0; emit(tic, 0, KEY_FIRE); } }
     static int started;
     if (!started) {
         started = 1;
@@ -2107,6 +2166,7 @@ static void note_end(void)
 }
 void Bot_Summary(void)
 {
+    if (forked) forked_report();
     int got = 0, all = 0; for (int i = 0; i < nitems; i++) if (!items[i].extra) { got += items[i].done; all++; }
     player_t *p = &players[consoleplayer];
     fprintf(stderr, "bot: phase=%d done_tic=%ld items %d/%d kills=%d/%d secrets=%d health=%d counted-items=%d/%d\n", phase, done_tic, got, all, p->killcount, totalkills, p->secretcount, p->health, p->itemcount, totalitems);
