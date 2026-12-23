@@ -146,10 +146,7 @@ pub fn F_TextWrite(g: &mut Overlay) {
                 if cx + w > SCREENWIDTH {
                     break;
                 }
-                {
-                    let __a2 = g.ui.hud.hu_font[c as usize];
-                    V_DrawPatch(g, cx, cy, __a2);
-                };
+                V_DrawPatch(g, cx, cy, g.ui.hud.hu_font[c as usize]);
                 cx += w;
             }
         }
@@ -185,10 +182,10 @@ pub fn F_CastTicker(g: &mut Overlay) {
             g.ui.finale.castnum = 0;
         }
         if g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seesound != 0 {
-            {
-                let __a1 = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seesound;
-                S_StartSoundNoOrigin(g, __a1);
-            };
+            S_StartSoundNoOrigin(
+                g,
+                g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seesound,
+            );
         }
         g.ui.finale.caststate = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seestate;
         g.ui.finale.castframes = 0;
@@ -317,10 +314,10 @@ pub fn F_CastResponder(g: &mut Overlay, ev: &Event) -> bool {
     g.ui.finale.castframes = 0;
     g.ui.finale.castattacking = false;
     if g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].deathsound != 0 {
-        {
-            let __a1 = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].deathsound;
-            S_StartSoundNoOrigin(g, __a1);
-        };
+        S_StartSoundNoOrigin(
+            g,
+            g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].deathsound,
+        );
     }
     true
 }
@@ -341,33 +338,24 @@ pub fn F_CastPrint(g: &mut Overlay, text: &str) {
             cx += 4;
         } else {
             let w = patch_width(&g.w_wad, g.ui.hud.hu_font[c as usize]);
-            {
-                let __a2 = g.ui.hud.hu_font[c as usize];
-                V_DrawPatch(g, cx, 180, __a2);
-            };
+            V_DrawPatch(g, cx, 180, g.ui.hud.hu_font[c as usize]);
             cx += w;
         }
     }
 }
 pub fn F_CastDrawer(g: &mut GameState) {
+    V_DrawPatch(g, 0, 0, W_Patch(&g.w_wad, "BOSSBACK"));
     {
-        let __a2 = W_Patch(&g.w_wad, "BOSSBACK");
-        V_DrawPatch(g, 0, 0, __a2);
-    };
-    {
-        let __a0 = CASTORDER[g.ui.finale.castnum].name;
-        F_CastPrint(&mut g.overlay(), __a0);
-    };
+        let text = CASTORDER[g.ui.finale.castnum].name;
+        F_CastPrint(&mut g.overlay(), text);
+    }
     let sprframe = g.renderer.things.sprites
         [g.info.states[g.ui.finale.caststate as usize].sprite as usize]
         .spriteframes
         [(g.info.states[g.ui.finale.caststate as usize].frame & FF_FRAMEMASK) as usize];
     let lump: i32 = sprframe.lump[0] as i32;
     let flip = sprframe.flip[0];
-    let patch: PatchH = {
-        let __a0 = lump + g.assets.firstspritelump;
-        W_PatchNum(&g.w_wad, __a0)
-    };
+    let patch: PatchH = W_PatchNum(&g.w_wad, lump + g.assets.firstspritelump);
     if flip {
         V_DrawPatchFlipped(g, 160, 170, patch);
     } else {
@@ -406,15 +394,12 @@ pub fn F_BunnyScroll(g: &mut Overlay) {
         return;
     }
     if g.ui.finale.finalecount < 1180_u32 {
-        {
-            let __a2 = W_Patch(&g.w_wad, "END0");
-            V_DrawPatch(
-                g,
-                (SCREENWIDTH - 13 * 8) / 2,
-                (SCREENHEIGHT - 8 * 8) / 2,
-                __a2,
-            );
-        };
+        V_DrawPatch(
+            g,
+            (SCREENWIDTH - 13 * 8) / 2,
+            (SCREENHEIGHT - 8 * 8) / 2,
+            W_Patch(&g.w_wad, "END0"),
+        );
         g.ui.finale.laststage = 0;
         return;
     }
@@ -431,15 +416,12 @@ pub fn F_BunnyScroll(g: &mut Overlay) {
         g.ui.finale.laststage = stage;
     }
     let name_s: String = ::alloc::format!("END{}", stage);
-    {
-        let __a2 = W_Patch(&g.w_wad, &name_s);
-        V_DrawPatch(
-            g,
-            (SCREENWIDTH - 13 * 8) / 2,
-            (SCREENHEIGHT - 8 * 8) / 2,
-            __a2,
-        );
-    };
+    V_DrawPatch(
+        g,
+        (SCREENWIDTH - 13 * 8) / 2,
+        (SCREENHEIGHT - 8 * 8) / 2,
+        W_Patch(&g.w_wad, &name_s),
+    );
 }
 fn F_ArtScreenDrawer(g: &mut Overlay) {
     let lumpname: &str;
@@ -462,10 +444,7 @@ fn F_ArtScreenDrawer(g: &mut Overlay) {
             }
             _ => return,
         }
-        {
-            let __a2 = W_Patch(&g.w_wad, lumpname);
-            V_DrawPatch(g, 0, 0, __a2);
-        };
+        V_DrawPatch(g, 0, 0, W_Patch(&g.w_wad, lumpname));
     };
 }
 pub fn F_Drawer(g: &mut GameState) {

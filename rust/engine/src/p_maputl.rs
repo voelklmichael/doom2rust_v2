@@ -310,16 +310,18 @@ pub fn PIT_AddLineIntercepts(g: &mut Sim, ld: LineRef) -> bool {
             g.world.traversal.trace,
         );
     } else {
-        s1 = {
-            let __a0 = g.world.traversal.trace.x;
-            let __a1 = g.world.traversal.trace.y;
-            P_PointOnLineSide(&g.world.level, __a0, __a1, ld)
-        };
-        s2 = {
-            let __a0 = g.world.traversal.trace.x + g.world.traversal.trace.dx;
-            let __a1 = g.world.traversal.trace.y + g.world.traversal.trace.dy;
-            P_PointOnLineSide(&g.world.level, __a0, __a1, ld)
-        };
+        s1 = P_PointOnLineSide(
+            &g.world.level,
+            g.world.traversal.trace.x,
+            g.world.traversal.trace.y,
+            ld,
+        );
+        s2 = P_PointOnLineSide(
+            &g.world.level,
+            g.world.traversal.trace.x + g.world.traversal.trace.dx,
+            g.world.traversal.trace.y + g.world.traversal.trace.dy,
+            ld,
+        );
     }
     if s1 == s2 {
         return true;

@@ -637,8 +637,8 @@ pub fn P_UpdateSpecials(g: &mut Sim) {
         line = g.world.specials.linespeciallist[i as usize];
         if line.get(&g.world.level).special == 48 {
             {
-                let __s = line.get(&g.world.level).side(0);
-                g.world.level.sides[__s].textureoffset += FRACUNIT;
+                let side = line.get(&g.world.level).side(0);
+                g.world.level.sides[side].textureoffset += FRACUNIT;
             }
         }
     }
@@ -648,34 +648,31 @@ pub fn P_UpdateSpecials(g: &mut Sim) {
             if g.world.switches.buttonlist[i].btimer == 0 {
                 match g.world.switches.buttonlist[i].where_0 {
                     crate::types::bwhere_e::top => {
-                        let __s = g.world.switches.buttonlist[i]
+                        let side = g.world.switches.buttonlist[i]
                             .line
                             .get(&g.world.level)
                             .side(0);
-                        g.world.level.sides[__s].toptexture =
+                        g.world.level.sides[side].toptexture =
                             g.world.switches.buttonlist[i].btexture as i16;
                     }
                     crate::types::bwhere_e::middle => {
-                        let __s = g.world.switches.buttonlist[i]
+                        let side = g.world.switches.buttonlist[i]
                             .line
                             .get(&g.world.level)
                             .side(0);
-                        g.world.level.sides[__s].midtexture =
+                        g.world.level.sides[side].midtexture =
                             g.world.switches.buttonlist[i].btexture as i16;
                     }
                     crate::types::bwhere_e::bottom => {
-                        let __s = g.world.switches.buttonlist[i]
+                        let side = g.world.switches.buttonlist[i]
                             .line
                             .get(&g.world.level)
                             .side(0);
-                        g.world.level.sides[__s].bottomtexture =
+                        g.world.level.sides[side].bottomtexture =
                             g.world.switches.buttonlist[i].btexture as i16;
                     }
                 }
-                {
-                    let __a0 = g.world.switches.buttonlist[i].soundorg;
-                    S_StartSound(g, __a0, sfx_swtchn);
-                };
+                S_StartSound(g, g.world.switches.buttonlist[i].soundorg, sfx_swtchn);
                 g.world.switches.buttonlist[i] = button_t {
                     line: LineRef::NONE,
                     where_0: crate::types::bwhere_e::top,

@@ -709,23 +709,14 @@ pub fn AM_drawWalls(g: &mut Overlay) {
         if g.ui.automap.cheating != 0 || g.world.level.lines[i].flags & ML_MAPPED != 0 {
             if !(g.world.level.lines[i].flags & LINE_NEVERSEE != 0 && g.ui.automap.cheating == 0) {
                 if g.world.level.lines[i].backsector.is_none() {
-                    {
-                        let __a1 = WALLCOLORS + g.ui.automap.lightlev;
-                        AM_drawMline(g, &l, __a1);
-                    };
+                    AM_drawMline(g, &l, WALLCOLORS + g.ui.automap.lightlev);
                 } else if g.world.level.lines[i].special == 39 {
                     AM_drawMline(g, &l, WALLCOLORS + WALLRANGE / 2);
                 } else if g.world.level.lines[i].flags & ML_SECRET != 0 {
                     if g.ui.automap.cheating != 0 {
-                        {
-                            let __a1 = SECRETWALLCOLORS + g.ui.automap.lightlev;
-                            AM_drawMline(g, &l, __a1);
-                        };
+                        AM_drawMline(g, &l, SECRETWALLCOLORS + g.ui.automap.lightlev);
                     } else {
-                        {
-                            let __a1 = WALLCOLORS + g.ui.automap.lightlev;
-                            AM_drawMline(g, &l, __a1);
-                        };
+                        AM_drawMline(g, &l, WALLCOLORS + g.ui.automap.lightlev);
                     }
                 } else if (g.world.level.lines[i].backsector)
                     .get(&g.world.level)
@@ -734,10 +725,7 @@ pub fn AM_drawWalls(g: &mut Overlay) {
                         .get(&g.world.level)
                         .floorheight
                 {
-                    {
-                        let __a1 = FDWALLCOLORS + g.ui.automap.lightlev;
-                        AM_drawMline(g, &l, __a1);
-                    };
+                    AM_drawMline(g, &l, FDWALLCOLORS + g.ui.automap.lightlev);
                 } else if (g.world.level.lines[i].backsector)
                     .get(&g.world.level)
                     .ceilingheight
@@ -745,15 +733,9 @@ pub fn AM_drawWalls(g: &mut Overlay) {
                         .get(&g.world.level)
                         .ceilingheight
                 {
-                    {
-                        let __a1 = CDWALLCOLORS + g.ui.automap.lightlev;
-                        AM_drawMline(g, &l, __a1);
-                    };
+                    AM_drawMline(g, &l, CDWALLCOLORS + g.ui.automap.lightlev);
                 } else if g.ui.automap.cheating != 0 {
-                    {
-                        let __a1 = TSWALLCOLORS + g.ui.automap.lightlev;
-                        AM_drawMline(g, &l, __a1);
-                    };
+                    AM_drawMline(g, &l, TSWALLCOLORS + g.ui.automap.lightlev);
                 }
             }
         } else if g.world.roster.players[g.ui.automap.plr].powers[pw_allmap] != 0
@@ -824,44 +806,44 @@ pub fn AM_drawPlayers(g: &mut GameState) {
     if !g.rules.netgame {
         if g.ui.automap.cheating != 0 {
             {
-                let __a0 = CHEAT_PLAYER_ARROW;
-                let __a3 = g
+                let value = CHEAT_PLAYER_ARROW;
+                let angle = g
                     .world
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                     .angle;
-                let __a5 = g
+                let x = g
                     .world
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                     .x;
-                let __a6 = g
+                let y = g
                     .world
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                     .y;
-                AM_drawLineCharacter(&mut g.overlay(), &__a0, Fixed(0), __a3, WHITE, __a5, __a6);
-            };
+                AM_drawLineCharacter(&mut g.overlay(), &value, Fixed(0), angle, WHITE, x, y);
+            }
         } else {
             {
-                let __a0 = PLAYER_ARROW;
-                let __a3 = g
+                let value = PLAYER_ARROW;
+                let angle = g
                     .world
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                     .angle;
-                let __a5 = g
+                let x = g
                     .world
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                     .x;
-                let __a6 = g
+                let y = g
                     .world
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.automap.plr].mo)
                     .y;
-                AM_drawLineCharacter(&mut g.overlay(), &__a0, Fixed(0), __a3, WHITE, __a5, __a6);
-            };
+                AM_drawLineCharacter(&mut g.overlay(), &value, Fixed(0), angle, WHITE, x, y);
+            }
         }
         return;
     }
@@ -877,12 +859,12 @@ pub fn AM_drawPlayers(g: &mut GameState) {
                 color = their_colors[their_color as usize];
             }
             {
-                let __a0 = PLAYER_ARROW;
-                let __a3 = g.world.thinkers.mobj(g.world.roster.players[p].mo).angle;
-                let __a5 = g.world.thinkers.mobj(g.world.roster.players[p].mo).x;
-                let __a6 = g.world.thinkers.mobj(g.world.roster.players[p].mo).y;
-                AM_drawLineCharacter(&mut g.overlay(), &__a0, Fixed(0), __a3, color, __a5, __a6);
-            };
+                let value = PLAYER_ARROW;
+                let angle = g.world.thinkers.mobj(g.world.roster.players[p].mo).angle;
+                let x = g.world.thinkers.mobj(g.world.roster.players[p].mo).x;
+                let y = g.world.thinkers.mobj(g.world.roster.players[p].mo).y;
+                AM_drawLineCharacter(&mut g.overlay(), &value, Fixed(0), angle, color, x, y);
+            }
         }
     }
 }
@@ -893,7 +875,7 @@ pub fn AM_drawThings(g: &mut Overlay, colors: i32) {
         while !t.is_none() {
             let thintriangle_guy = THINTRIANGLE_GUY;
             {
-                let __a4 = colors + g.ui.automap.lightlev;
+                let color = colors + g.ui.automap.lightlev;
                 AM_drawLineCharacter(
                     g,
                     &thintriangle_guy,
@@ -902,7 +884,7 @@ pub fn AM_drawThings(g: &mut Overlay, colors: i32) {
                         let m = g.world.thinkers.mobj(t);
                         m.angle
                     },
-                    __a4,
+                    color,
                     g.world.thinkers.mobj(t).x,
                     g.world.thinkers.mobj(t).y,
                 );
@@ -933,10 +915,7 @@ pub fn AM_drawMarks(g: &mut Overlay) {
                 && fy >= g.ui.automap.f_y
                 && fy <= g.ui.automap.f_h - h
             {
-                {
-                    let __a2 = g.ui.automap.marknums[i];
-                    V_DrawPatch(g, fx, fy, __a2);
-                };
+                V_DrawPatch(g, fx, fy, g.ui.automap.marknums[i]);
             }
         }
     }

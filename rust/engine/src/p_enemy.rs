@@ -380,8 +380,8 @@ pub fn A_KeenDie(g: &mut Sim, mo: MobjRef) {
     }
     junk.tag = 666;
     {
-        let __j = scratch_line(&mut g.world.level, junk);
-        EV_DoDoor(g, __j, vld_open);
+        let line = scratch_line(&mut g.world.level, junk);
+        EV_DoDoor(g, line, vld_open);
     }
 }
 pub fn A_Look(g: &mut Sim, actor: MobjRef) {
@@ -886,12 +886,13 @@ fn vile_can_raise(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> bool {
     g.world.thinkers.mobj_mut(thing).momy = Fixed(0);
     g.world.thinkers.mobj_mut(thing).momx = g.world.thinkers.mobj(thing).momy;
     g.world.thinkers.mobj_mut(thing).height <<= 2;
-    let check: bool = {
-        let __a0 = thing;
-        let __a1 = g.world.thinkers.mobj(thing).x;
-        let __a2 = g.world.thinkers.mobj(thing).y;
-        P_CheckPosition(g, __a0, __a1, __a2).0
-    };
+    let check: bool = P_CheckPosition(
+        g,
+        thing,
+        g.world.thinkers.mobj(thing).x,
+        g.world.thinkers.mobj(thing).y,
+    )
+    .0;
     g.world.thinkers.mobj_mut(thing).height >>= 2;
     check
 }
@@ -933,15 +934,9 @@ pub fn A_VileChase(g: &mut Sim, actor: MobjRef) {
                     A_FaceTarget(g, actor);
                     g.world.thinkers.mobj_mut(actor).target = temp;
                     P_SetMobjState(g, actor, S_VILE_HEAL1);
-                    {
-                        let __a0 = SoundOrigin::mobj(corpse);
-                        S_StartSound(g, __a0, sfx_slop);
-                    };
+                    S_StartSound(g, SoundOrigin::mobj(corpse), sfx_slop);
                     info = g.world.thinkers.mobj(corpse).info;
-                    {
-                        let __a0 = corpse;
-                        P_SetMobjState(g, __a0, info.get(&g.info).raisestate);
-                    };
+                    P_SetMobjState(g, corpse, info.get(&g.info).raisestate);
                     g.world.thinkers.mobj_mut(corpse).height <<= 2;
                     g.world.thinkers.mobj_mut(corpse).flags = info.get(&g.info).flags;
                     g.world.thinkers.mobj_mut(corpse).health = info.get(&g.info).spawnhealth;
@@ -1302,16 +1297,16 @@ pub fn A_BossDeath(g: &mut Sim, mo: MobjRef) {
             if g.world.thinkers.mobj(mo).type_0 == MT_FATSO {
                 junk.tag = 666;
                 {
-                    let __j = scratch_line(&mut g.world.level, junk);
-                    EV_DoFloor(g, __j, lowerFloorToLowest);
+                    let line = scratch_line(&mut g.world.level, junk);
+                    EV_DoFloor(g, line, lowerFloorToLowest);
                 }
                 return;
             }
             if g.world.thinkers.mobj(mo).type_0 == MT_BABY {
                 junk.tag = 667;
                 {
-                    let __j = scratch_line(&mut g.world.level, junk);
-                    EV_DoFloor(g, __j, raiseToTexture);
+                    let line = scratch_line(&mut g.world.level, junk);
+                    EV_DoFloor(g, line, raiseToTexture);
                 }
                 return;
             }
@@ -1321,8 +1316,8 @@ pub fn A_BossDeath(g: &mut Sim, mo: MobjRef) {
             1 => {
                 junk.tag = 666;
                 {
-                    let __j = scratch_line(&mut g.world.level, junk);
-                    EV_DoFloor(g, __j, lowerFloorToLowest);
+                    let line = scratch_line(&mut g.world.level, junk);
+                    EV_DoFloor(g, line, lowerFloorToLowest);
                 }
                 return;
             }
@@ -1330,16 +1325,16 @@ pub fn A_BossDeath(g: &mut Sim, mo: MobjRef) {
                 6 => {
                     junk.tag = 666;
                     {
-                        let __j = scratch_line(&mut g.world.level, junk);
-                        EV_DoDoor(g, __j, vld_blazeOpen);
+                        let line = scratch_line(&mut g.world.level, junk);
+                        EV_DoDoor(g, line, vld_blazeOpen);
                     }
                     return;
                 }
                 8 => {
                     junk.tag = 666;
                     {
-                        let __j = scratch_line(&mut g.world.level, junk);
-                        EV_DoFloor(g, __j, lowerFloorToLowest);
+                        let line = scratch_line(&mut g.world.level, junk);
+                        EV_DoFloor(g, line, lowerFloorToLowest);
                     }
                     return;
                 }

@@ -77,11 +77,13 @@ pub fn EV_Teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32
                             fog = P_SpawnMobj(g, oldx, oldy, oldz, MT_TFOG);
                             S_StartSound(g, SoundOrigin::Mobj(fog), sfx_telept);
                             an = g.world.thinkers.mobj(m).angle;
-                            fog = {
-                                let __a0 = g.world.thinkers.mobj(m).x + an.cos() * 20;
-                                let __a1 = g.world.thinkers.mobj(m).y + an.sin() * 20;
-                                P_SpawnMobj(g, __a0, __a1, g.world.thinkers.mobj(thing).z, MT_TFOG)
-                            };
+                            fog = P_SpawnMobj(
+                                g,
+                                g.world.thinkers.mobj(m).x + an.cos() * 20,
+                                g.world.thinkers.mobj(m).y + an.sin() * 20,
+                                g.world.thinkers.mobj(thing).z,
+                                MT_TFOG,
+                            );
                             S_StartSound(g, SoundOrigin::Mobj(fog), sfx_telept);
                             if !g.world.thinkers.mobj(thing).player.is_none() {
                                 g.world.thinkers.mobj_mut(thing).reactiontime = 18;

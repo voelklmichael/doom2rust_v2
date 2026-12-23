@@ -137,17 +137,11 @@ pub fn R_CheckPlane(s: &mut Scene, mut pl: usize, start: i32, stop: i32) -> usiz
 }
 pub fn R_MakeSpans(s: &mut Scene, x: i32, mut t1: i32, mut b1: i32, mut t2: i32, mut b2: i32) {
     while t1 < t2 && t1 <= b1 {
-        {
-            let __a1 = s.view.plane.spanstart[t1 as usize];
-            R_MapPlane(s, t1, __a1, x - 1);
-        };
+        R_MapPlane(s, t1, s.view.plane.spanstart[t1 as usize], x - 1);
         t1 += 1;
     }
     while b1 > b2 && b1 >= t1 {
-        {
-            let __a1 = s.view.plane.spanstart[b1 as usize];
-            R_MapPlane(s, b1, __a1, x - 1);
-        };
+        R_MapPlane(s, b1, s.view.plane.spanstart[b1 as usize], x - 1);
         b1 -= 1;
     }
     while t2 < t1 && t2 <= b2 {

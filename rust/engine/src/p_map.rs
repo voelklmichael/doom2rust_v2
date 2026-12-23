@@ -91,11 +91,7 @@ fn stomp_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
     if g.world.thinkers.mobj(clip.thing).player.is_none() && g.rules.gamemap != 30 {
         return false;
     }
-    {
-        let __a1 = clip.thing;
-        let __a2 = clip.thing;
-        P_DamageMobj(g, thing, __a1, __a2, 10000);
-    };
+    P_DamageMobj(g, thing, clip.thing, clip.thing, 10000);
     true
 }
 pub fn P_TeleportMove(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> bool {
@@ -189,26 +185,21 @@ fn check_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
     }
     if g.world.thinkers.mobj(clip.thing).flags & MF_SKULLFLY != 0 {
         damage = (P_Random(g) % 8 + 1) * g.world.thinkers.mobj(clip.thing).info.get(&g.info).damage;
-        {
-            let __a1 = clip.thing;
-            let __a2 = clip.thing;
-            P_DamageMobj(g, thing, __a1, __a2, damage);
-        };
+        P_DamageMobj(g, thing, clip.thing, clip.thing, damage);
         g.world.thinkers.mobj_mut(clip.thing).flags &= !(MF_SKULLFLY);
         g.world.thinkers.mobj_mut(clip.thing).momz = Fixed(0);
         g.world.thinkers.mobj_mut(clip.thing).momy = g.world.thinkers.mobj(clip.thing).momz;
         g.world.thinkers.mobj_mut(clip.thing).momx = g.world.thinkers.mobj(clip.thing).momy;
-        {
-            let __a0 = clip.thing;
-            let __a1 = g
-                .world
+        P_SetMobjState(
+            g,
+            clip.thing,
+            g.world
                 .thinkers
                 .mobj(clip.thing)
                 .info
                 .get(&g.info)
-                .spawnstate;
-            P_SetMobjState(g, __a0, __a1);
-        };
+                .spawnstate,
+        );
         return false;
     }
     if g.world.thinkers.mobj(clip.thing).flags & MF_MISSILE != 0 {
@@ -256,20 +247,19 @@ fn check_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
             return g.world.thinkers.mobj(thing).flags & MF_SOLID == 0;
         }
         damage = (P_Random(g) % 8 + 1) * g.world.thinkers.mobj(clip.thing).info.get(&g.info).damage;
-        {
-            let __a1 = clip.thing;
-            let __a2 = g.world.thinkers.mobj(clip.thing).target;
-            P_DamageMobj(g, thing, __a1, __a2, damage);
-        };
+        P_DamageMobj(
+            g,
+            thing,
+            clip.thing,
+            g.world.thinkers.mobj(clip.thing).target,
+            damage,
+        );
         return false;
     }
     if g.world.thinkers.mobj(thing).flags & MF_SPECIAL != 0 {
         solid = (g.world.thinkers.mobj(thing).flags & MF_SOLID) != 0;
         if clip.flags & MF_PICKUP != 0 {
-            {
-                let __a1 = clip.thing;
-                P_TouchSpecialThing(g, thing, __a1);
-            };
+            P_TouchSpecialThing(g, thing, clip.thing);
         }
         return !solid;
     }
@@ -382,10 +372,7 @@ pub fn P_TryMove(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> Move {
             );
             oldside = P_PointOnLineSide(&g.world.level, oldx, oldy, ld);
             if side != oldside && ld.get(&g.world.level).special != 0 {
-                {
-                    let __a0 = ld.0 as i32;
-                    P_CrossSpecialLine(g, __a0, oldside, thing);
-                };
+                P_CrossSpecialLine(g, ld.0 as i32, oldside, thing);
             }
         }
     }
@@ -437,11 +424,12 @@ impl SlideMove {
             self.move_x = Fixed(0);
             return;
         }
-        let side: i32 = {
-            let __a0 = g.world.thinkers.mobj(self.mo).x;
-            let __a1 = g.world.thinkers.mobj(self.mo).y;
-            P_PointOnLineSide(&g.world.level, __a0, __a1, ld)
-        };
+        let side: i32 = P_PointOnLineSide(
+            &g.world.level,
+            g.world.thinkers.mobj(self.mo).x,
+            g.world.thinkers.mobj(self.mo).y,
+            ld,
+        );
         lineangle = R_PointToAngle2(
             Fixed(0),
             Fixed(0),
@@ -451,11 +439,7 @@ impl SlideMove {
         if side == 1 {
             lineangle = lineangle.wrapping_add(ANG180);
         }
-        let moveangle: Angle = {
-            let __a2 = self.move_x;
-            let __a3 = self.move_y;
-            R_PointToAngle2(Fixed(0), Fixed(0), __a2, __a3)
-        };
+        let moveangle: Angle = R_PointToAngle2(Fixed(0), Fixed(0), self.move_x, self.move_y);
         deltaangle = moveangle.wrapping_sub(lineangle);
         if deltaangle > ANG180 {
             deltaangle = deltaangle.wrapping_add(ANG180);
@@ -843,10 +827,7 @@ fn use_traverse(g: &mut Sim, usething: MobjRef, in_0: intercept_t) -> bool {
     if in_0.d.line.get(&g.world.level).special == 0 {
         let open = P_LineOpening(&g.world.level, &mut g.world.traversal, in_0.d.line);
         if open.range <= Fixed(0) {
-            {
-                let __a0 = SoundOrigin::mobj(usething);
-                S_StartSound(g, __a0, sfx_noway);
-            };
+            S_StartSound(g, SoundOrigin::mobj(usething), sfx_noway);
             return false;
         }
         return true;

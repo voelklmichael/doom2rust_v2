@@ -111,10 +111,12 @@ pub fn P_CheckAmmo(g: &mut Sim, player: PlayerRef) -> bool {
             break;
         }
     }
-    {
-        let __a2 = crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].downstate;
-        P_SetPsprite(g, player, ps_weapon, __a2);
-    };
+    P_SetPsprite(
+        g,
+        player,
+        ps_weapon,
+        crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].downstate,
+    );
     false
 }
 pub fn P_FireWeapon(g: &mut Sim, player: PlayerRef) {
@@ -132,10 +134,12 @@ pub fn P_FireWeapon(g: &mut Sim, player: PlayerRef) {
     );
 }
 pub fn P_DropWeapon(g: &mut Sim, player: PlayerRef) {
-    {
-        let __a2 = crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].downstate;
-        P_SetPsprite(g, player, ps_weapon, __a2);
-    };
+    P_SetPsprite(
+        g,
+        player,
+        ps_weapon,
+        crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].downstate,
+    );
 }
 pub fn A_WeaponReady(g: &mut Sim, player: PlayerRef, psp: usize) {
     let newstate: statenum_t;
@@ -225,10 +229,12 @@ pub fn A_Raise(g: &mut Sim, player: PlayerRef, psp: usize) {
 }
 pub fn A_GunFlash(g: &mut Sim, player: PlayerRef, _psp: usize) {
     P_SetMobjState(g, player.get(&g.world.roster).mo, S_PLAY_ATK2);
-    {
-        let __a2 = crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].flashstate;
-        P_SetPsprite(g, player, ps_flash, __a2);
-    };
+    P_SetPsprite(
+        g,
+        player,
+        ps_flash,
+        crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].flashstate,
+    );
 }
 pub fn A_Punch(g: &mut Sim, player: PlayerRef, _psp: usize) {
     let mut angle: Angle;
@@ -255,17 +261,17 @@ pub fn A_Punch(g: &mut Sim, player: PlayerRef, _psp: usize) {
             SoundOrigin::mobj(player.get(&g.world.roster).mo),
             sfx_punch,
         );
-        let (__x1, __y1, __x2, __y2) = (
+        let (x1, y1, x2, y2) = (
             g.world.thinkers.mobj(player.get(&g.world.roster).mo).x,
             g.world.thinkers.mobj(player.get(&g.world.roster).mo).y,
             g.world.thinkers.mobj(aim.target).x,
             g.world.thinkers.mobj(aim.target).y,
         );
-        let __ang = R_PointToAngle2(__x1, __y1, __x2, __y2);
+        let angle_to_target = R_PointToAngle2(x1, y1, x2, y2);
         g.world
             .thinkers
             .mobj_mut(player.get(&g.world.roster).mo)
-            .angle = __ang;
+            .angle = angle_to_target;
     }
 }
 pub fn A_Saw(g: &mut Sim, player: PlayerRef, _psp: usize) {
@@ -301,13 +307,12 @@ pub fn A_Saw(g: &mut Sim, player: PlayerRef, _psp: usize) {
         SoundOrigin::mobj(player.get(&g.world.roster).mo),
         sfx_sawhit,
     );
-    angle = {
-        let __a0 = g.world.thinkers.mobj(player.get(&g.world.roster).mo).x;
-        let __a1 = g.world.thinkers.mobj(player.get(&g.world.roster).mo).y;
-        let __a2 = g.world.thinkers.mobj(aim.target).x;
-        let __a3 = g.world.thinkers.mobj(aim.target).y;
-        R_PointToAngle2(__a0, __a1, __a2, __a3)
-    };
+    angle = R_PointToAngle2(
+        g.world.thinkers.mobj(player.get(&g.world.roster).mo).x,
+        g.world.thinkers.mobj(player.get(&g.world.roster).mo).y,
+        g.world.thinkers.mobj(aim.target).x,
+        g.world.thinkers.mobj(aim.target).y,
+    );
     if angle.wrapping_sub(g.world.thinkers.mobj(player.get(&g.world.roster).mo).angle) > ANG180 {
         if angle
             .wrapping_sub(g.world.thinkers.mobj(player.get(&g.world.roster).mo).angle)
@@ -386,10 +391,10 @@ pub fn A_FirePlasma(g: &mut Sim, player: PlayerRef, _psp: usize) {
         1,
     );
     {
-        let __a2 = crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].flashstate
+        let stnum = crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].flashstate
             + (P_Random(g) & 1) as statenum_t;
-        P_SetPsprite(g, player, ps_flash, __a2);
-    };
+        P_SetPsprite(g, player, ps_flash, stnum);
+    }
     P_SpawnPlayerMissile(g, player.get(&g.world.roster).mo, MT_PLASMA);
 }
 pub fn P_BulletSlope(g: &mut Sim, mo: MobjRef) {
@@ -438,10 +443,12 @@ pub fn A_FirePistol(g: &mut Sim, player: PlayerRef, _psp: usize) {
         crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].ammo,
         1,
     );
-    {
-        let __a2 = crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].flashstate;
-        P_SetPsprite(g, player, ps_flash, __a2);
-    };
+    P_SetPsprite(
+        g,
+        player,
+        ps_flash,
+        crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].flashstate,
+    );
     P_BulletSlope(g, player.get(&g.world.roster).mo);
     P_GunShot(
         g,
@@ -462,10 +469,12 @@ pub fn A_FireShotgun(g: &mut Sim, player: PlayerRef, _psp: usize) {
         crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].ammo,
         1,
     );
-    {
-        let __a2 = crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].flashstate;
-        P_SetPsprite(g, player, ps_flash, __a2);
-    };
+    P_SetPsprite(
+        g,
+        player,
+        ps_flash,
+        crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].flashstate,
+    );
     P_BulletSlope(g, player.get(&g.world.roster).mo);
     for _ in 0..7 {
         P_GunShot(g, player.get(&g.world.roster).mo, false);
@@ -486,20 +495,22 @@ pub fn A_FireShotgun2(g: &mut Sim, player: PlayerRef, _psp: usize) {
         crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].ammo,
         2,
     );
-    {
-        let __a2 = crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].flashstate;
-        P_SetPsprite(g, player, ps_flash, __a2);
-    };
+    P_SetPsprite(
+        g,
+        player,
+        ps_flash,
+        crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].flashstate,
+    );
     P_BulletSlope(g, player.get(&g.world.roster).mo);
     for _ in 0..20 {
         damage = 5 * (P_Random(g) % 3 + 1);
         angle = g.world.thinkers.mobj(player.get(&g.world.roster).mo).angle;
         angle = angle.wrapping_add(Angle(((P_Random(g) - P_Random(g)) << 19) as u32));
         {
-            let __a0 = player.get(&g.world.roster).mo;
-            let __a3 = g.world.weapons.bulletslope + Fixed((P_Random(g) - P_Random(g)) << 5);
-            P_LineAttack(g, __a0, angle, MISSILERANGE, __a3, damage);
-        };
+            let t1 = player.get(&g.world.roster).mo;
+            let slope = g.world.weapons.bulletslope + Fixed((P_Random(g) - P_Random(g)) << 5);
+            P_LineAttack(g, t1, angle, MISSILERANGE, slope, damage);
+        }
     }
 }
 pub fn A_FireCGun(g: &mut Sim, player: PlayerRef, psp: usize) {
@@ -521,12 +532,14 @@ pub fn A_FireCGun(g: &mut Sim, player: PlayerRef, psp: usize) {
         crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].ammo,
         1,
     );
-    {
-        let __a2 = player.get(&g.world.roster).psprites[psp].state.index()
+    P_SetPsprite(
+        g,
+        player,
+        ps_flash,
+        player.get(&g.world.roster).psprites[psp].state.index()
             + crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].flashstate
-            - S_CHAIN1;
-        P_SetPsprite(g, player, ps_flash, __a2);
-    };
+            - S_CHAIN1,
+    );
     P_BulletSlope(g, player.get(&g.world.roster).mo);
     P_GunShot(
         g,
@@ -556,23 +569,25 @@ pub fn A_BFGSpray(g: &mut Sim, mo: MobjRef) {
             .wrapping_add(ANG90 / 40 * (i as u32));
         let aim = P_AimLineAttack(g, g.world.thinkers.mobj(mo).target, an, 16 * 64 * FRACUNIT);
         if !!g.world.thinkers.alive(aim.target) {
-            {
-                let __a0 = g.world.thinkers.mobj(aim.target).x;
-                let __a1 = g.world.thinkers.mobj(aim.target).y;
-                let __a2 = g.world.thinkers.mobj(aim.target).z
-                    + Fixed(g.world.thinkers.mobj(aim.target).height >> 2);
-                P_SpawnMobj(g, __a0, __a1, __a2, MT_EXTRABFG);
-            };
+            P_SpawnMobj(
+                g,
+                g.world.thinkers.mobj(aim.target).x,
+                g.world.thinkers.mobj(aim.target).y,
+                g.world.thinkers.mobj(aim.target).z
+                    + Fixed(g.world.thinkers.mobj(aim.target).height >> 2),
+                MT_EXTRABFG,
+            );
             damage = 0;
             for _ in 0..15 {
                 damage += (P_Random(g) & 7) + 1;
             }
-            {
-                let __a0 = aim.target;
-                let __a1 = g.world.thinkers.mobj(mo).target;
-                let __a2 = g.world.thinkers.mobj(mo).target;
-                P_DamageMobj(g, __a0, __a1, __a2, damage);
-            };
+            P_DamageMobj(
+                g,
+                aim.target,
+                g.world.thinkers.mobj(mo).target,
+                g.world.thinkers.mobj(mo).target,
+                damage,
+            );
         }
     }
 }
