@@ -2,12 +2,12 @@
 use crate::game::GameState;
 use crate::sim::Sim;
 pub fn p_random(g: &mut Sim) -> i32 {
-    g.m_random.prndindex = (g.m_random.prndindex + 1) & 0xff_i32;
-    RNDTABLE[g.m_random.prndindex as usize] as i32
+    g.m_random.prndindex = (g.m_random.prndindex + 1) & 0xff;
+    RNDTABLE[g.m_random.prndindex] as i32
 }
 pub fn random_2(random: &mut RandomState) -> i32 {
-    random.rndindex = (random.rndindex + 1) & 0xff_i32;
-    RNDTABLE[random.rndindex as usize] as i32
+    random.rndindex = (random.rndindex + 1) & 0xff;
+    RNDTABLE[random.rndindex] as i32
 }
 pub fn clear_random(g: &mut GameState) {
     g.m_random.prndindex = 0;
@@ -15,8 +15,8 @@ pub fn clear_random(g: &mut GameState) {
 }
 
 pub struct RandomState {
-    pub rndindex: i32,
-    pub prndindex: i32,
+    pub rndindex: usize,
+    pub prndindex: usize,
 }
 impl RandomState {
     pub const fn new() -> Self {
