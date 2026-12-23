@@ -23,15 +23,9 @@ use crate::w_wad::{W_GetNumForName, W_LumpVec};
 pub fn ST_refreshBackground(g: &mut Overlay) {
     if g.ui.status_bar.st_statusbaron {
         V_UseScreen(g, Screen::StBacking);
-        {
-            let __a2 = g.ui.status_bar.sbar;
-            V_DrawPatch(g, ST_X, 0, __a2);
-        };
+        V_DrawPatch(g, ST_X, 0, g.ui.status_bar.sbar);
         if g.rules.netgame {
-            {
-                let __a2 = g.ui.status_bar.faceback;
-                V_DrawPatch(g, ST_FX, 0, __a2);
-            };
+            V_DrawPatch(g, ST_FX, 0, g.ui.status_bar.faceback);
         }
         V_RestoreBuffer(g);
         V_CopyRect(
@@ -234,10 +228,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &Event) -> bool {
                 return false;
             }
             g.world.roster.players[g.ui.status_bar.plyr].message = Some("Changing Level...");
-            {
-                let __a0 = g.rules.gameskill;
-                G_DeferedInitNew(g, __a0, epsd as usize, map as usize);
-            };
+            G_DeferedInitNew(g, g.rules.gameskill, epsd as usize, map as usize);
         }
     }
     false
@@ -302,29 +293,24 @@ pub fn ST_updateFaceWidget(g: &mut Overlay) {
             g.ui.status_bar.st_facecount = ST_TURNCOUNT;
             g.ui.status_bar.st_faceindex = ST_calcPainOffset(g) + ST_OUCHOFFSET;
         } else {
-            badguyangle = {
-                let __a0 = g
-                    .world
+            badguyangle = R_PointToAngle2(
+                g.world
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.status_bar.plyr].mo)
-                    .x;
-                let __a1 = g
-                    .world
+                    .x,
+                g.world
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.status_bar.plyr].mo)
-                    .y;
-                let __a2 = g
-                    .world
+                    .y,
+                g.world
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.status_bar.plyr].attacker)
-                    .x;
-                let __a3 = g
-                    .world
+                    .x,
+                g.world
                     .thinkers
                     .mobj(g.world.roster.players[g.ui.status_bar.plyr].attacker)
-                    .y;
-                R_PointToAngle2(__a0, __a1, __a2, __a3)
-            };
+                    .y,
+            );
             if badguyangle
                 > g.world
                     .thinkers

@@ -89,9 +89,9 @@ pub fn D_Display(g: &mut GameState) {
                     redrawsbar = true;
                 }
                 {
-                    let __a0 = g.renderer.draw.viewheight == 200;
-                    ST_Drawer(&mut g.overlay(), __a0, redrawsbar);
-                };
+                    let fullscreen = g.renderer.draw.viewheight == 200;
+                    ST_Drawer(&mut g.overlay(), fullscreen, redrawsbar);
+                }
                 g.d_main.fullscreen = g.renderer.draw.viewheight == 200;
             }
         }
@@ -114,10 +114,7 @@ pub fn D_Display(g: &mut GameState) {
         HU_Drawer(&mut g.overlay());
     }
     if g.g_game.gamestate != g.d_main.oldgamestate && g.g_game.gamestate != GS_LEVEL {
-        {
-            let __a0 = W_LumpVecName(&g.w_wad, "PLAYPAL");
-            I_SetPaletteBytes(&mut g.i_video, &__a0);
-        };
+        I_SetPaletteBytes(&mut g.i_video, &(W_LumpVecName(&g.w_wad, "PLAYPAL")));
     }
     if g.g_game.gamestate == GS_LEVEL && g.d_main.oldgamestate != GS_LEVEL {
         g.d_main.viewactivestate = false;
@@ -136,10 +133,7 @@ pub fn D_Display(g: &mut GameState) {
         }
     }
     if g.g_game.testcontrols {
-        {
-            let __a0 = g.g_game.testcontrols_mousespeed;
-            V_DrawMouseSpeedBox(g, __a0);
-        };
+        V_DrawMouseSpeedBox(g, g.g_game.testcontrols_mousespeed);
     }
     g.d_main.menuactivestate = g.ui.menu.menuactive;
     g.d_main.viewactivestate = g.g_game.viewactive;
@@ -152,11 +146,12 @@ pub fn D_Display(g: &mut GameState) {
         } else {
             y = g.renderer.draw.viewwindowy + 4;
         }
-        {
-            let __a0 = g.renderer.draw.viewwindowx + (g.renderer.draw.scaledviewwidth - 68) / 2;
-            let __a2 = W_Patch(&g.w_wad, "M_PAUSE");
-            V_DrawPatchDirect(g, __a0, y, __a2);
-        };
+        V_DrawPatchDirect(
+            g,
+            g.renderer.draw.viewwindowx + (g.renderer.draw.scaledviewwidth - 68) / 2,
+            y,
+            W_Patch(&g.w_wad, "M_PAUSE"),
+        );
     }
     M_Drawer(g);
     NetUpdate(g);
@@ -229,13 +224,7 @@ pub fn D_PageTicker(g: &mut GameState) {
     }
 }
 pub fn D_PageDrawer(g: &mut GameState) {
-    {
-        let __a2 = {
-            let __a0 = g.d_main.pagename;
-            W_Patch(&g.w_wad, __a0)
-        };
-        V_DrawPatch(g, 0, 0, __a2);
-    };
+    V_DrawPatch(g, 0, 0, W_Patch(&g.w_wad, g.d_main.pagename));
 }
 pub fn D_AdvanceDemo(g: &mut GameState) {
     g.d_main.advancedemo = true;
@@ -599,11 +588,7 @@ pub fn D_DoomMain(g: &mut GameState) {
     host_print!(g, "\nP_Init: Init Playloop state.\n");
     P_Init(g);
     host_println!(g, "S_Init: Setting up sound.");
-    {
-        let __a0 = g.s_sound.sfxVolume * 8;
-        let __a1 = g.s_sound.musicVolume * 8;
-        S_Init(g, __a0, __a1);
-    };
+    S_Init(g, g.s_sound.sfxVolume * 8, g.s_sound.musicVolume * 8);
     host_println!(g, "D_CheckNetGame: Checking network game status.");
     D_CheckNetGame(g);
     PrintGameVersion(g);
@@ -634,12 +619,12 @@ pub fn D_DoomMain(g: &mut GameState) {
     }
     if g.requests.gameaction != ga_loadgame {
         if g.d_main.autostart || g.rules.netgame {
-            {
-                let __a0 = g.d_main.startskill;
-                let __a1 = g.d_main.startepisode;
-                let __a2 = g.d_main.startmap;
-                G_InitNew(g, __a0, __a1, __a2);
-            };
+            G_InitNew(
+                g,
+                g.d_main.startskill,
+                g.d_main.startepisode,
+                g.d_main.startmap,
+            );
         } else {
             D_StartTitle(g);
         }

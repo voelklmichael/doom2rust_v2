@@ -79,15 +79,9 @@ pub fn P_GiveWeapon(g: &mut Sim, player: PlayerRef, weapon: weapontype_t, droppe
         player.get_mut(&mut g.world.roster).bonuscount += BONUSADD;
         player.get_mut(&mut g.world.roster).weaponowned[weapon] = true;
         if g.rules.deathmatch != 0 {
-            {
-                let __a1 = crate::d_items::WEAPONINFO[weapon].ammo;
-                P_GiveAmmo(g, player, __a1, 5);
-            };
+            P_GiveAmmo(g, player, crate::d_items::WEAPONINFO[weapon].ammo, 5);
         } else {
-            {
-                let __a1 = crate::d_items::WEAPONINFO[weapon].ammo;
-                P_GiveAmmo(g, player, __a1, 2);
-            };
+            P_GiveAmmo(g, player, crate::d_items::WEAPONINFO[weapon].ammo, 2);
         }
         player.get_mut(&mut g.world.roster).pendingweapon = weapon;
         if player == PlayerRef::from_index(g.rules.consoleplayer as i64) {
@@ -97,15 +91,9 @@ pub fn P_GiveWeapon(g: &mut Sim, player: PlayerRef, weapon: weapontype_t, droppe
     }
     if crate::d_items::WEAPONINFO[weapon].ammo != am_noammo {
         if dropped {
-            gaveammo = {
-                let __a1 = crate::d_items::WEAPONINFO[weapon].ammo;
-                P_GiveAmmo(g, player, __a1, 1)
-            };
+            gaveammo = P_GiveAmmo(g, player, crate::d_items::WEAPONINFO[weapon].ammo, 1);
         } else {
-            gaveammo = {
-                let __a1 = crate::d_items::WEAPONINFO[weapon].ammo;
-                P_GiveAmmo(g, player, __a1, 2)
-            };
+            gaveammo = P_GiveAmmo(g, player, crate::d_items::WEAPONINFO[weapon].ammo, 2);
         }
     } else {
         gaveammo = false;

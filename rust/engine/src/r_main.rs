@@ -269,11 +269,11 @@ pub fn R_ExecuteSetViewSize(g: &mut GameState) {
     g.renderer.main.centeryfrac = Fixed(g.renderer.main.centery << FRACBITS);
     g.renderer.main.projection = g.renderer.main.centerxfrac;
     g.renderer.main.column_style = ColumnStyle::Normal;
-    {
-        let __a0 = g.renderer.draw.scaledviewwidth;
-        let __a1 = g.renderer.draw.viewheight;
-        R_InitBuffer(g, __a0, __a1);
-    };
+    R_InitBuffer(
+        g,
+        g.renderer.draw.scaledviewwidth,
+        g.renderer.draw.viewheight,
+    );
     R_InitTextureMapping(g);
     g.renderer.things.pspritescale = FRACUNIT * g.renderer.draw.viewwidth / SCREENWIDTH;
     g.renderer.things.pspriteiscale = FRACUNIT * SCREENWIDTH / g.renderer.draw.viewwidth;
@@ -321,11 +321,7 @@ pub fn R_Init(g: &mut GameState) {
     host_print!(g, ".");
     R_InitTables();
     host_print!(g, ".");
-    {
-        let __a0 = g.ui.menu.screenblocks;
-        let __a1 = g.ui.menu.detailLevel;
-        R_SetViewSize(g, __a0, __a1);
-    };
+    R_SetViewSize(g, g.ui.menu.screenblocks, g.ui.menu.detailLevel);
     R_InitPlanes();
     host_print!(g, ".");
     R_InitLightTables(g);
@@ -381,9 +377,9 @@ pub fn R_RenderPlayerView(g: &mut GameState, player: usize) {
     R_ClearSprites(&mut scene(g));
     NetUpdate(g);
     {
-        let __a0 = g.world.level.numnodes - 1;
-        R_RenderBSPNode(&mut scene(g), __a0);
-    };
+        let bspnum = g.world.level.numnodes - 1;
+        R_RenderBSPNode(&mut scene(g), bspnum);
+    }
     NetUpdate(g);
     R_DrawPlanes(&mut scene(g));
     NetUpdate(g);

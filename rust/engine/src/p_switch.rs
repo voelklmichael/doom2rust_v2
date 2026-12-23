@@ -30,18 +30,18 @@ pub fn P_InitSwitchList(g: &mut Sim) {
             break;
         } else {
             if ALPHSWITCHLIST[i as usize].episode as i32 <= episode {
-                let __n = {
+                let name = {
                     let n = ALPHSWITCHLIST[i as usize].name1;
                     String::from_utf8_lossy(&n[..n.iter().position(|&c| c == 0).unwrap_or(n.len())])
                         .into_owned()
                 };
-                g.world.switches.switchlist[index as usize] = R_TextureNumForName(g, &__n);
-                let __n = {
+                g.world.switches.switchlist[index as usize] = R_TextureNumForName(g, &name);
+                let name = {
                     let n = ALPHSWITCHLIST[i as usize].name2;
                     String::from_utf8_lossy(&n[..n.iter().position(|&c| c == 0).unwrap_or(n.len())])
                         .into_owned()
                 };
-                g.world.switches.switchlist[index as usize + 1] = R_TextureNumForName(g, &__n);
+                g.world.switches.switchlist[index as usize + 1] = R_TextureNumForName(g, &name);
                 index += 2;
             }
             i += 1;
@@ -73,75 +73,63 @@ pub fn P_ChangeSwitchTexture(g: &mut Sim, line: LineRef, useAgain: i32) {
     if useAgain == 0 {
         line.get_mut(&mut g.world.level).special = 0;
     }
-    let texTop: i32 = g.world.level.sides[{
-        let __s = line.get(&g.world.level).side(0);
-        __s
-    }]
-    .toptexture as i32;
-    let texMid: i32 = g.world.level.sides[{
-        let __s = line.get(&g.world.level).side(0);
-        __s
-    }]
-    .midtexture as i32;
-    let texBot: i32 = g.world.level.sides[{
-        let __s = line.get(&g.world.level).side(0);
-        __s
-    }]
-    .bottomtexture as i32;
+    let texTop: i32 = g.world.level.sides[line.get(&g.world.level).side(0)].toptexture as i32;
+    let texMid: i32 = g.world.level.sides[line.get(&g.world.level).side(0)].midtexture as i32;
+    let texBot: i32 = g.world.level.sides[line.get(&g.world.level).side(0)].bottomtexture as i32;
     sound = sfx_swtchn;
     if line.get(&g.world.level).special == 11 {
         sound = sfx_swtchx;
     }
     for i in 0..g.world.switches.numswitches * 2 {
         if g.world.switches.switchlist[i as usize] == texTop {
+            S_StartSound(g, g.world.switches.buttonlist[0].soundorg, sound);
             {
-                let __a0 = g.world.switches.buttonlist[0].soundorg;
-                S_StartSound(g, __a0, sound);
-            };
-            {
-                let __s = line.get(&g.world.level).side(0);
-                let __v = g.world.switches.switchlist[(i ^ 1) as usize] as i16;
-                g.world.level.sides[__s].toptexture = __v;
+                let side = line.get(&g.world.level).side(0);
+                let value = g.world.switches.switchlist[(i ^ 1) as usize] as i16;
+                g.world.level.sides[side].toptexture = value;
             }
             if useAgain != 0 {
-                {
-                    let __a2 = g.world.switches.switchlist[i as usize];
-                    P_StartButton(g, line, top, __a2, BUTTONTIME);
-                };
+                P_StartButton(
+                    g,
+                    line,
+                    top,
+                    g.world.switches.switchlist[i as usize],
+                    BUTTONTIME,
+                );
             }
             return;
         } else if g.world.switches.switchlist[i as usize] == texMid {
+            S_StartSound(g, g.world.switches.buttonlist[0].soundorg, sound);
             {
-                let __a0 = g.world.switches.buttonlist[0].soundorg;
-                S_StartSound(g, __a0, sound);
-            };
-            {
-                let __s = line.get(&g.world.level).side(0);
-                let __v = g.world.switches.switchlist[(i ^ 1) as usize] as i16;
-                g.world.level.sides[__s].midtexture = __v;
+                let side = line.get(&g.world.level).side(0);
+                let value = g.world.switches.switchlist[(i ^ 1) as usize] as i16;
+                g.world.level.sides[side].midtexture = value;
             }
             if useAgain != 0 {
-                {
-                    let __a2 = g.world.switches.switchlist[i as usize];
-                    P_StartButton(g, line, middle, __a2, BUTTONTIME);
-                };
+                P_StartButton(
+                    g,
+                    line,
+                    middle,
+                    g.world.switches.switchlist[i as usize],
+                    BUTTONTIME,
+                );
             }
             return;
         } else if g.world.switches.switchlist[i as usize] == texBot {
+            S_StartSound(g, g.world.switches.buttonlist[0].soundorg, sound);
             {
-                let __a0 = g.world.switches.buttonlist[0].soundorg;
-                S_StartSound(g, __a0, sound);
-            };
-            {
-                let __s = line.get(&g.world.level).side(0);
-                let __v = g.world.switches.switchlist[(i ^ 1) as usize] as i16;
-                g.world.level.sides[__s].bottomtexture = __v;
+                let side = line.get(&g.world.level).side(0);
+                let value = g.world.switches.switchlist[(i ^ 1) as usize] as i16;
+                g.world.level.sides[side].bottomtexture = value;
             }
             if useAgain != 0 {
-                {
-                    let __a2 = g.world.switches.switchlist[i as usize];
-                    P_StartButton(g, line, bottom, __a2, BUTTONTIME);
-                };
+                P_StartButton(
+                    g,
+                    line,
+                    bottom,
+                    g.world.switches.switchlist[i as usize],
+                    BUTTONTIME,
+                );
             }
             return;
         }

@@ -248,14 +248,14 @@ pub fn R_Subsector(s: &mut Scene, num: usize) {
     let mut line: SegRef;
 
     if num >= s.level.numsubsectors {
-        {
-            let __a0 = &::alloc::format!(
+        panic!(
+            "{}",
+            &::alloc::format!(
                 "R_Subsector: ss {} with numss = {}",
                 num,
                 s.level.numsubsectors
-            );
-            panic!("{}", __a0);
-        };
+            )
+        );
     }
     s.view.main.sscount += 1;
     let sub: SubsectorRef = SubsectorRef(num);
@@ -263,31 +263,28 @@ pub fn R_Subsector(s: &mut Scene, num: usize) {
     count = sub.get(&s.level).numlines as i32;
     line = SegRef(sub.get(&s.level).firstline as usize);
     if s.view.bsp.frontsector.get(&s.level).floorheight < s.view.main.viewz {
-        s.view.plane.floorplane = {
-            let __a0 = s.view.bsp.frontsector.get(&s.level).floorheight;
-            let __a1 = s.view.bsp.frontsector.get(&s.level).floorpic;
-            let __a2 = s.view.bsp.frontsector.get(&s.level).lightlevel;
-            R_FindPlane(s, __a0, __a1, __a2)
-        };
+        s.view.plane.floorplane = R_FindPlane(
+            s,
+            s.view.bsp.frontsector.get(&s.level).floorheight,
+            s.view.bsp.frontsector.get(&s.level).floorpic,
+            s.view.bsp.frontsector.get(&s.level).lightlevel,
+        );
     } else {
         s.view.plane.floorplane = NOPLANE;
     }
     if s.view.bsp.frontsector.get(&s.level).ceilingheight > s.view.main.viewz
         || s.view.bsp.frontsector.get(&s.level).ceilingpic == s.view.sky.skyflatnum
     {
-        s.view.plane.ceilingplane = {
-            let __a0 = s.view.bsp.frontsector.get(&s.level).ceilingheight;
-            let __a1 = s.view.bsp.frontsector.get(&s.level).ceilingpic;
-            let __a2 = s.view.bsp.frontsector.get(&s.level).lightlevel;
-            R_FindPlane(s, __a0, __a1, __a2)
-        };
+        s.view.plane.ceilingplane = R_FindPlane(
+            s,
+            s.view.bsp.frontsector.get(&s.level).ceilingheight,
+            s.view.bsp.frontsector.get(&s.level).ceilingpic,
+            s.view.bsp.frontsector.get(&s.level).lightlevel,
+        );
     } else {
         s.view.plane.ceilingplane = NOPLANE;
     }
-    {
-        let __a0 = s.view.bsp.frontsector;
-        R_AddSprites(s, __a0);
-    };
+    R_AddSprites(s, s.view.bsp.frontsector);
     while count != 0 {
         count -= 1;
         R_AddLine(s, line);

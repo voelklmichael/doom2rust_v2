@@ -304,11 +304,7 @@ pub fn G_DoLoadLevel(g: &mut GameState) {
         }
         g.world.roster.players[i].frags.fill(0);
     }
-    {
-        let __a0 = g.rules.gameepisode;
-        let __a1 = g.rules.gamemap;
-        P_SetupLevel(g, __a0, __a1, 0);
-    };
+    P_SetupLevel(g, g.rules.gameepisode, g.rules.gamemap, 0);
     g.g_game.displayplayer = g.rules.consoleplayer;
     g.requests.gameaction = ga_nothing;
     g.input.gamekeydown.release_all();
@@ -518,14 +514,14 @@ pub fn G_Ticker(g: &mut GameState) {
                     && g.g_game.consistancy[i][buf as usize] as i32
                         != g.world.roster.players[i].cmd.consistancy as i32
                 {
-                    {
-                        let __a0 = &::alloc::format!(
+                    I_Error(
+                        g,
+                        &::alloc::format!(
                             "consistency failure ({} should be {})",
                             g.world.roster.players[i].cmd.consistancy as i32,
                             g.g_game.consistancy[i][buf as usize] as i32
-                        );
-                        I_Error(g, __a0);
-                    };
+                        ),
+                    );
                 }
                 if !!g.world.thinkers.alive(g.world.roster.players[i].mo) {
                     g.g_game.consistancy[i][buf as usize] =
@@ -632,15 +628,15 @@ pub fn G_CheckSpot(g: &mut GameState, playernum: usize, mthing: mapthing_t) -> b
     }
     let x: Fixed = Fixed((mthing.x as i32) << FRACBITS);
     let y: Fixed = Fixed((mthing.y as i32) << FRACBITS);
-    let __mo = g.world.roster.players[playernum].mo;
-    if !P_CheckPosition(&mut g.sim(), __mo, x, y).0 {
+    let mo = g.world.roster.players[playernum].mo;
+    if !P_CheckPosition(&mut g.sim(), mo, x, y).0 {
         return false;
     }
     if g.world.roster.bodyqueslot >= BODYQUESIZE {
         {
-            let __a0 = g.world.roster.bodyque[(g.world.roster.bodyqueslot % BODYQUESIZE) as usize];
-            P_RemoveMobj(&mut g.sim(), __a0);
-        };
+            let mobj = g.world.roster.bodyque[(g.world.roster.bodyqueslot % BODYQUESIZE) as usize];
+            P_RemoveMobj(&mut g.sim(), mobj);
+        }
     }
     g.world.roster.bodyque[(g.world.roster.bodyqueslot % BODYQUESIZE) as usize] =
         g.world.roster.players[playernum].mo;
@@ -701,13 +697,10 @@ pub fn G_DeathMatchSpawnPlayer(g: &mut GameState, playernum: usize) {
     }
     for _ in 0..20 {
         i = P_Random(&mut g.sim()) % selections;
-        let __ms = g.world.level.deathmatchstarts[i as usize];
-        if G_CheckSpot(g, playernum, __ms) {
+        let start = g.world.level.deathmatchstarts[i as usize];
+        if G_CheckSpot(g, playernum, start) {
             g.world.level.deathmatchstarts[i as usize].type_0 = (playernum + 1) as i16;
-            {
-                let __a0 = g.world.level.deathmatchstarts[i as usize];
-                P_SpawnPlayer(g, __a0);
-            };
+            P_SpawnPlayer(g, g.world.level.deathmatchstarts[i as usize]);
             return;
         }
     }
@@ -976,12 +969,7 @@ pub fn G_DoNewGame(g: &mut GameState) {
     g.d_main.fastparm = false;
     g.d_main.nomonsters = false;
     g.rules.consoleplayer = 0;
-    {
-        let __a0 = g.g_game.d_skill;
-        let __a1 = g.g_game.d_episode;
-        let __a2 = g.g_game.d_map;
-        G_InitNew(g, __a0, __a1, __a2);
-    };
+    G_InitNew(g, g.g_game.d_skill, g.g_game.d_episode, g.g_game.d_map);
     g.requests.gameaction = ga_nothing;
 }
 pub fn G_InitNew(g: &mut GameState, mut skill: skill_t, mut episode: usize, mut map: usize) {
@@ -1246,20 +1234,17 @@ pub fn G_CheckDemoStatus(g: &mut GameState) -> bool {
         let fps: f32 = g.d_loop.gametic as f32 * TICRATE as f32 / realtics as f32;
         g.demo.timingdemo = false;
         g.demo.demoplayback = false;
-        {
-            let __a0 = &::alloc::format!(
+        I_Error(
+            g,
+            &::alloc::format!(
                 "timed {} gametics in {} realtics ({:.6} fps)",
                 g.d_loop.gametic,
                 realtics,
                 fps as f64
-            );
-            I_Error(g, __a0);
-        };
+            ),
+        );
     }
     if g.demo.demoplayback {
-        {
-            let __a0 = &g.demo.defdemoname.clone();
-        };
         g.demo.demoplayback = false;
         g.demo.netdemo = false;
         g.rules.netgame = false;
@@ -1284,10 +1269,7 @@ pub fn G_CheckDemoStatus(g: &mut GameState) -> bool {
         let name = g.demo.demoname.clone();
         M_WriteFile(g, &name, &demo[..g.demo.demo_p]);
         g.demo.demorecording = false;
-        {
-            let __a0 = &::alloc::format!("Demo {} recorded", g.demo.demoname);
-            I_Error(g, __a0);
-        };
+        I_Error(g, &::alloc::format!("Demo {} recorded", g.demo.demoname));
     }
     false
 }

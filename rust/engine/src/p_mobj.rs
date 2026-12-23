@@ -42,10 +42,11 @@ pub fn P_ExplodeMissile(g: &mut Sim, mo: MobjRef) {
     g.world.thinkers.mobj_mut(mo).momz = Fixed(0);
     g.world.thinkers.mobj_mut(mo).momy = g.world.thinkers.mobj(mo).momz;
     g.world.thinkers.mobj_mut(mo).momx = g.world.thinkers.mobj(mo).momy;
-    {
-        let __a1 = g.info.mobjinfo[g.world.thinkers.mobj(mo).type_0].deathstate;
-        P_SetMobjState(g, mo, __a1);
-    };
+    P_SetMobjState(
+        g,
+        mo,
+        g.info.mobjinfo[g.world.thinkers.mobj(mo).type_0].deathstate,
+    );
     g.world.thinkers.mobj_mut(mo).tics -= P_Random(g) & 3;
     if g.world.thinkers.mobj(mo).tics < 1 {
         g.world.thinkers.mobj_mut(mo).tics = 1;
