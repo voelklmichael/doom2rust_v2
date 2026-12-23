@@ -139,3 +139,43 @@ floors, keys) and prints the lines that must be triggered, in order (`PLAN` line
 - Any other key event breaks a cheat sequence, stand still while typing.
 - `DG_BOT_SECSTAT=<sectors> DG_BOT_WHY=<tic>` prints which sectors the grid search reaches.
 
+## Whole episodes without cheats (`DG_BOT_NOCHEAT`, scenarios `episode1`, `episode3`)
+
+`oracle/run.sh episodes [c|rust]`. One continuous recording per episode on "Hurt me plenty", from the pistol start of the
+first level, secret level included, no key of any cheat. Every monster is killed and the game's item counter is full on
+every level. Things the game refuses (health, armour or ammo is full) may stay behind.
+
+| Episode | Monsters | Counted items | Tics | Time |
+|---|---|---|---|---|
+| 1 | 567/567 | 477/477 | 136035 | 64:46 |
+| 2 | 505/505 | 243/243 | 199224 | 94:52 |
+| 3 | 434/434 | 155/155 | 152070 | 72:24 |
+
+Episode 2 is recorded but not a scenario yet: the game state is the same in C and Rust, but one picture (tic 59933, E2M4) differs.
+
+Left behind although the game would have accepted it when the level ended (to be fixed when the runs are made faster): E1M6 2
+green armours, E2M5 14 (9 shells and shotguns, 5 medikits and stimpacks), E2M7 1, E3M9 2, E3M7 8. Nothing on the other levels.
+
+Recording: `oracle/tools/episode.py EP OUTDIR`. A recording replays in a fraction of a second, so a checkpoint is just "replay
+the recording up to here, then let the bot take over" (`DG_BOT_REPLAY`/`DG_BOT_FROM`). Each stretch of ~1000 tics is played
+by N variants from each of the BEAM best states; when nearly all die the search goes back. The bot's memory (used lines, given
+up items) goes along in a `.state` file: without it every checkpoint repeats the tour of all switches.
+
+The last room of E1M8 (sector special 11: 20 damage per 32 tics, the level ends at 10 health) must be cleared in ~400 tics:
+`DG_BOT_STOPEND=1 episode.py` selects for entering with 200/200, `endroom.py` searches in steps of 50 tics over position, target
+order and weapon. The rocket launcher is what makes it possible.
+
+What kept killing the bot: barrels beside it, standing in slime while waiting for something, medikits wasted at 95 health,
+sliding into teleporters.
+
+Bosses: the BFG and dodging. `shot_cost` predicts for 16 directions how close every shot in the air comes within 24 tics; with
+it the cyberdemon of E3M9 died without a scratch. Fights with a boss need short stretches (`SEG=120 N=48 BEAM=8 STALE=40
+HIST=300 BACKS=40`), everything else `SEG=1000 N=20 BEAM=5`. E2M8 and E3M8 end when the boss dies, so `boss_later` keeps the bot
+from shooting it while there is something to collect.
+
+The secret exit of E3M6 needs a running jump from a ledge onto a pillar: plan step `j<A*100+N>,<B>` runs forward and strafes at
+the same time (the fastest Doom allows) in direction A for N tics, then B. Sliding along a wall cancels the speed towards it, so
+the run-up must be diagonal.
+
+What stalled the search: levers that can be used again and again (`P_TAIL` limits the time after the last counted item), and a
+lever that is always "nearest" only until the next planning step (put it into `oracle/plans/nc_*.txt`).

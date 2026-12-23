@@ -1,5 +1,5 @@
 #!/bin/bash
-# Usage: oracle/run.sh <quick|full|cheat> [c|rust|update]
+# Usage: oracle/run.sh <quick|full|cheat|episodes> [c|rust|update]
 #
 #   quick  scenario "quick" (first ~900 tics of the recorded run)
 #   doom2  the two Doom II scenarios (also part of full)
@@ -10,6 +10,8 @@
 #          generated ones (oracle/gen.py): "levels" (all 9 maps), "cheats", "finale" (E1M8 boss to
 #          episode end), "monsters" (noclip tours killing monsters), "saveload2"; see oracle/README.md
 #
+#   episodes  whole episodes without cheats on "Hurt me plenty": every monster, every counted item (oracle/BOT.md);
+#          more than an hour of game time each
 #   cheat  frozen godmode runs e1m1_clear .. e3m9_clear (every item, kill and exit of all 27 levels; see
 #          oracle/BOT.md). Hours of game time: not part of "full", run them only on purpose
 #
@@ -26,15 +28,15 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
-set_=${1:?quick|full|cheat}
+set_=${1:?quick|full|cheat|episodes}
 mode=${2:-c}
-case $set_ in quick) scenarios="quick";; doom2) scenarios="doom2_demos doom2_viles";; cheat) scenarios=$(cd oracle && ls e?m?_clear.txt | sed "s/.txt//");; full) scenarios="full saveload weapons demos ui levels cheats finale monsters saveload2 doom2_demos doom2_viles";; *) echo "quick|full|cheat" >&2; exit 2;; esac
+case $set_ in quick) scenarios="quick";; doom2) scenarios="doom2_demos doom2_viles";; episodes) scenarios=$(cd oracle && ls episode?.txt | sed "s/.txt//");; cheat) scenarios=$(cd oracle && ls e?m?_clear.txt | sed "s/.txt//");; full) scenarios="full saveload weapons demos ui levels cheats finale monsters saveload2 doom2_demos doom2_viles";; *) echo "quick|full|cheat|episodes" >&2; exit 2;; esac
 scenarios=${SCEN:-$scenarios}   # SCEN="levels cheats": run only these scenarios of the set
 wad=${DG_WAD:-$HOME/Downloads/Doom1.WAD}
 [ -f "$wad" ] || wad=/run/user/1000/doc/2d83d3b0/Downloads/Doom1.WAD
 # e2*/e3* scenarios need the registered game: $DG_FULLWAD, default DOOM.WAD from ~/Downloads; skipped without it
 fullwad=${DG_FULLWAD:-$HOME/Downloads/DOOM.WAD}
-wad_for() { case $1 in e2m*|e3m*) echo "$fullwad";; *) echo "$wad";; esac; }
+wad_for() { case $1 in e2m*|e3m*|episode2|episode3) echo "$fullwad";; doom2_*) echo "$wad2";; *) echo "$wad";; esac; }
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 
@@ -56,8 +58,6 @@ wad2=${DG_WAD2:-$HOME/Downloads/DOOM2.WAD}
 run() {
   local bin=$root/doomgeneric/doomgeneric/doomgeneric_headless
   [ "$1" = rust ] && bin=$root/rust/target/release/doomgeneric_headless
-  local iwad=$wad
-  case $2 in doom2_*) iwad=$wad2;; esac
   local d; d=$(mktemp -d -p "$out")
   (cd "$d" && DG_TICS=$(cat "$root/oracle/$2.tics") DG_INPUT=$root/oracle/$2.txt DG_TRACE=$3 \
      "$bin" -iwad "$(wad_for "$2")" >/dev/null 2>&1)
