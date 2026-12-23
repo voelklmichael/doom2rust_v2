@@ -54,6 +54,7 @@ def score(r, start):       # smaller is better
 def progress(r):        # bigger is better: state at the end of a stretch
     if r.get('result') != 'timeout': return -1e9
     k, i = frac(r['kills']), frac(r['items'])
+    if ep == 1 and frac(r['kills'])[1] == 27: return k[0] * 12 + i[0] * 8 + r['touched'] + int(r['health']) * 3 + int(r['armor']) * 2      # E1M8: arrive at the end room unhurt
     return k[0] * 25 + i[0] * 8 + r['touched'] * 6 + min(int(r['health']), 120) * 1.6 - max(0, 70 - int(r['health'])) * 3 + min(int(r['armor']), 200) * .5 + min(int(r['shells']), 50) * .8 + min(int(r['bullets']), 200) * .2
 def clean(rs, keep=()):
     for r in rs:
@@ -71,6 +72,14 @@ def play(m, prefix, start):
         jobs = [(p, s, tries * 1000 + k * 100 + i) for k, (p, s) in enumerate(states) for i in range(n)]
         with ThreadPoolExecutor(W) as ex: res = list(ex.map(lambda j: run(m, j[0], j[1], j[2], seg), jobs))
         for r in res: r['now'] = r['start'] + seg
+        got = [r for r in res if r.get('endroom') == '1']
+        if os.environ.get('DG_BOT_STOPEND') and got:      # hand over to endroom.py
+            for r in got:
+                r['now'] = int(re.search(r'endroom entered (\d+)', open(r['file'] + '.out', errors='replace').read()).group(1)); b = f'{out}/entry_{r["health"]}_{r["now"]}'
+                for x in ('txt', 'state'): os.replace(f'{r["file"]}.{x}', f'{b}.{x}')
+                log('   end room entered', r['now'], 'health', r['health'], 'armour', r['armor'], 'kills', r['kills'], 'items', r['items'])
+            res = [r for r in res if r not in got]
+            if len(got) * 2 > len(states) * n or not res: sys.exit(0)
         fin = [r for r in res if full(r)]; alive = sorted((r for r in res if r.get('result') == 'timeout'), key=progress, reverse=True)
         dead = sum(r.get('result') == 'dead' for r in res); b = alive[0] if alive else fin[0] if fin else res[0]
         log(f'   E{ep}M{m} {states[0][1] - start + seg}: {len(alive)} alive, {dead} dead, {len(fin)} finished; best', *(f'{k}={b.get(k)}' for k in ('result', 'health', 'armor', 'bullets', 'shells', 'kills', 'items', 'touched')))

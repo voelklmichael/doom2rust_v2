@@ -781,7 +781,8 @@ static void aim_update(long tic)
         double d = hypot((m->x - mo->x) / 65536.0, (m->y - mo->y) / 65536.0);
         if (in_end_room()) {      // every tic costs health there: least turning first
             double da = fabs(BAM2DEG(ang_to((m->x - mo->x) / 65536.0, (m->y - mo->y) / 65536.0) - mo->angle));
-            d = d * tp(21, "P_ENDDIST", 0.5) + da * tp(22, "P_ENDTURN", 3) - (m == last_target ? 60 : 0);
+            double noise = ((i * 7919 + (int)tp(25, "P_ENDSEED", 0) * 104729) % 1000) / 1000.0 * tp(26, "P_ENDNOISE", 0);
+            d = noise + d * tp(21, "P_ENDDIST", 0.5) + da * tp(22, "P_ENDTURN", 3) - (m == last_target ? 60 : 0);
         }
         if (d < bd && P_CheckSight(mo, m)) { bd = d; aim_mo = m; }
     }
@@ -1420,6 +1421,12 @@ static void bot_play(long tic)
         }
     }
     { static double ox, oy; if (fast_mode() && nteles && hypot(px - ox, py - oy) > 60) next_plan = 0; ox = px; oy = py; }
+    if (in_end_room() && mons_left()) {      // no planning in here, only shooting
+        if (scur >= 0) scur = -1;
+        aim_update(tic); face_travel = 0; double ex = tp(27, "P_ENDX", 0), ey = tp(28, "P_ENDY", 0);
+        if (ex != 0) { aim_hold = 0; drive(tic, ex, ey, 16.5); } else { aim_hold = 1; drive(tic, px, py + 20, 16.5); }
+        return;
+    }
     if (fast_mode()) {
         if (scur >= 0) { if (step_run(tic)) return; scur = -1; goal_kind = G_NONE; next_plan = 0; }
         aim_update(tic); face_travel = 0;
@@ -1703,7 +1710,8 @@ static void load_replay(const char *path, long until)
 int Bot_Done(void) { return phase == 5 && 0; }
 static long next_level_tic;     // the next level has started: the recording can be continued from here
 static int end_health, end_armor, end_ammo[NUMAMMO], end_weapons, end_kills, end_tkills, end_items, end_titems, end_secrets;
-int Bot_Finished(long tic) { if (nocheat() && phase == 4 && players[consoleplayer].playerstate == PST_DEAD) { phase = 6; done_tic = tic; } if (nocheat() && phase == 5) return next_level_tic && tic >= next_level_tic + 2; return phase == 6 || phase == 5 && tic > done_tic + 220; }
+int Bot_Finished(long tic) { static int stop_end = -1; if (stop_end < 0) stop_end = getenv("DG_BOT_STOPEND") != NULL; if (stop_end && phase == 4 && gamestate == GS_LEVEL && players[consoleplayer].mo && in_end_room()) { fprintf(stderr, "endroom entered %ld\n", tic); return 1; }
+    if (nocheat() && phase == 4 && players[consoleplayer].playerstate == PST_DEAD) { phase = 6; done_tic = tic; } if (nocheat() && phase == 5) return next_level_tic && tic >= next_level_tic + 2; return phase == 6 || phase == 5 && tic > done_tic + 220; }
 
 static char weapon_key(void) { const char *w = getenv("P_WEAPON"); return w ? *w : '4'; }   // 3 shotgun, 4 chaingun, 6 plasma (not in shareware)
 static void typestr(long t, const char *s)
