@@ -10,12 +10,19 @@ W, N, BEAM, SL = (int(opt.get(k, v)) for k, v in (('W', 8), ('N', 32), ('BEAM', 
 SP = {'P_HOLD': [0, 100, 150, 200, 250, 300, 350, 400, 500, 700, 900], 'P_RLOOK': [140, 180, 220, 260, 320], 'P_DIV': [4, 5, 6, 7], 'P_LEDGE': [5, 7, 9, 12], 'P_PLAN': [20, 35, 50, 70, 105, 140], 'P_SGDIST': [300, 500, 700, 900], 'P_DODGE': [10, 18, 26, 40], 'P_KEEP': [40, 60, 100, 160, 260],
       'P_NEARK': [0, 300, 700, 1000, 1500, 2500], 'P_NEARI': [50, 100, 250, 500], 'P_ROCKET': [180, 250, 400, 99999, 99999, 99999, 99999], 'P_LOWHP': [25, 35, 45, 60], 'P_EVADEHP': [20, 60, 400, 1000, 1000]}
 PLAN = next((f for f in (f'{ROOT}/oracle/plans/{n}e{m[0]}m{m[1]}.txt' for n in ('route_', 'nc_', '')) if os.path.exists(f)), None)
+NET = json.load(open(opt['ROUTE'])) if 'ROUTE' in opt else None; V = float(opt.get('V', 400))      # ROUTE=<json of route.py>: what counts is how much of the route is left
+if NET: PLAN = opt['PLAN']
+def ahead(o, k, t):
+    """lead of a run over the plan in s: planned length - what is left from here (400 units a second), - time, - KW s for every monster alive"""
+    q = re.search('^route:(.*)', o, re.M); w = [(int(a), int(b)) for a, b in (z.split(':') for z in q[1].split())] if q else []; leg = lambda d: min(d, 5000) if d >= 0 else 5000; w = [z for z in w if z[0] < len(NET['tokens'])]
+    rem = leg(w[0][1]) + sum(leg(NET['D'][a][b]) for (a, _), (b, _) in zip(w, w[1:])) + leg(NET['dexit'][w[-1][0]]) if w else 0
+    return (min(NET['cost'], 10 ** 6) - rem) / V - (t - S2) / 35 - KW * k, len(NET['tokens']) - len(w)
 def play(src, frm, end, base, x):
-    e = dict(os.environ, **({'DG_BOT_PLAN': PLAN} if PLAN else {}), DG_BOT_NOCHEAT='1', DG_BOT_FAST='1', DG_BOT_KILL='1', DG_NORENDER='1', DG_BOT_MAP=m, DG_BOT_REPLAY=src, DG_BOT_FROM=str(frm), DG_TICS=str(end), DG_BOTOUT=base + '.txt', DG_BOT_EVENTS=base + '.ev', **{k: str(v) for k, v in x.items()})
+    e = dict(os.environ, **({'DG_BOT_PLAN': PLAN} if PLAN else {}), DG_BOT_LEFT='1', DG_BOT_NOCHEAT='1', DG_BOT_FAST='1', DG_BOT_KILL='1', DG_NORENDER='1', DG_BOT_MAP=m, DG_BOT_REPLAY=src, DG_BOT_FROM=str(frm), DG_TICS=str(end), DG_BOTOUT=base + '.txt', DG_BOT_EVENTS=base + '.ev', **{k: str(v) for k, v in x.items()})
     if m[0] != '1': e['DG_BOT_EPISODE'] = m[0]
     if m in ('13', '25', '36'): e['DG_BOT_SECRET'] = '1'
     o = subprocess.run(['nice', BOT, '-iwad', os.path.expanduser('~/Downloads/' + ('Doom1.WAD' if m[0] == '1' else 'DOOM.WAD'))], env=e, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace').stdout
-    q = re.search('nc: (.*)', o); r = dict(k.split('=') for k in q[1].split()) if q else {}; r['owed'] = len(re.findall('owed=1', o)); return r
+    q = re.search('nc: (.*)', o); r = dict(k.split('=') for k in q[1].split()) if q else {}; r['owed'] = len(re.findall('owed=1', o)); r['out'] = o if NET and end < 10 ** 8 else ''; return r
 def track(f, last=False, S=S):
     """per second: (tic, x, y, kills, items, cards, tags moved)"""
     k = i = c = hp = ar = 0; tags = set(); r = []
@@ -56,10 +63,11 @@ while beam:
     def go(j):
         b, x, f = j; r = play(b[1], b[2], b[2] + SL * 35 + 700, f, dict(x, DG_BOT_STOPAT=b[2] + SL * 35))
         if r.get('result') not in ('timeout',): return None
-        tr = track(f + '.ev', True, S2); end = tr[-1][0]; T, l = lead(tr, b[3]); hp, ar = int(r['health']), int(r['armor']); alldone = r['kills'].split('/')[0] == r['kills'].split('/')[1] and r['items'].split('/')[0] == r['items'].split('/')[1]
+        tr = track(f + '.ev', True, S2); end = tr[-1][0]; T, l = (0, 0) if NET else lead(tr, b[3]); hp, ar = int(r['health']), int(r['armor']); alldone = r['kills'].split('/')[0] == r['kills'].split('/')[1] and r['items'].split('/')[0] == r['items'].split('/')[1]
+        if NET: q = r['kills'].split('/'); l, T = ahead(r.pop('out'), int(q[1]) - int(q[0]), end)
         return score(l, hp, ar), f + '.txt', end, T, x, l, r, alldone
     with ThreadPoolExecutor(W) as p: res = [r for r in p.map(go, jobs) if r]
-    if 'SRC' not in opt:        # REC itself at this moment takes part: a bad stretch never costs more than what was won before
+    if 'SRC' not in opt and not NET:        # REC itself at this moment takes part: a bad stretch never costs more than what was won before
         T = next((j for j, q in enumerate(REF) if q[0] >= beam[0][2] + SL * 35), len(REF) - 1); q = REF[T]
         res.append((score(0, q[7], q[8]), rec, q[0], T, {}, 0.0, {'kills': f'{q[3]}/{KT}', 'items': f'{q[4]}/{IT}', 'health': q[7], 'armor': q[8]}, (q[3], q[4]) == (KT, IT)))
     res.sort(key=lambda r: -r[0]); keep = []; seen = set()
@@ -82,5 +90,5 @@ def end(j):
     r, x, f = j; q = play(r[1], r[2], r[2] + 5000, f, x); return q, f
 for q, f in ThreadPoolExecutor(W).map(end, [(r, {'P_TAIL': tl, 'P_RLOOK': v, 'P_HOLD': 300}, f'{out}/e{i}_{tl}_{v}') for i, r in enumerate(done) for tl in (0, 600, 1500) for v in (180, 260)]):
     if q.get('result') == 'exit' and int(q['next']): fin.append((q['owed'], int(q['next']), f, q['health'], q['armor'], q['rw'], q))
-fin.sort(key=lambda q: q[:3]); json.dump([{'next': q[1], 'start': S2, 'owed': q[0], 'file': q[2] + '.txt', 'end': q[6]} for q in fin], open(out + '/result.json', 'w'))
+fin.sort(key=lambda q: q[:3]); json.dump([{'next': q[1], 'start': S2, 'owed': q[0], 'file': q[2] + '.txt', 'end': {k: v for k, v in q[6].items() if k != 'out'}} for q in fin], open(out + '/result.json', 'w'))
 for q in fin[:6]: print('finished', q[1] - S2, 'tics', f'{(q[1] - S2) // 35 // 60}:{(q[1] - S2) // 35 % 60:02d}', 'owed', q[0], 'health', q[3], q[4], 'weapon', q[5], q[2])

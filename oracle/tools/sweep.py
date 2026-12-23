@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sweep.py DIR BOT=.. [JOBS=5] [W=2] [HOURS=8] [PASSES=3] [ONLY=16,25]: slices.py for all levels, longest first, again and again from the best run so far.
+"""sweep.py DIR BOT=.. [JOBS=5] [W=2] [HOURS=8] [PASSES=3] [ONLY=16,25] [ROUTES=dir PLANS=dir: the orders of route.py]: slices.py for all levels, longest first, again and again from the best run so far.
 
 DIR/<map>/best.json + best.txt is the best run of the level (start, next, owed, end). A new run is taken when it is shorter, has all kills and items,
 leaves no more usable things behind and the player is fit for the next level (health and armour not much below the old run, at most 100 is asked for)."""
@@ -12,6 +12,7 @@ def ok(new, old):
 def one(m, n):
     b = load(m); out = f'{D}/{m}/p{n}'; shutil.rmtree(out, ignore_errors=True); os.makedirs(out); a = [f'BOT={BOT}', f"W={opt.get('W', 2)}", 'N=40', 'BEAM=6', f'KW={random.choice((1.5, 1.5, 2.5))}', f'SEED={random.randrange(10**6)}']
     if 'src' in b: a += [f"SRC={b['src']}", f"START={b['src_start']}"]
+    if 'ROUTES' in opt and os.path.exists(f"{opt['ROUTES']}/{m}.json"): a += [f"ROUTE={os.path.abspath(opt['ROUTES'])}/{m}.json", f"PLAN={os.path.abspath(opt['PLANS'])}/{m}.txt"]
     with open(f'{D}/{m}/p{n}.log', 'w') as l: rc = subprocess.run([sys.executable, H + '/slices.py', m, f'{D}/{m}/best.txt', str(b['start']), str(b['next']), out] + a, stdout=l, stderr=l, stdin=subprocess.DEVNULL).returncode
     r = json.load(open(out + '/result.json')) if os.path.exists(out + '/result.json') else []; good = sorted((q['next'] - q['start'], i) for i, q in enumerate(r) if ok(q, b)); was = b['next'] - b['start']; txt = f'FAILED with code {rc}' if rc else 'no better run'
     if good and good[0][0] < was or good and 'src' in b:

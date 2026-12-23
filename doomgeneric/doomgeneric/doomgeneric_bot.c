@@ -686,7 +686,7 @@ static int item_accepted(int i)
     return 1;
 }
 static int mons_left(void) { int n = 0; for (int i = 0; i < nmons; i++) n += mon_alive(mons[i].mo) && mons[i].fails <= 4; return n; }
-static struct { int kind, a, b; } route[128]; static int nroute;
+static struct { int kind, a, b; } route[400]; static int nroute;
 // Rd<x>,<y> in the plan: save this item until all monsters are gone (it is close to the exit, others like it are not)
 static int saved_item(int i)
 {
@@ -1188,7 +1188,7 @@ static int plan_pick(int start, int allow_chain)
     if (!plan_loaded) { plan_loaded = 1; const char *f = getenv("DG_BOT_PLAN"); FILE *fp = f ? fopen(f, "r") : NULL;
         if (fp) { char tok[600]; while (nplan < 256 && fscanf(fp, "%599s", tok) == 1) {
             if (tok[0] == 'S') { parse_step(tok); continue; }
-            if (tok[0] == 'R' && nroute < 128) { route[nroute].kind = tok[1]; route[nroute].b = 0; if (sscanf(tok + 2, "%d,%d", &route[nroute].a, &route[nroute].b) >= 1) nroute++; continue; }
+            if (tok[0] == 'R' && nroute < 400) { route[nroute].kind = tok[1]; route[nroute].b = 0; if (sscanf(tok + 2, "%d,%d", &route[nroute].a, &route[nroute].b) >= 1) nroute++; continue; }
             if (tok[0] == 'T' && ntimed < 8) { if (sscanf(tok, "T%d:%d:%d,%d:%d,%d", &timed[ntimed].trig, &timed[ntimed].line, &timed[ntimed].x, &timed[ntimed].y, &timed[ntimed].tx, &timed[ntimed].ty) == 6) ntimed++; continue; } plan_rush[nplan] = tok[0] == '!'; plan_lines[nplan++] = atoi(tok + (tok[0] == '!')); } fclose(fp); } }
     rush = 0;
     if (!nplan || forced_item >= 0 || forced_line >= 0) return 0;
@@ -1355,22 +1355,30 @@ static int nearest_reachable_kill(int *cost)
 // the first stop of the route that can be reached; what is close by (P_NEARI items, P_NEARK monsters) comes first
 static int route_pick(int start)
 {
+    static long rskip[400]; static int cur = -1, near; static long since;
     if (!plan_loaded) plan_pick(start, 0);
     if (!nroute || forced_item >= 0 || forced_line >= 0) return 0;
     int kind = 0, idx = 0, cell = -1, drop = 0, best = nroute; double fx = 0, fy = 0;
     for (int dr = 0; dr < 2 && best > 0; dr++) {        // the earlier stop counts, even when it takes a drop
         pass_mode = 1; allow_drop = dr; dijkstra(start);
         for (int r = 0; r < best; r++) {
+            if (cur_tic < rskip[r]) continue;
             int was = cell; cell = -1; int a = route[r].a, b = route[r].b;
             if (route[r].kind == 'i') {
                 for (int i = 0; i < nitems; i++) if (!items[i].done && !items[i].extra && !tried[i] && abs(items[i].x - a) < 8 && abs(items[i].y - b) < 8 && item_wanted(i)) { int c = best_cell_item(items[i].x, items[i].y, items[i].z); if (c >= 0 && dist[c] < (1 << 30)) { kind = G_ITEM; idx = i; cell = c; fx = items[i].x; fy = items[i].y; } }
             } else if (route[r].kind == 'l' && a < numlines && a < 8192 && !line_tried[a] && lines[a].special && have_key_for(lines[a].special)) {
                 double x, y; int c = stand_cell_for_line(&lines[a], &x, &y); if (c >= 0 && dist[c] < (1 << 30)) { kind = use_spec(lines[a].special) || manual_door(lines[a].special) ? G_USE : G_WALK; idx = a; cell = c; fx = x; fy = y; }
+            } else if (route[r].kind == 'm' && kill_mode()) {
+                for (int i = 0; i < nmons && cell < 0; i++) { mobj_t *m = mons[i].mo; if (!mon_alive(m) || m->spawnpoint.x != a || m->spawnpoint.y != b || cur_tic < mons[i].skip_until || mons[i].fails > 4 || boss_later(m)) continue;
+                    int c = best_cell_near(FI(m->x), FI(m->y), 56); if (c >= 0 && dist[c] < (1 << 30) && cell_sees(c, m)) { kind = G_KILL; idx = i; cell = c; fx = FI(m->x); fy = FI(m->y); } }
             } else if (route[r].kind == 'k' && a < nsteps && !steps[a].done) { int c = best_cell_near(steps[a].x, steps[a].y, 16); if (c >= 0 && dist[c] < (1 << 30)) { kind = G_STEP; idx = a; cell = c; fx = steps[a].x; fy = steps[a].y; } }
             if (cell >= 0) { best = r; drop = dr; } else cell = was;
         }
     }
     if (cell < 0) { allow_drop = 0; return 0; }
+    allow_drop = drop; dijkstra(start);      // 5 s without getting closer to the stop: the next ones first
+    if (best != cur || dist[cell] < near - 48) { cur = best; near = dist[cell]; since = cur_tic; }
+    else if (cur_tic - since > 175) { rskip[best] = cur_tic + 1400; cur = -1; if (botlog) fprintf(botlog, "# %ld route stop %d skipped\n", cur_tic, best); return route_pick(start); }
     pass_mode = 1; allow_drop = 0; dijkstra(start); int kc;
     if (pick_goal(0) && pick_cost < tp(36, "P_NEARI", 250)) return 1;
     if (kill_mode() && nearest_reachable_kill(&kc) && kc < tp(37, "P_NEARK", 700)) return 1;
@@ -2082,8 +2090,47 @@ static void forked_replay(long tic)
     end_health = p->health; end_armor = p->armorpoints; for (int i = 0; i < NUMAMMO; i++) end_ammo[i] = p->ammo[i];
     forked_report();
 }
+// DG_BOT_NET=<file> with DG_BOT_NETOUT=<file>: measure the level for a route while a recording plays (DG_BOT_REPLAY). The file: "s T" start of the level,
+// "l LINE" a lever, "t T" (ascending) look what can be reached from here; with the walking distances between all points known so far; after the last one the program ends.
+static void measure_net(long tic)
+{
+    static int init, nt, np, inited; static long s0, ts[600]; static struct { char k; int a, x, y, z, id; } pt[900]; static FILE *o; static int li[200], nl;
+    if (!init) {
+        init = 1; const char *e = getenv("DG_BOT_NET"), *q = getenv("DG_BOT_NETOUT"); FILE *f = e && q ? fopen(e, "r") : NULL; char k; long v;
+        if (f) { while (fscanf(f, " %c %ld", &k, &v) == 2) { if (k == 's') s0 = v; else if (k == 'l' && nl < 200) li[nl++] = v; else if (k == 't' && nt < 600) ts[nt++] = v; } fclose(f); o = fopen(q, "w"); }
+    }
+    if (!o || gamestate != GS_LEVEL || !players[consoleplayer].mo || tic < s0) return;
+    if (!np) {
+        for (thinker_t *t = thinkercap.next; t != &thinkercap; t = t->next) if (t->function.acp1 == (actionf_p1)P_MobjThinker) {
+            mobj_t *m = (mobj_t *)t; char k = (m->flags & MF_COUNTKILL) ? 'm' : (m->flags & MF_COUNTITEM) ? 'i' : (m->flags & MF_SPECIAL) ? 'u' : 0;
+            if (k && np < 650) { pt[np].k = k; pt[np].a = m->type; pt[np].x = FI(m->x); pt[np].y = FI(m->y); pt[np].z = FI(m->z); pt[np++].id = m->sprite; }
+        }
+        for (int i = 0; i < nl; i++) { pt[np].k = 'l'; pt[np].a = lines[li[i]].special; pt[np].id = li[i]; pt[np].x = (FI(lines[li[i]].v1->x) + FI(lines[li[i]].v2->x)) / 2; pt[np].y = (FI(lines[li[i]].v1->y) + FI(lines[li[i]].v2->y)) / 2; np++; }
+        for (int i = 0; i < numlines && np < 900; i++) if (lines[i].special == 11 || lines[i].special == 51 || lines[i].special == 52 || lines[i].special == 124) { pt[np].k = 'x'; pt[np].a = lines[i].special; pt[np].id = i; pt[np].x = (FI(lines[i].v1->x) + FI(lines[i].v2->x)) / 2; pt[np].y = (FI(lines[i].v1->y) + FI(lines[i].v2->y)) / 2; np++; }
+        for (int i = 0; i < np; i++) fprintf(o, "P %d %c %d %d %d %d %d\n", i, pt[i].k, pt[i].a, pt[i].x, pt[i].y, pt[i].z, pt[i].id);
+    }
+    int last = -1; for (int i = 0; i < nt; i++) if (ts[i] == tic) last = i;
+    if (last < 0) return;
+    if (!inited) { inited = 1; level_init(); level_start_scan(); }
+    cur_tic = tic; static int cell[900]; double fx, fy; int st = cell_of(FI(players[consoleplayer].mo->x), FI(players[consoleplayer].mo->y));
+    #define NETCELL(i) (pt[i].k == 'l' || pt[i].k == 'x' ? stand_cell_for_line(&lines[pt[i].id], &fx, &fy) : pt[i].k == 'm' ? best_cell_near(pt[i].x, pt[i].y, 56) : best_cell_item(pt[i].x, pt[i].y, pt[i].z))
+    grid_gen++; rebuild(); okc[st] = 1; pass_mode = 1;
+    for (int dr = 0; dr < 2; dr++) {
+        allow_drop = dr; dijkstra(st); fprintf(o, "R %ld %d", tic, dr);
+        for (int i = 0; i < np; i++) { int c = NETCELL(i); if (c >= 0 && dist[c] < (1 << 30)) { cell[i] = c + 1; fprintf(o, " %d:%d", i, dist[c]); } }      // the cell stays known when there is no way back to it
+        fprintf(o, "\n");
+    }
+    if (last == nt - 1 || last % (nt / 12 + 1) == 0) for (int i = 0; i < np; i++) if (cell[i]) {       // about 12 times
+        if (pt[i].k == 'u' && !is_key(pt[i].id)) { int q = pt[i].id; if (is_health(q) ? q != SPR_SOUL : q == SPR_CLIP || q == SPR_AMMO || q == SPR_SHEL || q == SPR_SBOX || q == SPR_ROCK || q == SPR_BROK || q == SPR_CELL || q == SPR_CELP) continue; }
+        int from = cell[i] - 1; okc[from] = 1; dijkstra(from); fprintf(o, "D %d", i);
+        for (int j = 0; j < np; j++) { int c = NETCELL(j); if (c >= 0 && dist[c] < (1 << 30)) fprintf(o, " %d:%d", j, dist[c]); }
+        fprintf(o, "\n");
+    }
+    if (last == nt - 1) { fclose(o); exit(0); }
+}
 static void bot_tick(long tic)
 {
+    measure_net(tic);
     if (forked && phase == 8) forked_replay(tic);
     log_events(tic);
     if (phase == 8) watch_replay();
@@ -2223,6 +2270,18 @@ void Bot_Summary(void)
         int mhp = 0; for (int i = 0; i < nmons; i++) if (mon_alive(mons[i].mo)) mhp += mons[i].mo->health;
         fprintf(stderr, "nc: endroom=%d mhp=%d result=%s exit=%ld next=%ld health=%d armor=%d bullets=%d shells=%d cells=%d rockets=%d weapons=%x kills=%d/%d items=%d/%d secrets=%d map=%d%d sig=%x rnd=%d rw=%d\n", phase == 4 && in_end_room(), mhp, phase == 5 ? "exit" : phase == 6 ? "dead" : "timeout",
                 done_tic, next_level_tic, end_health, end_armor, end_ammo[am_clip], end_ammo[am_shell], end_ammo[am_cell], end_ammo[am_misl], end_weapons, end_kills, end_tkills, end_items, end_titems, end_secrets, gameepisode, gamemap, next_sig, next_rnd, players[consoleplayer].readyweapon);
+        if (nroute && phase == 4 && getenv("DG_BOT_LEFT") && p->mo) {       // what is left of the route and how far it is from here
+            int st = cell_of(FI(p->mo->x), FI(p->mo->y)); refresh_items(); rebuild(); okc[st] = 1; pass_mode = 1; allow_drop = 1; dijkstra(st); double fx, fy; fprintf(stderr, "route:");
+            for (int r = 0; r < nroute; r++) {
+                int a = route[r].a, b = route[r].b, c = -1, left = 0;
+                if (route[r].kind == 'i') { for (int i = 0; i < nitems; i++) if (!items[i].done && !items[i].extra && abs(items[i].x - a) < 8 && abs(items[i].y - b) < 8 && item_wanted(i)) { left = 1; c = best_cell_item(items[i].x, items[i].y, items[i].z); } }
+                else if (route[r].kind == 'l') { if (a < numlines && a < 8192 && !line_tried[a] && lines[a].special) { left = 1; c = stand_cell_for_line(&lines[a], &fx, &fy); } }
+                else if (route[r].kind == 'm') { for (int i = 0; i < nmons; i++) if (mon_alive(mons[i].mo) && mons[i].mo->spawnpoint.x == a && mons[i].mo->spawnpoint.y == b) { left = 1; c = best_cell_near(FI(mons[i].mo->x), FI(mons[i].mo->y), 56); } }
+                else if (route[r].kind == 'k') { if (a < nsteps && !steps[a].done) { left = 1; c = best_cell_near(steps[a].x, steps[a].y, 16); } }
+                if (left) fprintf(stderr, " %d:%d", r, c >= 0 && dist[c] < (1 << 30) ? dist[c] : -1);
+            }
+            fprintf(stderr, "\n");
+        }
         for (int i = 0; i < nitems; i++) if (!items[i].done && !items[i].extra) fprintf(stderr, "left item type=%d spr=%d at %d,%d owed=%d\n", items[i].type, items[i].spr, items[i].x, items[i].y, item_accepted(i));
     }
     if (outf) fclose(outf);
