@@ -1384,8 +1384,8 @@ pub fn action_brain_die(g: &mut Sim, _mo: MobjRef) {
     exit_level(g);
 }
 pub fn action_brain_spit(g: &mut Sim, mo: MobjRef) {
-    g.world.monsters.easy ^= 1;
-    if g.rules.gameskill <= Skill::Easy && g.world.monsters.easy == 0 {
+    g.world.monsters.easy = !g.world.monsters.easy;
+    if g.rules.gameskill <= Skill::Easy && !g.world.monsters.easy {
         return;
     }
     let targ: MobjRef = g.world.monsters.braintargets[g.world.monsters.braintargeton as usize];
@@ -1473,7 +1473,7 @@ pub fn action_player_scream(g: &mut Sim, mo: MobjRef) {
 }
 
 pub struct Monsters {
-    pub easy: i32,
+    pub easy: bool,
     pub braintargets: [MobjRef; 32],
     pub numbraintargets: i32,
     pub braintargeton: i32,
@@ -1481,7 +1481,7 @@ pub struct Monsters {
 impl Monsters {
     pub const fn new() -> Self {
         Self {
-            easy: 0,
+            easy: false,
             braintargets: [MobjRef::NONE; 32],
             numbraintargets: 0,
             braintargeton: 0,

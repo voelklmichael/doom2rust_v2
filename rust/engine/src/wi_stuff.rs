@@ -547,7 +547,7 @@ pub fn wi_end(g: &mut Overlay) {
 }
 pub fn init_no_state(g: &mut Overlay) {
     g.ui.intermission.state = NO_STATE;
-    g.ui.intermission.acceleratestage = 0;
+    g.ui.intermission.acceleratestage = false;
     g.ui.intermission.cnt = 10;
 }
 pub fn update_no_state(g: &mut GameState) {
@@ -559,14 +559,14 @@ pub fn update_no_state(g: &mut GameState) {
 }
 pub fn init_show_next_loc(g: &mut Overlay) {
     g.ui.intermission.state = SHOW_NEXT_LOC;
-    g.ui.intermission.acceleratestage = 0;
+    g.ui.intermission.acceleratestage = false;
     g.ui.intermission.cnt = SHOWNEXTLOCDELAY * TICRATE;
     init_animated_back(g);
 }
 pub fn update_show_next_loc(g: &mut Overlay) {
     update_animated_back(g);
     g.ui.intermission.cnt -= 1;
-    if g.ui.intermission.cnt == 0 || g.ui.intermission.acceleratestage != 0 {
+    if g.ui.intermission.cnt == 0 || g.ui.intermission.acceleratestage {
         init_no_state(g);
     } else {
         g.ui.intermission.snl_pointeron = (g.ui.intermission.cnt & 31) < 20;
@@ -623,7 +623,7 @@ pub fn frag_sum(g: &mut Overlay, playernum: usize) -> i32 {
 }
 pub fn init_deathmatch_stats(g: &mut Overlay) {
     g.ui.intermission.state = STAT_COUNT;
-    g.ui.intermission.acceleratestage = 0;
+    g.ui.intermission.acceleratestage = false;
     g.ui.intermission.dm_state = 1;
     g.ui.intermission.cnt_pause = TICRATE;
     for i in 0..MAXPLAYERS {
@@ -640,8 +640,8 @@ pub fn init_deathmatch_stats(g: &mut Overlay) {
 }
 pub fn update_deathmatch_stats(g: &mut Overlay) {
     update_animated_back(g);
-    if g.ui.intermission.acceleratestage != 0 && g.ui.intermission.dm_state != 4 {
-        g.ui.intermission.acceleratestage = 0;
+    if g.ui.intermission.acceleratestage && g.ui.intermission.dm_state != 4 {
+        g.ui.intermission.acceleratestage = false;
         for i in 0..MAXPLAYERS {
             if g.world.roster.playeringame[i] {
                 for j in 0..MAXPLAYERS {
@@ -686,7 +686,7 @@ pub fn update_deathmatch_stats(g: &mut Overlay) {
             g.ui.intermission.dm_state += 1;
         }
     } else if g.ui.intermission.dm_state == 4 {
-        if g.ui.intermission.acceleratestage != 0 {
+        if g.ui.intermission.acceleratestage {
             start_sound_no_origin(g, SFX_SLOP);
             if g.doomstat.gamemode == GameMode::Commercial {
                 init_no_state(g);
@@ -766,7 +766,7 @@ pub fn draw_deathmatch_stats(g: &mut Overlay) {
 }
 pub fn init_netgame_stats(g: &mut Overlay) {
     g.ui.intermission.state = STAT_COUNT;
-    g.ui.intermission.acceleratestage = 0;
+    g.ui.intermission.acceleratestage = false;
     g.ui.intermission.ng_state = 1;
     g.ui.intermission.cnt_pause = TICRATE;
     for i in 0..MAXPLAYERS {
@@ -784,8 +784,8 @@ pub fn init_netgame_stats(g: &mut Overlay) {
 pub fn update_netgame_stats(g: &mut Overlay) {
     let mut stillticking: bool;
     update_animated_back(g);
-    if g.ui.intermission.acceleratestage != 0 && g.ui.intermission.ng_state != 10 {
-        g.ui.intermission.acceleratestage = 0;
+    if g.ui.intermission.acceleratestage && g.ui.intermission.ng_state != 10 {
+        g.ui.intermission.acceleratestage = false;
         for i in 0..MAXPLAYERS {
             if !(!g.world.roster.playeringame[i]) {
                 g.ui.intermission.cnt_kills[i] =
@@ -889,7 +889,7 @@ pub fn update_netgame_stats(g: &mut Overlay) {
             g.ui.intermission.ng_state += 1;
         }
     } else if g.ui.intermission.ng_state == 10 {
-        if g.ui.intermission.acceleratestage != 0 {
+        if g.ui.intermission.acceleratestage {
             start_sound_no_origin(g, SFX_SGCOCK);
             if g.doomstat.gamemode == GameMode::Commercial {
                 init_no_state(g);
@@ -984,7 +984,7 @@ pub fn draw_netgame_stats(g: &mut Overlay) {
 }
 pub fn init_stats(g: &mut Overlay) {
     g.ui.intermission.state = STAT_COUNT;
-    g.ui.intermission.acceleratestage = 0;
+    g.ui.intermission.acceleratestage = false;
     g.ui.intermission.sp_state = 1;
     g.ui.intermission.cnt_secret[0_usize] = -1;
     g.ui.intermission.cnt_items[0_usize] = g.ui.intermission.cnt_secret[0_usize];
@@ -996,8 +996,8 @@ pub fn init_stats(g: &mut Overlay) {
 }
 pub fn update_stats(g: &mut Overlay) {
     update_animated_back(g);
-    if g.ui.intermission.acceleratestage != 0 && g.ui.intermission.sp_state != 10 {
-        g.ui.intermission.acceleratestage = 0;
+    if g.ui.intermission.acceleratestage && g.ui.intermission.sp_state != 10 {
+        g.ui.intermission.acceleratestage = false;
         g.ui.intermission.cnt_kills[0_usize] =
             g.world.roster.wminfo.plyr[g.ui.intermission.me].skills * 100
                 / g.world.roster.wminfo.maxkills;
@@ -1080,7 +1080,7 @@ pub fn update_stats(g: &mut Overlay) {
             }
         }
     } else if g.ui.intermission.sp_state == 10 {
-        if g.ui.intermission.acceleratestage != 0 {
+        if g.ui.intermission.acceleratestage {
             start_sound_no_origin(g, SFX_SGCOCK);
             if g.doomstat.gamemode == GameMode::Commercial {
                 init_no_state(g);
@@ -1155,7 +1155,7 @@ pub fn check_for_accelerate(g: &mut Overlay) {
             let player = &mut g.world.roster.players[i];
             if player.cmd.buttons & BT_ATTACK != 0 {
                 if !player.attackdown {
-                    g.ui.intermission.acceleratestage = 1;
+                    g.ui.intermission.acceleratestage = true;
                 }
                 player.attackdown = true;
             } else {
@@ -1163,7 +1163,7 @@ pub fn check_for_accelerate(g: &mut Overlay) {
             }
             if player.cmd.buttons & BT_USE != 0 {
                 if !player.usedown {
-                    g.ui.intermission.acceleratestage = 1;
+                    g.ui.intermission.acceleratestage = true;
                 }
                 player.usedown = true;
             } else {
@@ -1318,10 +1318,10 @@ pub fn wi_drawer(g: &mut Overlay) {
     };
 }
 pub fn wi_init_variables(g: &mut Overlay) {
-    g.ui.intermission.acceleratestage = 0;
+    g.ui.intermission.acceleratestage = false;
     g.ui.intermission.bcnt = 0;
     g.ui.intermission.cnt = g.ui.intermission.bcnt;
-    g.ui.intermission.firstrefresh = 1;
+    g.ui.intermission.firstrefresh = true;
     g.ui.intermission.me = g.world.roster.wminfo.pnum;
     if g.world.roster.wminfo.maxkills == 0 {
         g.world.roster.wminfo.maxkills = 1;
@@ -1367,11 +1367,11 @@ pub struct IntermissionState {
     state: FinaleStage,
 
     numanims: [i32; 4],
-    acceleratestage: i32,
+    acceleratestage: bool,
     me: usize,
     cnt: i32,
     bcnt: i32,
-    firstrefresh: i32,
+    firstrefresh: bool,
     cnt_kills: [i32; 4],
     cnt_items: [i32; 4],
     cnt_secret: [i32; 4],
@@ -1420,11 +1420,11 @@ impl IntermissionState {
             state: STAT_COUNT,
 
             numanims: [0; 4],
-            acceleratestage: 0,
+            acceleratestage: false,
             me: 0,
             cnt: 0,
             bcnt: 0,
-            firstrefresh: 0,
+            firstrefresh: false,
             cnt_kills: [0; 4],
             cnt_items: [0; 4],
             cnt_secret: [0; 4],

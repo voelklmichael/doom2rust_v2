@@ -59,7 +59,7 @@ pub fn save_scale_and_loc(g: &mut Overlay) {
 pub fn restore_scale_and_loc(g: &mut Overlay) {
     g.ui.automap.m_w = g.ui.automap.old_m_w;
     g.ui.automap.m_h = g.ui.automap.old_m_h;
-    if g.ui.automap.followplayer == 0 {
+    if !g.ui.automap.followplayer {
         g.ui.automap.m_x = g.ui.automap.old_m_x;
         g.ui.automap.m_y = g.ui.automap.old_m_y;
     } else {
@@ -114,7 +114,7 @@ pub fn find_min_max_boundaries(g: &mut Overlay) {
 }
 pub fn change_window_loc(g: &mut Overlay) {
     if g.ui.automap.m_paninc.x != Fixed(0) || g.ui.automap.m_paninc.y != Fixed(0) {
-        g.ui.automap.followplayer = 0;
+        g.ui.automap.followplayer = false;
         g.ui.automap.f_oldloc.x = Fixed(INT_MAX);
     }
     g.ui.automap.m_x += g.ui.automap.m_paninc.x;
@@ -187,7 +187,7 @@ pub fn clear_marks(g: &mut Overlay) {
     g.ui.automap.markpointnum = 0;
 }
 pub fn level_init(g: &mut Overlay) {
-    g.ui.automap.leveljuststarted = 0;
+    g.ui.automap.leveljuststarted = false;
     g.ui.automap.f_y = 0;
     g.ui.automap.f_x = g.ui.automap.f_y;
     g.ui.automap.f_w = FINIT_WIDTH;
@@ -248,25 +248,25 @@ pub fn am_responder(g: &mut GameState, ev: &Event) -> bool {
     } else if let Event::KeyDown { key, typed } = *ev {
         rc = true;
         if key == crate::m_controls::KEY_MAP_EAST {
-            if g.ui.automap.followplayer == 0 {
+            if !g.ui.automap.followplayer {
                 g.ui.automap.m_paninc.x = (Fixed(4) << 16) * g.ui.automap.scale_ftom;
             } else {
                 rc = false;
             }
         } else if key == crate::m_controls::KEY_MAP_WEST {
-            if g.ui.automap.followplayer == 0 {
+            if !g.ui.automap.followplayer {
                 g.ui.automap.m_paninc.x = -((Fixed(4) << 16) * g.ui.automap.scale_ftom);
             } else {
                 rc = false;
             }
         } else if key == crate::m_controls::KEY_MAP_NORTH {
-            if g.ui.automap.followplayer == 0 {
+            if !g.ui.automap.followplayer {
                 g.ui.automap.m_paninc.y = (Fixed(4) << 16) * g.ui.automap.scale_ftom;
             } else {
                 rc = false;
             }
         } else if key == crate::m_controls::KEY_MAP_SOUTH {
-            if g.ui.automap.followplayer == 0 {
+            if !g.ui.automap.followplayer {
                 g.ui.automap.m_paninc.y = -((Fixed(4) << 16) * g.ui.automap.scale_ftom);
             } else {
                 rc = false;
@@ -278,28 +278,28 @@ pub fn am_responder(g: &mut GameState, ev: &Event) -> bool {
             g.ui.automap.mtof_zoommul = Fixed(M_ZOOMIN);
             g.ui.automap.ftom_zoommul = Fixed(M_ZOOMOUT);
         } else if key == crate::m_controls::KEY_MAP_TOGGLE {
-            g.ui.automap.bigstate = 0;
+            g.ui.automap.bigstate = false;
             g.g_game.viewactive = true;
             am_stop(g);
         } else if key == crate::m_controls::KEY_MAP_MAXZOOM {
-            g.ui.automap.bigstate = (g.ui.automap.bigstate == 0) as i32;
-            if g.ui.automap.bigstate != 0 {
+            g.ui.automap.bigstate = !g.ui.automap.bigstate;
+            if g.ui.automap.bigstate {
                 save_scale_and_loc(&mut g.overlay());
                 min_out_window_scale(&mut g.overlay());
             } else {
                 restore_scale_and_loc(&mut g.overlay());
             }
         } else if key == crate::m_controls::KEY_MAP_FOLLOW {
-            g.ui.automap.followplayer = (g.ui.automap.followplayer == 0) as i32;
+            g.ui.automap.followplayer = !g.ui.automap.followplayer;
             g.ui.automap.f_oldloc.x = Fixed(INT_MAX);
-            if g.ui.automap.followplayer != 0 {
+            if g.ui.automap.followplayer {
                 g.world.roster.players[g.ui.automap.plr].message = Some("Follow Mode ON");
             } else {
                 g.world.roster.players[g.ui.automap.plr].message = Some("Follow Mode OFF");
             }
         } else if key == crate::m_controls::KEY_MAP_GRID {
-            g.ui.automap.grid = (g.ui.automap.grid == 0) as i32;
-            if g.ui.automap.grid != 0 {
+            g.ui.automap.grid = !g.ui.automap.grid;
+            if g.ui.automap.grid {
                 g.world.roster.players[g.ui.automap.plr].message = Some("Grid ON");
             } else {
                 g.world.roster.players[g.ui.automap.plr].message = Some("Grid OFF");
@@ -322,12 +322,12 @@ pub fn am_responder(g: &mut GameState, ev: &Event) -> bool {
     } else if let Event::KeyUp { key } = *ev {
         rc = false;
         if key == crate::m_controls::KEY_MAP_EAST || key == crate::m_controls::KEY_MAP_WEST {
-            if g.ui.automap.followplayer == 0 {
+            if !g.ui.automap.followplayer {
                 g.ui.automap.m_paninc.x = Fixed(0);
             }
         } else if key == crate::m_controls::KEY_MAP_NORTH || key == crate::m_controls::KEY_MAP_SOUTH
         {
-            if g.ui.automap.followplayer == 0 {
+            if !g.ui.automap.followplayer {
                 g.ui.automap.m_paninc.y = Fixed(0);
             }
         } else if key == crate::m_controls::KEY_MAP_ZOOMOUT
@@ -401,7 +401,7 @@ pub fn am_ticker(g: &mut Overlay) {
         return;
     }
     g.ui.automap.amclock += 1;
-    if g.ui.automap.followplayer != 0 {
+    if g.ui.automap.followplayer {
         do_follow_player(g);
     }
     if g.ui.automap.ftom_zoommul != FRACUNIT {
@@ -913,7 +913,7 @@ pub fn am_drawer(g: &mut GameState) {
         return;
     }
     clear_fb(&mut g.overlay(), BACKGROUND);
-    if g.ui.automap.grid != 0 {
+    if g.ui.automap.grid {
         draw_grid(&mut g.overlay(), GRIDCOLORS);
     }
     draw_walls(&mut g.overlay());
@@ -938,13 +938,13 @@ pub fn am_map_static_init(g: &mut Overlay) {
 pub struct AmMapState {
     #[deprecated(note = "C compatibility: leftover debug counter of am_map.c")]
     fuck: i32,
-    bigstate: i32,
+    bigstate: bool,
     /// Episode and map the map view was last set up for.
     lastlevel: Option<(usize, usize)>,
 
     cheating: i32,
-    grid: i32,
-    leveljuststarted: i32,
+    grid: bool,
+    leveljuststarted: bool,
     pub automapactive: bool,
 
     f_x: i32,
@@ -983,7 +983,7 @@ pub struct AmMapState {
     marknums: [PatchH; 10],
     markpoints: [Mpoint; 10],
     markpointnum: usize,
-    followplayer: i32,
+    followplayer: bool,
     cheat_amap: Cheatseq,
     stopped: bool,
 }
@@ -992,12 +992,12 @@ impl AmMapState {
     pub const fn new() -> Self {
         Self {
             fuck: 0,
-            bigstate: 0,
+            bigstate: false,
             lastlevel: None,
 
             cheating: 0,
-            grid: 0,
-            leveljuststarted: 1,
+            grid: false,
+            leveljuststarted: true,
             automapactive: false,
 
             f_x: 0,
@@ -1045,7 +1045,7 @@ impl AmMapState {
                 y: Fixed(0),
             }; 10],
             markpointnum: 0,
-            followplayer: 1,
+            followplayer: true,
             cheat_amap: Cheatseq {
                 sequence: [0; 25],
                 sequence_len: 0,

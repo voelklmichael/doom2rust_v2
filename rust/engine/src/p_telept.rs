@@ -6,12 +6,12 @@ use crate::sim::Sim;
 use crate::types::MobjRef;
 use crate::types::*;
 use crate::types::{LineRef, SectorRef};
-pub fn ev_teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32 {
+pub fn ev_teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> bool {
     if g.world.thinkers.mobj(thing).flags & MF_MISSILE != 0 {
-        return 0;
+        return false;
     }
     if side == 1 {
-        return 0;
+        return false;
     }
     let tag: i32 = line.get(&g.world.level).tag;
     let mut i: usize = 0;
@@ -44,7 +44,7 @@ pub fn ev_teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32
                                 g.world.thinkers.mobj(m).x,
                                 g.world.thinkers.mobj(m).y,
                             ) {
-                                return 0;
+                                return false;
                             }
                             if g.doomstat.gameversion != GameVersion::Final {
                                 g.world.thinkers.mobj_mut(thing).z =
@@ -84,7 +84,7 @@ pub fn ev_teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32
                                 g.world.thinkers.mobj(thing).momz;
                             g.world.thinkers.mobj_mut(thing).momx =
                                 g.world.thinkers.mobj(thing).momy;
-                            return 1;
+                            return true;
                         }
                     }
                 }
@@ -92,5 +92,5 @@ pub fn ev_teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32
         }
         i += 1;
     }
-    0
+    false
 }

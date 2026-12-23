@@ -110,9 +110,9 @@ pub fn think_move_ceiling(g: &mut Sim, ceiling: SpecialRef) {
         _ => {}
     };
 }
-pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> i32 {
+pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> bool {
     let mut secnum: Option<SectorRef> = None;
-    let mut rtn: i32 = 0;
+    let mut rtn = false;
     if matches!(
         type_0,
         CeilingKind::CrushAndRaise
@@ -130,7 +130,7 @@ pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> i32 {
         if !sec.get(&g.world.level).specialdata.is_none() {
             continue;
         }
-        rtn = 1;
+        rtn = true;
         let ceiling: SpecialRef = add_special::<Ceiling>(g);
         sec.get_mut(&mut g.world.level).specialdata = ceiling;
         g.world.thinkers.ceiling_mut(ceiling).sector = sec;
@@ -232,8 +232,8 @@ pub fn activate_in_stasis_ceiling(g: &mut Sim, line: LineRef) {
         }
     }
 }
-pub fn ev_ceiling_crush_stop(g: &mut Sim, line: LineRef) -> i32 {
-    let mut rtn: i32 = 0;
+pub fn ev_ceiling_crush_stop(g: &mut Sim, line: LineRef) -> bool {
+    let mut rtn = false;
     for i in 0..MAXCEILINGS {
         if !g.world.ceilings.activeceilings[i].is_none()
             && g.world
@@ -260,7 +260,7 @@ pub fn ev_ceiling_crush_stop(g: &mut Sim, line: LineRef) -> i32 {
                 .thinkers
                 .ceiling_mut(g.world.ceilings.activeceilings[i])
                 .direction = 0;
-            rtn = 1;
+            rtn = true;
         }
     }
     rtn

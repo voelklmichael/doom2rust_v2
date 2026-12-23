@@ -165,9 +165,9 @@ pub fn think_move_floor(g: &mut Sim, floor: SpecialRef) {
         );
     }
 }
-pub fn ev_do_floor(g: &mut Sim, line: LineRef, floortype: FloorKind) -> i32 {
+pub fn ev_do_floor(g: &mut Sim, line: LineRef, floortype: FloorKind) -> bool {
     let mut secnum: Option<SectorRef> = None;
-    let mut rtn: i32 = 0;
+    let mut rtn = false;
     loop {
         secnum = find_sector_from_line_tag(g, line, secnum);
         let Some(found) = secnum else {
@@ -177,7 +177,7 @@ pub fn ev_do_floor(g: &mut Sim, line: LineRef, floortype: FloorKind) -> i32 {
         if !sec.get(&g.world.level).specialdata.is_none() {
             continue;
         }
-        rtn = 1;
+        rtn = true;
         let floor: SpecialRef = add_special::<FloorMover>(g);
         sec.get_mut(&mut g.world.level).specialdata = floor;
         g.world.thinkers.floor_mut(floor).type_0 = floortype;
@@ -353,9 +353,9 @@ pub fn ev_do_floor(g: &mut Sim, line: LineRef, floortype: FloorKind) -> i32 {
     }
     rtn
 }
-pub fn ev_build_stairs(g: &mut Sim, line: LineRef, type_0: Stair) -> i32 {
+pub fn ev_build_stairs(g: &mut Sim, line: LineRef, type_0: Stair) -> bool {
     let mut secnum: Option<SectorRef> = None;
-    let mut rtn: i32 = 0;
+    let mut rtn = false;
     loop {
         let speed: Fixed;
         let stairsize: Fixed;
@@ -367,7 +367,7 @@ pub fn ev_build_stairs(g: &mut Sim, line: LineRef, type_0: Stair) -> i32 {
         if !sec.get(&g.world.level).specialdata.is_none() {
             continue;
         }
-        rtn = 1;
+        rtn = true;
         let mut floor: SpecialRef = add_special::<FloorMover>(g);
         sec.get_mut(&mut g.world.level).specialdata = floor;
         g.world.thinkers.floor_mut(floor).direction = 1;
@@ -387,7 +387,7 @@ pub fn ev_build_stairs(g: &mut Sim, line: LineRef, type_0: Stair) -> i32 {
         g.world.thinkers.floor_mut(floor).floordestheight = Fixed(height.0);
         let texture: i32 = sec.get(&g.world.level).floorpic;
         loop {
-            let mut ok_0: i32 = 0;
+            let mut ok_0 = false;
             for i in 0..sec.get(&g.world.level).linecount {
                 if sec.line(&g.world.level, i).get(&g.world.level).flags & ML_TWOSIDED != 0 {
                     let mut tsec: SectorRef =
@@ -408,14 +408,14 @@ pub fn ev_build_stairs(g: &mut Sim, line: LineRef, type_0: Stair) -> i32 {
                                 g.world.thinkers.floor_mut(floor).sector = sec;
                                 g.world.thinkers.floor_mut(floor).speed = speed;
                                 g.world.thinkers.floor_mut(floor).floordestheight = Fixed(height.0);
-                                ok_0 = 1;
+                                ok_0 = true;
                                 break;
                             }
                         }
                     }
                 }
             }
-            if ok_0 == 0 {
+            if !ok_0 {
                 break;
             }
         }
