@@ -2,11 +2,11 @@
 """slices.py MAP REC START NEXT OUTDIR BOT=.. [W=8] [N=32] [BEAM=4] [SLICE=10] [FROM=0]: one level again, in slices of SLICE seconds.
 
 REC is a finished run of the level (START..NEXT). In every slice many ways to fight and move are tried from the best BEAM runs so far; what counts is the
-lead over REC: the time REC needed to get to the same place with the same keys, levers and items, 2.5 s for every monster more or less, a little for health."""
+lead over REC: the time REC needed to get to the same place with the same keys, levers and items, KW (2.5) s for every monster more or less, a little for health."""
 import bisect, glob, json, os, random, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 m, rec, S, X, out = sys.argv[1], os.path.abspath(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), os.path.abspath(sys.argv[5]); opt = dict(a.split('=', 1) for a in sys.argv[6:])
-W, N, BEAM, SL = (int(opt.get(k, v)) for k, v in (('W', 8), ('N', 32), ('BEAM', 4), ('SLICE', 10))); BOT = os.path.abspath(opt['BOT']); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); os.makedirs(out, exist_ok=True); R = random.Random(int(opt.get('SEED', 1)))
+W, N, BEAM, SL = (int(opt.get(k, v)) for k, v in (('W', 8), ('N', 32), ('BEAM', 4), ('SLICE', 10))); KW = float(opt.get('KW', 2.5)); BOT = os.path.abspath(opt['BOT']); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); os.makedirs(out, exist_ok=True); R = random.Random(int(opt.get('SEED', 1)))
 SP = {'P_HOLD': [0, 100, 150, 200, 250, 300, 350, 400, 500, 700, 900], 'P_RLOOK': [140, 180, 220, 260, 320], 'P_DIV': [4, 5, 6, 7], 'P_LEDGE': [5, 7, 9, 12], 'P_PLAN': [20, 35, 50, 70, 105, 140], 'P_SGDIST': [300, 500, 700, 900], 'P_DODGE': [10, 18, 26, 40], 'P_KEEP': [40, 60, 100, 160, 260],
       'P_NEARK': [0, 300, 700, 1000, 1500, 2500], 'P_NEARI': [50, 100, 250, 500], 'P_ROCKET': [180, 250, 400, 99999, 99999, 99999, 99999], 'P_LOWHP': [25, 35, 45, 60], 'P_EVADEHP': [20, 60, 400, 1000, 1000]}
 PLAN = next(f for f in (f'{ROOT}/oracle/plans/{n}e{m[0]}m{m[1]}.txt' for n in ('route_', 'nc_', '')) if os.path.exists(f)); ONCE = {}
@@ -38,9 +38,9 @@ def lead(tr, T0):
         if q[4] > i or q[5] > c or q[3] > k + 4 or not q[6] <= tg: break        # not ahead of the kills either: no running to the exit past monsters
         d = ((q[1] - x) ** 2 + (q[2] - y) ** 2) ** .5
         if d > 400: continue
-        v = (q[0] - S) / 35 - d / 300 + 2.5 * (k - q[3]) + .8 * (i - q[4])
+        v = (q[0] - S) / 35 - d / 300 + KW * (k - q[3]) + .8 * (i - q[4])
         if best is None or v > best[1]: best = (j, v)
-    if best is None: best = (T0, (REF[T0][0] - S) / 35 - 3 + 2.5 * (k - REF[T0][3]) + .8 * (i - REF[T0][4]))
+    if best is None: best = (T0, (REF[T0][0] - S) / 35 - 3 + KW * (k - REF[T0][3]) + .8 * (i - REF[T0][4]))
     return best[0], best[1] - (t - S) / 35
 frm = int(opt.get('FROM', 0)); beam = [(0, os.path.abspath(opt.get('SRC', rec)), S + frm * 35 if frm else S, int(opt.get('T0', frm)), {})]; n = 0; done = []; t0 = time.time()
 while beam:
@@ -64,7 +64,7 @@ while beam:
         if len(keep) == BEAM: break
     if not keep: print('all dead: back is not possible, more tries'); N *= 2; beam = beam if N < 300 else []; continue
     b = keep[0]; print(time.strftime('%H:%M:%S'), f'{(b[2] - S) // 35}s lead {b[5]:.1f} ref {b[3]}s kills {b[6]["kills"]} items {b[6]["items"]} health {b[6]["health"]}/{b[6]["armor"]} of {len(res)}', {k: v for k, v in b[4].items()}, flush=True)
-    done += [r for r in keep if r[7]]; old = {q[1] for q in beam}; beam = [r[:5] for r in keep if not r[7]]; hold = {r[1] for r in keep}
+    done += [r for r in res if r[7]][:12]; old = {q[1] for q in beam}; beam = [r[:5] for r in keep if not r[7]]; hold = {r[1] for r in keep}
     for f in glob.glob(out + '/s*.txt'):
         if f not in hold and f not in {r[1] for r in done}: os.remove(f)
     for f in glob.glob(out + '/s*.ev'): os.remove(f)
