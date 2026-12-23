@@ -34,6 +34,7 @@ use crate::types::{
     MAXBUTTONS, MAXCEILINGS, MAXLINEANIMS, MAXPLATS, MAX_ADJOINING_SECTORS, ML_TWOSIDED, SLOWDARK,
     TICRATE,
 };
+use crate::types::{MT_BFG, MT_BRUISERSHOT, MT_HEADSHOT, MT_PLASMA, MT_ROCKET, MT_TROOPSHOT};
 use crate::w_wad::W_CheckNumForName;
 #[derive(Copy, Clone)]
 pub struct anim_t {
@@ -230,7 +231,7 @@ pub fn P_CrossSpecialLine(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) 
     let line: LineRef = LineRef(linenum as i64);
     if g.world.thinkers.mobj(thing).player.is_none() {
         match g.world.thinkers.mobj(thing).type_0 {
-            33 | 34 | 35 | 31 | 32 | 16 => return,
+            MT_ROCKET | MT_PLASMA | MT_BFG | MT_TROOPSHOT | MT_HEADSHOT | MT_BRUISERSHOT => return,
             _ => {}
         }
         ok = 0;

@@ -149,7 +149,7 @@ fn saveg_read_mobj_t(g: &mut GameState, str: &mut mobj_t) {
     str.momy = Fixed(saveg_read32(g));
     str.momz = Fixed(saveg_read32(g));
     str.validcount = saveg_read32(g);
-    str.type_0 = saveg_read32(g) as mobjtype_t;
+    str.type_0 = mobjtype_t::ALL[saveg_read32(g) as usize];
     saveg_readp(g);
     str.info = InfoRef::NONE;
     str.tics = saveg_read32(g);

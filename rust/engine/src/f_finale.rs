@@ -159,8 +159,7 @@ pub fn F_TextWrite(g: &mut Overlay) {
 pub fn F_StartCast(g: &mut Overlay) {
     g.d_main.wipegamestate = GS_FORCE_WIPE;
     g.ui.finale.castnum = 0;
-    g.ui.finale.caststate =
-        g.info.mobjinfo[(CASTORDER[g.ui.finale.castnum].type_0) as usize].seestate;
+    g.ui.finale.caststate = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seestate;
     g.ui.finale.casttics = g.info.states[g.ui.finale.caststate as usize].tics;
     g.ui.finale.castdeath = false;
     g.ui.finale.finalestage = F_STAGE_CAST;
@@ -185,14 +184,13 @@ pub fn F_CastTicker(g: &mut Overlay) {
         if CASTORDER[g.ui.finale.castnum].name.is_empty() {
             g.ui.finale.castnum = 0;
         }
-        if g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0 as usize].seesound != 0 {
+        if g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seesound != 0 {
             {
-                let __a1 = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0 as usize].seesound;
+                let __a1 = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seesound;
                 S_StartSoundNoOrigin(g, __a1);
             };
         }
-        g.ui.finale.caststate =
-            g.info.mobjinfo[(CASTORDER[g.ui.finale.castnum].type_0) as usize].seestate;
+        g.ui.finale.caststate = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seestate;
         g.ui.finale.castframes = 0;
         current_block = 1356832168064818221;
     } else if g.ui.finale.caststate == S_PLAY_ATK1 {
@@ -267,28 +265,26 @@ pub fn F_CastTicker(g: &mut Overlay) {
             g.ui.finale.castattacking = true;
             if g.ui.finale.castonmelee != 0 {
                 g.ui.finale.caststate =
-                    g.info.mobjinfo[(CASTORDER[g.ui.finale.castnum].type_0) as usize].meleestate;
+                    g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].meleestate;
             } else {
                 g.ui.finale.caststate =
-                    g.info.mobjinfo[(CASTORDER[g.ui.finale.castnum].type_0) as usize].missilestate;
+                    g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].missilestate;
             }
             g.ui.finale.castonmelee ^= 1;
             if g.ui.finale.caststate == S_NULL {
                 if g.ui.finale.castonmelee != 0 {
-                    g.ui.finale.caststate = g.info.mobjinfo
-                        [(CASTORDER[g.ui.finale.castnum].type_0) as usize]
-                        .meleestate;
+                    g.ui.finale.caststate =
+                        g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].meleestate;
                 } else {
-                    g.ui.finale.caststate = g.info.mobjinfo
-                        [(CASTORDER[g.ui.finale.castnum].type_0) as usize]
-                        .missilestate;
+                    g.ui.finale.caststate =
+                        g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].missilestate;
                 }
             }
         }
         if g.ui.finale.castattacking {
             if g.ui.finale.castframes == 24
                 || g.ui.finale.caststate
-                    == g.info.mobjinfo[(CASTORDER[g.ui.finale.castnum].type_0) as usize].seestate
+                    == g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seestate
             {
                 current_block = 9192626021345379930;
             } else {
@@ -301,8 +297,7 @@ pub fn F_CastTicker(g: &mut Overlay) {
     if current_block == 9192626021345379930 {
         g.ui.finale.castattacking = false;
         g.ui.finale.castframes = 0;
-        g.ui.finale.caststate =
-            g.info.mobjinfo[(CASTORDER[g.ui.finale.castnum].type_0) as usize].seestate;
+        g.ui.finale.caststate = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seestate;
     }
     g.ui.finale.casttics = g.info.states[g.ui.finale.caststate as usize].tics;
     if g.ui.finale.casttics == -1 {
@@ -317,14 +312,13 @@ pub fn F_CastResponder(g: &mut Overlay, ev: &Event) -> bool {
         return true;
     }
     g.ui.finale.castdeath = true;
-    g.ui.finale.caststate =
-        g.info.mobjinfo[(CASTORDER[g.ui.finale.castnum].type_0) as usize].deathstate;
+    g.ui.finale.caststate = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].deathstate;
     g.ui.finale.casttics = g.info.states[g.ui.finale.caststate as usize].tics;
     g.ui.finale.castframes = 0;
     g.ui.finale.castattacking = false;
-    if g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0 as usize].deathsound != 0 {
+    if g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].deathsound != 0 {
         {
-            let __a1 = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0 as usize].deathsound;
+            let __a1 = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].deathsound;
             S_StartSoundNoOrigin(g, __a1);
         };
     }

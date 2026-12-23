@@ -43,7 +43,7 @@ pub fn P_ExplodeMissile(g: &mut Sim, mo: MobjRef) {
     g.world.thinkers.mobj_mut(mo).momy = g.world.thinkers.mobj(mo).momz;
     g.world.thinkers.mobj_mut(mo).momx = g.world.thinkers.mobj(mo).momy;
     {
-        let __a1 = g.info.mobjinfo[g.world.thinkers.mobj(mo).type_0 as usize].deathstate;
+        let __a1 = g.info.mobjinfo[g.world.thinkers.mobj(mo).type_0].deathstate;
         P_SetMobjState(g, mo, __a1);
     };
     g.world.thinkers.mobj_mut(mo).tics -= P_Random(g) & 3;
@@ -371,7 +371,7 @@ pub fn P_MobjThinker(g: &mut Sim, mobj: MobjRef) {
 }
 pub fn P_SpawnMobj(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, type_0: mobjtype_t) -> MobjRef {
     let mobj: MobjRef = P_NewMobj(g);
-    let info: mobjinfo_t = g.info.mobjinfo[(type_0) as usize];
+    let info: mobjinfo_t = g.info.mobjinfo[type_0];
     g.world.thinkers.mobj_mut(mobj).type_0 = type_0;
     g.world.thinkers.mobj_mut(mobj).info = InfoRef::from_index(type_0 as i64);
     g.world.thinkers.mobj_mut(mobj).x = x;
@@ -414,8 +414,8 @@ pub fn P_SpawnMobj(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, type_0: mobjtype_t
 pub fn P_RemoveMobj(g: &mut Sim, mobj: MobjRef) {
     if g.world.thinkers.mobj(mobj).flags & MF_SPECIAL != 0
         && g.world.thinkers.mobj(mobj).flags & MF_DROPPED == 0
-        && g.world.thinkers.mobj(mobj).type_0 != MT_INV as i32 as u32
-        && g.world.thinkers.mobj(mobj).type_0 != MT_INS as i32 as u32
+        && g.world.thinkers.mobj(mobj).type_0 != MT_INV
+        && g.world.thinkers.mobj(mobj).type_0 != MT_INS
     {
         g.world.respawn.itemrespawnque[g.world.respawn.iquehead as usize] =
             g.world.thinkers.mobj(mobj).spawnpoint;
@@ -433,7 +433,6 @@ pub fn P_RemoveMobj(g: &mut Sim, mobj: MobjRef) {
 pub fn P_RespawnSpecials(g: &mut Sim) {
     let mut mo: MobjRef;
 
-    let mut i: i32;
     if g.rules.deathmatch != 2 {
         return;
     }
@@ -460,19 +459,16 @@ pub fn P_RespawnSpecials(g: &mut Sim) {
         MT_IFOG,
     );
     S_StartSound(g, SoundOrigin::Mobj(mo), sfx_itmbk);
-    i = 0;
-    while i < NUMMOBJTYPES as i32 {
-        if mthing.type_0 as i32 == g.info.mobjinfo[i as usize].doomednum {
-            break;
-        }
-        i += 1;
-    }
-    let z: Fixed = if g.info.mobjinfo[i as usize].flags & MF_SPAWNCEILING != 0 {
+    let kind = mobjtype_t::ALL
+        .into_iter()
+        .find(|&k| g.info.mobjinfo[k].doomednum == mthing.type_0)
+        .expect("P_RespawnSpecials: unknown thing type");
+    let z: Fixed = if g.info.mobjinfo[kind].flags & MF_SPAWNCEILING != 0 {
         Fixed(ONCEILINGZ)
     } else {
         Fixed(ONFLOORZ)
     };
-    mo = P_SpawnMobj(g, x, y, z, i as mobjtype_t);
+    mo = P_SpawnMobj(g, x, y, z, kind);
     g.world.thinkers.mobj_mut(mo).spawnpoint = mthing;
     g.world.thinkers.mobj_mut(mo).angle = ANG45 * ((mthing.angle as i32 / 45) as u32);
     g.world.respawn.iquetail = (g.world.respawn.iquetail + 1) & (ITEMQUESIZE - 1);
@@ -520,8 +516,6 @@ pub fn P_SpawnPlayer(g: &mut GameState, mthing: mapthing_t) {
     }
 }
 pub fn P_SpawnMapThing(g: &mut GameState, mthing: mapthing_t) {
-    let mut i: i32;
-
     if mthing.type_0 as i32 == 11 {
         if g.world.level.deathmatch_n < 10 {
             g.world.level.deathmatchstarts[g.world.level.deathmatch_n] = mthing;
@@ -552,40 +546,35 @@ pub fn P_SpawnMapThing(g: &mut GameState, mthing: mapthing_t) {
     if mthing.options as i32 & bit == 0 {
         return;
     }
-    i = 0;
-    while i < NUMMOBJTYPES as i32 {
-        if mthing.type_0 as i32 == g.info.mobjinfo[i as usize].doomednum {
-            break;
-        }
-        i += 1;
-    }
-    if i == NUMMOBJTYPES as i32 {
+    let found = mobjtype_t::ALL
+        .into_iter()
+        .find(|&k| g.info.mobjinfo[k].doomednum == mthing.type_0);
+    let Some(kind) = found else {
         I_Error(
             g,
             &::alloc::format!(
                 "P_SpawnMapThing: Unknown type {} at ({}, {})",
-                mthing.type_0 as i32,
-                mthing.x as i32,
-                mthing.y as i32
+                mthing.type_0,
+                mthing.x,
+                mthing.y
             ),
         );
-    }
-    if g.rules.deathmatch != 0 && g.info.mobjinfo[i as usize].flags & MF_NOTDMATCH != 0 {
+    };
+    if g.rules.deathmatch != 0 && g.info.mobjinfo[kind].flags & MF_NOTDMATCH != 0 {
         return;
     }
-    if g.d_main.nomonsters
-        && (i == MT_SKULL as i32 || g.info.mobjinfo[i as usize].flags & MF_COUNTKILL != 0)
+    if g.d_main.nomonsters && (kind == MT_SKULL || g.info.mobjinfo[kind].flags & MF_COUNTKILL != 0)
     {
         return;
     }
     let x: Fixed = Fixed((mthing.x as i32) << FRACBITS);
     let y: Fixed = Fixed((mthing.y as i32) << FRACBITS);
-    let z: Fixed = if g.info.mobjinfo[i as usize].flags & MF_SPAWNCEILING != 0 {
+    let z: Fixed = if g.info.mobjinfo[kind].flags & MF_SPAWNCEILING != 0 {
         Fixed(ONCEILINGZ)
     } else {
         Fixed(ONFLOORZ)
     };
-    let mobj: MobjRef = P_SpawnMobj(&mut g.sim(), x, y, z, i as mobjtype_t);
+    let mobj: MobjRef = P_SpawnMobj(&mut g.sim(), x, y, z, kind);
     g.world.thinkers.mobj_mut(mobj).spawnpoint = mthing;
     if g.world.thinkers.mobj(mobj).tics > 0 {
         g.world.thinkers.mobj_mut(mobj).tics =

@@ -236,21 +236,19 @@ fn check_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
                     .thinkers
                     .mobj(g.world.thinkers.mobj(clip.thing).target)
                     .type_0
-                    == MT_KNIGHT as i32 as u32
-                    && g.world.thinkers.mobj(thing).type_0 == MT_BRUISER as i32 as u32
+                    == MT_KNIGHT
+                    && g.world.thinkers.mobj(thing).type_0 == MT_BRUISER
                 || g.world
                     .thinkers
                     .mobj(g.world.thinkers.mobj(clip.thing).target)
                     .type_0
-                    == MT_BRUISER as i32 as u32
-                    && g.world.thinkers.mobj(thing).type_0 == MT_KNIGHT as i32 as u32)
+                    == MT_BRUISER
+                    && g.world.thinkers.mobj(thing).type_0 == MT_KNIGHT)
         {
             if thing == g.world.thinkers.mobj(clip.thing).target {
                 return true;
             }
-            if g.world.thinkers.mobj(thing).type_0 != MT_PLAYER as i32 as u32
-                && deh_species_infighting == 0
-            {
+            if g.world.thinkers.mobj(thing).type_0 != MT_PLAYER && deh_species_infighting == 0 {
                 return false;
             }
         }
@@ -890,8 +888,8 @@ fn radius_attack_thing(
     if g.world.thinkers.mobj(thing).flags & MF_SHOOTABLE == 0 {
         return true;
     }
-    if g.world.thinkers.mobj(thing).type_0 == MT_CYBORG as i32 as u32
-        || g.world.thinkers.mobj(thing).type_0 == MT_SPIDER as i32 as u32
+    if g.world.thinkers.mobj(thing).type_0 == MT_CYBORG
+        || g.world.thinkers.mobj(thing).type_0 == MT_SPIDER
     {
         return true;
     }
