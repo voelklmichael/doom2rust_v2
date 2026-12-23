@@ -217,7 +217,8 @@ pub fn z_movement(g: &mut Sim, mo: MobjRef) {
         }
     }
     if g.world.thinkers.mobj(mo).z <= g.world.thinkers.mobj(mo).floorz {
-        let correct_lost_soul_bounce: i32 = (g.doomstat.gameversion >= ExeUltimate) as i32;
+        let correct_lost_soul_bounce: i32 =
+            (g.doomstat.gameversion >= GameVersion::Ultimate) as i32;
         if correct_lost_soul_bounce != 0 && g.world.thinkers.mobj(mo).flags & MF_SKULLFLY != 0 {
             g.world.thinkers.mobj_mut(mo).momz = -g.world.thinkers.mobj(mo).momz;
         }
@@ -282,7 +283,7 @@ pub fn nightmare_respawn(g: &mut Sim, mobj: MobjRef) {
             .sector)
             .get(&g.world.level)
             .floorheight,
-        MtTfog,
+        MobjKind::Tfog,
     );
     s_start_sound(g, SoundOrigin::Mobj(mo), SFX_TELEPT);
     let ss: SubsectorRef = point_in_subsector(&g.world.level, x, y);
@@ -293,7 +294,7 @@ pub fn nightmare_respawn(g: &mut Sim, mobj: MobjRef) {
         (ss.get(&g.world.level).sector)
             .get(&g.world.level)
             .floorheight,
-        MtTfog,
+        MobjKind::Tfog,
     );
     s_start_sound(g, SoundOrigin::Mobj(mo), SFX_TELEPT);
     let mthing: Mapthing = g.world.thinkers.mobj(mobj).spawnpoint;
@@ -369,7 +370,7 @@ pub fn spawn_mobj(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, type_0: MobjKind) -
     g.world.thinkers.mobj_mut(mobj).height = Fixed(info.height.0);
     g.world.thinkers.mobj_mut(mobj).flags = info.flags;
     g.world.thinkers.mobj_mut(mobj).health = info.spawnhealth;
-    if g.rules.gameskill != SkNightmare {
+    if g.rules.gameskill != Skill::Nightmare {
         g.world.thinkers.mobj_mut(mobj).reactiontime = info.reactiontime;
     }
     g.world.thinkers.mobj_mut(mobj).lastlook = p_random(g) as usize % MAXPLAYERS;
@@ -403,8 +404,8 @@ pub fn spawn_mobj(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, type_0: MobjKind) -
 pub fn remove_mobj(g: &mut Sim, mobj: MobjRef) {
     if g.world.thinkers.mobj(mobj).flags & MF_SPECIAL != 0
         && g.world.thinkers.mobj(mobj).flags & MF_DROPPED == 0
-        && g.world.thinkers.mobj(mobj).type_0 != MtInv
-        && g.world.thinkers.mobj(mobj).type_0 != MtIns
+        && g.world.thinkers.mobj(mobj).type_0 != MobjKind::Inv
+        && g.world.thinkers.mobj(mobj).type_0 != MobjKind::Ins
     {
         g.world.respawn.itemrespawnque[g.world.respawn.iquehead as usize] =
             g.world.thinkers.mobj(mobj).spawnpoint;
@@ -443,7 +444,7 @@ pub fn respawn_specials(g: &mut Sim) {
         (ss.get(&g.world.level).sector)
             .get(&g.world.level)
             .floorheight,
-        MtIfog,
+        MobjKind::Ifog,
     );
     s_start_sound(g, SoundOrigin::Mobj(mo), SFX_ITMBK);
     let kind = MobjKind::ALL
@@ -469,13 +470,13 @@ pub fn spawn_player(g: &mut GameState, mthing: Mapthing) {
         return;
     }
     let p: PlayerRef = PlayerRef::from_index(n);
-    if p.get(&g.world.roster).playerstate == PstReborn {
+    if p.get(&g.world.roster).playerstate == PlayerState::Reborn {
         player_reborn(g, n);
     }
     let x: Fixed = Fixed((mthing.x as i32) << FRACBITS);
     let y: Fixed = Fixed((mthing.y as i32) << FRACBITS);
     let z: Fixed = Fixed(ONFLOORZ);
-    let mobj: MobjRef = spawn_mobj(&mut g.sim(), x, y, z, MtPlayer);
+    let mobj: MobjRef = spawn_mobj(&mut g.sim(), x, y, z, MobjKind::Player);
     if mthing.type_0 as i32 > 1 {
         g.world.thinkers.mobj_mut(mobj).flags |= (mthing.type_0 as i32 - 1) << MF_TRANSSHIFT;
     }
@@ -483,7 +484,7 @@ pub fn spawn_player(g: &mut GameState, mthing: Mapthing) {
     g.world.thinkers.mobj_mut(mobj).player = p;
     g.world.thinkers.mobj_mut(mobj).health = p.get(&g.world.roster).health;
     p.get_mut(&mut g.world.roster).mo = mobj;
-    p.get_mut(&mut g.world.roster).playerstate = PstLive;
+    p.get_mut(&mut g.world.roster).playerstate = PlayerState::Live;
     p.get_mut(&mut g.world.roster).refire = 0;
     p.get_mut(&mut g.world.roster).message = None;
     p.get_mut(&mut g.world.roster).damagecount = 0;
@@ -523,9 +524,9 @@ pub fn spawn_map_thing(g: &mut GameState, mthing: Mapthing) {
     if !g.rules.netgame && mthing.options as i32 & 16 != 0 {
         return;
     }
-    let bit: i32 = if g.rules.gameskill == SkBaby {
+    let bit: i32 = if g.rules.gameskill == Skill::Baby {
         1
-    } else if g.rules.gameskill == SkNightmare {
+    } else if g.rules.gameskill == Skill::Nightmare {
         4
     } else {
         1 << (g.rules.gameskill as i32 - 1)
@@ -550,7 +551,9 @@ pub fn spawn_map_thing(g: &mut GameState, mthing: Mapthing) {
     if g.rules.deathmatch != 0 && g.info.mobjinfo[kind].flags & MF_NOTDMATCH != 0 {
         return;
     }
-    if g.d_main.nomonsters && (kind == MtSkull || g.info.mobjinfo[kind].flags & MF_COUNTKILL != 0) {
+    if g.d_main.nomonsters
+        && (kind == MobjKind::Skull || g.info.mobjinfo[kind].flags & MF_COUNTKILL != 0)
+    {
         return;
     }
     let x: Fixed = Fixed((mthing.x as i32) << FRACBITS);
@@ -580,7 +583,7 @@ pub fn spawn_map_thing(g: &mut GameState, mthing: Mapthing) {
 #[allow(deprecated)]
 pub fn spawn_puff(g: &mut Sim, x: Fixed, y: Fixed, mut z: Fixed) {
     z += Fixed((p_random(g) - p_random(g)) << 10);
-    let th: MobjRef = spawn_mobj(g, x, y, z, MtPuff);
+    let th: MobjRef = spawn_mobj(g, x, y, z, MobjKind::Puff);
     g.world.thinkers.mobj_mut(th).momz = FRACUNIT;
     g.world.thinkers.mobj_mut(th).tics -= p_random(g) & 3;
     if g.world.thinkers.mobj(th).tics < 1 {
@@ -592,7 +595,7 @@ pub fn spawn_puff(g: &mut Sim, x: Fixed, y: Fixed, mut z: Fixed) {
 }
 pub fn spawn_blood(g: &mut Sim, x: Fixed, y: Fixed, mut z: Fixed, damage: i32) {
     z += Fixed((p_random(g) - p_random(g)) << 10);
-    let th: MobjRef = spawn_mobj(g, x, y, z, MtBlood);
+    let th: MobjRef = spawn_mobj(g, x, y, z, MobjKind::Blood);
     g.world.thinkers.mobj_mut(th).momz = FRACUNIT * 2;
     g.world.thinkers.mobj_mut(th).tics -= p_random(g) & 3;
     if g.world.thinkers.mobj(th).tics < 1 {
@@ -651,7 +654,7 @@ pub fn mobj_zero() -> Mobj {
         momy: Fixed(0),
         momz: Fixed(0),
         validcount: 0,
-        type_0: MtPlayer,
+        type_0: MobjKind::Player,
         info: InfoRef::NONE,
         tics: 0,
         state: StateRef::NONE,

@@ -730,7 +730,7 @@ pub fn draw_walls(g: &mut Overlay) {
                     draw_mline(g, &l, TSWALLCOLORS + g.ui.automap.lightlev);
                 }
             }
-        } else if g.world.roster.players[g.ui.automap.plr].powers[PwAllmap] != 0
+        } else if g.world.roster.players[g.ui.automap.plr].powers[PowerType::Allmap] != 0
             && g.world.level.lines[i].flags & LINE_NEVERSEE == 0
         {
             draw_mline(g, &l, GRAYS + 3);
@@ -842,7 +842,7 @@ pub fn draw_players(g: &mut GameState) {
         if !(g.rules.deathmatch != 0 && !g.demo.singledemo && p != g.ui.automap.plr)
             && !(!g.world.roster.playeringame[i])
         {
-            let color: i32 = if g.world.roster.players[p].powers[PwInvisibility] != 0 {
+            let color: i32 = if g.world.roster.players[p].powers[PowerType::Invisibility] != 0 {
                 246
             } else {
                 their_colors[their_color as usize]

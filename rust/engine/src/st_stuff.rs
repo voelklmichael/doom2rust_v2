@@ -42,10 +42,10 @@ pub fn refresh_background(g: &mut Overlay) {
 pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
     let _i: i32;
     if *ev == Event::AutomapEntered {
-        g.ui.status_bar.st_gamestate = AutomapState;
+        g.ui.status_bar.st_gamestate = StStateenum::AutomapState;
         g.ui.status_bar.st_firsttime = true;
     } else if let Event::KeyDown { typed, .. } = *ev {
-        if !g.rules.netgame && g.rules.gameskill != SkNightmare {
+        if !g.rules.netgame && g.rules.gameskill != Skill::Nightmare {
             if check_cheat(&mut g.ui.status_bar.cheat_god, typed) {
                 g.world.roster.players[g.ui.status_bar.plyr].cheats ^= CF_GODMODE;
                 if g.world.roster.players[g.ui.status_bar.plyr].cheats & CF_GODMODE != 0 {
@@ -97,7 +97,9 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                 let musnum: usize;
                 g.world.roster.players[g.ui.status_bar.plyr].message = Some("Music Change");
                 get_param(&g.ui.status_bar.cheat_mus, &mut buf);
-                if g.doomstat.gamemode == Commercial || g.doomstat.gameversion < ExeUltimate {
+                if g.doomstat.gamemode == GameMode::Commercial
+                    || g.doomstat.gameversion < GameVersion::Ultimate
+                {
                     let number = (buf[0] as i32 - '0' as i32) * 10 + buf[1] as i32 - '0' as i32;
                     // other characters give numbers that wrap to an invalid track
                     musnum = MUS_RUNNIN.wrapping_add((number - 1) as usize);
@@ -117,21 +119,21 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                         change_music(g, musnum, true);
                     }
                 }
-            } else if (if g.doomstat.gamemission == PackChex {
-                Doom
-            } else if g.doomstat.gamemission == PackHacx {
-                Doom2
+            } else if (if g.doomstat.gamemission == GameMission::PackChex {
+                GameMission::Doom
+            } else if g.doomstat.gamemission == GameMission::PackHacx {
+                GameMission::Doom2
             } else {
                 g.doomstat.gamemission
-            }) == Doom
+            }) == GameMission::Doom
                 && check_cheat(&mut g.ui.status_bar.cheat_noclip, typed)
-                || (if g.doomstat.gamemission == PackChex {
-                    Doom
-                } else if g.doomstat.gamemission == PackHacx {
-                    Doom2
+                || (if g.doomstat.gamemission == GameMission::PackChex {
+                    GameMission::Doom
+                } else if g.doomstat.gamemission == GameMission::PackHacx {
+                    GameMission::Doom2
                 } else {
                     g.doomstat.gamemission
-                }) != Doom
+                }) != GameMission::Doom
                     && check_cheat(&mut g.ui.status_bar.cheat_commercial_noclip, typed)
             {
                 g.world.roster.players[g.ui.status_bar.plyr].cheats ^= CF_NOCLIP;
@@ -144,19 +146,19 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                 }
             }
             const POWERS: [PowerType; 6] = [
-                PwInvulnerability,
-                PwStrength,
-                PwInvisibility,
-                PwIronfeet,
-                PwAllmap,
-                PwInfrared,
+                PowerType::Invulnerability,
+                PowerType::Strength,
+                PowerType::Invisibility,
+                PowerType::Ironfeet,
+                PowerType::Allmap,
+                PowerType::Infrared,
             ];
             for (i, &power) in POWERS.iter().enumerate() {
                 if check_cheat(&mut g.ui.status_bar.cheat_powerup[i], typed) {
                     if g.world.roster.players[g.ui.status_bar.plyr].powers[power] == 0 {
                         let player = PlayerRef::from_index(g.ui.status_bar.plyr);
                         give_power(&mut g.sim(), player, power);
-                    } else if power != PwStrength {
+                    } else if power != PowerType::Strength {
                         g.world.roster.players[g.ui.status_bar.plyr].powers[power] = 1;
                     } else {
                         g.world.roster.players[g.ui.status_bar.plyr].powers[power] = 0;
@@ -168,8 +170,9 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                 g.world.roster.players[g.ui.status_bar.plyr].message =
                     Some("inVuln, Str, Inviso, Rad, Allmap, or Lite-amp");
             } else if check_cheat(&mut g.ui.status_bar.cheat_choppers, typed) {
-                g.world.roster.players[g.ui.status_bar.plyr].weaponowned[WpChainsaw] = true;
-                g.world.roster.players[g.ui.status_bar.plyr].powers[PwInvulnerability] = 1;
+                g.world.roster.players[g.ui.status_bar.plyr].weaponowned[WeaponType::Chainsaw] =
+                    true;
+                g.world.roster.players[g.ui.status_bar.plyr].powers[PowerType::Invulnerability] = 1;
                 g.world.roster.players[g.ui.status_bar.plyr].message =
                     Some("... doesn't suck - GM");
             } else if check_cheat(&mut g.ui.status_bar.cheat_mypos, typed) {
@@ -198,7 +201,7 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
             let mut epsd: i32;
             let map: i32;
             get_param(&g.ui.status_bar.cheat_clev, &mut buf_1);
-            if g.doomstat.gamemode == Commercial {
+            if g.doomstat.gamemode == GameMode::Commercial {
                 epsd = 1;
                 map =
                     (buf_1[0_usize] as i32 - '0' as i32) * 10 + buf_1[1_usize] as i32 - '0' as i32;
@@ -206,7 +209,7 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                 epsd = buf_1[0_usize] as i32 - '0' as i32;
                 map = buf_1[1_usize] as i32 - '0' as i32;
             }
-            if g.doomstat.gameversion == ExeChex {
+            if g.doomstat.gameversion == GameVersion::Chex {
                 epsd = 1;
             }
             if epsd < 1 {
@@ -215,16 +218,16 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
             if map < 1 {
                 return false;
             }
-            if g.doomstat.gamemode == Retail && (epsd > 4 || map > 9) {
+            if g.doomstat.gamemode == GameMode::Retail && (epsd > 4 || map > 9) {
                 return false;
             }
-            if g.doomstat.gamemode == Registered && (epsd > 3 || map > 9) {
+            if g.doomstat.gamemode == GameMode::Registered && (epsd > 3 || map > 9) {
                 return false;
             }
-            if g.doomstat.gamemode == Shareware && (epsd > 1 || map > 9) {
+            if g.doomstat.gamemode == GameMode::Shareware && (epsd > 1 || map > 9) {
                 return false;
             }
-            if g.doomstat.gamemode == Commercial && (epsd > 1 || map > 40) {
+            if g.doomstat.gamemode == GameMode::Commercial && (epsd > 1 || map > 40) {
                 return false;
             }
             g.world.roster.players[g.ui.status_bar.plyr].message = Some("Changing Level...");
@@ -375,7 +378,7 @@ pub fn update_face_widget(g: &mut Overlay) {
     }
     if g.ui.status_bar.priority < 5
         && (g.world.roster.players[g.ui.status_bar.plyr].cheats & CF_GODMODE != 0
-            || g.world.roster.players[g.ui.status_bar.plyr].powers[PwInvulnerability] != 0)
+            || g.world.roster.players[g.ui.status_bar.plyr].powers[PowerType::Invulnerability] != 0)
     {
         g.ui.status_bar.priority = 4;
         g.ui.status_bar.st_faceindex = ST_GODFACE;
@@ -433,8 +436,9 @@ pub fn do_palette_stuff(g: &mut Overlay) {
     let mut palette: i32;
     let _pal: *mut Byte = ::core::ptr::null_mut::<Byte>();
     let mut cnt: i32 = g.world.roster.players[g.ui.status_bar.plyr].damagecount;
-    if g.world.roster.players[g.ui.status_bar.plyr].powers[PwStrength] != 0 {
-        let bzc: i32 = 12 - (g.world.roster.players[g.ui.status_bar.plyr].powers[PwStrength] >> 6);
+    if g.world.roster.players[g.ui.status_bar.plyr].powers[PowerType::Strength] != 0 {
+        let bzc: i32 =
+            12 - (g.world.roster.players[g.ui.status_bar.plyr].powers[PowerType::Strength] >> 6);
         if bzc > cnt {
             cnt = bzc;
         }
@@ -451,14 +455,14 @@ pub fn do_palette_stuff(g: &mut Overlay) {
             palette = NUMBONUSPALS - 1;
         }
         palette += STARTBONUSPALS;
-    } else if g.world.roster.players[g.ui.status_bar.plyr].powers[PwIronfeet] > 4 * 32
-        || g.world.roster.players[g.ui.status_bar.plyr].powers[PwIronfeet] & 8 != 0
+    } else if g.world.roster.players[g.ui.status_bar.plyr].powers[PowerType::Ironfeet] > 4 * 32
+        || g.world.roster.players[g.ui.status_bar.plyr].powers[PowerType::Ironfeet] & 8 != 0
     {
         palette = RADIATIONPAL;
     } else {
         palette = 0;
     }
-    if g.doomstat.gameversion == ExeChex
+    if g.doomstat.gameversion == GameVersion::Chex
         && (STARTREDPALS..STARTREDPALS + NUMREDPALS).contains(&palette)
     {
         palette = RADIATIONPAL;
@@ -583,8 +587,8 @@ pub fn st_init_data(g: &mut Overlay) {
     g.ui.status_bar.st_firsttime = true;
     g.ui.status_bar.plyr = g.rules.consoleplayer;
     g.ui.status_bar.st_clock = 0_u32;
-    g.ui.status_bar.st_chatstate = StartChatState;
-    g.ui.status_bar.st_gamestate = FirstPersonState;
+    g.ui.status_bar.st_chatstate = StChatstateenum::State;
+    g.ui.status_bar.st_gamestate = StStateenum::FirstPersonState;
     g.ui.status_bar.st_statusbaron = true;
     g.ui.status_bar.st_chat = false;
     g.ui.status_bar.st_oldchat = g.ui.status_bar.st_chat;
@@ -948,8 +952,8 @@ impl StatusBarState {
             lu_palette: 0,
             st_clock: 0,
             st_msgcounter: 0,
-            st_chatstate: StartChatState,
-            st_gamestate: AutomapState,
+            st_chatstate: StChatstateenum::State,
+            st_gamestate: StStateenum::AutomapState,
             st_statusbaron: false,
             st_chat: false,
             st_oldchat: false,
@@ -1077,13 +1081,11 @@ pub enum StStateenum {
     FirstPersonState = 1,
 }
 impl StStateenum {}
-pub use StStateenum::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum StChatstateenum {
-    StartChatState = 0,
+    State = 0,
 }
 impl StChatstateenum {}
-pub use StChatstateenum::*;
 pub const DEH_DEFAULT_GOD_MODE_HEALTH: i32 = 100;
 pub const DEH_DEFAULT_IDFA_ARMOR: i32 = 200;
 pub const DEH_DEFAULT_IDFA_ARMOR_CLASS: i32 = 2;

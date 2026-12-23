@@ -14,7 +14,7 @@ pub struct GameRules {
 impl GameRules {
     pub const fn new() -> Self {
         Self {
-            gameskill: SkBaby,
+            gameskill: Skill::Baby,
             respawnmonsters: false,
             gameepisode: 0,
             gamemap: 0,

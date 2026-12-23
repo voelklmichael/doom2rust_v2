@@ -517,7 +517,7 @@ pub fn m_save_game(g: &mut GameState, _choice: usize) {
         );
         return;
     }
-    if g.g_game.gamestate != GsLevel {
+    if g.g_game.gamestate != GameStateKind::Level {
         return;
     }
     setup_next_menu(g, MENU_SAVE);
@@ -536,7 +536,7 @@ pub fn quick_save(g: &mut GameState) {
         start_sound_no_origin(g, SFX_OOF);
         return;
     }
-    if g.g_game.gamestate != GsLevel {
+    if g.g_game.gamestate != GameStateKind::Level {
         return;
     }
     let QuickSlot::Slot(slot) = g.ui.menu.quick_save_slot else {
@@ -597,8 +597,12 @@ pub fn draw_read_this1(g: &mut GameState) {
     let mut skully: i32 = 175;
     g.ui.menu.inhelpscreens = true;
     match g.doomstat.gameversion {
-        ExeDoom1_666 | ExeDoom1_7 | ExeDoom1_8 | ExeDoom1_9 | ExeHacx => {
-            if g.doomstat.gamemode == Commercial {
+        GameVersion::Doom1_666
+        | GameVersion::Doom1_7
+        | GameVersion::Doom1_8
+        | GameVersion::Doom1_9
+        | GameVersion::Hacx => {
+            if g.doomstat.gamemode == GameMode::Commercial {
                 lumpname = "HELP";
                 skullx = 330;
                 skully = 165;
@@ -608,10 +612,10 @@ pub fn draw_read_this1(g: &mut GameState) {
                 skully = 185;
             }
         }
-        ExeUltimate | ExeChex => {
+        GameVersion::Ultimate | GameVersion::Chex => {
             lumpname = "HELP1";
         }
-        ExeFinal | ExeFinal2 => {
+        GameVersion::Final | GameVersion::Final2 => {
             lumpname = "HELP";
         }
         _ => {
@@ -691,7 +695,7 @@ pub fn new_game(g: &mut GameState, _choice: usize) {
         );
         return;
     }
-    if g.doomstat.gamemode == Commercial || g.doomstat.gameversion == ExeChex {
+    if g.doomstat.gamemode == GameMode::Commercial || g.doomstat.gameversion == GameVersion::Chex {
         setup_next_menu(g, MENU_NEW);
     } else {
         setup_next_menu(g, MENU_EPI);
@@ -701,12 +705,18 @@ pub fn draw_episode(g: &mut GameState) {
     draw_patch_direct(g, 54, 38, w_patch(&g.w_wad, "M_EPISOD"));
 }
 /// The skills in the order of the "new game" menu.
-const MENU_SKILLS: [Skill; 5] = [SkBaby, SkEasy, SkMedium, SkHard, SkNightmare];
+const MENU_SKILLS: [Skill; 5] = [
+    Skill::Baby,
+    Skill::Easy,
+    Skill::Medium,
+    Skill::Hard,
+    Skill::Nightmare,
+];
 pub fn verify_nightmare(g: &mut GameState, key: u8) {
     if key != crate::m_controls::KEY_MENU_CONFIRM {
         return;
     }
-    defered_init_new(g, SkNightmare, g.ui.menu.epi + 1, 1);
+    defered_init_new(g, Skill::Nightmare, g.ui.menu.epi + 1, 1);
     clear_menus(g);
 }
 pub fn choose_skill(g: &mut GameState, choice: usize) {
@@ -723,12 +733,12 @@ pub fn choose_skill(g: &mut GameState, choice: usize) {
     clear_menus(g);
 }
 pub fn m_episode(g: &mut GameState, choice: usize) {
-    if g.doomstat.gamemode == Shareware && choice != 0 {
+    if g.doomstat.gamemode == GameMode::Shareware && choice != 0 {
         start_message(g, "this is the shareware version of doom.\n\nyou need to order the entire trilogy.\n\npress a key.", None, false);
         setup_next_menu(g, MENU_READ1);
         return;
     }
-    if g.doomstat.gamemode == Registered && choice > 2 {
+    if g.doomstat.gamemode == GameMode::Registered && choice > 2 {
         host_eprintln!(g, "M_Episode: 4th episode requires UltimateDOOM");
     }
     g.ui.menu.epi = choice;
@@ -803,7 +813,8 @@ pub fn read_this(g: &mut GameState, _choice: usize) {
     setup_next_menu(g, MENU_READ1);
 }
 pub fn read_this2(g: &mut GameState, _choice: usize) {
-    if g.doomstat.gameversion <= ExeDoom1_9 && g.doomstat.gamemode != Commercial {
+    if g.doomstat.gameversion <= GameVersion::Doom1_9 && g.doomstat.gamemode != GameMode::Commercial
+    {
         setup_next_menu(g, MENU_READ2);
     } else {
         finish_read_this(g, 0);
@@ -817,7 +828,7 @@ pub fn quit_response(g: &mut GameState, key: u8) {
         return;
     }
     if !g.rules.netgame {
-        if g.doomstat.gamemode == Commercial {
+        if g.doomstat.gamemode == GameMode::Commercial {
             start_sound_no_origin(g, QUITSOUNDS2[(g.d_loop.gametic >> 2 & 7) as usize]);
         } else {
             start_sound_no_origin(g, QUITSOUNDS[(g.d_loop.gametic >> 2 & 7) as usize]);
@@ -826,13 +837,13 @@ pub fn quit_response(g: &mut GameState, key: u8) {
     i_quit(g);
 }
 fn select_end_message(g: &mut GameState) -> &'static str {
-    let endmsg: &[&'static str; 8] = if (if g.doomstat.gamemission == PackChex {
-        Doom
-    } else if g.doomstat.gamemission == PackHacx {
-        Doom2
+    let endmsg: &[&'static str; 8] = if (if g.doomstat.gamemission == GameMission::PackChex {
+        GameMission::Doom
+    } else if g.doomstat.gamemission == GameMission::PackHacx {
+        GameMission::Doom2
     } else {
         g.doomstat.gamemission
-    }) == Doom
+    }) == GameMission::Doom
     {
         &crate::dstrings::DOOM1_ENDMSG
     } else {
@@ -1145,7 +1156,7 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
             return true;
         } else if key == crate::m_controls::KEY_MENU_HELP {
             start_control_panel(g);
-            if g.doomstat.gamemode == Retail {
+            if g.doomstat.gamemode == GameMode::Retail {
                 g.ui.menu.current_menu = MENU_READ2;
             } else {
                 g.ui.menu.current_menu = MENU_READ1;
@@ -1401,16 +1412,16 @@ pub fn m_init(g: &mut GameState) {
     g.ui.menu.message_last_menu_active = g.ui.menu.menuactive as i32;
     g.ui.menu.quick_save_slot = QuickSlot::Unset;
     match g.doomstat.gamemode {
-        Commercial => {
+        GameMode::Commercial => {
             g.ui.menu.menus[MENU_MAIN].items[READTHIS] = g.ui.menu.menus[MENU_MAIN].items[QUITDOOM];
             g.ui.menu.menus[MENU_MAIN].numitems -= 1;
             g.ui.menu.menus[MENU_MAIN].y += 8;
             g.ui.menu.menus[MENU_NEW].prev_menu = Some(MENU_MAIN);
         }
-        Shareware => {}
+        GameMode::Shareware => {}
         _ => {}
     }
-    if g.doomstat.gameversion < ExeUltimate {
+    if g.doomstat.gameversion < GameVersion::Ultimate {
         g.ui.menu.menus[MENU_EPI].numitems -= 1;
     }
 }

@@ -13,9 +13,9 @@ use crate::sim::Sim;
 use crate::types::*;
 pub fn init_switch_list(g: &mut Sim) {
     let mut episode: i32 = 1;
-    if g.doomstat.gamemode == Registered || g.doomstat.gamemode == Retail {
+    if g.doomstat.gamemode == GameMode::Registered || g.doomstat.gamemode == GameMode::Retail {
         episode = 2;
-    } else if g.doomstat.gamemode == Commercial {
+    } else if g.doomstat.gamemode == GameMode::Commercial {
         episode = 3;
     }
     let mut index: i32 = 0;
@@ -88,7 +88,7 @@ pub fn change_switch_texture(g: &mut Sim, line: LineRef, use_again: i32) {
                 start_button(
                     g,
                     line,
-                    Upper,
+                    Bwhere::Upper,
                     g.world.switches.switchlist[i as usize],
                     BUTTONTIME,
                 );
@@ -105,7 +105,7 @@ pub fn change_switch_texture(g: &mut Sim, line: LineRef, use_again: i32) {
                 start_button(
                     g,
                     line,
-                    Middle,
+                    Bwhere::Middle,
                     g.world.switches.switchlist[i as usize],
                     BUTTONTIME,
                 );
@@ -122,7 +122,7 @@ pub fn change_switch_texture(g: &mut Sim, line: LineRef, use_again: i32) {
                 start_button(
                     g,
                     line,
-                    Lower,
+                    Bwhere::Lower,
                     g.world.switches.switchlist[i as usize],
                     BUTTONTIME,
                 );
@@ -171,53 +171,59 @@ pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -
             change_switch_texture(g, line, 1);
             return true;
         }
-        133 | 135 | 137 => (ev_do_locked_door(g, line, VldBlazeOpen, thing), 0),
-        99 | 134 | 136 => (ev_do_locked_door(g, line, VldBlazeOpen, thing), 1),
+        133 | 135 | 137 => (ev_do_locked_door(g, line, DoorKind::BlazeOpen, thing), 0),
+        99 | 134 | 136 => (ev_do_locked_door(g, line, DoorKind::BlazeOpen, thing), 1),
         // used once
-        7 => (ev_build_stairs(g, line, Build8), 0),
+        7 => (ev_build_stairs(g, line, Stair::Build8), 0),
         9 => (ev_do_donut(g, line), 0),
-        14 => (ev_do_plat(g, line, RaiseAndChange, 32), 0),
-        15 => (ev_do_plat(g, line, RaiseAndChange, 24), 0),
-        18 => (ev_do_floor(g, line, RaiseFloorToNearest), 0),
-        20 => (ev_do_plat(g, line, RaiseToNearestAndChange, 0), 0),
-        21 => (ev_do_plat(g, line, DownWaitUpStay, 0), 0),
-        23 => (ev_do_floor(g, line, LowerFloorToLowest), 0),
-        29 => (ev_do_door(g, line, VldNormal), 0),
-        41 => (ev_do_ceiling(g, line, LowerToFloor), 0),
-        49 => (ev_do_ceiling(g, line, CrushAndRaise), 0),
-        50 => (ev_do_door(g, line, VldClose), 0),
-        55 => (ev_do_floor(g, line, RaiseFloorCrush), 0),
-        71 => (ev_do_floor(g, line, TurboLower), 0),
-        101 => (ev_do_floor(g, line, RaiseFloor), 0),
-        102 => (ev_do_floor(g, line, LowerFloor), 0),
-        103 => (ev_do_door(g, line, VldOpen), 0),
-        111 => (ev_do_door(g, line, VldBlazeRaise), 0),
-        112 => (ev_do_door(g, line, VldBlazeOpen), 0),
-        113 => (ev_do_door(g, line, VldBlazeClose), 0),
-        122 => (ev_do_plat(g, line, BlazeDwus, 0), 0),
-        127 => (ev_build_stairs(g, line, Turbo16), 0),
-        131 => (ev_do_floor(g, line, RaiseFloorTurbo), 0),
-        140 => (ev_do_floor(g, line, RaiseFloor512), 0),
+        14 => (ev_do_plat(g, line, PlatAction::RaiseAndChange, 32), 0),
+        15 => (ev_do_plat(g, line, PlatAction::RaiseAndChange, 24), 0),
+        18 => (ev_do_floor(g, line, FloorKind::RaiseFloorToNearest), 0),
+        20 => (
+            ev_do_plat(g, line, PlatAction::RaiseToNearestAndChange, 0),
+            0,
+        ),
+        21 => (ev_do_plat(g, line, PlatAction::DownWaitUpStay, 0), 0),
+        23 => (ev_do_floor(g, line, FloorKind::LowerFloorToLowest), 0),
+        29 => (ev_do_door(g, line, DoorKind::Normal), 0),
+        41 => (ev_do_ceiling(g, line, CeilingKind::LowerToFloor), 0),
+        49 => (ev_do_ceiling(g, line, CeilingKind::CrushAndRaise), 0),
+        50 => (ev_do_door(g, line, DoorKind::Close), 0),
+        55 => (ev_do_floor(g, line, FloorKind::RaiseFloorCrush), 0),
+        71 => (ev_do_floor(g, line, FloorKind::TurboLower), 0),
+        101 => (ev_do_floor(g, line, FloorKind::RaiseFloor), 0),
+        102 => (ev_do_floor(g, line, FloorKind::LowerFloor), 0),
+        103 => (ev_do_door(g, line, DoorKind::Open), 0),
+        111 => (ev_do_door(g, line, DoorKind::BlazeRaise), 0),
+        112 => (ev_do_door(g, line, DoorKind::BlazeOpen), 0),
+        113 => (ev_do_door(g, line, DoorKind::BlazeClose), 0),
+        122 => (ev_do_plat(g, line, PlatAction::BlazeDwus, 0), 0),
+        127 => (ev_build_stairs(g, line, Stair::Turbo16), 0),
+        131 => (ev_do_floor(g, line, FloorKind::RaiseFloorTurbo), 0),
+        140 => (ev_do_floor(g, line, FloorKind::RaiseFloor512), 0),
         // buttons
-        42 => (ev_do_door(g, line, VldClose), 1),
-        43 => (ev_do_ceiling(g, line, LowerToFloor), 1),
-        45 => (ev_do_floor(g, line, LowerFloor), 1),
-        60 => (ev_do_floor(g, line, LowerFloorToLowest), 1),
-        61 => (ev_do_door(g, line, VldOpen), 1),
-        62 => (ev_do_plat(g, line, DownWaitUpStay, 1), 1),
-        63 => (ev_do_door(g, line, VldNormal), 1),
-        64 => (ev_do_floor(g, line, RaiseFloor), 1),
-        65 => (ev_do_floor(g, line, RaiseFloorCrush), 1),
-        66 => (ev_do_plat(g, line, RaiseAndChange, 24), 1),
-        67 => (ev_do_plat(g, line, RaiseAndChange, 32), 1),
-        68 => (ev_do_plat(g, line, RaiseToNearestAndChange, 0), 1),
-        69 => (ev_do_floor(g, line, RaiseFloorToNearest), 1),
-        70 => (ev_do_floor(g, line, TurboLower), 1),
-        114 => (ev_do_door(g, line, VldBlazeRaise), 1),
-        115 => (ev_do_door(g, line, VldBlazeOpen), 1),
-        116 => (ev_do_door(g, line, VldBlazeClose), 1),
-        123 => (ev_do_plat(g, line, BlazeDwus, 0), 1),
-        132 => (ev_do_floor(g, line, RaiseFloorTurbo), 1),
+        42 => (ev_do_door(g, line, DoorKind::Close), 1),
+        43 => (ev_do_ceiling(g, line, CeilingKind::LowerToFloor), 1),
+        45 => (ev_do_floor(g, line, FloorKind::LowerFloor), 1),
+        60 => (ev_do_floor(g, line, FloorKind::LowerFloorToLowest), 1),
+        61 => (ev_do_door(g, line, DoorKind::Open), 1),
+        62 => (ev_do_plat(g, line, PlatAction::DownWaitUpStay, 1), 1),
+        63 => (ev_do_door(g, line, DoorKind::Normal), 1),
+        64 => (ev_do_floor(g, line, FloorKind::RaiseFloor), 1),
+        65 => (ev_do_floor(g, line, FloorKind::RaiseFloorCrush), 1),
+        66 => (ev_do_plat(g, line, PlatAction::RaiseAndChange, 24), 1),
+        67 => (ev_do_plat(g, line, PlatAction::RaiseAndChange, 32), 1),
+        68 => (
+            ev_do_plat(g, line, PlatAction::RaiseToNearestAndChange, 0),
+            1,
+        ),
+        69 => (ev_do_floor(g, line, FloorKind::RaiseFloorToNearest), 1),
+        70 => (ev_do_floor(g, line, FloorKind::TurboLower), 1),
+        114 => (ev_do_door(g, line, DoorKind::BlazeRaise), 1),
+        115 => (ev_do_door(g, line, DoorKind::BlazeOpen), 1),
+        116 => (ev_do_door(g, line, DoorKind::BlazeClose), 1),
+        123 => (ev_do_plat(g, line, PlatAction::BlazeDwus, 0), 1),
+        132 => (ev_do_floor(g, line, FloorKind::RaiseFloorTurbo), 1),
         _ => return true,
     };
     if worked != 0 {
@@ -238,7 +244,7 @@ impl Switches {
             numswitches: 0,
             buttonlist: [Button {
                 line: LineRef::NONE,
-                where_0: Upper,
+                where_0: Bwhere::Upper,
                 btexture: 0,
                 btimer: 0,
                 soundorg: SoundOrigin::None,

@@ -16,7 +16,7 @@ pub extern "C" fn oracle_state_hash(g: &mut GameState) -> u64 {
     mix(&mut h, g.world.thinkers.leveltime as u32);
     mix(&mut h, g.m_random.prndindex as u32);
     mix(&mut h, g.m_random.rndindex as u32);
-    if g.g_game.gamestate != GsLevel {
+    if g.g_game.gamestate != GameStateKind::Level {
         return h;
     }
     // Number of live mobjs only (not the walk over them).

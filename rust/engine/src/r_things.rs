@@ -447,8 +447,8 @@ pub fn draw_p_sprite(s: &mut Scene, psp_index: usize) {
         vis.startfrac += vis.xiscale * (vis.x1 - x1);
     }
     vis.patch = lump;
-    if s.roster.players[s.view.main.viewplayer].powers[PwInvisibility] > 4 * 32
-        || s.roster.players[s.view.main.viewplayer].powers[PwInvisibility] & 8 != 0
+    if s.roster.players[s.view.main.viewplayer].powers[PowerType::Invisibility] > 4 * 32
+        || s.roster.players[s.view.main.viewplayer].powers[PowerType::Invisibility] & 8 != 0
     {
         vis.colormap = CM_NULL;
     } else if s.view.main.fixedcolormap != CM_NULL {
