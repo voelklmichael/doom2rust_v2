@@ -88,7 +88,7 @@ fn stomp_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
     if thing == clip.thing {
         return true;
     }
-    if g.world.thinkers.mobj(clip.thing).player.is_none() && g.g_game.gamemap != 30 {
+    if g.world.thinkers.mobj(clip.thing).player.is_none() && g.rules.gamemap != 30 {
         return false;
     }
     {

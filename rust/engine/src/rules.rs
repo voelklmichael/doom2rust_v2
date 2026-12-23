@@ -1,0 +1,27 @@
+//! What kind of game is being played: map, skill and multiplayer settings.
+use crate::types::*;
+
+pub struct GameRules {
+    pub gameskill: skill_t,
+    pub respawnmonsters: bool,
+    pub gameepisode: i32,
+    pub gamemap: i32,
+    pub netgame: bool,
+    pub deathmatch: i32,
+    pub timelimit: i32,
+    pub consoleplayer: usize,
+}
+impl GameRules {
+    pub const fn new() -> Self {
+        Self {
+            gameskill: sk_baby,
+            respawnmonsters: false,
+            gameepisode: 0,
+            gamemap: 0,
+            netgame: false,
+            deathmatch: 0,
+            timelimit: 0,
+            consoleplayer: 0,
+        }
+    }
+}

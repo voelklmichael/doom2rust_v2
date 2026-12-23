@@ -11,8 +11,8 @@ fn mix(h: &mut u64, v: u32) {
 pub extern "C" fn Oracle_StateHash(g: &mut GameState) -> u64 {
     let mut h: u64 = 1469598103934665603;
     mix(&mut h, g.g_game.gamestate as i32 as u32);
-    mix(&mut h, g.g_game.gamemap as u32);
-    mix(&mut h, g.g_game.gameepisode as u32);
+    mix(&mut h, g.rules.gamemap as u32);
+    mix(&mut h, g.rules.gameepisode as u32);
     mix(&mut h, g.world.thinkers.leveltime as u32);
     mix(&mut h, g.m_random.prndindex as u32);
     mix(&mut h, g.m_random.rndindex as u32);

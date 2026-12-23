@@ -1205,9 +1205,9 @@ pub fn WI_Ticker(g: &mut GameState) {
     WI_checkForAccelerate(g);
     match g.ui.intermission.state {
         0 => {
-            if g.g_game.deathmatch != 0 {
+            if g.rules.deathmatch != 0 {
                 WI_updateDeathmatchStats(g);
-            } else if g.g_game.netgame {
+            } else if g.rules.netgame {
                 WI_updateNetgameStats(g);
             } else {
                 WI_updateStats(g);
@@ -1274,8 +1274,8 @@ fn WI_loadUnloadData(g: &mut GameState, load: bool) {
     g.ui.intermission.secret = wi_patch(g, load, "WIOSTS");
     g.ui.intermission.sp_secret = wi_patch(g, load, "WISCRT2");
     let items = if W_CheckNumForName(&mut g.sim(), "WIOBJ") >= 0
-        && g.g_game.netgame
-        && g.g_game.deathmatch == 0
+        && g.rules.netgame
+        && g.rules.deathmatch == 0
     {
         "WIOBJ"
     } else {
@@ -1322,9 +1322,9 @@ pub fn WI_loadData(g: &mut GameState) {
 pub fn WI_Drawer(g: &mut GameState) {
     match g.ui.intermission.state {
         0 => {
-            if g.g_game.deathmatch != 0 {
+            if g.rules.deathmatch != 0 {
                 WI_drawDeathmatchStats(g);
-            } else if g.g_game.netgame {
+            } else if g.rules.netgame {
                 WI_drawNetgameStats(g);
             } else {
                 WI_drawStats(g);
@@ -1361,9 +1361,9 @@ pub fn WI_initVariables(g: &mut GameState) {
 pub fn WI_Start(g: &mut GameState) {
     WI_initVariables(g);
     WI_loadData(g);
-    if g.g_game.deathmatch != 0 {
+    if g.rules.deathmatch != 0 {
         WI_initDeathmatchStats(g);
-    } else if g.g_game.netgame {
+    } else if g.rules.netgame {
         WI_initNetgameStats(g);
     } else {
         WI_initStats(g);

@@ -3,20 +3,22 @@
 use crate::d_loop::DLoopState;
 use crate::d_main::DMainState;
 use crate::doomstat::DoomstatState;
-use crate::g_game::GGameState;
 use crate::game::GameState;
 use crate::info::InfoState;
 use crate::m_random::MRandomState;
 use crate::prelude::Box;
 use crate::r_data::RDataState;
 use crate::r_sky::RSkyState;
+use crate::requests::Requests;
+use crate::rules::GameRules;
 use crate::s_sound::SSoundState;
 use crate::sounds::SoundsState;
 use crate::w_wad::WWadState;
 
 pub struct Sim<'a> {
     pub world: &'a mut crate::world::World,
-    pub g_game: &'a mut GGameState,
+    pub rules: &'a GameRules,
+    pub requests: &'a mut Requests,
     pub m_random: &'a mut MRandomState,
     pub info: &'a mut InfoState,
     pub doomstat: &'a mut DoomstatState,
@@ -34,7 +36,8 @@ impl GameState {
     pub fn sim(&mut self) -> Sim<'_> {
         Sim {
             world: &mut self.world,
-            g_game: &mut self.g_game,
+            rules: &self.rules,
+            requests: &mut self.requests,
             m_random: &mut self.m_random,
             info: &mut self.info,
             doomstat: &mut self.doomstat,

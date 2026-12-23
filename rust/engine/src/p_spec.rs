@@ -774,9 +774,9 @@ pub fn EV_DoDonut(g: &mut Sim, line: LineRef) -> i32 {
 pub fn P_SpawnSpecials(g: &mut Sim) {
     let mut sector: SectorRef;
     let mut i: i32;
-    if g.g_game.timelimit > 0 && g.g_game.deathmatch != 0 {
+    if g.rules.timelimit > 0 && g.rules.deathmatch != 0 {
         g.world.specials.levelTimer = true;
-        g.world.specials.levelTimeCount = g.g_game.timelimit * 60 * TICRATE;
+        g.world.specials.levelTimeCount = g.rules.timelimit * 60 * TICRATE;
     } else {
         g.world.specials.levelTimer = false;
     }

@@ -538,15 +538,15 @@ pub fn P_WriteSaveGameHeader(g: &mut GameState, description: &str) {
         saveg_write8(g, name[i]);
     }
     {
-        let __a0 = g.g_game.gameskill as byte;
+        let __a0 = g.rules.gameskill as byte;
         saveg_write8(g, __a0);
     };
     {
-        let __a0 = g.g_game.gameepisode as byte;
+        let __a0 = g.rules.gameepisode as byte;
         saveg_write8(g, __a0);
     };
     {
-        let __a0 = g.g_game.gamemap as byte;
+        let __a0 = g.rules.gamemap as byte;
         saveg_write8(g, __a0);
     };
     for i in 0..MAXPLAYERS {
@@ -580,9 +580,9 @@ pub fn P_ReadSaveGameHeader(g: &mut GameState) -> bool {
     if read_vcheck != vcheck {
         return false;
     }
-    g.g_game.gameskill = skill_t::from_i32(saveg_read8(g) as i32);
-    g.g_game.gameepisode = saveg_read8(g) as i32;
-    g.g_game.gamemap = saveg_read8(g) as i32;
+    g.rules.gameskill = skill_t::from_i32(saveg_read8(g) as i32);
+    g.rules.gameepisode = saveg_read8(g) as i32;
+    g.rules.gamemap = saveg_read8(g) as i32;
     for i in 0..MAXPLAYERS {
         g.world.roster.playeringame[i] = (saveg_read8(g)) != 0;
     }

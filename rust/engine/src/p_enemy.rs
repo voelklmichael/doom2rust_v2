@@ -493,7 +493,7 @@ pub fn A_Chase(g: &mut Sim, actor: MobjRef) {
     }
     if g.world.thinkers.mobj(actor).flags & MF_JUSTATTACKED != 0 {
         g.world.thinkers.mobj_mut(actor).flags &= !(MF_JUSTATTACKED);
-        if g.g_game.gameskill != sk_nightmare && !g.d_main.fastparm {
+        if g.rules.gameskill != sk_nightmare && !g.d_main.fastparm {
             P_NewChaseDir(g, actor);
         }
         return;
@@ -515,7 +515,7 @@ pub fn A_Chase(g: &mut Sim, actor: MobjRef) {
         return;
     }
     if g.world.thinkers.mobj(actor).info.get(&g.info).missilestate != 0
-        && !(g.g_game.gameskill < sk_nightmare
+        && !(g.rules.gameskill < sk_nightmare
             && !g.d_main.fastparm
             && g.world.thinkers.mobj(actor).movecount != 0)
         && !(!P_CheckMissileRange(g, actor))
@@ -528,7 +528,7 @@ pub fn A_Chase(g: &mut Sim, actor: MobjRef) {
         g.world.thinkers.mobj_mut(actor).flags |= MF_JUSTATTACKED;
         return;
     }
-    if g.g_game.netgame
+    if g.rules.netgame
         && g.world.thinkers.mobj(actor).threshold == 0
         && !P_CheckSight(g, actor, g.world.thinkers.mobj(actor).target)
         && P_LookForPlayers(g, actor, true)
@@ -1230,23 +1230,23 @@ pub fn A_Explode(g: &mut Sim, thingy: MobjRef) {
 }
 fn CheckBossEnd(g: &mut Sim, motype: mobjtype_t) -> bool {
     if g.doomstat.gameversion < exe_ultimate {
-        if g.g_game.gamemap != 8 {
+        if g.rules.gamemap != 8 {
             return false;
         }
-        if motype == MT_BRUISER as i32 as u32 && g.g_game.gameepisode != 1 {
+        if motype == MT_BRUISER as i32 as u32 && g.rules.gameepisode != 1 {
             return false;
         }
         true
     } else {
-        match g.g_game.gameepisode {
-            1 => g.g_game.gamemap == 8 && motype == MT_BRUISER as i32 as u32,
-            2 => g.g_game.gamemap == 8 && motype == MT_CYBORG as i32 as u32,
-            3 => g.g_game.gamemap == 8 && motype == MT_SPIDER as i32 as u32,
+        match g.rules.gameepisode {
+            1 => g.rules.gamemap == 8 && motype == MT_BRUISER as i32 as u32,
+            2 => g.rules.gamemap == 8 && motype == MT_CYBORG as i32 as u32,
+            3 => g.rules.gamemap == 8 && motype == MT_SPIDER as i32 as u32,
             4 => {
-                g.g_game.gamemap == 6 && motype == MT_CYBORG as i32 as u32
-                    || g.g_game.gamemap == 8 && motype == MT_SPIDER as i32 as u32
+                g.rules.gamemap == 6 && motype == MT_CYBORG as i32 as u32
+                    || g.rules.gamemap == 8 && motype == MT_SPIDER as i32 as u32
             }
-            _ => g.g_game.gamemap == 8,
+            _ => g.rules.gamemap == 8,
         }
     }
 }
@@ -1269,7 +1269,7 @@ pub fn A_BossDeath(g: &mut Sim, mo: MobjRef) {
         validcount: 0,
     };
     if g.doomstat.gamemode == commercial {
-        if g.g_game.gamemap != 7 {
+        if g.rules.gamemap != 7 {
             return;
         }
         if g.world.thinkers.mobj(mo).type_0 != MT_FATSO as i32 as u32
@@ -1303,7 +1303,7 @@ pub fn A_BossDeath(g: &mut Sim, mo: MobjRef) {
         }
     }
     if g.doomstat.gamemode == commercial {
-        if g.g_game.gamemap == 7 {
+        if g.rules.gamemap == 7 {
             if g.world.thinkers.mobj(mo).type_0 == MT_FATSO as i32 as u32 {
                 junk.tag = 666_i16;
                 {
@@ -1322,7 +1322,7 @@ pub fn A_BossDeath(g: &mut Sim, mo: MobjRef) {
             }
         }
     } else {
-        match g.g_game.gameepisode {
+        match g.rules.gameepisode {
             1 => {
                 junk.tag = 666_i16;
                 {
@@ -1331,7 +1331,7 @@ pub fn A_BossDeath(g: &mut Sim, mo: MobjRef) {
                 }
                 return;
             }
-            4 => match g.g_game.gamemap {
+            4 => match g.rules.gamemap {
                 6 => {
                     junk.tag = 666_i16;
                     {
@@ -1451,7 +1451,7 @@ pub fn A_BrainDie(g: &mut Sim, _mo: MobjRef) {
 }
 pub fn A_BrainSpit(g: &mut Sim, mo: MobjRef) {
     g.world.monsters.easy ^= 1;
-    if g.g_game.gameskill <= sk_easy && g.world.monsters.easy == 0 {
+    if g.rules.gameskill <= sk_easy && g.world.monsters.easy == 0 {
         return;
     }
     let targ: MobjRef = g.world.monsters.braintargets[g.world.monsters.braintargeton as usize];

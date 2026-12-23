@@ -22,7 +22,7 @@ pub fn P_GiveAmmo(g: &mut Sim, player: PlayerRef, ammo: ammotype_t, mut num: i32
     } else {
         num = CLIPAMMO[ammo] / 2;
     }
-    if g.g_game.gameskill == sk_baby || g.g_game.gameskill == sk_nightmare {
+    if g.rules.gameskill == sk_baby || g.rules.gameskill == sk_nightmare {
         num <<= 1;
     }
     let oldammo: i32 = player.get(&g.world.roster).ammo[ammo];
@@ -72,13 +72,13 @@ pub fn P_GiveAmmo(g: &mut Sim, player: PlayerRef, ammo: ammotype_t, mut num: i32
 pub fn P_GiveWeapon(g: &mut Sim, player: PlayerRef, weapon: weapontype_t, dropped: bool) -> bool {
     let gaveammo: bool;
     let gaveweapon: bool;
-    if g.g_game.netgame && g.g_game.deathmatch != 2 && !dropped {
+    if g.rules.netgame && g.rules.deathmatch != 2 && !dropped {
         if player.get(&g.world.roster).weaponowned[weapon] {
             return false;
         }
         player.get_mut(&mut g.world.roster).bonuscount += BONUSADD;
         player.get_mut(&mut g.world.roster).weaponowned[weapon] = true;
-        if g.g_game.deathmatch != 0 {
+        if g.rules.deathmatch != 0 {
             {
                 let __a1 = crate::d_items::WEAPONINFO[weapon].ammo;
                 P_GiveAmmo(g, player, __a1, 5);
@@ -90,7 +90,7 @@ pub fn P_GiveWeapon(g: &mut Sim, player: PlayerRef, weapon: weapontype_t, droppe
             };
         }
         player.get_mut(&mut g.world.roster).pendingweapon = weapon;
-        if player == PlayerRef::from_index(g.g_game.consoleplayer as i64) {
+        if player == PlayerRef::from_index(g.rules.consoleplayer as i64) {
             S_StartSound(g, SoundOrigin::None, sfx_wpnup);
         }
         return false;
@@ -256,7 +256,7 @@ pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
                 player.get_mut(&mut g.world.roster).message = Some("Picked up a blue keycard.");
             }
             P_GiveCard(g, player, it_bluecard);
-            if !(!g.g_game.netgame) {
+            if !(!g.rules.netgame) {
                 return;
             }
         }
@@ -265,7 +265,7 @@ pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
                 player.get_mut(&mut g.world.roster).message = Some("Picked up a yellow keycard.");
             }
             P_GiveCard(g, player, it_yellowcard);
-            if !(!g.g_game.netgame) {
+            if !(!g.rules.netgame) {
                 return;
             }
         }
@@ -274,7 +274,7 @@ pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
                 player.get_mut(&mut g.world.roster).message = Some("Picked up a red keycard.");
             }
             P_GiveCard(g, player, it_redcard);
-            if !(!g.g_game.netgame) {
+            if !(!g.rules.netgame) {
                 return;
             }
         }
@@ -283,7 +283,7 @@ pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
                 player.get_mut(&mut g.world.roster).message = Some("Picked up a blue skull key.");
             }
             P_GiveCard(g, player, it_blueskull);
-            if !(!g.g_game.netgame) {
+            if !(!g.rules.netgame) {
                 return;
             }
         }
@@ -292,7 +292,7 @@ pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
                 player.get_mut(&mut g.world.roster).message = Some("Picked up a yellow skull key.");
             }
             P_GiveCard(g, player, it_yellowskull);
-            if !(!g.g_game.netgame) {
+            if !(!g.rules.netgame) {
                 return;
             }
         }
@@ -301,7 +301,7 @@ pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
                 player.get_mut(&mut g.world.roster).message = Some("Picked up a red skull key.");
             }
             P_GiveCard(g, player, it_redskull);
-            if !(!g.g_game.netgame) {
+            if !(!g.rules.netgame) {
                 return;
             }
         }
@@ -506,7 +506,7 @@ pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
     }
     P_RemoveMobj(g, special);
     player.get_mut(&mut g.world.roster).bonuscount += BONUSADD;
-    if player == PlayerRef::from_index(g.g_game.consoleplayer as i64) {
+    if player == PlayerRef::from_index(g.rules.consoleplayer as i64) {
         S_StartSound(g, SoundOrigin::None, sound);
     }
 }
@@ -528,7 +528,7 @@ pub fn P_KillMobj(g: &mut Sim, source: MobjRef, target: MobjRef) {
                 .get_mut(&mut g.world.roster)
                 .frags[g.world.thinkers.mobj(target).player.index() as usize] += 1;
         }
-    } else if !g.g_game.netgame && g.world.thinkers.mobj(target).flags & MF_COUNTKILL != 0 {
+    } else if !g.rules.netgame && g.world.thinkers.mobj(target).flags & MF_COUNTKILL != 0 {
         g.world.roster.players[0_usize].killcount += 1;
     }
     if !g.world.thinkers.mobj(target).player.is_none() {
@@ -543,10 +543,10 @@ pub fn P_KillMobj(g: &mut Sim, source: MobjRef, target: MobjRef) {
             .playerstate = PST_DEAD;
         P_DropWeapon(g, g.world.thinkers.mobj(target).player);
         if g.world.thinkers.mobj(target).player
-            == PlayerRef::from_index((g.g_game.consoleplayer) as i64)
+            == PlayerRef::from_index((g.rules.consoleplayer) as i64)
         {
             // the game ticker closes the automap after this tic
-            g.g_game.stop_automap = true;
+            g.requests.stop_automap = true;
         }
     }
     if g.world.thinkers.mobj(target).health
@@ -610,7 +610,7 @@ pub fn P_DamageMobj(
         g.world.thinkers.mobj_mut(target).momx = g.world.thinkers.mobj(target).momy;
     }
     let player: PlayerRef = g.world.thinkers.mobj(target).player;
-    if !player.is_none() && g.g_game.gameskill == sk_baby {
+    if !player.is_none() && g.rules.gameskill == sk_baby {
         damage >>= 1;
     }
     if !inflictor.is_none()

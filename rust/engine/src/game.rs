@@ -26,6 +26,8 @@ use crate::v_video::VVideoState;
 use crate::w_wad::WWadState;
 
 pub struct GameState {
+    pub requests: crate::requests::Requests,
+    pub rules: crate::rules::GameRules,
     pub demo: crate::demo::DemoState,
     pub input: crate::input::InputState,
     pub host: Box<dyn crate::host::Host>,
@@ -71,6 +73,8 @@ impl GameState {
     }
     pub fn new(host: Box<dyn crate::host::Host>) -> Self {
         Self {
+            requests: crate::requests::Requests::new(),
+            rules: crate::rules::GameRules::new(),
             demo: crate::demo::DemoState::new(),
             input: crate::input::InputState::new(),
             host,
