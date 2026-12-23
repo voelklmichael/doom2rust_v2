@@ -8,8 +8,6 @@ use crate::w_wad::{PatchH, W_Patch};
 use crate::game::GameState;
 use crate::st_stuff::ST_Responder;
 use crate::v_video::V_DrawPatch;
-pub const AM_MSGENTERED: i32 = AM_MSGHEADER | ('e' as i32) << 8;
-pub const AM_MSGEXITED: i32 = AM_MSGHEADER | ('x' as i32) << 8;
 pub const THINTRIANGLE_GUY: [mline_t; 3] = [
     mline_t {
         a: mpoint_t {
@@ -135,13 +133,7 @@ pub fn AM_changeWindowLoc(g: &mut Overlay) {
     g.ui.automap.m_y2 = g.ui.automap.m_y + g.ui.automap.m_h;
 }
 pub fn AM_initVariables(g: &mut GameState) {
-    let st_notify: event_t = event_t {
-        type_0: ev_keyup,
-        data1: AM_MSGENTERED,
-        data2: 0,
-        data3: 0,
-        data4: 0,
-    };
+    let st_notify = Event::AutomapEntered;
     g.ui.automap.automapactive = true;
     g.ui.automap.f_oldloc.x = Fixed(INT_MAX);
     g.ui.automap.amclock = 0;
@@ -210,13 +202,9 @@ pub fn AM_LevelInit(g: &mut Overlay) {
     g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
 }
 pub fn AM_Stop(g: &mut GameState) {
-    let st_notify: event_t = event_t {
-        type_0: ev_keydown,
-        data1: ev_keyup as i32,
-        data2: AM_MSGEXITED,
-        data3: 0,
-        data4: 0,
-    };
+    // Vanilla fills this event's fields in the wrong order: the status bar sees a key press
+    // (which breaks off half-typed cheats) and never learns that the automap closed.
+    let st_notify = Event::KeyDown { key: 0, typed: 0 };
     g.ui.automap.automapactive = false;
     ST_Responder(g, &st_notify);
     g.ui.automap.stopped = true;
@@ -245,19 +233,23 @@ pub fn AM_maxOutWindowScale(g: &mut Overlay) {
     g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
     AM_activateNewScale(g);
 }
-pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
+pub fn AM_Responder(g: &mut GameState, ev: &Event) -> bool {
     let mut rc: bool;
-    let key: i32;
     rc = false;
     if !g.ui.automap.automapactive {
-        if ev.type_0 == ev_keydown && ev.data1 == crate::m_controls::KEY_MAP_TOGGLE {
+        if matches!(
+            *ev,
+            Event::KeyDown {
+                key: crate::m_controls::KEY_MAP_TOGGLE,
+                ..
+            }
+        ) {
             AM_Start(g);
             g.g_game.viewactive = false;
             rc = true;
         }
-    } else if ev.type_0 == ev_keydown {
+    } else if let Event::KeyDown { key, typed } = *ev {
         rc = true;
-        key = ev.data1;
         if key == crate::m_controls::KEY_MAP_EAST {
             if g.ui.automap.followplayer == 0 {
                 g.ui.automap.m_paninc.x = (Fixed(4) << 16) * g.ui.automap.scale_ftom;
@@ -326,13 +318,12 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
         } else {
             rc = false;
         }
-        if g.rules.deathmatch == 0 && cht_CheckCheat(&mut g.ui.automap.cheat_amap, ev.data2 as i8) {
+        if g.rules.deathmatch == 0 && cht_CheckCheat(&mut g.ui.automap.cheat_amap, typed) {
             rc = false;
             g.ui.automap.cheating = (g.ui.automap.cheating + 1) % 3;
         }
-    } else if ev.type_0 == ev_keyup {
+    } else if let Event::KeyUp { key } = *ev {
         rc = false;
-        key = ev.data1;
         if key == crate::m_controls::KEY_MAP_EAST || key == crate::m_controls::KEY_MAP_WEST {
             if g.ui.automap.followplayer == 0 {
                 g.ui.automap.m_paninc.x = Fixed(0);

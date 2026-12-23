@@ -1,7 +1,7 @@
 //! Keyboard, mouse and joystick state from which the player's commands are built.
 
 pub struct InputState {
-    pub gamekeydown: [bool; 256],
+    pub gamekeydown: Keys,
     pub turnheld: i32,
     pub mousearray: [bool; 9],
     pub mousex: i32,
@@ -23,7 +23,7 @@ pub struct InputState {
 impl InputState {
     pub const fn new() -> Self {
         Self {
-            gamekeydown: [false; 256],
+            gamekeydown: Keys([false; 256]),
             turnheld: 0,
             mousearray: [false; 9],
             mousex: 0,
@@ -42,5 +42,24 @@ impl InputState {
             forwardmove: [0x19, 0x32],
             sidemove: [0x18, 0x28],
         }
+    }
+}
+
+/// Which keys are held down, indexed by key code.
+pub struct Keys([bool; 256]);
+impl Keys {
+    pub fn release_all(&mut self) {
+        self.0 = [false; 256];
+    }
+}
+impl core::ops::Index<u8> for Keys {
+    type Output = bool;
+    fn index(&self, key: u8) -> &bool {
+        &self.0[usize::from(key)]
+    }
+}
+impl core::ops::IndexMut<u8> for Keys {
+    fn index_mut(&mut self, key: u8) -> &mut bool {
+        &mut self.0[usize::from(key)]
     }
 }

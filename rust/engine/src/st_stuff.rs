@@ -20,8 +20,6 @@ use crate::st_lib::{
 };
 use crate::v_video::{Screen, V_CopyRect, V_DrawPatch, V_RestoreBuffer, V_UseScreen};
 use crate::w_wad::{W_GetNumForName, W_LumpVec};
-pub const AM_MSGENTERED: i32 = 1634559232;
-pub const AM_MSGEXITED: i32 = 1634564096;
 pub fn ST_refreshBackground(g: &mut Overlay) {
     if g.ui.status_bar.st_statusbaron {
         V_UseScreen(g, Screen::StBacking);
@@ -47,22 +45,14 @@ pub fn ST_refreshBackground(g: &mut Overlay) {
         );
     }
 }
-pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
+pub fn ST_Responder(g: &mut GameState, ev: &Event) -> bool {
     let _i: i32;
-    if ev.type_0 == ev_keyup && ev.data1 as u32 & 0xffff0000_u32 == AM_MSGHEADER as u32 {
-        match ev.data1 {
-            AM_MSGENTERED => {
-                g.ui.status_bar.st_gamestate = AutomapState;
-                g.ui.status_bar.st_firsttime = true;
-            }
-            AM_MSGEXITED => {
-                g.ui.status_bar.st_gamestate = FirstPersonState;
-            }
-            _ => {}
-        }
-    } else if ev.type_0 == ev_keydown {
+    if *ev == Event::AutomapEntered {
+        g.ui.status_bar.st_gamestate = AutomapState;
+        g.ui.status_bar.st_firsttime = true;
+    } else if let Event::KeyDown { typed, .. } = *ev {
         if !g.rules.netgame && g.rules.gameskill != sk_nightmare {
-            if cht_CheckCheat(&mut g.ui.status_bar.cheat_god, ev.data2 as i8) {
+            if cht_CheckCheat(&mut g.ui.status_bar.cheat_god, typed) {
                 g.world.roster.players[g.ui.status_bar.plyr].cheats ^= CF_GODMODE;
                 if g.world.roster.players[g.ui.status_bar.plyr].cheats & CF_GODMODE != 0 {
                     if !g.world.roster.players[g.ui.status_bar.plyr]
@@ -82,7 +72,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                     g.world.roster.players[g.ui.status_bar.plyr].message =
                         Some("Degreelessness Mode Off");
                 }
-            } else if cht_CheckCheat(&mut g.ui.status_bar.cheat_ammonokey, ev.data2 as i8) {
+            } else if cht_CheckCheat(&mut g.ui.status_bar.cheat_ammonokey, typed) {
                 g.world.roster.players[g.ui.status_bar.plyr].armorpoints = deh_idfa_armor;
                 g.world.roster.players[g.ui.status_bar.plyr].armortype = deh_idfa_armor_class;
                 for i in 0..WEAPON_COUNT {
@@ -93,7 +83,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                         g.world.roster.players[g.ui.status_bar.plyr].maxammo[i];
                 }
                 g.world.roster.players[g.ui.status_bar.plyr].message = Some("Ammo (no keys) Added");
-            } else if cht_CheckCheat(&mut g.ui.status_bar.cheat_ammo, ev.data2 as i8) {
+            } else if cht_CheckCheat(&mut g.ui.status_bar.cheat_ammo, typed) {
                 g.world.roster.players[g.ui.status_bar.plyr].armorpoints = deh_idkfa_armor;
                 g.world.roster.players[g.ui.status_bar.plyr].armortype = deh_idkfa_armor_class;
                 for i in 0..WEAPON_COUNT {
@@ -108,7 +98,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 }
                 g.world.roster.players[g.ui.status_bar.plyr].message =
                     Some("Very Happy Ammo Added");
-            } else if cht_CheckCheat(&mut g.ui.status_bar.cheat_mus, ev.data2 as i8) {
+            } else if cht_CheckCheat(&mut g.ui.status_bar.cheat_mus, typed) {
                 let mut buf: [u8; 3] = [0; 3];
                 let musnum: i32;
                 g.world.roster.players[g.ui.status_bar.plyr].message = Some("Music Change");
@@ -146,7 +136,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
             } else {
                 g.doomstat.gamemission
             }) == doom
-                && cht_CheckCheat(&mut g.ui.status_bar.cheat_noclip, ev.data2 as i8)
+                && cht_CheckCheat(&mut g.ui.status_bar.cheat_noclip, typed)
                 || (if g.doomstat.gamemission == pack_chex {
                     doom
                 } else if g.doomstat.gamemission == pack_hacx {
@@ -154,7 +144,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 } else {
                     g.doomstat.gamemission
                 }) != doom
-                    && cht_CheckCheat(&mut g.ui.status_bar.cheat_commercial_noclip, ev.data2 as i8)
+                    && cht_CheckCheat(&mut g.ui.status_bar.cheat_commercial_noclip, typed)
             {
                 g.world.roster.players[g.ui.status_bar.plyr].cheats ^= CF_NOCLIP;
                 if g.world.roster.players[g.ui.status_bar.plyr].cheats & CF_NOCLIP != 0 {
@@ -174,7 +164,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 pw_infrared,
             ];
             for (i, &power) in POWERS.iter().enumerate() {
-                if cht_CheckCheat(&mut g.ui.status_bar.cheat_powerup[i], ev.data2 as i8) {
+                if cht_CheckCheat(&mut g.ui.status_bar.cheat_powerup[i], typed) {
                     if g.world.roster.players[g.ui.status_bar.plyr].powers[power] == 0 {
                         let player = PlayerRef::from_index(g.ui.status_bar.plyr as i64);
                         P_GivePower(&mut g.sim(), player, power);
@@ -186,15 +176,15 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                     g.world.roster.players[g.ui.status_bar.plyr].message = Some("Power-up Toggled");
                 }
             }
-            if cht_CheckCheat(&mut g.ui.status_bar.cheat_powerup[6_usize], ev.data2 as i8) {
+            if cht_CheckCheat(&mut g.ui.status_bar.cheat_powerup[6_usize], typed) {
                 g.world.roster.players[g.ui.status_bar.plyr].message =
                     Some("inVuln, Str, Inviso, Rad, Allmap, or Lite-amp");
-            } else if cht_CheckCheat(&mut g.ui.status_bar.cheat_choppers, ev.data2 as i8) {
+            } else if cht_CheckCheat(&mut g.ui.status_bar.cheat_choppers, typed) {
                 g.world.roster.players[g.ui.status_bar.plyr].weaponowned[wp_chainsaw] = true;
                 g.world.roster.players[g.ui.status_bar.plyr].powers[pw_invulnerability] = 1;
                 g.world.roster.players[g.ui.status_bar.plyr].message =
                     Some("... doesn't suck - GM");
-            } else if cht_CheckCheat(&mut g.ui.status_bar.cheat_mypos, ev.data2 as i8) {
+            } else if cht_CheckCheat(&mut g.ui.status_bar.cheat_mypos, typed) {
                 let buf_0 = ::alloc::format!(
                     "ang=0x{:x};x,y=(0x{:x},0x{:x})",
                     g.world
@@ -215,7 +205,7 @@ pub fn ST_Responder(g: &mut GameState, ev: &event_t) -> bool {
                     Some(crate::cstr::intern(g, &buf_0));
             }
         }
-        if !g.rules.netgame && cht_CheckCheat(&mut g.ui.status_bar.cheat_clev, ev.data2 as i8) {
+        if !g.rules.netgame && cht_CheckCheat(&mut g.ui.status_bar.cheat_clev, typed) {
             let mut buf_1: [u8; 3] = [0; 3];
             let mut epsd: i32;
             let map: i32;

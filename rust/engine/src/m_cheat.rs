@@ -3,19 +3,19 @@ use crate::types::*;
 fn seq_len(s: &[u8; 25]) -> usize {
     s.iter().position(|&c| c == 0).unwrap_or(25)
 }
-pub fn cht_CheckCheat(cht: &mut cheatseq_t, key: i8) -> bool {
+pub fn cht_CheckCheat(cht: &mut cheatseq_t, key: u8) -> bool {
     if cht.parameter_chars > 0 && seq_len(&cht.sequence) < cht.sequence_len {
         return false;
     }
     if cht.chars_read < seq_len(&cht.sequence) {
-        if key as u8 as i32 == cht.sequence[cht.chars_read] as i32 {
+        if key == cht.sequence[cht.chars_read] {
             cht.chars_read = cht.chars_read.wrapping_add(1);
         } else {
             cht.chars_read = 0_usize;
         }
         cht.param_chars_read = 0;
     } else if cht.param_chars_read < cht.parameter_chars {
-        cht.parameter_buf[cht.param_chars_read as usize] = key as u8;
+        cht.parameter_buf[cht.param_chars_read as usize] = key;
         cht.param_chars_read += 1;
     }
     if cht.chars_read >= seq_len(&cht.sequence) && cht.param_chars_read >= cht.parameter_chars {

@@ -109,19 +109,18 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
     let mut side: i32;
     *cmd = ticcmd_t::zeroed();
     cmd.consistancy = g.g_game.consistancy[g.rules.consoleplayer][(maketic % BACKUPTICS) as usize];
-    let strafe: bool = g.input.gamekeydown[crate::m_controls::KEY_STRAFE as usize]
+    let strafe: bool = g.input.gamekeydown[crate::m_controls::KEY_STRAFE]
         || g.input.mousearray[((crate::m_controls::MOUSEBSTRAFE) + 1) as usize]
         || g.input.joyarray[((crate::m_controls::JOYBSTRAFE) + 1) as usize];
-    let speed: i32 = (crate::m_controls::KEY_SPEED >= NUMKEYS
-        || crate::m_controls::JOYBSPEED >= MAX_JOY_BUTTONS
-        || g.input.gamekeydown[crate::m_controls::KEY_SPEED as usize]
+    let speed: i32 = (crate::m_controls::JOYBSPEED >= MAX_JOY_BUTTONS
+        || g.input.gamekeydown[crate::m_controls::KEY_SPEED]
         || g.input.joyarray[((crate::m_controls::JOYBSPEED) + 1) as usize])
         as i32;
     side = 0;
     forward = side;
     if g.input.joyxmove != 0
-        || g.input.gamekeydown[crate::m_controls::KEY_RIGHT as usize]
-        || g.input.gamekeydown[crate::m_controls::KEY_LEFT as usize]
+        || g.input.gamekeydown[crate::m_controls::KEY_RIGHT]
+        || g.input.gamekeydown[crate::m_controls::KEY_LEFT]
     {
         g.input.turnheld += g.d_loop.ticdup;
     } else {
@@ -133,10 +132,10 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
         speed
     };
     if strafe {
-        if g.input.gamekeydown[crate::m_controls::KEY_RIGHT as usize] {
+        if g.input.gamekeydown[crate::m_controls::KEY_RIGHT] {
             side += g.input.sidemove[speed as usize];
         }
-        if g.input.gamekeydown[crate::m_controls::KEY_LEFT as usize] {
+        if g.input.gamekeydown[crate::m_controls::KEY_LEFT] {
             side -= g.input.sidemove[speed as usize];
         }
         if g.input.joyxmove > 0 {
@@ -146,10 +145,10 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
             side -= g.input.sidemove[speed as usize];
         }
     } else {
-        if g.input.gamekeydown[crate::m_controls::KEY_RIGHT as usize] {
+        if g.input.gamekeydown[crate::m_controls::KEY_RIGHT] {
             cmd.angleturn = (cmd.angleturn as i32 - ANGLETURN[tspeed as usize]) as i16;
         }
-        if g.input.gamekeydown[crate::m_controls::KEY_LEFT as usize] {
+        if g.input.gamekeydown[crate::m_controls::KEY_LEFT] {
             cmd.angleturn = (cmd.angleturn as i32 + ANGLETURN[tspeed as usize]) as i16;
         }
         if g.input.joyxmove > 0 {
@@ -159,10 +158,10 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
             cmd.angleturn = (cmd.angleturn as i32 + ANGLETURN[tspeed as usize]) as i16;
         }
     }
-    if g.input.gamekeydown[crate::m_controls::KEY_UP as usize] {
+    if g.input.gamekeydown[crate::m_controls::KEY_UP] {
         forward += g.input.forwardmove[speed as usize];
     }
-    if g.input.gamekeydown[crate::m_controls::KEY_DOWN as usize] {
+    if g.input.gamekeydown[crate::m_controls::KEY_DOWN] {
         forward -= g.input.forwardmove[speed as usize];
     }
     if g.input.joyymove < 0 {
@@ -171,14 +170,14 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
     if g.input.joyymove > 0 {
         forward -= g.input.forwardmove[speed as usize];
     }
-    if g.input.gamekeydown[crate::m_controls::KEY_STRAFELEFT as usize]
+    if g.input.gamekeydown[crate::m_controls::KEY_STRAFELEFT]
         || g.input.joyarray[((crate::m_controls::JOYBSTRAFELEFT) + 1) as usize]
         || g.input.mousearray[((crate::m_controls::MOUSEBSTRAFELEFT) + 1) as usize]
         || g.input.joystrafemove < 0
     {
         side -= g.input.sidemove[speed as usize];
     }
-    if g.input.gamekeydown[crate::m_controls::KEY_STRAFERIGHT as usize]
+    if g.input.gamekeydown[crate::m_controls::KEY_STRAFERIGHT]
         || g.input.joyarray[((crate::m_controls::JOYBSTRAFERIGHT) + 1) as usize]
         || g.input.mousearray[((crate::m_controls::MOUSEBSTRAFERIGHT) + 1) as usize]
         || g.input.joystrafemove > 0
@@ -186,13 +185,13 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
         side += g.input.sidemove[speed as usize];
     }
     cmd.chatchar = HU_dequeueChatChar(&mut g.overlay()) as byte;
-    if g.input.gamekeydown[crate::types::KEY_FIRE as usize]
+    if g.input.gamekeydown[crate::types::KEY_FIRE]
         || g.input.mousearray[((crate::m_controls::MOUSEBFIRE) + 1) as usize]
         || g.input.joyarray[((crate::m_controls::JOYBFIRE) + 1) as usize]
     {
         cmd.buttons = (cmd.buttons as i32 | BT_ATTACK) as byte;
     }
-    if g.input.gamekeydown[crate::types::KEY_USE as usize]
+    if g.input.gamekeydown[crate::types::KEY_USE]
         || g.input.joyarray[((crate::m_controls::JOYBUSE) + 1) as usize]
         || g.input.mousearray[((crate::m_controls::MOUSEBUSE) + 1) as usize]
     {
@@ -209,8 +208,8 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
     } else {
         i = 0;
         while (i as usize) < (KEY_WEAPONS.len()) {
-            let key: i32 = KEY_WEAPONS[i as usize];
-            if g.input.gamekeydown[key as usize] {
+            let key = KEY_WEAPONS[i as usize];
+            if g.input.gamekeydown[key] {
                 cmd.buttons = (cmd.buttons as i32 | BT_CHANGE) as byte;
                 cmd.buttons = (cmd.buttons as i32 | i << BT_WEAPONSHIFT) as byte;
                 break;
@@ -340,7 +339,7 @@ pub fn G_DoLoadLevel(g: &mut GameState) {
     };
     g.g_game.displayplayer = g.rules.consoleplayer;
     g.requests.gameaction = ga_nothing;
-    g.input.gamekeydown.fill(false);
+    g.input.gamekeydown.release_all();
     g.input.joystrafemove = 0;
     g.input.joyymove = g.input.joystrafemove;
     g.input.joyxmove = g.input.joyymove;
@@ -381,10 +380,15 @@ fn SetMouseButtons(g: &mut GameState, buttons_mask: u32) {
         g.input.mousearray[((i) + 1) as usize] = (button_on) != 0;
     }
 }
-pub fn G_Responder(g: &mut GameState, ev: &event_t) -> bool {
+pub fn G_Responder(g: &mut GameState, ev: &Event) -> bool {
     if g.g_game.gamestate == GS_LEVEL
-        && ev.type_0 == ev_keydown
-        && ev.data1 == crate::m_controls::KEY_SPY
+        && matches!(
+            *ev,
+            Event::KeyDown {
+                key: crate::m_controls::KEY_SPY,
+                ..
+            }
+        )
         && (g.demo.singledemo || g.rules.deathmatch == 0)
     {
         loop {
@@ -404,10 +408,9 @@ pub fn G_Responder(g: &mut GameState, ev: &event_t) -> bool {
         && !g.demo.singledemo
         && (g.demo.demoplayback || g.g_game.gamestate == GS_DEMOSCREEN)
     {
-        if ev.type_0 == ev_keydown
-            || ev.type_0 == ev_mouse && ev.data1 != 0
-            || ev.type_0 == ev_joystick && ev.data1 != 0
-        {
+        let pressed = matches!(*ev, Event::KeyDown { .. })
+            || matches!(*ev, Event::Mouse { buttons, .. } | Event::Joystick { buttons, .. } if buttons != 0);
+        if pressed {
             M_StartControlPanel(g);
             return true;
         }
@@ -427,45 +430,53 @@ pub fn G_Responder(g: &mut GameState, ev: &event_t) -> bool {
     if g.g_game.gamestate == GS_FINALE && F_Responder(&mut g.overlay(), ev) {
         return true;
     }
-    if g.g_game.testcontrols && ev.type_0 == ev_mouse {
-        g.g_game.testcontrols_mousespeed = (ev.data2).wrapping_abs();
+    if let Event::Mouse { dx, .. } = *ev {
+        if g.g_game.testcontrols {
+            g.g_game.testcontrols_mousespeed = dx.wrapping_abs();
+        }
     }
-    if ev.type_0 == ev_keydown && ev.data1 == crate::m_controls::KEY_PREVWEAPON {
-        g.input.next_weapon = -1;
-    } else if ev.type_0 == ev_keydown && ev.data1 == crate::m_controls::KEY_NEXTWEAPON {
-        g.input.next_weapon = 1;
-    }
-    match ev.type_0 {
-        ev_keydown => {
-            if ev.data1 == crate::types::KEY_PAUSE {
-                g.g_game.sendpause = true;
-            } else if ev.data1 < NUMKEYS {
-                g.input.gamekeydown[ev.data1 as usize] = true;
-            }
-            return true;
+    match *ev {
+        Event::KeyDown { key, .. } if key == crate::m_controls::KEY_PREVWEAPON => {
+            g.input.next_weapon = -1
         }
-        ev_keyup => {
-            if ev.data1 < NUMKEYS {
-                g.input.gamekeydown[ev.data1 as usize] = false;
-            }
-            return false;
-        }
-        ev_mouse => {
-            SetMouseButtons(g, ev.data1 as u32);
-            g.input.mousex = ev.data2 * (g.ui.menu.mouseSensitivity + 5) / 10;
-            g.input.mousey = ev.data3 * (g.ui.menu.mouseSensitivity + 5) / 10;
-            return true;
-        }
-        ev_joystick => {
-            SetJoyButtons(g, ev.data1 as u32);
-            g.input.joyxmove = ev.data2;
-            g.input.joyymove = ev.data3;
-            g.input.joystrafemove = ev.data4;
-            return true;
+        Event::KeyDown { key, .. } if key == crate::m_controls::KEY_NEXTWEAPON => {
+            g.input.next_weapon = 1
         }
         _ => {}
     }
-    false
+    match *ev {
+        Event::KeyDown { key, .. } => {
+            if key == crate::types::KEY_PAUSE {
+                g.g_game.sendpause = true;
+            } else {
+                g.input.gamekeydown[key] = true;
+            }
+            true
+        }
+        Event::KeyUp { key } => {
+            g.input.gamekeydown[key] = false;
+            false
+        }
+        Event::Mouse { buttons, dx, dy } => {
+            SetMouseButtons(g, buttons);
+            g.input.mousex = dx * (g.ui.menu.mouseSensitivity + 5) / 10;
+            g.input.mousey = dy * (g.ui.menu.mouseSensitivity + 5) / 10;
+            true
+        }
+        Event::Joystick {
+            buttons,
+            x,
+            y,
+            strafe,
+        } => {
+            SetJoyButtons(g, buttons);
+            g.input.joyxmove = x;
+            g.input.joyymove = y;
+            g.input.joystrafemove = strafe;
+            true
+        }
+        _ => false,
+    }
 }
 pub fn G_Ticker(g: &mut GameState) {
     for i in 0..MAXPLAYERS {
@@ -1155,7 +1166,7 @@ fn IncreaseDemoBuffer(g: &mut GameState) {
 pub fn G_WriteDemoTiccmd(g: &mut GameState, pnum: usize) {
     let cmd = g.world.roster.players[pnum].cmd;
 
-    if g.input.gamekeydown[crate::m_controls::KEY_DEMO_QUIT as usize] {
+    if g.input.gamekeydown[crate::m_controls::KEY_DEMO_QUIT] {
         G_CheckDemoStatus(g);
     }
     let demo_start: usize = g.demo.demo_p;

@@ -59,7 +59,7 @@ pub fn F_StartFinale(g: &mut GameState) {
     g.ui.finale.finalestage = F_STAGE_TEXT;
     g.ui.finale.finalecount = 0_u32;
 }
-pub fn F_Responder(g: &mut Overlay, event: &event_t) -> bool {
+pub fn F_Responder(g: &mut Overlay, event: &Event) -> bool {
     if g.ui.finale.finalestage == F_STAGE_CAST {
         return F_CastResponder(g, event);
     }
@@ -309,8 +309,8 @@ pub fn F_CastTicker(g: &mut Overlay) {
         g.ui.finale.casttics = 15;
     }
 }
-pub fn F_CastResponder(g: &mut Overlay, ev: &event_t) -> bool {
-    if ev.type_0 != ev_keydown {
+pub fn F_CastResponder(g: &mut Overlay, ev: &Event) -> bool {
+    if !matches!(*ev, Event::KeyDown { .. }) {
         return false;
     }
     if g.ui.finale.castdeath {

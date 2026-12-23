@@ -24,45 +24,43 @@ pub const MENU_READ2: usize = 5;
 pub const MENU_SOUND: usize = 6;
 pub const MENU_LOAD: usize = 7;
 pub const MENU_SAVE: usize = 8;
-pub const KEY_ENTER: i32 = 13;
-pub const KEY_BACKSPACE: i32 = 127;
 fn MainMenu() -> [menuitem_t; 6] {
     [
         menuitem_t {
             status: 1_i16,
             name: *b"M_NGAME\0\0\0",
             routine: Some(M_NewGame),
-            alphaKey: 'n' as i32 as i8,
+            alphaKey: b'n',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"M_OPTION\0\0",
             routine: Some(M_Options),
-            alphaKey: 'o' as i32 as i8,
+            alphaKey: b'o',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"M_LOADG\0\0\0",
             routine: Some(M_LoadGame),
-            alphaKey: 'l' as i32 as i8,
+            alphaKey: b'l',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"M_SAVEG\0\0\0",
             routine: Some(M_SaveGame),
-            alphaKey: 's' as i32 as i8,
+            alphaKey: b's',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"M_RDTHIS\0\0",
             routine: Some(M_ReadThis),
-            alphaKey: 'r' as i32 as i8,
+            alphaKey: b'r',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"M_QUITG\0\0\0",
             routine: Some(M_QuitDOOM),
-            alphaKey: 'q' as i32 as i8,
+            alphaKey: b'q',
         },
     ]
 }
@@ -83,25 +81,25 @@ fn EpisodeMenu() -> [menuitem_t; 4] {
             status: 1_i16,
             name: *b"M_EPI1\0\0\0\0",
             routine: Some(M_Episode),
-            alphaKey: 'k' as i32 as i8,
+            alphaKey: b'k',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"M_EPI2\0\0\0\0",
             routine: Some(M_Episode),
-            alphaKey: 't' as i32 as i8,
+            alphaKey: b't',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"M_EPI3\0\0\0\0",
             routine: Some(M_Episode),
-            alphaKey: 'i' as i32 as i8,
+            alphaKey: b'i',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"M_EPI4\0\0\0\0",
             routine: Some(M_Episode),
-            alphaKey: 't' as i32 as i8,
+            alphaKey: b't',
         },
     ]
 }
@@ -122,31 +120,31 @@ fn NewGameMenu() -> [menuitem_t; 5] {
             status: 1_i16,
             name: *b"M_JKILL\0\0\0",
             routine: Some(M_ChooseSkill),
-            alphaKey: 'i' as i32 as i8,
+            alphaKey: b'i',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"M_ROUGH\0\0\0",
             routine: Some(M_ChooseSkill),
-            alphaKey: 'h' as i32 as i8,
+            alphaKey: b'h',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"M_HURT\0\0\0\0",
             routine: Some(M_ChooseSkill),
-            alphaKey: 'h' as i32 as i8,
+            alphaKey: b'h',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"M_ULTRA\0\0\0",
             routine: Some(M_ChooseSkill),
-            alphaKey: 'u' as i32 as i8,
+            alphaKey: b'u',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"M_NMARE\0\0\0",
             routine: Some(M_ChooseSkill),
-            alphaKey: 'n' as i32 as i8,
+            alphaKey: b'n',
         },
     ]
 }
@@ -167,49 +165,49 @@ fn OptionsMenu() -> [menuitem_t; 8] {
             status: 1_i16,
             name: *b"M_ENDGAM\0\0",
             routine: Some(M_EndGame),
-            alphaKey: 'e' as i32 as i8,
+            alphaKey: b'e',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"M_MESSG\0\0\0",
             routine: Some(M_ChangeMessages),
-            alphaKey: 'm' as i32 as i8,
+            alphaKey: b'm',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"M_DETAIL\0\0",
             routine: Some(M_ChangeDetail),
-            alphaKey: 'g' as i32 as i8,
+            alphaKey: b'g',
         },
         menuitem_t {
             status: 2_i16,
             name: *b"M_SCRNSZ\0\0",
             routine: Some(M_SizeDisplay),
-            alphaKey: 's' as i32 as i8,
+            alphaKey: b's',
         },
         menuitem_t {
             status: -1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
-            alphaKey: '\0' as i32 as i8,
+            alphaKey: b'\0',
         },
         menuitem_t {
             status: 2_i16,
             name: *b"M_MSENS\0\0\0",
             routine: Some(M_ChangeSensitivity),
-            alphaKey: 'm' as i32 as i8,
+            alphaKey: b'm',
         },
         menuitem_t {
             status: -1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
-            alphaKey: '\0' as i32 as i8,
+            alphaKey: b'\0',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"M_SVOL\0\0\0\0",
             routine: Some(M_Sound),
-            alphaKey: 's' as i32 as i8,
+            alphaKey: b's',
         },
     ]
 }
@@ -229,7 +227,7 @@ fn ReadMenu1() -> [menuitem_t; 1] {
         status: 1_i16,
         name: *b"\0\0\0\0\0\0\0\0\0\0",
         routine: Some(M_ReadThis2),
-        alphaKey: 0_i8,
+        alphaKey: 0,
     }]
 }
 fn ReadDef1() -> menu_t {
@@ -248,7 +246,7 @@ fn ReadMenu2() -> [menuitem_t; 1] {
         status: 1_i16,
         name: *b"\0\0\0\0\0\0\0\0\0\0",
         routine: Some(M_FinishReadThis),
-        alphaKey: 0_i8,
+        alphaKey: 0,
     }]
 }
 fn ReadDef2() -> menu_t {
@@ -268,25 +266,25 @@ fn SoundMenu() -> [menuitem_t; 4] {
             status: 2_i16,
             name: *b"M_SFXVOL\0\0",
             routine: Some(M_SfxVol),
-            alphaKey: 's' as i32 as i8,
+            alphaKey: b's',
         },
         menuitem_t {
             status: -1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
-            alphaKey: '\0' as i32 as i8,
+            alphaKey: b'\0',
         },
         menuitem_t {
             status: 2_i16,
             name: *b"M_MUSVOL\0\0",
             routine: Some(M_MusicVol),
-            alphaKey: 'm' as i32 as i8,
+            alphaKey: b'm',
         },
         menuitem_t {
             status: -1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
-            alphaKey: '\0' as i32 as i8,
+            alphaKey: b'\0',
         },
     ]
 }
@@ -307,37 +305,37 @@ fn LoadMenu() -> [menuitem_t; 6] {
             status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_LoadSelect),
-            alphaKey: '1' as i32 as i8,
+            alphaKey: b'1',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_LoadSelect),
-            alphaKey: '2' as i32 as i8,
+            alphaKey: b'2',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_LoadSelect),
-            alphaKey: '3' as i32 as i8,
+            alphaKey: b'3',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_LoadSelect),
-            alphaKey: '4' as i32 as i8,
+            alphaKey: b'4',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_LoadSelect),
-            alphaKey: '5' as i32 as i8,
+            alphaKey: b'5',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_LoadSelect),
-            alphaKey: '6' as i32 as i8,
+            alphaKey: b'6',
         },
     ]
 }
@@ -358,37 +356,37 @@ fn SaveMenu() -> [menuitem_t; 6] {
             status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_SaveSelect),
-            alphaKey: '1' as i32 as i8,
+            alphaKey: b'1',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_SaveSelect),
-            alphaKey: '2' as i32 as i8,
+            alphaKey: b'2',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_SaveSelect),
-            alphaKey: '3' as i32 as i8,
+            alphaKey: b'3',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_SaveSelect),
-            alphaKey: '4' as i32 as i8,
+            alphaKey: b'4',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_SaveSelect),
-            alphaKey: '5' as i32 as i8,
+            alphaKey: b'5',
         },
         menuitem_t {
             status: 1_i16,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(M_SaveSelect),
-            alphaKey: '6' as i32 as i8,
+            alphaKey: b'6',
         },
     ]
 }
@@ -547,7 +545,7 @@ pub fn M_SaveGame(g: &mut GameState, _choice: i32) {
     M_SetupNextMenu(g, MENU_SAVE);
     M_ReadSaveStrings(g);
 }
-pub fn M_QuickSaveResponse(g: &mut GameState, key: i32) {
+pub fn M_QuickSaveResponse(g: &mut GameState, key: u8) {
     if key == crate::m_controls::KEY_MENU_CONFIRM {
         {
             let __a0 = g.ui.menu.quickSaveSlot;
@@ -580,7 +578,7 @@ pub fn M_QuickSave(g: &mut GameState) {
         M_StartMessage(g, tempstring, Some(M_QuickSaveResponse), true);
     };
 }
-pub fn M_QuickLoadResponse(g: &mut GameState, key: i32) {
+pub fn M_QuickLoadResponse(g: &mut GameState, key: u8) {
     if key == crate::m_controls::KEY_MENU_CONFIRM {
         {
             let __a0 = g.ui.menu.quickSaveSlot;
@@ -751,7 +749,7 @@ pub fn M_DrawEpisode(g: &mut GameState) {
         V_DrawPatchDirect(g, 54, 38, __a2);
     };
 }
-pub fn M_VerifyNightmare(g: &mut GameState, key: i32) {
+pub fn M_VerifyNightmare(g: &mut GameState, key: u8) {
     if key != crate::m_controls::KEY_MENU_CONFIRM {
         return;
     }
@@ -837,7 +835,7 @@ pub fn M_ChangeMessages(g: &mut GameState, _choice: i32) {
     }
     g.ui.hud.message_dontfuckwithme = true;
 }
-pub fn M_EndGameResponse(g: &mut GameState, key: i32) {
+pub fn M_EndGameResponse(g: &mut GameState, key: u8) {
     if key != crate::m_controls::KEY_MENU_CONFIRM {
         return;
     }
@@ -874,7 +872,7 @@ pub fn M_ReadThis2(g: &mut GameState, _choice: i32) {
 pub fn M_FinishReadThis(g: &mut GameState, _choice: i32) {
     M_SetupNextMenu(g, MENU_MAIN);
 }
-pub fn M_QuitResponse(g: &mut GameState, key: i32) {
+pub fn M_QuitResponse(g: &mut GameState, key: u8) {
     if key != crate::m_controls::KEY_MENU_CONFIRM {
         return;
     }
@@ -987,7 +985,7 @@ pub fn M_DrawThermo(g: &mut GameState, x: i32, y: i32, thermWidth: i32, thermDot
 pub fn M_StartMessage(
     g: &mut GameState,
     string: &str,
-    routine: Option<fn(&mut GameState, i32)>,
+    routine: Option<fn(&mut GameState, u8)>,
     input: bool,
 ) {
     g.ui.menu.messageLastMenuActive = g.ui.menu.menuactive as i32;
@@ -1040,29 +1038,32 @@ pub fn M_WriteText(g: &mut GameState, x: i32, y: i32, string: &str) {
         }
     }
 }
-fn IsNullKey(key: i32) -> bool {
+fn IsNullKey(key: u8) -> bool {
     key == KEY_PAUSE || key == KEY_CAPSLOCK || key == KEY_SCRLCK || key == KEY_NUMLOCK
 }
-pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
-    let mut ch: i32;
-    let mut key: i32;
+pub fn M_Responder(g: &mut GameState, ev: &Event) -> bool {
+    let mut ch: u8;
+    let mut key: Option<u8>;
     let mut i: i32;
     if g.g_game.testcontrols {
-        if ev.type_0 == ev_quit
-            || ev.type_0 == ev_keydown
-                && (ev.data1 == crate::m_controls::KEY_MENU_ACTIVATE
-                    || ev.data1 == crate::m_controls::KEY_MENU_QUIT)
-        {
+        if matches!(
+            *ev,
+            Event::Quit
+                | Event::KeyDown {
+                    key: crate::m_controls::KEY_MENU_ACTIVATE | crate::m_controls::KEY_MENU_QUIT,
+                    ..
+                }
+        ) {
             I_Quit(g);
             return true;
         }
         return false;
     }
-    if ev.type_0 == ev_quit {
+    if *ev == Event::Quit {
         if g.ui.menu.menuactive
             && g.ui.menu.messageToPrint != 0
             && g.ui.menu.messageRoutine.is_some_and(|f| {
-                ::core::ptr::fn_addr_eq(f, M_QuitResponse as fn(&mut GameState, i32))
+                ::core::ptr::fn_addr_eq(f, M_QuitResponse as fn(&mut GameState, u8))
             })
         {
             {
@@ -1076,74 +1077,90 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
         return true;
     }
     ch = 0;
-    key = -1;
-    if ev.type_0 == ev_joystick && g.ui.menu.joywait < I_GetTime(g) {
-        if ev.data3 < 0 {
-            key = crate::m_controls::KEY_MENU_UP;
+    key = None;
+    let joystick = match *ev {
+        Event::Joystick { buttons, x, y, .. } if g.ui.menu.joywait < I_GetTime(g) => {
+            Some((buttons, x, y))
+        }
+        _ => None,
+    };
+    let mouse = match *ev {
+        Event::Mouse { buttons, dx, dy } if g.ui.menu.mousewait < I_GetTime(g) => {
+            Some((buttons, dx, dy))
+        }
+        _ => None,
+    };
+    if let Some((buttons, x, y)) = joystick {
+        if y < 0 {
+            key = Some(crate::m_controls::KEY_MENU_UP);
             g.ui.menu.joywait = I_GetTime(g) + 5;
-        } else if ev.data3 > 0 {
-            key = crate::m_controls::KEY_MENU_DOWN;
+        } else if y > 0 {
+            key = Some(crate::m_controls::KEY_MENU_DOWN);
             g.ui.menu.joywait = I_GetTime(g) + 5;
         }
-        if ev.data2 < 0 {
-            key = crate::m_controls::KEY_MENU_LEFT;
+        if x < 0 {
+            key = Some(crate::m_controls::KEY_MENU_LEFT);
             g.ui.menu.joywait = I_GetTime(g) + 2;
-        } else if ev.data2 > 0 {
-            key = crate::m_controls::KEY_MENU_RIGHT;
+        } else if x > 0 {
+            key = Some(crate::m_controls::KEY_MENU_RIGHT);
             g.ui.menu.joywait = I_GetTime(g) + 2;
         }
-        if ev.data1 & 1 != 0 {
-            key = crate::m_controls::KEY_MENU_FORWARD;
+        if buttons & 1 != 0 {
+            key = Some(crate::m_controls::KEY_MENU_FORWARD);
             g.ui.menu.joywait = I_GetTime(g) + 5;
         }
-        if ev.data1 & 2 != 0 {
-            key = crate::m_controls::KEY_MENU_BACK;
+        if buttons & 2 != 0 {
+            key = Some(crate::m_controls::KEY_MENU_BACK);
             g.ui.menu.joywait = I_GetTime(g) + 5;
         }
-        if crate::m_controls::JOYBMENU >= 0 && ev.data1 & 1 << crate::m_controls::JOYBMENU != 0 {
-            key = crate::m_controls::KEY_MENU_ACTIVATE;
+        if crate::m_controls::JOYBMENU >= 0 && buttons & 1 << crate::m_controls::JOYBMENU != 0 {
+            key = Some(crate::m_controls::KEY_MENU_ACTIVATE);
             g.ui.menu.joywait = I_GetTime(g) + 5;
         }
-    } else if ev.type_0 == ev_mouse && g.ui.menu.mousewait < I_GetTime(g) {
-        g.ui.menu.mousey += ev.data3;
+    } else if let Some((buttons, dx, dy)) = mouse {
+        g.ui.menu.mousey += dy;
         if g.ui.menu.mousey < g.ui.menu.lasty - 30 {
-            key = crate::m_controls::KEY_MENU_DOWN;
+            key = Some(crate::m_controls::KEY_MENU_DOWN);
             g.ui.menu.mousewait = I_GetTime(g) + 5;
             g.ui.menu.lasty -= 30;
             g.ui.menu.mousey = g.ui.menu.lasty;
         } else if g.ui.menu.mousey > g.ui.menu.lasty + 30 {
-            key = crate::m_controls::KEY_MENU_UP;
+            key = Some(crate::m_controls::KEY_MENU_UP);
             g.ui.menu.mousewait = I_GetTime(g) + 5;
             g.ui.menu.lasty += 30;
             g.ui.menu.mousey = g.ui.menu.lasty;
         }
-        g.ui.menu.mousex += ev.data2;
+        g.ui.menu.mousex += dx;
         if g.ui.menu.mousex < g.ui.menu.lastx - 30 {
-            key = crate::m_controls::KEY_MENU_LEFT;
+            key = Some(crate::m_controls::KEY_MENU_LEFT);
             g.ui.menu.mousewait = I_GetTime(g) + 5;
             g.ui.menu.lastx -= 30;
             g.ui.menu.mousex = g.ui.menu.lastx;
         } else if g.ui.menu.mousex > g.ui.menu.lastx + 30 {
-            key = crate::m_controls::KEY_MENU_RIGHT;
+            key = Some(crate::m_controls::KEY_MENU_RIGHT);
             g.ui.menu.mousewait = I_GetTime(g) + 5;
             g.ui.menu.lastx += 30;
             g.ui.menu.mousex = g.ui.menu.lastx;
         }
-        if ev.data1 & 1 != 0 {
-            key = crate::m_controls::KEY_MENU_FORWARD;
+        if buttons & 1 != 0 {
+            key = Some(crate::m_controls::KEY_MENU_FORWARD);
             g.ui.menu.mousewait = I_GetTime(g) + 15;
         }
-        if ev.data1 & 2 != 0 {
-            key = crate::m_controls::KEY_MENU_BACK;
+        if buttons & 2 != 0 {
+            key = Some(crate::m_controls::KEY_MENU_BACK);
             g.ui.menu.mousewait = I_GetTime(g) + 15;
         }
-    } else if ev.type_0 == ev_keydown {
-        key = ev.data1;
-        ch = ev.data2;
+    } else if let Event::KeyDown {
+        key: pressed,
+        typed,
+    } = *ev
+    {
+        key = Some(pressed);
+        ch = typed;
     }
-    if key == -1 {
+    let Some(key) = key else {
         return false;
-    }
+    };
     if g.ui.menu.saveStringEnter != 0 {
         match key {
             KEY_BACKSPACE => {
@@ -1171,10 +1188,9 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
                 if crate::i_input::VANILLA_KEYBOARD_MAPPING != 0 {
                     ch = key;
                 }
-                ch = crate::cstr::toupper(ch);
-                if !(ch != ' ' as i32
-                    && (ch - HU_FONTSTART < 0 || ch - HU_FONTSTART >= HU_FONTSIZE))
-                    && (32..=127).contains(&ch)
+                ch = ch.to_ascii_uppercase();
+                // space or a character of the HUD font
+                if (b' '..=b'_').contains(&ch)
                     && g.ui.menu.saveCharIndex < SAVESTRINGSIZE - 1
                     && M_StringWidth(
                         g,
@@ -1182,7 +1198,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
                     ) < (SAVESTRINGSIZE - 2) * 8
                 {
                     g.ui.menu.saveCharIndex += 1;
-                    g.ui.menu.savegamestrings[g.ui.menu.saveSlot as usize].push(ch as u8 as char);
+                    g.ui.menu.savegamestrings[g.ui.menu.saveSlot as usize].push(char::from(ch));
                 }
             }
         }
@@ -1190,7 +1206,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
     }
     if g.ui.menu.messageToPrint != 0 {
         if g.ui.menu.messageNeedsInput
-            && key != ' ' as i32
+            && key != b' '
             && key != KEY_ESCAPE
             && key != crate::m_controls::KEY_MENU_CONFIRM
             && key != crate::m_controls::KEY_MENU_ABORT
@@ -1387,7 +1403,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
     } else if ch != 0 || IsNullKey(key) {
         i = g.ui.menu.itemOn as i32 + 1;
         while i < g.ui.menu.menus[g.ui.menu.currentMenu].numitems as i32 {
-            if g.ui.menu.menus[g.ui.menu.currentMenu].items[i as usize].alphaKey as i32 == ch {
+            if g.ui.menu.menus[g.ui.menu.currentMenu].items[i as usize].alphaKey == ch {
                 g.ui.menu.itemOn = i as usize;
                 S_StartSoundNoOrigin(g, sfx_pstop);
                 return true;
@@ -1396,7 +1412,7 @@ pub fn M_Responder(g: &mut GameState, ev: &event_t) -> bool {
         }
         i = 0;
         while i <= g.ui.menu.itemOn as i32 {
-            if g.ui.menu.menus[g.ui.menu.currentMenu].items[i as usize].alphaKey as i32 == ch {
+            if g.ui.menu.menus[g.ui.menu.currentMenu].items[i as usize].alphaKey == ch {
                 g.ui.menu.itemOn = i as usize;
                 S_StartSoundNoOrigin(g, sfx_pstop);
                 return true;
@@ -1529,7 +1545,7 @@ pub struct MMenuState {
     messageString: String,
     messageLastMenuActive: i32,
     messageNeedsInput: bool,
-    messageRoutine: Option<fn(&mut GameState, i32) -> ()>,
+    messageRoutine: Option<fn(&mut GameState, u8) -> ()>,
 
     saveStringEnter: i32,
     saveSlot: i32,
