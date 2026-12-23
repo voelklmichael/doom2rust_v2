@@ -166,7 +166,7 @@ pub fn ev_light_turn_on(g: &mut Sim, line: LineRef, mut bright: i32) {
 }
 pub fn think_glow(g: &mut Sim, gl: SpecialRef) {
     match g.world.thinkers.glow(gl).direction {
-        -1 => {
+        Direction::Down => {
             (g.world.thinkers.glow(gl).sector)
                 .get_mut(&mut g.world.level)
                 .lightlevel = (g.world.thinkers.glow(gl).sector)
@@ -184,10 +184,10 @@ pub fn think_glow(g: &mut Sim, gl: SpecialRef) {
                     .get(&g.world.level)
                     .lightlevel
                     + GLOWSPEED;
-                g.world.thinkers.glow_mut(gl).direction = 1;
+                g.world.thinkers.glow_mut(gl).direction = Direction::Up;
             }
         }
-        1 => {
+        Direction::Up => {
             (g.world.thinkers.glow(gl).sector)
                 .get_mut(&mut g.world.level)
                 .lightlevel = (g.world.thinkers.glow(gl).sector)
@@ -205,7 +205,7 @@ pub fn think_glow(g: &mut Sim, gl: SpecialRef) {
                     .get(&g.world.level)
                     .lightlevel
                     - GLOWSPEED;
-                g.world.thinkers.glow_mut(gl).direction = -1;
+                g.world.thinkers.glow_mut(gl).direction = Direction::Down;
             }
         }
         _ => {}
@@ -217,7 +217,7 @@ pub fn spawn_glowing_light(g: &mut Sim, sector: SectorRef) {
     g.world.thinkers.glow_mut(gl).minlight =
         find_min_surrounding_light(g, sector, sector.get(&g.world.level).lightlevel);
     g.world.thinkers.glow_mut(gl).maxlight = sector.get(&g.world.level).lightlevel;
-    g.world.thinkers.glow_mut(gl).direction = -1;
+    g.world.thinkers.glow_mut(gl).direction = Direction::Down;
     sector.get_mut(&mut g.world.level).special = 0;
 }
 

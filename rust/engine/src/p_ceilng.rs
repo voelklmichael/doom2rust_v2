@@ -10,14 +10,14 @@ use crate::types::*;
 pub fn think_move_ceiling(g: &mut Sim, ceiling: SpecialRef) {
     let res: ResultKind;
     match g.world.thinkers.ceiling(ceiling).direction {
-        1 => {
+        Direction::Up => {
             res = think_move_plane(
                 g,
                 g.world.thinkers.ceiling(ceiling).sector,
                 g.world.thinkers.ceiling(ceiling).speed,
                 g.world.thinkers.ceiling(ceiling).topheight,
                 false,
-                1,
+                Plane::Ceiling,
                 g.world.thinkers.ceiling(ceiling).direction,
             );
             if g.world.thinkers.leveltime & 7 == 0 {
@@ -41,23 +41,23 @@ pub fn think_move_ceiling(g: &mut Sim, ceiling: SpecialRef) {
                             SoundOrigin::sector(g.world.thinkers.ceiling(ceiling).sector),
                             SFX_PSTOP,
                         );
-                        g.world.thinkers.ceiling_mut(ceiling).direction = -1;
+                        g.world.thinkers.ceiling_mut(ceiling).direction = Direction::Down;
                     }
                     CeilingKind::FastCrushAndRaise | CeilingKind::CrushAndRaise => {
-                        g.world.thinkers.ceiling_mut(ceiling).direction = -1;
+                        g.world.thinkers.ceiling_mut(ceiling).direction = Direction::Down;
                     }
                     _ => {}
                 }
             }
         }
-        -1 => {
+        Direction::Down => {
             res = think_move_plane(
                 g,
                 g.world.thinkers.ceiling(ceiling).sector,
                 g.world.thinkers.ceiling(ceiling).speed,
                 g.world.thinkers.ceiling(ceiling).bottomheight,
                 g.world.thinkers.ceiling(ceiling).crush,
-                1,
+                Plane::Ceiling,
                 g.world.thinkers.ceiling(ceiling).direction,
             );
             if g.world.thinkers.leveltime & 7 == 0 {
@@ -89,7 +89,7 @@ pub fn think_move_ceiling(g: &mut Sim, ceiling: SpecialRef) {
                         if kind != CeilingKind::FastCrushAndRaise {
                             ceiling.speed = Fixed(CEILSPEED);
                         }
-                        ceiling.direction = 1;
+                        ceiling.direction = Direction::Up;
                     }
                     CeilingKind::LowerAndCrush | CeilingKind::LowerToFloor => {
                         remove_active_ceiling(g, ceiling)
@@ -143,7 +143,7 @@ pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> bool {
                     sec.get(&g.world.level).ceilingheight;
                 g.world.thinkers.ceiling_mut(ceiling).bottomheight =
                     sec.get(&g.world.level).floorheight + 8 * FRACUNIT;
-                g.world.thinkers.ceiling_mut(ceiling).direction = -1;
+                g.world.thinkers.ceiling_mut(ceiling).direction = Direction::Down;
                 g.world.thinkers.ceiling_mut(ceiling).speed = Fixed(CEILSPEED * 2);
             }
             CeilingKind::SilentCrushAndRaise
@@ -163,13 +163,13 @@ pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> bool {
                 if type_0 != CeilingKind::LowerToFloor {
                     g.world.thinkers.ceiling_mut(ceiling).bottomheight += 8 * FRACUNIT;
                 }
-                g.world.thinkers.ceiling_mut(ceiling).direction = -1;
+                g.world.thinkers.ceiling_mut(ceiling).direction = Direction::Down;
                 g.world.thinkers.ceiling_mut(ceiling).speed = Fixed(CEILSPEED);
             }
             CeilingKind::RaiseToHighest => {
                 g.world.thinkers.ceiling_mut(ceiling).topheight =
                     find_highest_ceiling_surrounding(g, sec);
-                g.world.thinkers.ceiling_mut(ceiling).direction = 1;
+                g.world.thinkers.ceiling_mut(ceiling).direction = Direction::Up;
                 g.world.thinkers.ceiling_mut(ceiling).speed = Fixed(CEILSPEED);
             }
         };
@@ -218,7 +218,7 @@ pub fn activate_in_stasis_ceiling(g: &mut Sim, line: LineRef) {
                 .thinkers
                 .ceiling(g.world.ceilings.activeceilings[i])
                 .direction
-                == 0
+                == Direction::Still
         {
             g.world
                 .thinkers
@@ -245,7 +245,7 @@ pub fn ev_ceiling_crush_stop(g: &mut Sim, line: LineRef) -> bool {
                 .thinkers
                 .ceiling(g.world.ceilings.activeceilings[i])
                 .direction
-                != 0
+                != Direction::Still
         {
             g.world
                 .thinkers
@@ -259,7 +259,7 @@ pub fn ev_ceiling_crush_stop(g: &mut Sim, line: LineRef) -> bool {
             g.world
                 .thinkers
                 .ceiling_mut(g.world.ceilings.activeceilings[i])
-                .direction = 0;
+                .direction = Direction::Still;
             rtn = true;
         }
     }

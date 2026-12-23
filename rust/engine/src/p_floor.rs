@@ -17,14 +17,14 @@ pub fn think_move_plane(
     speed: Fixed,
     dest: Fixed,
     crush: bool,
-    floor_or_ceiling: i32,
-    direction: i32,
+    plane: Plane,
+    direction: Direction,
 ) -> ResultKind {
     let flag: bool;
     let lastpos: Fixed;
-    match floor_or_ceiling {
-        0 => match direction {
-            -1 => {
+    match plane {
+        Plane::Floor => match direction {
+            Direction::Down => {
                 if sector.get(&g.world.level).floorheight - speed < dest {
                     lastpos = sector.get(&g.world.level).floorheight;
                     sector.get_mut(&mut g.world.level).floorheight = dest;
@@ -45,7 +45,7 @@ pub fn think_move_plane(
                     }
                 }
             }
-            1 => {
+            Direction::Up => {
                 if sector.get(&g.world.level).floorheight + speed > dest {
                     lastpos = sector.get(&g.world.level).floorheight;
                     sector.get_mut(&mut g.world.level).floorheight = dest;
@@ -71,8 +71,8 @@ pub fn think_move_plane(
             }
             _ => {}
         },
-        1 => match direction {
-            -1 => {
+        Plane::Ceiling => match direction {
+            Direction::Down => {
                 if sector.get(&g.world.level).ceilingheight - speed < dest {
                     lastpos = sector.get(&g.world.level).ceilingheight;
                     sector.get_mut(&mut g.world.level).ceilingheight = dest;
@@ -96,7 +96,7 @@ pub fn think_move_plane(
                     }
                 }
             }
-            1 => {
+            Direction::Up => {
                 if sector.get(&g.world.level).ceilingheight + speed > dest {
                     lastpos = sector.get(&g.world.level).ceilingheight;
                     sector.get_mut(&mut g.world.level).ceilingheight = dest;
@@ -113,7 +113,6 @@ pub fn think_move_plane(
             }
             _ => {}
         },
-        _ => {}
     }
     ResultKind::Moved
 }
@@ -124,7 +123,7 @@ pub fn think_move_floor(g: &mut Sim, floor: SpecialRef) {
         g.world.thinkers.floor(floor).speed,
         g.world.thinkers.floor(floor).floordestheight,
         g.world.thinkers.floor(floor).crush,
-        0,
+        Plane::Floor,
         g.world.thinkers.floor(floor).direction,
     );
     if g.world.thinkers.leveltime & 7 == 0 {
@@ -138,7 +137,7 @@ pub fn think_move_floor(g: &mut Sim, floor: SpecialRef) {
         (g.world.thinkers.floor(floor).sector)
             .get_mut(&mut g.world.level)
             .specialdata = SpecialRef::NONE;
-        if g.world.thinkers.floor(floor).direction == 1 {
+        if g.world.thinkers.floor(floor).direction == Direction::Up {
             if g.world.thinkers.floor(floor).type_0 == FloorKind::DonutRaise {
                 (g.world.thinkers.floor(floor).sector)
                     .get_mut(&mut g.world.level)
@@ -147,7 +146,7 @@ pub fn think_move_floor(g: &mut Sim, floor: SpecialRef) {
                     .get_mut(&mut g.world.level)
                     .floorpic = g.world.thinkers.floor(floor).texture;
             }
-        } else if g.world.thinkers.floor(floor).direction == -1
+        } else if g.world.thinkers.floor(floor).direction == Direction::Down
             && g.world.thinkers.floor(floor).type_0 == FloorKind::LowerAndChange
         {
             (g.world.thinkers.floor(floor).sector)
@@ -185,21 +184,21 @@ pub fn ev_do_floor(g: &mut Sim, line: LineRef, floortype: FloorKind) -> bool {
 
         match floortype {
             FloorKind::LowerFloor => {
-                g.world.thinkers.floor_mut(floor).direction = -1;
+                g.world.thinkers.floor_mut(floor).direction = Direction::Down;
                 g.world.thinkers.floor_mut(floor).sector = sec;
                 g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
                 g.world.thinkers.floor_mut(floor).floordestheight =
                     find_highest_floor_surrounding(g, sec);
             }
             FloorKind::LowerFloorToLowest => {
-                g.world.thinkers.floor_mut(floor).direction = -1;
+                g.world.thinkers.floor_mut(floor).direction = Direction::Down;
                 g.world.thinkers.floor_mut(floor).sector = sec;
                 g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
                 g.world.thinkers.floor_mut(floor).floordestheight =
                     find_lowest_floor_surrounding(g, sec);
             }
             FloorKind::TurboLower => {
-                g.world.thinkers.floor_mut(floor).direction = -1;
+                g.world.thinkers.floor_mut(floor).direction = Direction::Down;
                 g.world.thinkers.floor_mut(floor).sector = sec;
                 g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED * 4);
                 g.world.thinkers.floor_mut(floor).floordestheight =
@@ -214,7 +213,7 @@ pub fn ev_do_floor(g: &mut Sim, line: LineRef, floortype: FloorKind) -> bool {
                 if floortype == FloorKind::RaiseFloorCrush {
                     g.world.thinkers.floor_mut(floor).crush = true;
                 }
-                g.world.thinkers.floor_mut(floor).direction = 1;
+                g.world.thinkers.floor_mut(floor).direction = Direction::Up;
                 g.world.thinkers.floor_mut(floor).sector = sec;
                 g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
                 g.world.thinkers.floor_mut(floor).floordestheight =
@@ -229,21 +228,21 @@ pub fn ev_do_floor(g: &mut Sim, line: LineRef, floortype: FloorKind) -> bool {
                     8 * FRACUNIT * (floortype == FloorKind::RaiseFloorCrush) as i32;
             }
             FloorKind::RaiseFloorTurbo => {
-                g.world.thinkers.floor_mut(floor).direction = 1;
+                g.world.thinkers.floor_mut(floor).direction = Direction::Up;
                 g.world.thinkers.floor_mut(floor).sector = sec;
                 g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED * 4);
                 g.world.thinkers.floor_mut(floor).floordestheight =
                     find_next_highest_floor(g, sec, sec.get(&g.world.level).floorheight.0);
             }
             FloorKind::RaiseFloorToNearest => {
-                g.world.thinkers.floor_mut(floor).direction = 1;
+                g.world.thinkers.floor_mut(floor).direction = Direction::Up;
                 g.world.thinkers.floor_mut(floor).sector = sec;
                 g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
                 g.world.thinkers.floor_mut(floor).floordestheight =
                     find_next_highest_floor(g, sec, sec.get(&g.world.level).floorheight.0);
             }
             FloorKind::RaiseFloor24 => {
-                g.world.thinkers.floor_mut(floor).direction = 1;
+                g.world.thinkers.floor_mut(floor).direction = Direction::Up;
                 g.world.thinkers.floor_mut(floor).sector = sec;
                 g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
                 g.world.thinkers.floor_mut(floor).floordestheight =
@@ -253,7 +252,7 @@ pub fn ev_do_floor(g: &mut Sim, line: LineRef, floortype: FloorKind) -> bool {
                         + 24 * FRACUNIT;
             }
             FloorKind::RaiseFloor512 => {
-                g.world.thinkers.floor_mut(floor).direction = 1;
+                g.world.thinkers.floor_mut(floor).direction = Direction::Up;
                 g.world.thinkers.floor_mut(floor).sector = sec;
                 g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
                 g.world.thinkers.floor_mut(floor).floordestheight =
@@ -263,7 +262,7 @@ pub fn ev_do_floor(g: &mut Sim, line: LineRef, floortype: FloorKind) -> bool {
                         + 512 * FRACUNIT;
             }
             FloorKind::RaiseFloor24andChange => {
-                g.world.thinkers.floor_mut(floor).direction = 1;
+                g.world.thinkers.floor_mut(floor).direction = Direction::Up;
                 g.world.thinkers.floor_mut(floor).sector = sec;
                 g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
                 g.world.thinkers.floor_mut(floor).floordestheight =
@@ -280,7 +279,7 @@ pub fn ev_do_floor(g: &mut Sim, line: LineRef, floortype: FloorKind) -> bool {
             }
             FloorKind::RaiseToTexture => {
                 let mut minsize: i32 = INT_MAX;
-                g.world.thinkers.floor_mut(floor).direction = 1;
+                g.world.thinkers.floor_mut(floor).direction = Direction::Up;
                 g.world.thinkers.floor_mut(floor).sector = sec;
                 g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
                 for i in 0..sec.get(&g.world.level).linecount {
@@ -314,7 +313,7 @@ pub fn ev_do_floor(g: &mut Sim, line: LineRef, floortype: FloorKind) -> bool {
                         + Fixed(minsize);
             }
             FloorKind::LowerAndChange => {
-                g.world.thinkers.floor_mut(floor).direction = -1;
+                g.world.thinkers.floor_mut(floor).direction = Direction::Down;
                 g.world.thinkers.floor_mut(floor).sector = sec;
                 g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
                 g.world.thinkers.floor_mut(floor).floordestheight =
@@ -370,7 +369,7 @@ pub fn ev_build_stairs(g: &mut Sim, line: LineRef, type_0: Stair) -> bool {
         rtn = true;
         let mut floor: SpecialRef = add_special::<FloorMover>(g);
         sec.get_mut(&mut g.world.level).specialdata = floor;
-        g.world.thinkers.floor_mut(floor).direction = 1;
+        g.world.thinkers.floor_mut(floor).direction = Direction::Up;
         g.world.thinkers.floor_mut(floor).sector = sec;
         match type_0 {
             Stair::Build8 => {
@@ -404,7 +403,7 @@ pub fn ev_build_stairs(g: &mut Sim, line: LineRef, type_0: Stair) -> bool {
                                 secnum = Some(found);
                                 floor = add_special::<FloorMover>(g);
                                 sec.get_mut(&mut g.world.level).specialdata = floor;
-                                g.world.thinkers.floor_mut(floor).direction = 1;
+                                g.world.thinkers.floor_mut(floor).direction = Direction::Up;
                                 g.world.thinkers.floor_mut(floor).sector = sec;
                                 g.world.thinkers.floor_mut(floor).speed = speed;
                                 g.world.thinkers.floor_mut(floor).floordestheight = Fixed(height.0);

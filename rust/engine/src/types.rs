@@ -1046,6 +1046,23 @@ pub enum CeilingKind {
     SilentCrushAndRaise = 5,
 }
 impl CeilingKind {}
+/// Which way a moving floor, ceiling, door or glowing light is going.
+#[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub enum Direction {
+    Down,
+    /// A ceiling in stasis, or a door waiting at the top.
+    #[default]
+    Still,
+    Up,
+    /// Only doors: waiting for the first time before opening.
+    InitialWait,
+}
+/// The surface of a sector that a mover moves.
+#[derive(Copy, Clone)]
+pub enum Plane {
+    Floor,
+    Ceiling,
+}
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct Ceiling {
     pub type_0: CeilingKind,
@@ -1054,9 +1071,9 @@ pub struct Ceiling {
     pub topheight: Fixed,
     pub speed: Fixed,
     pub crush: bool,
-    pub direction: i32,
+    pub direction: Direction,
     pub tag: i32,
-    pub olddirection: i32,
+    pub olddirection: Direction,
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum ResultKind {
@@ -1134,7 +1151,7 @@ pub struct Door {
     pub sector: SectorRef,
     pub topheight: Fixed,
     pub speed: Fixed,
-    pub direction: i32,
+    pub direction: Direction,
     pub topwait: i32,
     pub topcountdown: i32,
 }
@@ -1175,7 +1192,7 @@ pub struct FloorMover {
     pub type_0: FloorKind,
     pub crush: bool,
     pub sector: SectorRef,
-    pub direction: i32,
+    pub direction: Direction,
     pub newspecial: i32,
     pub texture: i32,
     pub floordestheight: Fixed,
@@ -1216,7 +1233,7 @@ pub struct Glow {
     pub sector: SectorRef,
     pub minlight: i32,
     pub maxlight: i32,
-    pub direction: i32,
+    pub direction: Direction,
 }
 pub const SLOWDARK: i32 = 35;
 #[derive(Copy, Clone)]

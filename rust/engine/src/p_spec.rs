@@ -17,6 +17,7 @@ use crate::prelude::*;
 use crate::r_data::{check_texture_num_for_name, flat_num_for_name, texture_num_for_name};
 use crate::s_sound::{s_start_sound, SoundOrigin};
 use crate::sim::Sim;
+use crate::types::Direction;
 use crate::types::LineRef;
 use crate::types::MobjKind;
 use crate::types::MobjRef;
@@ -713,7 +714,7 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
                     s2.get_mut(&mut g.world.level).specialdata = floor;
                     g.world.thinkers.floor_mut(floor).type_0 = FloorKind::DonutRaise;
                     g.world.thinkers.floor_mut(floor).crush = false;
-                    g.world.thinkers.floor_mut(floor).direction = 1;
+                    g.world.thinkers.floor_mut(floor).direction = Direction::Up;
                     g.world.thinkers.floor_mut(floor).sector = s2;
                     g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED / 2);
                     g.world.thinkers.floor_mut(floor).texture = s3_floorpic;
@@ -723,7 +724,7 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
                     s1.get_mut(&mut g.world.level).specialdata = floor;
                     g.world.thinkers.floor_mut(floor).type_0 = FloorKind::LowerFloor;
                     g.world.thinkers.floor_mut(floor).crush = false;
-                    g.world.thinkers.floor_mut(floor).direction = -1;
+                    g.world.thinkers.floor_mut(floor).direction = Direction::Down;
                     g.world.thinkers.floor_mut(floor).sector = s1;
                     g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED / 2);
                     g.world.thinkers.floor_mut(floor).floordestheight = s3_floorheight;
