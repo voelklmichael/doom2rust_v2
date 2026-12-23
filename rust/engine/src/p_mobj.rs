@@ -3,6 +3,7 @@ use crate::g_game::player_reborn;
 use crate::hu_stuff::hu_start;
 use crate::i_system::i_error;
 use crate::m_random::p_random;
+use crate::p_enemy::Dirtype;
 use crate::p_map::{aim_line_attack, check_position, slide_move, try_move, AimTarget};
 use crate::p_maputl::{aprox_distance, set_thing_position, unset_thing_position};
 use crate::p_pspr::setup_psprites;
@@ -660,7 +661,7 @@ pub fn mobj_zero() -> Mobj {
         state: StateRef::NONE,
         flags: 0,
         health: 0,
-        movedir: 0,
+        movedir: Dirtype::East,
         movecount: 0,
         target: MobjRef::NONE,
         reactiontime: 0,

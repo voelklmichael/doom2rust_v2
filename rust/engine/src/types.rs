@@ -517,7 +517,7 @@ pub struct Mobj {
     pub state: StateRef,
     pub flags: i32,
     pub health: i32,
-    pub movedir: i32,
+    pub movedir: crate::p_enemy::Dirtype,
     pub movecount: i32,
     #[serde(skip)]
     pub target: MobjRef,
