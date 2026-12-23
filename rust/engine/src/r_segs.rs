@@ -2,7 +2,7 @@
 use crate::r_data::get_column;
 use crate::r_draw::r_column;
 use crate::r_draw::CM_NULL;
-use crate::r_main::{point_to_dist, scale_from_global_angle};
+use crate::r_main::scale_from_global_angle;
 use crate::r_plane::{check_plane, CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH};
 use crate::r_things::draw_masked_column;
 use crate::renderer::Scene;
@@ -259,7 +259,7 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
     let normalangle = seg_angle.wrapping_add(ANG90);
     let offsetangle =
         Angle(normalangle.wrapping_sub(angle1).signed().wrapping_abs() as u32).min(ANG90);
-    let hyp = point_to_dist(&s.view.main, v1x, v1y);
+    let hyp = s.view.main.point_to_dist(v1x, v1y);
     let distance = hyp * ANG90.wrapping_sub(offsetangle).sin();
 
     let start_angle = s

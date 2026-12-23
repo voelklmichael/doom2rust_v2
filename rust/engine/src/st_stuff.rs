@@ -1,7 +1,5 @@
 //! Status bar: face, cheats and per-frame updates (C: st_stuff.c).
 use crate::g_game::defered_init_new;
-use crate::i_video::set_palette_bytes;
-use crate::m_cheat::{check_cheat, get_param};
 use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::sim::AsSim;
@@ -9,14 +7,12 @@ use crate::types::*;
 use crate::w_wad::PatchH;
 
 use crate::game::GameState;
-use crate::m_random::random_2;
 use crate::p_inter::give_power;
 use crate::r_main::point_to_angle2;
 use crate::s_sound::change_music;
 use crate::st_lib::{
-    init_bin_icon, init_mult_icon, init_num, init_percent, stlib_init, update_bin_icon,
-    update_mult_icon, update_num, update_percent, StBinicon, StFont, StMulticon, StNumber, StOn,
-    StPercent, StVal,
+    stlib_init, update_bin_icon, update_mult_icon, update_num, update_percent, StBinicon, StFont,
+    StMulticon, StNumber, StOn, StPercent, StVal,
 };
 use crate::v_video::{copy_rect, restore_buffer, use_screen, v_draw_patch, Screen};
 pub fn refresh_background(g: &mut Overlay) {
@@ -45,7 +41,7 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
         g.ui.status_bar.st_firsttime = true;
     } else if let Event::KeyDown { typed, .. } = *ev {
         if !g.rules.netgame && g.rules.gameskill != Skill::Nightmare {
-            if check_cheat(&mut g.ui.status_bar.cheat_god, typed) {
+            if g.ui.status_bar.cheat_god.check(typed) {
                 g.world.roster.players[g.ui.status_bar.plyr].cheats ^= CF_GODMODE;
                 if g.world.roster.players[g.ui.status_bar.plyr].cheats & CF_GODMODE != 0 {
                     if !g.world.roster.players[g.ui.status_bar.plyr]
@@ -65,14 +61,14 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                     g.world.roster.players[g.ui.status_bar.plyr].message =
                         Some("Degreelessness Mode Off");
                 }
-            } else if check_cheat(&mut g.ui.status_bar.cheat_ammonokey, typed) {
+            } else if g.ui.status_bar.cheat_ammonokey.check(typed) {
                 g.world.roster.players[g.ui.status_bar.plyr].armorpoints = DEH_IDFA_ARMOR;
                 g.world.roster.players[g.ui.status_bar.plyr].armortype = DEH_IDFA_ARMOR_CLASS;
                 let player = &mut g.world.roster.players[g.ui.status_bar.plyr];
                 player.weaponowned.fill(true);
                 player.ammo = player.maxammo;
                 g.world.roster.players[g.ui.status_bar.plyr].message = Some("Ammo (no keys) Added");
-            } else if check_cheat(&mut g.ui.status_bar.cheat_ammo, typed) {
+            } else if g.ui.status_bar.cheat_ammo.check(typed) {
                 g.world.roster.players[g.ui.status_bar.plyr].armorpoints = DEH_IDKFA_ARMOR;
                 g.world.roster.players[g.ui.status_bar.plyr].armortype = DEH_IDKFA_ARMOR_CLASS;
                 let player = &mut g.world.roster.players[g.ui.status_bar.plyr];
@@ -83,11 +79,11 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                     .fill(true);
                 g.world.roster.players[g.ui.status_bar.plyr].message =
                     Some("Very Happy Ammo Added");
-            } else if check_cheat(&mut g.ui.status_bar.cheat_mus, typed) {
+            } else if g.ui.status_bar.cheat_mus.check(typed) {
                 let mut buf: [u8; 3] = [0; 3];
                 let musnum: usize;
                 g.world.roster.players[g.ui.status_bar.plyr].message = Some("Music Change");
-                get_param(&g.ui.status_bar.cheat_mus, &mut buf);
+                g.ui.status_bar.cheat_mus.get_param(&mut buf);
                 if g.doomstat.gamemode == GameMode::Commercial
                     || g.doomstat.gameversion < GameVersion::Ultimate
                 {
@@ -117,7 +113,7 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
             } else {
                 g.doomstat.gamemission
             }) == GameMission::Doom
-                && check_cheat(&mut g.ui.status_bar.cheat_noclip, typed)
+                && g.ui.status_bar.cheat_noclip.check(typed)
                 || (if g.doomstat.gamemission == GameMission::PackChex {
                     GameMission::Doom
                 } else if g.doomstat.gamemission == GameMission::PackHacx {
@@ -125,7 +121,7 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                 } else {
                     g.doomstat.gamemission
                 }) != GameMission::Doom
-                    && check_cheat(&mut g.ui.status_bar.cheat_commercial_noclip, typed)
+                    && g.ui.status_bar.cheat_commercial_noclip.check(typed)
             {
                 g.world.roster.players[g.ui.status_bar.plyr].cheats ^= CF_NOCLIP;
                 if g.world.roster.players[g.ui.status_bar.plyr].cheats & CF_NOCLIP != 0 {
@@ -145,7 +141,7 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                 PowerType::Infrared,
             ];
             for (i, &power) in POWERS.iter().enumerate() {
-                if check_cheat(&mut g.ui.status_bar.cheat_powerup[i], typed) {
+                if g.ui.status_bar.cheat_powerup[i].check(typed) {
                     if g.world.roster.players[g.ui.status_bar.plyr].powers[power] == 0 {
                         let player = PlayerRef::from_index(g.ui.status_bar.plyr);
                         give_power(&mut g.sim(), player, power);
@@ -157,16 +153,16 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                     g.world.roster.players[g.ui.status_bar.plyr].message = Some("Power-up Toggled");
                 }
             }
-            if check_cheat(&mut g.ui.status_bar.cheat_powerup[6_usize], typed) {
+            if g.ui.status_bar.cheat_powerup[6_usize].check(typed) {
                 g.world.roster.players[g.ui.status_bar.plyr].message =
                     Some("inVuln, Str, Inviso, Rad, Allmap, or Lite-amp");
-            } else if check_cheat(&mut g.ui.status_bar.cheat_choppers, typed) {
+            } else if g.ui.status_bar.cheat_choppers.check(typed) {
                 g.world.roster.players[g.ui.status_bar.plyr].weaponowned[WeaponType::Chainsaw] =
                     true;
                 g.world.roster.players[g.ui.status_bar.plyr].powers[PowerType::Invulnerability] = 1;
                 g.world.roster.players[g.ui.status_bar.plyr].message =
                     Some("... doesn't suck - GM");
-            } else if check_cheat(&mut g.ui.status_bar.cheat_mypos, typed) {
+            } else if g.ui.status_bar.cheat_mypos.check(typed) {
                 let buf_0 = ::alloc::format!(
                     "ang=0x{:x};x,y=(0x{:x},0x{:x})",
                     g.world
@@ -187,11 +183,11 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                     Some(crate::cstr::intern(g, &buf_0));
             }
         }
-        if !g.rules.netgame && check_cheat(&mut g.ui.status_bar.cheat_clev, typed) {
+        if !g.rules.netgame && g.ui.status_bar.cheat_clev.check(typed) {
             let mut buf_1: [u8; 3] = [0; 3];
             let mut epsd: i32;
             let map: i32;
-            get_param(&g.ui.status_bar.cheat_clev, &mut buf_1);
+            g.ui.status_bar.cheat_clev.get_param(&mut buf_1);
             if g.doomstat.gamemode == GameMode::Commercial {
                 epsd = 1;
                 map =
@@ -415,7 +411,7 @@ pub fn update_widgets(g: &mut Overlay) {
 }
 pub fn st_ticker(g: &mut Overlay) {
     g.ui.status_bar.st_clock = g.ui.status_bar.st_clock.wrapping_add(1);
-    g.ui.status_bar.st_randomnumber = random_2(g.m_random);
+    g.ui.status_bar.st_randomnumber = g.m_random.random_2();
     update_widgets(g);
     g.ui.status_bar.st_oldhealth = g.world.roster.players[g.ui.status_bar.plyr].health;
 }
@@ -459,7 +455,7 @@ pub fn do_palette_stuff(g: &mut Overlay) {
         let lump = g.ui.status_bar.lu_palette;
         let all = g.w_wad.lump_vec(lump);
         let at = (palette * 768) as usize;
-        set_palette_bytes(g.i_video, &all[at..at + 768]);
+        g.i_video.set_palette(&all[at..at + 768]);
     }
 }
 pub fn draw_widgets(g: &mut Overlay, refresh: bool) {
@@ -595,8 +591,7 @@ pub fn st_init_data(g: &mut Overlay) {
 pub fn create_widgets(g: &mut Overlay) {
     let plr = g.world.roster.players[g.ui.status_bar.plyr];
     let ready_ammo = crate::d_items::WEAPONINFO[plr.readyweapon].ammo as usize;
-    init_num(
-        &mut g.ui.status_bar.w_ready,
+    g.ui.status_bar.w_ready.init(
         ST_AMMOX,
         ST_AMMOY,
         StFont::Tall,
@@ -606,8 +601,7 @@ pub fn create_widgets(g: &mut Overlay) {
     );
     g.ui.status_bar.w_ready.data = plr.readyweapon as i32;
     let tallpercent = g.ui.status_bar.tallpercent;
-    init_percent(
-        &mut g.ui.status_bar.w_health,
+    g.ui.status_bar.w_health.init(
         ST_HEALTHX,
         ST_HEALTHY,
         StFont::Tall,
@@ -616,8 +610,7 @@ pub fn create_widgets(g: &mut Overlay) {
         tallpercent,
     );
     let armsbg = g.ui.status_bar.armsbg;
-    init_bin_icon(
-        &mut g.ui.status_bar.w_armsbg,
+    g.ui.status_bar.w_armsbg.init(
         ST_ARMSBGX,
         ST_ARMSBGY,
         armsbg,
@@ -626,8 +619,7 @@ pub fn create_widgets(g: &mut Overlay) {
     );
     for (i, w) in g.ui.status_bar.w_arms.iter_mut().enumerate().take(6) {
         let ii = i as i32;
-        init_mult_icon(
-            w,
+        w.init(
             ST_ARMSX + ii % 3 * ST_ARMSXSPACE,
             ST_ARMSY + ii / 3 * ST_ARMSYSPACE,
             StFont::Arms(i),
@@ -635,8 +627,7 @@ pub fn create_widgets(g: &mut Overlay) {
             StOn::ArmsOn,
         );
     }
-    init_num(
-        &mut g.ui.status_bar.w_frags,
+    g.ui.status_bar.w_frags.init(
         ST_FRAGSX,
         ST_FRAGSY,
         StFont::Tall,
@@ -644,16 +635,14 @@ pub fn create_widgets(g: &mut Overlay) {
         StOn::FragsOn,
         ST_FRAGSWIDTH,
     );
-    init_mult_icon(
-        &mut g.ui.status_bar.w_faces,
+    g.ui.status_bar.w_faces.init(
         ST_FACESX,
         ST_FACESY,
         StFont::Faces,
         StVal::FaceIndex,
         StOn::StatusBar,
     );
-    init_percent(
-        &mut g.ui.status_bar.w_armor,
+    g.ui.status_bar.w_armor.init(
         ST_ARMORX,
         ST_ARMORY,
         StFont::Tall,
@@ -667,14 +656,7 @@ pub fn create_widgets(g: &mut Overlay) {
         (ST_KEY2X, ST_KEY2Y),
     ];
     for (i, (kx, ky)) in keypos.into_iter().enumerate() {
-        init_mult_icon(
-            &mut g.ui.status_bar.w_keyboxes[i],
-            kx,
-            ky,
-            StFont::Keys,
-            StVal::KeyBox(i),
-            StOn::StatusBar,
-        );
+        g.ui.status_bar.w_keyboxes[i].init(kx, ky, StFont::Keys, StVal::KeyBox(i), StOn::StatusBar);
     }
     let ammopos = [
         (ST_AMMO0X, ST_AMMO0Y, ST_AMMO0WIDTH),
@@ -683,15 +665,7 @@ pub fn create_widgets(g: &mut Overlay) {
         (ST_AMMO3X, ST_AMMO3Y, ST_AMMO3WIDTH),
     ];
     for (i, (ax, ay, aw)) in ammopos.into_iter().enumerate() {
-        init_num(
-            &mut g.ui.status_bar.w_ammo[i],
-            ax,
-            ay,
-            StFont::Short,
-            StVal::Ammo(i),
-            StOn::StatusBar,
-            aw,
-        );
+        g.ui.status_bar.w_ammo[i].init(ax, ay, StFont::Short, StVal::Ammo(i), StOn::StatusBar, aw);
     }
     let maxpos = [
         (ST_MAXAMMO0X, ST_MAXAMMO0Y, ST_MAXAMMO0WIDTH),
@@ -700,8 +674,7 @@ pub fn create_widgets(g: &mut Overlay) {
         (ST_MAXAMMO3X, ST_MAXAMMO3Y, ST_MAXAMMO3WIDTH),
     ];
     for (i, (ax, ay, aw)) in maxpos.into_iter().enumerate() {
-        init_num(
-            &mut g.ui.status_bar.w_maxammo[i],
+        g.ui.status_bar.w_maxammo[i].init(
             ax,
             ay,
             StFont::Short,
@@ -726,7 +699,7 @@ pub fn st_stop(g: &mut Overlay) {
     {
         let lump = g.ui.status_bar.lu_palette;
         let palette = g.w_wad.lump_vec(lump);
-        set_palette_bytes(g.i_video, &palette);
+        g.i_video.set_palette(&palette);
     };
     g.ui.status_bar.st_stopped = true;
 }

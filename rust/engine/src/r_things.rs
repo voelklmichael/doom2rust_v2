@@ -5,7 +5,6 @@ use crate::prelude::*;
 use crate::r_draw::r_column;
 use crate::r_draw::ColumnStyle;
 use crate::r_draw::{src_bytes, Src, CM_NULL};
-use crate::r_main::point_to_angle;
 use crate::r_plane::{CLIP_BOT, CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH, CLIP_TOP};
 use crate::r_segs::render_masked_seg_range;
 use crate::renderer::Scene;
@@ -298,7 +297,7 @@ pub fn project_sprite(s: &mut Scene, thing_ref: MobjRef) {
     }
     let sprframe = sprdef.spriteframes[(thing.frame & FF_FRAMEMASK) as usize];
     if sprframe.rotate {
-        let ang: Angle = point_to_angle(&s.view.main, thing.x, thing.y);
+        let ang: Angle = s.view.main.point_to_angle(thing.x, thing.y);
         let rot: u32 = ang
             .wrapping_sub(thing.angle)
             .wrapping_add((ANG45 / 2).wrapping_mul(Angle(9)))

@@ -3,7 +3,6 @@ use crate::d_main::start_title;
 use crate::g_game::{defered_init_new, g_load_game, g_save_game, g_screen_shot};
 use crate::i_system::{i_error, i_quit};
 use crate::i_timer::get_time;
-use crate::i_video::set_palette_bytes;
 use crate::prelude::*;
 use crate::sim::AsSim;
 use crate::types::*;
@@ -399,10 +398,6 @@ fn save_def() -> Menu {
         last_on: 0,
     }
 }
-/// Height of item `row` in a menu.
-fn row_y(menu: &Menu, row: usize) -> i32 {
-    menu.y + LINEHEIGHT * row as i32
-}
 pub fn read_save_strings(g: &mut GameState) {
     for i in 0_usize..LOAD_END {
         let name = save_game_file(&mut g.sim(), i);
@@ -427,12 +422,12 @@ pub fn draw_load(g: &mut GameState) {
         draw_save_load_border(
             g,
             g.ui.menu.menus[MENU_LOAD].x,
-            row_y(&g.ui.menu.menus[MENU_LOAD], i),
+            g.ui.menu.menus[MENU_LOAD].row_y(i),
         );
         write_text(
             g,
             g.ui.menu.menus[MENU_LOAD].x,
-            row_y(&g.ui.menu.menus[MENU_LOAD], i),
+            g.ui.menu.menus[MENU_LOAD].row_y(i),
             &g.ui.menu.savegamestrings[i].clone(),
         );
     }
@@ -470,12 +465,12 @@ pub fn draw_save(g: &mut GameState) {
         draw_save_load_border(
             g,
             g.ui.menu.menus[MENU_LOAD].x,
-            row_y(&g.ui.menu.menus[MENU_LOAD], i),
+            g.ui.menu.menus[MENU_LOAD].row_y(i),
         );
         write_text(
             g,
             g.ui.menu.menus[MENU_LOAD].x,
-            row_y(&g.ui.menu.menus[MENU_LOAD], i),
+            g.ui.menu.menus[MENU_LOAD].row_y(i),
             &g.ui.menu.savegamestrings[i].clone(),
         );
     }
@@ -484,7 +479,7 @@ pub fn draw_save(g: &mut GameState) {
         write_text(
             g,
             g.ui.menu.menus[MENU_LOAD].x + i,
-            row_y(&g.ui.menu.menus[MENU_LOAD], g.ui.menu.save_slot),
+            g.ui.menu.menus[MENU_LOAD].row_y(g.ui.menu.save_slot),
             "_",
         );
     }
@@ -633,14 +628,14 @@ pub fn draw_sound(g: &mut GameState) {
     draw_thermo(
         g,
         g.ui.menu.menus[MENU_SOUND].x,
-        row_y(&g.ui.menu.menus[MENU_SOUND], SFX_VOL + 1),
+        g.ui.menu.menus[MENU_SOUND].row_y(SFX_VOL + 1),
         16,
         g.s_sound.sfx_volume,
     );
     draw_thermo(
         g,
         g.ui.menu.menus[MENU_SOUND].x,
-        row_y(&g.ui.menu.menus[MENU_SOUND], MUSIC_VOL + 1),
+        g.ui.menu.menus[MENU_SOUND].row_y(MUSIC_VOL + 1),
         16,
         g.s_sound.music_volume,
     );
@@ -747,26 +742,26 @@ pub fn draw_options(g: &mut GameState) {
     draw_patch_direct(
         g,
         g.ui.menu.menus[MENU_OPTIONS].x + 175,
-        row_y(&g.ui.menu.menus[MENU_OPTIONS], DETAIL),
+        g.ui.menu.menus[MENU_OPTIONS].row_y(DETAIL),
         g.w_wad.patch(DETAILNAMES[g.ui.menu.detail_level as usize]),
     );
     draw_patch_direct(
         g,
         g.ui.menu.menus[MENU_OPTIONS].x + 120,
-        row_y(&g.ui.menu.menus[MENU_OPTIONS], MESSAGES),
+        g.ui.menu.menus[MENU_OPTIONS].row_y(MESSAGES),
         g.w_wad.patch(MSGNAMES[g.ui.menu.show_messages]),
     );
     draw_thermo(
         g,
         g.ui.menu.menus[MENU_OPTIONS].x,
-        row_y(&g.ui.menu.menus[MENU_OPTIONS], MOUSESENS + 1),
+        g.ui.menu.menus[MENU_OPTIONS].row_y(MOUSESENS + 1),
         10,
         g.ui.menu.mouse_sensitivity,
     );
     draw_thermo(
         g,
         g.ui.menu.menus[MENU_OPTIONS].x,
-        row_y(&g.ui.menu.menus[MENU_OPTIONS], SCRNSIZE + 1),
+        g.ui.menu.menus[MENU_OPTIONS].row_y(SCRNSIZE + 1),
         9,
         g.ui.menu.screen_size,
     );
@@ -1209,7 +1204,7 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
             }
             g.world.roster.players[g.rules.consoleplayer].message =
                 Some(GAMMAMSG[g.i_video.usegamma]);
-            set_palette_bytes(&mut g.i_video, &(g.w_wad.lump_vec_name("PLAYPAL")));
+            g.i_video.set_palette(&(g.w_wad.lump_vec_name("PLAYPAL")));
             return true;
         }
     }
@@ -1614,3 +1609,10 @@ pub const NUM_QUITMESSAGES: i32 = 8;
 pub const SAVESTRINGSIZE: i32 = 24;
 pub const SKULLXOFF: i32 = -32;
 pub const LINEHEIGHT: i32 = 16;
+
+impl Menu {
+    /// Height of item `row` in a menu.
+    fn row_y(&self, row: usize) -> i32 {
+        self.y + LINEHEIGHT * row as i32
+    }
+}

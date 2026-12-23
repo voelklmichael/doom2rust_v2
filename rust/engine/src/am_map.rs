@@ -1,5 +1,4 @@
 //! Automap: line/thing drawing, panning, zoom and marks (C: am_map.c).
-use crate::m_cheat::check_cheat;
 use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::types::*;
@@ -315,7 +314,7 @@ pub fn am_responder(g: &mut GameState, ev: &Event) -> bool {
         } else {
             rc = false;
         }
-        if g.rules.deathmatch == 0 && check_cheat(&mut g.ui.automap.cheat_amap, typed) {
+        if g.rules.deathmatch == 0 && g.ui.automap.cheat_amap.check(typed) {
             rc = false;
             g.ui.automap.cheating = (g.ui.automap.cheating + 1) % 3;
         }

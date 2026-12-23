@@ -6,7 +6,6 @@ use crate::types::*;
 use crate::w_wad::PatchH;
 
 use crate::game::GameState;
-use crate::m_random::random_2;
 use crate::s_sound::{change_music, start_sound_no_origin};
 use crate::types::{
     GameMode, BT_ATTACK, BT_USE, MAXPLAYERS, SCREENHEIGHT, SCREENWIDTH, SFX_BAREXP, SFX_PISTOL,
@@ -400,9 +399,9 @@ pub fn init_animated_back(g: &mut Overlay) {
         let mut a: Anim = g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize];
         a.ctr = -1;
         if a.type_0 == Animenum::Always {
-            a.nexttic = g.ui.intermission.bcnt + 1 + random_2(g.m_random) % a.period;
+            a.nexttic = g.ui.intermission.bcnt + 1 + g.m_random.random_2() % a.period;
         } else if a.type_0 == Animenum::Random {
-            a.nexttic = g.ui.intermission.bcnt + 1 + a.data2 + random_2(g.m_random) % a.data1;
+            a.nexttic = g.ui.intermission.bcnt + 1 + a.data2 + g.m_random.random_2() % a.data1;
         } else if a.type_0 == Animenum::Level {
             a.nexttic = g.ui.intermission.bcnt + 1;
         }
@@ -432,7 +431,7 @@ pub fn update_animated_back(g: &mut Overlay) {
                     if a.ctr == a.nanims {
                         a.ctr = -1;
                         a.nexttic =
-                            g.ui.intermission.bcnt + a.data2 + random_2(g.m_random) % a.data1;
+                            g.ui.intermission.bcnt + a.data2 + g.m_random.random_2() % a.data1;
                     } else {
                         a.nexttic = g.ui.intermission.bcnt + a.period;
                     }

@@ -1,5 +1,4 @@
 //! Screen wipe (melt) transition effect (C: f_wipe.c).
-use crate::m_random::random_2;
 use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::types::*;
@@ -51,9 +50,9 @@ pub fn wipe_init_melt(g: &mut Overlay, width: i32, height: i32, _ticks: i32) -> 
     g.ui.wipe.start_s = wipe_shitty_col_major_xform(&g.ui.wipe.wipe_scr_start, hw, h);
     g.ui.wipe.end_s = wipe_shitty_col_major_xform(&g.ui.wipe.wipe_scr_end, hw, h);
     let mut y = vec![0i32; width as usize];
-    y[0] = -(random_2(g.m_random) % 16);
+    y[0] = -(g.m_random.random_2() % 16);
     for i in 1..width as usize {
-        let r = random_2(g.m_random) % 3 - 1;
+        let r = g.m_random.random_2() % 3 - 1;
         y[i] = y[i - 1] + r;
         if y[i] > 0 {
             y[i] = 0;

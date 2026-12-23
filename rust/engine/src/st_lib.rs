@@ -165,15 +165,6 @@ impl StBinicon {
 pub fn stlib_init(g: &mut Overlay) {
     g.ui.widgets.sttminus = g.w_wad.patch("STTMINUS");
 }
-pub fn init_num(n: &mut StNumber, x: i32, y: i32, pl: StFont, num: StVal, on: StOn, width: i32) {
-    n.x = x;
-    n.y = y;
-    n.oldnum = 0;
-    n.width = width;
-    n.num = num;
-    n.on = on;
-    n.p = pl;
-}
 /// Widgets are `Copy`: callers copy a widget out of `g`, call this, and store the result back.
 pub fn stlib_draw_num(g: &mut Overlay, mut n: StNumber) -> StNumber {
     let mut numdigits: i32 = n.width;
@@ -232,32 +223,12 @@ pub fn update_num(g: &mut Overlay, n: StNumber) -> StNumber {
     }
     n
 }
-pub fn init_percent(
-    p: &mut StPercent,
-    x: i32,
-    y: i32,
-    pl: StFont,
-    num: StVal,
-    on: StOn,
-    percent: PatchH,
-) {
-    init_num(&mut p.n, x, y, pl, num, on, 3);
-    p.p = percent;
-}
 pub fn update_percent(g: &mut Overlay, mut per: StPercent, refresh: i32) -> StPercent {
     if refresh != 0 && st_on(g, per.n.on) {
         v_draw_patch(g, per.n.x, per.n.y, per.p);
     }
     per.n = update_num(g, per.n);
     per
-}
-pub fn init_mult_icon(i: &mut StMulticon, x: i32, y: i32, il: StFont, inum: StVal, on: StOn) {
-    i.x = x;
-    i.y = y;
-    i.oldinum = None;
-    i.inum = inum;
-    i.on = on;
-    i.p = il;
 }
 pub fn update_mult_icon(g: &mut Overlay, mut mi: StMulticon, refresh: bool) -> StMulticon {
     let Some(inum) = st_icon(g, mi.inum) else {
@@ -280,14 +251,6 @@ pub fn update_mult_icon(g: &mut Overlay, mut mi: StMulticon, refresh: bool) -> S
         mi.oldinum = Some(inum);
     }
     mi
-}
-pub fn init_bin_icon(b: &mut StBinicon, x: i32, y: i32, i: PatchH, val: StVal, on: StOn) {
-    b.x = x;
-    b.y = y;
-    b.oldval = false;
-    b.val = val;
-    b.on = on;
-    b.p = i;
 }
 pub fn update_bin_icon(g: &mut Overlay, mut bi: StBinicon, refresh: bool) -> StBinicon {
     let val = (st_val(g, bi.val)) != 0;
@@ -317,5 +280,46 @@ impl WidgetState {
         Self {
             sttminus: PatchH::NONE,
         }
+    }
+}
+
+impl StNumber {
+    pub fn init(&mut self, x: i32, y: i32, pl: StFont, num: StVal, on: StOn, width: i32) {
+        self.x = x;
+        self.y = y;
+        self.oldnum = 0;
+        self.width = width;
+        self.num = num;
+        self.on = on;
+        self.p = pl;
+    }
+}
+
+impl StPercent {
+    pub fn init(&mut self, x: i32, y: i32, pl: StFont, num: StVal, on: StOn, percent: PatchH) {
+        self.n.init(x, y, pl, num, on, 3);
+        self.p = percent;
+    }
+}
+
+impl StMulticon {
+    pub fn init(&mut self, x: i32, y: i32, il: StFont, inum: StVal, on: StOn) {
+        self.x = x;
+        self.y = y;
+        self.oldinum = None;
+        self.inum = inum;
+        self.on = on;
+        self.p = il;
+    }
+}
+
+impl StBinicon {
+    pub fn init(&mut self, x: i32, y: i32, i: PatchH, val: StVal, on: StOn) {
+        self.x = x;
+        self.y = y;
+        self.oldval = false;
+        self.val = val;
+        self.on = on;
+        self.p = i;
     }
 }

@@ -168,22 +168,6 @@ pub fn finish_update(g: &mut GameState) {
         state_hash,
     });
 }
-/// `palette` holds 256 RGB triples.
-pub fn set_palette_bytes(video: &mut VideoState, palette: &[u8]) {
-    for i in 0..256usize {
-        let gamma = &crate::tables::GAMMATABLE[video.usegamma];
-        let (r, gr, b) = (
-            gamma[palette[i * 3] as usize] as u32,
-            gamma[palette[i * 3 + 1] as usize] as u32,
-            gamma[palette[i * 3 + 2] as usize] as u32,
-        );
-        let c = &mut video.colors[i];
-        c.set_a(0);
-        c.set_r(r);
-        c.set_g(gr);
-        c.set_b(b);
-    }
-}
 pub fn get_palette_index(g: &mut GameState, r: i32, gl: i32, b: i32) -> i32 {
     let mut color: Col = Col { r: 0, g: 0, b: 0 };
     host_println!(g, "I_GetPaletteIndex");
@@ -297,4 +281,23 @@ pub struct Col {
     pub r: Byte,
     pub g: Byte,
     pub b: Byte,
+}
+
+impl VideoState {
+    /// `palette` holds 256 RGB triples.
+    pub fn set_palette(&mut self, palette: &[u8]) {
+        for i in 0..256usize {
+            let gamma = &crate::tables::GAMMATABLE[self.usegamma];
+            let (r, gr, b) = (
+                gamma[palette[i * 3] as usize] as u32,
+                gamma[palette[i * 3 + 1] as usize] as u32,
+                gamma[palette[i * 3 + 2] as usize] as u32,
+            );
+            let c = &mut self.colors[i];
+            c.set_a(0);
+            c.set_r(r);
+            c.set_g(gr);
+            c.set_b(b);
+        }
+    }
 }
