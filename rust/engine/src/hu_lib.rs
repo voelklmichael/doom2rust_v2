@@ -63,31 +63,6 @@ impl HuItext {
     }
 }
 
-pub fn clear_text_line(t: &mut HuTextline) {
-    t.l.clear();
-    t.needsupdate = 1;
-}
-pub fn init_text_line(t: &mut HuTextline, x: i32, y: i32, sc: i32) {
-    t.x = x;
-    t.y = y;
-    t.sc = sc;
-    clear_text_line(t);
-}
-pub fn add_char_to_text_line(t: &mut HuTextline, ch: u8) -> bool {
-    if t.l.len() as i32 == HU_MAXLINELENGTH {
-        return false;
-    }
-    t.l.push(ch);
-    t.needsupdate = 4;
-    true
-}
-pub fn del_char_from_text_line(t: &mut HuTextline) -> bool {
-    if t.l.pop().is_none() {
-        return false;
-    }
-    t.needsupdate = 4;
-    true
-}
 pub fn draw_text_line(g: &mut Overlay, l: &HuTextline, drawcursor: bool) {
     let mut x: i32 = l.x;
     for &ch in l.l.iter() {
@@ -138,35 +113,6 @@ pub fn erase_text_line(g: &mut GameState, l: &mut HuTextline) {
         l.needsupdate -= 1;
     }
 }
-pub fn init_s_text(s: &mut HuStext, x: i32, y: i32, h: i32, font_height: i32, startchar: i32) {
-    s.h = h;
-    s.laston = true;
-    s.cl = 0;
-    for i in 0..h {
-        init_text_line(
-            &mut s.l[i as usize],
-            x,
-            y - i * (font_height + 1),
-            startchar,
-        );
-    }
-}
-pub fn add_line_to_s_text(s: &mut HuStext) {
-    s.cl += 1;
-    if s.cl == s.h {
-        s.cl = 0;
-    }
-    clear_text_line(&mut s.l[s.cl as usize]);
-    for i in 0..s.h {
-        s.l[i as usize].needsupdate = 4;
-    }
-}
-pub fn add_message_to_s_text(s: &mut HuStext, prefix: Option<&str>, msg: &str) {
-    add_line_to_s_text(s);
-    for b in prefix.unwrap_or("").bytes().chain(msg.bytes()) {
-        add_char_to_text_line(&mut s.l[s.cl as usize], b);
-    }
-}
 pub fn draw_s_text(g: &mut Overlay, s: &HuStext, on: bool) {
     if !on {
         return;
@@ -188,31 +134,6 @@ pub fn erase_s_text(g: &mut GameState, s: &mut HuStext, on: bool) {
     }
     s.laston = on;
 }
-pub fn init_i_text(it: &mut HuItext, x: i32, y: i32, startchar: i32) {
-    it.lm = 0;
-    it.laston = true;
-    init_text_line(&mut it.l, x, y, startchar);
-}
-pub fn del_char_from_i_text(it: &mut HuItext) {
-    if it.l.l.len() as i32 != it.lm {
-        del_char_from_text_line(&mut it.l);
-    }
-}
-pub fn reset_i_text(it: &mut HuItext) {
-    it.lm = 0;
-    clear_text_line(&mut it.l);
-}
-pub fn key_in_i_text(it: &mut HuItext, ch: u8) -> bool {
-    let ch = ch.to_ascii_uppercase();
-    if (b' '..=b'_').contains(&ch) {
-        add_char_to_text_line(&mut it.l, ch);
-    } else if ch == KEY_BACKSPACE {
-        del_char_from_i_text(it);
-    } else if ch != KEY_ENTER {
-        return false;
-    }
-    true
-}
 pub fn draw_i_text(g: &mut Overlay, it: &HuItext, on: bool) {
     if !on {
         return;
@@ -228,3 +149,86 @@ pub fn erase_i_text(g: &mut GameState, it: &mut HuItext, on: bool) {
 }
 
 pub const HU_MAXLINELENGTH: i32 = 80;
+
+impl HuTextline {
+    pub fn clear(&mut self) {
+        self.l.clear();
+        self.needsupdate = 1;
+    }
+    pub fn init(&mut self, x: i32, y: i32, sc: i32) {
+        self.x = x;
+        self.y = y;
+        self.sc = sc;
+        self.clear();
+    }
+    pub fn add_char(&mut self, ch: u8) -> bool {
+        if self.l.len() as i32 == HU_MAXLINELENGTH {
+            return false;
+        }
+        self.l.push(ch);
+        self.needsupdate = 4;
+        true
+    }
+    pub fn del_char(&mut self) -> bool {
+        if self.l.pop().is_none() {
+            return false;
+        }
+        self.needsupdate = 4;
+        true
+    }
+}
+
+impl HuStext {
+    pub fn init(&mut self, x: i32, y: i32, h: i32, font_height: i32, startchar: i32) {
+        self.h = h;
+        self.laston = true;
+        self.cl = 0;
+        for i in 0..h {
+            self.l[i as usize].init(x, y - i * (font_height + 1), startchar);
+        }
+    }
+    pub fn add_line(&mut self) {
+        self.cl += 1;
+        if self.cl == self.h {
+            self.cl = 0;
+        }
+        self.l[self.cl as usize].clear();
+        for i in 0..self.h {
+            self.l[i as usize].needsupdate = 4;
+        }
+    }
+    pub fn add_message(&mut self, prefix: Option<&str>, msg: &str) {
+        self.add_line();
+        for b in prefix.unwrap_or("").bytes().chain(msg.bytes()) {
+            self.l[self.cl as usize].add_char(b);
+        }
+    }
+}
+
+impl HuItext {
+    pub fn init(&mut self, x: i32, y: i32, startchar: i32) {
+        self.lm = 0;
+        self.laston = true;
+        self.l.init(x, y, startchar);
+    }
+    pub fn del_char(&mut self) {
+        if self.l.l.len() as i32 != self.lm {
+            self.l.del_char();
+        }
+    }
+    pub fn reset(&mut self) {
+        self.lm = 0;
+        self.l.clear();
+    }
+    pub fn key_in(&mut self, ch: u8) -> bool {
+        let ch = ch.to_ascii_uppercase();
+        if (b' '..=b'_').contains(&ch) {
+            self.l.add_char(ch);
+        } else if ch == KEY_BACKSPACE {
+            self.del_char();
+        } else if ch != KEY_ENTER {
+            return false;
+        }
+        true
+    }
+}
