@@ -739,8 +739,8 @@ pub fn ST_Stop(g: &mut Overlay) {
     }
     {
         let lump = g.ui.status_bar.lu_palette;
-        let __a0 = W_LumpVec(&g.w_wad, lump);
-        I_SetPaletteBytes(&mut g.i_video, &__a0);
+        let palette = W_LumpVec(&g.w_wad, lump);
+        I_SetPaletteBytes(&mut g.i_video, &palette);
     };
     g.ui.status_bar.st_stopped = true;
 }
