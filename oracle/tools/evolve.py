@@ -51,7 +51,7 @@ def play(m, prefix, start, g, best):
         while True:
             p, t = hist[-1]
             if t - start > min(limit, 60000): return 1e9, 'slow'
-            res = []; n = 3 + 3 * retry
+            res = []; n = 1 + g.get('safe', 1) + 3 * retry
             for i in range(n):
                 par = dict(g['par'])
                 if i: 
@@ -72,12 +72,12 @@ def play(m, prefix, start, g, best):
                 if retry > 4: return 1e9, 'dead'
                 if retry > 1 and len(hist) > 1: hist.pop()
                 seg = max(250, seg // 2); continue
-            b = max(alive, key=value); hist.append((b['f'] + '.txt', b['now'])); retry = max(0, retry - 1); seg = min(SEG, seg * 2) if not retry else seg
+            b = max(alive, key=value); g['safe'] = 1 if int(b['health']) > 60 and len(alive) == len(res) else 2; hist.append((b['f'] + '.txt', b['now'])); retry = max(0, retry - 1); seg = min(SEG, seg * 2) if not retry else seg
             g['pos'] = b['pos'] if len(b['pos']) > 3 else g.get('pos', [])
             vals.append((b['now'] - start, frac(b['kills'])[0] + frac(b['items'])[0]))
             if best and len(best[2]) > 3:      # far behind the best run at the same time
-                ref = [v for tt, v in best[2] if tt <= vals[-1][0] - 2500]
-                if ref and vals[-1][1] < ref[-1] - 4: return 1e9, 'behind'
+                ref = [v for tt, v in best[2] if tt <= vals[-1][0] - 1500]
+                if ref and vals[-1][1] < ref[-1] - 3: return 1e9, 'behind'
             for f in files[:]:
                 if all(f + '.txt' != h[0] for h in hist[-6:]): rm(f); files.remove(f)
     finally:
