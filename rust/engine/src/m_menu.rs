@@ -1425,7 +1425,7 @@ enum QuickSlot {
     Slot(usize),
 }
 
-pub struct MMenuState {
+pub struct MenuState {
     lastx: i32,
     mousex: i32,
     lasty: i32,
@@ -1459,7 +1459,7 @@ pub struct MMenuState {
     menus: Vec<Menu>,
     epi: usize,
 }
-impl MMenuState {
+impl MenuState {
     pub const fn new() -> Self {
         Self {
             lastx: 0,
@@ -1527,10 +1527,10 @@ pub static GAMMAMSG: [&'static str; 5] = [GAMMALVL0, GAMMALVL1, GAMMALVL2, GAMMA
 pub static SKULLNAME: [&'static str; 2] = ["M_SKULL1", "M_SKULL2"];
 pub static DETAILNAMES: [&'static str; 2] = ["M_GDHIGH", "M_GDLOW"];
 pub static MSGNAMES: [&'static str; 2] = ["M_MSGOFF", "M_MSGON"];
-pub static QUITSOUNDS: [Sfxenum; 8] = [
+pub static QUITSOUNDS: [SfxId; 8] = [
     SFX_PLDETH, SFX_DMPAIN, SFX_POPAIN, SFX_SLOP, SFX_TELEPT, SFX_POSIT1, SFX_POSIT3, SFX_SGTATK,
 ];
-pub static QUITSOUNDS2: [Sfxenum; 8] = [
+pub static QUITSOUNDS2: [SfxId; 8] = [
     SFX_VILACT, SFX_GETPOW, SFX_BOSCUB, SFX_SLOP, SFX_SKESWG, SFX_KNTDTH, SFX_BSPACT, SFX_SGTATK,
 ];
 

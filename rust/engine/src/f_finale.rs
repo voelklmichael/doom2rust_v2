@@ -186,7 +186,7 @@ pub fn cast_ticker(g: &mut Overlay) {
         let st = g.info.states[g.ui.finale.caststate].nextstate;
         g.ui.finale.caststate = st;
         g.ui.finale.castframes += 1;
-        let sfx: Sfxenum = match st {
+        let sfx: SfxId = match st {
             154 => SFX_DSHTGN,
             185 => SFX_PISTOL,
             218 => SFX_SHOTGN,
@@ -402,7 +402,7 @@ pub fn f_drawer(g: &mut GameState) {
     };
 }
 
-pub struct FFinaleState {
+pub struct FinaleState {
     laststage: i32,
     finalestage: Finalestage,
     finalecount: u32,
@@ -412,13 +412,13 @@ pub struct FFinaleState {
 
     castnum: usize,
     casttics: i32,
-    caststate: Statenum,
+    caststate: StateId,
     castdeath: bool,
     castframes: i32,
     castonmelee: i32,
     castattacking: bool,
 }
-impl FFinaleState {
+impl FinaleState {
     pub const fn new() -> Self {
         Self {
             laststage: 0,
@@ -692,7 +692,7 @@ pub struct Textscreen {
 #[derive(Copy, Clone)]
 pub struct Castinfo {
     pub name: &'static str,
-    pub type_0: Mobjtype,
+    pub type_0: MobjKind,
 }
 pub const E1TEXT: &str = "Once you beat the big badasses and\nclean out the moon base you're supposed\nto win, aren't you? Aren't you? Where's\nyour fat reward and ticket home? What\nthe hell is this? It's not supposed to\nend this way!\n\nIt stinks like rotten meat, but looks\nlike the lost Deimos base.  Looks like\nyou're stuck on The Shores of Hell.\nThe only way out is through.\n\nTo continue the DOOM experience, play\nThe Shores of Hell and its amazing\nsequel, Inferno!\n";
 pub const E2TEXT: &str = "You've done it! The hideous cyber-\ndemon lord that ruled the lost Deimos\nmoon base has been slain and you\nare triumphant! But ... where are\nyou? You clamber to the edge of the\nmoon and look down to see the awful\ntruth.\n\nDeimos floats above Hell itself!\nYou've never heard of anyone escaping\nfrom Hell, but you'll make the bastards\nsorry they ever heard of you! Quickly,\nyou rappel down to  the surface of\nHell.\n\nNow, it's on to the final chapter of\nDOOM! -- Inferno.";

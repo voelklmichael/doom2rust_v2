@@ -103,7 +103,7 @@ pub fn think_plat_raise(g: &mut Sim, plat: SpecialRef) {
         _ => {}
     };
 }
-pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: Plattype, amount: i32) -> i32 {
+pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -> i32 {
     let mut secnum: Option<SectorRef> = None;
     let mut rtn: i32 = 0;
     if type_0 == PerpetualRaise {
@@ -119,7 +119,7 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: Plattype, amount: i32) -> 
             continue;
         }
         rtn = 1;
-        let plat: SpecialRef = add_special::<PlatType>(g);
+        let plat: SpecialRef = add_special::<Plat>(g);
         g.world.thinkers.plat_mut(plat).type_0 = type_0;
         g.world.thinkers.plat_mut(plat).sector = sec;
         (g.world.thinkers.plat(plat).sector)
@@ -254,10 +254,10 @@ pub fn remove_active_plat(g: &mut Sim, plat: SpecialRef) {
     panic!("P_RemoveActivePlat: can't find plat!");
 }
 
-pub struct PPlatsState {
+pub struct ActivePlats {
     pub activeplats: [SpecialRef; 30],
 }
-impl PPlatsState {
+impl ActivePlats {
     pub const fn new() -> Self {
         Self {
             activeplats: [SpecialRef::NONE; 30],
@@ -265,6 +265,6 @@ impl PPlatsState {
     }
 }
 
-pub const SFX_PSTART: Sfxenum = 18;
+pub const SFX_PSTART: SfxId = 18;
 pub const PLATWAIT: i32 = 3;
 pub const PLATSPEED: i32 = FRACUNIT.0;

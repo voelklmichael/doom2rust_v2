@@ -1,5 +1,5 @@
 //! Line-of-sight checks (C: p_sight.c).
-use crate::p_setup::PSetupState;
+use crate::p_setup::Level;
 use crate::sim::Sim;
 use crate::types::{
     Divline, Fixed, MobjRef, SegRef, SubsectorRef, FRACBITS, ML_TWOSIDED, NF_SUBSECTOR,
@@ -67,7 +67,7 @@ fn intercept_vector(v2: Divline, v1: Divline) -> Fixed {
 
 impl SightTrace {
     /// False if a line of subsector `num` blocks the sight.
-    fn cross_subsector(&mut self, level: &mut PSetupState, num: usize) -> bool {
+    fn cross_subsector(&mut self, level: &mut Level, num: usize) -> bool {
         assert!(
             num < level.numsubsectors,
             "P_CrossSubsector: ss {num} with numss = {}",
@@ -127,7 +127,7 @@ impl SightTrace {
     }
 
     /// False if something below BSP node `bspnum` blocks the sight.
-    fn cross_bsp_node(&mut self, level: &mut PSetupState, bspnum: i32) -> bool {
+    fn cross_bsp_node(&mut self, level: &mut Level, bspnum: i32) -> bool {
         if bspnum & NF_SUBSECTOR != 0 {
             let num = if bspnum == -1 {
                 0

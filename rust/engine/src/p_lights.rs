@@ -62,7 +62,7 @@ pub fn think_light_flash(g: &mut Sim, flash: SpecialRef) {
 }
 pub fn spawn_light_flash(g: &mut Sim, sector: SectorRef) {
     sector.get_mut(&mut g.world.level).special = 0;
-    let flash: SpecialRef = add_special::<Lightflash>(g);
+    let flash: SpecialRef = add_special::<LightFlash>(g);
     g.world.thinkers.flash_mut(flash).sector = sector;
     g.world.thinkers.flash_mut(flash).maxlight = sector.get(&g.world.level).lightlevel;
     g.world.thinkers.flash_mut(flash).minlight =
@@ -94,7 +94,7 @@ pub fn think_strobe_flash(g: &mut Sim, flash: SpecialRef) {
     };
 }
 pub fn spawn_strobe_flash(g: &mut Sim, sector: SectorRef, fast_or_slow: i32, in_sync: i32) {
-    let flash: SpecialRef = add_special::<StrobeType>(g);
+    let flash: SpecialRef = add_special::<Strobe>(g);
     g.world.thinkers.strobe_mut(flash).sector = sector;
     g.world.thinkers.strobe_mut(flash).darktime = fast_or_slow;
     g.world.thinkers.strobe_mut(flash).brighttime = STROBEBRIGHT;
@@ -212,7 +212,7 @@ pub fn think_glow(g: &mut Sim, gl: SpecialRef) {
     };
 }
 pub fn spawn_glowing_light(g: &mut Sim, sector: SectorRef) {
-    let gl: SpecialRef = add_special::<GlowType>(g);
+    let gl: SpecialRef = add_special::<Glow>(g);
     g.world.thinkers.glow_mut(gl).sector = sector;
     g.world.thinkers.glow_mut(gl).minlight =
         find_min_surrounding_light(g, sector, sector.get(&g.world.level).lightlevel);

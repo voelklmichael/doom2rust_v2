@@ -375,7 +375,7 @@ pub fn texture_num_for_name(g: &mut Sim, name: &str) -> i32 {
     i
 }
 
-pub struct RDataState {
+pub struct Assets {
     pub firstflat: i32,
     pub lastflat: i32,
     pub numflats: i32,
@@ -398,7 +398,7 @@ pub struct RDataState {
     pub spritetopoffset: Vec<Fixed>,
     pub colormaps: Vec<u8>,
 }
-impl RDataState {
+impl Assets {
     pub const fn new() -> Self {
         Self {
             firstflat: 0,

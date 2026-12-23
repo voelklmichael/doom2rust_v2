@@ -178,7 +178,7 @@ pub fn ev_do_floor(g: &mut Sim, line: LineRef, floortype: FloorKind) -> i32 {
             continue;
         }
         rtn = 1;
-        let floor: SpecialRef = add_special::<Floormove>(g);
+        let floor: SpecialRef = add_special::<FloorMover>(g);
         sec.get_mut(&mut g.world.level).specialdata = floor;
         g.world.thinkers.floor_mut(floor).type_0 = floortype;
         g.world.thinkers.floor_mut(floor).crush = false;
@@ -368,7 +368,7 @@ pub fn ev_build_stairs(g: &mut Sim, line: LineRef, type_0: Stair) -> i32 {
             continue;
         }
         rtn = 1;
-        let mut floor: SpecialRef = add_special::<Floormove>(g);
+        let mut floor: SpecialRef = add_special::<FloorMover>(g);
         sec.get_mut(&mut g.world.level).specialdata = floor;
         g.world.thinkers.floor_mut(floor).direction = 1;
         g.world.thinkers.floor_mut(floor).sector = sec;
@@ -402,7 +402,7 @@ pub fn ev_build_stairs(g: &mut Sim, line: LineRef, type_0: Stair) -> i32 {
                                 sec = tsec;
                                 found = newsecnum;
                                 secnum = Some(found);
-                                floor = add_special::<Floormove>(g);
+                                floor = add_special::<FloorMover>(g);
                                 sec.get_mut(&mut g.world.level).specialdata = floor;
                                 g.world.thinkers.floor_mut(floor).direction = 1;
                                 g.world.thinkers.floor_mut(floor).sector = sec;

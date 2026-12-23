@@ -5,7 +5,7 @@ pub fn p_random(g: &mut Sim) -> i32 {
     g.m_random.prndindex = (g.m_random.prndindex + 1) & 0xff_i32;
     RNDTABLE[g.m_random.prndindex as usize] as i32
 }
-pub fn random_2(random: &mut MRandomState) -> i32 {
+pub fn random_2(random: &mut RandomState) -> i32 {
     random.rndindex = (random.rndindex + 1) & 0xff_i32;
     RNDTABLE[random.rndindex as usize] as i32
 }
@@ -14,11 +14,11 @@ pub fn clear_random(g: &mut GameState) {
     g.m_random.rndindex = g.m_random.prndindex;
 }
 
-pub struct MRandomState {
+pub struct RandomState {
     pub rndindex: i32,
     pub prndindex: i32,
 }
-impl MRandomState {
+impl RandomState {
     pub const fn new() -> Self {
         Self {
             rndindex: 0,

@@ -5,7 +5,7 @@ use crate::game::GameState;
 use serde::{Deserialize, Serialize};
 pub type Byte = u8;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
-pub enum Weapontype {
+pub enum WeaponType {
     WpFist = 0,
     WpPistol = 1,
     WpShotgun = 2,
@@ -18,7 +18,7 @@ pub enum Weapontype {
     NUMWEAPONS = 9,
     WpNochange = 10,
 }
-impl Weapontype {
+impl WeaponType {
     pub fn from_i32(v: i32) -> Self {
         match v {
             0 => WpFist,
@@ -36,9 +36,9 @@ impl Weapontype {
         }
     }
 }
-pub use Weapontype::*;
+pub use WeaponType::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum Powertype {
+pub enum PowerType {
     PwInvulnerability = 0,
     PwStrength = 1,
     PwInvisibility = 2,
@@ -47,7 +47,7 @@ pub enum Powertype {
     PwInfrared = 5,
     NUMPOWERS = 6,
 }
-impl Powertype {
+impl PowerType {
     pub fn from_i32(v: i32) -> Self {
         match v {
             0 => PwInvulnerability,
@@ -61,7 +61,7 @@ impl Powertype {
         }
     }
 }
-pub use Powertype::*;
+pub use PowerType::*;
 /// An input event. Keys are Doom key codes (`KEY_*`, or the ASCII code of a letter or digit).
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub enum Event {
@@ -102,7 +102,7 @@ pub struct Cheatseq {
 }
 
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
-pub struct ThinkerState {
+pub struct ThinkerHeader {
     /// `degenmobj_t`/`mobj_t` prefix layout stay identical.
     /// Set by `remove_mobj`: the mobj is freed when `run_thinkers` reaches it (C: function == -1).
     pub removed: u32,
@@ -121,61 +121,61 @@ pub struct Mapthing {
     pub type_0: i16,
     pub options: i16,
 }
-pub type Spritenum = usize;
-pub const SPR_TROO: Spritenum = 0;
-pub type Statenum = usize;
-pub const S_GIBS: Statenum = 895;
-pub const S_SARG_PAIN2: Statenum = 489;
-pub const S_SARG_RUN1: Statenum = 477;
-pub const S_PLAY_ATK1: Statenum = 154;
-pub const S_PLAY_RUN1: Statenum = 150;
-pub const S_PLAY: Statenum = 149;
-pub const S_PUFF3: Statenum = 95;
-pub const S_BLOOD3: Statenum = 92;
-pub const S_BLOOD2: Statenum = 91;
-pub const S_BFGUP: Statenum = 83;
-pub const S_BFGDOWN: Statenum = 82;
-pub const S_BFG: Statenum = 81;
-pub const S_PLASMAUP: Statenum = 76;
-pub const S_PLASMADOWN: Statenum = 75;
-pub const S_PLASMA: Statenum = 74;
-pub const S_SAWUP: Statenum = 70;
-pub const S_SAWDOWN: Statenum = 69;
-pub const S_SAW: Statenum = 67;
-pub const S_MISSILEUP: Statenum = 59;
-pub const S_MISSILEDOWN: Statenum = 58;
-pub const S_MISSILE: Statenum = 57;
-pub const S_CHAIN1: Statenum = 52;
-pub const S_CHAINUP: Statenum = 51;
-pub const S_CHAINDOWN: Statenum = 50;
-pub const S_CHAIN: Statenum = 49;
-pub const S_DSGUNUP: Statenum = 34;
-pub const S_DSGUNDOWN: Statenum = 33;
-pub const S_DSGUN: Statenum = 32;
-pub const S_SGUNUP: Statenum = 20;
-pub const S_SGUNDOWN: Statenum = 19;
-pub const S_SGUN: Statenum = 18;
-pub const S_PISTOLUP: Statenum = 12;
-pub const S_PISTOLDOWN: Statenum = 11;
-pub const S_PISTOL: Statenum = 10;
-pub const S_PUNCHUP: Statenum = 4;
-pub const S_PUNCHDOWN: Statenum = 3;
-pub const S_PUNCH: Statenum = 2;
-pub const S_NULL: Statenum = 0;
+pub type SpriteId = usize;
+pub const SPR_TROO: SpriteId = 0;
+pub type StateId = usize;
+pub const S_GIBS: StateId = 895;
+pub const S_SARG_PAIN2: StateId = 489;
+pub const S_SARG_RUN1: StateId = 477;
+pub const S_PLAY_ATK1: StateId = 154;
+pub const S_PLAY_RUN1: StateId = 150;
+pub const S_PLAY: StateId = 149;
+pub const S_PUFF3: StateId = 95;
+pub const S_BLOOD3: StateId = 92;
+pub const S_BLOOD2: StateId = 91;
+pub const S_BFGUP: StateId = 83;
+pub const S_BFGDOWN: StateId = 82;
+pub const S_BFG: StateId = 81;
+pub const S_PLASMAUP: StateId = 76;
+pub const S_PLASMADOWN: StateId = 75;
+pub const S_PLASMA: StateId = 74;
+pub const S_SAWUP: StateId = 70;
+pub const S_SAWDOWN: StateId = 69;
+pub const S_SAW: StateId = 67;
+pub const S_MISSILEUP: StateId = 59;
+pub const S_MISSILEDOWN: StateId = 58;
+pub const S_MISSILE: StateId = 57;
+pub const S_CHAIN1: StateId = 52;
+pub const S_CHAINUP: StateId = 51;
+pub const S_CHAINDOWN: StateId = 50;
+pub const S_CHAIN: StateId = 49;
+pub const S_DSGUNUP: StateId = 34;
+pub const S_DSGUNDOWN: StateId = 33;
+pub const S_DSGUN: StateId = 32;
+pub const S_SGUNUP: StateId = 20;
+pub const S_SGUNDOWN: StateId = 19;
+pub const S_SGUN: StateId = 18;
+pub const S_PISTOLUP: StateId = 12;
+pub const S_PISTOLDOWN: StateId = 11;
+pub const S_PISTOL: StateId = 10;
+pub const S_PUNCHUP: StateId = 4;
+pub const S_PUNCHDOWN: StateId = 3;
+pub const S_PUNCH: StateId = 2;
+pub const S_NULL: StateId = 0;
 #[derive(Copy, Clone)]
 pub struct State {
-    pub sprite: Spritenum,
+    pub sprite: SpriteId,
     pub frame: i32,
     pub tics: i32,
     pub action: crate::action::Action,
-    pub nextstate: Statenum,
+    pub nextstate: StateId,
     pub misc1: i32,
     pub misc2: i32,
 }
 /// Kinds of things.
 #[allow(dead_code)] // many kinds only appear in the info table
 #[derive(Copy, Clone, PartialEq, Eq, Hash, Debug, Default, Serialize, Deserialize)]
-pub enum Mobjtype {
+pub enum MobjKind {
     #[default]
     MtPlayer,
     MtPossessed,
@@ -315,9 +315,9 @@ pub enum Mobjtype {
     MtMisc85,
     MtMisc86,
 }
-impl Mobjtype {
+impl MobjKind {
     /// All kinds in table order.
-    pub const ALL: [Mobjtype; NUMMOBJTYPES] = [
+    pub const ALL: [MobjKind; NUMMOBJTYPES] = [
         MtPlayer,
         MtPossessed,
         MtShotguy,
@@ -457,38 +457,38 @@ impl Mobjtype {
         MtMisc86,
     ];
 }
-pub use Mobjtype::*;
+pub use MobjKind::*;
 pub const NUMMOBJTYPES: usize = 137;
 #[derive(Copy, Clone)]
-pub struct Mobjinfo {
+pub struct MobjInfo {
     pub doomednum: i16,
-    pub spawnstate: Statenum,
+    pub spawnstate: StateId,
     pub spawnhealth: i32,
-    pub seestate: Statenum,
-    pub seesound: Sfxenum,
+    pub seestate: StateId,
+    pub seesound: SfxId,
     pub reactiontime: i32,
-    pub attacksound: Sfxenum,
-    pub painstate: Statenum,
+    pub attacksound: SfxId,
+    pub painstate: StateId,
     pub painchance: i32,
-    pub painsound: Sfxenum,
-    pub meleestate: Statenum,
-    pub missilestate: Statenum,
-    pub deathstate: Statenum,
-    pub xdeathstate: Statenum,
-    pub deathsound: Sfxenum,
+    pub painsound: SfxId,
+    pub meleestate: StateId,
+    pub missilestate: StateId,
+    pub deathstate: StateId,
+    pub xdeathstate: StateId,
+    pub deathsound: SfxId,
     pub speed: i32,
     pub radius: Fixed,
     pub height: Fixed,
     pub mass: i32,
     pub damage: i32,
-    pub activesound: Sfxenum,
+    pub activesound: SfxId,
     pub flags: i32,
-    pub raisestate: Statenum,
+    pub raisestate: StateId,
 }
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
-pub struct MobjState {
+pub struct Mobj {
     #[serde(skip)]
-    pub thinker: ThinkerState,
+    pub thinker: ThinkerHeader,
     pub x: Fixed,
     pub y: Fixed,
     pub z: Fixed,
@@ -497,7 +497,7 @@ pub struct MobjState {
     #[serde(skip)]
     pub sprev: MobjRef,
     pub angle: Angle,
-    pub sprite: Spritenum,
+    pub sprite: SpriteId,
     pub frame: i32,
     #[serde(skip)]
     pub bnext: MobjRef,
@@ -513,7 +513,7 @@ pub struct MobjState {
     pub momy: Fixed,
     pub momz: Fixed,
     pub validcount: i32,
-    pub type_0: Mobjtype,
+    pub type_0: MobjKind,
     #[serde(skip)]
     pub info: InfoRef,
     pub tics: i32,
@@ -536,7 +536,7 @@ pub struct MobjState {
 pub struct Player {
     #[serde(skip)]
     pub mo: MobjRef,
-    pub playerstate: Playerstate,
+    pub playerstate: PlayerState,
     pub cmd: Ticcmd,
     pub viewz: Fixed,
     pub viewheight: Fixed,
@@ -549,8 +549,8 @@ pub struct Player {
     pub cards: [bool; 6],
     pub backpack: bool,
     pub frags: [i32; 4],
-    pub readyweapon: Weapontype,
-    pub pendingweapon: Weapontype,
+    pub readyweapon: WeaponType,
+    pub pendingweapon: WeaponType,
     pub weaponowned: [bool; 9],
     pub ammo: [i32; 4],
     pub maxammo: [i32; 4],
@@ -655,13 +655,13 @@ impl Ticcmd {
     }
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
-pub enum Playerstate {
+pub enum PlayerState {
     PstLive = 0,
     PstDead = 1,
     PstReborn = 2,
 }
-impl Playerstate {}
-pub use Playerstate::*;
+impl PlayerState {}
+pub use PlayerState::*;
 #[derive(Copy, Clone, Default)]
 pub struct Line {
     pub v1: VertexRef,
@@ -705,7 +705,7 @@ pub const SCREENHEIGHT: i32 = 200;
 pub const MAPBLOCKUNITS: i32 = 128;
 pub const __INT_MAX__: i32 = 2147483647;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum Ammotype {
+pub enum AmmoType {
     AmClip = 0,
     AmShell = 1,
     AmCell = 2,
@@ -713,7 +713,7 @@ pub enum Ammotype {
     NUMAMMO = 4,
     AmNoammo = 5,
 }
-impl Ammotype {
+impl AmmoType {
     pub fn from_i32(v: i32) -> Self {
         match v {
             0 => AmClip,
@@ -726,7 +726,7 @@ impl Ammotype {
         }
     }
 }
-pub use Ammotype::*;
+pub use AmmoType::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum GameMission {
     Doom = 0,
@@ -880,17 +880,17 @@ impl Skill {
 }
 pub use Skill::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum Gamestate {
+pub enum GameStateKind {
     GsForceWipe = -1,
     GsLevel = 0,
     GsIntermission = 1,
     GsFinale = 2,
     GsDemoscreen = 3,
 }
-impl Gamestate {}
-pub use Gamestate::*;
+impl GameStateKind {}
+pub use GameStateKind::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum Gameaction {
+pub enum GameAction {
     GaNothing = 0,
     GaLoadlevel = 1,
     GaNewgame = 2,
@@ -902,8 +902,8 @@ pub enum Gameaction {
     GaWorlddone = 8,
     GaScreenshot = 9,
 }
-impl Gameaction {}
-pub use Gameaction::*;
+impl GameAction {}
+pub use GameAction::*;
 pub const MUS_RUNNIN: usize = 33;
 pub const MUS_INTRO: usize = 29;
 pub const MUS_E1M1: usize = 1;
@@ -939,46 +939,46 @@ pub const KEY_F12: u8 = 0x80 + 0x58;
 pub const KEY_RSHIFT: u8 = 0x80 + 0x36;
 pub const KEY_RCTRL: u8 = 0x80 + 0x1d;
 pub const KEY_RALT: u8 = 0x80 + 0x38;
-pub type Sfxenum = usize;
-pub const SFX_SKEATK: Sfxenum = 107;
-pub const SFX_BOSDTH: Sfxenum = 98;
-pub const SFX_BOSPN: Sfxenum = 97;
-pub const SFX_BOSCUB: Sfxenum = 95;
-pub const SFX_BOSPIT: Sfxenum = 94;
-pub const SFX_GETPOW: Sfxenum = 93;
-pub const SFX_BAREXP: Sfxenum = 82;
-pub const SFX_VILACT: Sfxenum = 80;
-pub const SFX_BSPACT: Sfxenum = 78;
-pub const SFX_KNTDTH: Sfxenum = 72;
-pub const SFX_BGDTH1: Sfxenum = 62;
-pub const SFX_PODTH2: Sfxenum = 60;
-pub const SFX_PODTH1: Sfxenum = 59;
-pub const SFX_PLDETH: Sfxenum = 57;
-pub const SFX_SKESWG: Sfxenum = 56;
-pub const SFX_CLAW: Sfxenum = 55;
-pub const SFX_VILATK: Sfxenum = 54;
-pub const SFX_SKEPCH: Sfxenum = 53;
-pub const SFX_SGTATK: Sfxenum = 52;
-pub const SFX_SKLATK: Sfxenum = 51;
-pub const SFX_BGSIT1: Sfxenum = 39;
-pub const SFX_POSIT3: Sfxenum = 38;
-pub const SFX_POSIT2: Sfxenum = 37;
-pub const SFX_POSIT1: Sfxenum = 36;
-pub const SFX_TELEPT: Sfxenum = 35;
-pub const SFX_OOF: Sfxenum = 34;
-pub const SFX_SLOP: Sfxenum = 31;
-pub const SFX_POPAIN: Sfxenum = 27;
-pub const SFX_DMPAIN: Sfxenum = 26;
-pub const SFX_SWTCHX: Sfxenum = 24;
-pub const SFX_SWTCHN: Sfxenum = 23;
-pub const SFX_STNMOV: Sfxenum = 22;
-pub const SFX_PSTOP: Sfxenum = 19;
-pub const SFX_FIRSHT: Sfxenum = 16;
-pub const SFX_RLAUNC: Sfxenum = 14;
-pub const SFX_PLASMA: Sfxenum = 8;
-pub const SFX_DSHTGN: Sfxenum = 4;
-pub const SFX_SHOTGN: Sfxenum = 2;
-pub const SFX_PISTOL: Sfxenum = 1;
+pub type SfxId = usize;
+pub const SFX_SKEATK: SfxId = 107;
+pub const SFX_BOSDTH: SfxId = 98;
+pub const SFX_BOSPN: SfxId = 97;
+pub const SFX_BOSCUB: SfxId = 95;
+pub const SFX_BOSPIT: SfxId = 94;
+pub const SFX_GETPOW: SfxId = 93;
+pub const SFX_BAREXP: SfxId = 82;
+pub const SFX_VILACT: SfxId = 80;
+pub const SFX_BSPACT: SfxId = 78;
+pub const SFX_KNTDTH: SfxId = 72;
+pub const SFX_BGDTH1: SfxId = 62;
+pub const SFX_PODTH2: SfxId = 60;
+pub const SFX_PODTH1: SfxId = 59;
+pub const SFX_PLDETH: SfxId = 57;
+pub const SFX_SKESWG: SfxId = 56;
+pub const SFX_CLAW: SfxId = 55;
+pub const SFX_VILATK: SfxId = 54;
+pub const SFX_SKEPCH: SfxId = 53;
+pub const SFX_SGTATK: SfxId = 52;
+pub const SFX_SKLATK: SfxId = 51;
+pub const SFX_BGSIT1: SfxId = 39;
+pub const SFX_POSIT3: SfxId = 38;
+pub const SFX_POSIT2: SfxId = 37;
+pub const SFX_POSIT1: SfxId = 36;
+pub const SFX_TELEPT: SfxId = 35;
+pub const SFX_OOF: SfxId = 34;
+pub const SFX_SLOP: SfxId = 31;
+pub const SFX_POPAIN: SfxId = 27;
+pub const SFX_DMPAIN: SfxId = 26;
+pub const SFX_SWTCHX: SfxId = 24;
+pub const SFX_SWTCHN: SfxId = 23;
+pub const SFX_STNMOV: SfxId = 22;
+pub const SFX_PSTOP: SfxId = 19;
+pub const SFX_FIRSHT: SfxId = 16;
+pub const SFX_RLAUNC: SfxId = 14;
+pub const SFX_PLASMA: SfxId = 8;
+pub const SFX_DSHTGN: SfxId = 4;
+pub const SFX_SHOTGN: SfxId = 2;
+pub const SFX_PISTOL: SfxId = 1;
 pub const FF_FRAMEMASK: i32 = 0x7fff_i32;
 pub const HU_FONTSTART: i32 = '!' as i32;
 pub const HU_FONTEND: i32 = '_' as i32;
@@ -1062,7 +1062,7 @@ pub enum CeilingKind {
 impl CeilingKind {}
 pub use CeilingKind::*;
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
-pub struct CeilingType {
+pub struct Ceiling {
     pub type_0: CeilingKind,
     pub sector: SectorRef,
     pub bottomheight: Fixed,
@@ -1107,7 +1107,7 @@ pub use PlatKind::*;
 #[derive(
     Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
 )]
-pub enum Plattype {
+pub enum PlatAction {
     #[default]
     PerpetualRaise = 0,
     DownWaitUpStay = 1,
@@ -1115,10 +1115,10 @@ pub enum Plattype {
     RaiseToNearestAndChange = 3,
     BlazeDwus = 4,
 }
-impl Plattype {}
-pub use Plattype::*;
+impl PlatAction {}
+pub use PlatAction::*;
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
-pub struct PlatType {
+pub struct Plat {
     pub sector: SectorRef,
     pub speed: Fixed,
     pub low: Fixed,
@@ -1129,12 +1129,12 @@ pub struct PlatType {
     pub oldstatus: PlatKind,
     pub crush: bool,
     pub tag: i32,
-    pub type_0: Plattype,
+    pub type_0: PlatAction,
 }
 #[derive(
     Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
 )]
-pub enum Vldoor {
+pub enum DoorKind {
     #[default]
     VldNormal = 0,
     VldClose30thenOpen = 1,
@@ -1145,11 +1145,11 @@ pub enum Vldoor {
     VldBlazeOpen = 6,
     VldBlazeClose = 7,
 }
-impl Vldoor {}
-pub use Vldoor::*;
+impl DoorKind {}
+pub use DoorKind::*;
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
-pub struct VldoorType {
-    pub type_0: Vldoor,
+pub struct Door {
+    pub type_0: DoorKind,
     pub sector: SectorRef,
     pub topheight: Fixed,
     pub speed: Fixed,
@@ -1192,7 +1192,7 @@ pub enum Stair {
 impl Stair {}
 pub use Stair::*;
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
-pub struct Floormove {
+pub struct FloorMover {
     pub type_0: FloorKind,
     pub crush: bool,
     pub sector: SectorRef,
@@ -1215,7 +1215,7 @@ pub struct Fireflicker {
     pub minlight: i32,
 }
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
-pub struct Lightflash {
+pub struct LightFlash {
     pub sector: SectorRef,
     pub count: i32,
     pub maxlight: i32,
@@ -1224,7 +1224,7 @@ pub struct Lightflash {
     pub mintime: i32,
 }
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
-pub struct StrobeType {
+pub struct Strobe {
     pub sector: SectorRef,
     pub count: i32,
     pub minlight: i32,
@@ -1233,7 +1233,7 @@ pub struct StrobeType {
     pub brighttime: i32,
 }
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
-pub struct GlowType {
+pub struct Glow {
     pub sector: SectorRef,
     pub minlight: i32,
     pub maxlight: i32,
@@ -1331,10 +1331,10 @@ macro_rules! index_by_enum {
         }
     };
 }
-index_by_enum!(Weapontype, 9);
-index_by_enum!(Powertype, 6);
+index_by_enum!(WeaponType, 9);
+index_by_enum!(PowerType, 6);
 index_by_enum!(Card, 6);
-index_by_enum!(Ammotype, 4);
+index_by_enum!(AmmoType, 4);
 pub const AMMO_COUNT: usize = 4;
 pub const WEAPON_COUNT: usize = 9;
 pub const CARD_COUNT: usize = 6;

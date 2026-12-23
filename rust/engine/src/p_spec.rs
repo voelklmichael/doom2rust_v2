@@ -25,7 +25,7 @@ use crate::types::SideRef;
 use crate::types::SpecialRef;
 use crate::types::{
     BlazeDwus, Build8, Button, CrushAndRaise, DonutRaise, DownWaitUpStay, FastCrushAndRaise, Fixed,
-    Floormove, LowerAndChange, LowerAndCrush, LowerFloor, LowerFloorToLowest, PerpetualRaise,
+    FloorMover, LowerAndChange, LowerAndCrush, LowerFloor, LowerFloorToLowest, PerpetualRaise,
     PwIronfeet, RaiseFloor, RaiseFloor24, RaiseFloor24andChange, RaiseFloorCrush,
     RaiseFloorToNearest, RaiseFloorTurbo, RaiseToHighest, RaiseToNearestAndChange, RaiseToTexture,
     SilentCrushAndRaise, Turbo16, TurboLower, VldBlazeClose, VldBlazeOpen, VldBlazeRaise, VldClose,
@@ -708,7 +708,7 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> i32 {
                         s3_floorheight = s3.get(&g.world.level).floorheight;
                         s3_floorpic = s3.get(&g.world.level).floorpic;
                     }
-                    let mut floor: SpecialRef = add_special::<Floormove>(g);
+                    let mut floor: SpecialRef = add_special::<FloorMover>(g);
                     s2.get_mut(&mut g.world.level).specialdata = floor;
                     g.world.thinkers.floor_mut(floor).type_0 = DonutRaise;
                     g.world.thinkers.floor_mut(floor).crush = false;
@@ -718,7 +718,7 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> i32 {
                     g.world.thinkers.floor_mut(floor).texture = s3_floorpic;
                     g.world.thinkers.floor_mut(floor).newspecial = 0;
                     g.world.thinkers.floor_mut(floor).floordestheight = s3_floorheight;
-                    floor = add_special::<Floormove>(g);
+                    floor = add_special::<FloorMover>(g);
                     s1.get_mut(&mut g.world.level).specialdata = floor;
                     g.world.thinkers.floor_mut(floor).type_0 = LowerFloor;
                     g.world.thinkers.floor_mut(floor).crush = false;
@@ -813,7 +813,7 @@ pub fn spawn_specials(g: &mut Sim) {
     }
 }
 
-pub struct PSpecState {
+pub struct Specials {
     #[deprecated(note = "C compatibility: emulates the donut overrun of vanilla")]
     pub tmp_s3_floorpic: i32,
     #[deprecated(note = "C compatibility: emulates the donut overrun of vanilla")]
@@ -826,7 +826,7 @@ pub struct PSpecState {
     pub numlinespecials: i16,
     pub linespeciallist: [LineRef; 64],
 }
-impl PSpecState {
+impl Specials {
     #[allow(deprecated)]
     pub const fn new() -> Self {
         Self {

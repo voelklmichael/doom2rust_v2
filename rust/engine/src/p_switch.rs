@@ -72,7 +72,7 @@ pub fn change_switch_texture(g: &mut Sim, line: LineRef, use_again: i32) {
     let tex_top: i32 = g.world.level.sides[line.get(&g.world.level).side(0)].toptexture as i32;
     let tex_mid: i32 = g.world.level.sides[line.get(&g.world.level).side(0)].midtexture as i32;
     let tex_bot: i32 = g.world.level.sides[line.get(&g.world.level).side(0)].bottomtexture as i32;
-    let mut sound: Sfxenum = SFX_SWTCHN;
+    let mut sound: SfxId = SFX_SWTCHN;
     if line.get(&g.world.level).special == 11 {
         sound = SFX_SWTCHX;
     }
@@ -226,12 +226,12 @@ pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -
     true
 }
 
-pub struct PSwitchState {
+pub struct Switches {
     pub switchlist: [i32; 100],
     pub numswitches: i32,
     pub buttonlist: [Button; 16],
 }
-impl PSwitchState {
+impl Switches {
     pub const fn new() -> Self {
         Self {
             switchlist: [0; 100],

@@ -241,7 +241,7 @@ pub fn register_loop_callbacks(g: &mut GameState, i: LoopInterface) {
     g.d_loop.loop_interface = Some(i);
 }
 
-pub struct DLoopState {
+pub struct LoopState {
     pub oldentertics: i32,
     pub ticdata: [TiccmdSet; 128],
     pub maketic: i32,
@@ -261,7 +261,7 @@ pub struct DLoopState {
     pub frameskip: [i32; 4],
     pub oldnettics: i32,
 }
-impl DLoopState {
+impl LoopState {
     pub const fn new() -> Self {
         Self {
             oldentertics: 0,

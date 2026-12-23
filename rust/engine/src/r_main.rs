@@ -1,7 +1,7 @@
 //! Renderer setup, view transform and frame driver (C: r_main.c).
 use crate::d_loop::net_update;
 use crate::game::GameState;
-use crate::p_setup::PSetupState;
+use crate::p_setup::Level;
 use crate::r_bsp::{clear_clip_segs, clear_draw_segs, render_bsp_node};
 use crate::r_data::r_init_data;
 use crate::r_draw::ColumnStyle;
@@ -46,7 +46,7 @@ pub fn point_on_side(x: Fixed, y: Fixed, node: &Node) -> i32 {
     }
     1
 }
-pub fn point_on_seg_side(ps: &PSetupState, x: Fixed, y: Fixed, line: SegRef) -> i32 {
+pub fn point_on_seg_side(ps: &Level, x: Fixed, y: Fixed, line: SegRef) -> i32 {
     let lx: Fixed = line.get(ps).v1.get(ps).x;
     let ly: Fixed = line.get(ps).v1.get(ps).y;
     let ldx: Fixed = line.get(ps).v2.get(ps).x - lx;
@@ -79,7 +79,7 @@ pub fn point_on_seg_side(ps: &PSetupState, x: Fixed, y: Fixed, line: SegRef) -> 
     1
 }
 /// Angle from the view point to `(x, y)`.
-pub fn point_to_angle(view: &RMainState, x: Fixed, y: Fixed) -> Angle {
+pub fn point_to_angle(view: &ViewState, x: Fixed, y: Fixed) -> Angle {
     vector_angle(x - view.viewx, y - view.viewy)
 }
 /// Angle of the vector `(x, y)`.
@@ -136,7 +136,7 @@ fn vector_angle(mut x: Fixed, mut y: Fixed) -> Angle {
 pub fn point_to_angle2(x1: Fixed, y1: Fixed, x2: Fixed, y2: Fixed) -> Angle {
     vector_angle(x2 - x1, y2 - y1)
 }
-pub fn point_to_dist(view: &RMainState, x: Fixed, y: Fixed) -> Fixed {
+pub fn point_to_dist(view: &ViewState, x: Fixed, y: Fixed) -> Fixed {
     let mut dx: Fixed = (x - view.viewx).wrapping_abs();
     let mut dy: Fixed = (y - view.viewy).wrapping_abs();
     if dy > dx {
@@ -317,7 +317,7 @@ pub fn r_init(g: &mut GameState) {
     host_print!(g, ".");
     g.renderer.main.framecount = 0;
 }
-pub fn point_in_subsector(level: &PSetupState, x: Fixed, y: Fixed) -> SubsectorRef {
+pub fn point_in_subsector(level: &Level, x: Fixed, y: Fixed) -> SubsectorRef {
     if level.numnodes == 0 {
         return SubsectorRef(0);
     }
@@ -373,7 +373,7 @@ pub fn render_player_view(g: &mut GameState, player: usize) {
     net_update(g);
 }
 
-pub struct RMainState {
+pub struct ViewState {
     /// How the next columns are drawn.
     pub column_style: ColumnStyle,
     pub fixedcolormap: usize,
@@ -403,7 +403,7 @@ pub struct RMainState {
     pub setblocks: i32,
     pub setdetail: i32,
 }
-impl RMainState {
+impl ViewState {
     pub const fn new() -> Self {
         Self {
             column_style: ColumnStyle::Normal,

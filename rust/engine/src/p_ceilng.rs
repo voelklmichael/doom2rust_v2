@@ -123,7 +123,7 @@ pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> i32 {
             continue;
         }
         rtn = 1;
-        let ceiling: SpecialRef = add_special::<CeilingType>(g);
+        let ceiling: SpecialRef = add_special::<Ceiling>(g);
         sec.get_mut(&mut g.world.level).specialdata = ceiling;
         g.world.thinkers.ceiling_mut(ceiling).sector = sec;
         g.world.thinkers.ceiling_mut(ceiling).crush = false;
@@ -252,10 +252,10 @@ pub fn ev_ceiling_crush_stop(g: &mut Sim, line: LineRef) -> i32 {
     rtn
 }
 
-pub struct PCeilngState {
+pub struct ActiveCeilings {
     pub activeceilings: [SpecialRef; 30],
 }
-impl PCeilngState {
+impl ActiveCeilings {
     pub const fn new() -> Self {
         Self {
             activeceilings: [SpecialRef::NONE; 30],

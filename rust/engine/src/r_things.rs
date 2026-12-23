@@ -613,7 +613,7 @@ pub fn draw_masked(s: &mut Scene) {
     }
 }
 
-pub struct RThingsState {
+pub struct SpriteState {
     pub pspritescale: Fixed,
     pub pspriteiscale: Fixed,
     pub spritelights: [usize; 48],
@@ -626,7 +626,7 @@ pub struct RThingsState {
     pub sprtopscreen: Fixed,
     pub vsprsorted: Vec<usize>,
 }
-impl RThingsState {
+impl SpriteState {
     pub const fn new() -> Self {
         Self {
             pspritescale: Fixed(0),

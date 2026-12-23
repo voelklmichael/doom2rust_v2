@@ -30,7 +30,7 @@ use crate::types::*;
 use crate::v_video::v_screen_shot;
 use crate::w_wad::{check_num_for_name, lump_vec_name};
 use crate::wi_stuff::{wi_end, wi_start, wi_ticker};
-fn weapon_selectable(g: &mut GameState, weapon: Weapontype) -> bool {
+fn weapon_selectable(g: &mut GameState, weapon: WeaponType) -> bool {
     if weapon == WpSupershotgun
         && (if g.doomstat.gamemission == PackChex {
             Doom
@@ -60,7 +60,7 @@ fn weapon_selectable(g: &mut GameState, weapon: Weapontype) -> bool {
     true
 }
 /// The number key weapon that comes after (`direction` 1) or before (-1) the current one.
-fn g_next_weapon(g: &mut GameState, direction: i32) -> Weapontype {
+fn g_next_weapon(g: &mut GameState, direction: i32) -> WeaponType {
     let player = &g.world.roster.players[g.rules.consoleplayer];
     let weapon = if player.pendingweapon == WpNochange {
         player.readyweapon
@@ -1255,10 +1255,10 @@ pub fn check_demo_status(g: &mut GameState) -> bool {
     false
 }
 
-pub struct GGameState {
+pub struct FlowState {
     pub carry: i16,
-    pub oldgamestate: Gamestate,
-    pub gamestate: Gamestate,
+    pub oldgamestate: GameStateKind,
+    pub gamestate: GameStateKind,
     pub paused: bool,
     pub sendpause: bool,
     pub sendsave: bool,
@@ -1278,7 +1278,7 @@ pub struct GGameState {
     pub d_map: usize,
     pub consistancy: [[Byte; 128]; 4],
 }
-impl GGameState {
+impl FlowState {
     pub const fn new() -> Self {
         Self {
             carry: 0_i16,
@@ -1374,8 +1374,8 @@ pub const BTS_PAUSE: u8 = 1;
 pub const BT_SPECIALMASK: u8 = 3;
 #[derive(Copy, Clone)]
 pub struct WeaponOrder {
-    pub weapon: Weapontype,
-    pub weapon_num: Weapontype,
+    pub weapon: WeaponType,
+    pub weapon_num: WeaponType,
 }
 pub const DEH_DEFAULT_INITIAL_HEALTH: i32 = 100;
 pub const DEH_DEFAULT_INITIAL_BULLETS: i32 = 50;

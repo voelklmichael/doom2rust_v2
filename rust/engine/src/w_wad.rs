@@ -91,7 +91,7 @@ pub fn name_key(name: &[u8]) -> [u8; 8] {
     }
     k
 }
-pub fn check_num_for_name(w: &WWadState, name: &str) -> i32 {
+pub fn check_num_for_name(w: &Wad, name: &str) -> i32 {
     let nb = name.as_bytes();
     if let Some(h) = &w.hash {
         // the latest lump with this name wins (like the chained hash table of vanilla)
@@ -107,7 +107,7 @@ pub fn check_num_for_name(w: &WWadState, name: &str) -> i32 {
     }
     -1
 }
-pub fn get_num_for_name(w: &WWadState, name: &str) -> i32 {
+pub fn get_num_for_name(w: &Wad, name: &str) -> i32 {
     let i = check_num_for_name(w, name);
     if i < 0 {
         panic!("W_GetNumForName: {} not found!", name);
@@ -115,7 +115,7 @@ pub fn get_num_for_name(w: &WWadState, name: &str) -> i32 {
     i
 }
 /// The bytes of a lump (shared, immutable).
-pub fn lump_data<'a>(w: &'a WWadState, lump: u32) -> &'a [u8] {
+pub fn lump_data<'a>(w: &'a Wad, lump: u32) -> &'a [u8] {
     if lump >= w.numlumps {
         panic!("W_LumpData: {} >= numlumps", lump);
     }
@@ -132,13 +132,13 @@ pub fn lump_data<'a>(w: &'a WWadState, lump: u32) -> &'a [u8] {
     &w.lumps[lump as usize].data
 }
 /// A copy of a lump's bytes (for callers that keep mutating the game state while reading).
-pub fn lump_vec(w: &WWadState, lump: i32) -> Vec<u8> {
+pub fn lump_vec(w: &Wad, lump: i32) -> Vec<u8> {
     if lump as u32 >= w.numlumps {
         panic!("W_CacheLumpNum: {} >= numlumps", lump);
     }
     lump_data(w, lump as u32).to_vec()
 }
-pub fn lump_vec_name(w: &WWadState, name: &str) -> Vec<u8> {
+pub fn lump_vec_name(w: &Wad, name: &str) -> Vec<u8> {
     let n = get_num_for_name(w, name);
     lump_vec(w, n)
 }
@@ -148,16 +148,16 @@ pub struct PatchH(pub i32);
 impl PatchH {
     pub const NONE: PatchH = PatchH(-1);
 }
-pub fn w_patch(w: &WWadState, name: &str) -> PatchH {
+pub fn w_patch(w: &Wad, name: &str) -> PatchH {
     PatchH(get_num_for_name(w, name))
 }
-pub fn patch_num(w: &WWadState, lumpnum: i32) -> PatchH {
+pub fn patch_num(w: &Wad, lumpnum: i32) -> PatchH {
     if lumpnum as u32 >= w.numlumps {
         panic!("W_CacheLumpNum: {} >= numlumps", lumpnum);
     }
     PatchH(lumpnum)
 }
-fn patch_field(w: &WWadState, p: PatchH, at: usize) -> i32 {
+fn patch_field(w: &Wad, p: PatchH, at: usize) -> i32 {
     if p.0 < 0 {
         return 0;
     }
@@ -168,16 +168,16 @@ fn patch_field(w: &WWadState, p: PatchH, at: usize) -> i32 {
         _ => 0,
     }
 }
-pub fn patch_width(w: &WWadState, p: PatchH) -> i32 {
+pub fn patch_width(w: &Wad, p: PatchH) -> i32 {
     patch_field(w, p, 0)
 }
-pub fn patch_height(w: &WWadState, p: PatchH) -> i32 {
+pub fn patch_height(w: &Wad, p: PatchH) -> i32 {
     patch_field(w, p, 2)
 }
-pub fn patch_leftoffset(w: &WWadState, p: PatchH) -> i32 {
+pub fn patch_leftoffset(w: &Wad, p: PatchH) -> i32 {
     patch_field(w, p, 4)
 }
-pub fn patch_topoffset(w: &WWadState, p: PatchH) -> i32 {
+pub fn patch_topoffset(w: &Wad, p: PatchH) -> i32 {
     patch_field(w, p, 6)
 }
 pub fn generate_hash_table(g: &mut GameState) {
@@ -207,14 +207,14 @@ pub struct Lump {
     pub size: i32,
     pub data: Vec<u8>,
 }
-pub struct WWadState {
+pub struct Wad {
     pub addr_index: Vec<(usize, usize)>,
     pub numlumps: u32,
     pub numfiles: u32,
     pub lumps: Vec<Lump>,
     pub hash: Option<::alloc::collections::BTreeMap<[u8; 8], usize>>,
 }
-impl WWadState {
+impl Wad {
     pub const fn new() -> Self {
         Self {
             numlumps: 0,

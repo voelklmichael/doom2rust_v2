@@ -42,10 +42,10 @@ pub fn get_event(g: &mut GameState) {
 }
 pub fn init_input() {}
 
-pub struct IInputState {
+pub struct ShiftState {
     pub shiftdown: i32,
 }
-impl IInputState {
+impl ShiftState {
     pub const fn new() -> Self {
         Self { shiftdown: 0 }
     }

@@ -24,10 +24,10 @@ pub fn i_sleep(g: &mut GameState, ms: i32) {
 }
 pub fn init_timer() {}
 
-pub struct ITimerState {
+pub struct TimerState {
     pub basetime: u32,
 }
-impl ITimerState {
+impl TimerState {
     pub const fn new() -> Self {
         Self { basetime: 0_u32 }
     }

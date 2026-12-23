@@ -630,9 +630,9 @@ pub fn doom_main(g: &mut GameState) {
     doom_loop(g);
 }
 
-pub struct DMainState {
+pub struct StartState {
     pub borderdrawcount: i32,
-    pub oldgamestate: Gamestate,
+    pub oldgamestate: GameStateKind,
     pub fullscreen: bool,
     pub inhelpscreensstate: bool,
     pub menuactivestate: bool,
@@ -652,13 +652,13 @@ pub struct DMainState {
     pub bfgedition: bool,
     pub main_loop_started: bool,
 
-    pub wipegamestate: Gamestate,
+    pub wipegamestate: GameStateKind,
     pub demosequence: i32,
     pub pagetic: i32,
     pub pagename: &'static str,
     pub nomonsters: bool,
 }
-impl DMainState {
+impl StartState {
     pub const fn new() -> Self {
         Self {
             borderdrawcount: 0,

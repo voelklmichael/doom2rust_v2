@@ -17,7 +17,7 @@ use crate::p_tick::{add_thinker, new_mobj};
 use crate::r_main::{point_in_subsector, point_to_angle2};
 use crate::s_sound::{s_start_sound, s_stop_sound, SoundOrigin};
 use crate::st_stuff::st_start;
-pub fn set_mobj_state(g: &mut Sim, mobj: MobjRef, mut state: Statenum) -> bool {
+pub fn set_mobj_state(g: &mut Sim, mobj: MobjRef, mut state: StateId) -> bool {
     loop {
         if state == S_NULL {
             g.world.thinkers.mobj_mut(mobj).state = StateRef::NONE;
@@ -362,9 +362,9 @@ pub fn mobj_thinker(g: &mut Sim, mobj: MobjRef) {
         nightmare_respawn(g, mobj);
     }
 }
-pub fn spawn_mobj(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, type_0: Mobjtype) -> MobjRef {
+pub fn spawn_mobj(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, type_0: MobjKind) -> MobjRef {
     let mobj: MobjRef = new_mobj(g);
-    let info: Mobjinfo = g.info.mobjinfo[type_0];
+    let info: MobjInfo = g.info.mobjinfo[type_0];
     g.world.thinkers.mobj_mut(mobj).type_0 = type_0;
     g.world.thinkers.mobj_mut(mobj).info = InfoRef::from_index(type_0 as usize);
     g.world.thinkers.mobj_mut(mobj).x = x;
@@ -450,7 +450,7 @@ pub fn respawn_specials(g: &mut Sim) {
         MtIfog,
     );
     s_start_sound(g, SoundOrigin::Mobj(mo), SFX_ITMBK);
-    let kind = Mobjtype::ALL
+    let kind = MobjKind::ALL
         .into_iter()
         .find(|&k| g.info.mobjinfo[k].doomednum == mthing.type_0)
         .expect("P_RespawnSpecials: unknown thing type");
@@ -537,7 +537,7 @@ pub fn spawn_map_thing(g: &mut GameState, mthing: Mapthing) {
     if mthing.options as i32 & bit == 0 {
         return;
     }
-    let found = Mobjtype::ALL
+    let found = MobjKind::ALL
         .into_iter()
         .find(|&k| g.info.mobjinfo[k].doomednum == mthing.type_0);
     let Some(kind) = found else {
@@ -633,9 +633,9 @@ pub fn check_missile_spawn(g: &mut Sim, th: MobjRef) {
     }
 }
 /// All-zero mobj (what a freshly allocated zone block was).
-pub fn mobj_zero() -> MobjState {
-    MobjState {
-        thinker: ThinkerState { removed: 0, id: 0 },
+pub fn mobj_zero() -> Mobj {
+    Mobj {
+        thinker: ThinkerHeader { removed: 0, id: 0 },
         x: Fixed(0),
         y: Fixed(0),
         z: Fixed(0),
@@ -699,7 +699,7 @@ pub fn subst_null_mobj(g: &mut Sim, mobj: MobjRef) -> MobjRef {
     dm.flags = 0;
     d
 }
-pub fn spawn_missile(g: &mut Sim, source: MobjRef, dest: MobjRef, type_0: Mobjtype) -> MobjRef {
+pub fn spawn_missile(g: &mut Sim, source: MobjRef, dest: MobjRef, type_0: MobjKind) -> MobjRef {
     let th: MobjRef = spawn_mobj(
         g,
         g.world.thinkers.mobj(source).x,
@@ -743,7 +743,7 @@ pub fn spawn_missile(g: &mut Sim, source: MobjRef, dest: MobjRef, type_0: Mobjty
     check_missile_spawn(g, th);
     th
 }
-pub fn spawn_player_missile(g: &mut Sim, source: MobjRef, type_0: Mobjtype) {
+pub fn spawn_player_missile(g: &mut Sim, source: MobjRef, type_0: MobjKind) {
     let mut an: Angle = g.world.thinkers.mobj(source).angle;
     let mut aim: AimTarget = aim_line_attack(g, source, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
     if !g.world.thinkers.alive(aim.target) {
@@ -781,13 +781,13 @@ pub fn spawn_player_missile(g: &mut Sim, source: MobjRef, type_0: Mobjtype) {
     check_missile_spawn(g, th);
 }
 
-pub struct PMobjState {
+pub struct Respawn {
     pub itemrespawnque: [Mapthing; 128],
     pub itemrespawntime: [i32; 128],
     pub iquehead: i32,
     pub iquetail: i32,
 }
-impl PMobjState {
+impl Respawn {
     pub const fn new() -> Self {
         Self {
             itemrespawnque: [Mapthing {
@@ -804,7 +804,7 @@ impl PMobjState {
     }
 }
 
-pub const SFX_ITMBK: Sfxenum = 90;
+pub const SFX_ITMBK: SfxId = 90;
 pub const MTF_AMBUSH: i32 = 8;
 pub const GRAVITY: i32 = FRACUNIT.0;
 pub const MAXMOVE: Fixed = Fixed::from_int(30);

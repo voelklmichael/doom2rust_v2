@@ -8717,7 +8717,7 @@ impl InfoState {
                 ]
             },
             mobjinfo: MobjInfos([
-                Mobjinfo {
+                MobjInfo {
                     doomednum: -1,
                     spawnstate: S_PLAY,
                     spawnhealth: 100,
@@ -8742,7 +8742,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_DROPOFF | MF_PICKUP | MF_NOTDMATCH,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 3004,
                     spawnstate: S_POSS_STND,
                     spawnhealth: 20,
@@ -8767,7 +8767,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_POSS_RAISE1,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 9,
                     spawnstate: S_SPOS_STND,
                     spawnhealth: 30,
@@ -8792,7 +8792,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_SPOS_RAISE1,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 64,
                     spawnstate: S_VILE_STND,
                     spawnhealth: 700,
@@ -8817,7 +8817,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: -1,
                     spawnstate: S_FIRE1,
                     spawnhealth: 1000,
@@ -8842,7 +8842,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 66,
                     spawnstate: S_SKEL_STND,
                     spawnhealth: 300,
@@ -8867,7 +8867,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_SKEL_RAISE1,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: -1,
                     spawnstate: S_TRACER,
                     spawnhealth: 1000,
@@ -8892,7 +8892,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: -1,
                     spawnstate: S_SMOKE1,
                     spawnhealth: 1000,
@@ -8917,7 +8917,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 67,
                     spawnstate: S_FATT_STND,
                     spawnhealth: 600,
@@ -8942,7 +8942,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_FATT_RAISE1,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: -1,
                     spawnstate: S_FATSHOT1,
                     spawnhealth: 1000,
@@ -8967,7 +8967,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 65,
                     spawnstate: S_CPOS_STND,
                     spawnhealth: 70,
@@ -8992,7 +8992,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_CPOS_RAISE1,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 3001,
                     spawnstate: S_TROO_STND,
                     spawnhealth: 60,
@@ -9017,7 +9017,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_TROO_RAISE1,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 3002,
                     spawnstate: S_SARG_STND,
                     spawnhealth: 150,
@@ -9042,7 +9042,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_SARG_RAISE1,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 58,
                     spawnstate: S_SARG_STND,
                     spawnhealth: 150,
@@ -9067,7 +9067,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_SHADOW | MF_COUNTKILL,
                     raisestate: S_SARG_RAISE1,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 3005,
                     spawnstate: S_HEAD_STND,
                     spawnhealth: 400,
@@ -9092,7 +9092,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_FLOAT | MF_NOGRAVITY | MF_COUNTKILL,
                     raisestate: S_HEAD_RAISE1,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 3003,
                     spawnstate: S_BOSS_STND,
                     spawnhealth: 1000,
@@ -9117,7 +9117,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_BOSS_RAISE1,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: -1,
                     spawnstate: S_BRBALL1,
                     spawnhealth: 1000,
@@ -9142,7 +9142,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 69,
                     spawnstate: S_BOS2_STND,
                     spawnhealth: 500,
@@ -9167,7 +9167,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_BOS2_RAISE1,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 3006,
                     spawnstate: S_SKULL_STND,
                     spawnhealth: 100,
@@ -9192,7 +9192,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_FLOAT | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 7,
                     spawnstate: S_SPID_STND,
                     spawnhealth: 3000,
@@ -9217,7 +9217,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 68,
                     spawnstate: S_BSPI_STND,
                     spawnhealth: 500,
@@ -9242,7 +9242,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_BSPI_RAISE1,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 16,
                     spawnstate: S_CYBER_STND,
                     spawnhealth: 4000,
@@ -9267,7 +9267,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 71,
                     spawnstate: S_PAIN_STND,
                     spawnhealth: 400,
@@ -9292,7 +9292,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_FLOAT | MF_NOGRAVITY | MF_COUNTKILL,
                     raisestate: S_PAIN_RAISE1,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 84,
                     spawnstate: S_SSWV_STND,
                     spawnhealth: 50,
@@ -9317,7 +9317,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_SSWV_RAISE1,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 72,
                     spawnstate: S_KEENSTND,
                     spawnhealth: 100,
@@ -9342,7 +9342,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY | MF_SHOOTABLE | MF_COUNTKILL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 88,
                     spawnstate: S_BRAIN,
                     spawnhealth: 250,
@@ -9367,7 +9367,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 89,
                     spawnstate: S_BRAINEYE,
                     spawnhealth: 1000,
@@ -9392,7 +9392,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_NOSECTOR,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 87,
                     spawnstate: S_NULL,
                     spawnhealth: 1000,
@@ -9417,7 +9417,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_NOSECTOR,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: -1,
                     spawnstate: S_SPAWN1,
                     spawnhealth: 1000,
@@ -9442,7 +9442,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY | MF_NOCLIP,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: -1,
                     spawnstate: S_SPAWNFIRE1,
                     spawnhealth: 1000,
@@ -9467,7 +9467,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2035,
                     spawnstate: S_BAR1,
                     spawnhealth: 20,
@@ -9492,7 +9492,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SHOOTABLE | MF_NOBLOOD,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: -1,
                     spawnstate: S_TBALL1,
                     spawnhealth: 1000,
@@ -9517,7 +9517,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: -1,
                     spawnstate: S_RBALL1,
                     spawnhealth: 1000,
@@ -9542,7 +9542,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: -1,
                     spawnstate: S_ROCKET,
                     spawnhealth: 1000,
@@ -9567,7 +9567,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: -1,
                     spawnstate: S_PLASBALL,
                     spawnhealth: 1000,
@@ -9592,7 +9592,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: -1,
                     spawnstate: S_BFGSHOT,
                     spawnhealth: 1000,
@@ -9617,7 +9617,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: -1,
                     spawnstate: S_ARACH_PLAZ,
                     spawnhealth: 1000,
@@ -9642,7 +9642,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: -1,
                     spawnstate: S_PUFF1,
                     spawnhealth: 1000,
@@ -9667,7 +9667,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: -1,
                     spawnstate: S_BLOOD1,
                     spawnhealth: 1000,
@@ -9692,7 +9692,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: -1,
                     spawnstate: S_TFOG,
                     spawnhealth: 1000,
@@ -9717,7 +9717,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: -1,
                     spawnstate: S_IFOG,
                     spawnhealth: 1000,
@@ -9742,7 +9742,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 14,
                     spawnstate: S_NULL,
                     spawnhealth: 1000,
@@ -9767,7 +9767,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_NOSECTOR,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: -1,
                     spawnstate: S_BFGEXP,
                     spawnhealth: 1000,
@@ -9792,7 +9792,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2018,
                     spawnstate: S_ARM1,
                     spawnhealth: 1000,
@@ -9817,7 +9817,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2019,
                     spawnstate: S_ARM2,
                     spawnhealth: 1000,
@@ -9842,7 +9842,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2014,
                     spawnstate: S_BON1,
                     spawnhealth: 1000,
@@ -9867,7 +9867,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2015,
                     spawnstate: S_BON2,
                     spawnhealth: 1000,
@@ -9892,7 +9892,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 5,
                     spawnstate: S_BKEY,
                     spawnhealth: 1000,
@@ -9917,7 +9917,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_NOTDMATCH,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 13,
                     spawnstate: S_RKEY,
                     spawnhealth: 1000,
@@ -9942,7 +9942,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_NOTDMATCH,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 6,
                     spawnstate: S_YKEY,
                     spawnhealth: 1000,
@@ -9967,7 +9967,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_NOTDMATCH,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 39,
                     spawnstate: S_YSKULL,
                     spawnhealth: 1000,
@@ -9992,7 +9992,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_NOTDMATCH,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 38,
                     spawnstate: S_RSKULL,
                     spawnhealth: 1000,
@@ -10017,7 +10017,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_NOTDMATCH,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 40,
                     spawnstate: S_BSKULL,
                     spawnhealth: 1000,
@@ -10042,7 +10042,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_NOTDMATCH,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2011,
                     spawnstate: S_STIM,
                     spawnhealth: 1000,
@@ -10067,7 +10067,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2012,
                     spawnstate: S_MEDI,
                     spawnhealth: 1000,
@@ -10092,7 +10092,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2013,
                     spawnstate: S_SOUL,
                     spawnhealth: 1000,
@@ -10117,7 +10117,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2022,
                     spawnstate: S_PINV,
                     spawnhealth: 1000,
@@ -10142,7 +10142,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2023,
                     spawnstate: S_PSTR,
                     spawnhealth: 1000,
@@ -10167,7 +10167,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2024,
                     spawnstate: S_PINS,
                     spawnhealth: 1000,
@@ -10192,7 +10192,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2025,
                     spawnstate: S_SUIT,
                     spawnhealth: 1000,
@@ -10217,7 +10217,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2026,
                     spawnstate: S_PMAP,
                     spawnhealth: 1000,
@@ -10242,7 +10242,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2045,
                     spawnstate: S_PVIS,
                     spawnhealth: 1000,
@@ -10267,7 +10267,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 83,
                     spawnstate: S_MEGA,
                     spawnhealth: 1000,
@@ -10292,7 +10292,7 @@ impl InfoState {
                     flags: MF_SPECIAL | MF_COUNTITEM,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2007,
                     spawnstate: S_CLIP,
                     spawnhealth: 1000,
@@ -10317,7 +10317,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2048,
                     spawnstate: S_AMMO,
                     spawnhealth: 1000,
@@ -10342,7 +10342,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2010,
                     spawnstate: S_ROCK,
                     spawnhealth: 1000,
@@ -10367,7 +10367,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2046,
                     spawnstate: S_BROK,
                     spawnhealth: 1000,
@@ -10392,7 +10392,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2047,
                     spawnstate: S_CELL,
                     spawnhealth: 1000,
@@ -10417,7 +10417,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 17,
                     spawnstate: S_CELP,
                     spawnhealth: 1000,
@@ -10442,7 +10442,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2008,
                     spawnstate: S_SHEL,
                     spawnhealth: 1000,
@@ -10467,7 +10467,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2049,
                     spawnstate: S_SBOX,
                     spawnhealth: 1000,
@@ -10492,7 +10492,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 8,
                     spawnstate: S_BPAK,
                     spawnhealth: 1000,
@@ -10517,7 +10517,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2006,
                     spawnstate: S_BFUG,
                     spawnhealth: 1000,
@@ -10542,7 +10542,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2002,
                     spawnstate: S_MGUN,
                     spawnhealth: 1000,
@@ -10567,7 +10567,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2005,
                     spawnstate: S_CSAW,
                     spawnhealth: 1000,
@@ -10592,7 +10592,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2003,
                     spawnstate: S_LAUN,
                     spawnhealth: 1000,
@@ -10617,7 +10617,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2004,
                     spawnstate: S_PLAS,
                     spawnhealth: 1000,
@@ -10642,7 +10642,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2001,
                     spawnstate: S_SHOT,
                     spawnhealth: 1000,
@@ -10667,7 +10667,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 82,
                     spawnstate: S_SHOT2,
                     spawnhealth: 1000,
@@ -10692,7 +10692,7 @@ impl InfoState {
                     flags: MF_SPECIAL,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 85,
                     spawnstate: S_TECHLAMP,
                     spawnhealth: 1000,
@@ -10717,7 +10717,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 86,
                     spawnstate: S_TECH2LAMP,
                     spawnhealth: 1000,
@@ -10742,7 +10742,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 2028,
                     spawnstate: S_COLU,
                     spawnhealth: 1000,
@@ -10767,7 +10767,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 30,
                     spawnstate: S_TALLGRNCOL,
                     spawnhealth: 1000,
@@ -10792,7 +10792,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 31,
                     spawnstate: S_SHRTGRNCOL,
                     spawnhealth: 1000,
@@ -10817,7 +10817,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 32,
                     spawnstate: S_TALLREDCOL,
                     spawnhealth: 1000,
@@ -10842,7 +10842,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 33,
                     spawnstate: S_SHRTREDCOL,
                     spawnhealth: 1000,
@@ -10867,7 +10867,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 37,
                     spawnstate: S_SKULLCOL,
                     spawnhealth: 1000,
@@ -10892,7 +10892,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 36,
                     spawnstate: S_HEARTCOL,
                     spawnhealth: 1000,
@@ -10917,7 +10917,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 41,
                     spawnstate: S_EVILEYE,
                     spawnhealth: 1000,
@@ -10942,7 +10942,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 42,
                     spawnstate: S_FLOATSKULL,
                     spawnhealth: 1000,
@@ -10967,7 +10967,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 43,
                     spawnstate: S_TORCHTREE,
                     spawnhealth: 1000,
@@ -10992,7 +10992,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 44,
                     spawnstate: S_BLUETORCH,
                     spawnhealth: 1000,
@@ -11017,7 +11017,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 45,
                     spawnstate: S_GREENTORCH,
                     spawnhealth: 1000,
@@ -11042,7 +11042,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 46,
                     spawnstate: S_REDTORCH,
                     spawnhealth: 1000,
@@ -11067,7 +11067,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 55,
                     spawnstate: S_BTORCHSHRT,
                     spawnhealth: 1000,
@@ -11092,7 +11092,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 56,
                     spawnstate: S_GTORCHSHRT,
                     spawnhealth: 1000,
@@ -11117,7 +11117,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 57,
                     spawnstate: S_RTORCHSHRT,
                     spawnhealth: 1000,
@@ -11142,7 +11142,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 47,
                     spawnstate: S_STALAGTITE,
                     spawnhealth: 1000,
@@ -11167,7 +11167,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 48,
                     spawnstate: S_TECHPILLAR,
                     spawnhealth: 1000,
@@ -11192,7 +11192,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 34,
                     spawnstate: S_CANDLESTIK,
                     spawnhealth: 1000,
@@ -11217,7 +11217,7 @@ impl InfoState {
                     flags: 0,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 35,
                     spawnstate: S_CANDELABRA,
                     spawnhealth: 1000,
@@ -11242,7 +11242,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 49,
                     spawnstate: S_BLOODYTWITCH,
                     spawnhealth: 1000,
@@ -11267,7 +11267,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 50,
                     spawnstate: S_MEAT2,
                     spawnhealth: 1000,
@@ -11292,7 +11292,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 51,
                     spawnstate: S_MEAT3,
                     spawnhealth: 1000,
@@ -11317,7 +11317,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 52,
                     spawnstate: S_MEAT4,
                     spawnhealth: 1000,
@@ -11342,7 +11342,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 53,
                     spawnstate: S_MEAT5,
                     spawnhealth: 1000,
@@ -11367,7 +11367,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 59,
                     spawnstate: S_MEAT2,
                     spawnhealth: 1000,
@@ -11392,7 +11392,7 @@ impl InfoState {
                     flags: MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 60,
                     spawnstate: S_MEAT4,
                     spawnhealth: 1000,
@@ -11417,7 +11417,7 @@ impl InfoState {
                     flags: MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 61,
                     spawnstate: S_MEAT3,
                     spawnhealth: 1000,
@@ -11442,7 +11442,7 @@ impl InfoState {
                     flags: MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 62,
                     spawnstate: S_MEAT5,
                     spawnhealth: 1000,
@@ -11467,7 +11467,7 @@ impl InfoState {
                     flags: MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 63,
                     spawnstate: S_BLOODYTWITCH,
                     spawnhealth: 1000,
@@ -11492,7 +11492,7 @@ impl InfoState {
                     flags: MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 22,
                     spawnstate: S_HEAD_DIE6,
                     spawnhealth: 1000,
@@ -11517,7 +11517,7 @@ impl InfoState {
                     flags: 0,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 15,
                     spawnstate: S_PLAY_DIE7,
                     spawnhealth: 1000,
@@ -11542,7 +11542,7 @@ impl InfoState {
                     flags: 0,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 18,
                     spawnstate: S_POSS_DIE5,
                     spawnhealth: 1000,
@@ -11567,7 +11567,7 @@ impl InfoState {
                     flags: 0,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 21,
                     spawnstate: S_SARG_DIE6,
                     spawnhealth: 1000,
@@ -11592,7 +11592,7 @@ impl InfoState {
                     flags: 0,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 23,
                     spawnstate: S_SKULL_DIE6,
                     spawnhealth: 1000,
@@ -11617,7 +11617,7 @@ impl InfoState {
                     flags: 0,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 20,
                     spawnstate: S_TROO_DIE5,
                     spawnhealth: 1000,
@@ -11642,7 +11642,7 @@ impl InfoState {
                     flags: 0,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 19,
                     spawnstate: S_SPOS_DIE5,
                     spawnhealth: 1000,
@@ -11667,7 +11667,7 @@ impl InfoState {
                     flags: 0,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 10,
                     spawnstate: S_PLAY_XDIE9,
                     spawnhealth: 1000,
@@ -11692,7 +11692,7 @@ impl InfoState {
                     flags: 0,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 12,
                     spawnstate: S_PLAY_XDIE9,
                     spawnhealth: 1000,
@@ -11717,7 +11717,7 @@ impl InfoState {
                     flags: 0,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 28,
                     spawnstate: S_HEADSONSTICK,
                     spawnhealth: 1000,
@@ -11742,7 +11742,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 24,
                     spawnstate: S_GIBS,
                     spawnhealth: 1000,
@@ -11767,7 +11767,7 @@ impl InfoState {
                     flags: 0,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 27,
                     spawnstate: S_HEADONASTICK,
                     spawnhealth: 1000,
@@ -11792,7 +11792,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 29,
                     spawnstate: S_HEADCANDLES,
                     spawnhealth: 1000,
@@ -11817,7 +11817,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 25,
                     spawnstate: S_DEADSTICK,
                     spawnhealth: 1000,
@@ -11842,7 +11842,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 26,
                     spawnstate: S_LIVESTICK,
                     spawnhealth: 1000,
@@ -11867,7 +11867,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 54,
                     spawnstate: S_BIGTREE,
                     spawnhealth: 1000,
@@ -11892,7 +11892,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 70,
                     spawnstate: S_BBAR1,
                     spawnhealth: 1000,
@@ -11917,7 +11917,7 @@ impl InfoState {
                     flags: MF_SOLID,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 73,
                     spawnstate: S_HANGNOGUTS,
                     spawnhealth: 1000,
@@ -11942,7 +11942,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 74,
                     spawnstate: S_HANGBNOBRAIN,
                     spawnhealth: 1000,
@@ -11967,7 +11967,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 75,
                     spawnstate: S_HANGTLOOKDN,
                     spawnhealth: 1000,
@@ -11992,7 +11992,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 76,
                     spawnstate: S_HANGTSKULL,
                     spawnhealth: 1000,
@@ -12017,7 +12017,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 77,
                     spawnstate: S_HANGTLOOKUP,
                     spawnhealth: 1000,
@@ -12042,7 +12042,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 78,
                     spawnstate: S_HANGTNOBRAIN,
                     spawnhealth: 1000,
@@ -12067,7 +12067,7 @@ impl InfoState {
                     flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 79,
                     spawnstate: S_COLONGIBS,
                     spawnhealth: 1000,
@@ -12092,7 +12092,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 80,
                     spawnstate: S_SMALLPOOL,
                     spawnhealth: 1000,
@@ -12117,7 +12117,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP,
                     raisestate: S_NULL,
                 },
-                Mobjinfo {
+                MobjInfo {
                     doomednum: 81,
                     spawnstate: S_BRAINSTEM,
                     spawnhealth: 1000,
@@ -12147,11 +12147,11 @@ impl InfoState {
     }
 }
 
-crate::arr_ref!(StateRef, State, InfoState, states, crate::types::Statenum);
-crate::arr_ref!(InfoRef, Mobjinfo, InfoState, mobjinfo, usize);
+crate::arr_ref!(StateRef, State, InfoState, states, crate::types::StateId);
+crate::arr_ref!(InfoRef, MobjInfo, InfoState, mobjinfo, usize);
 impl InfoRef {
-    pub fn get(self, s: &InfoState) -> &Mobjinfo {
-        &s.mobjinfo[Mobjtype::ALL[self.index()]]
+    pub fn get(self, s: &InfoState) -> &MobjInfo {
+        &s.mobjinfo[MobjKind::ALL[self.index()]]
     }
 }
 impl StateRef {
@@ -12176,1094 +12176,1094 @@ pub static SPRNAMES: [&'static str; 139] = [
 ];
 
 /// Per-kind data, indexed by the kind.
-pub struct MobjInfos([Mobjinfo; NUMMOBJTYPES]);
-impl core::ops::Index<Mobjtype> for MobjInfos {
-    type Output = Mobjinfo;
-    fn index(&self, kind: Mobjtype) -> &Mobjinfo {
+pub struct MobjInfos([MobjInfo; NUMMOBJTYPES]);
+impl core::ops::Index<MobjKind> for MobjInfos {
+    type Output = MobjInfo;
+    fn index(&self, kind: MobjKind) -> &MobjInfo {
         &self.0[kind as usize]
     }
 }
-impl core::ops::IndexMut<Mobjtype> for MobjInfos {
-    fn index_mut(&mut self, kind: Mobjtype) -> &mut Mobjinfo {
+impl core::ops::IndexMut<MobjKind> for MobjInfos {
+    fn index_mut(&mut self, kind: MobjKind) -> &mut MobjInfo {
         &mut self.0[kind as usize]
     }
 }
 
-pub const SPR_TLP2: Spritenum = 137;
-pub const SPR_TLMP: Spritenum = 136;
-pub const SPR_BRS1: Spritenum = 135;
-pub const SPR_POB2: Spritenum = 134;
-pub const SPR_POB1: Spritenum = 133;
-pub const SPR_HDB6: Spritenum = 132;
-pub const SPR_HDB5: Spritenum = 131;
-pub const SPR_HDB4: Spritenum = 130;
-pub const SPR_HDB3: Spritenum = 129;
-pub const SPR_HDB2: Spritenum = 128;
-pub const SPR_HDB1: Spritenum = 127;
-pub const SPR_SMRT: Spritenum = 126;
-pub const SPR_SMGT: Spritenum = 125;
-pub const SPR_SMBT: Spritenum = 124;
-pub const SPR_TRED: Spritenum = 123;
-pub const SPR_TGRN: Spritenum = 122;
-pub const SPR_TBLU: Spritenum = 121;
-pub const SPR_COL5: Spritenum = 120;
-pub const SPR_FSKU: Spritenum = 119;
-pub const SPR_CEYE: Spritenum = 118;
-pub const SPR_ELEC: Spritenum = 117;
-pub const SPR_TRE2: Spritenum = 116;
-pub const SPR_TRE1: Spritenum = 115;
-pub const SPR_COL6: Spritenum = 114;
-pub const SPR_CBRA: Spritenum = 113;
-pub const SPR_CAND: Spritenum = 112;
-pub const SPR_COL4: Spritenum = 111;
-pub const SPR_COL3: Spritenum = 110;
-pub const SPR_COL2: Spritenum = 109;
-pub const SPR_COL1: Spritenum = 108;
-pub const SPR_SMIT: Spritenum = 107;
-pub const SPR_GOR5: Spritenum = 106;
-pub const SPR_GOR4: Spritenum = 105;
-pub const SPR_GOR3: Spritenum = 104;
-pub const SPR_GOR2: Spritenum = 103;
-pub const SPR_POL6: Spritenum = 102;
-pub const SPR_POL1: Spritenum = 101;
-pub const SPR_POL3: Spritenum = 100;
-pub const SPR_POL4: Spritenum = 99;
-pub const SPR_POL5: Spritenum = 98;
-pub const SPR_POL2: Spritenum = 97;
-pub const SPR_GOR1: Spritenum = 96;
-pub const SPR_SMT2: Spritenum = 95;
-pub const SPR_COLU: Spritenum = 94;
-pub const SPR_SGN2: Spritenum = 93;
-pub const SPR_SHOT: Spritenum = 92;
-pub const SPR_PLAS: Spritenum = 91;
-pub const SPR_LAUN: Spritenum = 90;
-pub const SPR_CSAW: Spritenum = 89;
-pub const SPR_MGUN: Spritenum = 88;
-pub const SPR_BFUG: Spritenum = 87;
-pub const SPR_BPAK: Spritenum = 86;
-pub const SPR_SBOX: Spritenum = 85;
-pub const SPR_SHEL: Spritenum = 84;
-pub const SPR_CELP: Spritenum = 83;
-pub const SPR_CELL: Spritenum = 82;
-pub const SPR_BROK: Spritenum = 81;
-pub const SPR_ROCK: Spritenum = 80;
-pub const SPR_AMMO: Spritenum = 79;
-pub const SPR_CLIP: Spritenum = 78;
-pub const SPR_PVIS: Spritenum = 77;
-pub const SPR_PMAP: Spritenum = 76;
-pub const SPR_SUIT: Spritenum = 75;
-pub const SPR_MEGA: Spritenum = 74;
-pub const SPR_PINS: Spritenum = 73;
-pub const SPR_PSTR: Spritenum = 72;
-pub const SPR_PINV: Spritenum = 71;
-pub const SPR_SOUL: Spritenum = 70;
-pub const SPR_MEDI: Spritenum = 69;
-pub const SPR_STIM: Spritenum = 68;
-pub const SPR_YSKU: Spritenum = 67;
-pub const SPR_RSKU: Spritenum = 66;
-pub const SPR_BSKU: Spritenum = 65;
-pub const SPR_YKEY: Spritenum = 64;
-pub const SPR_RKEY: Spritenum = 63;
-pub const SPR_BKEY: Spritenum = 62;
-pub const SPR_BON2: Spritenum = 61;
-pub const SPR_BON1: Spritenum = 60;
-pub const SPR_FCAN: Spritenum = 59;
-pub const SPR_BEXP: Spritenum = 58;
-pub const SPR_BAR1: Spritenum = 57;
-pub const SPR_ARM2: Spritenum = 56;
-pub const SPR_ARM1: Spritenum = 55;
-pub const SPR_BOSF: Spritenum = 54;
-pub const SPR_BBRN: Spritenum = 53;
-pub const SPR_KEEN: Spritenum = 52;
-pub const SPR_SSWV: Spritenum = 51;
-pub const SPR_PAIN: Spritenum = 50;
-pub const SPR_CYBR: Spritenum = 49;
-pub const SPR_APBX: Spritenum = 48;
-pub const SPR_APLS: Spritenum = 47;
-pub const SPR_BSPI: Spritenum = 46;
-pub const SPR_SPID: Spritenum = 45;
-pub const SPR_SKUL: Spritenum = 44;
-pub const SPR_BOS2: Spritenum = 43;
-pub const SPR_BOSS: Spritenum = 42;
-pub const SPR_BAL7: Spritenum = 41;
-pub const SPR_HEAD: Spritenum = 40;
-pub const SPR_SARG: Spritenum = 39;
-pub const SPR_CPOS: Spritenum = 38;
-pub const SPR_FATT: Spritenum = 37;
-pub const SPR_MANF: Spritenum = 36;
-pub const SPR_SKEL: Spritenum = 35;
-pub const SPR_FBXP: Spritenum = 34;
-pub const SPR_FATB: Spritenum = 33;
-pub const SPR_FIRE: Spritenum = 32;
-pub const SPR_VILE: Spritenum = 31;
-pub const SPR_SPOS: Spritenum = 30;
-pub const SPR_POSS: Spritenum = 29;
-pub const SPR_PLAY: Spritenum = 28;
-pub const SPR_IFOG: Spritenum = 27;
-pub const SPR_TFOG: Spritenum = 26;
-pub const SPR_BFE2: Spritenum = 25;
-pub const SPR_BFE1: Spritenum = 24;
-pub const SPR_BFS1: Spritenum = 23;
-pub const SPR_MISL: Spritenum = 22;
-pub const SPR_PLSE: Spritenum = 21;
-pub const SPR_PLSS: Spritenum = 20;
-pub const SPR_BAL2: Spritenum = 19;
-pub const SPR_BAL1: Spritenum = 18;
-pub const SPR_PUFF: Spritenum = 17;
-pub const SPR_BLUD: Spritenum = 16;
-pub const SPR_BFGF: Spritenum = 15;
-pub const SPR_BFGG: Spritenum = 14;
-pub const SPR_PLSF: Spritenum = 13;
-pub const SPR_PLSG: Spritenum = 12;
-pub const SPR_SAWG: Spritenum = 11;
-pub const SPR_MISF: Spritenum = 10;
-pub const SPR_MISG: Spritenum = 9;
-pub const SPR_CHGF: Spritenum = 8;
-pub const SPR_CHGG: Spritenum = 7;
-pub const SPR_SHT2: Spritenum = 6;
-pub const SPR_SHTF: Spritenum = 5;
-pub const SPR_PISF: Spritenum = 4;
-pub const SPR_PISG: Spritenum = 3;
-pub const SPR_PUNG: Spritenum = 2;
-pub const SPR_SHTG: Spritenum = 1;
-pub const S_TECH2LAMP4: Statenum = 966;
-pub const S_TECH2LAMP3: Statenum = 965;
-pub const S_TECH2LAMP2: Statenum = 964;
-pub const S_TECH2LAMP: Statenum = 963;
-pub const S_TECHLAMP4: Statenum = 962;
-pub const S_TECHLAMP3: Statenum = 961;
-pub const S_TECHLAMP2: Statenum = 960;
-pub const S_TECHLAMP: Statenum = 959;
-pub const S_BRAINSTEM: Statenum = 958;
-pub const S_SMALLPOOL: Statenum = 957;
-pub const S_COLONGIBS: Statenum = 956;
-pub const S_HANGTNOBRAIN: Statenum = 955;
-pub const S_HANGTLOOKUP: Statenum = 954;
-pub const S_HANGTSKULL: Statenum = 953;
-pub const S_HANGTLOOKDN: Statenum = 952;
-pub const S_HANGBNOBRAIN: Statenum = 951;
-pub const S_HANGNOGUTS: Statenum = 950;
-pub const S_RTORCHSHRT4: Statenum = 949;
-pub const S_RTORCHSHRT3: Statenum = 948;
-pub const S_RTORCHSHRT2: Statenum = 947;
-pub const S_RTORCHSHRT: Statenum = 946;
-pub const S_GTORCHSHRT4: Statenum = 945;
-pub const S_GTORCHSHRT3: Statenum = 944;
-pub const S_GTORCHSHRT2: Statenum = 943;
-pub const S_GTORCHSHRT: Statenum = 942;
-pub const S_BTORCHSHRT4: Statenum = 941;
-pub const S_BTORCHSHRT3: Statenum = 940;
-pub const S_BTORCHSHRT2: Statenum = 939;
-pub const S_BTORCHSHRT: Statenum = 938;
-pub const S_REDTORCH4: Statenum = 937;
-pub const S_REDTORCH3: Statenum = 936;
-pub const S_REDTORCH2: Statenum = 935;
-pub const S_REDTORCH: Statenum = 934;
-pub const S_GREENTORCH4: Statenum = 933;
-pub const S_GREENTORCH3: Statenum = 932;
-pub const S_GREENTORCH2: Statenum = 931;
-pub const S_GREENTORCH: Statenum = 930;
-pub const S_BLUETORCH4: Statenum = 929;
-pub const S_BLUETORCH3: Statenum = 928;
-pub const S_BLUETORCH2: Statenum = 927;
-pub const S_BLUETORCH: Statenum = 926;
-pub const S_HEARTCOL2: Statenum = 925;
-pub const S_HEARTCOL: Statenum = 924;
-pub const S_FLOATSKULL3: Statenum = 923;
-pub const S_FLOATSKULL2: Statenum = 922;
-pub const S_FLOATSKULL: Statenum = 921;
-pub const S_EVILEYE4: Statenum = 920;
-pub const S_EVILEYE3: Statenum = 919;
-pub const S_EVILEYE2: Statenum = 918;
-pub const S_EVILEYE: Statenum = 917;
-pub const S_TECHPILLAR: Statenum = 916;
-pub const S_BIGTREE: Statenum = 915;
-pub const S_TORCHTREE: Statenum = 914;
-pub const S_SKULLCOL: Statenum = 913;
-pub const S_CANDELABRA: Statenum = 912;
-pub const S_CANDLESTIK: Statenum = 911;
-pub const S_SHRTREDCOL: Statenum = 910;
-pub const S_TALLREDCOL: Statenum = 909;
-pub const S_SHRTGRNCOL: Statenum = 908;
-pub const S_TALLGRNCOL: Statenum = 907;
-pub const S_STALAGTITE: Statenum = 906;
-pub const S_MEAT5: Statenum = 905;
-pub const S_MEAT4: Statenum = 904;
-pub const S_MEAT3: Statenum = 903;
-pub const S_MEAT2: Statenum = 902;
-pub const S_LIVESTICK2: Statenum = 901;
-pub const S_LIVESTICK: Statenum = 900;
-pub const S_DEADSTICK: Statenum = 899;
-pub const S_HEADCANDLES2: Statenum = 898;
-pub const S_HEADCANDLES: Statenum = 897;
-pub const S_HEADONASTICK: Statenum = 896;
-pub const S_HEADSONSTICK: Statenum = 894;
-pub const S_BLOODYTWITCH4: Statenum = 891;
-pub const S_BLOODYTWITCH3: Statenum = 890;
-pub const S_BLOODYTWITCH2: Statenum = 889;
-pub const S_BLOODYTWITCH: Statenum = 888;
-pub const S_COLU: Statenum = 886;
-pub const S_SHOT2: Statenum = 885;
-pub const S_SHOT: Statenum = 884;
-pub const S_PLAS: Statenum = 883;
-pub const S_LAUN: Statenum = 882;
-pub const S_CSAW: Statenum = 881;
-pub const S_MGUN: Statenum = 880;
-pub const S_BFUG: Statenum = 879;
-pub const S_BPAK: Statenum = 878;
-pub const S_SBOX: Statenum = 877;
-pub const S_SHEL: Statenum = 876;
-pub const S_CELP: Statenum = 875;
-pub const S_CELL: Statenum = 874;
-pub const S_BROK: Statenum = 873;
-pub const S_ROCK: Statenum = 872;
-pub const S_AMMO: Statenum = 871;
-pub const S_CLIP: Statenum = 870;
-pub const S_PVIS2: Statenum = 869;
-pub const S_PVIS: Statenum = 868;
-pub const S_PMAP6: Statenum = 867;
-pub const S_PMAP5: Statenum = 866;
-pub const S_PMAP4: Statenum = 865;
-pub const S_PMAP3: Statenum = 864;
-pub const S_PMAP2: Statenum = 863;
-pub const S_PMAP: Statenum = 862;
-pub const S_SUIT: Statenum = 861;
-pub const S_MEGA4: Statenum = 860;
-pub const S_MEGA3: Statenum = 859;
-pub const S_MEGA2: Statenum = 858;
-pub const S_MEGA: Statenum = 857;
-pub const S_PINS4: Statenum = 856;
-pub const S_PINS3: Statenum = 855;
-pub const S_PINS2: Statenum = 854;
-pub const S_PINS: Statenum = 853;
-pub const S_PSTR: Statenum = 852;
-pub const S_PINV4: Statenum = 851;
-pub const S_PINV3: Statenum = 850;
-pub const S_PINV2: Statenum = 849;
-pub const S_PINV: Statenum = 848;
-pub const S_SOUL6: Statenum = 847;
-pub const S_SOUL5: Statenum = 846;
-pub const S_SOUL4: Statenum = 845;
-pub const S_SOUL3: Statenum = 844;
-pub const S_SOUL2: Statenum = 843;
-pub const S_SOUL: Statenum = 842;
-pub const S_MEDI: Statenum = 841;
-pub const S_STIM: Statenum = 840;
-pub const S_YSKULL2: Statenum = 839;
-pub const S_YSKULL: Statenum = 838;
-pub const S_RSKULL2: Statenum = 837;
-pub const S_RSKULL: Statenum = 836;
-pub const S_BSKULL2: Statenum = 835;
-pub const S_BSKULL: Statenum = 834;
-pub const S_YKEY2: Statenum = 833;
-pub const S_YKEY: Statenum = 832;
-pub const S_RKEY2: Statenum = 831;
-pub const S_RKEY: Statenum = 830;
-pub const S_BKEY2: Statenum = 829;
-pub const S_BKEY: Statenum = 828;
-pub const S_BON2E: Statenum = 827;
-pub const S_BON2D: Statenum = 826;
-pub const S_BON2C: Statenum = 825;
-pub const S_BON2B: Statenum = 824;
-pub const S_BON2A: Statenum = 823;
-pub const S_BON2: Statenum = 822;
-pub const S_BON1E: Statenum = 821;
-pub const S_BON1D: Statenum = 820;
-pub const S_BON1C: Statenum = 819;
-pub const S_BON1B: Statenum = 818;
-pub const S_BON1A: Statenum = 817;
-pub const S_BON1: Statenum = 816;
-pub const S_BBAR3: Statenum = 815;
-pub const S_BBAR2: Statenum = 814;
-pub const S_BBAR1: Statenum = 813;
-pub const S_BEXP5: Statenum = 812;
-pub const S_BEXP4: Statenum = 811;
-pub const S_BEXP3: Statenum = 810;
-pub const S_BEXP2: Statenum = 809;
-pub const S_BEXP: Statenum = 808;
-pub const S_BAR2: Statenum = 807;
-pub const S_BAR1: Statenum = 806;
-pub const S_ARM2A: Statenum = 805;
-pub const S_ARM2: Statenum = 804;
-pub const S_ARM1A: Statenum = 803;
-pub const S_ARM1: Statenum = 802;
-pub const S_BRAINEXPLODE3: Statenum = 801;
-pub const S_BRAINEXPLODE2: Statenum = 800;
-pub const S_SPAWNFIRE8: Statenum = 798;
-pub const S_SPAWNFIRE7: Statenum = 797;
-pub const S_SPAWNFIRE6: Statenum = 796;
-pub const S_SPAWNFIRE5: Statenum = 795;
-pub const S_SPAWNFIRE4: Statenum = 794;
-pub const S_SPAWNFIRE3: Statenum = 793;
-pub const S_SPAWNFIRE2: Statenum = 792;
-pub const S_SPAWNFIRE1: Statenum = 791;
-pub const S_SPAWN4: Statenum = 790;
-pub const S_SPAWN3: Statenum = 789;
-pub const S_SPAWN2: Statenum = 788;
-pub const S_SPAWN1: Statenum = 787;
-pub const S_BRAINEYE1: Statenum = 786;
-pub const S_BRAINEYESEE: Statenum = 785;
-pub const S_BRAINEYE: Statenum = 784;
-pub const S_BRAIN_DIE4: Statenum = 783;
-pub const S_BRAIN_DIE3: Statenum = 782;
-pub const S_BRAIN_DIE2: Statenum = 781;
-pub const S_BRAIN_DIE1: Statenum = 780;
-pub const S_BRAIN_PAIN: Statenum = 779;
-pub const S_BRAIN: Statenum = 778;
-pub const S_KEENPAIN2: Statenum = 777;
-pub const S_KEENPAIN: Statenum = 776;
-pub const S_COMMKEEN12: Statenum = 775;
-pub const S_COMMKEEN11: Statenum = 774;
-pub const S_COMMKEEN10: Statenum = 773;
-pub const S_COMMKEEN9: Statenum = 772;
-pub const S_COMMKEEN8: Statenum = 771;
-pub const S_COMMKEEN7: Statenum = 770;
-pub const S_COMMKEEN6: Statenum = 769;
-pub const S_COMMKEEN5: Statenum = 768;
-pub const S_COMMKEEN4: Statenum = 767;
-pub const S_COMMKEEN3: Statenum = 766;
-pub const S_COMMKEEN2: Statenum = 765;
-pub const S_COMMKEEN: Statenum = 764;
-pub const S_KEENSTND: Statenum = 763;
-pub const S_SSWV_RAISE5: Statenum = 762;
-pub const S_SSWV_RAISE4: Statenum = 761;
-pub const S_SSWV_RAISE3: Statenum = 760;
-pub const S_SSWV_RAISE2: Statenum = 759;
-pub const S_SSWV_RAISE1: Statenum = 758;
-pub const S_SSWV_XDIE9: Statenum = 757;
-pub const S_SSWV_XDIE8: Statenum = 756;
-pub const S_SSWV_XDIE7: Statenum = 755;
-pub const S_SSWV_XDIE6: Statenum = 754;
-pub const S_SSWV_XDIE5: Statenum = 753;
-pub const S_SSWV_XDIE4: Statenum = 752;
-pub const S_SSWV_XDIE3: Statenum = 751;
-pub const S_SSWV_XDIE2: Statenum = 750;
-pub const S_SSWV_XDIE1: Statenum = 749;
-pub const S_SSWV_DIE5: Statenum = 748;
-pub const S_SSWV_DIE4: Statenum = 747;
-pub const S_SSWV_DIE3: Statenum = 746;
-pub const S_SSWV_DIE2: Statenum = 745;
-pub const S_SSWV_DIE1: Statenum = 744;
-pub const S_SSWV_PAIN2: Statenum = 743;
-pub const S_SSWV_PAIN: Statenum = 742;
-pub const S_SSWV_ATK6: Statenum = 741;
-pub const S_SSWV_ATK5: Statenum = 740;
-pub const S_SSWV_ATK4: Statenum = 739;
-pub const S_SSWV_ATK3: Statenum = 738;
-pub const S_SSWV_ATK2: Statenum = 737;
-pub const S_SSWV_ATK1: Statenum = 736;
-pub const S_SSWV_RUN8: Statenum = 735;
-pub const S_SSWV_RUN7: Statenum = 734;
-pub const S_SSWV_RUN6: Statenum = 733;
-pub const S_SSWV_RUN5: Statenum = 732;
-pub const S_SSWV_RUN4: Statenum = 731;
-pub const S_SSWV_RUN3: Statenum = 730;
-pub const S_SSWV_RUN2: Statenum = 729;
-pub const S_SSWV_RUN1: Statenum = 728;
-pub const S_SSWV_STND2: Statenum = 727;
-pub const S_SSWV_STND: Statenum = 726;
-pub const S_PAIN_RAISE6: Statenum = 725;
-pub const S_PAIN_RAISE5: Statenum = 724;
-pub const S_PAIN_RAISE4: Statenum = 723;
-pub const S_PAIN_RAISE3: Statenum = 722;
-pub const S_PAIN_RAISE2: Statenum = 721;
-pub const S_PAIN_RAISE1: Statenum = 720;
-pub const S_PAIN_DIE6: Statenum = 719;
-pub const S_PAIN_DIE5: Statenum = 718;
-pub const S_PAIN_DIE4: Statenum = 717;
-pub const S_PAIN_DIE3: Statenum = 716;
-pub const S_PAIN_DIE2: Statenum = 715;
-pub const S_PAIN_DIE1: Statenum = 714;
-pub const S_PAIN_PAIN2: Statenum = 713;
-pub const S_PAIN_PAIN: Statenum = 712;
-pub const S_PAIN_ATK4: Statenum = 711;
-pub const S_PAIN_ATK3: Statenum = 710;
-pub const S_PAIN_ATK2: Statenum = 709;
-pub const S_PAIN_ATK1: Statenum = 708;
-pub const S_PAIN_RUN6: Statenum = 707;
-pub const S_PAIN_RUN5: Statenum = 706;
-pub const S_PAIN_RUN4: Statenum = 705;
-pub const S_PAIN_RUN3: Statenum = 704;
-pub const S_PAIN_RUN2: Statenum = 703;
-pub const S_PAIN_RUN1: Statenum = 702;
-pub const S_PAIN_STND: Statenum = 701;
-pub const S_CYBER_DIE10: Statenum = 700;
-pub const S_CYBER_DIE9: Statenum = 699;
-pub const S_CYBER_DIE8: Statenum = 698;
-pub const S_CYBER_DIE7: Statenum = 697;
-pub const S_CYBER_DIE6: Statenum = 696;
-pub const S_CYBER_DIE5: Statenum = 695;
-pub const S_CYBER_DIE4: Statenum = 694;
-pub const S_CYBER_DIE3: Statenum = 693;
-pub const S_CYBER_DIE2: Statenum = 692;
-pub const S_CYBER_DIE1: Statenum = 691;
-pub const S_CYBER_PAIN: Statenum = 690;
-pub const S_CYBER_ATK6: Statenum = 689;
-pub const S_CYBER_ATK5: Statenum = 688;
-pub const S_CYBER_ATK4: Statenum = 687;
-pub const S_CYBER_ATK3: Statenum = 686;
-pub const S_CYBER_ATK2: Statenum = 685;
-pub const S_CYBER_ATK1: Statenum = 684;
-pub const S_CYBER_RUN8: Statenum = 683;
-pub const S_CYBER_RUN7: Statenum = 682;
-pub const S_CYBER_RUN6: Statenum = 681;
-pub const S_CYBER_RUN5: Statenum = 680;
-pub const S_CYBER_RUN4: Statenum = 679;
-pub const S_CYBER_RUN3: Statenum = 678;
-pub const S_CYBER_RUN2: Statenum = 677;
-pub const S_CYBER_RUN1: Statenum = 676;
-pub const S_CYBER_STND2: Statenum = 675;
-pub const S_CYBER_STND: Statenum = 674;
-pub const S_ARACH_PLEX5: Statenum = 673;
-pub const S_ARACH_PLEX4: Statenum = 672;
-pub const S_ARACH_PLEX3: Statenum = 671;
-pub const S_ARACH_PLEX2: Statenum = 670;
-pub const S_ARACH_PLEX: Statenum = 669;
-pub const S_ARACH_PLAZ2: Statenum = 668;
-pub const S_ARACH_PLAZ: Statenum = 667;
-pub const S_BSPI_RAISE7: Statenum = 666;
-pub const S_BSPI_RAISE6: Statenum = 665;
-pub const S_BSPI_RAISE5: Statenum = 664;
-pub const S_BSPI_RAISE4: Statenum = 663;
-pub const S_BSPI_RAISE3: Statenum = 662;
-pub const S_BSPI_RAISE2: Statenum = 661;
-pub const S_BSPI_RAISE1: Statenum = 660;
-pub const S_BSPI_DIE7: Statenum = 659;
-pub const S_BSPI_DIE6: Statenum = 658;
-pub const S_BSPI_DIE5: Statenum = 657;
-pub const S_BSPI_DIE4: Statenum = 656;
-pub const S_BSPI_DIE3: Statenum = 655;
-pub const S_BSPI_DIE2: Statenum = 654;
-pub const S_BSPI_DIE1: Statenum = 653;
-pub const S_BSPI_PAIN2: Statenum = 652;
-pub const S_BSPI_PAIN: Statenum = 651;
-pub const S_BSPI_ATK4: Statenum = 650;
-pub const S_BSPI_ATK3: Statenum = 649;
-pub const S_BSPI_ATK2: Statenum = 648;
-pub const S_BSPI_ATK1: Statenum = 647;
-pub const S_BSPI_RUN12: Statenum = 646;
-pub const S_BSPI_RUN11: Statenum = 645;
-pub const S_BSPI_RUN10: Statenum = 644;
-pub const S_BSPI_RUN9: Statenum = 643;
-pub const S_BSPI_RUN8: Statenum = 642;
-pub const S_BSPI_RUN7: Statenum = 641;
-pub const S_BSPI_RUN6: Statenum = 640;
-pub const S_BSPI_RUN5: Statenum = 639;
-pub const S_BSPI_RUN4: Statenum = 638;
-pub const S_BSPI_RUN3: Statenum = 637;
-pub const S_BSPI_RUN2: Statenum = 636;
-pub const S_BSPI_RUN1: Statenum = 635;
-pub const S_BSPI_SIGHT: Statenum = 634;
-pub const S_BSPI_STND2: Statenum = 633;
-pub const S_BSPI_STND: Statenum = 632;
-pub const S_SPID_DIE11: Statenum = 631;
-pub const S_SPID_DIE10: Statenum = 630;
-pub const S_SPID_DIE9: Statenum = 629;
-pub const S_SPID_DIE8: Statenum = 628;
-pub const S_SPID_DIE7: Statenum = 627;
-pub const S_SPID_DIE6: Statenum = 626;
-pub const S_SPID_DIE5: Statenum = 625;
-pub const S_SPID_DIE4: Statenum = 624;
-pub const S_SPID_DIE3: Statenum = 623;
-pub const S_SPID_DIE2: Statenum = 622;
-pub const S_SPID_DIE1: Statenum = 621;
-pub const S_SPID_PAIN2: Statenum = 620;
-pub const S_SPID_PAIN: Statenum = 619;
-pub const S_SPID_ATK4: Statenum = 618;
-pub const S_SPID_ATK3: Statenum = 617;
-pub const S_SPID_ATK2: Statenum = 616;
-pub const S_SPID_ATK1: Statenum = 615;
-pub const S_SPID_RUN12: Statenum = 614;
-pub const S_SPID_RUN11: Statenum = 613;
-pub const S_SPID_RUN10: Statenum = 612;
-pub const S_SPID_RUN9: Statenum = 611;
-pub const S_SPID_RUN8: Statenum = 610;
-pub const S_SPID_RUN7: Statenum = 609;
-pub const S_SPID_RUN6: Statenum = 608;
-pub const S_SPID_RUN5: Statenum = 607;
-pub const S_SPID_RUN4: Statenum = 606;
-pub const S_SPID_RUN3: Statenum = 605;
-pub const S_SPID_RUN2: Statenum = 604;
-pub const S_SPID_RUN1: Statenum = 603;
-pub const S_SPID_STND2: Statenum = 602;
-pub const S_SPID_STND: Statenum = 601;
-pub const S_SKULL_DIE6: Statenum = 600;
-pub const S_SKULL_DIE5: Statenum = 599;
-pub const S_SKULL_DIE4: Statenum = 598;
-pub const S_SKULL_DIE3: Statenum = 597;
-pub const S_SKULL_DIE2: Statenum = 596;
-pub const S_SKULL_DIE1: Statenum = 595;
-pub const S_SKULL_PAIN2: Statenum = 594;
-pub const S_SKULL_PAIN: Statenum = 593;
-pub const S_SKULL_ATK4: Statenum = 592;
-pub const S_SKULL_ATK3: Statenum = 591;
-pub const S_SKULL_ATK2: Statenum = 590;
-pub const S_SKULL_ATK1: Statenum = 589;
-pub const S_SKULL_RUN2: Statenum = 588;
-pub const S_SKULL_RUN1: Statenum = 587;
-pub const S_SKULL_STND2: Statenum = 586;
-pub const S_SKULL_STND: Statenum = 585;
-pub const S_BOS2_RAISE7: Statenum = 584;
-pub const S_BOS2_RAISE6: Statenum = 583;
-pub const S_BOS2_RAISE5: Statenum = 582;
-pub const S_BOS2_RAISE4: Statenum = 581;
-pub const S_BOS2_RAISE3: Statenum = 580;
-pub const S_BOS2_RAISE2: Statenum = 579;
-pub const S_BOS2_RAISE1: Statenum = 578;
-pub const S_BOS2_DIE7: Statenum = 577;
-pub const S_BOS2_DIE6: Statenum = 576;
-pub const S_BOS2_DIE5: Statenum = 575;
-pub const S_BOS2_DIE4: Statenum = 574;
-pub const S_BOS2_DIE3: Statenum = 573;
-pub const S_BOS2_DIE2: Statenum = 572;
-pub const S_BOS2_DIE1: Statenum = 571;
-pub const S_BOS2_PAIN2: Statenum = 570;
-pub const S_BOS2_PAIN: Statenum = 569;
-pub const S_BOS2_ATK3: Statenum = 568;
-pub const S_BOS2_ATK2: Statenum = 567;
-pub const S_BOS2_ATK1: Statenum = 566;
-pub const S_BOS2_RUN8: Statenum = 565;
-pub const S_BOS2_RUN7: Statenum = 564;
-pub const S_BOS2_RUN6: Statenum = 563;
-pub const S_BOS2_RUN5: Statenum = 562;
-pub const S_BOS2_RUN4: Statenum = 561;
-pub const S_BOS2_RUN3: Statenum = 560;
-pub const S_BOS2_RUN2: Statenum = 559;
-pub const S_BOS2_RUN1: Statenum = 558;
-pub const S_BOS2_STND2: Statenum = 557;
-pub const S_BOS2_STND: Statenum = 556;
-pub const S_BOSS_RAISE7: Statenum = 555;
-pub const S_BOSS_RAISE6: Statenum = 554;
-pub const S_BOSS_RAISE5: Statenum = 553;
-pub const S_BOSS_RAISE4: Statenum = 552;
-pub const S_BOSS_RAISE3: Statenum = 551;
-pub const S_BOSS_RAISE2: Statenum = 550;
-pub const S_BOSS_RAISE1: Statenum = 549;
-pub const S_BOSS_DIE7: Statenum = 548;
-pub const S_BOSS_DIE6: Statenum = 547;
-pub const S_BOSS_DIE5: Statenum = 546;
-pub const S_BOSS_DIE4: Statenum = 545;
-pub const S_BOSS_DIE3: Statenum = 544;
-pub const S_BOSS_DIE2: Statenum = 543;
-pub const S_BOSS_DIE1: Statenum = 542;
-pub const S_BOSS_PAIN2: Statenum = 541;
-pub const S_BOSS_PAIN: Statenum = 540;
-pub const S_BOSS_ATK3: Statenum = 539;
-pub const S_BOSS_ATK2: Statenum = 538;
-pub const S_BOSS_ATK1: Statenum = 537;
-pub const S_BOSS_RUN8: Statenum = 536;
-pub const S_BOSS_RUN7: Statenum = 535;
-pub const S_BOSS_RUN6: Statenum = 534;
-pub const S_BOSS_RUN5: Statenum = 533;
-pub const S_BOSS_RUN4: Statenum = 532;
-pub const S_BOSS_RUN3: Statenum = 531;
-pub const S_BOSS_RUN2: Statenum = 530;
-pub const S_BOSS_RUN1: Statenum = 529;
-pub const S_BOSS_STND2: Statenum = 528;
-pub const S_BOSS_STND: Statenum = 527;
-pub const S_BRBALLX3: Statenum = 526;
-pub const S_BRBALLX2: Statenum = 525;
-pub const S_BRBALLX1: Statenum = 524;
-pub const S_BRBALL2: Statenum = 523;
-pub const S_BRBALL1: Statenum = 522;
-pub const S_HEAD_RAISE6: Statenum = 521;
-pub const S_HEAD_RAISE5: Statenum = 520;
-pub const S_HEAD_RAISE4: Statenum = 519;
-pub const S_HEAD_RAISE3: Statenum = 518;
-pub const S_HEAD_RAISE2: Statenum = 517;
-pub const S_HEAD_RAISE1: Statenum = 516;
-pub const S_HEAD_DIE6: Statenum = 515;
-pub const S_HEAD_DIE5: Statenum = 514;
-pub const S_HEAD_DIE4: Statenum = 513;
-pub const S_HEAD_DIE3: Statenum = 512;
-pub const S_HEAD_DIE2: Statenum = 511;
-pub const S_HEAD_DIE1: Statenum = 510;
-pub const S_HEAD_PAIN3: Statenum = 509;
-pub const S_HEAD_PAIN2: Statenum = 508;
-pub const S_HEAD_PAIN: Statenum = 507;
-pub const S_HEAD_ATK3: Statenum = 506;
-pub const S_HEAD_ATK2: Statenum = 505;
-pub const S_HEAD_ATK1: Statenum = 504;
-pub const S_HEAD_RUN1: Statenum = 503;
-pub const S_HEAD_STND: Statenum = 502;
-pub const S_SARG_RAISE6: Statenum = 501;
-pub const S_SARG_RAISE5: Statenum = 500;
-pub const S_SARG_RAISE4: Statenum = 499;
-pub const S_SARG_RAISE3: Statenum = 498;
-pub const S_SARG_RAISE2: Statenum = 497;
-pub const S_SARG_RAISE1: Statenum = 496;
-pub const S_SARG_DIE6: Statenum = 495;
-pub const S_SARG_DIE5: Statenum = 494;
-pub const S_SARG_DIE4: Statenum = 493;
-pub const S_SARG_DIE3: Statenum = 492;
-pub const S_SARG_DIE2: Statenum = 491;
-pub const S_SARG_DIE1: Statenum = 490;
-pub const S_SARG_PAIN: Statenum = 488;
-pub const S_SARG_ATK3: Statenum = 487;
-pub const S_SARG_ATK2: Statenum = 486;
-pub const S_SARG_ATK1: Statenum = 485;
-pub const S_SARG_RUN8: Statenum = 484;
-pub const S_SARG_RUN7: Statenum = 483;
-pub const S_SARG_RUN6: Statenum = 482;
-pub const S_SARG_RUN5: Statenum = 481;
-pub const S_SARG_RUN4: Statenum = 480;
-pub const S_SARG_RUN3: Statenum = 479;
-pub const S_SARG_RUN2: Statenum = 478;
-pub const S_SARG_STND2: Statenum = 476;
-pub const S_SARG_STND: Statenum = 475;
-pub const S_TROO_RAISE5: Statenum = 474;
-pub const S_TROO_RAISE4: Statenum = 473;
-pub const S_TROO_RAISE3: Statenum = 472;
-pub const S_TROO_RAISE2: Statenum = 471;
-pub const S_TROO_RAISE1: Statenum = 470;
-pub const S_TROO_XDIE8: Statenum = 469;
-pub const S_TROO_XDIE7: Statenum = 468;
-pub const S_TROO_XDIE6: Statenum = 467;
-pub const S_TROO_XDIE5: Statenum = 466;
-pub const S_TROO_XDIE4: Statenum = 465;
-pub const S_TROO_XDIE3: Statenum = 464;
-pub const S_TROO_XDIE2: Statenum = 463;
-pub const S_TROO_XDIE1: Statenum = 462;
-pub const S_TROO_DIE5: Statenum = 461;
-pub const S_TROO_DIE4: Statenum = 460;
-pub const S_TROO_DIE3: Statenum = 459;
-pub const S_TROO_DIE2: Statenum = 458;
-pub const S_TROO_DIE1: Statenum = 457;
-pub const S_TROO_PAIN2: Statenum = 456;
-pub const S_TROO_PAIN: Statenum = 455;
-pub const S_TROO_ATK3: Statenum = 454;
-pub const S_TROO_ATK2: Statenum = 453;
-pub const S_TROO_ATK1: Statenum = 452;
-pub const S_TROO_RUN8: Statenum = 451;
-pub const S_TROO_RUN7: Statenum = 450;
-pub const S_TROO_RUN6: Statenum = 449;
-pub const S_TROO_RUN5: Statenum = 448;
-pub const S_TROO_RUN4: Statenum = 447;
-pub const S_TROO_RUN3: Statenum = 446;
-pub const S_TROO_RUN2: Statenum = 445;
-pub const S_TROO_RUN1: Statenum = 444;
-pub const S_TROO_STND2: Statenum = 443;
-pub const S_TROO_STND: Statenum = 442;
-pub const S_CPOS_RAISE7: Statenum = 441;
-pub const S_CPOS_RAISE6: Statenum = 440;
-pub const S_CPOS_RAISE5: Statenum = 439;
-pub const S_CPOS_RAISE4: Statenum = 438;
-pub const S_CPOS_RAISE3: Statenum = 437;
-pub const S_CPOS_RAISE2: Statenum = 436;
-pub const S_CPOS_RAISE1: Statenum = 435;
-pub const S_CPOS_XDIE6: Statenum = 434;
-pub const S_CPOS_XDIE5: Statenum = 433;
-pub const S_CPOS_XDIE4: Statenum = 432;
-pub const S_CPOS_XDIE3: Statenum = 431;
-pub const S_CPOS_XDIE2: Statenum = 430;
-pub const S_CPOS_XDIE1: Statenum = 429;
-pub const S_CPOS_DIE7: Statenum = 428;
-pub const S_CPOS_DIE6: Statenum = 427;
-pub const S_CPOS_DIE5: Statenum = 426;
-pub const S_CPOS_DIE4: Statenum = 425;
-pub const S_CPOS_DIE3: Statenum = 424;
-pub const S_CPOS_DIE2: Statenum = 423;
-pub const S_CPOS_DIE1: Statenum = 422;
-pub const S_CPOS_PAIN2: Statenum = 421;
-pub const S_CPOS_PAIN: Statenum = 420;
-pub const S_CPOS_ATK4: Statenum = 419;
-pub const S_CPOS_ATK3: Statenum = 418;
-pub const S_CPOS_ATK2: Statenum = 417;
-pub const S_CPOS_ATK1: Statenum = 416;
-pub const S_CPOS_RUN8: Statenum = 415;
-pub const S_CPOS_RUN7: Statenum = 414;
-pub const S_CPOS_RUN6: Statenum = 413;
-pub const S_CPOS_RUN5: Statenum = 412;
-pub const S_CPOS_RUN4: Statenum = 411;
-pub const S_CPOS_RUN3: Statenum = 410;
-pub const S_CPOS_RUN2: Statenum = 409;
-pub const S_CPOS_RUN1: Statenum = 408;
-pub const S_CPOS_STND2: Statenum = 407;
-pub const S_CPOS_STND: Statenum = 406;
-pub const S_FATT_RAISE8: Statenum = 405;
-pub const S_FATT_RAISE7: Statenum = 404;
-pub const S_FATT_RAISE6: Statenum = 403;
-pub const S_FATT_RAISE5: Statenum = 402;
-pub const S_FATT_RAISE4: Statenum = 401;
-pub const S_FATT_RAISE3: Statenum = 400;
-pub const S_FATT_RAISE2: Statenum = 399;
-pub const S_FATT_RAISE1: Statenum = 398;
-pub const S_FATT_DIE10: Statenum = 397;
-pub const S_FATT_DIE9: Statenum = 396;
-pub const S_FATT_DIE8: Statenum = 395;
-pub const S_FATT_DIE7: Statenum = 394;
-pub const S_FATT_DIE6: Statenum = 393;
-pub const S_FATT_DIE5: Statenum = 392;
-pub const S_FATT_DIE4: Statenum = 391;
-pub const S_FATT_DIE3: Statenum = 390;
-pub const S_FATT_DIE2: Statenum = 389;
-pub const S_FATT_DIE1: Statenum = 388;
-pub const S_FATT_PAIN2: Statenum = 387;
-pub const S_FATT_PAIN: Statenum = 386;
-pub const S_FATT_ATK10: Statenum = 385;
-pub const S_FATT_ATK9: Statenum = 384;
-pub const S_FATT_ATK8: Statenum = 383;
-pub const S_FATT_ATK7: Statenum = 382;
-pub const S_FATT_ATK6: Statenum = 381;
-pub const S_FATT_ATK5: Statenum = 380;
-pub const S_FATT_ATK4: Statenum = 379;
-pub const S_FATT_ATK3: Statenum = 378;
-pub const S_FATT_ATK2: Statenum = 377;
-pub const S_FATT_ATK1: Statenum = 376;
-pub const S_FATT_RUN12: Statenum = 375;
-pub const S_FATT_RUN11: Statenum = 374;
-pub const S_FATT_RUN10: Statenum = 373;
-pub const S_FATT_RUN9: Statenum = 372;
-pub const S_FATT_RUN8: Statenum = 371;
-pub const S_FATT_RUN7: Statenum = 370;
-pub const S_FATT_RUN6: Statenum = 369;
-pub const S_FATT_RUN5: Statenum = 368;
-pub const S_FATT_RUN4: Statenum = 367;
-pub const S_FATT_RUN3: Statenum = 366;
-pub const S_FATT_RUN2: Statenum = 365;
-pub const S_FATT_RUN1: Statenum = 364;
-pub const S_FATT_STND2: Statenum = 363;
-pub const S_FATT_STND: Statenum = 362;
-pub const S_FATSHOTX3: Statenum = 361;
-pub const S_FATSHOTX2: Statenum = 360;
-pub const S_FATSHOTX1: Statenum = 359;
-pub const S_FATSHOT2: Statenum = 358;
-pub const S_FATSHOT1: Statenum = 357;
-pub const S_SKEL_RAISE6: Statenum = 356;
-pub const S_SKEL_RAISE5: Statenum = 355;
-pub const S_SKEL_RAISE4: Statenum = 354;
-pub const S_SKEL_RAISE3: Statenum = 353;
-pub const S_SKEL_RAISE2: Statenum = 352;
-pub const S_SKEL_RAISE1: Statenum = 351;
-pub const S_SKEL_DIE6: Statenum = 350;
-pub const S_SKEL_DIE5: Statenum = 349;
-pub const S_SKEL_DIE4: Statenum = 348;
-pub const S_SKEL_DIE3: Statenum = 347;
-pub const S_SKEL_DIE2: Statenum = 346;
-pub const S_SKEL_DIE1: Statenum = 345;
-pub const S_SKEL_PAIN2: Statenum = 344;
-pub const S_SKEL_PAIN: Statenum = 343;
-pub const S_SKEL_MISS4: Statenum = 342;
-pub const S_SKEL_MISS3: Statenum = 341;
-pub const S_SKEL_MISS2: Statenum = 340;
-pub const S_SKEL_MISS1: Statenum = 339;
-pub const S_SKEL_FIST4: Statenum = 338;
-pub const S_SKEL_FIST3: Statenum = 337;
-pub const S_SKEL_FIST2: Statenum = 336;
-pub const S_SKEL_FIST1: Statenum = 335;
-pub const S_SKEL_RUN12: Statenum = 334;
-pub const S_SKEL_RUN11: Statenum = 333;
-pub const S_SKEL_RUN10: Statenum = 332;
-pub const S_SKEL_RUN9: Statenum = 331;
-pub const S_SKEL_RUN8: Statenum = 330;
-pub const S_SKEL_RUN7: Statenum = 329;
-pub const S_SKEL_RUN6: Statenum = 328;
-pub const S_SKEL_RUN5: Statenum = 327;
-pub const S_SKEL_RUN4: Statenum = 326;
-pub const S_SKEL_RUN3: Statenum = 325;
-pub const S_SKEL_RUN2: Statenum = 324;
-pub const S_SKEL_RUN1: Statenum = 323;
-pub const S_SKEL_STND2: Statenum = 322;
-pub const S_SKEL_STND: Statenum = 321;
-pub const S_TRACEEXP3: Statenum = 320;
-pub const S_TRACEEXP2: Statenum = 319;
-pub const S_TRACEEXP1: Statenum = 318;
-pub const S_TRACER2: Statenum = 317;
-pub const S_TRACER: Statenum = 316;
-pub const S_SMOKE5: Statenum = 315;
-pub const S_SMOKE4: Statenum = 314;
-pub const S_SMOKE3: Statenum = 313;
-pub const S_SMOKE2: Statenum = 312;
-pub const S_SMOKE1: Statenum = 311;
-pub const S_FIRE30: Statenum = 310;
-pub const S_FIRE29: Statenum = 309;
-pub const S_FIRE28: Statenum = 308;
-pub const S_FIRE27: Statenum = 307;
-pub const S_FIRE26: Statenum = 306;
-pub const S_FIRE25: Statenum = 305;
-pub const S_FIRE24: Statenum = 304;
-pub const S_FIRE23: Statenum = 303;
-pub const S_FIRE22: Statenum = 302;
-pub const S_FIRE21: Statenum = 301;
-pub const S_FIRE20: Statenum = 300;
-pub const S_FIRE19: Statenum = 299;
-pub const S_FIRE18: Statenum = 298;
-pub const S_FIRE17: Statenum = 297;
-pub const S_FIRE16: Statenum = 296;
-pub const S_FIRE15: Statenum = 295;
-pub const S_FIRE14: Statenum = 294;
-pub const S_FIRE13: Statenum = 293;
-pub const S_FIRE12: Statenum = 292;
-pub const S_FIRE11: Statenum = 291;
-pub const S_FIRE10: Statenum = 290;
-pub const S_FIRE9: Statenum = 289;
-pub const S_FIRE8: Statenum = 288;
-pub const S_FIRE7: Statenum = 287;
-pub const S_FIRE6: Statenum = 286;
-pub const S_FIRE5: Statenum = 285;
-pub const S_FIRE4: Statenum = 284;
-pub const S_FIRE3: Statenum = 283;
-pub const S_FIRE2: Statenum = 282;
-pub const S_FIRE1: Statenum = 281;
-pub const S_VILE_DIE10: Statenum = 280;
-pub const S_VILE_DIE9: Statenum = 279;
-pub const S_VILE_DIE8: Statenum = 278;
-pub const S_VILE_DIE7: Statenum = 277;
-pub const S_VILE_DIE6: Statenum = 276;
-pub const S_VILE_DIE5: Statenum = 275;
-pub const S_VILE_DIE4: Statenum = 274;
-pub const S_VILE_DIE3: Statenum = 273;
-pub const S_VILE_DIE2: Statenum = 272;
-pub const S_VILE_DIE1: Statenum = 271;
-pub const S_VILE_PAIN2: Statenum = 270;
-pub const S_VILE_PAIN: Statenum = 269;
-pub const S_VILE_HEAL3: Statenum = 268;
-pub const S_VILE_HEAL2: Statenum = 267;
-pub const S_VILE_ATK11: Statenum = 265;
-pub const S_VILE_ATK10: Statenum = 264;
-pub const S_VILE_ATK9: Statenum = 263;
-pub const S_VILE_ATK8: Statenum = 262;
-pub const S_VILE_ATK7: Statenum = 261;
-pub const S_VILE_ATK6: Statenum = 260;
-pub const S_VILE_ATK5: Statenum = 259;
-pub const S_VILE_ATK4: Statenum = 258;
-pub const S_VILE_ATK3: Statenum = 257;
-pub const S_VILE_ATK2: Statenum = 256;
-pub const S_VILE_ATK1: Statenum = 255;
-pub const S_VILE_RUN12: Statenum = 254;
-pub const S_VILE_RUN11: Statenum = 253;
-pub const S_VILE_RUN10: Statenum = 252;
-pub const S_VILE_RUN9: Statenum = 251;
-pub const S_VILE_RUN8: Statenum = 250;
-pub const S_VILE_RUN7: Statenum = 249;
-pub const S_VILE_RUN6: Statenum = 248;
-pub const S_VILE_RUN5: Statenum = 247;
-pub const S_VILE_RUN4: Statenum = 246;
-pub const S_VILE_RUN3: Statenum = 245;
-pub const S_VILE_RUN2: Statenum = 244;
-pub const S_VILE_RUN1: Statenum = 243;
-pub const S_VILE_STND2: Statenum = 242;
-pub const S_VILE_STND: Statenum = 241;
-pub const S_SPOS_RAISE5: Statenum = 240;
-pub const S_SPOS_RAISE4: Statenum = 239;
-pub const S_SPOS_RAISE3: Statenum = 238;
-pub const S_SPOS_RAISE2: Statenum = 237;
-pub const S_SPOS_RAISE1: Statenum = 236;
-pub const S_SPOS_XDIE9: Statenum = 235;
-pub const S_SPOS_XDIE8: Statenum = 234;
-pub const S_SPOS_XDIE7: Statenum = 233;
-pub const S_SPOS_XDIE6: Statenum = 232;
-pub const S_SPOS_XDIE5: Statenum = 231;
-pub const S_SPOS_XDIE4: Statenum = 230;
-pub const S_SPOS_XDIE3: Statenum = 229;
-pub const S_SPOS_XDIE2: Statenum = 228;
-pub const S_SPOS_XDIE1: Statenum = 227;
-pub const S_SPOS_DIE5: Statenum = 226;
-pub const S_SPOS_DIE4: Statenum = 225;
-pub const S_SPOS_DIE3: Statenum = 224;
-pub const S_SPOS_DIE2: Statenum = 223;
-pub const S_SPOS_DIE1: Statenum = 222;
-pub const S_SPOS_PAIN2: Statenum = 221;
-pub const S_SPOS_PAIN: Statenum = 220;
-pub const S_SPOS_ATK3: Statenum = 219;
-pub const S_SPOS_ATK2: Statenum = 218;
-pub const S_SPOS_ATK1: Statenum = 217;
-pub const S_SPOS_RUN8: Statenum = 216;
-pub const S_SPOS_RUN7: Statenum = 215;
-pub const S_SPOS_RUN6: Statenum = 214;
-pub const S_SPOS_RUN5: Statenum = 213;
-pub const S_SPOS_RUN4: Statenum = 212;
-pub const S_SPOS_RUN3: Statenum = 211;
-pub const S_SPOS_RUN2: Statenum = 210;
-pub const S_SPOS_RUN1: Statenum = 209;
-pub const S_SPOS_STND2: Statenum = 208;
-pub const S_SPOS_STND: Statenum = 207;
-pub const S_POSS_RAISE4: Statenum = 206;
-pub const S_POSS_RAISE3: Statenum = 205;
-pub const S_POSS_RAISE2: Statenum = 204;
-pub const S_POSS_RAISE1: Statenum = 203;
-pub const S_POSS_XDIE9: Statenum = 202;
-pub const S_POSS_XDIE8: Statenum = 201;
-pub const S_POSS_XDIE7: Statenum = 200;
-pub const S_POSS_XDIE6: Statenum = 199;
-pub const S_POSS_XDIE5: Statenum = 198;
-pub const S_POSS_XDIE4: Statenum = 197;
-pub const S_POSS_XDIE3: Statenum = 196;
-pub const S_POSS_XDIE2: Statenum = 195;
-pub const S_POSS_XDIE1: Statenum = 194;
-pub const S_POSS_DIE5: Statenum = 193;
-pub const S_POSS_DIE4: Statenum = 192;
-pub const S_POSS_DIE3: Statenum = 191;
-pub const S_POSS_DIE2: Statenum = 190;
-pub const S_POSS_DIE1: Statenum = 189;
-pub const S_POSS_PAIN2: Statenum = 188;
-pub const S_POSS_PAIN: Statenum = 187;
-pub const S_POSS_ATK3: Statenum = 186;
-pub const S_POSS_ATK2: Statenum = 185;
-pub const S_POSS_ATK1: Statenum = 184;
-pub const S_POSS_RUN8: Statenum = 183;
-pub const S_POSS_RUN7: Statenum = 182;
-pub const S_POSS_RUN6: Statenum = 181;
-pub const S_POSS_RUN5: Statenum = 180;
-pub const S_POSS_RUN4: Statenum = 179;
-pub const S_POSS_RUN3: Statenum = 178;
-pub const S_POSS_RUN2: Statenum = 177;
-pub const S_POSS_RUN1: Statenum = 176;
-pub const S_POSS_STND2: Statenum = 175;
-pub const S_POSS_STND: Statenum = 174;
-pub const S_PLAY_XDIE9: Statenum = 173;
-pub const S_PLAY_XDIE8: Statenum = 172;
-pub const S_PLAY_XDIE7: Statenum = 171;
-pub const S_PLAY_XDIE6: Statenum = 170;
-pub const S_PLAY_XDIE5: Statenum = 169;
-pub const S_PLAY_XDIE4: Statenum = 168;
-pub const S_PLAY_XDIE3: Statenum = 167;
-pub const S_PLAY_XDIE2: Statenum = 166;
-pub const S_PLAY_XDIE1: Statenum = 165;
-pub const S_PLAY_DIE7: Statenum = 164;
-pub const S_PLAY_DIE6: Statenum = 163;
-pub const S_PLAY_DIE5: Statenum = 162;
-pub const S_PLAY_DIE4: Statenum = 161;
-pub const S_PLAY_DIE3: Statenum = 160;
-pub const S_PLAY_DIE2: Statenum = 159;
-pub const S_PLAY_DIE1: Statenum = 158;
-pub const S_PLAY_PAIN2: Statenum = 157;
-pub const S_PLAY_PAIN: Statenum = 156;
-pub const S_PLAY_RUN4: Statenum = 153;
-pub const S_PLAY_RUN3: Statenum = 152;
-pub const S_PLAY_RUN2: Statenum = 151;
-pub const S_IFOG5: Statenum = 148;
-pub const S_IFOG4: Statenum = 147;
-pub const S_IFOG3: Statenum = 146;
-pub const S_IFOG2: Statenum = 145;
-pub const S_IFOG02: Statenum = 144;
-pub const S_IFOG01: Statenum = 143;
-pub const S_IFOG: Statenum = 142;
-pub const S_TFOG10: Statenum = 141;
-pub const S_TFOG9: Statenum = 140;
-pub const S_TFOG8: Statenum = 139;
-pub const S_TFOG7: Statenum = 138;
-pub const S_TFOG6: Statenum = 137;
-pub const S_TFOG5: Statenum = 136;
-pub const S_TFOG4: Statenum = 135;
-pub const S_TFOG3: Statenum = 134;
-pub const S_TFOG2: Statenum = 133;
-pub const S_TFOG02: Statenum = 132;
-pub const S_TFOG01: Statenum = 131;
-pub const S_TFOG: Statenum = 130;
-pub const S_EXPLODE3: Statenum = 129;
-pub const S_EXPLODE2: Statenum = 128;
-pub const S_EXPLODE1: Statenum = 127;
-pub const S_BFGEXP4: Statenum = 126;
-pub const S_BFGEXP3: Statenum = 125;
-pub const S_BFGEXP2: Statenum = 124;
-pub const S_BFGEXP: Statenum = 123;
-pub const S_BFGLAND6: Statenum = 122;
-pub const S_BFGLAND5: Statenum = 121;
-pub const S_BFGLAND4: Statenum = 120;
-pub const S_BFGLAND3: Statenum = 119;
-pub const S_BFGLAND2: Statenum = 118;
-pub const S_BFGLAND: Statenum = 117;
-pub const S_BFGSHOT2: Statenum = 116;
-pub const S_BFGSHOT: Statenum = 115;
-pub const S_ROCKET: Statenum = 114;
-pub const S_PLASEXP5: Statenum = 113;
-pub const S_PLASEXP4: Statenum = 112;
-pub const S_PLASEXP3: Statenum = 111;
-pub const S_PLASEXP2: Statenum = 110;
-pub const S_PLASEXP: Statenum = 109;
-pub const S_PLASBALL2: Statenum = 108;
-pub const S_PLASBALL: Statenum = 107;
-pub const S_RBALLX3: Statenum = 106;
-pub const S_RBALLX2: Statenum = 105;
-pub const S_RBALLX1: Statenum = 104;
-pub const S_RBALL2: Statenum = 103;
-pub const S_RBALL1: Statenum = 102;
-pub const S_TBALLX3: Statenum = 101;
-pub const S_TBALLX2: Statenum = 100;
-pub const S_TBALLX1: Statenum = 99;
-pub const S_TBALL2: Statenum = 98;
-pub const S_TBALL1: Statenum = 97;
-pub const S_PUFF4: Statenum = 96;
-pub const S_PUFF2: Statenum = 94;
-pub const S_PUFF1: Statenum = 93;
-pub const S_BLOOD1: Statenum = 90;
-pub const S_BFGFLASH2: Statenum = 89;
-pub const S_BFG4: Statenum = 87;
-pub const S_BFG3: Statenum = 86;
-pub const S_BFG2: Statenum = 85;
-pub const S_PLASMA2: Statenum = 78;
-pub const S_SAW3: Statenum = 73;
-pub const S_SAW2: Statenum = 72;
-pub const S_SAWB: Statenum = 68;
-pub const S_MISSILEFLASH4: Statenum = 66;
-pub const S_MISSILEFLASH3: Statenum = 65;
-pub const S_MISSILEFLASH2: Statenum = 64;
-pub const S_MISSILE3: Statenum = 62;
-pub const S_MISSILE2: Statenum = 61;
-pub const S_CHAIN3: Statenum = 54;
-pub const S_CHAIN2: Statenum = 53;
-pub const S_DSGUNFLASH2: Statenum = 48;
-pub const S_DSNR2: Statenum = 46;
-pub const S_DSGUN10: Statenum = 44;
-pub const S_DSGUN9: Statenum = 43;
-pub const S_DSGUN8: Statenum = 42;
-pub const S_DSGUN7: Statenum = 41;
-pub const S_DSGUN6: Statenum = 40;
-pub const S_DSGUN5: Statenum = 39;
-pub const S_DSGUN4: Statenum = 38;
-pub const S_DSGUN3: Statenum = 37;
-pub const S_DSGUN2: Statenum = 36;
-pub const S_SGUNFLASH2: Statenum = 31;
-pub const S_SGUN9: Statenum = 29;
-pub const S_SGUN8: Statenum = 28;
-pub const S_SGUN7: Statenum = 27;
-pub const S_SGUN6: Statenum = 26;
-pub const S_SGUN5: Statenum = 25;
-pub const S_SGUN4: Statenum = 24;
-pub const S_SGUN3: Statenum = 23;
-pub const S_SGUN2: Statenum = 22;
-pub const S_PISTOL4: Statenum = 16;
-pub const S_PISTOL3: Statenum = 15;
-pub const S_PISTOL2: Statenum = 14;
-pub const S_PUNCH5: Statenum = 9;
-pub const S_PUNCH4: Statenum = 8;
-pub const S_PUNCH3: Statenum = 7;
-pub const S_PUNCH2: Statenum = 6;
-pub const S_LIGHTDONE: Statenum = 1;
-pub const SFX_SKESIT: Sfxenum = 106;
-pub const SFX_SKEACT: Sfxenum = 105;
-pub const SFX_KEENDT: Sfxenum = 104;
-pub const SFX_KEENPN: Sfxenum = 103;
-pub const SFX_SSDTH: Sfxenum = 102;
-pub const SFX_SSSIT: Sfxenum = 101;
-pub const SFX_MANDTH: Sfxenum = 100;
-pub const SFX_DMACT: Sfxenum = 77;
-pub const SFX_BGACT: Sfxenum = 76;
-pub const SFX_POSACT: Sfxenum = 75;
-pub const SFX_SKEDTH: Sfxenum = 74;
-pub const SFX_PEDTH: Sfxenum = 73;
-pub const SFX_VILDTH: Sfxenum = 71;
-pub const SFX_BSPDTH: Sfxenum = 70;
-pub const SFX_SPIDTH: Sfxenum = 69;
-pub const SFX_CYBDTH: Sfxenum = 68;
-pub const SFX_BRSDTH: Sfxenum = 67;
-pub const SFX_CACDTH: Sfxenum = 65;
-pub const SFX_SGTDTH: Sfxenum = 64;
-pub const SFX_PESIT: Sfxenum = 50;
-pub const SFX_MANSIT: Sfxenum = 49;
-pub const SFX_VILSIT: Sfxenum = 48;
-pub const SFX_KNTSIT: Sfxenum = 47;
-pub const SFX_BSPSIT: Sfxenum = 46;
-pub const SFX_SPISIT: Sfxenum = 45;
-pub const SFX_CYBSIT: Sfxenum = 44;
-pub const SFX_BRSSIT: Sfxenum = 43;
-pub const SFX_CACSIT: Sfxenum = 42;
-pub const SFX_SGTSIT: Sfxenum = 41;
-pub const SFX_PEPAIN: Sfxenum = 30;
-pub const SFX_MNPAIN: Sfxenum = 29;
-pub const SFX_VIPAIN: Sfxenum = 28;
-pub const SFX_PLPAIN: Sfxenum = 25;
-pub const SFX_FIRXPL: Sfxenum = 17;
-pub const SFX_RXPLOD: Sfxenum = 15;
-pub const SFX_NONE: Sfxenum = 0;
+pub const SPR_TLP2: SpriteId = 137;
+pub const SPR_TLMP: SpriteId = 136;
+pub const SPR_BRS1: SpriteId = 135;
+pub const SPR_POB2: SpriteId = 134;
+pub const SPR_POB1: SpriteId = 133;
+pub const SPR_HDB6: SpriteId = 132;
+pub const SPR_HDB5: SpriteId = 131;
+pub const SPR_HDB4: SpriteId = 130;
+pub const SPR_HDB3: SpriteId = 129;
+pub const SPR_HDB2: SpriteId = 128;
+pub const SPR_HDB1: SpriteId = 127;
+pub const SPR_SMRT: SpriteId = 126;
+pub const SPR_SMGT: SpriteId = 125;
+pub const SPR_SMBT: SpriteId = 124;
+pub const SPR_TRED: SpriteId = 123;
+pub const SPR_TGRN: SpriteId = 122;
+pub const SPR_TBLU: SpriteId = 121;
+pub const SPR_COL5: SpriteId = 120;
+pub const SPR_FSKU: SpriteId = 119;
+pub const SPR_CEYE: SpriteId = 118;
+pub const SPR_ELEC: SpriteId = 117;
+pub const SPR_TRE2: SpriteId = 116;
+pub const SPR_TRE1: SpriteId = 115;
+pub const SPR_COL6: SpriteId = 114;
+pub const SPR_CBRA: SpriteId = 113;
+pub const SPR_CAND: SpriteId = 112;
+pub const SPR_COL4: SpriteId = 111;
+pub const SPR_COL3: SpriteId = 110;
+pub const SPR_COL2: SpriteId = 109;
+pub const SPR_COL1: SpriteId = 108;
+pub const SPR_SMIT: SpriteId = 107;
+pub const SPR_GOR5: SpriteId = 106;
+pub const SPR_GOR4: SpriteId = 105;
+pub const SPR_GOR3: SpriteId = 104;
+pub const SPR_GOR2: SpriteId = 103;
+pub const SPR_POL6: SpriteId = 102;
+pub const SPR_POL1: SpriteId = 101;
+pub const SPR_POL3: SpriteId = 100;
+pub const SPR_POL4: SpriteId = 99;
+pub const SPR_POL5: SpriteId = 98;
+pub const SPR_POL2: SpriteId = 97;
+pub const SPR_GOR1: SpriteId = 96;
+pub const SPR_SMT2: SpriteId = 95;
+pub const SPR_COLU: SpriteId = 94;
+pub const SPR_SGN2: SpriteId = 93;
+pub const SPR_SHOT: SpriteId = 92;
+pub const SPR_PLAS: SpriteId = 91;
+pub const SPR_LAUN: SpriteId = 90;
+pub const SPR_CSAW: SpriteId = 89;
+pub const SPR_MGUN: SpriteId = 88;
+pub const SPR_BFUG: SpriteId = 87;
+pub const SPR_BPAK: SpriteId = 86;
+pub const SPR_SBOX: SpriteId = 85;
+pub const SPR_SHEL: SpriteId = 84;
+pub const SPR_CELP: SpriteId = 83;
+pub const SPR_CELL: SpriteId = 82;
+pub const SPR_BROK: SpriteId = 81;
+pub const SPR_ROCK: SpriteId = 80;
+pub const SPR_AMMO: SpriteId = 79;
+pub const SPR_CLIP: SpriteId = 78;
+pub const SPR_PVIS: SpriteId = 77;
+pub const SPR_PMAP: SpriteId = 76;
+pub const SPR_SUIT: SpriteId = 75;
+pub const SPR_MEGA: SpriteId = 74;
+pub const SPR_PINS: SpriteId = 73;
+pub const SPR_PSTR: SpriteId = 72;
+pub const SPR_PINV: SpriteId = 71;
+pub const SPR_SOUL: SpriteId = 70;
+pub const SPR_MEDI: SpriteId = 69;
+pub const SPR_STIM: SpriteId = 68;
+pub const SPR_YSKU: SpriteId = 67;
+pub const SPR_RSKU: SpriteId = 66;
+pub const SPR_BSKU: SpriteId = 65;
+pub const SPR_YKEY: SpriteId = 64;
+pub const SPR_RKEY: SpriteId = 63;
+pub const SPR_BKEY: SpriteId = 62;
+pub const SPR_BON2: SpriteId = 61;
+pub const SPR_BON1: SpriteId = 60;
+pub const SPR_FCAN: SpriteId = 59;
+pub const SPR_BEXP: SpriteId = 58;
+pub const SPR_BAR1: SpriteId = 57;
+pub const SPR_ARM2: SpriteId = 56;
+pub const SPR_ARM1: SpriteId = 55;
+pub const SPR_BOSF: SpriteId = 54;
+pub const SPR_BBRN: SpriteId = 53;
+pub const SPR_KEEN: SpriteId = 52;
+pub const SPR_SSWV: SpriteId = 51;
+pub const SPR_PAIN: SpriteId = 50;
+pub const SPR_CYBR: SpriteId = 49;
+pub const SPR_APBX: SpriteId = 48;
+pub const SPR_APLS: SpriteId = 47;
+pub const SPR_BSPI: SpriteId = 46;
+pub const SPR_SPID: SpriteId = 45;
+pub const SPR_SKUL: SpriteId = 44;
+pub const SPR_BOS2: SpriteId = 43;
+pub const SPR_BOSS: SpriteId = 42;
+pub const SPR_BAL7: SpriteId = 41;
+pub const SPR_HEAD: SpriteId = 40;
+pub const SPR_SARG: SpriteId = 39;
+pub const SPR_CPOS: SpriteId = 38;
+pub const SPR_FATT: SpriteId = 37;
+pub const SPR_MANF: SpriteId = 36;
+pub const SPR_SKEL: SpriteId = 35;
+pub const SPR_FBXP: SpriteId = 34;
+pub const SPR_FATB: SpriteId = 33;
+pub const SPR_FIRE: SpriteId = 32;
+pub const SPR_VILE: SpriteId = 31;
+pub const SPR_SPOS: SpriteId = 30;
+pub const SPR_POSS: SpriteId = 29;
+pub const SPR_PLAY: SpriteId = 28;
+pub const SPR_IFOG: SpriteId = 27;
+pub const SPR_TFOG: SpriteId = 26;
+pub const SPR_BFE2: SpriteId = 25;
+pub const SPR_BFE1: SpriteId = 24;
+pub const SPR_BFS1: SpriteId = 23;
+pub const SPR_MISL: SpriteId = 22;
+pub const SPR_PLSE: SpriteId = 21;
+pub const SPR_PLSS: SpriteId = 20;
+pub const SPR_BAL2: SpriteId = 19;
+pub const SPR_BAL1: SpriteId = 18;
+pub const SPR_PUFF: SpriteId = 17;
+pub const SPR_BLUD: SpriteId = 16;
+pub const SPR_BFGF: SpriteId = 15;
+pub const SPR_BFGG: SpriteId = 14;
+pub const SPR_PLSF: SpriteId = 13;
+pub const SPR_PLSG: SpriteId = 12;
+pub const SPR_SAWG: SpriteId = 11;
+pub const SPR_MISF: SpriteId = 10;
+pub const SPR_MISG: SpriteId = 9;
+pub const SPR_CHGF: SpriteId = 8;
+pub const SPR_CHGG: SpriteId = 7;
+pub const SPR_SHT2: SpriteId = 6;
+pub const SPR_SHTF: SpriteId = 5;
+pub const SPR_PISF: SpriteId = 4;
+pub const SPR_PISG: SpriteId = 3;
+pub const SPR_PUNG: SpriteId = 2;
+pub const SPR_SHTG: SpriteId = 1;
+pub const S_TECH2LAMP4: StateId = 966;
+pub const S_TECH2LAMP3: StateId = 965;
+pub const S_TECH2LAMP2: StateId = 964;
+pub const S_TECH2LAMP: StateId = 963;
+pub const S_TECHLAMP4: StateId = 962;
+pub const S_TECHLAMP3: StateId = 961;
+pub const S_TECHLAMP2: StateId = 960;
+pub const S_TECHLAMP: StateId = 959;
+pub const S_BRAINSTEM: StateId = 958;
+pub const S_SMALLPOOL: StateId = 957;
+pub const S_COLONGIBS: StateId = 956;
+pub const S_HANGTNOBRAIN: StateId = 955;
+pub const S_HANGTLOOKUP: StateId = 954;
+pub const S_HANGTSKULL: StateId = 953;
+pub const S_HANGTLOOKDN: StateId = 952;
+pub const S_HANGBNOBRAIN: StateId = 951;
+pub const S_HANGNOGUTS: StateId = 950;
+pub const S_RTORCHSHRT4: StateId = 949;
+pub const S_RTORCHSHRT3: StateId = 948;
+pub const S_RTORCHSHRT2: StateId = 947;
+pub const S_RTORCHSHRT: StateId = 946;
+pub const S_GTORCHSHRT4: StateId = 945;
+pub const S_GTORCHSHRT3: StateId = 944;
+pub const S_GTORCHSHRT2: StateId = 943;
+pub const S_GTORCHSHRT: StateId = 942;
+pub const S_BTORCHSHRT4: StateId = 941;
+pub const S_BTORCHSHRT3: StateId = 940;
+pub const S_BTORCHSHRT2: StateId = 939;
+pub const S_BTORCHSHRT: StateId = 938;
+pub const S_REDTORCH4: StateId = 937;
+pub const S_REDTORCH3: StateId = 936;
+pub const S_REDTORCH2: StateId = 935;
+pub const S_REDTORCH: StateId = 934;
+pub const S_GREENTORCH4: StateId = 933;
+pub const S_GREENTORCH3: StateId = 932;
+pub const S_GREENTORCH2: StateId = 931;
+pub const S_GREENTORCH: StateId = 930;
+pub const S_BLUETORCH4: StateId = 929;
+pub const S_BLUETORCH3: StateId = 928;
+pub const S_BLUETORCH2: StateId = 927;
+pub const S_BLUETORCH: StateId = 926;
+pub const S_HEARTCOL2: StateId = 925;
+pub const S_HEARTCOL: StateId = 924;
+pub const S_FLOATSKULL3: StateId = 923;
+pub const S_FLOATSKULL2: StateId = 922;
+pub const S_FLOATSKULL: StateId = 921;
+pub const S_EVILEYE4: StateId = 920;
+pub const S_EVILEYE3: StateId = 919;
+pub const S_EVILEYE2: StateId = 918;
+pub const S_EVILEYE: StateId = 917;
+pub const S_TECHPILLAR: StateId = 916;
+pub const S_BIGTREE: StateId = 915;
+pub const S_TORCHTREE: StateId = 914;
+pub const S_SKULLCOL: StateId = 913;
+pub const S_CANDELABRA: StateId = 912;
+pub const S_CANDLESTIK: StateId = 911;
+pub const S_SHRTREDCOL: StateId = 910;
+pub const S_TALLREDCOL: StateId = 909;
+pub const S_SHRTGRNCOL: StateId = 908;
+pub const S_TALLGRNCOL: StateId = 907;
+pub const S_STALAGTITE: StateId = 906;
+pub const S_MEAT5: StateId = 905;
+pub const S_MEAT4: StateId = 904;
+pub const S_MEAT3: StateId = 903;
+pub const S_MEAT2: StateId = 902;
+pub const S_LIVESTICK2: StateId = 901;
+pub const S_LIVESTICK: StateId = 900;
+pub const S_DEADSTICK: StateId = 899;
+pub const S_HEADCANDLES2: StateId = 898;
+pub const S_HEADCANDLES: StateId = 897;
+pub const S_HEADONASTICK: StateId = 896;
+pub const S_HEADSONSTICK: StateId = 894;
+pub const S_BLOODYTWITCH4: StateId = 891;
+pub const S_BLOODYTWITCH3: StateId = 890;
+pub const S_BLOODYTWITCH2: StateId = 889;
+pub const S_BLOODYTWITCH: StateId = 888;
+pub const S_COLU: StateId = 886;
+pub const S_SHOT2: StateId = 885;
+pub const S_SHOT: StateId = 884;
+pub const S_PLAS: StateId = 883;
+pub const S_LAUN: StateId = 882;
+pub const S_CSAW: StateId = 881;
+pub const S_MGUN: StateId = 880;
+pub const S_BFUG: StateId = 879;
+pub const S_BPAK: StateId = 878;
+pub const S_SBOX: StateId = 877;
+pub const S_SHEL: StateId = 876;
+pub const S_CELP: StateId = 875;
+pub const S_CELL: StateId = 874;
+pub const S_BROK: StateId = 873;
+pub const S_ROCK: StateId = 872;
+pub const S_AMMO: StateId = 871;
+pub const S_CLIP: StateId = 870;
+pub const S_PVIS2: StateId = 869;
+pub const S_PVIS: StateId = 868;
+pub const S_PMAP6: StateId = 867;
+pub const S_PMAP5: StateId = 866;
+pub const S_PMAP4: StateId = 865;
+pub const S_PMAP3: StateId = 864;
+pub const S_PMAP2: StateId = 863;
+pub const S_PMAP: StateId = 862;
+pub const S_SUIT: StateId = 861;
+pub const S_MEGA4: StateId = 860;
+pub const S_MEGA3: StateId = 859;
+pub const S_MEGA2: StateId = 858;
+pub const S_MEGA: StateId = 857;
+pub const S_PINS4: StateId = 856;
+pub const S_PINS3: StateId = 855;
+pub const S_PINS2: StateId = 854;
+pub const S_PINS: StateId = 853;
+pub const S_PSTR: StateId = 852;
+pub const S_PINV4: StateId = 851;
+pub const S_PINV3: StateId = 850;
+pub const S_PINV2: StateId = 849;
+pub const S_PINV: StateId = 848;
+pub const S_SOUL6: StateId = 847;
+pub const S_SOUL5: StateId = 846;
+pub const S_SOUL4: StateId = 845;
+pub const S_SOUL3: StateId = 844;
+pub const S_SOUL2: StateId = 843;
+pub const S_SOUL: StateId = 842;
+pub const S_MEDI: StateId = 841;
+pub const S_STIM: StateId = 840;
+pub const S_YSKULL2: StateId = 839;
+pub const S_YSKULL: StateId = 838;
+pub const S_RSKULL2: StateId = 837;
+pub const S_RSKULL: StateId = 836;
+pub const S_BSKULL2: StateId = 835;
+pub const S_BSKULL: StateId = 834;
+pub const S_YKEY2: StateId = 833;
+pub const S_YKEY: StateId = 832;
+pub const S_RKEY2: StateId = 831;
+pub const S_RKEY: StateId = 830;
+pub const S_BKEY2: StateId = 829;
+pub const S_BKEY: StateId = 828;
+pub const S_BON2E: StateId = 827;
+pub const S_BON2D: StateId = 826;
+pub const S_BON2C: StateId = 825;
+pub const S_BON2B: StateId = 824;
+pub const S_BON2A: StateId = 823;
+pub const S_BON2: StateId = 822;
+pub const S_BON1E: StateId = 821;
+pub const S_BON1D: StateId = 820;
+pub const S_BON1C: StateId = 819;
+pub const S_BON1B: StateId = 818;
+pub const S_BON1A: StateId = 817;
+pub const S_BON1: StateId = 816;
+pub const S_BBAR3: StateId = 815;
+pub const S_BBAR2: StateId = 814;
+pub const S_BBAR1: StateId = 813;
+pub const S_BEXP5: StateId = 812;
+pub const S_BEXP4: StateId = 811;
+pub const S_BEXP3: StateId = 810;
+pub const S_BEXP2: StateId = 809;
+pub const S_BEXP: StateId = 808;
+pub const S_BAR2: StateId = 807;
+pub const S_BAR1: StateId = 806;
+pub const S_ARM2A: StateId = 805;
+pub const S_ARM2: StateId = 804;
+pub const S_ARM1A: StateId = 803;
+pub const S_ARM1: StateId = 802;
+pub const S_BRAINEXPLODE3: StateId = 801;
+pub const S_BRAINEXPLODE2: StateId = 800;
+pub const S_SPAWNFIRE8: StateId = 798;
+pub const S_SPAWNFIRE7: StateId = 797;
+pub const S_SPAWNFIRE6: StateId = 796;
+pub const S_SPAWNFIRE5: StateId = 795;
+pub const S_SPAWNFIRE4: StateId = 794;
+pub const S_SPAWNFIRE3: StateId = 793;
+pub const S_SPAWNFIRE2: StateId = 792;
+pub const S_SPAWNFIRE1: StateId = 791;
+pub const S_SPAWN4: StateId = 790;
+pub const S_SPAWN3: StateId = 789;
+pub const S_SPAWN2: StateId = 788;
+pub const S_SPAWN1: StateId = 787;
+pub const S_BRAINEYE1: StateId = 786;
+pub const S_BRAINEYESEE: StateId = 785;
+pub const S_BRAINEYE: StateId = 784;
+pub const S_BRAIN_DIE4: StateId = 783;
+pub const S_BRAIN_DIE3: StateId = 782;
+pub const S_BRAIN_DIE2: StateId = 781;
+pub const S_BRAIN_DIE1: StateId = 780;
+pub const S_BRAIN_PAIN: StateId = 779;
+pub const S_BRAIN: StateId = 778;
+pub const S_KEENPAIN2: StateId = 777;
+pub const S_KEENPAIN: StateId = 776;
+pub const S_COMMKEEN12: StateId = 775;
+pub const S_COMMKEEN11: StateId = 774;
+pub const S_COMMKEEN10: StateId = 773;
+pub const S_COMMKEEN9: StateId = 772;
+pub const S_COMMKEEN8: StateId = 771;
+pub const S_COMMKEEN7: StateId = 770;
+pub const S_COMMKEEN6: StateId = 769;
+pub const S_COMMKEEN5: StateId = 768;
+pub const S_COMMKEEN4: StateId = 767;
+pub const S_COMMKEEN3: StateId = 766;
+pub const S_COMMKEEN2: StateId = 765;
+pub const S_COMMKEEN: StateId = 764;
+pub const S_KEENSTND: StateId = 763;
+pub const S_SSWV_RAISE5: StateId = 762;
+pub const S_SSWV_RAISE4: StateId = 761;
+pub const S_SSWV_RAISE3: StateId = 760;
+pub const S_SSWV_RAISE2: StateId = 759;
+pub const S_SSWV_RAISE1: StateId = 758;
+pub const S_SSWV_XDIE9: StateId = 757;
+pub const S_SSWV_XDIE8: StateId = 756;
+pub const S_SSWV_XDIE7: StateId = 755;
+pub const S_SSWV_XDIE6: StateId = 754;
+pub const S_SSWV_XDIE5: StateId = 753;
+pub const S_SSWV_XDIE4: StateId = 752;
+pub const S_SSWV_XDIE3: StateId = 751;
+pub const S_SSWV_XDIE2: StateId = 750;
+pub const S_SSWV_XDIE1: StateId = 749;
+pub const S_SSWV_DIE5: StateId = 748;
+pub const S_SSWV_DIE4: StateId = 747;
+pub const S_SSWV_DIE3: StateId = 746;
+pub const S_SSWV_DIE2: StateId = 745;
+pub const S_SSWV_DIE1: StateId = 744;
+pub const S_SSWV_PAIN2: StateId = 743;
+pub const S_SSWV_PAIN: StateId = 742;
+pub const S_SSWV_ATK6: StateId = 741;
+pub const S_SSWV_ATK5: StateId = 740;
+pub const S_SSWV_ATK4: StateId = 739;
+pub const S_SSWV_ATK3: StateId = 738;
+pub const S_SSWV_ATK2: StateId = 737;
+pub const S_SSWV_ATK1: StateId = 736;
+pub const S_SSWV_RUN8: StateId = 735;
+pub const S_SSWV_RUN7: StateId = 734;
+pub const S_SSWV_RUN6: StateId = 733;
+pub const S_SSWV_RUN5: StateId = 732;
+pub const S_SSWV_RUN4: StateId = 731;
+pub const S_SSWV_RUN3: StateId = 730;
+pub const S_SSWV_RUN2: StateId = 729;
+pub const S_SSWV_RUN1: StateId = 728;
+pub const S_SSWV_STND2: StateId = 727;
+pub const S_SSWV_STND: StateId = 726;
+pub const S_PAIN_RAISE6: StateId = 725;
+pub const S_PAIN_RAISE5: StateId = 724;
+pub const S_PAIN_RAISE4: StateId = 723;
+pub const S_PAIN_RAISE3: StateId = 722;
+pub const S_PAIN_RAISE2: StateId = 721;
+pub const S_PAIN_RAISE1: StateId = 720;
+pub const S_PAIN_DIE6: StateId = 719;
+pub const S_PAIN_DIE5: StateId = 718;
+pub const S_PAIN_DIE4: StateId = 717;
+pub const S_PAIN_DIE3: StateId = 716;
+pub const S_PAIN_DIE2: StateId = 715;
+pub const S_PAIN_DIE1: StateId = 714;
+pub const S_PAIN_PAIN2: StateId = 713;
+pub const S_PAIN_PAIN: StateId = 712;
+pub const S_PAIN_ATK4: StateId = 711;
+pub const S_PAIN_ATK3: StateId = 710;
+pub const S_PAIN_ATK2: StateId = 709;
+pub const S_PAIN_ATK1: StateId = 708;
+pub const S_PAIN_RUN6: StateId = 707;
+pub const S_PAIN_RUN5: StateId = 706;
+pub const S_PAIN_RUN4: StateId = 705;
+pub const S_PAIN_RUN3: StateId = 704;
+pub const S_PAIN_RUN2: StateId = 703;
+pub const S_PAIN_RUN1: StateId = 702;
+pub const S_PAIN_STND: StateId = 701;
+pub const S_CYBER_DIE10: StateId = 700;
+pub const S_CYBER_DIE9: StateId = 699;
+pub const S_CYBER_DIE8: StateId = 698;
+pub const S_CYBER_DIE7: StateId = 697;
+pub const S_CYBER_DIE6: StateId = 696;
+pub const S_CYBER_DIE5: StateId = 695;
+pub const S_CYBER_DIE4: StateId = 694;
+pub const S_CYBER_DIE3: StateId = 693;
+pub const S_CYBER_DIE2: StateId = 692;
+pub const S_CYBER_DIE1: StateId = 691;
+pub const S_CYBER_PAIN: StateId = 690;
+pub const S_CYBER_ATK6: StateId = 689;
+pub const S_CYBER_ATK5: StateId = 688;
+pub const S_CYBER_ATK4: StateId = 687;
+pub const S_CYBER_ATK3: StateId = 686;
+pub const S_CYBER_ATK2: StateId = 685;
+pub const S_CYBER_ATK1: StateId = 684;
+pub const S_CYBER_RUN8: StateId = 683;
+pub const S_CYBER_RUN7: StateId = 682;
+pub const S_CYBER_RUN6: StateId = 681;
+pub const S_CYBER_RUN5: StateId = 680;
+pub const S_CYBER_RUN4: StateId = 679;
+pub const S_CYBER_RUN3: StateId = 678;
+pub const S_CYBER_RUN2: StateId = 677;
+pub const S_CYBER_RUN1: StateId = 676;
+pub const S_CYBER_STND2: StateId = 675;
+pub const S_CYBER_STND: StateId = 674;
+pub const S_ARACH_PLEX5: StateId = 673;
+pub const S_ARACH_PLEX4: StateId = 672;
+pub const S_ARACH_PLEX3: StateId = 671;
+pub const S_ARACH_PLEX2: StateId = 670;
+pub const S_ARACH_PLEX: StateId = 669;
+pub const S_ARACH_PLAZ2: StateId = 668;
+pub const S_ARACH_PLAZ: StateId = 667;
+pub const S_BSPI_RAISE7: StateId = 666;
+pub const S_BSPI_RAISE6: StateId = 665;
+pub const S_BSPI_RAISE5: StateId = 664;
+pub const S_BSPI_RAISE4: StateId = 663;
+pub const S_BSPI_RAISE3: StateId = 662;
+pub const S_BSPI_RAISE2: StateId = 661;
+pub const S_BSPI_RAISE1: StateId = 660;
+pub const S_BSPI_DIE7: StateId = 659;
+pub const S_BSPI_DIE6: StateId = 658;
+pub const S_BSPI_DIE5: StateId = 657;
+pub const S_BSPI_DIE4: StateId = 656;
+pub const S_BSPI_DIE3: StateId = 655;
+pub const S_BSPI_DIE2: StateId = 654;
+pub const S_BSPI_DIE1: StateId = 653;
+pub const S_BSPI_PAIN2: StateId = 652;
+pub const S_BSPI_PAIN: StateId = 651;
+pub const S_BSPI_ATK4: StateId = 650;
+pub const S_BSPI_ATK3: StateId = 649;
+pub const S_BSPI_ATK2: StateId = 648;
+pub const S_BSPI_ATK1: StateId = 647;
+pub const S_BSPI_RUN12: StateId = 646;
+pub const S_BSPI_RUN11: StateId = 645;
+pub const S_BSPI_RUN10: StateId = 644;
+pub const S_BSPI_RUN9: StateId = 643;
+pub const S_BSPI_RUN8: StateId = 642;
+pub const S_BSPI_RUN7: StateId = 641;
+pub const S_BSPI_RUN6: StateId = 640;
+pub const S_BSPI_RUN5: StateId = 639;
+pub const S_BSPI_RUN4: StateId = 638;
+pub const S_BSPI_RUN3: StateId = 637;
+pub const S_BSPI_RUN2: StateId = 636;
+pub const S_BSPI_RUN1: StateId = 635;
+pub const S_BSPI_SIGHT: StateId = 634;
+pub const S_BSPI_STND2: StateId = 633;
+pub const S_BSPI_STND: StateId = 632;
+pub const S_SPID_DIE11: StateId = 631;
+pub const S_SPID_DIE10: StateId = 630;
+pub const S_SPID_DIE9: StateId = 629;
+pub const S_SPID_DIE8: StateId = 628;
+pub const S_SPID_DIE7: StateId = 627;
+pub const S_SPID_DIE6: StateId = 626;
+pub const S_SPID_DIE5: StateId = 625;
+pub const S_SPID_DIE4: StateId = 624;
+pub const S_SPID_DIE3: StateId = 623;
+pub const S_SPID_DIE2: StateId = 622;
+pub const S_SPID_DIE1: StateId = 621;
+pub const S_SPID_PAIN2: StateId = 620;
+pub const S_SPID_PAIN: StateId = 619;
+pub const S_SPID_ATK4: StateId = 618;
+pub const S_SPID_ATK3: StateId = 617;
+pub const S_SPID_ATK2: StateId = 616;
+pub const S_SPID_ATK1: StateId = 615;
+pub const S_SPID_RUN12: StateId = 614;
+pub const S_SPID_RUN11: StateId = 613;
+pub const S_SPID_RUN10: StateId = 612;
+pub const S_SPID_RUN9: StateId = 611;
+pub const S_SPID_RUN8: StateId = 610;
+pub const S_SPID_RUN7: StateId = 609;
+pub const S_SPID_RUN6: StateId = 608;
+pub const S_SPID_RUN5: StateId = 607;
+pub const S_SPID_RUN4: StateId = 606;
+pub const S_SPID_RUN3: StateId = 605;
+pub const S_SPID_RUN2: StateId = 604;
+pub const S_SPID_RUN1: StateId = 603;
+pub const S_SPID_STND2: StateId = 602;
+pub const S_SPID_STND: StateId = 601;
+pub const S_SKULL_DIE6: StateId = 600;
+pub const S_SKULL_DIE5: StateId = 599;
+pub const S_SKULL_DIE4: StateId = 598;
+pub const S_SKULL_DIE3: StateId = 597;
+pub const S_SKULL_DIE2: StateId = 596;
+pub const S_SKULL_DIE1: StateId = 595;
+pub const S_SKULL_PAIN2: StateId = 594;
+pub const S_SKULL_PAIN: StateId = 593;
+pub const S_SKULL_ATK4: StateId = 592;
+pub const S_SKULL_ATK3: StateId = 591;
+pub const S_SKULL_ATK2: StateId = 590;
+pub const S_SKULL_ATK1: StateId = 589;
+pub const S_SKULL_RUN2: StateId = 588;
+pub const S_SKULL_RUN1: StateId = 587;
+pub const S_SKULL_STND2: StateId = 586;
+pub const S_SKULL_STND: StateId = 585;
+pub const S_BOS2_RAISE7: StateId = 584;
+pub const S_BOS2_RAISE6: StateId = 583;
+pub const S_BOS2_RAISE5: StateId = 582;
+pub const S_BOS2_RAISE4: StateId = 581;
+pub const S_BOS2_RAISE3: StateId = 580;
+pub const S_BOS2_RAISE2: StateId = 579;
+pub const S_BOS2_RAISE1: StateId = 578;
+pub const S_BOS2_DIE7: StateId = 577;
+pub const S_BOS2_DIE6: StateId = 576;
+pub const S_BOS2_DIE5: StateId = 575;
+pub const S_BOS2_DIE4: StateId = 574;
+pub const S_BOS2_DIE3: StateId = 573;
+pub const S_BOS2_DIE2: StateId = 572;
+pub const S_BOS2_DIE1: StateId = 571;
+pub const S_BOS2_PAIN2: StateId = 570;
+pub const S_BOS2_PAIN: StateId = 569;
+pub const S_BOS2_ATK3: StateId = 568;
+pub const S_BOS2_ATK2: StateId = 567;
+pub const S_BOS2_ATK1: StateId = 566;
+pub const S_BOS2_RUN8: StateId = 565;
+pub const S_BOS2_RUN7: StateId = 564;
+pub const S_BOS2_RUN6: StateId = 563;
+pub const S_BOS2_RUN5: StateId = 562;
+pub const S_BOS2_RUN4: StateId = 561;
+pub const S_BOS2_RUN3: StateId = 560;
+pub const S_BOS2_RUN2: StateId = 559;
+pub const S_BOS2_RUN1: StateId = 558;
+pub const S_BOS2_STND2: StateId = 557;
+pub const S_BOS2_STND: StateId = 556;
+pub const S_BOSS_RAISE7: StateId = 555;
+pub const S_BOSS_RAISE6: StateId = 554;
+pub const S_BOSS_RAISE5: StateId = 553;
+pub const S_BOSS_RAISE4: StateId = 552;
+pub const S_BOSS_RAISE3: StateId = 551;
+pub const S_BOSS_RAISE2: StateId = 550;
+pub const S_BOSS_RAISE1: StateId = 549;
+pub const S_BOSS_DIE7: StateId = 548;
+pub const S_BOSS_DIE6: StateId = 547;
+pub const S_BOSS_DIE5: StateId = 546;
+pub const S_BOSS_DIE4: StateId = 545;
+pub const S_BOSS_DIE3: StateId = 544;
+pub const S_BOSS_DIE2: StateId = 543;
+pub const S_BOSS_DIE1: StateId = 542;
+pub const S_BOSS_PAIN2: StateId = 541;
+pub const S_BOSS_PAIN: StateId = 540;
+pub const S_BOSS_ATK3: StateId = 539;
+pub const S_BOSS_ATK2: StateId = 538;
+pub const S_BOSS_ATK1: StateId = 537;
+pub const S_BOSS_RUN8: StateId = 536;
+pub const S_BOSS_RUN7: StateId = 535;
+pub const S_BOSS_RUN6: StateId = 534;
+pub const S_BOSS_RUN5: StateId = 533;
+pub const S_BOSS_RUN4: StateId = 532;
+pub const S_BOSS_RUN3: StateId = 531;
+pub const S_BOSS_RUN2: StateId = 530;
+pub const S_BOSS_RUN1: StateId = 529;
+pub const S_BOSS_STND2: StateId = 528;
+pub const S_BOSS_STND: StateId = 527;
+pub const S_BRBALLX3: StateId = 526;
+pub const S_BRBALLX2: StateId = 525;
+pub const S_BRBALLX1: StateId = 524;
+pub const S_BRBALL2: StateId = 523;
+pub const S_BRBALL1: StateId = 522;
+pub const S_HEAD_RAISE6: StateId = 521;
+pub const S_HEAD_RAISE5: StateId = 520;
+pub const S_HEAD_RAISE4: StateId = 519;
+pub const S_HEAD_RAISE3: StateId = 518;
+pub const S_HEAD_RAISE2: StateId = 517;
+pub const S_HEAD_RAISE1: StateId = 516;
+pub const S_HEAD_DIE6: StateId = 515;
+pub const S_HEAD_DIE5: StateId = 514;
+pub const S_HEAD_DIE4: StateId = 513;
+pub const S_HEAD_DIE3: StateId = 512;
+pub const S_HEAD_DIE2: StateId = 511;
+pub const S_HEAD_DIE1: StateId = 510;
+pub const S_HEAD_PAIN3: StateId = 509;
+pub const S_HEAD_PAIN2: StateId = 508;
+pub const S_HEAD_PAIN: StateId = 507;
+pub const S_HEAD_ATK3: StateId = 506;
+pub const S_HEAD_ATK2: StateId = 505;
+pub const S_HEAD_ATK1: StateId = 504;
+pub const S_HEAD_RUN1: StateId = 503;
+pub const S_HEAD_STND: StateId = 502;
+pub const S_SARG_RAISE6: StateId = 501;
+pub const S_SARG_RAISE5: StateId = 500;
+pub const S_SARG_RAISE4: StateId = 499;
+pub const S_SARG_RAISE3: StateId = 498;
+pub const S_SARG_RAISE2: StateId = 497;
+pub const S_SARG_RAISE1: StateId = 496;
+pub const S_SARG_DIE6: StateId = 495;
+pub const S_SARG_DIE5: StateId = 494;
+pub const S_SARG_DIE4: StateId = 493;
+pub const S_SARG_DIE3: StateId = 492;
+pub const S_SARG_DIE2: StateId = 491;
+pub const S_SARG_DIE1: StateId = 490;
+pub const S_SARG_PAIN: StateId = 488;
+pub const S_SARG_ATK3: StateId = 487;
+pub const S_SARG_ATK2: StateId = 486;
+pub const S_SARG_ATK1: StateId = 485;
+pub const S_SARG_RUN8: StateId = 484;
+pub const S_SARG_RUN7: StateId = 483;
+pub const S_SARG_RUN6: StateId = 482;
+pub const S_SARG_RUN5: StateId = 481;
+pub const S_SARG_RUN4: StateId = 480;
+pub const S_SARG_RUN3: StateId = 479;
+pub const S_SARG_RUN2: StateId = 478;
+pub const S_SARG_STND2: StateId = 476;
+pub const S_SARG_STND: StateId = 475;
+pub const S_TROO_RAISE5: StateId = 474;
+pub const S_TROO_RAISE4: StateId = 473;
+pub const S_TROO_RAISE3: StateId = 472;
+pub const S_TROO_RAISE2: StateId = 471;
+pub const S_TROO_RAISE1: StateId = 470;
+pub const S_TROO_XDIE8: StateId = 469;
+pub const S_TROO_XDIE7: StateId = 468;
+pub const S_TROO_XDIE6: StateId = 467;
+pub const S_TROO_XDIE5: StateId = 466;
+pub const S_TROO_XDIE4: StateId = 465;
+pub const S_TROO_XDIE3: StateId = 464;
+pub const S_TROO_XDIE2: StateId = 463;
+pub const S_TROO_XDIE1: StateId = 462;
+pub const S_TROO_DIE5: StateId = 461;
+pub const S_TROO_DIE4: StateId = 460;
+pub const S_TROO_DIE3: StateId = 459;
+pub const S_TROO_DIE2: StateId = 458;
+pub const S_TROO_DIE1: StateId = 457;
+pub const S_TROO_PAIN2: StateId = 456;
+pub const S_TROO_PAIN: StateId = 455;
+pub const S_TROO_ATK3: StateId = 454;
+pub const S_TROO_ATK2: StateId = 453;
+pub const S_TROO_ATK1: StateId = 452;
+pub const S_TROO_RUN8: StateId = 451;
+pub const S_TROO_RUN7: StateId = 450;
+pub const S_TROO_RUN6: StateId = 449;
+pub const S_TROO_RUN5: StateId = 448;
+pub const S_TROO_RUN4: StateId = 447;
+pub const S_TROO_RUN3: StateId = 446;
+pub const S_TROO_RUN2: StateId = 445;
+pub const S_TROO_RUN1: StateId = 444;
+pub const S_TROO_STND2: StateId = 443;
+pub const S_TROO_STND: StateId = 442;
+pub const S_CPOS_RAISE7: StateId = 441;
+pub const S_CPOS_RAISE6: StateId = 440;
+pub const S_CPOS_RAISE5: StateId = 439;
+pub const S_CPOS_RAISE4: StateId = 438;
+pub const S_CPOS_RAISE3: StateId = 437;
+pub const S_CPOS_RAISE2: StateId = 436;
+pub const S_CPOS_RAISE1: StateId = 435;
+pub const S_CPOS_XDIE6: StateId = 434;
+pub const S_CPOS_XDIE5: StateId = 433;
+pub const S_CPOS_XDIE4: StateId = 432;
+pub const S_CPOS_XDIE3: StateId = 431;
+pub const S_CPOS_XDIE2: StateId = 430;
+pub const S_CPOS_XDIE1: StateId = 429;
+pub const S_CPOS_DIE7: StateId = 428;
+pub const S_CPOS_DIE6: StateId = 427;
+pub const S_CPOS_DIE5: StateId = 426;
+pub const S_CPOS_DIE4: StateId = 425;
+pub const S_CPOS_DIE3: StateId = 424;
+pub const S_CPOS_DIE2: StateId = 423;
+pub const S_CPOS_DIE1: StateId = 422;
+pub const S_CPOS_PAIN2: StateId = 421;
+pub const S_CPOS_PAIN: StateId = 420;
+pub const S_CPOS_ATK4: StateId = 419;
+pub const S_CPOS_ATK3: StateId = 418;
+pub const S_CPOS_ATK2: StateId = 417;
+pub const S_CPOS_ATK1: StateId = 416;
+pub const S_CPOS_RUN8: StateId = 415;
+pub const S_CPOS_RUN7: StateId = 414;
+pub const S_CPOS_RUN6: StateId = 413;
+pub const S_CPOS_RUN5: StateId = 412;
+pub const S_CPOS_RUN4: StateId = 411;
+pub const S_CPOS_RUN3: StateId = 410;
+pub const S_CPOS_RUN2: StateId = 409;
+pub const S_CPOS_RUN1: StateId = 408;
+pub const S_CPOS_STND2: StateId = 407;
+pub const S_CPOS_STND: StateId = 406;
+pub const S_FATT_RAISE8: StateId = 405;
+pub const S_FATT_RAISE7: StateId = 404;
+pub const S_FATT_RAISE6: StateId = 403;
+pub const S_FATT_RAISE5: StateId = 402;
+pub const S_FATT_RAISE4: StateId = 401;
+pub const S_FATT_RAISE3: StateId = 400;
+pub const S_FATT_RAISE2: StateId = 399;
+pub const S_FATT_RAISE1: StateId = 398;
+pub const S_FATT_DIE10: StateId = 397;
+pub const S_FATT_DIE9: StateId = 396;
+pub const S_FATT_DIE8: StateId = 395;
+pub const S_FATT_DIE7: StateId = 394;
+pub const S_FATT_DIE6: StateId = 393;
+pub const S_FATT_DIE5: StateId = 392;
+pub const S_FATT_DIE4: StateId = 391;
+pub const S_FATT_DIE3: StateId = 390;
+pub const S_FATT_DIE2: StateId = 389;
+pub const S_FATT_DIE1: StateId = 388;
+pub const S_FATT_PAIN2: StateId = 387;
+pub const S_FATT_PAIN: StateId = 386;
+pub const S_FATT_ATK10: StateId = 385;
+pub const S_FATT_ATK9: StateId = 384;
+pub const S_FATT_ATK8: StateId = 383;
+pub const S_FATT_ATK7: StateId = 382;
+pub const S_FATT_ATK6: StateId = 381;
+pub const S_FATT_ATK5: StateId = 380;
+pub const S_FATT_ATK4: StateId = 379;
+pub const S_FATT_ATK3: StateId = 378;
+pub const S_FATT_ATK2: StateId = 377;
+pub const S_FATT_ATK1: StateId = 376;
+pub const S_FATT_RUN12: StateId = 375;
+pub const S_FATT_RUN11: StateId = 374;
+pub const S_FATT_RUN10: StateId = 373;
+pub const S_FATT_RUN9: StateId = 372;
+pub const S_FATT_RUN8: StateId = 371;
+pub const S_FATT_RUN7: StateId = 370;
+pub const S_FATT_RUN6: StateId = 369;
+pub const S_FATT_RUN5: StateId = 368;
+pub const S_FATT_RUN4: StateId = 367;
+pub const S_FATT_RUN3: StateId = 366;
+pub const S_FATT_RUN2: StateId = 365;
+pub const S_FATT_RUN1: StateId = 364;
+pub const S_FATT_STND2: StateId = 363;
+pub const S_FATT_STND: StateId = 362;
+pub const S_FATSHOTX3: StateId = 361;
+pub const S_FATSHOTX2: StateId = 360;
+pub const S_FATSHOTX1: StateId = 359;
+pub const S_FATSHOT2: StateId = 358;
+pub const S_FATSHOT1: StateId = 357;
+pub const S_SKEL_RAISE6: StateId = 356;
+pub const S_SKEL_RAISE5: StateId = 355;
+pub const S_SKEL_RAISE4: StateId = 354;
+pub const S_SKEL_RAISE3: StateId = 353;
+pub const S_SKEL_RAISE2: StateId = 352;
+pub const S_SKEL_RAISE1: StateId = 351;
+pub const S_SKEL_DIE6: StateId = 350;
+pub const S_SKEL_DIE5: StateId = 349;
+pub const S_SKEL_DIE4: StateId = 348;
+pub const S_SKEL_DIE3: StateId = 347;
+pub const S_SKEL_DIE2: StateId = 346;
+pub const S_SKEL_DIE1: StateId = 345;
+pub const S_SKEL_PAIN2: StateId = 344;
+pub const S_SKEL_PAIN: StateId = 343;
+pub const S_SKEL_MISS4: StateId = 342;
+pub const S_SKEL_MISS3: StateId = 341;
+pub const S_SKEL_MISS2: StateId = 340;
+pub const S_SKEL_MISS1: StateId = 339;
+pub const S_SKEL_FIST4: StateId = 338;
+pub const S_SKEL_FIST3: StateId = 337;
+pub const S_SKEL_FIST2: StateId = 336;
+pub const S_SKEL_FIST1: StateId = 335;
+pub const S_SKEL_RUN12: StateId = 334;
+pub const S_SKEL_RUN11: StateId = 333;
+pub const S_SKEL_RUN10: StateId = 332;
+pub const S_SKEL_RUN9: StateId = 331;
+pub const S_SKEL_RUN8: StateId = 330;
+pub const S_SKEL_RUN7: StateId = 329;
+pub const S_SKEL_RUN6: StateId = 328;
+pub const S_SKEL_RUN5: StateId = 327;
+pub const S_SKEL_RUN4: StateId = 326;
+pub const S_SKEL_RUN3: StateId = 325;
+pub const S_SKEL_RUN2: StateId = 324;
+pub const S_SKEL_RUN1: StateId = 323;
+pub const S_SKEL_STND2: StateId = 322;
+pub const S_SKEL_STND: StateId = 321;
+pub const S_TRACEEXP3: StateId = 320;
+pub const S_TRACEEXP2: StateId = 319;
+pub const S_TRACEEXP1: StateId = 318;
+pub const S_TRACER2: StateId = 317;
+pub const S_TRACER: StateId = 316;
+pub const S_SMOKE5: StateId = 315;
+pub const S_SMOKE4: StateId = 314;
+pub const S_SMOKE3: StateId = 313;
+pub const S_SMOKE2: StateId = 312;
+pub const S_SMOKE1: StateId = 311;
+pub const S_FIRE30: StateId = 310;
+pub const S_FIRE29: StateId = 309;
+pub const S_FIRE28: StateId = 308;
+pub const S_FIRE27: StateId = 307;
+pub const S_FIRE26: StateId = 306;
+pub const S_FIRE25: StateId = 305;
+pub const S_FIRE24: StateId = 304;
+pub const S_FIRE23: StateId = 303;
+pub const S_FIRE22: StateId = 302;
+pub const S_FIRE21: StateId = 301;
+pub const S_FIRE20: StateId = 300;
+pub const S_FIRE19: StateId = 299;
+pub const S_FIRE18: StateId = 298;
+pub const S_FIRE17: StateId = 297;
+pub const S_FIRE16: StateId = 296;
+pub const S_FIRE15: StateId = 295;
+pub const S_FIRE14: StateId = 294;
+pub const S_FIRE13: StateId = 293;
+pub const S_FIRE12: StateId = 292;
+pub const S_FIRE11: StateId = 291;
+pub const S_FIRE10: StateId = 290;
+pub const S_FIRE9: StateId = 289;
+pub const S_FIRE8: StateId = 288;
+pub const S_FIRE7: StateId = 287;
+pub const S_FIRE6: StateId = 286;
+pub const S_FIRE5: StateId = 285;
+pub const S_FIRE4: StateId = 284;
+pub const S_FIRE3: StateId = 283;
+pub const S_FIRE2: StateId = 282;
+pub const S_FIRE1: StateId = 281;
+pub const S_VILE_DIE10: StateId = 280;
+pub const S_VILE_DIE9: StateId = 279;
+pub const S_VILE_DIE8: StateId = 278;
+pub const S_VILE_DIE7: StateId = 277;
+pub const S_VILE_DIE6: StateId = 276;
+pub const S_VILE_DIE5: StateId = 275;
+pub const S_VILE_DIE4: StateId = 274;
+pub const S_VILE_DIE3: StateId = 273;
+pub const S_VILE_DIE2: StateId = 272;
+pub const S_VILE_DIE1: StateId = 271;
+pub const S_VILE_PAIN2: StateId = 270;
+pub const S_VILE_PAIN: StateId = 269;
+pub const S_VILE_HEAL3: StateId = 268;
+pub const S_VILE_HEAL2: StateId = 267;
+pub const S_VILE_ATK11: StateId = 265;
+pub const S_VILE_ATK10: StateId = 264;
+pub const S_VILE_ATK9: StateId = 263;
+pub const S_VILE_ATK8: StateId = 262;
+pub const S_VILE_ATK7: StateId = 261;
+pub const S_VILE_ATK6: StateId = 260;
+pub const S_VILE_ATK5: StateId = 259;
+pub const S_VILE_ATK4: StateId = 258;
+pub const S_VILE_ATK3: StateId = 257;
+pub const S_VILE_ATK2: StateId = 256;
+pub const S_VILE_ATK1: StateId = 255;
+pub const S_VILE_RUN12: StateId = 254;
+pub const S_VILE_RUN11: StateId = 253;
+pub const S_VILE_RUN10: StateId = 252;
+pub const S_VILE_RUN9: StateId = 251;
+pub const S_VILE_RUN8: StateId = 250;
+pub const S_VILE_RUN7: StateId = 249;
+pub const S_VILE_RUN6: StateId = 248;
+pub const S_VILE_RUN5: StateId = 247;
+pub const S_VILE_RUN4: StateId = 246;
+pub const S_VILE_RUN3: StateId = 245;
+pub const S_VILE_RUN2: StateId = 244;
+pub const S_VILE_RUN1: StateId = 243;
+pub const S_VILE_STND2: StateId = 242;
+pub const S_VILE_STND: StateId = 241;
+pub const S_SPOS_RAISE5: StateId = 240;
+pub const S_SPOS_RAISE4: StateId = 239;
+pub const S_SPOS_RAISE3: StateId = 238;
+pub const S_SPOS_RAISE2: StateId = 237;
+pub const S_SPOS_RAISE1: StateId = 236;
+pub const S_SPOS_XDIE9: StateId = 235;
+pub const S_SPOS_XDIE8: StateId = 234;
+pub const S_SPOS_XDIE7: StateId = 233;
+pub const S_SPOS_XDIE6: StateId = 232;
+pub const S_SPOS_XDIE5: StateId = 231;
+pub const S_SPOS_XDIE4: StateId = 230;
+pub const S_SPOS_XDIE3: StateId = 229;
+pub const S_SPOS_XDIE2: StateId = 228;
+pub const S_SPOS_XDIE1: StateId = 227;
+pub const S_SPOS_DIE5: StateId = 226;
+pub const S_SPOS_DIE4: StateId = 225;
+pub const S_SPOS_DIE3: StateId = 224;
+pub const S_SPOS_DIE2: StateId = 223;
+pub const S_SPOS_DIE1: StateId = 222;
+pub const S_SPOS_PAIN2: StateId = 221;
+pub const S_SPOS_PAIN: StateId = 220;
+pub const S_SPOS_ATK3: StateId = 219;
+pub const S_SPOS_ATK2: StateId = 218;
+pub const S_SPOS_ATK1: StateId = 217;
+pub const S_SPOS_RUN8: StateId = 216;
+pub const S_SPOS_RUN7: StateId = 215;
+pub const S_SPOS_RUN6: StateId = 214;
+pub const S_SPOS_RUN5: StateId = 213;
+pub const S_SPOS_RUN4: StateId = 212;
+pub const S_SPOS_RUN3: StateId = 211;
+pub const S_SPOS_RUN2: StateId = 210;
+pub const S_SPOS_RUN1: StateId = 209;
+pub const S_SPOS_STND2: StateId = 208;
+pub const S_SPOS_STND: StateId = 207;
+pub const S_POSS_RAISE4: StateId = 206;
+pub const S_POSS_RAISE3: StateId = 205;
+pub const S_POSS_RAISE2: StateId = 204;
+pub const S_POSS_RAISE1: StateId = 203;
+pub const S_POSS_XDIE9: StateId = 202;
+pub const S_POSS_XDIE8: StateId = 201;
+pub const S_POSS_XDIE7: StateId = 200;
+pub const S_POSS_XDIE6: StateId = 199;
+pub const S_POSS_XDIE5: StateId = 198;
+pub const S_POSS_XDIE4: StateId = 197;
+pub const S_POSS_XDIE3: StateId = 196;
+pub const S_POSS_XDIE2: StateId = 195;
+pub const S_POSS_XDIE1: StateId = 194;
+pub const S_POSS_DIE5: StateId = 193;
+pub const S_POSS_DIE4: StateId = 192;
+pub const S_POSS_DIE3: StateId = 191;
+pub const S_POSS_DIE2: StateId = 190;
+pub const S_POSS_DIE1: StateId = 189;
+pub const S_POSS_PAIN2: StateId = 188;
+pub const S_POSS_PAIN: StateId = 187;
+pub const S_POSS_ATK3: StateId = 186;
+pub const S_POSS_ATK2: StateId = 185;
+pub const S_POSS_ATK1: StateId = 184;
+pub const S_POSS_RUN8: StateId = 183;
+pub const S_POSS_RUN7: StateId = 182;
+pub const S_POSS_RUN6: StateId = 181;
+pub const S_POSS_RUN5: StateId = 180;
+pub const S_POSS_RUN4: StateId = 179;
+pub const S_POSS_RUN3: StateId = 178;
+pub const S_POSS_RUN2: StateId = 177;
+pub const S_POSS_RUN1: StateId = 176;
+pub const S_POSS_STND2: StateId = 175;
+pub const S_POSS_STND: StateId = 174;
+pub const S_PLAY_XDIE9: StateId = 173;
+pub const S_PLAY_XDIE8: StateId = 172;
+pub const S_PLAY_XDIE7: StateId = 171;
+pub const S_PLAY_XDIE6: StateId = 170;
+pub const S_PLAY_XDIE5: StateId = 169;
+pub const S_PLAY_XDIE4: StateId = 168;
+pub const S_PLAY_XDIE3: StateId = 167;
+pub const S_PLAY_XDIE2: StateId = 166;
+pub const S_PLAY_XDIE1: StateId = 165;
+pub const S_PLAY_DIE7: StateId = 164;
+pub const S_PLAY_DIE6: StateId = 163;
+pub const S_PLAY_DIE5: StateId = 162;
+pub const S_PLAY_DIE4: StateId = 161;
+pub const S_PLAY_DIE3: StateId = 160;
+pub const S_PLAY_DIE2: StateId = 159;
+pub const S_PLAY_DIE1: StateId = 158;
+pub const S_PLAY_PAIN2: StateId = 157;
+pub const S_PLAY_PAIN: StateId = 156;
+pub const S_PLAY_RUN4: StateId = 153;
+pub const S_PLAY_RUN3: StateId = 152;
+pub const S_PLAY_RUN2: StateId = 151;
+pub const S_IFOG5: StateId = 148;
+pub const S_IFOG4: StateId = 147;
+pub const S_IFOG3: StateId = 146;
+pub const S_IFOG2: StateId = 145;
+pub const S_IFOG02: StateId = 144;
+pub const S_IFOG01: StateId = 143;
+pub const S_IFOG: StateId = 142;
+pub const S_TFOG10: StateId = 141;
+pub const S_TFOG9: StateId = 140;
+pub const S_TFOG8: StateId = 139;
+pub const S_TFOG7: StateId = 138;
+pub const S_TFOG6: StateId = 137;
+pub const S_TFOG5: StateId = 136;
+pub const S_TFOG4: StateId = 135;
+pub const S_TFOG3: StateId = 134;
+pub const S_TFOG2: StateId = 133;
+pub const S_TFOG02: StateId = 132;
+pub const S_TFOG01: StateId = 131;
+pub const S_TFOG: StateId = 130;
+pub const S_EXPLODE3: StateId = 129;
+pub const S_EXPLODE2: StateId = 128;
+pub const S_EXPLODE1: StateId = 127;
+pub const S_BFGEXP4: StateId = 126;
+pub const S_BFGEXP3: StateId = 125;
+pub const S_BFGEXP2: StateId = 124;
+pub const S_BFGEXP: StateId = 123;
+pub const S_BFGLAND6: StateId = 122;
+pub const S_BFGLAND5: StateId = 121;
+pub const S_BFGLAND4: StateId = 120;
+pub const S_BFGLAND3: StateId = 119;
+pub const S_BFGLAND2: StateId = 118;
+pub const S_BFGLAND: StateId = 117;
+pub const S_BFGSHOT2: StateId = 116;
+pub const S_BFGSHOT: StateId = 115;
+pub const S_ROCKET: StateId = 114;
+pub const S_PLASEXP5: StateId = 113;
+pub const S_PLASEXP4: StateId = 112;
+pub const S_PLASEXP3: StateId = 111;
+pub const S_PLASEXP2: StateId = 110;
+pub const S_PLASEXP: StateId = 109;
+pub const S_PLASBALL2: StateId = 108;
+pub const S_PLASBALL: StateId = 107;
+pub const S_RBALLX3: StateId = 106;
+pub const S_RBALLX2: StateId = 105;
+pub const S_RBALLX1: StateId = 104;
+pub const S_RBALL2: StateId = 103;
+pub const S_RBALL1: StateId = 102;
+pub const S_TBALLX3: StateId = 101;
+pub const S_TBALLX2: StateId = 100;
+pub const S_TBALLX1: StateId = 99;
+pub const S_TBALL2: StateId = 98;
+pub const S_TBALL1: StateId = 97;
+pub const S_PUFF4: StateId = 96;
+pub const S_PUFF2: StateId = 94;
+pub const S_PUFF1: StateId = 93;
+pub const S_BLOOD1: StateId = 90;
+pub const S_BFGFLASH2: StateId = 89;
+pub const S_BFG4: StateId = 87;
+pub const S_BFG3: StateId = 86;
+pub const S_BFG2: StateId = 85;
+pub const S_PLASMA2: StateId = 78;
+pub const S_SAW3: StateId = 73;
+pub const S_SAW2: StateId = 72;
+pub const S_SAWB: StateId = 68;
+pub const S_MISSILEFLASH4: StateId = 66;
+pub const S_MISSILEFLASH3: StateId = 65;
+pub const S_MISSILEFLASH2: StateId = 64;
+pub const S_MISSILE3: StateId = 62;
+pub const S_MISSILE2: StateId = 61;
+pub const S_CHAIN3: StateId = 54;
+pub const S_CHAIN2: StateId = 53;
+pub const S_DSGUNFLASH2: StateId = 48;
+pub const S_DSNR2: StateId = 46;
+pub const S_DSGUN10: StateId = 44;
+pub const S_DSGUN9: StateId = 43;
+pub const S_DSGUN8: StateId = 42;
+pub const S_DSGUN7: StateId = 41;
+pub const S_DSGUN6: StateId = 40;
+pub const S_DSGUN5: StateId = 39;
+pub const S_DSGUN4: StateId = 38;
+pub const S_DSGUN3: StateId = 37;
+pub const S_DSGUN2: StateId = 36;
+pub const S_SGUNFLASH2: StateId = 31;
+pub const S_SGUN9: StateId = 29;
+pub const S_SGUN8: StateId = 28;
+pub const S_SGUN7: StateId = 27;
+pub const S_SGUN6: StateId = 26;
+pub const S_SGUN5: StateId = 25;
+pub const S_SGUN4: StateId = 24;
+pub const S_SGUN3: StateId = 23;
+pub const S_SGUN2: StateId = 22;
+pub const S_PISTOL4: StateId = 16;
+pub const S_PISTOL3: StateId = 15;
+pub const S_PISTOL2: StateId = 14;
+pub const S_PUNCH5: StateId = 9;
+pub const S_PUNCH4: StateId = 8;
+pub const S_PUNCH3: StateId = 7;
+pub const S_PUNCH2: StateId = 6;
+pub const S_LIGHTDONE: StateId = 1;
+pub const SFX_SKESIT: SfxId = 106;
+pub const SFX_SKEACT: SfxId = 105;
+pub const SFX_KEENDT: SfxId = 104;
+pub const SFX_KEENPN: SfxId = 103;
+pub const SFX_SSDTH: SfxId = 102;
+pub const SFX_SSSIT: SfxId = 101;
+pub const SFX_MANDTH: SfxId = 100;
+pub const SFX_DMACT: SfxId = 77;
+pub const SFX_BGACT: SfxId = 76;
+pub const SFX_POSACT: SfxId = 75;
+pub const SFX_SKEDTH: SfxId = 74;
+pub const SFX_PEDTH: SfxId = 73;
+pub const SFX_VILDTH: SfxId = 71;
+pub const SFX_BSPDTH: SfxId = 70;
+pub const SFX_SPIDTH: SfxId = 69;
+pub const SFX_CYBDTH: SfxId = 68;
+pub const SFX_BRSDTH: SfxId = 67;
+pub const SFX_CACDTH: SfxId = 65;
+pub const SFX_SGTDTH: SfxId = 64;
+pub const SFX_PESIT: SfxId = 50;
+pub const SFX_MANSIT: SfxId = 49;
+pub const SFX_VILSIT: SfxId = 48;
+pub const SFX_KNTSIT: SfxId = 47;
+pub const SFX_BSPSIT: SfxId = 46;
+pub const SFX_SPISIT: SfxId = 45;
+pub const SFX_CYBSIT: SfxId = 44;
+pub const SFX_BRSSIT: SfxId = 43;
+pub const SFX_CACSIT: SfxId = 42;
+pub const SFX_SGTSIT: SfxId = 41;
+pub const SFX_PEPAIN: SfxId = 30;
+pub const SFX_MNPAIN: SfxId = 29;
+pub const SFX_VIPAIN: SfxId = 28;
+pub const SFX_PLPAIN: SfxId = 25;
+pub const SFX_FIRXPL: SfxId = 17;
+pub const SFX_RXPLOD: SfxId = 15;
+pub const SFX_NONE: SfxId = 0;

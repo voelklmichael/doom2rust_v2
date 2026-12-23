@@ -140,11 +140,11 @@ pub fn check_net_game(g: &mut GameState) {
     }
 }
 
-pub struct DNetState {
+pub struct NetState {
     pub netcmds: [Ticcmd; MAXPLAYERS],
     pub doom_loop_interface: LoopInterface,
 }
-impl DNetState {
+impl NetState {
     pub const fn new() -> Self {
         Self {
             netcmds: [Ticcmd::zeroed(); MAXPLAYERS],

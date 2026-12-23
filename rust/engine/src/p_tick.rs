@@ -26,7 +26,7 @@ impl MobjRef {
         self.0 == 0
     }
     /// The referenced mobj, or null.
-    pub fn ptr(self, t: &PTickState) -> *mut MobjState {
+    pub fn ptr(self, t: &Thinkers) -> *mut Mobj {
         t.mobj_ptr(self)
     }
 }
@@ -36,21 +36,21 @@ impl MobjRef {
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub struct MobjId(pub u32);
 pub struct MobjEntry {
-    pub mobj: Box<MobjState>,
+    pub mobj: Box<Mobj>,
 }
 /// One entry of the thinker list. Specials own their data; mobjs are still zone memory.
 pub enum Thinker {
     /// Slot freed during `run_thinkers` (compacted away at the end of the run).
     None,
     Mobj(MobjId),
-    Door(Box<VldoorType>),
-    Floor(Box<Floormove>),
-    Ceiling(Box<CeilingType>),
-    Plat(Box<PlatType>),
+    Door(Box<Door>),
+    Floor(Box<FloorMover>),
+    Ceiling(Box<Ceiling>),
+    Plat(Box<Plat>),
     FireFlicker(Box<Fireflicker>),
-    LightFlash(Box<Lightflash>),
-    Strobe(Box<StrobeType>),
-    Glow(Box<GlowType>),
+    LightFlash(Box<LightFlash>),
+    Strobe(Box<Strobe>),
+    Glow(Box<Glow>),
 }
 #[derive(Copy, Clone, PartialEq, Eq)]
 pub enum Sched {
@@ -89,18 +89,18 @@ macro_rules! special {
         }
     };
 }
-special!(VldoorType, Door);
-special!(Floormove, Floor);
-special!(CeilingType, Ceiling);
-special!(PlatType, Plat);
+special!(Door, Door);
+special!(FloorMover, Floor);
+special!(Ceiling, Ceiling);
+special!(Plat, Plat);
 special!(Fireflicker, FireFlicker);
-special!(Lightflash, LightFlash);
-special!(StrobeType, Strobe);
-special!(GlowType, Glow);
+special!(LightFlash, LightFlash);
+special!(Strobe, Strobe);
+special!(Glow, Glow);
 
 macro_rules! special_access {
     ($get:ident, $get_mut:ident, $t:ty, $v:ident) => {
-        impl PTickState {
+        impl Thinkers {
             pub fn $get(&self, r: SpecialRef) -> &$t {
                 match &self.thinkers[self.special_idx(r)].kind {
                     Thinker::$v(b) => b,
@@ -117,14 +117,14 @@ macro_rules! special_access {
         }
     };
 }
-special_access!(door, door_mut, VldoorType, Door);
-special_access!(floor, floor_mut, Floormove, Floor);
-special_access!(ceiling, ceiling_mut, CeilingType, Ceiling);
-special_access!(plat, plat_mut, PlatType, Plat);
+special_access!(door, door_mut, Door, Door);
+special_access!(floor, floor_mut, FloorMover, Floor);
+special_access!(ceiling, ceiling_mut, Ceiling, Ceiling);
+special_access!(plat, plat_mut, Plat, Plat);
 special_access!(flicker, flicker_mut, Fireflicker, FireFlicker);
-special_access!(flash, flash_mut, Lightflash, LightFlash);
-special_access!(strobe, strobe_mut, StrobeType, Strobe);
-special_access!(glow, glow_mut, GlowType, Glow);
+special_access!(flash, flash_mut, LightFlash, LightFlash);
+special_access!(strobe, strobe_mut, Strobe, Strobe);
+special_access!(glow, glow_mut, Glow, Glow);
 
 #[allow(deprecated)]
 pub fn init_thinkers(g: &mut Sim) {
@@ -136,7 +136,7 @@ pub fn init_thinkers(g: &mut Sim) {
 }
 /// Allocates a zeroed mobj in the arena (not yet in the thinker list; see `add_thinker`).
 pub fn new_mobj(g: &mut Sim) -> MobjRef {
-    let mut b: Box<MobjState> = Box::new(crate::p_mobj::mobj_zero());
+    let mut b: Box<Mobj> = Box::new(crate::p_mobj::mobj_zero());
     b.thinker.id = (g.world.thinkers.mobj_gen << 24) | g.world.thinkers.mobjs.len() as u32;
     let r = MobjRef(b.thinker.id as u64 + 1);
     g.world.thinkers.mobjs.push(MobjEntry { mobj: b });
@@ -285,7 +285,7 @@ pub fn p_ticker(g: &mut GameState) {
     g.world.thinkers.leveltime += 1;
 }
 
-pub struct PTickState {
+pub struct Thinkers {
     pub leveltime: i32,
     pub thinkers: Vec<ThinkerSlot>,
     pub mobjs: Vec<MobjEntry>,
@@ -299,7 +299,7 @@ pub struct PTickState {
     pub mobj_gen: u32,
     pub next_serial: u64,
 }
-impl PTickState {
+impl Thinkers {
     fn mobj_slot(&self, r: MobjRef) -> Option<usize> {
         match r.0.checked_sub(1) {
             Some(v)
@@ -316,10 +316,10 @@ impl PTickState {
         self.mobj_slot(r).is_some()
     }
     /// Safe access to the mobj `r` refers to; panics for none/stale references (C: null dereference).
-    pub fn mobj(&self, r: MobjRef) -> &MobjState {
+    pub fn mobj(&self, r: MobjRef) -> &Mobj {
         &self.mobjs[self.mobj_slot(r).expect("null mobj reference")].mobj
     }
-    pub fn mobj_mut(&mut self, r: MobjRef) -> &mut MobjState {
+    pub fn mobj_mut(&mut self, r: MobjRef) -> &mut Mobj {
         let i = self.mobj_slot(r).expect("null mobj reference");
         &mut self.mobjs[i].mobj
     }
@@ -338,13 +338,13 @@ impl PTickState {
         }
     }
     /// The mobj `r` refers to, or null (also for references into an earlier level's arena).
-    pub fn mobj_ptr(&self, r: MobjRef) -> *mut MobjState {
+    pub fn mobj_ptr(&self, r: MobjRef) -> *mut Mobj {
         let v = match r.0.checked_sub(1) {
             Some(v) if (v >> 24) as u32 == self.mobj_gen => v,
             _ => return ::core::ptr::null_mut(),
         };
         match self.mobjs.get((v & 0xff_ffff) as usize) {
-            Some(e) => &*e.mobj as *const MobjState as *mut MobjState,
+            Some(e) => &*e.mobj as *const Mobj as *mut Mobj,
             None => ::core::ptr::null_mut(),
         }
     }

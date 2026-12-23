@@ -14,12 +14,12 @@ pub fn pop_event(g: &mut GameState) -> Option<Event> {
     Some(result)
 }
 
-pub struct DEventState {
+pub struct EventQueue {
     pub events: [Event; 64],
     pub eventhead: i32,
     pub eventtail: i32,
 }
-impl DEventState {
+impl EventQueue {
     pub const fn new() -> Self {
         Self {
             events: [Event::Quit; 64],

@@ -10,7 +10,7 @@ use crate::s_sound::{s_start_sound, SoundOrigin};
 use crate::sim::Sim;
 use crate::types::MobjRef;
 use crate::types::*;
-pub fn set_psprite(g: &mut Sim, player: PlayerRef, position: usize, mut stnum: Statenum) {
+pub fn set_psprite(g: &mut Sim, player: PlayerRef, position: usize, mut stnum: StateId) {
     let psp = position;
     loop {
         if stnum == S_NULL {
@@ -53,14 +53,14 @@ pub fn bring_up_weapon(g: &mut Sim, player: PlayerRef) {
             SFX_SAWUP,
         );
     }
-    let newstate: Statenum =
+    let newstate: StateId =
         crate::d_items::WEAPONINFO[player.get(&g.world.roster).pendingweapon].upstate;
     player.get_mut(&mut g.world.roster).pendingweapon = WpNochange;
     player.get_mut(&mut g.world.roster).psprites[PS_WEAPON].sy = 128 * FRACUNIT;
     set_psprite(g, player, PS_WEAPON, newstate);
 }
 pub fn check_ammo(g: &mut Sim, player: PlayerRef) -> bool {
-    let ammo: Ammotype = crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].ammo;
+    let ammo: AmmoType = crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].ammo;
     let count: i32 = if player.get(&g.world.roster).readyweapon == WpBfg {
         DEH_BFG_CELLS_PER_SHOT
     } else if player.get(&g.world.roster).readyweapon == WpSupershotgun {
@@ -123,7 +123,7 @@ pub fn fire_weapon(g: &mut Sim, player: PlayerRef) {
         return;
     }
     set_mobj_state(g, player.get(&g.world.roster).mo, S_PLAY_ATK1);
-    let newstate: Statenum =
+    let newstate: StateId =
         crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].atkstate;
     set_psprite(g, player, PS_WEAPON, newstate);
     noise_alert(
@@ -160,7 +160,7 @@ pub fn action_weapon_ready(g: &mut Sim, player: PlayerRef, psp: usize) {
     if player.get(&g.world.roster).pendingweapon != WpNochange
         || player.get(&g.world.roster).health == 0
     {
-        let newstate: Statenum =
+        let newstate: StateId =
             crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].downstate;
         set_psprite(g, player, PS_WEAPON, newstate);
         return;
@@ -221,7 +221,7 @@ pub fn action_raise(g: &mut Sim, player: PlayerRef, psp: usize) {
         return;
     }
     player.get_mut(&mut g.world.roster).psprites[psp].sy = 32 * FRACUNIT;
-    let newstate: Statenum =
+    let newstate: StateId =
         crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].readystate;
     set_psprite(g, player, PS_WEAPON, newstate);
 }
@@ -350,7 +350,7 @@ pub fn action_saw(g: &mut Sim, player: PlayerRef, _psp: usize) {
         .mobj_mut(player.get(&g.world.roster).mo)
         .flags |= MF_JUSTATTACKED;
 }
-fn decrease_ammo(g: &mut Sim, player: PlayerRef, ammonum: Ammotype, amount: i32) {
+fn decrease_ammo(g: &mut Sim, player: PlayerRef, ammonum: AmmoType, amount: i32) {
     if ammonum != AmNoammo {
         player.get_mut(&mut g.world.roster).ammo[ammonum] -= amount;
     } else {
@@ -385,7 +385,7 @@ pub fn action_fire_plasma(g: &mut Sim, player: PlayerRef, _psp: usize) {
     );
     {
         let stnum = crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].flashstate
-            + (p_random(g) & 1) as Statenum;
+            + (p_random(g) & 1) as StateId;
         set_psprite(g, player, PS_FLASH, stnum);
     }
     spawn_player_missile(g, player.get(&g.world.roster).mo, MtPlasma);
@@ -616,10 +616,10 @@ pub fn move_psprites(g: &mut Sim, player: PlayerRef) {
         player.get(&g.world.roster).psprites[PS_WEAPON].sy;
 }
 
-pub struct PPsprState {
+pub struct Weapons {
     pub bulletslope: Fixed,
 }
-impl PPsprState {
+impl Weapons {
     pub const fn new() -> Self {
         Self {
             bulletslope: Fixed(0),
@@ -627,13 +627,13 @@ impl PPsprState {
     }
 }
 
-pub const S_PLAY_ATK2: Statenum = 155;
-pub const SFX_PUNCH: Sfxenum = 83;
-pub const SFX_SAWHIT: Sfxenum = 13;
-pub const SFX_SAWFUL: Sfxenum = 12;
-pub const SFX_SAWIDL: Sfxenum = 11;
-pub const SFX_SAWUP: Sfxenum = 10;
-pub const SFX_BFG: Sfxenum = 9;
+pub const S_PLAY_ATK2: StateId = 155;
+pub const SFX_PUNCH: SfxId = 83;
+pub const SFX_SAWHIT: SfxId = 13;
+pub const SFX_SAWFUL: SfxId = 12;
+pub const SFX_SAWIDL: SfxId = 11;
+pub const SFX_SAWUP: SfxId = 10;
+pub const SFX_BFG: SfxId = 9;
 pub const PS_FLASH: usize = 1;
 pub const PS_WEAPON: usize = 0;
 pub const DEH_DEFAULT_BFG_CELLS_PER_SHOT: i32 = 40;

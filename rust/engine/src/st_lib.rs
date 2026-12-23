@@ -300,10 +300,10 @@ pub fn update_bin_icon(g: &mut Overlay, mut bi: StBinicon, refresh: bool) -> StB
     bi
 }
 
-pub struct StLibState {
+pub struct WidgetState {
     sttminus: PatchH,
 }
-impl StLibState {
+impl WidgetState {
     pub const fn new() -> Self {
         Self {
             sttminus: PatchH::NONE,
