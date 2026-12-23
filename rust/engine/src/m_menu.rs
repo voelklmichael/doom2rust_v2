@@ -756,7 +756,7 @@ pub fn draw_options(g: &mut GameState) {
         g,
         g.ui.menu.menus[MENU_OPTIONS].x + 120,
         row_y(&g.ui.menu.menus[MENU_OPTIONS], MESSAGES),
-        w_patch(&g.w_wad, MSGNAMES[g.ui.menu.show_messages as usize]),
+        w_patch(&g.w_wad, MSGNAMES[g.ui.menu.show_messages]),
     );
     draw_thermo(
         g,
@@ -1210,7 +1210,7 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
                 g.i_video.usegamma = 0;
             }
             g.world.roster.players[g.rules.consoleplayer].message =
-                Some(GAMMAMSG[g.i_video.usegamma as usize]);
+                Some(GAMMAMSG[g.i_video.usegamma]);
             set_palette_bytes(&mut g.i_video, &(lump_vec_name(&g.w_wad, "PLAYPAL")));
             return true;
         }
@@ -1453,7 +1453,7 @@ pub struct MenuState {
     mousewait: i32,
     joywait: i32,
     pub mouse_sensitivity: i32,
-    pub show_messages: i32,
+    pub show_messages: usize,
     pub detail_level: i32,
     pub screenblocks: i32,
     screen_size: i32,

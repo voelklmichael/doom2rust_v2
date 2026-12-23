@@ -171,7 +171,7 @@ pub fn finish_update(g: &mut GameState) {
 /// `palette` holds 256 RGB triples.
 pub fn set_palette_bytes(video: &mut VideoState, palette: &[u8]) {
     for i in 0..256usize {
-        let gamma = &crate::tables::GAMMATABLE[video.usegamma as usize];
+        let gamma = &crate::tables::GAMMATABLE[video.usegamma];
         let (r, gr, b) = (
             gamma[palette[i * 3] as usize] as u32,
             gamma[palette[i * 3 + 1] as usize] as u32,
@@ -223,7 +223,7 @@ pub struct VideoState {
 
     pub screenvisible: bool,
 
-    pub usegamma: i32,
+    pub usegamma: usize,
 }
 impl VideoState {
     #[allow(deprecated)]

@@ -54,7 +54,7 @@ pub fn start_button(g: &mut Sim, line: LineRef, w: Bwhere, texture: i32, time: i
         if g.world.switches.buttonlist[i].btimer == 0 {
             g.world.switches.buttonlist[i].line = line;
             g.world.switches.buttonlist[i].where_0 = w;
-            g.world.switches.buttonlist[i].btexture = texture;
+            g.world.switches.buttonlist[i].btexture = (texture) as i16;
             g.world.switches.buttonlist[i].btimer = time;
             g.world.switches.buttonlist[i].soundorg =
                 SoundOrigin::sector(line.get(&g.world.level).frontsector);

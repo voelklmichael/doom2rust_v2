@@ -46,7 +46,7 @@ pub struct Config {
     pub fast: bool,
     pub devparm: bool,
     /// 0 = coop, 1 = deathmatch, 2 = altdeath.
-    pub deathmatch: i32,
+    pub deathmatch: Byte,
     /// Movement speed in percent (`-turbo`), clamped to 10..=400.
     pub turbo: Option<i32>,
     /// Level time limit in minutes.
