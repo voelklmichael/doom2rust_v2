@@ -243,7 +243,9 @@ typedef struct { int line, dest, end_room; double ax, ay, bx, by; } tele_t;
 static long cur_tic;
 static tele_t teles[256]; static int nteles;
 static int cell_of(int x, int y);
+static int end_health, end_armor, end_ammo[NUMAMMO], end_weapons, end_kills, end_tkills, end_items, end_titems, end_secrets;
 static int nocheat(void);
+static long all_done_tic;      // when the last monster and the last counted item of this level were done
 // a crusher start line whose floor is still to be raised by an unused one-time switch: a crusher blocks that switch for good
 static int crush_locked(int line)
 {
@@ -428,7 +430,7 @@ static int floor_clear(double ax, double ay, double bx, double by);
 static int los_clear(double x0, double y0, double x1, double y1);
 static double tp(int i, const char *name, double def)
 {
-    static double v[32]; static int init[32];
+    static double v[48]; static int init[48];
     if (!init[i]) { init[i] = 1; const char *e = getenv(name); v[i] = e ? atof(e) : def; }
     return v[i];
 }
@@ -658,6 +660,22 @@ static int item_exists(int i)
 }
 static int is_key(int spr) { return spr == SPR_BKEY || spr == SPR_YKEY || spr == SPR_RKEY || spr == SPR_BSKU || spr == SPR_YSKU || spr == SPR_RSKU; }
 static int is_health(int spr) { return spr == SPR_STIM || spr == SPR_MEDI || spr == SPR_SOUL; }
+// would the game give it to us right now?
+static int item_accepted(int i)
+{
+    int hp = end_health, ar = end_armor;
+    switch (items[i].spr) {
+    case SPR_STIM: case SPR_MEDI: return hp < 100;
+    case SPR_ARM1: return ar < 100;
+    case SPR_ARM2: return ar < 200;
+    }
+    int full = players[consoleplayer].maxammo[am_clip]; (void)full;
+    static const struct { int spr, ammo, weapon; } t[] = {{SPR_CLIP, am_clip, -1}, {SPR_AMMO, am_clip, -1}, {SPR_SHEL, am_shell, -1}, {SPR_SBOX, am_shell, -1}, {SPR_ROCK, am_misl, -1}, {SPR_BROK, am_misl, -1}, {SPR_CELL, am_cell, -1}, {SPR_CELP, am_cell, -1},
+        {SPR_SHOT, am_shell, wp_shotgun}, {SPR_MGUN, am_clip, wp_chaingun}, {SPR_LAUN, am_misl, wp_missile}, {SPR_PLAS, am_cell, wp_plasma}, {SPR_BFUG, am_cell, wp_bfg}, {SPR_CSAW, -1, wp_chainsaw}};
+    for (unsigned k = 0; k < sizeof t / sizeof *t; k++) if (t[k].spr == items[i].spr)
+        return (t[k].weapon >= 0 && !(end_weapons >> t[k].weapon & 1)) || (t[k].ammo >= 0 && end_ammo[t[k].ammo] < players[consoleplayer].maxammo[t[k].ammo]);
+    return 1;
+}
 static int mons_left(void) { int n = 0; for (int i = 0; i < nmons; i++) n += mon_alive(mons[i].mo) && mons[i].fails <= 4; return n; }
 // would the game let us pick it up right now?
 static int item_wanted(int i)
@@ -853,7 +871,7 @@ static void aim_update(long tic)
         double bb = 1e9; mobj_t *bm = NULL; mobj_t *mine = NULL;
         for (int i = 0; i < nbarrels; i++) {
             mobj_t *b = barrels[i]; if (b->type != MT_BARREL || b->health <= 0 || !(b->flags & MF_SHOOTABLE)) continue;
-            double d = hypot((b->x - mo->x) / 65536.0, (b->y - mo->y) / 65536.0); if (d < 175 || d > 650) continue;
+            double d = hypot((b->x - mo->x) / 65536.0, (b->y - mo->y) / 65536.0); if (d < 160 || d > 650) continue;
             int near_m = aim_mo && hypot((b->x - aim_mo->x) / 65536.0, (b->y - aim_mo->y) / 65536.0) < 110;
             if (aim_mo && !near_m) continue;
             if (d < bb && P_CheckSight(mo, b)) { bb = d; bm = b; }
@@ -895,6 +913,7 @@ static void choose_weapon(long tic, double d)
         int big = aim_mo->info->spawnhealth >= (int)tp(29, "P_PLASMA", 400);
         if ((big && w != wp_missile) || p->health < 50) { w = wp_plasma; k = '6'; }
     }
+    if (p->weaponowned[wp_bfg] && p->ammo[am_cell] >= 40 && aim_mo && aim_mo->info->spawnhealth >= 3000 && d < tp(32, "P_BFG", 500)) { w = wp_bfg; k = '7'; }
     if ((int)p->readyweapon != w) { last = tic; kd = k; emit(tic, 1, k); }
 }
 static void turn_to(long tic, double want_deg, int run)
@@ -914,7 +933,8 @@ static void drive(long tic, double tx, double ty, double vmax)
     mobj_t *badb = NULL;
     if (nocheat()) for (int i = 0; i < nbarrels; i++) if (barrels[i]->type == MT_BARREL && barrels[i]->health > 0 && hypot((barrels[i]->x - mo->x) / 65536.0, (barrels[i]->y - mo->y) / 65536.0) < 140) badb = barrels[i];
     int unsafe = nocheat() && (hurt_floor(mo->subsector->sector) || badb);
-    if (aim_hold && aim_mo && !timed_run && !face_travel && !(unsafe && d > 12)) v = 0;
+    if (aim_hold && aim_mo && !timed_run && !face_travel && !(unsafe && d > 12 && !(aim_mo->type == MT_BARREL && !badb))) v = 0;
+    if (tic < retreat_until && retreat_from->type == MT_BARREL && hypot(px - retreat_from->x / 65536.0, py - retreat_from->y / 65536.0) > 185) retreat_until = 0;      // far enough to shoot it
     if (tic < retreat_until && retreat_from->type == MT_BARREL && retreat_from->health > 0) { dx = px - retreat_from->x / 65536.0; dy = py - retreat_from->y / 65536.0; d = hypot(dx, dy) + 0.01; v = 10; aim_mo = NULL; }
     double wx = d > 0.5 ? dx / d * v : 0, wy = d > 0.5 ? dy / d * v : 0;
     if (nocheat()) {
@@ -926,6 +946,28 @@ static void drive(long tic, double tx, double ty, double vmax)
             double back = ad < tp(18, "P_KEEP", 160) ? -8 : 0, sx = -uy * side * 10 + ux * back, sy = ux * side * 10 + uy * back;
             if (los_clear(px, py, px + sx * 3, py + sy * 3) && floor_clear(px, py, px + sx * 3, py + sy * 3)) { wx = sx; wy = sy; }
             else { side = -side; flip = tic; }
+            double w = tp(31, "P_EVADE", 1);
+            if (w > 0) {      // look at the shots in the air: take the direction that stays clear of them
+                double bx = wx, by = wy, bc = 1e18; static double ox, oy;
+                for (int k = 0; k < 17; k++) {
+                    double vx = k ? 14 * cos(k * M_PI / 8) : 0, vy = k ? 14 * sin(k * M_PI / 8) : 0;
+                    if (k && !(los_clear(px, py, px + vx * 3, py + vy * 3) && floor_clear(px, py, px + vx * 3, py + vy * 3))) continue;
+                    double c = 0;
+                    for (thinker_t *t = thinkercap.next; t != &thinkercap; t = t->next) {
+                        if (t->function.acp1 != (actionf_p1)P_MobjThinker) continue;
+                        mobj_t *m = (mobj_t *)t; if (!(m->flags & MF_MISSILE) || m->target == mo) continue;
+                        double qx = m->x / 65536.0, qy = m->y / 65536.0, ux2 = m->momx / 65536.0, uy2 = m->momy / 65536.0; if (hypot(qx - px, qy - py) > 700) continue;
+                        double mvx = mx, mvy = my, x = px, y = py, best = 1e9, bt = 0;
+                        for (int q = 1; q <= 24; q++) { mvx += (vx - mvx) * 0.15; mvy += (vy - mvy) * 0.15; x += mvx; y += mvy; double e = hypot(qx + ux2 * q - x, qy + uy2 * q - y); if (e < best) { best = e; bt = q; } }
+                        double r = m->type == MT_ROCKET ? 60 : 40; if (best < r) c += (r - best) * (m->type == MT_ROCKET ? 5 : 1) * (1 + 4 / (bt + 1));
+                    }
+                    double nd = hypot(aim_mo->x / 65536.0 - px - vx * 10, aim_mo->y / 65536.0 - py - vy * 10), keep = tp(18, "P_KEEP", 160);
+                    c = c * w - (vx * ox + vy * oy) / 40 - fabs(vx * -uy + vy * ux) / 14 * 3 + (nd < keep ? (keep - nd) / 10 : 0) + (nd > 900 ? 5 : 0);
+                    if (k && !los_clear(px, py, px + vx * 9, py + vy * 9)) c += 3;
+                    if (c < bc) { bc = c; bx = vx; by = vy; }
+                }
+                wx = ox = bx; wy = oy = by;
+            }
         }
     }
     double a = (double)mo->angle * 2 * M_PI / 4294967296.0, ca = cos(a), sa = sin(a);
@@ -1169,6 +1211,16 @@ static int step_run(long tic)
     switch (o.op) {
     case 'g': drive(tic, o.a, o.b, 12); next = d < 10 && sp < 4; break;
     case 'r': timed_run = 1; drive(tic, o.a, o.b, 17); timed_run = 0; next = d < 26; break;
+    case 'j': {     // running jump, j<A*100+N>,<B>: fastest possible run (forward + strafe left, 39 degrees off the facing), direction A for N tics, then B
+        static int run_t; if (t == 0) run_t = 0;
+        double dir = (run_t < o.a % 100 ? o.a / 100 : o.b) - BAM2DEG((int)mo->angle) - 38.66; while (dir > 180) dir -= 360; while (dir < -180) dir += 360;
+        static int was_air; int air = mo->z > mo->floorz; if (t == 0) was_air = 0; was_air |= air && spre;
+        if (!spre) { emit(tic, 0, KEY_UPARROW); emit(tic, 0, KEY_DOWNARROW); emit(tic, 0, KEY_STRAFE_L); emit(tic, 0, KEY_STRAFE_R); emit(tic, 0, KEY_RSHIFT); emit(tic, 0, KEY_FIRE); turn_to(tic, dir, 0); if (fabs(dir) < 2 && sp < 0.5) spre = 1; break; }
+        run_t++;
+        emit(tic, 0, KEY_DOWNARROW); emit(tic, 0, KEY_STRAFE_R); emit(tic, 1, KEY_RSHIFT); emit(tic, 1, KEY_UPARROW); emit(tic, 1, KEY_STRAFE_L); emit(tic, 0, KEY_FIRE);
+        if (!air) turn_to(tic, dir, 1);
+        next = (was_air && !air) || t > 120; if (next) release_all(tic);
+        break; }
     case 'p': drive(tic, o.a, o.b, 6); next = t > 30; break;
     case 'k': if (t == 0) for (int i = 0; i < nmons; i++) if (hypot(FI(mons[i].mo->x) - px, FI(mons[i].mo->y) - py) < 400) mons[i].aim_skip = 0;
         aim_update(tic); drive(tic, o.b ? o.a : px, o.b ? o.b : py, 4); next = (t > 40 && !aim_mo) || t > 400; break;
@@ -1316,6 +1368,7 @@ static void plan_goal(long tic)
         if (fast_mode()) {
             int left = 0; for (int i = 0; i < nitems; i++) left += !items[i].done && !items[i].extra && item_wanted(i);
             if (kill_mode()) for (int i = 0; i < nmons; i++) left += mon_alive(mons[i].mo);
+            if (nocheat() && all_done_tic && cur_tic - all_done_tic > (long)tp(30, "P_TAIL", 1500)) left = 0;      // everything counted is done: leftovers and levers only for so long
             if (!left && !tele_open) {
                 exit_ok = 1; rebuild(); okc[start] = 1;
                 for (int ps = 1; ps < 3 && !got; ps++) { pass_mode = ps ? 1 : 0; allow_drop = ps == 2; dijkstra(start); got = pick_goal(2); }
@@ -1324,6 +1377,9 @@ static void plan_goal(long tic)
         }
         if (!got) got = (tcur >= 0 && timed[tcur].state == 1) ? timed_pick(start) : 0;   // a timed run goes on until it succeeds or fails
         int late = ntimed && (timed[0].tries || timed[0].done);   // behind the timed lift: clear the area before the next lever
+        if (!got && nocheat() && kill_mode() && players[consoleplayer].itemcount >= totalitems && mons_left() && mons_left() <= 3) {      // only a few monsters left: go where they can be seen before trying levers again
+            int kc; pass_mode = 1; allow_drop = 0; dijkstra(start); got = nearest_reachable_kill(&kc) || sight_kill();
+        }
         if (!got && fast_mode()) got = step_pick(start, 0);
         if (!got && !late) got = plan_pick(start, 0);
         static const int pm[3] = {0, 1, 1}, ad[3] = {0, 0, 1};
@@ -1563,7 +1619,7 @@ fast_goal:
         if (last_lines >= 0 && nl > last_lines && resets < 200) { resets++; memset(lift_dead, 0, sizeof lift_dead); grid_gen++; memset(tried, 0, sizeof tried); memset(oneway_item, 0, sizeof oneway_item); memset(oneway_line, 0, sizeof oneway_line); memset(sp_item, 0, sizeof sp_item); memset(sp_mon, 0, sizeof sp_mon); for (int i = 0; i < nmons; i++) mons[i].fails = 0; }   // a trigger was used: everything may be reachable now
         last_lines = nl;
         if (nocheat() && goal_kind == G_STEP && goal_idx < 64 && !aim_mo && ++sp_step[goal_idx] > 2000) { steps[goal_idx].done = 1; goal_kind = G_NONE; next_plan = 0; return; }
-        if (goal_kind == G_ITEM && ++sp_item[goal_idx] > (nocheat() && !(items[goal_idx].mo->flags & MF_COUNTITEM) && !is_key(items[goal_idx].spr) ? 400 : 1000)) { tried[goal_idx] = 1; if (nocheat()) { forced_item = forced_line = -1; forced_lift = -1; } goal_kind = G_NONE; next_plan = 0; return; }
+        if (goal_kind == G_ITEM && ++sp_item[goal_idx] > (nocheat() && !(items[goal_idx].mo->flags & MF_COUNTITEM) && !is_key(items[goal_idx].spr) ? (mons_left() ? 400 : 2000) : 1000)) { tried[goal_idx] = 1; if (nocheat()) { forced_item = forced_line = -1; forced_lift = -1; } goal_kind = G_NONE; next_plan = 0; return; }
         if (goal_kind == G_KILL && ++sp_mon[goal_idx] > 1000 + mons[goal_idx].mo->info->spawnhealth) { mons[goal_idx].fails = 9; goal_kind = G_NONE; next_plan = 0; return; }
         if ((goal_kind == G_USE || goal_kind == G_WALK) && goal_idx < 8192 && ++sp_line[goal_idx] > 1200) { sp_line[goal_idx] = 600; line_tried[goal_idx] = 1; walking = 0; forced_line = -1; goal_kind = G_NONE; next_plan = 0; return; }
     }
@@ -1760,7 +1816,7 @@ fast_goal:
                   double d = hypot(FI(m->x) - px, FI(m->y) - py);
                   if (d < bd) { bd = d; best = m; }
               }
-              if (best && nocheat() && best->type == MT_BARREL) { retreat_until = tic + 45; retreat_from = best; best = NULL; }      // not from here: back off, then shoot it
+              if (best && nocheat() && best->type == MT_BARREL) { retreat_until = tic + 90; retreat_from = best; best = NULL; }      // not from here: back off, then shoot it
               if (best) { fight_target = best; fight_until = tic + 200; if (botlog) fprintf(botlog, "# %ld fighting type=%d\n", tic, best->type); }
               else if (stuck_stage >= 2) { fire_until = tic + 14; back_until = tic + 24; } }
             if (use_ok()) emit(tic, 1, KEY_USE);
@@ -1789,7 +1845,6 @@ static void load_replay(const char *path, long until)
 
 int Bot_Done(void) { return phase == 5 && 0; }
 static long next_level_tic;     // the next level has started: the recording can be continued from here
-static int end_health, end_armor, end_ammo[NUMAMMO], end_weapons, end_kills, end_tkills, end_items, end_titems, end_secrets;
 int Bot_Finished(long tic) { static int stop_end = -1; if (stop_end < 0) stop_end = getenv("DG_BOT_STOPEND") != NULL; if (stop_end && phase == 4 && gamestate == GS_LEVEL && players[consoleplayer].mo && in_end_room()) { fprintf(stderr, "endroom entered %ld\n", tic); return 1; }
     if (nocheat() && phase == 4 && players[consoleplayer].playerstate == PST_DEAD) { phase = 6; done_tic = tic; } if (nocheat() && phase == 5) return next_level_tic && tic >= next_level_tic + 2; return phase == 6 || phase == 5 && tic > done_tic + 220; }
 
@@ -1816,6 +1871,8 @@ static void bot_tick(long tic)
         const char *du = getenv("DG_BOT_DUMP"); if (du) dump_at = atol(du);
         const char *vb = getenv("DG_BOT_VERB"); if (vb) verb_from = atol(vb);
     }
+    { player_t *p = &players[consoleplayer]; static int lm; if (gamestate == GS_LEVEL && gameepisode * 10 + gamemap != lm) { lm = gameepisode * 10 + gamemap; all_done_tic = 0; }
+      if (gamestate == GS_LEVEL && !all_done_tic && leveltime > 5 && p->killcount >= totalkills && p->itemcount >= totalitems) all_done_tic = tic; }
     if (phase == 8) {
         while (irep < nrep && rep[irep].tic <= tic) { emit(rep[irep].tic, rep[irep].pressed, rep[irep].key); irep++; }
         if (tic >= rep_until) phase = 4;
@@ -1930,7 +1987,7 @@ void Bot_Summary(void)
         int mhp = 0; for (int i = 0; i < nmons; i++) if (mon_alive(mons[i].mo)) mhp += mons[i].mo->health;
         fprintf(stderr, "nc: endroom=%d mhp=%d result=%s exit=%ld next=%ld health=%d armor=%d bullets=%d shells=%d cells=%d rockets=%d weapons=%x kills=%d/%d items=%d/%d secrets=%d map=%d%d\n", phase == 4 && in_end_room(), mhp, phase == 5 ? "exit" : phase == 6 ? "dead" : "timeout",
                 done_tic, next_level_tic, end_health, end_armor, end_ammo[am_clip], end_ammo[am_shell], end_ammo[am_cell], end_ammo[am_misl], end_weapons, end_kills, end_tkills, end_items, end_titems, end_secrets, gameepisode, gamemap);
-        for (int i = 0; i < nitems; i++) if (!items[i].done && !items[i].extra) fprintf(stderr, "left item type=%d spr=%d at %d,%d\n", items[i].type, items[i].spr, items[i].x, items[i].y);
+        for (int i = 0; i < nitems; i++) if (!items[i].done && !items[i].extra) fprintf(stderr, "left item type=%d spr=%d at %d,%d owed=%d\n", items[i].type, items[i].spr, items[i].x, items[i].y, item_accepted(i));
     }
     if (outf) fclose(outf);
     if (botlog) fclose(botlog);
