@@ -82,8 +82,10 @@ pub fn restore_scale_and_loc(g: &mut Overlay) {
     g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
 }
 pub fn add_mark(g: &mut Overlay) {
-    g.ui.automap.markpoints[g.ui.automap.markpointnum].x = g.ui.automap.m_x + g.ui.automap.m_w / 2;
-    g.ui.automap.markpoints[g.ui.automap.markpointnum].y = g.ui.automap.m_y + g.ui.automap.m_h / 2;
+    g.ui.automap.markpoints[g.ui.automap.markpointnum] = Some(Mpoint {
+        x: g.ui.automap.m_x + g.ui.automap.m_w / 2,
+        y: g.ui.automap.m_y + g.ui.automap.m_h / 2,
+    });
     g.ui.automap.markpointnum = (g.ui.automap.markpointnum + 1) % AM_NUMMARKPOINTS;
 }
 pub fn find_min_max_boundaries(g: &mut Overlay) {
@@ -181,9 +183,7 @@ pub fn load_pics(g: &mut Overlay) {
     }
 }
 pub fn clear_marks(g: &mut Overlay) {
-    for point in &mut g.ui.automap.markpoints {
-        point.x = Fixed(-1);
-    }
+    g.ui.automap.markpoints.fill(None);
     g.ui.automap.markpointnum = 0;
 }
 pub fn level_init(g: &mut Overlay) {
@@ -791,7 +791,6 @@ pub fn draw_line_character(
 }
 pub fn draw_players(g: &mut GameState) {
     let their_colors: [i32; 4] = [GREENS, GRAYS, BROWNS, REDS];
-    let mut their_color: i32 = -1;
     if !g.rules.netgame {
         if g.ui.automap.cheating != 0 {
             {
@@ -837,7 +836,6 @@ pub fn draw_players(g: &mut GameState) {
         return;
     }
     for i in 0..MAXPLAYERS {
-        their_color += 1;
         let p: usize = i;
         if !(g.rules.deathmatch != 0 && !g.demo.singledemo && p != g.ui.automap.plr)
             && !(!g.world.roster.playeringame[i])
@@ -845,7 +843,7 @@ pub fn draw_players(g: &mut GameState) {
             let color: i32 = if g.world.roster.players[p].powers[PowerType::Invisibility] != 0 {
                 246
             } else {
-                their_colors[their_color as usize]
+                their_colors[i]
             };
             {
                 let value = PLAYER_ARROW;
@@ -883,17 +881,14 @@ pub fn draw_things(g: &mut Overlay, colors: i32) {
 }
 pub fn draw_marks(g: &mut Overlay) {
     for i in 0..AM_NUMMARKPOINTS {
-        if g.ui.automap.markpoints[i].x != Fixed(-1) {
+        if let Some(mark) = g.ui.automap.markpoints[i] {
             let w: i32 = 5;
             let h: i32 = 6;
-            let fx: i32 = g.ui.automap.f_x
-                + (((g.ui.automap.markpoints[i].x - g.ui.automap.m_x) * g.ui.automap.scale_mtof)
-                    >> 16);
+            let fx: i32 =
+                g.ui.automap.f_x + (((mark.x - g.ui.automap.m_x) * g.ui.automap.scale_mtof) >> 16);
             let fy: i32 = g.ui.automap.f_y
                 + (g.ui.automap.f_h
-                    - (((g.ui.automap.markpoints[i].y - g.ui.automap.m_y)
-                        * g.ui.automap.scale_mtof)
-                        >> 16));
+                    - (((mark.y - g.ui.automap.m_y) * g.ui.automap.scale_mtof) >> 16));
             if fx >= g.ui.automap.f_x
                 && fx <= g.ui.automap.f_w - w
                 && fy >= g.ui.automap.f_y
@@ -981,7 +976,7 @@ pub struct AmMapState {
     scale_ftom: Fixed,
     plr: usize,
     marknums: [PatchH; 10],
-    markpoints: [Mpoint; 10],
+    markpoints: [Option<Mpoint>; 10],
     markpointnum: usize,
     followplayer: bool,
     cheat_amap: Cheatseq,
@@ -1040,10 +1035,7 @@ impl AmMapState {
             scale_ftom: Fixed(0),
             plr: 0,
             marknums: [PatchH::NONE; 10],
-            markpoints: [Mpoint {
-                x: Fixed(0),
-                y: Fixed(0),
-            }; 10],
+            markpoints: [None; 10],
             markpointnum: 0,
             followplayer: true,
             cheat_amap: Cheatseq {

@@ -792,7 +792,7 @@ pub struct NetGamesettings {
     pub lowres_turn: i32,
     pub new_sync: i32,
     pub timelimit: i32,
-    pub loadgame: i32,
+    pub loadgame: Option<i32>,
     pub num_players: i32,
     pub consoleplayer: usize,
     pub player_classes: [i32; 8],

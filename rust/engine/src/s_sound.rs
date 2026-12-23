@@ -27,8 +27,8 @@ pub fn s_init(g: &mut GameState, sfx_volume_0: i32, music_volume_0: i32) {
     ];
     g.s_sound.mus_paused = false;
     for sfx in g.sounds.s_sfx.iter_mut().take(NUMSFX).skip(1) {
-        sfx.usefulness = -1;
-        sfx.lumpnum = -1;
+        sfx.usefulness = None;
+        sfx.lumpnum = None;
     }
     at_exit(g, s_shutdown, true);
 }
@@ -41,7 +41,9 @@ fn stop_channel(g: &mut Sim, cnum: usize) {
         if sound_is_playing(g, c.handle) {
             i_stop_sound(g, c.handle);
         }
-        g.sounds.s_sfx[sfx].usefulness -= 1;
+        if let Some(users) = &mut g.sounds.s_sfx[sfx].usefulness {
+            *users -= 1;
+        }
         g.s_sound.channels[cnum].sfxinfo = None;
     }
 }
@@ -230,12 +232,9 @@ pub fn s_start_sound(g: &mut Sim, origin: SoundOrigin, sfx_id: SfxId) {
     let Some(cnum) = get_channel(g, origin, sfx) else {
         return;
     };
-    let old_usefulness = g.sounds.s_sfx[sfx].usefulness;
-    g.sounds.s_sfx[sfx].usefulness += 1;
-    if old_usefulness < 0 {
-        g.sounds.s_sfx[sfx].usefulness = 1;
-    }
-    if g.sounds.s_sfx[sfx].lumpnum < 0 {
+    let users = &mut g.sounds.s_sfx[sfx].usefulness;
+    *users = Some(users.map_or(1, |n| n + 1));
+    if g.sounds.s_sfx[sfx].lumpnum.is_none() {
         g.sounds.s_sfx[sfx].lumpnum = get_sfx_lump_num(g, sfx);
     }
     let h = i_start_sound(g, sfx, cnum, volume, sep);

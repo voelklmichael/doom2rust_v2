@@ -91,28 +91,19 @@ pub fn name_key(name: &[u8]) -> [u8; 8] {
     }
     k
 }
-pub fn check_num_for_name(w: &Wad, name: &str) -> i32 {
+pub fn check_num_for_name(w: &Wad, name: &str) -> Option<i32> {
     let nb = name.as_bytes();
     if let Some(h) = &w.hash {
         // the latest lump with this name wins (like the chained hash table of vanilla)
-        return match h.get(&name_key(nb)) {
-            Some(&i) => i as i32,
-            None => -1,
-        };
+        return h.get(&name_key(nb)).map(|&i| i as i32);
     }
-    for i in (0..w.lumps.len()).rev() {
-        if lumpname_matches(&w.lumps[i].name, nb) {
-            return i as i32;
-        }
-    }
-    -1
+    (0..w.lumps.len())
+        .rev()
+        .find(|&i| lumpname_matches(&w.lumps[i].name, nb))
+        .map(|i| i as i32)
 }
 pub fn get_num_for_name(w: &Wad, name: &str) -> i32 {
-    let i = check_num_for_name(w, name);
-    if i < 0 {
-        panic!("W_GetNumForName: {} not found!", name);
-    }
-    i
+    check_num_for_name(w, name).unwrap_or_else(|| panic!("W_GetNumForName: {} not found!", name))
 }
 /// The bytes of a lump (shared, immutable).
 pub fn lump_data(w: &Wad, lump: u32) -> &[u8] {
@@ -190,8 +181,7 @@ pub fn generate_hash_table(g: &mut GameState) {
 pub fn check_correct_iwad(g: &mut GameState, mission: GameMission) {
     for u in UNIQUE_LUMPS {
         if mission != u.mission {
-            let lumpnum = check_num_for_name(&g.w_wad, u.lumpname);
-            if lumpnum >= 0 {
+            if check_num_for_name(&g.w_wad, u.lumpname).is_some() {
                 let msg = ::alloc::format!("\nYou are trying to use a {} IWAD file with the {}{} binary.\nThis isn't going to work.\nYou probably want to use the {}{} binary.", suggest_game_name(u.mission, GameMode::Indetermined), PROGRAM_PREFIX, game_mission_string(mission), PROGRAM_PREFIX, game_mission_string(u.mission));
                 i_error(g, &msg);
             }

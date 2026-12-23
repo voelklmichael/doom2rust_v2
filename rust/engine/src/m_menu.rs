@@ -27,37 +27,37 @@ pub const MENU_SAVE: usize = 8;
 fn main_menu() -> [Menuitem; 6] {
     [
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"M_NGAME\0\0\0",
             routine: Some(new_game),
             alpha_key: b'n',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"M_OPTION\0\0",
             routine: Some(m_options),
             alpha_key: b'o',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"M_LOADG\0\0\0",
             routine: Some(m_load_game),
             alpha_key: b'l',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"M_SAVEG\0\0\0",
             routine: Some(m_save_game),
             alpha_key: b's',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"M_RDTHIS\0\0",
             routine: Some(read_this),
             alpha_key: b'r',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"M_QUITG\0\0\0",
             routine: Some(quit_doom),
             alpha_key: b'q',
@@ -78,25 +78,25 @@ fn main_def() -> Menu {
 fn episode_menu() -> [Menuitem; 4] {
     [
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"M_EPI1\0\0\0\0",
             routine: Some(m_episode),
             alpha_key: b'k',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"M_EPI2\0\0\0\0",
             routine: Some(m_episode),
             alpha_key: b't',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"M_EPI3\0\0\0\0",
             routine: Some(m_episode),
             alpha_key: b'i',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"M_EPI4\0\0\0\0",
             routine: Some(m_episode),
             alpha_key: b't',
@@ -117,31 +117,31 @@ fn epi_def() -> Menu {
 fn new_game_menu() -> [Menuitem; 5] {
     [
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"M_JKILL\0\0\0",
             routine: Some(choose_skill),
             alpha_key: b'i',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"M_ROUGH\0\0\0",
             routine: Some(choose_skill),
             alpha_key: b'h',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"M_HURT\0\0\0\0",
             routine: Some(choose_skill),
             alpha_key: b'h',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"M_ULTRA\0\0\0",
             routine: Some(choose_skill),
             alpha_key: b'u',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"M_NMARE\0\0\0",
             routine: Some(choose_skill),
             alpha_key: b'n',
@@ -162,49 +162,49 @@ fn new_def() -> Menu {
 fn options_menu() -> [Menuitem; 8] {
     [
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"M_ENDGAM\0\0",
             routine: Some(end_game),
             alpha_key: b'e',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"M_MESSG\0\0\0",
             routine: Some(change_messages),
             alpha_key: b'm',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"M_DETAIL\0\0",
             routine: Some(change_detail),
             alpha_key: b'g',
         },
         Menuitem {
-            status: 2,
+            kind: ItemKind::Slider,
             name: *b"M_SCRNSZ\0\0",
             routine: Some(size_display),
             alpha_key: b's',
         },
         Menuitem {
-            status: -1,
+            kind: ItemKind::Spacer,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
             alpha_key: b'\0',
         },
         Menuitem {
-            status: 2,
+            kind: ItemKind::Slider,
             name: *b"M_MSENS\0\0\0",
             routine: Some(change_sensitivity),
             alpha_key: b'm',
         },
         Menuitem {
-            status: -1,
+            kind: ItemKind::Spacer,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
             alpha_key: b'\0',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"M_SVOL\0\0\0\0",
             routine: Some(m_sound),
             alpha_key: b's',
@@ -224,7 +224,7 @@ fn options_def() -> Menu {
 }
 fn read_menu1() -> [Menuitem; 1] {
     [Menuitem {
-        status: 1,
+        kind: ItemKind::Button,
         name: *b"\0\0\0\0\0\0\0\0\0\0",
         routine: Some(read_this2),
         alpha_key: 0,
@@ -243,7 +243,7 @@ fn read_def1() -> Menu {
 }
 fn read_menu2() -> [Menuitem; 1] {
     [Menuitem {
-        status: 1,
+        kind: ItemKind::Button,
         name: *b"\0\0\0\0\0\0\0\0\0\0",
         routine: Some(finish_read_this),
         alpha_key: 0,
@@ -263,25 +263,25 @@ fn read_def2() -> Menu {
 fn sound_menu() -> [Menuitem; 4] {
     [
         Menuitem {
-            status: 2,
+            kind: ItemKind::Slider,
             name: *b"M_SFXVOL\0\0",
             routine: Some(m_sfx_vol),
             alpha_key: b's',
         },
         Menuitem {
-            status: -1,
+            kind: ItemKind::Spacer,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
             alpha_key: b'\0',
         },
         Menuitem {
-            status: 2,
+            kind: ItemKind::Slider,
             name: *b"M_MUSVOL\0\0",
             routine: Some(m_music_vol),
             alpha_key: b'm',
         },
         Menuitem {
-            status: -1,
+            kind: ItemKind::Spacer,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: None,
             alpha_key: b'\0',
@@ -302,37 +302,37 @@ fn sound_def() -> Menu {
 fn load_menu() -> [Menuitem; 6] {
     [
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(load_select),
             alpha_key: b'1',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(load_select),
             alpha_key: b'2',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(load_select),
             alpha_key: b'3',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(load_select),
             alpha_key: b'4',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(load_select),
             alpha_key: b'5',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(load_select),
             alpha_key: b'6',
@@ -353,37 +353,37 @@ fn load_def() -> Menu {
 fn save_menu() -> [Menuitem; 6] {
     [
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(save_select),
             alpha_key: b'1',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(save_select),
             alpha_key: b'2',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(save_select),
             alpha_key: b'3',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(save_select),
             alpha_key: b'4',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(save_select),
             alpha_key: b'5',
         },
         Menuitem {
-            status: 1,
+            kind: ItemKind::Button,
             name: *b"\0\0\0\0\0\0\0\0\0\0",
             routine: Some(save_select),
             alpha_key: b'6',
@@ -412,13 +412,13 @@ pub fn read_save_strings(g: &mut GameState) {
         match data.as_deref().and_then(savegame::read_description) {
             None => {
                 g.ui.menu.savegamestrings[i] = String::from(EMPTYSTRING);
-                g.ui.menu.menus[MENU_LOAD].items[i].status = 0;
+                g.ui.menu.menus[MENU_LOAD].items[i].kind = ItemKind::Empty;
             }
             Some(description) => {
                 // as many characters as the menu has room for
                 g.ui.menu.savegamestrings[i] =
                     description.chars().take(SAVESTRINGSIZE as usize).collect();
-                g.ui.menu.menus[MENU_LOAD].items[i].status = 1;
+                g.ui.menu.menus[MENU_LOAD].items[i].kind = ItemKind::Button;
             }
         }
     }
@@ -1028,7 +1028,7 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
             key = Some(crate::m_controls::KEY_MENU_BACK);
             g.ui.menu.joywait = get_time(g) + 5;
         }
-        if crate::m_controls::JOYBMENU >= 0 && buttons & 1 << crate::m_controls::JOYBMENU != 0 {
+        if crate::m_controls::JOYBMENU.is_some_and(|b| buttons & 1 << b != 0) {
             key = Some(crate::m_controls::KEY_MENU_ACTIVATE);
             g.ui.menu.joywait = get_time(g) + 5;
         }
@@ -1233,7 +1233,9 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
                 g.ui.menu.item_on += 1;
             }
             start_sound_no_origin(g, SFX_PSTOP);
-            if g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on].status != -1 {
+            if g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on].kind
+                != ItemKind::Spacer
+            {
                 break;
             }
         }
@@ -1246,7 +1248,9 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
                 g.ui.menu.item_on -= 1;
             }
             start_sound_no_origin(g, SFX_PSTOP);
-            if g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on].status != -1 {
+            if g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on].kind
+                != ItemKind::Spacer
+            {
                 break;
             }
         }
@@ -1255,7 +1259,8 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
         if g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on]
             .routine
             .is_some()
-            && g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on].status == 2
+            && g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on].kind
+                == ItemKind::Slider
         {
             start_sound_no_origin(g, SFX_STNMOV);
             g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on]
@@ -1267,7 +1272,8 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
         if g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on]
             .routine
             .is_some()
-            && g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on].status == 2
+            && g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on].kind
+                == ItemKind::Slider
         {
             start_sound_no_origin(g, SFX_STNMOV);
             g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on]
@@ -1279,10 +1285,13 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
         if g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on]
             .routine
             .is_some()
-            && g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on].status != 0
+            && g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on].kind
+                != ItemKind::Empty
         {
             g.ui.menu.menus[g.ui.menu.current_menu].last_on = g.ui.menu.item_on;
-            if g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on].status == 2 {
+            if g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on].kind
+                == ItemKind::Slider
+            {
                 g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on]
                     .routine
                     .expect("non-null function pointer")(g, 1);
@@ -1547,10 +1556,21 @@ pub static QUITSOUNDS2: [SfxId; 8] = [
 
 pub const KEY_CAPSLOCK: u8 = 0x80 + 0x3a;
 pub const KEY_SCRLCK: u8 = 0x80 + 0x46;
+/// What the cursor can do with a menu line.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum ItemKind {
+    /// A blank line; the cursor skips it.
+    Spacer,
+    /// Can be selected but does nothing (an unused load slot).
+    Empty,
+    Button,
+    /// Changed with the left and right keys.
+    Slider,
+}
 #[derive(Copy, Clone)]
 pub struct Menuitem {
     /// -1: a gap, 0: greyed out, 1: selectable, 2: a slider changed with left and right.
-    pub status: i32,
+    pub kind: ItemKind,
     pub name: [u8; 10],
     pub routine: Option<fn(&mut GameState, usize) -> ()>,
     pub alpha_key: u8,
