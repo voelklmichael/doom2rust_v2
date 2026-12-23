@@ -1,11 +1,14 @@
 //! `Fixed` (16.16 fixed point, C `Fixed`) and `Angle` (binary angle, C `Angle`) newtypes.
 //! Arithmetic wraps like the C code does on 32-bit ints.
 use core::ops::{Add, AddAssign, Div, Mul, Neg, Shl, Shr, Sub, SubAssign};
+use serde::{Deserialize, Serialize};
 
 pub const FRACBITS: i32 = 16;
 pub const FRACUNIT: Fixed = Fixed(1 << FRACBITS);
 
-#[derive(Copy, Clone, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[derive(
+    Copy, Clone, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize,
+)]
 pub struct Fixed(pub i32);
 
 impl Fixed {
@@ -108,7 +111,9 @@ impl Fixed {
     }
 }
 
-#[derive(Copy, Clone, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[derive(
+    Copy, Clone, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize,
+)]
 pub struct Angle(pub u32);
 
 impl Add for Angle {

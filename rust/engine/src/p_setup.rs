@@ -17,6 +17,7 @@ use crate::types::MobjRef;
 use crate::types::SpecialRef;
 use crate::types::*;
 use crate::w_wad::{W_GetNumForName, W_LumpVec};
+use serde::{Deserialize, Serialize};
 /// A line outside the level's lines (index `numlines`) holding `l`, for the engine's "fake" trigger lines
 /// (`junk` in vanilla); only its `tag` is used.
 pub fn scratch_line(ps: &mut PSetupState, l: line_t) -> LineRef {
@@ -531,7 +532,7 @@ impl PSetupState {
 
 /// Reference to a sector by its index in `(g.world.level.sectors.as_ptr() as *mut sector_t)` (what `*mut sector_t` fields of lines,
 /// segs, ... were). Resolve with `.ptr(&g.world.level)`.
-#[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
+#[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct SectorRef(pub usize);
 impl SectorRef {
     pub const NONE: SectorRef = SectorRef(usize::MAX);
@@ -552,7 +553,9 @@ impl SectorRef {
 macro_rules! geom_ref {
     ($name:ident, $ty:ty, $base:ident) => {
         /// Index of an element of `g.world.level.$base` (replaces a `*mut` into that array).
-        #[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
+        #[derive(
+            Copy, Clone, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize,
+        )]
         pub struct $name(pub usize);
         impl $name {
             pub const NONE: $name = $name(usize::MAX);
@@ -601,7 +604,9 @@ impl SubsectorRef {
 macro_rules! arr_ref {
     ($name:ident, $ty:ty, $st:ty, $field:ident, $idx:ty) => {
         /// Index into `$field` (replaces a `*mut` into that array).
-        #[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
+        #[derive(
+            Copy, Clone, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize,
+        )]
         pub struct $name(pub $idx);
         impl $name {
             /// 0 = none, otherwise index + 1 (so zeroed structs hold no reference).

@@ -13,11 +13,12 @@ use crate::prelude::*;
 use crate::sim::AsSim;
 use crate::sim::Sim;
 use crate::types::*;
+use serde::{Deserialize, Serialize};
 
 /// Reference to a mobj stored in a field (`target`, `tracer`, `player.mo`, ...): its arena id (generation << 24 | index) + 1, 0 = none.
 /// 8 bytes like the C pointer it replaces, so `mobj_t`/`sector_t` keep their C sizes (zone layout).
 /// Resolve with `PTickState::mobj_ptr`.
-#[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
+#[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct MobjRef(pub u64);
 impl MobjRef {
     pub const NONE: MobjRef = MobjRef(0);
@@ -61,7 +62,7 @@ pub enum Sched {
 }
 /// Handle of a special (door, floor, ...) in the thinker list (its serial number, 0 = none); a
 /// handle of a freed special resolves to null. Used for `sector.specialdata`.
-#[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
+#[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct SpecialRef(pub u64);
 impl SpecialRef {
     pub const NONE: SpecialRef = SpecialRef(0);

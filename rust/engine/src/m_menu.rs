@@ -10,9 +10,9 @@ use crate::types::*;
 use crate::w_wad::{patch_height, patch_width, W_Patch};
 
 use crate::game::GameState;
-use crate::p_saveg::P_SaveGameFile;
 use crate::r_main::R_SetViewSize;
 use crate::s_sound::{S_SetMusicVolume, S_SetSfxVolume, S_StartSoundNoOrigin};
+use crate::savegame::{self, P_SaveGameFile};
 use crate::v_video::V_DrawPatchDirect;
 use crate::w_wad::W_LumpVecName;
 pub const MENU_MAIN: usize = 0;
@@ -409,20 +409,16 @@ pub fn M_ReadSaveStrings(g: &mut GameState) {
     let mut i: usize = 0;
     while i < load_end {
         let name = P_SaveGameFile(&mut g.sim(), i);
-        match g.host.read_file(&name) {
+        let data = g.host.read_file(&name);
+        match data.as_deref().and_then(savegame::read_description) {
             None => {
                 g.ui.menu.savegamestrings[i] = String::from(EMPTYSTRING);
                 g.ui.menu.menus[MENU_LOAD].items[i].status = 0;
             }
-            Some(f) => {
-                let mut dst = [0u8; SAVESTRINGSIZE as usize];
-                let n = f.len().min(dst.len());
-                dst[..n].copy_from_slice(&f[..n]);
-                let n = dst.iter().position(|&c| c == 0).unwrap_or(dst.len());
-                g.ui.menu.savegamestrings[i] = dst[..n]
-                    .iter()
-                    .map(|&c| if c < 128 { c as char } else { '?' })
-                    .collect();
+            Some(description) => {
+                // as many characters as the menu has room for
+                g.ui.menu.savegamestrings[i] =
+                    description.chars().take(SAVESTRINGSIZE as usize).collect();
                 g.ui.menu.menus[MENU_LOAD].items[i].status = 1;
             }
         }

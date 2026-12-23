@@ -3,8 +3,9 @@ pub use crate::fixed::Angle;
 pub use crate::fixed::{Fixed, FRACBITS, FRACUNIT};
 use crate::game::GameState;
 use crate::prelude::*;
+use serde::{Deserialize, Serialize};
 pub type byte = u8;
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
 pub enum weapontype_t {
     wp_fist = 0,
     wp_pistol = 1,
@@ -101,7 +102,7 @@ pub struct cheatseq_t {
     pub parameter_buf: [u8; 5],
 }
 
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct thinker_s {
     /// `degenmobj_t`/`mobj_t` prefix layout stay identical.
     /// Set by `P_RemoveMobj`: the mobj is freed when `P_RunThinkers` reaches it (C: function == -1).
@@ -114,7 +115,7 @@ pub use crate::g_game::PlayerRef;
 pub use crate::info::{InfoRef, StateRef};
 pub use crate::p_setup::{LineRef, SectorRef, SegRef, SideRef, SubsectorRef, VertexRef};
 pub use crate::p_tick::{MobjRef, SpecialRef};
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct mapthing_t {
     pub x: i16,
     pub y: i16,
@@ -1235,7 +1236,7 @@ pub struct state_t {
 }
 /// Kinds of things.
 #[allow(dead_code)] // many kinds only appear in the info table
-#[derive(Copy, Clone, PartialEq, Eq, Hash, Debug, Default)]
+#[derive(Copy, Clone, PartialEq, Eq, Hash, Debug, Default, Serialize, Deserialize)]
 pub enum mobjtype_t {
     #[default]
     MT_PLAYER,
@@ -1546,19 +1547,25 @@ pub struct mobjinfo_t {
     pub flags: i32,
     pub raisestate: statenum_t,
 }
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct mobj_s {
+    #[serde(skip)]
     pub thinker: thinker_t,
     pub x: Fixed,
     pub y: Fixed,
     pub z: Fixed,
+    #[serde(skip)]
     pub snext: MobjRef,
+    #[serde(skip)]
     pub sprev: MobjRef,
     pub angle: Angle,
     pub sprite: spritenum_t,
     pub frame: i32,
+    #[serde(skip)]
     pub bnext: MobjRef,
+    #[serde(skip)]
     pub bprev: MobjRef,
+    #[serde(skip)]
     pub subsector: SubsectorRef,
     pub floorz: Fixed,
     pub ceilingz: Fixed,
@@ -1569,6 +1576,7 @@ pub struct mobj_s {
     pub momz: Fixed,
     pub validcount: i32,
     pub type_0: mobjtype_t,
+    #[serde(skip)]
     pub info: InfoRef,
     pub tics: i32,
     pub state: StateRef,
@@ -1576,16 +1584,19 @@ pub struct mobj_s {
     pub health: i32,
     pub movedir: i32,
     pub movecount: i32,
+    #[serde(skip)]
     pub target: MobjRef,
     pub reactiontime: i32,
     pub threshold: i32,
     pub player: PlayerRef,
     pub lastlook: usize,
     pub spawnpoint: mapthing_t,
+    #[serde(skip)]
     pub tracer: MobjRef,
 }
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct player_s {
+    #[serde(skip)]
     pub mo: MobjRef,
     pub playerstate: playerstate_t,
     pub cmd: ticcmd_t,
@@ -1612,9 +1623,11 @@ pub struct player_s {
     pub killcount: i32,
     pub itemcount: i32,
     pub secretcount: i32,
+    #[serde(skip)]
     pub message: Option<&'static str>,
     pub damagecount: i32,
     pub bonuscount: i32,
+    #[serde(skip)]
     pub attacker: MobjRef,
     pub extralight: i32,
     pub fixedcolormap: i32,
@@ -1675,7 +1688,7 @@ impl player_s {
         }
     }
 }
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct pspdef_t {
     pub state: StateRef,
     pub tics: i32,
@@ -1683,7 +1696,7 @@ pub struct pspdef_t {
     pub sy: Fixed,
 }
 pub type mobj_t = mobj_s;
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct ticcmd_t {
     pub forwardmove: i8,
     pub sidemove: i8,
@@ -1704,22 +1717,13 @@ impl ticcmd_t {
         }
     }
 }
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
 pub enum playerstate_t {
     PST_LIVE = 0,
     PST_DEAD = 1,
     PST_REBORN = 2,
 }
-impl playerstate_t {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => PST_LIVE,
-            1 => PST_DEAD,
-            2 => PST_REBORN,
-            _ => panic!("invalid playerstate_t: {}", v),
-        }
-    }
-}
+impl playerstate_t {}
 pub use playerstate_t::*;
 #[derive(Copy, Clone, Default)]
 pub struct subsector_s {
@@ -2020,7 +2024,7 @@ impl GameVersion_t {
     }
 }
 pub use GameVersion_t::*;
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
 pub enum skill_t {
     sk_baby = 0,
     sk_easy = 1,
@@ -2380,7 +2384,6 @@ pub const deh_initial_health: i32 = DEH_DEFAULT_INITIAL_HEALTH;
 pub const deh_initial_bullets: i32 = DEH_DEFAULT_INITIAL_BULLETS;
 pub const DOOM_191_VERSION: i32 = 111;
 pub const ANG45: Angle = Angle(0x20000000);
-pub const SAVEGAMESIZE: i32 = 0x2c000_i32;
 pub const TURBOTHRESHOLD: i32 = 0x32_i32;
 pub const SLOWTURNTICS: i32 = 6;
 pub const MAX_JOY_BUTTONS: i32 = 20;
@@ -2674,7 +2677,9 @@ impl card_t {
     }
 }
 pub use card_t::*;
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
+#[derive(
+    Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
+)]
 pub enum ceiling_e {
     #[default]
     lowerToFloor = 0,
@@ -2684,21 +2689,9 @@ pub enum ceiling_e {
     fastCrushAndRaise = 4,
     silentCrushAndRaise = 5,
 }
-impl ceiling_e {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => lowerToFloor,
-            1 => raiseToHighest,
-            2 => lowerAndCrush,
-            3 => crushAndRaise,
-            4 => fastCrushAndRaise,
-            5 => silentCrushAndRaise,
-            _ => panic!("invalid ceiling_e: {}", v),
-        }
-    }
-}
+impl ceiling_e {}
 pub use ceiling_e::*;
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct ceiling_t {
     pub type_0: ceiling_e,
     pub sector: SectorRef,
@@ -2729,7 +2722,9 @@ pub struct side_t {
     pub midtexture: i16,
     pub sector: SectorRef,
 }
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
+#[derive(
+    Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
+)]
 pub enum plat_e {
     #[default]
     up = 0,
@@ -2749,7 +2744,9 @@ impl plat_e {
     }
 }
 pub use plat_e::*;
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
+#[derive(
+    Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
+)]
 pub enum plattype_e {
     #[default]
     perpetualRaise = 0,
@@ -2758,20 +2755,9 @@ pub enum plattype_e {
     raiseToNearestAndChange = 3,
     blazeDWUS = 4,
 }
-impl plattype_e {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => perpetualRaise,
-            1 => downWaitUpStay,
-            2 => raiseAndChange,
-            3 => raiseToNearestAndChange,
-            4 => blazeDWUS,
-            _ => panic!("invalid plattype_e: {}", v),
-        }
-    }
-}
+impl plattype_e {}
 pub use plattype_e::*;
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct plat_t {
     pub sector: SectorRef,
     pub speed: Fixed,
@@ -2785,7 +2771,9 @@ pub struct plat_t {
     pub tag: i32,
     pub type_0: plattype_e,
 }
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
+#[derive(
+    Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
+)]
 pub enum vldoor_e {
     #[default]
     vld_normal = 0,
@@ -2797,23 +2785,9 @@ pub enum vldoor_e {
     vld_blazeOpen = 6,
     vld_blazeClose = 7,
 }
-impl vldoor_e {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => vld_normal,
-            1 => vld_close30ThenOpen,
-            2 => vld_close,
-            3 => vld_open,
-            4 => vld_raiseIn5Mins,
-            5 => vld_blazeRaise,
-            6 => vld_blazeOpen,
-            7 => vld_blazeClose,
-            _ => panic!("invalid vldoor_e: {}", v),
-        }
-    }
-}
+impl vldoor_e {}
 pub use vldoor_e::*;
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct vldoor_t {
     pub type_0: vldoor_e,
     pub sector: SectorRef,
@@ -2824,7 +2798,9 @@ pub struct vldoor_t {
     pub topcountdown: i32,
 }
 pub const VDOORWAIT: i32 = 150;
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
+#[derive(
+    Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
+)]
 pub enum floor_e {
     #[default]
     lowerFloor = 0,
@@ -2841,26 +2817,7 @@ pub enum floor_e {
     donutRaise = 11,
     raiseFloor512 = 12,
 }
-impl floor_e {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => lowerFloor,
-            1 => lowerFloorToLowest,
-            2 => turboLower,
-            3 => raiseFloor,
-            4 => raiseFloorToNearest,
-            5 => raiseToTexture,
-            6 => lowerAndChange,
-            7 => raiseFloor24,
-            8 => raiseFloor24AndChange,
-            9 => raiseFloorCrush,
-            10 => raiseFloorTurbo,
-            11 => donutRaise,
-            12 => raiseFloor512,
-            _ => panic!("invalid floor_e: {}", v),
-        }
-    }
-}
+impl floor_e {}
 pub use floor_e::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum dirtype_t {
@@ -2907,7 +2864,7 @@ pub enum stair_e {
 }
 impl stair_e {}
 pub use stair_e::*;
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct floormove_t {
     pub type_0: floor_e,
     pub crush: bool,
@@ -2953,7 +2910,7 @@ pub struct fireflicker_t {
     pub maxlight: i32,
     pub minlight: i32,
 }
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct lightflash_t {
     pub sector: SectorRef,
     pub count: i32,
@@ -2962,7 +2919,7 @@ pub struct lightflash_t {
     pub maxtime: i32,
     pub mintime: i32,
 }
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct strobe_t {
     pub sector: SectorRef,
     pub count: i32,
@@ -2971,7 +2928,7 @@ pub struct strobe_t {
     pub darktime: i32,
     pub brighttime: i32,
 }
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct glow_t {
     pub sector: SectorRef,
     pub minlight: i32,
@@ -3030,20 +2987,6 @@ pub const DEH_DEFAULT_BFG_CELLS_PER_SHOT: i32 = 40;
 pub const deh_bfg_cells_per_shot: i32 = DEH_DEFAULT_BFG_CELLS_PER_SHOT;
 pub const FINEANGLES: i32 = 8192;
 pub const FINEMASK: i32 = FINEANGLES - 1;
-pub const tc_end: C2RustUnnamed_tc_end = 0;
-pub const tc_mobj: C2RustUnnamed_tc_end = 1;
-pub const tc_endspecials: C2RustUnnamed_tc_endspecials = 7;
-pub const tc_glow: C2RustUnnamed_tc_endspecials = 6;
-pub const tc_strobe: C2RustUnnamed_tc_endspecials = 5;
-pub const tc_flash: C2RustUnnamed_tc_endspecials = 4;
-pub const tc_plat: C2RustUnnamed_tc_endspecials = 3;
-pub const tc_floor: C2RustUnnamed_tc_endspecials = 2;
-pub const tc_door: C2RustUnnamed_tc_endspecials = 1;
-pub const tc_ceiling: C2RustUnnamed_tc_endspecials = 0;
-pub type C2RustUnnamed_tc_end = i32;
-pub type C2RustUnnamed_tc_endspecials = i32;
-pub const SAVEGAME_EOF: i32 = 0x1d_i32;
-pub const VERSIONSIZE: usize = 16;
 pub type C2RustUnnamed_ML_BLOCKMAP = i32;
 pub const ML_BLOCKMAP: C2RustUnnamed_ML_BLOCKMAP = 10;
 pub const ML_REJECT: C2RustUnnamed_ML_BLOCKMAP = 9;

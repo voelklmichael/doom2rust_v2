@@ -26,11 +26,11 @@ use crate::types::*;
 use crate::w_wad::W_Patch;
 
 use crate::game::GameState;
-use crate::p_saveg::P_SaveGameFile;
 use crate::p_setup::P_Init;
 use crate::r_draw::{R_DrawViewBorder, R_FillBackScreen};
 use crate::r_main::{R_ExecuteSetViewSize, R_Init, R_RenderPlayerView};
 use crate::s_sound::{S_Init, S_StartMusic, S_UpdateSounds};
+use crate::savegame::P_SaveGameFile;
 use crate::st_stuff::{ST_Drawer, ST_Init};
 use crate::v_video::{
     V_DrawMouseSpeedBox, V_DrawPatch, V_DrawPatchDirect, V_Init, V_RestoreBuffer,
