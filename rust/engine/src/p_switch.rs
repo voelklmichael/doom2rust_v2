@@ -12,40 +12,24 @@ use crate::s_sound::{s_start_sound, SoundOrigin};
 use crate::sim::Sim;
 use crate::types::*;
 pub fn init_switch_list(g: &mut Sim) {
-    let mut episode: i32 = 1;
+    let mut episode: i16 = 1;
     if g.doomstat.gamemode == GameMode::Registered || g.doomstat.gamemode == GameMode::Retail {
         episode = 2;
     } else if g.doomstat.gamemode == GameMode::Commercial {
         episode = 3;
     }
-    let mut index: i32 = 0;
-    let mut i: i32 = 0;
-    while i < MAXSWITCHES {
-        if ALPHSWITCHLIST[i as usize].episode == 0 {
-            g.world.switches.numswitches = index / 2;
-            g.world.switches.switchlist[index as usize] = -1;
-            break;
-        } else {
-            if ALPHSWITCHLIST[i as usize].episode as i32 <= episode {
-                let name = {
-                    let n = ALPHSWITCHLIST[i as usize].name1;
-                    String::from_utf8_lossy(&n[..n.iter().position(|&c| c == 0).unwrap_or(n.len())])
-                        .into_owned()
-                };
-                g.world.switches.switchlist[index as usize] = texture_num_for_name(g, &name);
-                let name = {
-                    let n = ALPHSWITCHLIST[i as usize].name2;
-                    String::from_utf8_lossy(&n[..n.iter().position(|&c| c == 0).unwrap_or(n.len())])
-                        .into_owned()
-                };
-                g.world.switches.switchlist[index as usize + 1] = texture_num_for_name(g, &name);
-                index += 2;
-            }
-            i += 1;
+    g.world.switches.switchlist.clear();
+    let used = ALPHSWITCHLIST
+        .iter()
+        .filter(|switch| switch.episode <= episode);
+    for switch in used {
+        for name in [switch.name1, switch.name2] {
+            let texture = texture_num_for_name(g, name);
+            g.world.switches.switchlist.push(texture as i16);
         }
     }
 }
-pub fn start_button(g: &mut Sim, line: LineRef, w: Bwhere, texture: i32, time: i32) {
+pub fn start_button(g: &mut Sim, line: LineRef, w: Bwhere, texture: i16, time: i32) {
     let buttons = &g.world.switches.buttonlist;
     if buttons.iter().any(|b| b.btimer != 0 && b.line == line) {
         return;
@@ -54,7 +38,7 @@ pub fn start_button(g: &mut Sim, line: LineRef, w: Bwhere, texture: i32, time: i
         if g.world.switches.buttonlist[i].btimer == 0 {
             g.world.switches.buttonlist[i].line = line;
             g.world.switches.buttonlist[i].where_0 = w;
-            g.world.switches.buttonlist[i].btexture = (texture) as i16;
+            g.world.switches.buttonlist[i].btexture = texture;
             g.world.switches.buttonlist[i].btimer = time;
             g.world.switches.buttonlist[i].soundorg =
                 SoundOrigin::sector(line.get(&g.world.level).frontsector);
@@ -67,19 +51,19 @@ pub fn change_switch_texture(g: &mut Sim, line: LineRef, use_again: i32) {
     if use_again == 0 {
         line.get_mut(&mut g.world.level).special = 0;
     }
-    let tex_top: i32 = g.world.level.sides[line.get(&g.world.level).side(0)].toptexture as i32;
-    let tex_mid: i32 = g.world.level.sides[line.get(&g.world.level).side(0)].midtexture as i32;
-    let tex_bot: i32 = g.world.level.sides[line.get(&g.world.level).side(0)].bottomtexture as i32;
+    let tex_top = g.world.level.sides[line.get(&g.world.level).side(0)].toptexture;
+    let tex_mid = g.world.level.sides[line.get(&g.world.level).side(0)].midtexture;
+    let tex_bot = g.world.level.sides[line.get(&g.world.level).side(0)].bottomtexture;
     let mut sound: SfxId = SFX_SWTCHN;
     if line.get(&g.world.level).special == 11 {
         sound = SFX_SWTCHX;
     }
-    for i in 0..g.world.switches.numswitches * 2 {
-        if g.world.switches.switchlist[i as usize] == tex_top {
+    for i in 0..g.world.switches.switchlist.len() {
+        if g.world.switches.switchlist[i] == tex_top {
             s_start_sound(g, g.world.switches.buttonlist[0].soundorg, sound);
             {
                 let side = line.get(&g.world.level).side(0);
-                let value = g.world.switches.switchlist[(i ^ 1) as usize] as i16;
+                let value = g.world.switches.switchlist[i ^ 1];
                 g.world.level.sides[side].toptexture = value;
             }
             if use_again != 0 {
@@ -87,16 +71,16 @@ pub fn change_switch_texture(g: &mut Sim, line: LineRef, use_again: i32) {
                     g,
                     line,
                     Bwhere::Upper,
-                    g.world.switches.switchlist[i as usize],
+                    g.world.switches.switchlist[i],
                     BUTTONTIME,
                 );
             }
             return;
-        } else if g.world.switches.switchlist[i as usize] == tex_mid {
+        } else if g.world.switches.switchlist[i] == tex_mid {
             s_start_sound(g, g.world.switches.buttonlist[0].soundorg, sound);
             {
                 let side = line.get(&g.world.level).side(0);
-                let value = g.world.switches.switchlist[(i ^ 1) as usize] as i16;
+                let value = g.world.switches.switchlist[i ^ 1];
                 g.world.level.sides[side].midtexture = value;
             }
             if use_again != 0 {
@@ -104,16 +88,16 @@ pub fn change_switch_texture(g: &mut Sim, line: LineRef, use_again: i32) {
                     g,
                     line,
                     Bwhere::Middle,
-                    g.world.switches.switchlist[i as usize],
+                    g.world.switches.switchlist[i],
                     BUTTONTIME,
                 );
             }
             return;
-        } else if g.world.switches.switchlist[i as usize] == tex_bot {
+        } else if g.world.switches.switchlist[i] == tex_bot {
             s_start_sound(g, g.world.switches.buttonlist[0].soundorg, sound);
             {
                 let side = line.get(&g.world.level).side(0);
-                let value = g.world.switches.switchlist[(i ^ 1) as usize] as i16;
+                let value = g.world.switches.switchlist[i ^ 1];
                 g.world.level.sides[side].bottomtexture = value;
             }
             if use_again != 0 {
@@ -121,7 +105,7 @@ pub fn change_switch_texture(g: &mut Sim, line: LineRef, use_again: i32) {
                     g,
                     line,
                     Bwhere::Lower,
-                    g.world.switches.switchlist[i as usize],
+                    g.world.switches.switchlist[i],
                     BUTTONTIME,
                 );
             }
@@ -231,15 +215,14 @@ pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -
 }
 
 pub struct Switches {
-    pub switchlist: [i32; 100],
-    pub numswitches: i32,
+    /// The textures of the switches, in pairs: off and on.
+    pub switchlist: Vec<i16>,
     pub buttonlist: [Button; 16],
 }
 impl Switches {
     pub const fn new() -> Self {
         Self {
-            switchlist: [0; 100],
-            numswitches: 0,
+            switchlist: Vec::new(),
             buttonlist: [Button {
                 line: LineRef::NONE,
                 where_0: Bwhere::Upper,
@@ -251,221 +234,215 @@ impl Switches {
     }
 }
 
-pub static ALPHSWITCHLIST: [Switchlist; 41] = {
+pub static ALPHSWITCHLIST: [Switchlist; 40] = {
     [
         Switchlist {
-            name1: *b"SW1BRCOM\0",
-            name2: *b"SW2BRCOM\0",
-            episode: 1_i16,
+            name1: "SW1BRCOM",
+            name2: "SW2BRCOM",
+            episode: 1,
         },
         Switchlist {
-            name1: *b"SW1BRN1\0\0",
-            name2: *b"SW2BRN1\0\0",
-            episode: 1_i16,
+            name1: "SW1BRN1",
+            name2: "SW2BRN1",
+            episode: 1,
         },
         Switchlist {
-            name1: *b"SW1BRN2\0\0",
-            name2: *b"SW2BRN2\0\0",
-            episode: 1_i16,
+            name1: "SW1BRN2",
+            name2: "SW2BRN2",
+            episode: 1,
         },
         Switchlist {
-            name1: *b"SW1BRNGN\0",
-            name2: *b"SW2BRNGN\0",
-            episode: 1_i16,
+            name1: "SW1BRNGN",
+            name2: "SW2BRNGN",
+            episode: 1,
         },
         Switchlist {
-            name1: *b"SW1BROWN\0",
-            name2: *b"SW2BROWN\0",
-            episode: 1_i16,
+            name1: "SW1BROWN",
+            name2: "SW2BROWN",
+            episode: 1,
         },
         Switchlist {
-            name1: *b"SW1COMM\0\0",
-            name2: *b"SW2COMM\0\0",
-            episode: 1_i16,
+            name1: "SW1COMM",
+            name2: "SW2COMM",
+            episode: 1,
         },
         Switchlist {
-            name1: *b"SW1COMP\0\0",
-            name2: *b"SW2COMP\0\0",
-            episode: 1_i16,
+            name1: "SW1COMP",
+            name2: "SW2COMP",
+            episode: 1,
         },
         Switchlist {
-            name1: *b"SW1DIRT\0\0",
-            name2: *b"SW2DIRT\0\0",
-            episode: 1_i16,
+            name1: "SW1DIRT",
+            name2: "SW2DIRT",
+            episode: 1,
         },
         Switchlist {
-            name1: *b"SW1EXIT\0\0",
-            name2: *b"SW2EXIT\0\0",
-            episode: 1_i16,
+            name1: "SW1EXIT",
+            name2: "SW2EXIT",
+            episode: 1,
         },
         Switchlist {
-            name1: *b"SW1GRAY\0\0",
-            name2: *b"SW2GRAY\0\0",
-            episode: 1_i16,
+            name1: "SW1GRAY",
+            name2: "SW2GRAY",
+            episode: 1,
         },
         Switchlist {
-            name1: *b"SW1GRAY1\0",
-            name2: *b"SW2GRAY1\0",
-            episode: 1_i16,
+            name1: "SW1GRAY1",
+            name2: "SW2GRAY1",
+            episode: 1,
         },
         Switchlist {
-            name1: *b"SW1METAL\0",
-            name2: *b"SW2METAL\0",
-            episode: 1_i16,
+            name1: "SW1METAL",
+            name2: "SW2METAL",
+            episode: 1,
         },
         Switchlist {
-            name1: *b"SW1PIPE\0\0",
-            name2: *b"SW2PIPE\0\0",
-            episode: 1_i16,
+            name1: "SW1PIPE",
+            name2: "SW2PIPE",
+            episode: 1,
         },
         Switchlist {
-            name1: *b"SW1SLAD\0\0",
-            name2: *b"SW2SLAD\0\0",
-            episode: 1_i16,
+            name1: "SW1SLAD",
+            name2: "SW2SLAD",
+            episode: 1,
         },
         Switchlist {
-            name1: *b"SW1STARG\0",
-            name2: *b"SW2STARG\0",
-            episode: 1_i16,
+            name1: "SW1STARG",
+            name2: "SW2STARG",
+            episode: 1,
         },
         Switchlist {
-            name1: *b"SW1STON1\0",
-            name2: *b"SW2STON1\0",
-            episode: 1_i16,
+            name1: "SW1STON1",
+            name2: "SW2STON1",
+            episode: 1,
         },
         Switchlist {
-            name1: *b"SW1STON2\0",
-            name2: *b"SW2STON2\0",
-            episode: 1_i16,
+            name1: "SW1STON2",
+            name2: "SW2STON2",
+            episode: 1,
         },
         Switchlist {
-            name1: *b"SW1STONE\0",
-            name2: *b"SW2STONE\0",
-            episode: 1_i16,
+            name1: "SW1STONE",
+            name2: "SW2STONE",
+            episode: 1,
         },
         Switchlist {
-            name1: *b"SW1STRTN\0",
-            name2: *b"SW2STRTN\0",
-            episode: 1_i16,
+            name1: "SW1STRTN",
+            name2: "SW2STRTN",
+            episode: 1,
         },
         Switchlist {
-            name1: *b"SW1BLUE\0\0",
-            name2: *b"SW2BLUE\0\0",
-            episode: 2_i16,
+            name1: "SW1BLUE",
+            name2: "SW2BLUE",
+            episode: 2,
         },
         Switchlist {
-            name1: *b"SW1CMT\0\0\0",
-            name2: *b"SW2CMT\0\0\0",
-            episode: 2_i16,
+            name1: "SW1CMT",
+            name2: "SW2CMT",
+            episode: 2,
         },
         Switchlist {
-            name1: *b"SW1GARG\0\0",
-            name2: *b"SW2GARG\0\0",
-            episode: 2_i16,
+            name1: "SW1GARG",
+            name2: "SW2GARG",
+            episode: 2,
         },
         Switchlist {
-            name1: *b"SW1GSTON\0",
-            name2: *b"SW2GSTON\0",
-            episode: 2_i16,
+            name1: "SW1GSTON",
+            name2: "SW2GSTON",
+            episode: 2,
         },
         Switchlist {
-            name1: *b"SW1HOT\0\0\0",
-            name2: *b"SW2HOT\0\0\0",
-            episode: 2_i16,
+            name1: "SW1HOT",
+            name2: "SW2HOT",
+            episode: 2,
         },
         Switchlist {
-            name1: *b"SW1LION\0\0",
-            name2: *b"SW2LION\0\0",
-            episode: 2_i16,
+            name1: "SW1LION",
+            name2: "SW2LION",
+            episode: 2,
         },
         Switchlist {
-            name1: *b"SW1SATYR\0",
-            name2: *b"SW2SATYR\0",
-            episode: 2_i16,
+            name1: "SW1SATYR",
+            name2: "SW2SATYR",
+            episode: 2,
         },
         Switchlist {
-            name1: *b"SW1SKIN\0\0",
-            name2: *b"SW2SKIN\0\0",
-            episode: 2_i16,
+            name1: "SW1SKIN",
+            name2: "SW2SKIN",
+            episode: 2,
         },
         Switchlist {
-            name1: *b"SW1VINE\0\0",
-            name2: *b"SW2VINE\0\0",
-            episode: 2_i16,
+            name1: "SW1VINE",
+            name2: "SW2VINE",
+            episode: 2,
         },
         Switchlist {
-            name1: *b"SW1WOOD\0\0",
-            name2: *b"SW2WOOD\0\0",
-            episode: 2_i16,
+            name1: "SW1WOOD",
+            name2: "SW2WOOD",
+            episode: 2,
         },
         Switchlist {
-            name1: *b"SW1PANEL\0",
-            name2: *b"SW2PANEL\0",
-            episode: 3_i16,
+            name1: "SW1PANEL",
+            name2: "SW2PANEL",
+            episode: 3,
         },
         Switchlist {
-            name1: *b"SW1ROCK\0\0",
-            name2: *b"SW2ROCK\0\0",
-            episode: 3_i16,
+            name1: "SW1ROCK",
+            name2: "SW2ROCK",
+            episode: 3,
         },
         Switchlist {
-            name1: *b"SW1MET2\0\0",
-            name2: *b"SW2MET2\0\0",
-            episode: 3_i16,
+            name1: "SW1MET2",
+            name2: "SW2MET2",
+            episode: 3,
         },
         Switchlist {
-            name1: *b"SW1WDMET\0",
-            name2: *b"SW2WDMET\0",
-            episode: 3_i16,
+            name1: "SW1WDMET",
+            name2: "SW2WDMET",
+            episode: 3,
         },
         Switchlist {
-            name1: *b"SW1BRIK\0\0",
-            name2: *b"SW2BRIK\0\0",
-            episode: 3_i16,
+            name1: "SW1BRIK",
+            name2: "SW2BRIK",
+            episode: 3,
         },
         Switchlist {
-            name1: *b"SW1MOD1\0\0",
-            name2: *b"SW2MOD1\0\0",
-            episode: 3_i16,
+            name1: "SW1MOD1",
+            name2: "SW2MOD1",
+            episode: 3,
         },
         Switchlist {
-            name1: *b"SW1ZIM\0\0\0",
-            name2: *b"SW2ZIM\0\0\0",
-            episode: 3_i16,
+            name1: "SW1ZIM",
+            name2: "SW2ZIM",
+            episode: 3,
         },
         Switchlist {
-            name1: *b"SW1STON6\0",
-            name2: *b"SW2STON6\0",
-            episode: 3_i16,
+            name1: "SW1STON6",
+            name2: "SW2STON6",
+            episode: 3,
         },
         Switchlist {
-            name1: *b"SW1TEK\0\0\0",
-            name2: *b"SW2TEK\0\0\0",
-            episode: 3_i16,
+            name1: "SW1TEK",
+            name2: "SW2TEK",
+            episode: 3,
         },
         Switchlist {
-            name1: *b"SW1MARB\0\0",
-            name2: *b"SW2MARB\0\0",
-            episode: 3_i16,
+            name1: "SW1MARB",
+            name2: "SW2MARB",
+            episode: 3,
         },
         Switchlist {
-            name1: *b"SW1SKULL\0",
-            name2: *b"SW2SKULL\0",
-            episode: 3_i16,
-        },
-        Switchlist {
-            name1: *b"\0\0\0\0\0\0\0\0\0",
-            name2: *b"\0\0\0\0\0\0\0\0\0",
-            episode: 0_i16,
+            name1: "SW1SKULL",
+            name2: "SW2SKULL",
+            episode: 3,
         },
     ]
 };
 
 #[derive(Copy, Clone)]
 pub struct Switchlist {
-    pub name1: [u8; 9],
-    pub name2: [u8; 9],
+    pub name1: &'static str,
+    pub name2: &'static str,
     pub episode: i16,
 }
-pub const MAXSWITCHES: i32 = 50;
 pub const BUTTONTIME: i32 = 35;
