@@ -161,12 +161,12 @@ pub fn R_AddLine(s: &mut Scene, line: SegRef) {
             != s.view.bsp.frontsector.get(&s.level).ceilingheight
             || s.view.bsp.backsector.get(&s.level).floorheight
                 != s.view.bsp.frontsector.get(&s.level).floorheight)
-            && s.view.bsp.backsector.get(&s.level).ceilingpic as i32
-                == s.view.bsp.frontsector.get(&s.level).ceilingpic as i32
-            && s.view.bsp.backsector.get(&s.level).floorpic as i32
-                == s.view.bsp.frontsector.get(&s.level).floorpic as i32
-            && s.view.bsp.backsector.get(&s.level).lightlevel as i32
-                == s.view.bsp.frontsector.get(&s.level).lightlevel as i32
+            && s.view.bsp.backsector.get(&s.level).ceilingpic
+                == s.view.bsp.frontsector.get(&s.level).ceilingpic
+            && s.view.bsp.backsector.get(&s.level).floorpic
+                == s.view.bsp.frontsector.get(&s.level).floorpic
+            && s.view.bsp.backsector.get(&s.level).lightlevel
+                == s.view.bsp.frontsector.get(&s.level).lightlevel
             && (s.view.bsp.curline.get(&s.level).sidedef)
                 .get(&s.level)
                 .midtexture as i32
@@ -243,7 +243,7 @@ pub fn R_CheckBBox(s: &mut Scene, bspcoord: [Fixed; 4]) -> bool {
     }
     !(sx1 >= s.view.bsp.solidsegs[start].first && sx2 <= s.view.bsp.solidsegs[start].last)
 }
-pub fn R_Subsector(s: &mut Scene, num: i32) {
+pub fn R_Subsector(s: &mut Scene, num: usize) {
     let mut count: i32;
     let mut line: SegRef;
 
@@ -258,27 +258,27 @@ pub fn R_Subsector(s: &mut Scene, num: i32) {
         };
     }
     s.view.main.sscount += 1;
-    let sub: SubsectorRef = SubsectorRef(num as i64);
+    let sub: SubsectorRef = SubsectorRef(num);
     s.view.bsp.frontsector = sub.get(&s.level).sector;
     count = sub.get(&s.level).numlines as i32;
-    line = SegRef(((sub.get(&s.level).firstline) as usize) as i64);
+    line = SegRef(sub.get(&s.level).firstline as usize);
     if s.view.bsp.frontsector.get(&s.level).floorheight < s.view.main.viewz {
         s.view.plane.floorplane = {
             let __a0 = s.view.bsp.frontsector.get(&s.level).floorheight;
-            let __a1 = s.view.bsp.frontsector.get(&s.level).floorpic as i32;
-            let __a2 = s.view.bsp.frontsector.get(&s.level).lightlevel as i32;
+            let __a1 = s.view.bsp.frontsector.get(&s.level).floorpic;
+            let __a2 = s.view.bsp.frontsector.get(&s.level).lightlevel;
             R_FindPlane(s, __a0, __a1, __a2)
         };
     } else {
         s.view.plane.floorplane = NOPLANE;
     }
     if s.view.bsp.frontsector.get(&s.level).ceilingheight > s.view.main.viewz
-        || s.view.bsp.frontsector.get(&s.level).ceilingpic as i32 == s.view.sky.skyflatnum
+        || s.view.bsp.frontsector.get(&s.level).ceilingpic == s.view.sky.skyflatnum
     {
         s.view.plane.ceilingplane = {
             let __a0 = s.view.bsp.frontsector.get(&s.level).ceilingheight;
-            let __a1 = s.view.bsp.frontsector.get(&s.level).ceilingpic as i32;
-            let __a2 = s.view.bsp.frontsector.get(&s.level).lightlevel as i32;
+            let __a1 = s.view.bsp.frontsector.get(&s.level).ceilingpic;
+            let __a2 = s.view.bsp.frontsector.get(&s.level).lightlevel;
             R_FindPlane(s, __a0, __a1, __a2)
         };
     } else {
@@ -299,7 +299,7 @@ pub fn R_RenderBSPNode(s: &mut Scene, bspnum: i32) {
         if bspnum == -1 {
             R_Subsector(s, 0);
         } else {
-            R_Subsector(s, bspnum & !NF_SUBSECTOR);
+            R_Subsector(s, (bspnum & !NF_SUBSECTOR) as usize);
         }
         return;
     }

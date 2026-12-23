@@ -107,41 +107,41 @@ impl Host for WebHost {
     fn sound(&mut self, cmd: SoundCmd) {
         self.audio.borrow_mut().command(cmd);
     }
-    fn sfx_playing(&mut self, channel: i32) -> bool {
+    fn sfx_playing(&mut self, channel: usize) -> bool {
         self.audio.borrow().sfx_playing(channel)
     }
 }
 
 fn doom_key(code: &str) -> Option<u8> {
     Some(match code {
-        "ArrowUp" => KEY_UPARROW as u8,
-        "ArrowDown" => KEY_DOWNARROW as u8,
-        "ArrowLeft" => KEY_LEFTARROW as u8,
-        "ArrowRight" => KEY_RIGHTARROW as u8,
-        "ControlLeft" | "ControlRight" => KEY_RCTRL as u8,
-        "ShiftLeft" | "ShiftRight" => KEY_RSHIFT as u8,
-        "AltLeft" | "AltRight" => KEY_RALT as u8,
+        "ArrowUp" => KEY_UPARROW,
+        "ArrowDown" => KEY_DOWNARROW,
+        "ArrowLeft" => KEY_LEFTARROW,
+        "ArrowRight" => KEY_RIGHTARROW,
+        "ControlLeft" | "ControlRight" => KEY_RCTRL,
+        "ShiftLeft" | "ShiftRight" => KEY_RSHIFT,
+        "AltLeft" | "AltRight" => KEY_RALT,
         "Space" => b' ',
         "Enter" | "NumpadEnter" => 13,
-        "Escape" => KEY_ESCAPE as u8,
-        "Tab" => KEY_TAB as u8,
+        "Escape" => KEY_ESCAPE,
+        "Tab" => KEY_TAB,
         "Backspace" => 0x7f,
-        "Comma" => KEY_STRAFE_L as u8,
-        "Period" => KEY_STRAFE_R as u8,
+        "Comma" => KEY_STRAFE_L,
+        "Period" => KEY_STRAFE_R,
         "Minus" | "NumpadSubtract" => b'-',
         "Equal" => b'=',
-        "F1" => KEY_F1 as u8,
-        "F2" => KEY_F2 as u8,
-        "F3" => KEY_F3 as u8,
-        "F4" => KEY_F4 as u8,
-        "F5" => KEY_F5 as u8,
-        "F6" => KEY_F6 as u8,
-        "F7" => KEY_F7 as u8,
-        "F8" => KEY_F8 as u8,
-        "F9" => KEY_F9 as u8,
-        "F10" => KEY_F10 as u8,
-        "F11" => KEY_F11 as u8,
-        "F12" => KEY_F12 as u8,
+        "F1" => KEY_F1,
+        "F2" => KEY_F2,
+        "F3" => KEY_F3,
+        "F4" => KEY_F4,
+        "F5" => KEY_F5,
+        "F6" => KEY_F6,
+        "F7" => KEY_F7,
+        "F8" => KEY_F8,
+        "F9" => KEY_F9,
+        "F10" => KEY_F10,
+        "F11" => KEY_F11,
+        "F12" => KEY_F12,
         c => {
             if let Some(l) = c.strip_prefix("Key").filter(|l| l.len() == 1) {
                 l.as_bytes()[0].to_ascii_lowercase()

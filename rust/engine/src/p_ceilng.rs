@@ -121,11 +121,11 @@ pub fn T_MoveCeiling(g: &mut Sim, ceiling: SpecialRef) {
     };
 }
 pub fn EV_DoCeiling(g: &mut Sim, line: LineRef, type_0: ceiling_e) -> i32 {
-    let mut secnum: i32;
+    let mut secnum: Option<SectorRef>;
     let mut rtn: i32;
     let mut sec: SectorRef;
     let mut ceiling: SpecialRef;
-    secnum = -1;
+    secnum = None;
     rtn = 0;
     if matches!(
         type_0,
@@ -135,10 +135,10 @@ pub fn EV_DoCeiling(g: &mut Sim, line: LineRef, type_0: ceiling_e) -> i32 {
     }
     loop {
         secnum = P_FindSectorFromLineTag(g, line, secnum);
-        if secnum < 0 {
+        let Some(found) = secnum else {
             break;
-        }
-        sec = SectorRef(secnum as i64);
+        };
+        sec = found;
         if !sec.get(&g.world.level).specialdata.is_none() {
             continue;
         }
@@ -183,7 +183,7 @@ pub fn EV_DoCeiling(g: &mut Sim, line: LineRef, type_0: ceiling_e) -> i32 {
             g.world.thinkers.ceiling_mut(ceiling).direction = -1;
             g.world.thinkers.ceiling_mut(ceiling).speed = Fixed(CEILSPEED);
         }
-        g.world.thinkers.ceiling_mut(ceiling).tag = sec.get(&g.world.level).tag as i32;
+        g.world.thinkers.ceiling_mut(ceiling).tag = sec.get(&g.world.level).tag;
         g.world.thinkers.ceiling_mut(ceiling).type_0 = type_0;
         P_AddActiveCeiling(g, ceiling);
     }
@@ -222,7 +222,7 @@ pub fn P_ActivateInStasisCeiling(g: &mut Sim, line: LineRef) {
                 .thinkers
                 .ceiling(g.world.ceilings.activeceilings[i])
                 .tag
-                == line.get(&g.world.level).tag as i32
+                == line.get(&g.world.level).tag
             && g.world
                 .thinkers
                 .ceiling(g.world.ceilings.activeceilings[i])
@@ -250,7 +250,7 @@ pub fn EV_CeilingCrushStop(g: &mut Sim, line: LineRef) -> i32 {
                 .thinkers
                 .ceiling(g.world.ceilings.activeceilings[i])
                 .tag
-                == line.get(&g.world.level).tag as i32
+                == line.get(&g.world.level).tag
             && g.world
                 .thinkers
                 .ceiling(g.world.ceilings.activeceilings[i])

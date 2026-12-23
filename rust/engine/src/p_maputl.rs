@@ -133,7 +133,7 @@ pub struct LineOpening {
 pub fn P_LineOpening(level: &PSetupState, mu: &mut PMaputlState, linedef: LineRef) -> LineOpening {
     let open = &mut mu.opening;
     let line = linedef.get(level);
-    if line.sidenum[1] as i32 == -1 {
+    if line.sidenum[1].is_none() {
         open.range = Fixed(0);
         return *open;
     }
@@ -260,7 +260,7 @@ pub fn P_BlockLinesIterator(
         .unwrap_or(-1) as i32;
     let mut list = offset as usize;
     while g.world.level.blockmaplump.get(list).copied().unwrap_or(-1) != -1 {
-        ld = LineRef(((g.world.level.blockmaplump[list]) as usize) as i64);
+        ld = LineRef((g.world.level.blockmaplump[list]) as usize);
         if ld.get(&g.world.level).validcount != g.world.level.validcount {
             ld.get_mut(&mut g.world.level).validcount = g.world.level.validcount;
             if !func(g, ld) {
@@ -518,11 +518,11 @@ fn InterceptsOverrun(g: &mut Sim, num_intercepts: i32, intercept: intercept_t) {
     InterceptsMemoryOverrun(
         g,
         location + 8,
-        (if intercept.isaline {
-            intercept.d.line.0
+        if intercept.isaline {
+            intercept.d.line.0 as i32
         } else {
-            intercept.d.thing.0 as i64
-        }) as i32,
+            intercept.d.thing.0 as i32
+        },
     );
 }
 pub fn P_PathTraverse(

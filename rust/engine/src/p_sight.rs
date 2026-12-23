@@ -67,16 +67,16 @@ fn intercept_vector(v2: divline_t, v1: divline_t) -> Fixed {
 
 impl SightTrace {
     /// False if a line of subsector `num` blocks the sight.
-    fn cross_subsector(&mut self, level: &mut PSetupState, num: i32) -> bool {
+    fn cross_subsector(&mut self, level: &mut PSetupState, num: usize) -> bool {
         assert!(
             num < level.numsubsectors,
             "P_CrossSubsector: ss {num} with numss = {}",
             level.numsubsectors
         );
-        let sub = SubsectorRef(num as i64);
+        let sub = SubsectorRef(num);
         let first = sub.get(level).firstline as usize;
         for i in 0..sub.get(level).numlines as usize {
-            let seg = SegRef((first + i) as i64);
+            let seg = SegRef(first + i);
             let line = seg.get(level).linedef;
             if line.get(level).validcount == self.validcount {
                 continue;
@@ -99,9 +99,7 @@ impl SightTrace {
             {
                 continue;
             }
-            if line.get(level).backsector.is_none()
-                || line.get(level).flags as i32 & ML_TWOSIDED == 0
-            {
+            if line.get(level).backsector.is_none() || line.get(level).flags & ML_TWOSIDED == 0 {
                 return false;
             }
             let front = seg.get(level).frontsector.get(level);
@@ -136,7 +134,7 @@ impl SightTrace {
             } else {
                 bspnum & !NF_SUBSECTOR
             };
-            return self.cross_subsector(level, num);
+            return self.cross_subsector(level, num as usize);
         }
         let bsp = level.nodes[bspnum as usize];
         let partition = divline_t {
@@ -165,10 +163,10 @@ pub fn P_CheckSight(g: &mut Sim, t1: MobjRef, t2: MobjRef) -> bool {
     let target = g.world.thinkers.mobj(t2);
 
     // The REJECT lump rules out most sector pairs.
-    let s1 = looker.subsector.get(&g.world.level).sector.0 as i32;
-    let s2 = target.subsector.get(&g.world.level).sector.0 as i32;
+    let s1 = looker.subsector.get(&g.world.level).sector.0;
+    let s2 = target.subsector.get(&g.world.level).sector.0;
     let pnum = s1 * g.world.level.numsectors + s2;
-    let reject = g.world.level.rejectmatrix.get((pnum >> 3) as usize);
+    let reject = g.world.level.rejectmatrix.get(pnum >> 3);
     if reject.copied().unwrap_or(0) as i32 & (1 << (pnum & 7)) != 0 {
         return false;
     }

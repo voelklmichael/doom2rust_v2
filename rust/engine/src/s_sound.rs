@@ -23,7 +23,7 @@ pub fn S_Init(g: &mut GameState, sfxVolume_0: i32, musicVolume_0: i32) {
             origin: SoundOrigin::None,
             handle: 0
         };
-        SND_CHANNELS as usize
+        SND_CHANNELS
     ];
     g.s_sound.mus_paused = false;
     for sfx in g.sounds.S_sfx.iter_mut().take(NUMSFX as usize).skip(1) {
@@ -35,20 +35,20 @@ pub fn S_Init(g: &mut GameState, sfxVolume_0: i32, musicVolume_0: i32) {
 pub fn S_Shutdown(_g: &mut GameState) {
     I_ShutdownMusic();
 }
-fn S_StopChannel(g: &mut Sim, cnum: i32) {
-    let c = g.s_sound.channels[cnum as usize];
+fn S_StopChannel(g: &mut Sim, cnum: usize) {
+    let c = g.s_sound.channels[cnum];
     if let Some(sfx) = c.sfxinfo {
         if I_SoundIsPlaying(g, c.handle) {
             I_StopSound(g, c.handle);
         }
         g.sounds.S_sfx[sfx].usefulness -= 1;
-        g.s_sound.channels[cnum as usize].sfxinfo = None;
+        g.s_sound.channels[cnum].sfxinfo = None;
     }
 }
 pub fn S_Start(g: &mut GameState) {
-    let mnum: i32;
+    let mnum: usize;
     for cnum in 0..SND_CHANNELS {
-        if g.s_sound.channels[cnum as usize].sfxinfo.is_some() {
+        if g.s_sound.channels[cnum].sfxinfo.is_some() {
             S_StopChannel(&mut g.sim(), cnum);
         }
     }
@@ -56,31 +56,31 @@ pub fn S_Start(g: &mut GameState) {
     if g.doomstat.gamemode == commercial {
         mnum = mus_runnin + g.rules.gamemap - 1;
     } else {
-        let spmus: [i32; 9] = [
+        let spmus: [usize; 9] = [
             mus_e3m4, mus_e3m2, mus_e3m3, mus_e1m5, mus_e2m7, mus_e2m4, mus_e2m6, mus_e2m5,
             mus_e1m9,
         ];
         if g.rules.gameepisode < 4 {
             mnum = mus_e1m1 + (g.rules.gameepisode - 1) * 9 + g.rules.gamemap - 1;
         } else {
-            mnum = spmus[(g.rules.gamemap - 1) as usize];
+            mnum = spmus[g.rules.gamemap - 1];
         }
     }
     S_ChangeMusic(g, mnum, true);
 }
 pub fn S_StopSound(g: &mut Sim, origin: SoundOrigin) {
     for cnum in 0..SND_CHANNELS {
-        let c = g.s_sound.channels[cnum as usize];
+        let c = g.s_sound.channels[cnum];
         if c.sfxinfo.is_some() && c.origin == origin {
             S_StopChannel(g, cnum);
             break;
         }
     }
 }
-fn S_GetChannel(g: &mut Sim, origin: SoundOrigin, sfxinfo: usize) -> i32 {
+fn S_GetChannel(g: &mut Sim, origin: SoundOrigin, sfxinfo: usize) -> Option<usize> {
     let mut cnum = 0;
     while cnum < SND_CHANNELS {
-        let c = g.s_sound.channels[cnum as usize];
+        let c = g.s_sound.channels[cnum];
         if c.sfxinfo.is_none() {
             break;
         }
@@ -94,7 +94,7 @@ fn S_GetChannel(g: &mut Sim, origin: SoundOrigin, sfxinfo: usize) -> i32 {
     if cnum == SND_CHANNELS {
         cnum = 0;
         while cnum < SND_CHANNELS {
-            let prio = g.sounds.S_sfx[g.s_sound.channels[cnum as usize]
+            let prio = g.sounds.S_sfx[g.s_sound.channels[cnum]
                 .sfxinfo
                 .expect("all channels are in use")]
             .priority;
@@ -104,15 +104,15 @@ fn S_GetChannel(g: &mut Sim, origin: SoundOrigin, sfxinfo: usize) -> i32 {
             cnum += 1;
         }
         if cnum == SND_CHANNELS {
-            return -1;
+            return None;
         } else {
             S_StopChannel(g, cnum);
         }
     }
-    let c = &mut g.s_sound.channels[cnum as usize];
+    let c = &mut g.s_sound.channels[cnum];
     c.sfxinfo = Some(sfxinfo);
     c.origin = origin;
-    cnum
+    Some(cnum)
 }
 fn S_AdjustSoundParams(
     g: &mut Sim,
@@ -170,7 +170,7 @@ impl SoundOrigin {
         }
     }
     pub fn sector(sec: SectorRef) -> SoundOrigin {
-        SoundOrigin::Sector(sec.0 as usize)
+        SoundOrigin::Sector(sec.0)
     }
 }
 fn origin_xy(g: &Sim, o: SoundOrigin) -> (Fixed, Fixed) {
@@ -229,10 +229,9 @@ pub fn S_StartSound(g: &mut Sim, origin: SoundOrigin, sfx_id: sfxenum_t) {
         sep = NORM_SEP;
     }
     S_StopSound(g, origin);
-    let cnum = S_GetChannel(g, origin, sfx);
-    if cnum < 0 {
+    let Some(cnum) = S_GetChannel(g, origin, sfx) else {
         return;
-    }
+    };
     let old_usefulness = g.sounds.S_sfx[sfx].usefulness;
     g.sounds.S_sfx[sfx].usefulness += 1;
     if old_usefulness < 0 {
@@ -242,7 +241,7 @@ pub fn S_StartSound(g: &mut Sim, origin: SoundOrigin, sfx_id: sfxenum_t) {
         g.sounds.S_sfx[sfx].lumpnum = I_GetSfxLumpNum(g, sfx);
     }
     let h = I_StartSound(g, sfx, cnum, volume, sep);
-    g.s_sound.channels[cnum as usize].handle = h;
+    g.s_sound.channels[cnum].handle = h;
 }
 pub fn S_PauseSound(g: &mut GameState) {
     if g.s_sound.mus_playing.is_some() && !g.s_sound.mus_paused {
@@ -259,7 +258,7 @@ pub fn S_ResumeSound(g: &mut GameState) {
 pub fn S_UpdateSounds(g: &mut GameState, listener_ref: MobjRef) {
     let listener = listener_ref;
     for cnum in 0..SND_CHANNELS {
-        let c = g.s_sound.channels[cnum as usize];
+        let c = g.s_sound.channels[cnum];
         let sfx = match c.sfxinfo {
             Some(s) => s,
             None => continue,
@@ -308,11 +307,11 @@ pub fn S_SetSfxVolume(g: &mut GameState, volume: i32) {
     }
     g.s_sound.snd_SfxVolume = volume;
 }
-pub fn S_StartMusic<T: AsSim>(game: &mut T, m_id: i32) {
+pub fn S_StartMusic<T: AsSim>(game: &mut T, m_id: usize) {
     let g = &mut game.sim();
     S_ChangeMusic(g, m_id, false);
 }
-pub fn S_ChangeMusic<T: AsSim>(game: &mut T, mut musicnum: i32, looping: bool) {
+pub fn S_ChangeMusic<T: AsSim>(game: &mut T, mut musicnum: usize, looping: bool) {
     let g = &mut game.sim();
     if musicnum == mus_intro
         && (crate::i_sound::SND_MUSICDEVICE == SNDDEVICE_ADLIB as i32
@@ -320,10 +319,10 @@ pub fn S_ChangeMusic<T: AsSim>(game: &mut T, mut musicnum: i32, looping: bool) {
     {
         musicnum = mus_introa;
     }
-    if musicnum <= mus_None || musicnum >= NUMMUSIC {
+    if musicnum == mus_None || musicnum >= NUMMUSIC {
         panic!("Bad music number {}", musicnum);
     }
-    let music = musicnum as usize;
+    let music = musicnum;
     if g.s_sound.mus_playing == Some(music) {
         return;
     }
@@ -372,4 +371,4 @@ impl SSoundState {
     }
 }
 
-pub const SND_CHANNELS: i32 = 8;
+pub const SND_CHANNELS: usize = 8;

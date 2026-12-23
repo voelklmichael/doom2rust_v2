@@ -18,7 +18,6 @@ use crate::i_video::IVideoState;
 use crate::info::InfoState;
 use crate::m_controls::MControlsState;
 use crate::m_random::MRandomState;
-use crate::p_saveg::PSavegState;
 use crate::r_data::RDataState;
 use crate::s_sound::SSoundState;
 use crate::sounds::SoundsState;
@@ -43,7 +42,6 @@ pub struct GameState {
     pub dummy: DummyState,
     pub i_input: IInputState,
     pub i_sound: ISoundState,
-    pub p_saveg: PSavegState,
     pub i_timer: ITimerState,
     pub m_controls: MControlsState,
     pub d_loop: DLoopState,
@@ -90,7 +88,6 @@ impl GameState {
             dummy: DummyState::new(),
             i_input: IInputState::new(),
             i_sound: ISoundState::new(),
-            p_saveg: PSavegState::new(),
             i_timer: ITimerState::new(),
             m_controls: MControlsState::new(),
             d_loop: DLoopState::new(),

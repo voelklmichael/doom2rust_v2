@@ -26,11 +26,11 @@ use crate::types::*;
 use crate::w_wad::W_Patch;
 
 use crate::game::GameState;
-use crate::p_saveg::P_SaveGameFile;
 use crate::p_setup::P_Init;
 use crate::r_draw::{R_DrawViewBorder, R_FillBackScreen};
 use crate::r_main::{R_ExecuteSetViewSize, R_Init, R_RenderPlayerView};
 use crate::s_sound::{S_Init, S_StartMusic, S_UpdateSounds};
+use crate::savegame::P_SaveGameFile;
 use crate::st_stuff::{ST_Drawer, ST_Init};
 use crate::v_video::{
     V_DrawMouseSpeedBox, V_DrawPatch, V_DrawPatchDirect, V_Init, V_RestoreBuffer,
@@ -628,8 +628,7 @@ pub fn D_DoomMain(g: &mut GameState) {
         D_DoomLoop(g);
         return;
     }
-    if g.d_main.startloadgame >= 0 {
-        let slot = g.d_main.startloadgame;
+    if let Ok(slot) = usize::try_from(g.d_main.startloadgame) {
         let savefile = P_SaveGameFile(&mut g.sim(), slot);
         G_LoadGame(g, &savefile);
     }
@@ -661,8 +660,8 @@ pub struct DMainState {
     pub respawnparm: bool,
     pub fastparm: bool,
     pub startskill: skill_t,
-    pub startepisode: i32,
-    pub startmap: i32,
+    pub startepisode: usize,
+    pub startmap: usize,
     pub autostart: bool,
     pub startloadgame: i32,
     pub advancedemo: bool,

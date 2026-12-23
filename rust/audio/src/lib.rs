@@ -48,7 +48,7 @@ impl Audio {
     }
 
     /// Is the effect started on `channel` still playing?
-    pub fn sfx_playing(&self, channel: i32) -> bool {
+    pub fn sfx_playing(&self, channel: usize) -> bool {
         self.sfx.playing(channel)
     }
 

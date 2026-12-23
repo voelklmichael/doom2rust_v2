@@ -142,11 +142,11 @@ fn check_line(g: &mut Sim, clip: &mut Clip, ld: LineRef) -> bool {
         return false;
     }
     if g.world.thinkers.mobj(clip.thing).flags & MF_MISSILE == 0 {
-        if ld.get(&g.world.level).flags as i32 & ML_BLOCKING != 0 {
+        if ld.get(&g.world.level).flags & ML_BLOCKING != 0 {
             return false;
         }
         if g.world.thinkers.mobj(clip.thing).player.is_none()
-            && ld.get(&g.world.level).flags as i32 & ML_BLOCKMONSTERS != 0
+            && ld.get(&g.world.level).flags & ML_BLOCKMONSTERS != 0
         {
             return false;
         }
@@ -236,21 +236,19 @@ fn check_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
                     .thinkers
                     .mobj(g.world.thinkers.mobj(clip.thing).target)
                     .type_0
-                    == MT_KNIGHT as i32 as u32
-                    && g.world.thinkers.mobj(thing).type_0 == MT_BRUISER as i32 as u32
+                    == MT_KNIGHT
+                    && g.world.thinkers.mobj(thing).type_0 == MT_BRUISER
                 || g.world
                     .thinkers
                     .mobj(g.world.thinkers.mobj(clip.thing).target)
                     .type_0
-                    == MT_BRUISER as i32 as u32
-                    && g.world.thinkers.mobj(thing).type_0 == MT_KNIGHT as i32 as u32)
+                    == MT_BRUISER
+                    && g.world.thinkers.mobj(thing).type_0 == MT_KNIGHT)
         {
             if thing == g.world.thinkers.mobj(clip.thing).target {
                 return true;
             }
-            if g.world.thinkers.mobj(thing).type_0 != MT_PLAYER as i32 as u32
-                && deh_species_infighting == 0
-            {
+            if g.world.thinkers.mobj(thing).type_0 != MT_PLAYER && deh_species_infighting == 0 {
                 return false;
             }
         }
@@ -473,7 +471,7 @@ impl SlideMove {
             panic!("PTR_SlideTraverse: not a line?");
         }
         let li: LineRef = in_0.d.line;
-        if li.get(&g.world.level).flags as i32 & ML_TWOSIDED == 0 {
+        if li.get(&g.world.level).flags & ML_TWOSIDED == 0 {
             if P_PointOnLineSide(
                 &g.world.level,
                 g.world.thinkers.mobj(self.mo).x,
@@ -642,7 +640,7 @@ impl Aim {
     fn traverse(&mut self, g: &mut Sim, in_0: intercept_t) -> bool {
         if in_0.isaline {
             let li = in_0.d.line;
-            if li.get(&g.world.level).flags as i32 & ML_TWOSIDED == 0 {
+            if li.get(&g.world.level).flags & ML_TWOSIDED == 0 {
                 return false;
             }
             let open = P_LineOpening(&g.world.level, &mut g.world.traversal, li);
@@ -733,8 +731,7 @@ impl Shot {
             if li.get(&g.world.level).special != 0 {
                 P_ShootSpecialLine(g, self.shooter, li);
             }
-            if li.get(&g.world.level).flags as i32 & ML_TWOSIDED != 0
-                && !self.blocked_by(g, li, in_0.frac)
+            if li.get(&g.world.level).flags & ML_TWOSIDED != 0 && !self.blocked_by(g, li, in_0.frac)
             {
                 return true;
             }
@@ -742,13 +739,13 @@ impl Shot {
             let (x, y, z) = self.point(g, frac);
             let line = li.get(&g.world.level);
             let front = line.frontsector.get(&g.world.level);
-            if front.ceilingpic as i32 == g.sky.skyflatnum {
+            if front.ceilingpic == g.sky.skyflatnum {
                 // no puffs on the sky
                 if z > front.ceilingheight {
                     return false;
                 }
                 if !line.backsector.is_none()
-                    && line.backsector.get(&g.world.level).ceilingpic as i32 == g.sky.skyflatnum
+                    && line.backsector.get(&g.world.level).ceilingpic == g.sky.skyflatnum
                 {
                     return false;
                 }
@@ -890,8 +887,8 @@ fn radius_attack_thing(
     if g.world.thinkers.mobj(thing).flags & MF_SHOOTABLE == 0 {
         return true;
     }
-    if g.world.thinkers.mobj(thing).type_0 == MT_CYBORG as i32 as u32
-        || g.world.thinkers.mobj(thing).type_0 == MT_SPIDER as i32 as u32
+    if g.world.thinkers.mobj(thing).type_0 == MT_CYBORG
+        || g.world.thinkers.mobj(thing).type_0 == MT_SPIDER
     {
         return true;
     }
@@ -986,7 +983,7 @@ fn SpechitOverrun(g: &mut Sim, clip: &mut Clip, ld: LineRef) {
     if g.world.movement.baseaddr == 0_u32 {
         g.world.movement.baseaddr = DEFAULT_SPECHIT_MAGIC as u32;
     }
-    let addr: u32 = (g.world.movement.baseaddr as i64 + ld.0 * 0x3e_i64) as u32;
+    let addr: u32 = (g.world.movement.baseaddr as i64 + ld.0 as i64 * 0x3e) as u32;
     match clip.numspechit {
         9..=12 => {
             clip.bbox[(clip.numspechit - 9) as usize] = Fixed((addr) as i32);

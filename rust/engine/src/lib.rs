@@ -65,7 +65,6 @@ mod p_maputl;
 mod p_mobj;
 mod p_plats;
 mod p_pspr;
-mod p_saveg;
 mod p_setup;
 mod p_sight;
 mod p_spec;
@@ -87,6 +86,7 @@ mod requests;
 mod roster;
 mod rules;
 mod s_sound;
+mod savegame;
 mod sha1;
 mod sim;
 mod sounds;
@@ -110,8 +110,8 @@ pub use types::{
 };
 /// Constants the front ends need to fill in a [`Config`] and to feed input.
 pub use types::{
-    skill_t, DOOMGENERIC_RESX, DOOMGENERIC_RESY, KEY_DOWNARROW, KEY_ESCAPE, KEY_F1, KEY_F10,
-    KEY_F11, KEY_F12, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_FIRE,
-    KEY_LEFTARROW, KEY_RALT, KEY_RCTRL, KEY_RIGHTARROW, KEY_RSHIFT, KEY_STRAFE_L, KEY_STRAFE_R,
-    KEY_TAB, KEY_UPARROW, KEY_USE,
+    skill_t, DOOMGENERIC_RESX, DOOMGENERIC_RESY, KEY_BACKSPACE, KEY_DOWNARROW, KEY_ENTER,
+    KEY_ESCAPE, KEY_F1, KEY_F10, KEY_F11, KEY_F12, KEY_F2, KEY_F3, KEY_F4, KEY_F5, KEY_F6, KEY_F7,
+    KEY_F8, KEY_F9, KEY_FIRE, KEY_LEFTARROW, KEY_RALT, KEY_RCTRL, KEY_RIGHTARROW, KEY_RSHIFT,
+    KEY_STRAFE_L, KEY_STRAFE_R, KEY_TAB, KEY_UPARROW, KEY_USE,
 };

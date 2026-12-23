@@ -71,25 +71,25 @@ pub fn P_StartButton(g: &mut Sim, line: LineRef, w: bwhere_e, texture: i32, time
 pub fn P_ChangeSwitchTexture(g: &mut Sim, line: LineRef, useAgain: i32) {
     let mut sound: sfxenum_t;
     if useAgain == 0 {
-        line.get_mut(&mut g.world.level).special = 0_i16;
+        line.get_mut(&mut g.world.level).special = 0;
     }
     let texTop: i32 = g.world.level.sides[{
-        let __s = line.get(&g.world.level).sidenum[0] as usize;
+        let __s = line.get(&g.world.level).side(0);
         __s
     }]
     .toptexture as i32;
     let texMid: i32 = g.world.level.sides[{
-        let __s = line.get(&g.world.level).sidenum[0] as usize;
+        let __s = line.get(&g.world.level).side(0);
         __s
     }]
     .midtexture as i32;
     let texBot: i32 = g.world.level.sides[{
-        let __s = line.get(&g.world.level).sidenum[0] as usize;
+        let __s = line.get(&g.world.level).side(0);
         __s
     }]
     .bottomtexture as i32;
     sound = sfx_swtchn;
-    if line.get(&g.world.level).special as i32 == 11 {
+    if line.get(&g.world.level).special == 11 {
         sound = sfx_swtchx;
     }
     for i in 0..g.world.switches.numswitches * 2 {
@@ -99,7 +99,7 @@ pub fn P_ChangeSwitchTexture(g: &mut Sim, line: LineRef, useAgain: i32) {
                 S_StartSound(g, __a0, sound);
             };
             {
-                let __s = line.get(&g.world.level).sidenum[0] as usize;
+                let __s = line.get(&g.world.level).side(0);
                 let __v = g.world.switches.switchlist[(i ^ 1) as usize] as i16;
                 g.world.level.sides[__s].toptexture = __v;
             }
@@ -116,7 +116,7 @@ pub fn P_ChangeSwitchTexture(g: &mut Sim, line: LineRef, useAgain: i32) {
                 S_StartSound(g, __a0, sound);
             };
             {
-                let __s = line.get(&g.world.level).sidenum[0] as usize;
+                let __s = line.get(&g.world.level).side(0);
                 let __v = g.world.switches.switchlist[(i ^ 1) as usize] as i16;
                 g.world.level.sides[__s].midtexture = __v;
             }
@@ -133,7 +133,7 @@ pub fn P_ChangeSwitchTexture(g: &mut Sim, line: LineRef, useAgain: i32) {
                 S_StartSound(g, __a0, sound);
             };
             {
-                let __s = line.get(&g.world.level).sidenum[0] as usize;
+                let __s = line.get(&g.world.level).side(0);
                 let __v = g.world.switches.switchlist[(i ^ 1) as usize] as i16;
                 g.world.level.sides[__s].bottomtexture = __v;
             }
@@ -149,17 +149,17 @@ pub fn P_ChangeSwitchTexture(g: &mut Sim, line: LineRef, useAgain: i32) {
 }
 pub fn P_UseSpecialLine(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -> bool {
     if side != 0 {
-        match line.get(&g.world.level).special as i32 {
+        match line.get(&g.world.level).special {
             124 => {}
             _ => return false,
         }
     }
     if g.world.thinkers.mobj(thing).player.is_none() {
-        if line.get(&g.world.level).flags as i32 & ML_SECRET != 0 {
+        if line.get(&g.world.level).flags & ML_SECRET != 0 {
             return false;
         }
         let mut current_block_6: u64;
-        match line.get(&g.world.level).special as i32 {
+        match line.get(&g.world.level).special {
             1 => {
                 current_block_6 = 3640593987805443782;
             }
@@ -180,7 +180,7 @@ pub fn P_UseSpecialLine(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -
         if current_block_6 == 4277766904657099408 {}
     }
     let mut current_block_108: u64;
-    match line.get(&g.world.level).special as i32 {
+    match line.get(&g.world.level).special {
         1 => {
             current_block_108 = 17936095999271763517;
         }

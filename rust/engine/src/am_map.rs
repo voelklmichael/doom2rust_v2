@@ -8,8 +8,6 @@ use crate::w_wad::{PatchH, W_Patch};
 use crate::game::GameState;
 use crate::st_stuff::ST_Responder;
 use crate::v_video::V_DrawPatch;
-pub const AM_MSGENTERED: i32 = AM_MSGHEADER | ('e' as i32) << 8;
-pub const AM_MSGEXITED: i32 = AM_MSGHEADER | ('x' as i32) << 8;
 pub const THINTRIANGLE_GUY: [mline_t; 3] = [
     mline_t {
         a: mpoint_t {
@@ -94,15 +92,15 @@ pub fn AM_findMinMaxBoundaries(g: &mut Overlay) {
     g.ui.automap.max_y = Fixed(-INT_MAX);
     g.ui.automap.max_x = g.ui.automap.max_y;
     for i in 0..g.world.level.numvertexes {
-        if g.world.level.vertexes[(i) as usize].x < g.ui.automap.min_x {
-            g.ui.automap.min_x = g.world.level.vertexes[(i) as usize].x;
-        } else if g.world.level.vertexes[(i) as usize].x > g.ui.automap.max_x {
-            g.ui.automap.max_x = g.world.level.vertexes[(i) as usize].x;
+        if g.world.level.vertexes[i].x < g.ui.automap.min_x {
+            g.ui.automap.min_x = g.world.level.vertexes[i].x;
+        } else if g.world.level.vertexes[i].x > g.ui.automap.max_x {
+            g.ui.automap.max_x = g.world.level.vertexes[i].x;
         }
-        if g.world.level.vertexes[(i) as usize].y < g.ui.automap.min_y {
-            g.ui.automap.min_y = g.world.level.vertexes[(i) as usize].y;
-        } else if g.world.level.vertexes[(i) as usize].y > g.ui.automap.max_y {
-            g.ui.automap.max_y = g.world.level.vertexes[(i) as usize].y;
+        if g.world.level.vertexes[i].y < g.ui.automap.min_y {
+            g.ui.automap.min_y = g.world.level.vertexes[i].y;
+        } else if g.world.level.vertexes[i].y > g.ui.automap.max_y {
+            g.ui.automap.max_y = g.world.level.vertexes[i].y;
         }
     }
     g.ui.automap.max_w = g.ui.automap.max_x - g.ui.automap.min_x;
@@ -135,13 +133,7 @@ pub fn AM_changeWindowLoc(g: &mut Overlay) {
     g.ui.automap.m_y2 = g.ui.automap.m_y + g.ui.automap.m_h;
 }
 pub fn AM_initVariables(g: &mut GameState) {
-    let st_notify: event_t = event_t {
-        type_0: ev_keyup,
-        data1: AM_MSGENTERED,
-        data2: 0,
-        data3: 0,
-        data4: 0,
-    };
+    let st_notify = Event::AutomapEntered;
     g.ui.automap.automapactive = true;
     g.ui.automap.f_oldloc.x = Fixed(INT_MAX);
     g.ui.automap.amclock = 0;
@@ -210,13 +202,9 @@ pub fn AM_LevelInit(g: &mut Overlay) {
     g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
 }
 pub fn AM_Stop(g: &mut GameState) {
-    let st_notify: event_t = event_t {
-        type_0: ev_keydown,
-        data1: ev_keyup as i32,
-        data2: AM_MSGEXITED,
-        data3: 0,
-        data4: 0,
-    };
+    // Vanilla fills this event's fields in the wrong order: the status bar sees a key press
+    // (which breaks off half-typed cheats) and never learns that the automap closed.
+    let st_notify = Event::KeyDown { key: 0, typed: 0 };
     g.ui.automap.automapactive = false;
     ST_Responder(g, &st_notify);
     g.ui.automap.stopped = true;
@@ -226,11 +214,9 @@ pub fn AM_Start(g: &mut GameState) {
         AM_Stop(g);
     }
     g.ui.automap.stopped = false;
-    if g.ui.automap.lastlevel != g.rules.gamemap || g.ui.automap.lastepisode != g.rules.gameepisode
-    {
+    if g.ui.automap.lastlevel != Some((g.rules.gameepisode, g.rules.gamemap)) {
         AM_LevelInit(&mut g.overlay());
-        g.ui.automap.lastlevel = g.rules.gamemap;
-        g.ui.automap.lastepisode = g.rules.gameepisode;
+        g.ui.automap.lastlevel = Some((g.rules.gameepisode, g.rules.gamemap));
     }
     AM_initVariables(g);
     AM_loadPics(&mut g.overlay());
@@ -245,19 +231,23 @@ pub fn AM_maxOutWindowScale(g: &mut Overlay) {
     g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
     AM_activateNewScale(g);
 }
-pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
+pub fn AM_Responder(g: &mut GameState, ev: &Event) -> bool {
     let mut rc: bool;
-    let key: i32;
     rc = false;
     if !g.ui.automap.automapactive {
-        if ev.type_0 == ev_keydown && ev.data1 == crate::m_controls::KEY_MAP_TOGGLE {
+        if matches!(
+            *ev,
+            Event::KeyDown {
+                key: crate::m_controls::KEY_MAP_TOGGLE,
+                ..
+            }
+        ) {
             AM_Start(g);
             g.g_game.viewactive = false;
             rc = true;
         }
-    } else if ev.type_0 == ev_keydown {
+    } else if let Event::KeyDown { key, typed } = *ev {
         rc = true;
-        key = ev.data1;
         if key == crate::m_controls::KEY_MAP_EAST {
             if g.ui.automap.followplayer == 0 {
                 g.ui.automap.m_paninc.x = (Fixed(4) << 16) * g.ui.automap.scale_ftom;
@@ -326,13 +316,12 @@ pub fn AM_Responder(g: &mut GameState, ev: &event_t) -> bool {
         } else {
             rc = false;
         }
-        if g.rules.deathmatch == 0 && cht_CheckCheat(&mut g.ui.automap.cheat_amap, ev.data2 as i8) {
+        if g.rules.deathmatch == 0 && cht_CheckCheat(&mut g.ui.automap.cheat_amap, typed) {
             rc = false;
             g.ui.automap.cheating = (g.ui.automap.cheating + 1) % 3;
         }
-    } else if ev.type_0 == ev_keyup {
+    } else if let Event::KeyUp { key } = *ev {
         rc = false;
-        key = ev.data1;
         if key == crate::m_controls::KEY_MAP_EAST || key == crate::m_controls::KEY_MAP_WEST {
             if g.ui.automap.followplayer == 0 {
                 g.ui.automap.m_paninc.x = Fixed(0);
@@ -713,24 +702,20 @@ pub fn AM_drawWalls(g: &mut Overlay) {
         },
     };
     for i in 0..g.world.level.numlines {
-        l.a.x = (g.world.level.lines[(i) as usize].v1).get(&g.world.level).x;
-        l.a.y = (g.world.level.lines[(i) as usize].v1).get(&g.world.level).y;
-        l.b.x = (g.world.level.lines[(i) as usize].v2).get(&g.world.level).x;
-        l.b.y = (g.world.level.lines[(i) as usize].v2).get(&g.world.level).y;
-        if g.ui.automap.cheating != 0
-            || g.world.level.lines[(i) as usize].flags as i32 & ML_MAPPED != 0
-        {
-            if !(g.world.level.lines[(i) as usize].flags as i32 & LINE_NEVERSEE != 0
-                && g.ui.automap.cheating == 0)
-            {
-                if g.world.level.lines[(i) as usize].backsector.is_none() {
+        l.a.x = (g.world.level.lines[i].v1).get(&g.world.level).x;
+        l.a.y = (g.world.level.lines[i].v1).get(&g.world.level).y;
+        l.b.x = (g.world.level.lines[i].v2).get(&g.world.level).x;
+        l.b.y = (g.world.level.lines[i].v2).get(&g.world.level).y;
+        if g.ui.automap.cheating != 0 || g.world.level.lines[i].flags & ML_MAPPED != 0 {
+            if !(g.world.level.lines[i].flags & LINE_NEVERSEE != 0 && g.ui.automap.cheating == 0) {
+                if g.world.level.lines[i].backsector.is_none() {
                     {
                         let __a1 = WALLCOLORS + g.ui.automap.lightlev;
                         AM_drawMline(g, &l, __a1);
                     };
-                } else if g.world.level.lines[(i) as usize].special as i32 == 39 {
+                } else if g.world.level.lines[i].special == 39 {
                     AM_drawMline(g, &l, WALLCOLORS + WALLRANGE / 2);
-                } else if g.world.level.lines[(i) as usize].flags as i32 & ML_SECRET != 0 {
+                } else if g.world.level.lines[i].flags & ML_SECRET != 0 {
                     if g.ui.automap.cheating != 0 {
                         {
                             let __a1 = SECRETWALLCOLORS + g.ui.automap.lightlev;
@@ -742,10 +727,10 @@ pub fn AM_drawWalls(g: &mut Overlay) {
                             AM_drawMline(g, &l, __a1);
                         };
                     }
-                } else if (g.world.level.lines[(i) as usize].backsector)
+                } else if (g.world.level.lines[i].backsector)
                     .get(&g.world.level)
                     .floorheight
-                    != (g.world.level.lines[(i) as usize].frontsector)
+                    != (g.world.level.lines[i].frontsector)
                         .get(&g.world.level)
                         .floorheight
                 {
@@ -753,10 +738,10 @@ pub fn AM_drawWalls(g: &mut Overlay) {
                         let __a1 = FDWALLCOLORS + g.ui.automap.lightlev;
                         AM_drawMline(g, &l, __a1);
                     };
-                } else if (g.world.level.lines[(i) as usize].backsector)
+                } else if (g.world.level.lines[i].backsector)
                     .get(&g.world.level)
                     .ceilingheight
-                    != (g.world.level.lines[(i) as usize].frontsector)
+                    != (g.world.level.lines[i].frontsector)
                         .get(&g.world.level)
                         .ceilingheight
                 {
@@ -772,7 +757,7 @@ pub fn AM_drawWalls(g: &mut Overlay) {
                 }
             }
         } else if g.world.roster.players[g.ui.automap.plr].powers[pw_allmap] != 0
-            && g.world.level.lines[(i) as usize].flags as i32 & LINE_NEVERSEE == 0
+            && g.world.level.lines[i].flags & LINE_NEVERSEE == 0
         {
             AM_drawMline(g, &l, GRAYS + 3);
         }
@@ -904,7 +889,7 @@ pub fn AM_drawPlayers(g: &mut GameState) {
 pub fn AM_drawThings(g: &mut Overlay, colors: i32) {
     let mut t: MobjRef;
     for i in 0..g.world.level.numsectors {
-        t = g.world.level.sectors[(i) as usize].thinglist;
+        t = g.world.level.sectors[i].thinglist;
         while !t.is_none() {
             let thintriangle_guy = THINTRIANGLE_GUY;
             {
@@ -991,8 +976,8 @@ pub struct AmMapState {
     #[deprecated(note = "C compatibility: leftover debug counter of am_map.c")]
     fuck: i32,
     bigstate: i32,
-    lastepisode: i32,
-    lastlevel: i32,
+    /// Episode and map the map view was last set up for.
+    lastlevel: Option<(usize, usize)>,
 
     cheating: i32,
     grid: i32,
@@ -1045,8 +1030,7 @@ impl AmMapState {
         Self {
             fuck: 0,
             bigstate: 0,
-            lastepisode: -1,
-            lastlevel: -1,
+            lastlevel: None,
 
             cheating: 0,
             grid: 0,

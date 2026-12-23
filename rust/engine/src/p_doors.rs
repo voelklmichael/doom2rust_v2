@@ -142,7 +142,7 @@ pub fn EV_DoLockedDoor(g: &mut Sim, line: LineRef, type_0: vldoor_e, thing: Mobj
     if p.is_none() {
         return 0;
     }
-    match line.get(&g.world.level).special as i32 {
+    match line.get(&g.world.level).special {
         99 | 133 => {
             if p.is_none() {
                 return 0;
@@ -187,18 +187,18 @@ pub fn EV_DoLockedDoor(g: &mut Sim, line: LineRef, type_0: vldoor_e, thing: Mobj
     EV_DoDoor(g, line, type_0)
 }
 pub fn EV_DoDoor(g: &mut Sim, line: LineRef, type_0: vldoor_e) -> i32 {
-    let mut secnum: i32;
+    let mut secnum: Option<SectorRef>;
     let mut rtn: i32;
     let mut sec: SectorRef;
     let mut door: SpecialRef;
-    secnum = -1;
+    secnum = None;
     rtn = 0;
     loop {
         secnum = P_FindSectorFromLineTag(g, line, secnum);
-        if secnum < 0 {
+        let Some(found) = secnum else {
             break;
-        }
-        sec = SectorRef(secnum as i64);
+        };
+        sec = found;
         if !sec.get(&g.world.level).specialdata.is_none() {
             continue;
         }
@@ -275,7 +275,7 @@ pub fn EV_VerticalDoor(g: &mut Sim, line: LineRef, thing: MobjRef) {
 
     let side: i32 = 0;
     let player: PlayerRef = g.world.thinkers.mobj(thing).player;
-    match line.get(&g.world.level).special as i32 {
+    match line.get(&g.world.level).special {
         26 | 32 => {
             if player.is_none() {
                 return;
@@ -317,12 +317,11 @@ pub fn EV_VerticalDoor(g: &mut Sim, line: LineRef, thing: MobjRef) {
         }
         _ => {}
     }
-    let sec: SectorRef = g.world.level.sides
-        [(line.get(&g.world.level).sidenum[(side ^ 1) as usize]) as usize]
-        .sector;
+    let sec: SectorRef =
+        g.world.level.sides[line.get(&g.world.level).side((side ^ 1) as usize)].sector;
     if !sec.get(&g.world.level).specialdata.is_none() {
         door = sec.get(&g.world.level).specialdata;
-        match line.get(&g.world.level).special as i32 {
+        match line.get(&g.world.level).special {
             1 | 26 | 27 | 28 | 117 => {
                 // `specialdata` may be any kind of special (vanilla reads/writes it as a door).
                 // The word vanilla reads as `door->direction` (C offset 48) is `direction` of a door,
@@ -338,7 +337,9 @@ pub fn EV_VerticalDoor(g: &mut Sim, line: LineRef, thing: MobjRef) {
                     SpecialKind::Door => g.world.thinkers.door_mut(door).direction = v,
                     SpecialKind::Plat => g.world.thinkers.plat_mut(door).count = v,
                     SpecialKind::Ceiling => g.world.thinkers.ceiling_mut(door).speed = Fixed(v),
-                    SpecialKind::Floor => g.world.thinkers.floor_mut(door).texture = v as i16,
+                    SpecialKind::Floor => {
+                        g.world.thinkers.floor_mut(door).texture = i32::from(v as i16)
+                    }
                     SpecialKind::Other => {}
                 };
                 if dir == -1 {
@@ -364,7 +365,7 @@ pub fn EV_VerticalDoor(g: &mut Sim, line: LineRef, thing: MobjRef) {
             _ => {}
         }
     }
-    match line.get(&g.world.level).special as i32 {
+    match line.get(&g.world.level).special {
         117 | 118 => {
             S_StartSound(g, SoundOrigin::sector(sec), sfx_bdopn);
         }
@@ -381,13 +382,13 @@ pub fn EV_VerticalDoor(g: &mut Sim, line: LineRef, thing: MobjRef) {
     g.world.thinkers.door_mut(door).direction = 1;
     g.world.thinkers.door_mut(door).speed = FRACUNIT * 2;
     g.world.thinkers.door_mut(door).topwait = VDOORWAIT;
-    match line.get(&g.world.level).special as i32 {
+    match line.get(&g.world.level).special {
         1 | 26 | 27 | 28 => {
             g.world.thinkers.door_mut(door).type_0 = vld_normal;
         }
         31..=34 => {
             g.world.thinkers.door_mut(door).type_0 = vld_open;
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         117 => {
             g.world.thinkers.door_mut(door).type_0 = vld_blazeRaise;
@@ -395,7 +396,7 @@ pub fn EV_VerticalDoor(g: &mut Sim, line: LineRef, thing: MobjRef) {
         }
         118 => {
             g.world.thinkers.door_mut(door).type_0 = vld_blazeOpen;
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
             g.world.thinkers.door_mut(door).speed = FRACUNIT * 2 * 4;
         }
         _ => {}
@@ -406,7 +407,7 @@ pub fn EV_VerticalDoor(g: &mut Sim, line: LineRef, thing: MobjRef) {
 pub fn P_SpawnDoorCloseIn30(g: &mut Sim, sec: SectorRef) {
     let door: SpecialRef = P_AddSpecial::<vldoor_t>(g);
     sec.get_mut(&mut g.world.level).specialdata = door;
-    sec.get_mut(&mut g.world.level).special = 0_i16;
+    sec.get_mut(&mut g.world.level).special = 0;
     g.world.thinkers.door_mut(door).sector = sec;
     g.world.thinkers.door_mut(door).direction = 0;
     g.world.thinkers.door_mut(door).type_0 = vld_normal;
@@ -416,7 +417,7 @@ pub fn P_SpawnDoorCloseIn30(g: &mut Sim, sec: SectorRef) {
 pub fn P_SpawnDoorRaiseIn5Mins(g: &mut Sim, sec: SectorRef) {
     let door: SpecialRef = P_AddSpecial::<vldoor_t>(g);
     sec.get_mut(&mut g.world.level).specialdata = door;
-    sec.get_mut(&mut g.world.level).special = 0_i16;
+    sec.get_mut(&mut g.world.level).special = 0;
     g.world.thinkers.door_mut(door).sector = sec;
     g.world.thinkers.door_mut(door).direction = 2;
     g.world.thinkers.door_mut(door).type_0 = vld_raiseIn5Mins;

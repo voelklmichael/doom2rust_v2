@@ -34,6 +34,7 @@ use crate::types::{
     MAXBUTTONS, MAXCEILINGS, MAXLINEANIMS, MAXPLATS, MAX_ADJOINING_SECTORS, ML_TWOSIDED, SLOWDARK,
     TICRATE,
 };
+use crate::types::{MT_BFG, MT_BRUISERSHOT, MT_HEADSHOT, MT_PLASMA, MT_ROCKET, MT_TROOPSHOT};
 use crate::w_wad::W_CheckNumForName;
 #[derive(Copy, Clone)]
 pub struct anim_t {
@@ -86,26 +87,20 @@ pub fn P_InitPicAnims(g: &mut Sim) {
         i += 1;
     }
 }
-pub fn getSide(g: &mut Sim, currentSector: i32, line: i32, side: i32) -> SideRef {
-    let l = g.world.level.sector_lines[currentSector as usize][line as usize]
-        .get(&g.world.level)
-        .sidenum[side as usize];
-    SideRef(l as i64)
+pub fn getSide(g: &mut Sim, sector: SectorRef, line: usize, side: usize) -> SideRef {
+    let line = sector.line(&g.world.level, line);
+    SideRef(line.get(&g.world.level).side(side))
 }
-pub fn getSector(g: &mut Sim, currentSector: i32, line: i32, side: i32) -> SectorRef {
-    let l = g.world.level.sector_lines[currentSector as usize][line as usize]
-        .get(&g.world.level)
-        .sidenum[side as usize];
-    g.world.level.sides[l as usize].sector
+pub fn getSector(g: &mut Sim, sector: SectorRef, line: usize, side: usize) -> SectorRef {
+    let side = getSide(g, sector, line, side);
+    side.get(&g.world.level).sector
 }
-pub fn twoSided(g: &mut Sim, sector: i32, line: i32) -> i32 {
-    g.world.level.sector_lines[sector as usize][line as usize]
-        .get(&g.world.level)
-        .flags as i32
-        & ML_TWOSIDED
+pub fn twoSided(g: &mut Sim, sector: SectorRef, line: usize) -> i32 {
+    let line = sector.line(&g.world.level, line);
+    line.get(&g.world.level).flags & ML_TWOSIDED
 }
 pub fn getNextSector(g: &mut Sim, line: LineRef, sec: SectorRef) -> SectorRef {
-    if line.get(&g.world.level).flags as i32 & ML_TWOSIDED == 0 {
+    if line.get(&g.world.level).flags & ML_TWOSIDED == 0 {
         return SectorRef::NONE;
     }
     if line.get(&g.world.level).frontsector == sec {
@@ -118,7 +113,7 @@ pub fn P_FindLowestFloorSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     let mut other: SectorRef;
     let mut floor: Fixed = sec.get(&g.world.level).floorheight;
     for i in 0..sec.get(&g.world.level).linecount {
-        check = sec.line(&g.world.level, (i) as usize);
+        check = sec.line(&g.world.level, i);
         other = getNextSector(g, check, sec);
         if !other.is_none() && other.get(&g.world.level).floorheight < floor {
             floor = other.get(&g.world.level).floorheight;
@@ -131,7 +126,7 @@ pub fn P_FindHighestFloorSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     let mut other: SectorRef;
     let mut floor: Fixed = -Fixed(500) * FRACUNIT.0;
     for i in 0..sec.get(&g.world.level).linecount {
-        check = sec.line(&g.world.level, (i) as usize);
+        check = sec.line(&g.world.level, i);
         other = getNextSector(g, check, sec);
         if !other.is_none() && other.get(&g.world.level).floorheight > floor {
             floor = other.get(&g.world.level).floorheight;
@@ -140,7 +135,7 @@ pub fn P_FindHighestFloorSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     floor
 }
 pub fn P_FindNextHighestFloor(g: &mut Sim, sec: SectorRef, currentheight: i32) -> Fixed {
-    let mut i: i32;
+    let mut i: usize;
     let mut h: i32;
     let mut min: i32;
     let mut check: LineRef;
@@ -150,7 +145,7 @@ pub fn P_FindNextHighestFloor(g: &mut Sim, sec: SectorRef, currentheight: i32) -
     i = 0;
     h = 0;
     while i < sec.get(&g.world.level).linecount {
-        check = sec.line(&g.world.level, (i) as usize);
+        check = sec.line(&g.world.level, i);
         other = getNextSector(g, check, sec);
         if !other.is_none() && other.get(&g.world.level).floorheight > height {
             if h == MAX_ADJOINING_SECTORS + 1 {
@@ -179,7 +174,7 @@ pub fn P_FindLowestCeilingSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     let mut other: SectorRef;
     let mut height: Fixed = Fixed(INT_MAX);
     for i in 0..sec.get(&g.world.level).linecount {
-        check = sec.line(&g.world.level, (i) as usize);
+        check = sec.line(&g.world.level, i);
         other = getNextSector(g, check, sec);
         if !other.is_none() && other.get(&g.world.level).ceilingheight < height {
             height = other.get(&g.world.level).ceilingheight;
@@ -192,7 +187,7 @@ pub fn P_FindHighestCeilingSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     let mut other: SectorRef;
     let mut height: Fixed = Fixed(0);
     for i in 0..sec.get(&g.world.level).linecount {
-        check = sec.line(&g.world.level, (i) as usize);
+        check = sec.line(&g.world.level, i);
         other = getNextSector(g, check, sec);
         if !other.is_none() && other.get(&g.world.level).ceilingheight > height {
             height = other.get(&g.world.level).ceilingheight;
@@ -200,16 +195,17 @@ pub fn P_FindHighestCeilingSurrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
     }
     height
 }
-pub fn P_FindSectorFromLineTag(g: &mut Sim, line: LineRef, start: i32) -> i32 {
-    let mut i: i32;
-    i = start + 1;
-    while i < g.world.level.numsectors {
-        if g.world.level.sectors[(i) as usize].tag as i32 == line.get(&g.world.level).tag as i32 {
-            return i;
-        }
-        i += 1;
-    }
-    -1
+/// The first sector after `after` with the tag of `line`.
+pub fn P_FindSectorFromLineTag(
+    g: &mut Sim,
+    line: LineRef,
+    after: Option<SectorRef>,
+) -> Option<SectorRef> {
+    let tag = line.get(&g.world.level).tag;
+    let start = after.map_or(0, |sector| sector.0 + 1);
+    (start..g.world.level.numsectors)
+        .find(|&i| g.world.level.sectors[i].tag == tag)
+        .map(SectorRef)
 }
 pub fn P_FindMinSurroundingLight(g: &mut Sim, sector: SectorRef, max: i32) -> i32 {
     let mut min: i32;
@@ -217,24 +213,24 @@ pub fn P_FindMinSurroundingLight(g: &mut Sim, sector: SectorRef, max: i32) -> i3
     let mut check: SectorRef;
     min = max;
     for i in 0..sector.get(&g.world.level).linecount {
-        line = sector.line(&g.world.level, (i) as usize);
+        line = sector.line(&g.world.level, i);
         check = getNextSector(g, line, sector);
         if !check.is_none() && (check.get(&g.world.level).lightlevel as i32) < min {
-            min = check.get(&g.world.level).lightlevel as i32;
+            min = check.get(&g.world.level).lightlevel;
         }
     }
     min
 }
 pub fn P_CrossSpecialLine(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) {
     let mut ok: i32;
-    let line: LineRef = LineRef(linenum as i64);
+    let line: LineRef = LineRef(linenum as usize);
     if g.world.thinkers.mobj(thing).player.is_none() {
         match g.world.thinkers.mobj(thing).type_0 {
-            33 | 34 | 35 | 31 | 32 | 16 => return,
+            MT_ROCKET | MT_PLASMA | MT_BFG | MT_TROOPSHOT | MT_HEADSHOT | MT_BRUISERSHOT => return,
             _ => {}
         }
         ok = 0;
-        match line.get(&g.world.level).special as i32 {
+        match line.get(&g.world.level).special {
             39 | 97 | 125 | 126 | 4 | 10 | 88 => {
                 ok = 1;
             }
@@ -244,150 +240,150 @@ pub fn P_CrossSpecialLine(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) 
             return;
         }
     }
-    match line.get(&g.world.level).special as i32 {
+    match line.get(&g.world.level).special {
         2 => {
             EV_DoDoor(g, line, vld_open);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         3 => {
             EV_DoDoor(g, line, vld_close);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         4 => {
             EV_DoDoor(g, line, vld_normal);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         5 => {
             EV_DoFloor(g, line, raiseFloor);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         6 => {
             EV_DoCeiling(g, line, fastCrushAndRaise);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         8 => {
             EV_BuildStairs(g, line, build8);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         10 => {
             EV_DoPlat(g, line, downWaitUpStay, 0);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         12 => {
             EV_LightTurnOn(g, line, 0);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         13 => {
             EV_LightTurnOn(g, line, 255);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         16 => {
             EV_DoDoor(g, line, vld_close30ThenOpen);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         17 => {
             EV_StartLightStrobing(g, line);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         19 => {
             EV_DoFloor(g, line, lowerFloor);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         22 => {
             EV_DoPlat(g, line, raiseToNearestAndChange, 0);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         25 => {
             EV_DoCeiling(g, line, crushAndRaise);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         30 => {
             EV_DoFloor(g, line, raiseToTexture);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         35 => {
             EV_LightTurnOn(g, line, 35);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         36 => {
             EV_DoFloor(g, line, turboLower);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         37 => {
             EV_DoFloor(g, line, lowerAndChange);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         38 => {
             EV_DoFloor(g, line, lowerFloorToLowest);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         39 => {
             EV_Teleport(g, line, side, thing);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         40 => {
             EV_DoCeiling(g, line, raiseToHighest);
             EV_DoFloor(g, line, lowerFloorToLowest);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         44 => {
             EV_DoCeiling(g, line, lowerAndCrush);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         52 => {
             G_ExitLevel(g);
         }
         53 => {
             EV_DoPlat(g, line, perpetualRaise, 0);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         54 => {
             EV_StopPlat(g, line);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         56 => {
             EV_DoFloor(g, line, raiseFloorCrush);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         57 => {
             EV_CeilingCrushStop(g, line);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         58 => {
             EV_DoFloor(g, line, raiseFloor24);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         59 => {
             EV_DoFloor(g, line, raiseFloor24AndChange);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         104 => {
             EV_TurnTagLightsOff(g, line);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         108 => {
             EV_DoDoor(g, line, vld_blazeRaise);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         109 => {
             EV_DoDoor(g, line, vld_blazeOpen);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         100 => {
             EV_BuildStairs(g, line, turbo16);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         110 => {
             EV_DoDoor(g, line, vld_blazeClose);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         119 => {
             EV_DoFloor(g, line, raiseFloorToNearest);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         121 => {
             EV_DoPlat(g, line, blazeDWUS, 0);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         124 => {
             G_SecretExitLevel(g);
@@ -395,16 +391,16 @@ pub fn P_CrossSpecialLine(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) 
         125 => {
             if g.world.thinkers.mobj(thing).player.is_none() {
                 EV_Teleport(g, line, side, thing);
-                line.get_mut(&mut g.world.level).special = 0_i16;
+                line.get_mut(&mut g.world.level).special = 0;
             }
         }
         130 => {
             EV_DoFloor(g, line, raiseFloorTurbo);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         141 => {
             EV_DoCeiling(g, line, silentCrushAndRaise);
-            line.get_mut(&mut g.world.level).special = 0_i16;
+            line.get_mut(&mut g.world.level).special = 0;
         }
         72 => {
             EV_DoCeiling(g, line, lowerAndCrush);
@@ -511,14 +507,14 @@ pub fn P_ShootSpecialLine(g: &mut Sim, thing: MobjRef, line: LineRef) {
     let mut ok: i32;
     if g.world.thinkers.mobj(thing).player.is_none() {
         ok = 0;
-        if line.get(&g.world.level).special as i32 == 46 {
+        if line.get(&g.world.level).special == 46 {
             ok = 1;
         }
         if ok == 0 {
             return;
         }
     }
-    match line.get(&g.world.level).special as i32 {
+    match line.get(&g.world.level).special {
         24 => {
             EV_DoFloor(g, line, raiseFloor);
             P_ChangeSwitchTexture(g, line, 0);
@@ -547,7 +543,7 @@ pub fn P_PlayerInSpecialSector(g: &mut Sim, player: PlayerRef) {
     {
         return;
     }
-    match sector.get(&g.world.level).special as i32 {
+    match sector.get(&g.world.level).special {
         5 => {
             if player.get(&g.world.roster).powers[pw_ironfeet] == 0
                 && g.world.thinkers.leveltime & 0x1f_i32 == 0
@@ -589,7 +585,7 @@ pub fn P_PlayerInSpecialSector(g: &mut Sim, player: PlayerRef) {
         }
         9 => {
             player.get_mut(&mut g.world.roster).secretcount += 1;
-            sector.get_mut(&mut g.world.level).special = 0_i16;
+            sector.get_mut(&mut g.world.level).special = 0;
         }
         11 => {
             player.get_mut(&mut g.world.roster).cheats &= !(CF_GODMODE);
@@ -609,7 +605,7 @@ pub fn P_PlayerInSpecialSector(g: &mut Sim, player: PlayerRef) {
         _ => {
             panic!(
                 "P_PlayerInSpecialSector: unknown special {}",
-                sector.get(&g.world.level).special as i32
+                sector.get(&g.world.level).special
             );
         }
     };
@@ -639,9 +635,9 @@ pub fn P_UpdateSpecials(g: &mut Sim) {
     }
     for i in 0..g.world.specials.numlinespecials as i32 {
         line = g.world.specials.linespeciallist[i as usize];
-        if line.get(&g.world.level).special as i32 == 48 {
+        if line.get(&g.world.level).special == 48 {
             {
-                let __s = line.get(&g.world.level).sidenum[0] as usize;
+                let __s = line.get(&g.world.level).side(0);
                 g.world.level.sides[__s].textureoffset += FRACUNIT;
             }
         }
@@ -655,7 +651,7 @@ pub fn P_UpdateSpecials(g: &mut Sim) {
                         let __s = g.world.switches.buttonlist[i]
                             .line
                             .get(&g.world.level)
-                            .sidenum[0] as usize;
+                            .side(0);
                         g.world.level.sides[__s].toptexture =
                             g.world.switches.buttonlist[i].btexture as i16;
                     }
@@ -663,7 +659,7 @@ pub fn P_UpdateSpecials(g: &mut Sim) {
                         let __s = g.world.switches.buttonlist[i]
                             .line
                             .get(&g.world.level)
-                            .sidenum[0] as usize;
+                            .side(0);
                         g.world.level.sides[__s].midtexture =
                             g.world.switches.buttonlist[i].btexture as i16;
                     }
@@ -671,7 +667,7 @@ pub fn P_UpdateSpecials(g: &mut Sim) {
                         let __s = g.world.switches.buttonlist[i]
                             .line
                             .get(&g.world.level)
-                            .sidenum[0] as usize;
+                            .side(0);
                         g.world.level.sides[__s].bottomtexture =
                             g.world.switches.buttonlist[i].btexture as i16;
                     }
@@ -692,7 +688,7 @@ pub fn P_UpdateSpecials(g: &mut Sim) {
     }
 }
 #[allow(deprecated)]
-fn DonutOverrun(g: &mut Sim) -> (Fixed, i16) {
+fn DonutOverrun(g: &mut Sim) -> (Fixed, i32) {
     if g.world.specials.first != 0 {
         g.world.specials.first = 0;
         g.world.specials.tmp_s3_floorheight = DONUT_FLOORHEIGHT_DEFAULT;
@@ -700,27 +696,27 @@ fn DonutOverrun(g: &mut Sim) -> (Fixed, i16) {
     }
     (
         Fixed(g.world.specials.tmp_s3_floorheight),
-        g.world.specials.tmp_s3_floorpic as i16,
+        g.world.specials.tmp_s3_floorpic,
     )
 }
 pub fn EV_DoDonut(g: &mut Sim, line: LineRef) -> i32 {
     let mut s1: SectorRef;
     let mut s2: SectorRef;
     let mut s3: SectorRef;
-    let mut secnum: i32;
+    let mut secnum: Option<SectorRef>;
     let mut rtn: i32;
-    let mut i: i32;
+    let mut i: usize;
     let mut floor: SpecialRef;
     let mut s3_floorheight: Fixed;
-    let mut s3_floorpic: i16;
-    secnum = -1;
+    let mut s3_floorpic: i32;
+    secnum = None;
     rtn = 0;
     loop {
         secnum = P_FindSectorFromLineTag(g, line, secnum);
-        if secnum < 0 {
+        let Some(found) = secnum else {
             break;
-        }
-        s1 = SectorRef(secnum as i64);
+        };
+        s1 = found;
         if !s1.get(&g.world.level).specialdata.is_none() {
             continue;
         }
@@ -732,10 +728,7 @@ pub fn EV_DoDonut(g: &mut Sim, line: LineRef) -> i32 {
         } else {
             i = 0;
             while i < s2.get(&g.world.level).linecount {
-                s3 = s2
-                    .line(&g.world.level, (i) as usize)
-                    .get(&g.world.level)
-                    .backsector;
+                s3 = s2.line(&g.world.level, i).get(&g.world.level).backsector;
                 if s3 == s1 {
                     i += 1;
                 } else {
@@ -773,7 +766,7 @@ pub fn EV_DoDonut(g: &mut Sim, line: LineRef) -> i32 {
 }
 pub fn P_SpawnSpecials(g: &mut Sim) {
     let mut sector: SectorRef;
-    let mut i: i32;
+    let mut i: usize;
     if g.rules.timelimit > 0 && g.rules.deathmatch != 0 {
         g.world.specials.levelTimer = true;
         g.world.specials.levelTimeCount = g.rules.timelimit * 60 * TICRATE;
@@ -784,7 +777,7 @@ pub fn P_SpawnSpecials(g: &mut Sim) {
     i = 0;
     while i < g.world.level.numsectors {
         if sector.get(&g.world.level).special != 0 {
-            match sector.get(&g.world.level).special as i32 {
+            match sector.get(&g.world.level).special {
                 1 => {
                     P_SpawnLightFlash(g, sector);
                 }
@@ -796,7 +789,7 @@ pub fn P_SpawnSpecials(g: &mut Sim) {
                 }
                 4 => {
                     P_SpawnStrobeFlash(g, sector, FASTDARK, 0);
-                    sector.get_mut(&mut g.world.level).special = 4_i16;
+                    sector.get_mut(&mut g.world.level).special = 4;
                 }
                 8 => {
                     P_SpawnGlowingLight(g, sector);
@@ -827,12 +820,12 @@ pub fn P_SpawnSpecials(g: &mut Sim) {
     }
     g.world.specials.numlinespecials = 0_i16;
     for i in 0..g.world.level.numlines {
-        if g.world.level.lines[(i) as usize].special as i32 == 48 {
+        if g.world.level.lines[i].special == 48 {
             if g.world.specials.numlinespecials as i32 >= MAXLINEANIMS {
                 panic!("Too many scrolling wall linedefs! (Vanilla limit is 64)");
             }
             g.world.specials.linespeciallist[g.world.specials.numlinespecials as usize] =
-                LineRef(i as i64);
+                LineRef(i);
             g.world.specials.numlinespecials += 1;
         }
     }

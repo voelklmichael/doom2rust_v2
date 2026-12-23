@@ -4,7 +4,7 @@ use crate::types::*;
 
 pub struct InfoState {
     pub states: [state_t; 967],
-    pub mobjinfo: [mobjinfo_t; 137],
+    pub mobjinfo: MobjInfos,
 }
 impl InfoState {
     pub const fn new() -> Self {
@@ -8716,7 +8716,7 @@ impl InfoState {
                     },
                 ]
             },
-            mobjinfo: [
+            mobjinfo: MobjInfos([
                 mobjinfo_t {
                     doomednum: -1,
                     spawnstate: S_PLAY,
@@ -12142,7 +12142,7 @@ impl InfoState {
                     flags: MF_NOBLOCKMAP,
                     raisestate: S_NULL,
                 },
-            ],
+            ]),
         }
     }
 }
@@ -12157,7 +12157,7 @@ crate::arr_ref!(
 crate::arr_ref!(InfoRef, mobjinfo_t, InfoState, mobjinfo, i64);
 impl InfoRef {
     pub fn get(self, s: &InfoState) -> &mobjinfo_t {
-        &s.mobjinfo[self.index() as usize]
+        &s.mobjinfo[mobjtype_t::ALL[self.index() as usize]]
     }
 }
 impl StateRef {
@@ -12180,3 +12180,17 @@ pub static SPRNAMES: [&'static str; 139] = [
     "COL5", "TBLU", "TGRN", "TRED", "SMBT", "SMGT", "SMRT", "HDB1", "HDB2", "HDB3", "HDB4", "HDB5",
     "HDB6", "POB1", "POB2", "BRS1", "TLMP", "TLP2", "",
 ];
+
+/// Per-kind data, indexed by the kind.
+pub struct MobjInfos([mobjinfo_t; NUMMOBJTYPES]);
+impl core::ops::Index<mobjtype_t> for MobjInfos {
+    type Output = mobjinfo_t;
+    fn index(&self, kind: mobjtype_t) -> &mobjinfo_t {
+        &self.0[kind as usize]
+    }
+}
+impl core::ops::IndexMut<mobjtype_t> for MobjInfos {
+    fn index_mut(&mut self, kind: mobjtype_t) -> &mut mobjinfo_t {
+        &mut self.0[kind as usize]
+    }
+}

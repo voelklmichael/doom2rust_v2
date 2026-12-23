@@ -512,7 +512,7 @@ pub fn P_TouchSpecialThing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
 }
 pub fn P_KillMobj(g: &mut Sim, source: MobjRef, target: MobjRef) {
     g.world.thinkers.mobj_mut(target).flags &= !(MF_SHOOTABLE | MF_FLOAT | MF_SKULLFLY);
-    if g.world.thinkers.mobj(target).type_0 != MT_SKULL as i32 as u32 {
+    if g.world.thinkers.mobj(target).type_0 != MT_SKULL {
         g.world.thinkers.mobj_mut(target).flags &= !(MF_NOGRAVITY);
     }
     g.world.thinkers.mobj_mut(target).flags |= MF_CORPSE | MF_DROPOFF;
@@ -573,9 +573,9 @@ pub fn P_KillMobj(g: &mut Sim, source: MobjRef, target: MobjRef) {
         return;
     }
     let item: mobjtype_t = match g.world.thinkers.mobj(target).type_0 {
-        23 | 1 => MT_CLIP,
-        2 => MT_SHOTGUN,
-        10 => MT_CHAINGUN,
+        MT_WOLFSS | MT_POSSESSED => MT_CLIP,
+        MT_SHOTGUY => MT_SHOTGUN,
+        MT_CHAINGUY => MT_CHAINGUN,
         _ => return,
     };
     let mo: MobjRef = P_SpawnMobj(
@@ -650,7 +650,7 @@ pub fn P_DamageMobj(
             .get(&g.world.level)
             .sector
             .get(&g.world.level)
-            .special as i32
+            .special
             == 11
             && damage >= g.world.thinkers.mobj(target).health
         {
@@ -702,10 +702,10 @@ pub fn P_DamageMobj(
     }
     g.world.thinkers.mobj_mut(target).reactiontime = 0;
     if (g.world.thinkers.mobj(target).threshold == 0
-        || g.world.thinkers.mobj(target).type_0 == MT_VILE as i32 as u32)
+        || g.world.thinkers.mobj(target).type_0 == MT_VILE)
         && !source.is_none()
         && source != target
-        && g.world.thinkers.mobj(source).type_0 != MT_VILE as i32 as u32
+        && g.world.thinkers.mobj(source).type_0 != MT_VILE
     {
         g.world.thinkers.mobj_mut(target).target = source;
         g.world.thinkers.mobj_mut(target).threshold = BASETHRESHOLD;

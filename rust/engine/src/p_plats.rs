@@ -105,20 +105,20 @@ pub fn T_PlatRaise(g: &mut Sim, plat: SpecialRef) {
 }
 pub fn EV_DoPlat(g: &mut Sim, line: LineRef, type_0: plattype_e, amount: i32) -> i32 {
     let mut plat: SpecialRef;
-    let mut secnum: i32;
+    let mut secnum: Option<SectorRef>;
     let mut rtn: i32;
     let mut sec: SectorRef;
-    secnum = -1;
+    secnum = None;
     rtn = 0;
     if type_0 == perpetualRaise {
-        P_ActivateInStasis(g, line.get(&g.world.level).tag as i32);
+        P_ActivateInStasis(g, line.get(&g.world.level).tag);
     }
     loop {
         secnum = P_FindSectorFromLineTag(g, line, secnum);
-        if secnum < 0 {
+        let Some(found) = secnum else {
             break;
-        }
-        sec = SectorRef(secnum as i64);
+        };
+        sec = found;
         if !sec.get(&g.world.level).specialdata.is_none() {
             continue;
         }
@@ -130,29 +130,27 @@ pub fn EV_DoPlat(g: &mut Sim, line: LineRef, type_0: plattype_e, amount: i32) ->
             .get_mut(&mut g.world.level)
             .specialdata = plat;
         g.world.thinkers.plat_mut(plat).crush = false;
-        g.world.thinkers.plat_mut(plat).tag = line.get(&g.world.level).tag as i32;
+        g.world.thinkers.plat_mut(plat).tag = line.get(&g.world.level).tag;
         match type_0 {
             raiseToNearestAndChange => {
                 g.world.thinkers.plat_mut(plat).speed = Fixed(PLATSPEED / 2);
-                sec.get_mut(&mut g.world.level).floorpic = (g.world.level.sides
-                    [(line.get(&g.world.level).sidenum[0_usize]) as usize]
-                    .sector)
-                    .get(&g.world.level)
-                    .floorpic;
+                sec.get_mut(&mut g.world.level).floorpic =
+                    (g.world.level.sides[line.get(&g.world.level).side(0_usize)].sector)
+                        .get(&g.world.level)
+                        .floorpic;
                 g.world.thinkers.plat_mut(plat).high =
                     P_FindNextHighestFloor(g, sec, sec.get(&g.world.level).floorheight.0);
                 g.world.thinkers.plat_mut(plat).wait = 0;
                 g.world.thinkers.plat_mut(plat).status = up;
-                sec.get_mut(&mut g.world.level).special = 0_i16;
+                sec.get_mut(&mut g.world.level).special = 0;
                 S_StartSound(g, SoundOrigin::sector(sec), sfx_stnmov);
             }
             raiseAndChange => {
                 g.world.thinkers.plat_mut(plat).speed = Fixed(PLATSPEED / 2);
-                sec.get_mut(&mut g.world.level).floorpic = (g.world.level.sides
-                    [(line.get(&g.world.level).sidenum[0_usize]) as usize]
-                    .sector)
-                    .get(&g.world.level)
-                    .floorpic;
+                sec.get_mut(&mut g.world.level).floorpic =
+                    (g.world.level.sides[line.get(&g.world.level).side(0_usize)].sector)
+                        .get(&g.world.level)
+                        .floorpic;
                 g.world.thinkers.plat_mut(plat).high =
                     sec.get(&g.world.level).floorheight + amount * FRACUNIT;
                 g.world.thinkers.plat_mut(plat).wait = 0;
@@ -223,7 +221,7 @@ pub fn EV_StopPlat(g: &mut Sim, line: LineRef) {
         if !g.world.plats.activeplats[j].is_none()
             && g.world.thinkers.plat(g.world.plats.activeplats[j]).status != in_stasis
             && g.world.thinkers.plat(g.world.plats.activeplats[j]).tag
-                == line.get(&g.world.level).tag as i32
+                == line.get(&g.world.level).tag
         {
             g.world
                 .thinkers

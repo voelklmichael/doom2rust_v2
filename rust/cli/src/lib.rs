@@ -46,6 +46,11 @@ fn first_digit(s: &str) -> i32 {
     s.bytes().next().unwrap_or(0) as i32 - b'0' as i32
 }
 
+/// A map or episode number; anything negative counts as 0 (the game then clamps it).
+fn level_number(n: i32) -> usize {
+    usize::try_from(n).unwrap_or(0)
+}
+
 fn demo_file(arg: &str, timedemo: bool) -> Result<DemoFile, String> {
     let path = if arg.ends_with(".lmp") {
         arg.to_string()
@@ -85,10 +90,10 @@ pub fn parse(args: &[String]) -> Result<Config, String> {
     }
     c.record = arg("-record").map(String::from);
     c.skill = arg("-skill").map(|s| skill_t::from_i32(first_digit(s) - 1));
-    c.episode = arg("-episode").map(first_digit);
+    c.episode = arg("-episode").map(|s| level_number(first_digit(s)));
     if let Some(i) = find("-warp", 1) {
         let second = args.get(i + 2).map_or(1, |s| first_digit(s));
-        c.warp = Some((atoi(&args[i + 1]), second));
+        c.warp = Some((level_number(atoi(&args[i + 1])), level_number(second)));
     }
     c.loadgame = arg("-loadgame").map(atoi);
     c.pack = match arg("-pack") {

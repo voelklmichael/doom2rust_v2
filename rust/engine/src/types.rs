@@ -3,8 +3,9 @@ pub use crate::fixed::Angle;
 pub use crate::fixed::{Fixed, FRACBITS, FRACUNIT};
 use crate::game::GameState;
 use crate::prelude::*;
+use serde::{Deserialize, Serialize};
 pub type byte = u8;
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
 pub enum weapontype_t {
     wp_fist = 0,
     wp_pistol = 1,
@@ -62,23 +63,34 @@ impl powertype_t {
     }
 }
 pub use powertype_t::*;
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum evtype_t {
-    ev_keydown = 0,
-    ev_keyup = 1,
-    ev_mouse = 2,
-    ev_joystick = 3,
-    ev_quit = 4,
-}
-impl evtype_t {}
-pub use evtype_t::*;
-#[derive(Copy, Clone)]
-pub struct event_t {
-    pub type_0: evtype_t,
-    pub data1: i32,
-    pub data2: i32,
-    pub data3: i32,
-    pub data4: i32,
+/// An input event. Keys are Doom key codes (`KEY_*`, or the ASCII code of a letter or digit).
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+pub enum Event {
+    /// `typed` is the character the key produces, with shift applied.
+    KeyDown {
+        key: u8,
+        typed: u8,
+    },
+    KeyUp {
+        key: u8,
+    },
+    #[allow(dead_code)] // no front end reports it yet
+    Mouse {
+        buttons: u32,
+        dx: i32,
+        dy: i32,
+    },
+    #[allow(dead_code)] // no front end reports it yet
+    Joystick {
+        buttons: u32,
+        x: i32,
+        y: i32,
+        strafe: i32,
+    },
+    /// The window was closed.
+    Quit,
+    /// The automap opened (tells the status bar).
+    AutomapEntered,
 }
 #[derive(Copy, Clone)]
 pub struct cheatseq_t {
@@ -90,7 +102,7 @@ pub struct cheatseq_t {
     pub parameter_buf: [u8; 5],
 }
 
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct thinker_s {
     /// `degenmobj_t`/`mobj_t` prefix layout stay identical.
     /// Set by `P_RemoveMobj`: the mobj is freed when `P_RunThinkers` reaches it (C: function == -1).
@@ -103,7 +115,7 @@ pub use crate::g_game::PlayerRef;
 pub use crate::info::{InfoRef, StateRef};
 pub use crate::p_setup::{LineRef, SectorRef, SegRef, SideRef, SubsectorRef, VertexRef};
 pub use crate::p_tick::{MobjRef, SpecialRef};
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct mapthing_t {
     pub x: i16,
     pub y: i16,
@@ -1222,54 +1234,296 @@ pub struct state_t {
     pub misc1: i32,
     pub misc2: i32,
 }
-pub type mobjtype_t = u32;
-pub const NUMMOBJTYPES: mobjtype_t = 137;
-pub const MT_SHOTGUN: mobjtype_t = 77;
-pub const MT_CHAINGUN: mobjtype_t = 73;
-pub const MT_CLIP: mobjtype_t = 63;
-pub const MT_INS: mobjtype_t = 58;
-pub const MT_INV: mobjtype_t = 56;
-pub const MT_EXTRABFG: mobjtype_t = 42;
-pub const MT_TELEPORTMAN: mobjtype_t = 41;
-pub const MT_IFOG: mobjtype_t = 40;
-pub const MT_TFOG: mobjtype_t = 39;
-pub const MT_BLOOD: mobjtype_t = 38;
-pub const MT_PUFF: mobjtype_t = 37;
-pub const MT_ARACHPLAZ: mobjtype_t = 36;
-pub const MT_BFG: mobjtype_t = 35;
-pub const MT_PLASMA: mobjtype_t = 34;
-pub const MT_ROCKET: mobjtype_t = 33;
-pub const MT_HEADSHOT: mobjtype_t = 32;
-pub const MT_TROOPSHOT: mobjtype_t = 31;
-pub const MT_SPAWNFIRE: mobjtype_t = 29;
-pub const MT_SPAWNSHOT: mobjtype_t = 28;
-pub const MT_BOSSTARGET: mobjtype_t = 27;
-pub const MT_PAIN: mobjtype_t = 22;
-pub const MT_CYBORG: mobjtype_t = 21;
-pub const MT_BABY: mobjtype_t = 20;
-pub const MT_SPIDER: mobjtype_t = 19;
-pub const MT_SKULL: mobjtype_t = 18;
-pub const MT_KNIGHT: mobjtype_t = 17;
-pub const MT_BRUISERSHOT: mobjtype_t = 16;
-pub const MT_BRUISER: mobjtype_t = 15;
-pub const MT_HEAD: mobjtype_t = 14;
-pub const MT_SHADOWS: mobjtype_t = 13;
-pub const MT_SERGEANT: mobjtype_t = 12;
-pub const MT_TROOP: mobjtype_t = 11;
-pub const MT_CHAINGUY: mobjtype_t = 10;
-pub const MT_FATSHOT: mobjtype_t = 9;
-pub const MT_FATSO: mobjtype_t = 8;
-pub const MT_SMOKE: mobjtype_t = 7;
-pub const MT_TRACER: mobjtype_t = 6;
-pub const MT_UNDEAD: mobjtype_t = 5;
-pub const MT_FIRE: mobjtype_t = 4;
-pub const MT_VILE: mobjtype_t = 3;
-pub const MT_SHOTGUY: mobjtype_t = 2;
-pub const MT_POSSESSED: mobjtype_t = 1;
-pub const MT_PLAYER: mobjtype_t = 0;
+/// Kinds of things.
+#[allow(dead_code)] // many kinds only appear in the info table
+#[derive(Copy, Clone, PartialEq, Eq, Hash, Debug, Default, Serialize, Deserialize)]
+pub enum mobjtype_t {
+    #[default]
+    MT_PLAYER,
+    MT_POSSESSED,
+    MT_SHOTGUY,
+    MT_VILE,
+    MT_FIRE,
+    MT_UNDEAD,
+    MT_TRACER,
+    MT_SMOKE,
+    MT_FATSO,
+    MT_FATSHOT,
+    MT_CHAINGUY,
+    MT_TROOP,
+    MT_SERGEANT,
+    MT_SHADOWS,
+    MT_HEAD,
+    MT_BRUISER,
+    MT_BRUISERSHOT,
+    MT_KNIGHT,
+    MT_SKULL,
+    MT_SPIDER,
+    MT_BABY,
+    MT_CYBORG,
+    MT_PAIN,
+    MT_WOLFSS,
+    MT_KEEN,
+    MT_BOSSBRAIN,
+    MT_BOSSSPIT,
+    MT_BOSSTARGET,
+    MT_SPAWNSHOT,
+    MT_SPAWNFIRE,
+    MT_BARREL,
+    MT_TROOPSHOT,
+    MT_HEADSHOT,
+    MT_ROCKET,
+    MT_PLASMA,
+    MT_BFG,
+    MT_ARACHPLAZ,
+    MT_PUFF,
+    MT_BLOOD,
+    MT_TFOG,
+    MT_IFOG,
+    MT_TELEPORTMAN,
+    MT_EXTRABFG,
+    MT_MISC0,
+    MT_MISC1,
+    MT_MISC2,
+    MT_MISC3,
+    MT_MISC4,
+    MT_MISC5,
+    MT_MISC6,
+    MT_MISC7,
+    MT_MISC8,
+    MT_MISC9,
+    MT_MISC10,
+    MT_MISC11,
+    MT_MISC12,
+    MT_INV,
+    MT_MISC13,
+    MT_INS,
+    MT_MISC14,
+    MT_MISC15,
+    MT_MISC16,
+    MT_MEGA,
+    MT_CLIP,
+    MT_MISC17,
+    MT_MISC18,
+    MT_MISC19,
+    MT_MISC20,
+    MT_MISC21,
+    MT_MISC22,
+    MT_MISC23,
+    MT_MISC24,
+    MT_MISC25,
+    MT_CHAINGUN,
+    MT_MISC26,
+    MT_MISC27,
+    MT_MISC28,
+    MT_SHOTGUN,
+    MT_SUPERSHOTGUN,
+    MT_MISC29,
+    MT_MISC30,
+    MT_MISC31,
+    MT_MISC32,
+    MT_MISC33,
+    MT_MISC34,
+    MT_MISC35,
+    MT_MISC36,
+    MT_MISC37,
+    MT_MISC38,
+    MT_MISC39,
+    MT_MISC40,
+    MT_MISC41,
+    MT_MISC42,
+    MT_MISC43,
+    MT_MISC44,
+    MT_MISC45,
+    MT_MISC46,
+    MT_MISC47,
+    MT_MISC48,
+    MT_MISC49,
+    MT_MISC50,
+    MT_MISC51,
+    MT_MISC52,
+    MT_MISC53,
+    MT_MISC54,
+    MT_MISC55,
+    MT_MISC56,
+    MT_MISC57,
+    MT_MISC58,
+    MT_MISC59,
+    MT_MISC60,
+    MT_MISC61,
+    MT_MISC62,
+    MT_MISC63,
+    MT_MISC64,
+    MT_MISC65,
+    MT_MISC66,
+    MT_MISC67,
+    MT_MISC68,
+    MT_MISC69,
+    MT_MISC70,
+    MT_MISC71,
+    MT_MISC72,
+    MT_MISC73,
+    MT_MISC74,
+    MT_MISC75,
+    MT_MISC76,
+    MT_MISC77,
+    MT_MISC78,
+    MT_MISC79,
+    MT_MISC80,
+    MT_MISC81,
+    MT_MISC82,
+    MT_MISC83,
+    MT_MISC84,
+    MT_MISC85,
+    MT_MISC86,
+}
+impl mobjtype_t {
+    /// All kinds in table order.
+    pub const ALL: [mobjtype_t; NUMMOBJTYPES] = [
+        MT_PLAYER,
+        MT_POSSESSED,
+        MT_SHOTGUY,
+        MT_VILE,
+        MT_FIRE,
+        MT_UNDEAD,
+        MT_TRACER,
+        MT_SMOKE,
+        MT_FATSO,
+        MT_FATSHOT,
+        MT_CHAINGUY,
+        MT_TROOP,
+        MT_SERGEANT,
+        MT_SHADOWS,
+        MT_HEAD,
+        MT_BRUISER,
+        MT_BRUISERSHOT,
+        MT_KNIGHT,
+        MT_SKULL,
+        MT_SPIDER,
+        MT_BABY,
+        MT_CYBORG,
+        MT_PAIN,
+        MT_WOLFSS,
+        MT_KEEN,
+        MT_BOSSBRAIN,
+        MT_BOSSSPIT,
+        MT_BOSSTARGET,
+        MT_SPAWNSHOT,
+        MT_SPAWNFIRE,
+        MT_BARREL,
+        MT_TROOPSHOT,
+        MT_HEADSHOT,
+        MT_ROCKET,
+        MT_PLASMA,
+        MT_BFG,
+        MT_ARACHPLAZ,
+        MT_PUFF,
+        MT_BLOOD,
+        MT_TFOG,
+        MT_IFOG,
+        MT_TELEPORTMAN,
+        MT_EXTRABFG,
+        MT_MISC0,
+        MT_MISC1,
+        MT_MISC2,
+        MT_MISC3,
+        MT_MISC4,
+        MT_MISC5,
+        MT_MISC6,
+        MT_MISC7,
+        MT_MISC8,
+        MT_MISC9,
+        MT_MISC10,
+        MT_MISC11,
+        MT_MISC12,
+        MT_INV,
+        MT_MISC13,
+        MT_INS,
+        MT_MISC14,
+        MT_MISC15,
+        MT_MISC16,
+        MT_MEGA,
+        MT_CLIP,
+        MT_MISC17,
+        MT_MISC18,
+        MT_MISC19,
+        MT_MISC20,
+        MT_MISC21,
+        MT_MISC22,
+        MT_MISC23,
+        MT_MISC24,
+        MT_MISC25,
+        MT_CHAINGUN,
+        MT_MISC26,
+        MT_MISC27,
+        MT_MISC28,
+        MT_SHOTGUN,
+        MT_SUPERSHOTGUN,
+        MT_MISC29,
+        MT_MISC30,
+        MT_MISC31,
+        MT_MISC32,
+        MT_MISC33,
+        MT_MISC34,
+        MT_MISC35,
+        MT_MISC36,
+        MT_MISC37,
+        MT_MISC38,
+        MT_MISC39,
+        MT_MISC40,
+        MT_MISC41,
+        MT_MISC42,
+        MT_MISC43,
+        MT_MISC44,
+        MT_MISC45,
+        MT_MISC46,
+        MT_MISC47,
+        MT_MISC48,
+        MT_MISC49,
+        MT_MISC50,
+        MT_MISC51,
+        MT_MISC52,
+        MT_MISC53,
+        MT_MISC54,
+        MT_MISC55,
+        MT_MISC56,
+        MT_MISC57,
+        MT_MISC58,
+        MT_MISC59,
+        MT_MISC60,
+        MT_MISC61,
+        MT_MISC62,
+        MT_MISC63,
+        MT_MISC64,
+        MT_MISC65,
+        MT_MISC66,
+        MT_MISC67,
+        MT_MISC68,
+        MT_MISC69,
+        MT_MISC70,
+        MT_MISC71,
+        MT_MISC72,
+        MT_MISC73,
+        MT_MISC74,
+        MT_MISC75,
+        MT_MISC76,
+        MT_MISC77,
+        MT_MISC78,
+        MT_MISC79,
+        MT_MISC80,
+        MT_MISC81,
+        MT_MISC82,
+        MT_MISC83,
+        MT_MISC84,
+        MT_MISC85,
+        MT_MISC86,
+    ];
+}
+pub use mobjtype_t::*;
+pub const NUMMOBJTYPES: usize = 137;
 #[derive(Copy, Clone)]
 pub struct mobjinfo_t {
-    pub doomednum: i32,
+    pub doomednum: i16,
     pub spawnstate: statenum_t,
     pub spawnhealth: i32,
     pub seestate: statenum_t,
@@ -1293,19 +1547,25 @@ pub struct mobjinfo_t {
     pub flags: i32,
     pub raisestate: statenum_t,
 }
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct mobj_s {
+    #[serde(skip)]
     pub thinker: thinker_t,
     pub x: Fixed,
     pub y: Fixed,
     pub z: Fixed,
+    #[serde(skip)]
     pub snext: MobjRef,
+    #[serde(skip)]
     pub sprev: MobjRef,
     pub angle: Angle,
     pub sprite: spritenum_t,
     pub frame: i32,
+    #[serde(skip)]
     pub bnext: MobjRef,
+    #[serde(skip)]
     pub bprev: MobjRef,
+    #[serde(skip)]
     pub subsector: SubsectorRef,
     pub floorz: Fixed,
     pub ceilingz: Fixed,
@@ -1316,6 +1576,7 @@ pub struct mobj_s {
     pub momz: Fixed,
     pub validcount: i32,
     pub type_0: mobjtype_t,
+    #[serde(skip)]
     pub info: InfoRef,
     pub tics: i32,
     pub state: StateRef,
@@ -1323,16 +1584,19 @@ pub struct mobj_s {
     pub health: i32,
     pub movedir: i32,
     pub movecount: i32,
+    #[serde(skip)]
     pub target: MobjRef,
     pub reactiontime: i32,
     pub threshold: i32,
     pub player: PlayerRef,
     pub lastlook: usize,
     pub spawnpoint: mapthing_t,
+    #[serde(skip)]
     pub tracer: MobjRef,
 }
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct player_s {
+    #[serde(skip)]
     pub mo: MobjRef,
     pub playerstate: playerstate_t,
     pub cmd: ticcmd_t,
@@ -1359,9 +1623,11 @@ pub struct player_s {
     pub killcount: i32,
     pub itemcount: i32,
     pub secretcount: i32,
+    #[serde(skip)]
     pub message: Option<&'static str>,
     pub damagecount: i32,
     pub bonuscount: i32,
+    #[serde(skip)]
     pub attacker: MobjRef,
     pub extralight: i32,
     pub fixedcolormap: i32,
@@ -1422,7 +1688,7 @@ impl player_s {
         }
     }
 }
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct pspdef_t {
     pub state: StateRef,
     pub tics: i32,
@@ -1430,7 +1696,7 @@ pub struct pspdef_t {
     pub sy: Fixed,
 }
 pub type mobj_t = mobj_s;
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct ticcmd_t {
     pub forwardmove: i8,
     pub sidemove: i8,
@@ -1451,22 +1717,13 @@ impl ticcmd_t {
         }
     }
 }
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
 pub enum playerstate_t {
     PST_LIVE = 0,
     PST_DEAD = 1,
     PST_REBORN = 2,
 }
-impl playerstate_t {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => PST_LIVE,
-            1 => PST_DEAD,
-            2 => PST_REBORN,
-            _ => panic!("invalid playerstate_t: {}", v),
-        }
-    }
-}
+impl playerstate_t {}
 pub use playerstate_t::*;
 #[derive(Copy, Clone, Default)]
 pub struct subsector_s {
@@ -1478,11 +1735,11 @@ pub struct subsector_s {
 pub struct sector_t {
     pub floorheight: Fixed,
     pub ceilingheight: Fixed,
-    pub floorpic: i16,
-    pub ceilingpic: i16,
-    pub lightlevel: i16,
-    pub special: i16,
-    pub tag: i16,
+    pub floorpic: i32,
+    pub ceilingpic: i32,
+    pub lightlevel: i32,
+    pub special: i32,
+    pub tag: i32,
     pub soundtraversed: i32,
     pub soundtarget: MobjRef,
     pub blockbox: [i32; 4],
@@ -1490,7 +1747,7 @@ pub struct sector_t {
     pub validcount: i32,
     pub thinglist: MobjRef,
     pub specialdata: SpecialRef,
-    pub linecount: i32,
+    pub linecount: usize,
 }
 #[derive(Copy, Clone, Default)]
 pub struct line_s {
@@ -1498,10 +1755,11 @@ pub struct line_s {
     pub v2: VertexRef,
     pub dx: Fixed,
     pub dy: Fixed,
-    pub flags: i16,
-    pub special: i16,
-    pub tag: i16,
-    pub sidenum: [i16; 2],
+    pub flags: i32,
+    pub special: i32,
+    pub tag: i32,
+    /// Front and back side.
+    pub sidenum: [Option<usize>; 2],
     pub bbox: [Fixed; 4],
     pub slopetype: slopetype_t,
     pub frontsector: crate::p_setup::SectorRef,
@@ -1529,6 +1787,12 @@ pub struct degenmobj_t {
     pub y: Fixed,
 }
 pub type line_t = line_s;
+impl line_s {
+    /// Index of the front (0) or back (1) side, which must exist.
+    pub fn side(&self, i: usize) -> usize {
+        self.sidenum[i].expect("line has no such side")
+    }
+}
 pub type player_t = player_s;
 #[derive(Copy, Clone)]
 pub struct mpoint_t {
@@ -1559,7 +1823,6 @@ pub const ML_MAPPED: i32 = 256;
 pub const SCREENWIDTH: i32 = 320;
 pub const SCREENHEIGHT: i32 = 200;
 pub const MAPBLOCKUNITS: i32 = 128;
-pub const AM_MSGHEADER: i32 = (('a' as i32) << 24) + (('m' as i32) << 16);
 pub const REDS: i32 = 256 - 5 * 16;
 pub const REDRANGE: i32 = 16;
 pub const GREENS: i32 = 7 * 16;
@@ -1662,18 +1925,17 @@ pub enum GameMode_t {
 }
 impl GameMode_t {}
 pub use GameMode_t::*;
-pub type C2RustUnnamed_BTS_SAVESHIFT = i32;
-pub const BTS_SAVESHIFT: C2RustUnnamed_BTS_SAVESHIFT = 2;
-pub const BTS_SAVEMASK: C2RustUnnamed_BTS_SAVESHIFT = 28;
-pub const BTS_SAVEGAME: C2RustUnnamed_BTS_SAVESHIFT = 2;
-pub const BTS_PAUSE: C2RustUnnamed_BTS_SAVESHIFT = 1;
-pub const BT_WEAPONSHIFT: C2RustUnnamed_BTS_SAVESHIFT = 3;
-pub const BT_WEAPONMASK: C2RustUnnamed_BTS_SAVESHIFT = 56;
-pub const BT_CHANGE: C2RustUnnamed_BTS_SAVESHIFT = 4;
-pub const BT_SPECIALMASK: C2RustUnnamed_BTS_SAVESHIFT = 3;
-pub const BT_SPECIAL: C2RustUnnamed_BTS_SAVESHIFT = 128;
-pub const BT_USE: C2RustUnnamed_BTS_SAVESHIFT = 2;
-pub const BT_ATTACK: C2RustUnnamed_BTS_SAVESHIFT = 1;
+pub const BTS_SAVESHIFT: u8 = 2;
+pub const BTS_SAVEMASK: u8 = 28;
+pub const BTS_SAVEGAME: u8 = 2;
+pub const BTS_PAUSE: u8 = 1;
+pub const BT_WEAPONSHIFT: u8 = 3;
+pub const BT_WEAPONMASK: u8 = 56;
+pub const BT_CHANGE: u8 = 4;
+pub const BT_SPECIALMASK: u8 = 3;
+pub const BT_SPECIAL: u8 = 128;
+pub const BT_USE: u8 = 2;
+pub const BT_ATTACK: u8 = 1;
 pub type sha1_digest_t = [byte; 20];
 #[derive(Copy, Clone)]
 pub struct net_connect_data_t {
@@ -1691,11 +1953,11 @@ pub struct net_gamesettings_t {
     pub ticdup: i32,
     pub extratics: i32,
     pub deathmatch: i32,
-    pub episode: i32,
+    pub episode: usize,
     pub nomonsters: i32,
     pub fast_monsters: i32,
     pub respawn_monsters: i32,
-    pub map: i32,
+    pub map: usize,
     pub skill: i32,
     pub gameversion: i32,
     pub lowres_turn: i32,
@@ -1762,7 +2024,7 @@ impl GameVersion_t {
     }
 }
 pub use GameVersion_t::*;
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
 pub enum skill_t {
     sk_baby = 0,
     sk_easy = 1,
@@ -1808,7 +2070,7 @@ pub enum gameaction_t {
 }
 impl gameaction_t {}
 pub use gameaction_t::*;
-pub type C2RustUnnamed_NUMMUSIC = i32;
+pub type C2RustUnnamed_NUMMUSIC = usize;
 pub const NUMMUSIC: C2RustUnnamed_NUMMUSIC = 68;
 pub const mus_dm2int: C2RustUnnamed_NUMMUSIC = 67;
 pub const mus_dm2ttl: C2RustUnnamed_NUMMUSIC = 66;
@@ -1835,40 +2097,42 @@ pub type C2RustUnnamed_wipe_NUMWIPES = i32;
 pub const wipe_Melt: C2RustUnnamed_wipe_NUMWIPES = 1;
 pub const PACKAGE_STRING: &str = "Doom Generic 0.1";
 pub const D_DEVSTR: &str = "Development mode ON.\n";
-pub const HUSTR_KEYGREEN: i32 = 'g' as i32;
-pub const HUSTR_KEYINDIGO: i32 = 'i' as i32;
-pub const HUSTR_KEYBROWN: i32 = 'b' as i32;
-pub const HUSTR_KEYRED: i32 = 'r' as i32;
+pub const HUSTR_KEYGREEN: u8 = b'g';
+pub const HUSTR_KEYINDIGO: u8 = b'i';
+pub const HUSTR_KEYBROWN: u8 = b'b';
+pub const HUSTR_KEYRED: u8 = b'r';
 pub const ANG90: Angle = Angle(0x40000000);
 pub const ANG270: Angle = Angle(0xc0000000);
 pub type pixel_t = u32;
 pub const DOOMGENERIC_RESX: i32 = 640;
 pub const DOOMGENERIC_RESY: i32 = 400;
-pub const KEY_RIGHTARROW: i32 = 0xae_i32;
-pub const KEY_LEFTARROW: i32 = 0xac_i32;
-pub const KEY_UPARROW: i32 = 0xad_i32;
-pub const KEY_DOWNARROW: i32 = 0xaf_i32;
-pub const KEY_STRAFE_L: i32 = 0xa0_i32;
-pub const KEY_STRAFE_R: i32 = 0xa1_i32;
-pub const KEY_USE: i32 = 0xa2_i32;
-pub const KEY_FIRE: i32 = 0xa3_i32;
-pub const KEY_ESCAPE: i32 = 27;
-pub const KEY_TAB: i32 = 9;
-pub const KEY_F1: i32 = 0x80_i32 + 0x3b_i32;
-pub const KEY_F2: i32 = 0x80_i32 + 0x3c_i32;
-pub const KEY_F3: i32 = 0x80_i32 + 0x3d_i32;
-pub const KEY_F4: i32 = 0x80_i32 + 0x3e_i32;
-pub const KEY_F5: i32 = 0x80_i32 + 0x3f_i32;
-pub const KEY_F6: i32 = 0x80_i32 + 0x40_i32;
-pub const KEY_F7: i32 = 0x80_i32 + 0x41_i32;
-pub const KEY_F8: i32 = 0x80_i32 + 0x42_i32;
-pub const KEY_F9: i32 = 0x80_i32 + 0x43_i32;
-pub const KEY_F10: i32 = 0x80_i32 + 0x44_i32;
-pub const KEY_F11: i32 = 0x80_i32 + 0x57_i32;
-pub const KEY_F12: i32 = 0x80_i32 + 0x58_i32;
-pub const KEY_RSHIFT: i32 = 0x80_i32 + 0x36_i32;
-pub const KEY_RCTRL: i32 = 0x80_i32 + 0x1d_i32;
-pub const KEY_RALT: i32 = 0x80_i32 + 0x38_i32;
+pub const KEY_ENTER: u8 = 13;
+pub const KEY_BACKSPACE: u8 = 0x7f;
+pub const KEY_RIGHTARROW: u8 = 0xae;
+pub const KEY_LEFTARROW: u8 = 0xac;
+pub const KEY_UPARROW: u8 = 0xad;
+pub const KEY_DOWNARROW: u8 = 0xaf;
+pub const KEY_STRAFE_L: u8 = 0xa0;
+pub const KEY_STRAFE_R: u8 = 0xa1;
+pub const KEY_USE: u8 = 0xa2;
+pub const KEY_FIRE: u8 = 0xa3;
+pub const KEY_ESCAPE: u8 = 27;
+pub const KEY_TAB: u8 = 9;
+pub const KEY_F1: u8 = 0x80 + 0x3b;
+pub const KEY_F2: u8 = 0x80 + 0x3c;
+pub const KEY_F3: u8 = 0x80 + 0x3d;
+pub const KEY_F4: u8 = 0x80 + 0x3e;
+pub const KEY_F5: u8 = 0x80 + 0x3f;
+pub const KEY_F6: u8 = 0x80 + 0x40;
+pub const KEY_F7: u8 = 0x80 + 0x41;
+pub const KEY_F8: u8 = 0x80 + 0x42;
+pub const KEY_F9: u8 = 0x80 + 0x43;
+pub const KEY_F10: u8 = 0x80 + 0x44;
+pub const KEY_F11: u8 = 0x80 + 0x57;
+pub const KEY_F12: u8 = 0x80 + 0x58;
+pub const KEY_RSHIFT: u8 = 0x80 + 0x36;
+pub const KEY_RCTRL: u8 = 0x80 + 0x1d;
+pub const KEY_RALT: u8 = 0x80 + 0x38;
 pub type sfxenum_t = u32;
 pub const NUMSFX: sfxenum_t = 109;
 pub const sfx_radio: sfxenum_t = 108;
@@ -1980,13 +2244,14 @@ pub const sfx_pistol: sfxenum_t = 1;
 pub const sfx_None: sfxenum_t = 0;
 #[derive(Copy, Clone)]
 pub struct spriteframe_t {
-    pub rotate: u32,
-    pub lump: [i16; 8],
-    pub flip: [byte; 8],
+    /// Whether the frame looks different from each of 8 directions.
+    pub rotate: bool,
+    /// Lump of each direction, counted from the first sprite lump.
+    pub lump: [usize; 8],
+    pub flip: [bool; 8],
 }
-#[derive(Clone)]
+#[derive(Clone, Default)]
 pub struct spritedef_t {
-    pub numframes: i32,
     pub spriteframes: Vec<spriteframe_t>,
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
@@ -2000,8 +2265,8 @@ pub use finalestage_t::*;
 #[derive(Copy, Clone)]
 pub struct textscreen_t {
     pub mission: GameMission_t,
-    pub episode: i32,
-    pub level: i32,
+    pub episode: usize,
+    pub level: usize,
     pub background: &'static str,
     pub text: &'static str,
 }
@@ -2096,8 +2361,9 @@ pub struct wbplayerstruct_t {
 pub struct wbstartstruct_t {
     pub epsd: usize,
     pub didsecret: bool,
-    pub last: i32,
-    pub next: i32,
+    /// Map numbers counted from 0 of the finished and the next level.
+    pub last: usize,
+    pub next: usize,
     pub maxkills: i32,
     pub maxitems: i32,
     pub maxsecret: i32,
@@ -2118,17 +2384,15 @@ pub const deh_initial_health: i32 = DEH_DEFAULT_INITIAL_HEALTH;
 pub const deh_initial_bullets: i32 = DEH_DEFAULT_INITIAL_BULLETS;
 pub const DOOM_191_VERSION: i32 = 111;
 pub const ANG45: Angle = Angle(0x20000000);
-pub const SAVEGAMESIZE: i32 = 0x2c000_i32;
 pub const TURBOTHRESHOLD: i32 = 0x32_i32;
 pub const SLOWTURNTICS: i32 = 6;
-pub const NUMKEYS: i32 = 256;
 pub const MAX_JOY_BUTTONS: i32 = 20;
 pub const BODYQUESIZE: i32 = 32;
 pub const DEMOMARKER: i32 = 0x80_i32;
 pub const MAX_MOUSE_BUTTONS: i32 = 8;
 pub const HU_MAXLINELENGTH: i32 = 80;
-pub const KEY_LALT: i32 = KEY_RALT;
-pub const HU_BROADCAST: i32 = 5;
+pub const KEY_LALT: u8 = KEY_RALT;
+pub const HU_BROADCAST: u8 = 5;
 pub const HU_MSGX: i32 = 0;
 pub const HU_MSGY: i32 = 0;
 pub const HU_MSGHEIGHT: i32 = 1;
@@ -2333,17 +2597,18 @@ pub const BOXLEFT: C2RustUnnamed_BOXRIGHT = 2;
 pub const BOXBOTTOM: C2RustUnnamed_BOXRIGHT = 1;
 pub const BOXTOP: C2RustUnnamed_BOXRIGHT = 0;
 pub const INT_MIN: i32 = -__INT_MAX__ - 1;
-pub const KEY_PAUSE: i32 = 0xff_i32;
-pub const KEY_MINUS: i32 = 0x2d_i32;
-pub const KEY_CAPSLOCK: i32 = 0x80_i32 + 0x3a_i32;
-pub const KEY_SCRLCK: i32 = 0x80_i32 + 0x46_i32;
-pub const KEY_EQUALS: i32 = 0x3d_i32;
+pub const KEY_PAUSE: u8 = 0xff;
+pub const KEY_MINUS: u8 = 0x2d;
+pub const KEY_CAPSLOCK: u8 = 0x80 + 0x3a;
+pub const KEY_SCRLCK: u8 = 0x80 + 0x46;
+pub const KEY_EQUALS: u8 = 0x3d;
 #[derive(Copy, Clone)]
 pub struct menuitem_t {
-    pub status: i16,
+    /// -1: a gap, 0: greyed out, 1: selectable, 2: a slider changed with left and right.
+    pub status: i32,
     pub name: [u8; 10],
-    pub routine: Option<fn(&mut GameState, i32) -> ()>,
-    pub alphaKey: i8,
+    pub routine: Option<fn(&mut GameState, usize) -> ()>,
+    pub alphaKey: u8,
 }
 pub type menu_t = menu_s;
 #[derive(Clone)]
@@ -2353,38 +2618,30 @@ pub struct menu_s {
     pub prevMenu: Option<usize>,
     pub items: Vec<menuitem_t>,
     pub routine: Option<fn(&mut GameState) -> ()>,
-    pub x: i16,
-    pub y: i16,
+    pub x: i32,
+    pub y: i32,
     pub lastOn: usize,
 }
-pub const read2_end: C2RustUnnamed_read2_end = 1;
-pub const read1_end: C2RustUnnamed_read1_end = 1;
-pub const load_end: C2RustUnnamed_load_end = 6;
-pub const scrnsize: C2RustUnnamed_scrnsize = 3;
-pub const mousesens: C2RustUnnamed_scrnsize = 5;
-pub const messages: C2RustUnnamed_scrnsize = 1;
-pub const detail: C2RustUnnamed_scrnsize = 2;
-pub const music_vol: C2RustUnnamed_music_vol = 2;
-pub const sfx_vol: C2RustUnnamed_music_vol = 0;
-pub const sound_end: C2RustUnnamed_music_vol = 4;
-pub const opt_end: C2RustUnnamed_scrnsize = 8;
-pub const ep1: C2RustUnnamed_ep1 = 0;
-pub const hurtme: C2RustUnnamed_hurtme = 2;
-pub const nightmare: C2RustUnnamed_hurtme = 4;
-pub const newg_end: C2RustUnnamed_hurtme = 5;
-pub const ep_end: C2RustUnnamed_ep1 = 4;
-pub const main_end: C2RustUnnamed_main_end = 6;
-pub const quitdoom: C2RustUnnamed_main_end = 5;
-pub const readthis: C2RustUnnamed_main_end = 4;
-pub type C2RustUnnamed_main_end = i32;
-pub type C2RustUnnamed_ep1 = i32;
-pub type C2RustUnnamed_hurtme = i32;
-pub type C2RustUnnamed_scrnsize = i32;
-pub type C2RustUnnamed_read1_end = i32;
-pub type C2RustUnnamed_read2_end = i32;
-pub type C2RustUnnamed_music_vol = i32;
-pub type C2RustUnnamed_load_end = i32;
-pub const KEY_NUMLOCK: i32 = 0x80_i32 + 0x45_i32;
+pub const read2_end: usize = 1;
+pub const read1_end: usize = 1;
+pub const load_end: usize = 6;
+pub const scrnsize: usize = 3;
+pub const mousesens: usize = 5;
+pub const messages: usize = 1;
+pub const detail: usize = 2;
+pub const music_vol: usize = 2;
+pub const sfx_vol: usize = 0;
+pub const sound_end: usize = 4;
+pub const opt_end: usize = 8;
+pub const ep1: usize = 0;
+pub const hurtme: usize = 2;
+pub const nightmare: usize = 4;
+pub const newg_end: usize = 5;
+pub const ep_end: usize = 4;
+pub const main_end: usize = 6;
+pub const quitdoom: usize = 5;
+pub const readthis: usize = 4;
+pub const KEY_NUMLOCK: u8 = 0x80 + 0x45;
 pub const GAMMALVL0: &str = "Gamma correction OFF";
 pub const GAMMALVL1: &str = "Gamma correction level 1";
 pub const GAMMALVL2: &str = "Gamma correction level 2";
@@ -2420,7 +2677,9 @@ impl card_t {
     }
 }
 pub use card_t::*;
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
+#[derive(
+    Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
+)]
 pub enum ceiling_e {
     #[default]
     lowerToFloor = 0,
@@ -2430,21 +2689,9 @@ pub enum ceiling_e {
     fastCrushAndRaise = 4,
     silentCrushAndRaise = 5,
 }
-impl ceiling_e {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => lowerToFloor,
-            1 => raiseToHighest,
-            2 => lowerAndCrush,
-            3 => crushAndRaise,
-            4 => fastCrushAndRaise,
-            5 => silentCrushAndRaise,
-            _ => panic!("invalid ceiling_e: {}", v),
-        }
-    }
-}
+impl ceiling_e {}
 pub use ceiling_e::*;
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct ceiling_t {
     pub type_0: ceiling_e,
     pub sector: SectorRef,
@@ -2475,7 +2722,9 @@ pub struct side_t {
     pub midtexture: i16,
     pub sector: SectorRef,
 }
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
+#[derive(
+    Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
+)]
 pub enum plat_e {
     #[default]
     up = 0,
@@ -2495,7 +2744,9 @@ impl plat_e {
     }
 }
 pub use plat_e::*;
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
+#[derive(
+    Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
+)]
 pub enum plattype_e {
     #[default]
     perpetualRaise = 0,
@@ -2504,20 +2755,9 @@ pub enum plattype_e {
     raiseToNearestAndChange = 3,
     blazeDWUS = 4,
 }
-impl plattype_e {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => perpetualRaise,
-            1 => downWaitUpStay,
-            2 => raiseAndChange,
-            3 => raiseToNearestAndChange,
-            4 => blazeDWUS,
-            _ => panic!("invalid plattype_e: {}", v),
-        }
-    }
-}
+impl plattype_e {}
 pub use plattype_e::*;
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct plat_t {
     pub sector: SectorRef,
     pub speed: Fixed,
@@ -2531,7 +2771,9 @@ pub struct plat_t {
     pub tag: i32,
     pub type_0: plattype_e,
 }
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
+#[derive(
+    Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
+)]
 pub enum vldoor_e {
     #[default]
     vld_normal = 0,
@@ -2543,23 +2785,9 @@ pub enum vldoor_e {
     vld_blazeOpen = 6,
     vld_blazeClose = 7,
 }
-impl vldoor_e {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => vld_normal,
-            1 => vld_close30ThenOpen,
-            2 => vld_close,
-            3 => vld_open,
-            4 => vld_raiseIn5Mins,
-            5 => vld_blazeRaise,
-            6 => vld_blazeOpen,
-            7 => vld_blazeClose,
-            _ => panic!("invalid vldoor_e: {}", v),
-        }
-    }
-}
+impl vldoor_e {}
 pub use vldoor_e::*;
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct vldoor_t {
     pub type_0: vldoor_e,
     pub sector: SectorRef,
@@ -2570,7 +2798,9 @@ pub struct vldoor_t {
     pub topcountdown: i32,
 }
 pub const VDOORWAIT: i32 = 150;
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
+#[derive(
+    Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
+)]
 pub enum floor_e {
     #[default]
     lowerFloor = 0,
@@ -2587,26 +2817,7 @@ pub enum floor_e {
     donutRaise = 11,
     raiseFloor512 = 12,
 }
-impl floor_e {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => lowerFloor,
-            1 => lowerFloorToLowest,
-            2 => turboLower,
-            3 => raiseFloor,
-            4 => raiseFloorToNearest,
-            5 => raiseToTexture,
-            6 => lowerAndChange,
-            7 => raiseFloor24,
-            8 => raiseFloor24AndChange,
-            9 => raiseFloorCrush,
-            10 => raiseFloorTurbo,
-            11 => donutRaise,
-            12 => raiseFloor512,
-            _ => panic!("invalid floor_e: {}", v),
-        }
-    }
-}
+impl floor_e {}
 pub use floor_e::*;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum dirtype_t {
@@ -2653,14 +2864,14 @@ pub enum stair_e {
 }
 impl stair_e {}
 pub use stair_e::*;
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct floormove_t {
     pub type_0: floor_e,
     pub crush: bool,
     pub sector: SectorRef,
     pub direction: i32,
     pub newspecial: i32,
-    pub texture: i16,
+    pub texture: i32,
     pub floordestheight: Fixed,
     pub speed: Fixed,
 }
@@ -2699,7 +2910,7 @@ pub struct fireflicker_t {
     pub maxlight: i32,
     pub minlight: i32,
 }
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct lightflash_t {
     pub sector: SectorRef,
     pub count: i32,
@@ -2708,7 +2919,7 @@ pub struct lightflash_t {
     pub maxtime: i32,
     pub mintime: i32,
 }
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct strobe_t {
     pub sector: SectorRef,
     pub count: i32,
@@ -2717,7 +2928,7 @@ pub struct strobe_t {
     pub darktime: i32,
     pub brighttime: i32,
 }
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct glow_t {
     pub sector: SectorRef,
     pub minlight: i32,
@@ -2776,20 +2987,6 @@ pub const DEH_DEFAULT_BFG_CELLS_PER_SHOT: i32 = 40;
 pub const deh_bfg_cells_per_shot: i32 = DEH_DEFAULT_BFG_CELLS_PER_SHOT;
 pub const FINEANGLES: i32 = 8192;
 pub const FINEMASK: i32 = FINEANGLES - 1;
-pub const tc_end: C2RustUnnamed_tc_end = 0;
-pub const tc_mobj: C2RustUnnamed_tc_end = 1;
-pub const tc_endspecials: C2RustUnnamed_tc_endspecials = 7;
-pub const tc_glow: C2RustUnnamed_tc_endspecials = 6;
-pub const tc_strobe: C2RustUnnamed_tc_endspecials = 5;
-pub const tc_flash: C2RustUnnamed_tc_endspecials = 4;
-pub const tc_plat: C2RustUnnamed_tc_endspecials = 3;
-pub const tc_floor: C2RustUnnamed_tc_endspecials = 2;
-pub const tc_door: C2RustUnnamed_tc_endspecials = 1;
-pub const tc_ceiling: C2RustUnnamed_tc_endspecials = 0;
-pub type C2RustUnnamed_tc_end = i32;
-pub type C2RustUnnamed_tc_endspecials = i32;
-pub const SAVEGAME_EOF: i32 = 0x1d_i32;
-pub const VERSIONSIZE: usize = 16;
 pub type C2RustUnnamed_ML_BLOCKMAP = i32;
 pub const ML_BLOCKMAP: C2RustUnnamed_ML_BLOCKMAP = 10;
 pub const ML_REJECT: C2RustUnnamed_ML_BLOCKMAP = 9;
@@ -2922,7 +3119,7 @@ pub struct vissprite_s {
     pub scale: Fixed,
     pub xiscale: Fixed,
     pub texturemid: Fixed,
-    pub patch: i32,
+    pub patch: usize,
     pub colormap: usize,
     pub mobjflags: i32,
 }
@@ -2941,7 +3138,7 @@ pub struct musicinfo_t {
 pub struct channel_t {
     pub sfxinfo: Option<usize>,
     pub origin: crate::s_sound::SoundOrigin,
-    pub handle: i32,
+    pub handle: usize,
 }
 pub const S_CLIPPING_DIST: Fixed = Fixed::from_int(1200);
 pub const S_CLOSE_DIST: Fixed = Fixed::from_int(200);

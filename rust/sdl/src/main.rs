@@ -18,9 +18,6 @@ use std::io::Write;
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-const KEY_ENTER: u8 = 13;
-const KEY_BACKSPACE: u8 = 0x7f;
-
 struct Callback(Arc<Mutex<Audio>>);
 impl AudioCallback for Callback {
     type Channel = i16;
@@ -33,45 +30,45 @@ impl AudioCallback for Callback {
 /// keep the classic Doom positions); letters and digits fall back to keycodes.
 fn doom_key(sc: Option<Scancode>, k: Option<Keycode>) -> Option<u8> {
     let k = match sc {
-        Some(Scancode::Comma) => return Some(KEY_STRAFE_L as u8),
-        Some(Scancode::Period) => return Some(KEY_STRAFE_R as u8),
+        Some(Scancode::Comma) => return Some(KEY_STRAFE_L),
+        Some(Scancode::Period) => return Some(KEY_STRAFE_R),
         Some(Scancode::Minus) => return Some(b'-'),
         Some(Scancode::Equals) => return Some(b'='),
-        Some(Scancode::Space) => return Some(KEY_USE as u8),
-        Some(Scancode::LCtrl | Scancode::RCtrl) => return Some(KEY_FIRE as u8),
-        Some(Scancode::LShift | Scancode::RShift) => return Some(KEY_RSHIFT as u8),
-        Some(Scancode::LAlt | Scancode::RAlt) => return Some(KEY_RALT as u8),
+        Some(Scancode::Space) => return Some(KEY_USE),
+        Some(Scancode::LCtrl | Scancode::RCtrl) => return Some(KEY_FIRE),
+        Some(Scancode::LShift | Scancode::RShift) => return Some(KEY_RSHIFT),
+        Some(Scancode::LAlt | Scancode::RAlt) => return Some(KEY_RALT),
         _ => k?,
     };
     Some(match k {
-        Keycode::UP => KEY_UPARROW as u8,
-        Keycode::DOWN => KEY_DOWNARROW as u8,
-        Keycode::LEFT => KEY_LEFTARROW as u8,
-        Keycode::RIGHT => KEY_RIGHTARROW as u8,
-        Keycode::LCTRL | Keycode::RCTRL => KEY_FIRE as u8,
-        Keycode::LSHIFT | Keycode::RSHIFT => KEY_RSHIFT as u8,
-        Keycode::LALT | Keycode::RALT => KEY_RALT as u8,
-        Keycode::SPACE => KEY_USE as u8,
+        Keycode::UP => KEY_UPARROW,
+        Keycode::DOWN => KEY_DOWNARROW,
+        Keycode::LEFT => KEY_LEFTARROW,
+        Keycode::RIGHT => KEY_RIGHTARROW,
+        Keycode::LCTRL | Keycode::RCTRL => KEY_FIRE,
+        Keycode::LSHIFT | Keycode::RSHIFT => KEY_RSHIFT,
+        Keycode::LALT | Keycode::RALT => KEY_RALT,
+        Keycode::SPACE => KEY_USE,
         Keycode::RETURN | Keycode::KP_ENTER => KEY_ENTER,
-        Keycode::ESCAPE => KEY_ESCAPE as u8,
-        Keycode::TAB => KEY_TAB as u8,
+        Keycode::ESCAPE => KEY_ESCAPE,
+        Keycode::TAB => KEY_TAB,
         Keycode::BACKSPACE => KEY_BACKSPACE,
-        Keycode::COMMA => KEY_STRAFE_L as u8,
-        Keycode::PERIOD => KEY_STRAFE_R as u8,
+        Keycode::COMMA => KEY_STRAFE_L,
+        Keycode::PERIOD => KEY_STRAFE_R,
         Keycode::MINUS | Keycode::KP_MINUS => b'-',
         Keycode::EQUALS => b'=',
-        Keycode::F1 => KEY_F1 as u8,
-        Keycode::F2 => KEY_F2 as u8,
-        Keycode::F3 => KEY_F3 as u8,
-        Keycode::F4 => KEY_F4 as u8,
-        Keycode::F5 => KEY_F5 as u8,
-        Keycode::F6 => KEY_F6 as u8,
-        Keycode::F7 => KEY_F7 as u8,
-        Keycode::F8 => KEY_F8 as u8,
-        Keycode::F9 => KEY_F9 as u8,
-        Keycode::F10 => KEY_F10 as u8,
-        Keycode::F11 => KEY_F11 as u8,
-        Keycode::F12 => KEY_F12 as u8,
+        Keycode::F1 => KEY_F1,
+        Keycode::F2 => KEY_F2,
+        Keycode::F3 => KEY_F3,
+        Keycode::F4 => KEY_F4,
+        Keycode::F5 => KEY_F5,
+        Keycode::F6 => KEY_F6,
+        Keycode::F7 => KEY_F7,
+        Keycode::F8 => KEY_F8,
+        Keycode::F9 => KEY_F9,
+        Keycode::F10 => KEY_F10,
+        Keycode::F11 => KEY_F11,
+        Keycode::F12 => KEY_F12,
         k => {
             let n = k.into_i32();
             // SDL keycodes of printable keys are their ASCII codes
@@ -193,7 +190,7 @@ impl Host for SdlHost {
     fn sound(&mut self, cmd: SoundCmd) {
         self.audio.lock().unwrap().command(cmd);
     }
-    fn sfx_playing(&mut self, channel: i32) -> bool {
+    fn sfx_playing(&mut self, channel: usize) -> bool {
         self.audio.lock().unwrap().sfx_playing(channel)
     }
 }

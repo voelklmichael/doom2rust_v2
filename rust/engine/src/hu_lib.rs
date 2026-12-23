@@ -7,9 +7,6 @@ use crate::types::*;
 use crate::v_video::V_DrawPatchDirect;
 use crate::w_wad::{patch_height, patch_width};
 
-pub const KEY_ENTER: i32 = 13;
-pub const KEY_BACKSPACE: i32 = 0x7f_i32;
-
 /// One line of HUD text (owned bytes; vanilla used an 81 byte buffer, `HU_MAXLINELENGTH` = 80).
 /// The font is always `g.ui.hud.hu_font`.
 #[derive(Clone, Default)]
@@ -215,11 +212,11 @@ pub fn HUlib_resetIText(it: &mut hu_itext_t) {
 }
 pub fn HUlib_keyInIText(it: &mut hu_itext_t, ch: u8) -> bool {
     let ch = ch.to_ascii_uppercase();
-    if ch as i32 >= ' ' as i32 && ch as i32 <= '_' as i32 {
+    if (b' '..=b'_').contains(&ch) {
         HUlib_addCharToTextLine(&mut it.l, ch);
-    } else if ch as i32 == KEY_BACKSPACE {
+    } else if ch == KEY_BACKSPACE {
         HUlib_delCharFromIText(it);
-    } else if ch as i32 != KEY_ENTER {
+    } else if ch != KEY_ENTER {
         return false;
     }
     true

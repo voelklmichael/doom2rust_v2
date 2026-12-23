@@ -154,9 +154,9 @@ fn PlayersInGame(g: &mut GameState) -> bool {
 }
 fn TicdupSquash(set: &mut ticcmd_set_t) {
     for cmd in set.cmds.iter_mut().take(NET_MAXPLAYERS as usize) {
-        cmd.chatchar = 0 as byte;
-        if cmd.buttons as i32 & BT_SPECIAL != 0 {
-            cmd.buttons = 0 as byte;
+        cmd.chatchar = 0;
+        if cmd.buttons & BT_SPECIAL != 0 {
+            cmd.buttons = 0;
         }
     }
 }

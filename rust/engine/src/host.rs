@@ -25,19 +25,19 @@ pub enum SoundCmd<'a> {
     /// Start a sound effect on `channel`. `data` is the `DS*` lump (DMX format), `lump` its lump
     /// number (stable cache key). `vol` is 0..=127, `sep` 0..=254 (128 = centre).
     StartSfx {
-        channel: i32,
+        channel: usize,
         lump: i32,
         data: &'a [u8],
         vol: i32,
         sep: i32,
     },
     UpdateSfx {
-        channel: i32,
+        channel: usize,
         vol: i32,
         sep: i32,
     },
     StopSfx {
-        channel: i32,
+        channel: usize,
     },
     /// Play a `D_*` music lump (MUS format).
     PlaySong {
@@ -86,7 +86,7 @@ pub trait Host {
     fn sound(&mut self, cmd: SoundCmd);
     /// Is the sound effect started on `channel` still audible? (The engine frees channels
     /// whose sound has ended.)
-    fn sfx_playing(&mut self, channel: i32) -> bool;
+    fn sfx_playing(&mut self, channel: usize) -> bool;
 
     // ---- video ----
     fn set_title(&mut self, title: &str);

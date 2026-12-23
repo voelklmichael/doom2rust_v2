@@ -17,16 +17,17 @@ use crate::types::MobjRef;
 use crate::types::SpecialRef;
 use crate::types::*;
 use crate::w_wad::{W_GetNumForName, W_LumpVec};
+use serde::{Deserialize, Serialize};
 /// A line outside the level's lines (index `numlines`) holding `l`, for the engine's "fake" trigger lines
 /// (`junk` in vanilla); only its `tag` is used.
 pub fn scratch_line(ps: &mut PSetupState, l: line_t) -> LineRef {
-    let n = ps.numlines as usize;
+    let n = ps.numlines;
     if ps.lines.len() <= n {
         ps.lines.push(l);
     } else {
         ps.lines[n] = l;
     }
-    LineRef(n as i64)
+    LineRef(n)
 }
 /// Little-endian i16 at byte offset `o` of a lump (0 past the end).
 fn rd16(d: &[u8], o: usize) -> i16 {
@@ -34,6 +35,10 @@ fn rd16(d: &[u8], o: usize) -> i16 {
         Some(b) => i16::from_le_bytes([b[0], b[1]]),
         None => 0,
     }
+}
+/// The same, widened to the engine's integer type.
+fn rd16i(d: &[u8], o: usize) -> i32 {
+    i32::from(rd16(d, o))
 }
 /// 8 byte lump/texture name at `o` (up to the first NUL, valid UTF-8 prefix only).
 fn rdname(d: &[u8], o: usize) -> String {
@@ -56,7 +61,7 @@ fn lump_count(g: &mut Sim, lump: i32, size: usize) -> (Vec<u8>, usize) {
 }
 pub fn P_LoadVertexes(g: &mut Sim, lump: i32) {
     let (d, n) = lump_count(g, lump, 4);
-    g.world.level.numvertexes = n as i32;
+    g.world.level.numvertexes = n;
     g.world.level.vertexes = (0..n)
         .map(|i| vertex_t {
             x: Fixed((rd16(&d, i * 4) as i32) << FRACBITS),
@@ -92,31 +97,31 @@ fn null_sector() -> sector_t {
 }
 pub fn P_LoadSegs(g: &mut Sim, lump: i32) {
     let (d, n) = lump_count(g, lump, 12);
-    g.world.level.numsegs = n as i32;
+    g.world.level.numsegs = n;
     let mut segs: Vec<seg_t> = vec![seg_t::default(); n];
     for (i, li) in segs.iter_mut().enumerate() {
         let o = i * 12;
-        li.v1 = VertexRef((rd16(&d, o) as usize) as i64);
-        li.v2 = VertexRef((rd16(&d, o + 2) as usize) as i64);
+        li.v1 = VertexRef(rd16(&d, o) as usize);
+        li.v2 = VertexRef(rd16(&d, o + 2) as usize);
         li.angle = Angle(((rd16(&d, o + 4) as i32) << 16) as u32);
         li.offset = Fixed((rd16(&d, o + 10) as i32) << 16);
         let linedef = rd16(&d, o + 6) as usize;
         let side = rd16(&d, o + 8) as i32;
         let ldef = &g.world.level.lines[linedef];
-        li.linedef = LineRef(linedef as i64);
-        li.sidedef = SideRef(ldef.sidenum[side as usize] as i64);
-        li.frontsector = g.world.level.sides[ldef.sidenum[side as usize] as usize].sector;
-        if ldef.flags as i32 & ML_TWOSIDED != 0 {
-            let sidenum = ldef.sidenum[(side ^ 1) as usize] as i32;
-            if sidenum < 0 || sidenum >= g.world.level.numsides {
+        li.linedef = LineRef(linedef);
+        li.sidedef = SideRef(ldef.side(side as usize));
+        li.frontsector = g.world.level.sides[ldef.side(side as usize)].sector;
+        if ldef.flags & ML_TWOSIDED != 0 {
+            let back = ldef.sidenum[(side ^ 1) as usize].filter(|&n| n < g.world.level.numsides);
+            if let Some(back) = back {
+                li.backsector = g.world.level.sides[back].sector;
+            } else {
                 // the "null sector" lives one past the level's sectors
-                if g.world.level.sectors.len() == g.world.level.numsectors as usize {
+                if g.world.level.sectors.len() == g.world.level.numsectors {
                     let ns = null_sector();
                     g.world.level.sectors.push(ns);
                 }
-                li.backsector = SectorRef(g.world.level.numsectors as i64);
-            } else {
-                li.backsector = g.world.level.sides[sidenum as usize].sector;
+                li.backsector = SectorRef(g.world.level.numsectors);
             }
         } else {
             li.backsector = SectorRef::NONE;
@@ -126,7 +131,7 @@ pub fn P_LoadSegs(g: &mut Sim, lump: i32) {
 }
 pub fn P_LoadSubsectors(g: &mut Sim, lump: i32) {
     let (d, n) = lump_count(g, lump, 4);
-    g.world.level.numsubsectors = n as i32;
+    g.world.level.numsubsectors = n;
     let mut v: Vec<subsector_t> = vec![subsector_t::default(); n];
     for (i, ss) in v.iter_mut().enumerate() {
         ss.numlines = rd16(&d, i * 4);
@@ -136,17 +141,17 @@ pub fn P_LoadSubsectors(g: &mut Sim, lump: i32) {
 }
 pub fn P_LoadSectors(g: &mut Sim, lump: i32) {
     let (d, n) = lump_count(g, lump, 26);
-    g.world.level.numsectors = n as i32;
+    g.world.level.numsectors = n;
     let mut v: Vec<sector_t> = vec![sector_t::default(); n];
     for (i, ss) in v.iter_mut().enumerate() {
         let o = i * 26;
         ss.floorheight = Fixed((rd16(&d, o) as i32) << FRACBITS);
         ss.ceilingheight = Fixed((rd16(&d, o + 2) as i32) << FRACBITS);
-        ss.floorpic = R_FlatNumForName(g, &rdname(&d, o + 4)) as i16;
-        ss.ceilingpic = R_FlatNumForName(g, &rdname(&d, o + 12)) as i16;
-        ss.lightlevel = rd16(&d, o + 20);
-        ss.special = rd16(&d, o + 22);
-        ss.tag = rd16(&d, o + 24);
+        ss.floorpic = R_FlatNumForName(g, &rdname(&d, o + 4));
+        ss.ceilingpic = R_FlatNumForName(g, &rdname(&d, o + 12));
+        ss.lightlevel = rd16i(&d, o + 20);
+        ss.special = rd16i(&d, o + 22);
+        ss.tag = rd16i(&d, o + 24);
         ss.thinglist = MobjRef::NONE;
     }
     g.world.level.sectors = v;
@@ -195,15 +200,15 @@ pub fn P_LoadThings(g: &mut GameState, lump: i32) {
 }
 pub fn P_LoadLineDefs(g: &mut Sim, lump: i32) {
     let (d, n) = lump_count(g, lump, 14);
-    g.world.level.numlines = n as i32;
+    g.world.level.numlines = n;
     let mut v: Vec<line_t> = vec![line_t::default(); n];
     for (i, ld) in v.iter_mut().enumerate() {
         let o = i * 14;
-        ld.flags = rd16(&d, o + 4);
-        ld.special = rd16(&d, o + 6);
-        ld.tag = rd16(&d, o + 8);
-        ld.v1 = VertexRef((rd16(&d, o) as usize) as i64);
-        ld.v2 = VertexRef((rd16(&d, o + 2) as usize) as i64);
+        ld.flags = rd16i(&d, o + 4);
+        ld.special = rd16i(&d, o + 6);
+        ld.tag = rd16i(&d, o + 8);
+        ld.v1 = VertexRef(rd16(&d, o) as usize);
+        ld.v2 = VertexRef(rd16(&d, o + 2) as usize);
         let v1 = g.world.level.vertexes[rd16(&d, o) as usize];
         let v2 = g.world.level.vertexes[rd16(&d, o + 2) as usize];
         ld.dx = v2.x - v1.x;
@@ -231,15 +236,16 @@ pub fn P_LoadLineDefs(g: &mut Sim, lump: i32) {
             ld.bbox[BOXBOTTOM] = v2.y;
             ld.bbox[BOXTOP] = v1.y;
         }
-        ld.sidenum[0] = rd16(&d, o + 10);
-        ld.sidenum[1] = rd16(&d, o + 12);
-        ld.frontsector = if ld.sidenum[0] != -1 {
-            g.world.level.sides[ld.sidenum[0] as usize].sector
+        // -1: no side
+        ld.sidenum[0] = usize::try_from(rd16(&d, o + 10)).ok();
+        ld.sidenum[1] = usize::try_from(rd16(&d, o + 12)).ok();
+        ld.frontsector = if let Some(side) = ld.sidenum[0] {
+            g.world.level.sides[side].sector
         } else {
             SectorRef::NONE
         };
-        ld.backsector = if ld.sidenum[1] != -1 {
-            g.world.level.sides[ld.sidenum[1] as usize].sector
+        ld.backsector = if let Some(side) = ld.sidenum[1] {
+            g.world.level.sides[side].sector
         } else {
             SectorRef::NONE
         };
@@ -248,7 +254,7 @@ pub fn P_LoadLineDefs(g: &mut Sim, lump: i32) {
 }
 pub fn P_LoadSideDefs(g: &mut Sim, lump: i32) {
     let (d, n) = lump_count(g, lump, 30);
-    g.world.level.numsides = n as i32;
+    g.world.level.numsides = n;
     let mut v: Vec<side_t> = vec![side_t::default(); n];
     for (i, sd) in v.iter_mut().enumerate() {
         let o = i * 30;
@@ -257,7 +263,7 @@ pub fn P_LoadSideDefs(g: &mut Sim, lump: i32) {
         sd.toptexture = R_TextureNumForName(g, &rdname(&d, o + 4)) as i16;
         sd.bottomtexture = R_TextureNumForName(g, &rdname(&d, o + 12)) as i16;
         sd.midtexture = R_TextureNumForName(g, &rdname(&d, o + 20)) as i16;
-        sd.sector = SectorRef(rd16(&d, o + 28) as i64);
+        sd.sector = SectorRef(rd16(&d, o + 28) as usize);
     }
     g.world.level.sides = v;
 }
@@ -289,15 +295,15 @@ pub fn P_GroupLines(g: &mut Sim) {
         g.world.level.subsectors[i].sector = seg.sidedef.get(&g.world.level).sector;
     }
     g.world.level.totallines = 0;
-    for i in 0..g.world.level.numlines as usize {
+    for i in 0..g.world.level.numlines {
         let (front, back) = (
             g.world.level.lines[i].frontsector,
             g.world.level.lines[i].backsector,
         );
         g.world.level.totallines += 1;
-        g.world.level.sectors[front.0 as usize].linecount += 1;
+        g.world.level.sectors[front.0].linecount += 1;
         if !back.is_none() && back != front {
-            g.world.level.sectors[back.0 as usize].linecount += 1;
+            g.world.level.sectors[back.0].linecount += 1;
             g.world.level.totallines += 1;
         }
     }
@@ -305,21 +311,21 @@ pub fn P_GroupLines(g: &mut Sim) {
     for s in g.world.level.sectors.iter_mut() {
         s.linecount = 0;
     }
-    for i in 0..g.world.level.numlines as usize {
+    for i in 0..g.world.level.numlines {
         let (front, back) = (
             g.world.level.lines[i].frontsector,
             g.world.level.lines[i].backsector,
         );
         if !front.is_none() {
-            g.world.level.sector_lines[front.0 as usize].push(LineRef(i as i64));
-            g.world.level.sectors[front.0 as usize].linecount += 1;
+            g.world.level.sector_lines[front.0].push(LineRef(i));
+            g.world.level.sectors[front.0].linecount += 1;
         }
         if !back.is_none() && front != back {
-            g.world.level.sector_lines[back.0 as usize].push(LineRef(i as i64));
-            g.world.level.sectors[back.0 as usize].linecount += 1;
+            g.world.level.sector_lines[back.0].push(LineRef(i));
+            g.world.level.sectors[back.0].linecount += 1;
         }
     }
-    for i in 0..g.world.level.numsectors as usize {
+    for i in 0..g.world.level.numsectors {
         M_ClearBox(&mut bbox);
         for j in 0..g.world.level.sector_lines[i].len() {
             let li = g.world.level.sector_lines[i][j].get(&g.world.level);
@@ -378,7 +384,7 @@ fn PadRejectArray(g: &mut Sim, array: &mut [u8]) {
     }
 }
 fn P_LoadReject(g: &mut Sim, lumpnum: i32) {
-    let minlength = ((g.world.level.numsectors * g.world.level.numsectors + 7) / 8) as usize;
+    let minlength = (g.world.level.numsectors * g.world.level.numsectors + 7) / 8;
     let mut d = W_LumpVec(&g.w_wad, lumpnum);
     let lumplen = d.len();
     if lumplen < minlength {
@@ -387,7 +393,7 @@ fn P_LoadReject(g: &mut Sim, lumpnum: i32) {
     }
     g.world.level.rejectmatrix = d;
 }
-pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32) {
+pub fn P_SetupLevel(g: &mut GameState, episode: usize, map: usize, _playermask: i32) {
     g.world.roster.wminfo.maxfrags = 0;
     g.world.roster.totalsecret = g.world.roster.wminfo.maxfrags;
     g.world.roster.totalitems = g.world.roster.totalsecret;
@@ -408,11 +414,7 @@ pub fn P_SetupLevel(g: &mut GameState, episode: i32, map: i32, _playermask: i32)
             ::alloc::format!("map{}", map)
         }
     } else {
-        ::alloc::format!(
-            "E{}M{}",
-            ('0' as i32 + episode) as u8 as char,
-            ('0' as i32 + map) as u8 as char
-        )
+        ::alloc::format!("E{}M{}", episode, map)
     };
     let lumpnum: i32 = W_GetNumForName(&g.w_wad, &lumpname_s);
     g.world.thinkers.leveltime = 0;
@@ -454,22 +456,22 @@ pub fn P_Init(g: &mut GameState) {
 pub struct PSetupState {
     /// Marks lines and sectors already visited by the current traversal.
     pub validcount: i32,
-    pub numvertexes: i32,
+    pub numvertexes: usize,
     pub vertexes: Vec<vertex_t>,
-    pub numsegs: i32,
+    pub numsegs: usize,
     pub segs: Vec<seg_t>,
-    pub numsectors: i32,
+    pub numsectors: usize,
     pub sectors: Vec<sector_t>,
     /// Lines touching each sector (the transpiled `sector.lines` array).
     pub sector_lines: Vec<Vec<LineRef>>,
-    pub numsubsectors: i32,
+    pub numsubsectors: usize,
     pub subsectors: Vec<subsector_t>,
     pub numnodes: i32,
     pub nodes: Vec<node_t>,
-    pub numlines: i32,
-    pub numsides: i32,
+    pub numlines: usize,
+    pub numsides: usize,
     pub sides: Vec<side_t>,
-    pub totallines: i32,
+    pub totallines: usize,
     pub blockmaplump: Vec<i16>,
     pub blocklinks: Vec<MobjRef>,
     pub rejectmatrix: Vec<u8>,
@@ -530,31 +532,33 @@ impl PSetupState {
 
 /// Reference to a sector by its index in `(g.world.level.sectors.as_ptr() as *mut sector_t)` (what `*mut sector_t` fields of lines,
 /// segs, ... were). Resolve with `.ptr(&g.world.level)`.
-#[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
-pub struct SectorRef(pub i64);
+#[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct SectorRef(pub usize);
 impl SectorRef {
-    pub const NONE: SectorRef = SectorRef(i64::MIN);
+    pub const NONE: SectorRef = SectorRef(usize::MAX);
     pub fn get(self, s: &PSetupState) -> &sector_t {
-        &s.sectors[self.0 as usize]
+        &s.sectors[self.0]
     }
     pub fn get_mut(self, s: &mut PSetupState) -> &mut sector_t {
-        &mut s.sectors[self.0 as usize]
+        &mut s.sectors[self.0]
     }
     pub fn is_none(self) -> bool {
         self == SectorRef::NONE
     }
     pub fn line(self, s: &PSetupState, i: usize) -> LineRef {
-        s.sector_lines[self.0 as usize][i]
+        s.sector_lines[self.0][i]
     }
 }
 
 macro_rules! geom_ref {
     ($name:ident, $ty:ty, $base:ident) => {
         /// Index of an element of `g.world.level.$base` (replaces a `*mut` into that array).
-        #[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
-        pub struct $name(pub i64);
+        #[derive(
+            Copy, Clone, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize,
+        )]
+        pub struct $name(pub usize);
         impl $name {
-            pub const NONE: $name = $name(i64::MIN);
+            pub const NONE: $name = $name(usize::MAX);
             #[allow(dead_code)] // not every handle type is tested for "none"
             pub fn is_none(self) -> bool {
                 self == $name::NONE
@@ -565,34 +569,34 @@ macro_rules! geom_ref {
 geom_ref!(VertexRef, vertex_t, vertexes);
 impl VertexRef {
     pub fn get(self, s: &PSetupState) -> &vertex_t {
-        &s.vertexes[self.0 as usize]
+        &s.vertexes[self.0]
     }
 }
 geom_ref!(LineRef, line_t, lines);
 impl LineRef {
     pub fn get(self, s: &PSetupState) -> &line_t {
-        &s.lines[self.0 as usize]
+        &s.lines[self.0]
     }
     pub fn get_mut(self, s: &mut PSetupState) -> &mut line_t {
-        &mut s.lines[self.0 as usize]
+        &mut s.lines[self.0]
     }
 }
 geom_ref!(SideRef, side_t, sides);
 impl SideRef {
     pub fn get(self, s: &PSetupState) -> &side_t {
-        &s.sides[self.0 as usize]
+        &s.sides[self.0]
     }
 }
 geom_ref!(SubsectorRef, subsector_t, subsectors);
 geom_ref!(SegRef, seg_t, segs);
 impl SegRef {
     pub fn get(self, s: &PSetupState) -> &seg_t {
-        &s.segs[self.0 as usize]
+        &s.segs[self.0]
     }
 }
 impl SubsectorRef {
     pub fn get(self, s: &PSetupState) -> &subsector_t {
-        &s.subsectors[self.0 as usize]
+        &s.subsectors[self.0]
     }
 }
 
@@ -600,7 +604,9 @@ impl SubsectorRef {
 macro_rules! arr_ref {
     ($name:ident, $ty:ty, $st:ty, $field:ident, $idx:ty) => {
         /// Index into `$field` (replaces a `*mut` into that array).
-        #[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
+        #[derive(
+            Copy, Clone, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize,
+        )]
         pub struct $name(pub $idx);
         impl $name {
             /// 0 = none, otherwise index + 1 (so zeroed structs hold no reference).

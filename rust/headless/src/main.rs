@@ -10,9 +10,6 @@ use std::cell::Cell;
 use std::io::Write;
 use std::rc::Rc;
 
-const KEY_ENTER: i32 = 13;
-const KEY_BACKSPACE: i32 = 0x7f;
-
 struct Headless {
     now_ms: u32,
     frames: Rc<Cell<u64>>,
@@ -24,8 +21,8 @@ struct Headless {
     pending_key: u8,
 }
 
-fn parse_key(name: &str) -> i32 {
-    const NAMES: [(&str, i32); 28] = [
+fn parse_key(name: &str) -> Option<u8> {
+    const NAMES: [(&str, u8); 28] = [
         ("up", KEY_UPARROW),
         ("down", KEY_DOWNARROW),
         ("left", KEY_LEFTARROW),
@@ -37,7 +34,7 @@ fn parse_key(name: &str) -> i32 {
         ("enter", KEY_ENTER),
         ("escape", KEY_ESCAPE),
         ("tab", KEY_TAB),
-        ("space", ' ' as i32),
+        ("space", b' '),
         ("backspace", KEY_BACKSPACE),
         ("shift", KEY_RSHIFT),
         ("ctrl", KEY_RCTRL),
@@ -57,12 +54,12 @@ fn parse_key(name: &str) -> i32 {
     ];
     for (n, k) in NAMES.iter() {
         if *n == name {
-            return *k;
+            return Some(*k);
         }
     }
     let b = name.as_bytes();
     if b.len() == 1 {
-        return b[0] as i32;
+        return Some(b[0]);
     }
     // strtol(name, &end, 0): optional sign, 0x hex, leading 0 octal, else decimal
     let t = name.strip_prefix('+').unwrap_or(name);
@@ -73,10 +70,7 @@ fn parse_key(name: &str) -> i32 {
     } else {
         t.parse::<i64>().ok()
     };
-    match v {
-        Some(v) if (0..256).contains(&v) => v as i32,
-        _ => -1,
-    }
+    v.and_then(|v| u8::try_from(v).ok())
 }
 fn load_pending(h: &mut Headless) {
     use ::std::io::BufRead;
@@ -102,12 +96,12 @@ fn load_pending(h: &mut Headless) {
         };
         let dir: Option<String> = toks.next().map(|t| t.chars().take(15).collect());
         let key: Option<String> = toks.next().map(|t| t.chars().take(63).collect());
-        let k: i32 = match (&dir, &key) {
+        let k = match (&dir, &key) {
             (Some(_), Some(key)) => parse_key(key),
-            _ => -1,
+            _ => None,
         };
         let dir_s = dir.as_deref().unwrap_or("");
-        if k < 0 || (dir_s != "down" && dir_s != "up") {
+        let Some(k) = k.filter(|_| dir_s == "down" || dir_s == "up") else {
             eprintln!(
                 "DG_INPUT: bad line: {}",
                 String::from_utf8_lossy(
@@ -118,10 +112,10 @@ fn load_pending(h: &mut Headless) {
                 )
             );
             ::std::process::exit(1);
-        }
+        };
         h.pending_tic = tic;
         h.pending_pressed = dir_s == "down";
-        h.pending_key = k as u8;
+        h.pending_key = k;
         h.have_pending = true;
         return;
     }
@@ -186,7 +180,7 @@ impl Host for Headless {
         Some(r)
     }
     fn sound(&mut self, _cmd: SoundCmd) {}
-    fn sfx_playing(&mut self, _channel: i32) -> bool {
+    fn sfx_playing(&mut self, _channel: usize) -> bool {
         false
     }
     fn set_title(&mut self, _title: &str) {}

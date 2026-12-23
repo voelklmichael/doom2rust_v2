@@ -15,11 +15,11 @@ pub fn W_AddFile(g: &mut GameState, filename: &str, file: &[u8]) {
     let file_no = g.w_wad.numfiles;
     g.w_wad.numfiles += 1;
     // (name, filepos, size)
-    let mut infos: Vec<([i8; 8], i32, i32)> = Vec::new();
+    let mut infos: Vec<([u8; 8], i32, i32)> = Vec::new();
     if !(filename.len() >= 3
         && filename.as_bytes()[filename.len() - 3..].eq_ignore_ascii_case(b"wad"))
     {
-        let mut name = [0_i8; 8];
+        let mut name = [0_u8; 8];
         M_ExtractFileBase(g, filename, &mut name);
         infos.push((name, 0, file.len() as i32));
     } else {
@@ -39,9 +39,9 @@ pub fn W_AddFile(g: &mut GameState, filename: &str, file: &[u8]) {
                 infos.push(([0; 8], 0, 0));
                 continue;
             }
-            let mut name = [0_i8; 8];
+            let mut name = [0_u8; 8];
             for k in 0..8 {
-                name[k] = file[at + 8 + k] as i8;
+                name[k] = file[at + 8 + k];
             }
             infos.push((name, le_i32(&file, at), le_i32(&file, at + 4)));
         }
@@ -49,7 +49,7 @@ pub fn W_AddFile(g: &mut GameState, filename: &str, file: &[u8]) {
     for (name, pos, size) in infos {
         // strncpy(dst, src, 8): copy up to the NUL, zero pad the rest
         let n = name.iter().position(|&c| c == 0).unwrap_or(8);
-        let mut nm = [0_i8; 8];
+        let mut nm = [0_u8; 8];
         nm[..n].copy_from_slice(&name[..n]);
         let lo = (pos.max(0) as usize).min(file.len());
         let hi = lo.saturating_add(size.max(0) as usize).min(file.len());
@@ -66,9 +66,9 @@ pub fn W_AddFile(g: &mut GameState, filename: &str, file: &[u8]) {
     g.w_wad.addr_index.clear();
 }
 /// strncasecmp(lump_name, name, 8) == 0 for a (possibly unterminated) 8 byte lump name.
-pub fn lumpname_matches(lump: &[i8; 8], name: &[u8]) -> bool {
+pub fn lumpname_matches(lump: &[u8; 8], name: &[u8]) -> bool {
     for (i, &l) in lump.iter().enumerate() {
-        let a = (l as u8).to_ascii_lowercase();
+        let a = l.to_ascii_lowercase();
         let b = name.get(i).copied().unwrap_or(0).to_ascii_lowercase();
         if a != b {
             return false;
@@ -183,17 +183,7 @@ pub fn patch_topoffset(w: &WWadState, p: PatchH) -> i32 {
 pub fn W_GenerateHashTable(g: &mut GameState) {
     let mut h = ::alloc::collections::BTreeMap::new();
     for (i, l) in g.w_wad.lumps.iter().enumerate() {
-        let b: [u8; 8] = [
-            l.name[0] as u8,
-            l.name[1] as u8,
-            l.name[2] as u8,
-            l.name[3] as u8,
-            l.name[4] as u8,
-            l.name[5] as u8,
-            l.name[6] as u8,
-            l.name[7] as u8,
-        ];
-        h.insert(name_key(&b), i);
+        h.insert(name_key(&l.name), i);
     }
     g.w_wad.hash = Some(h);
 }
@@ -211,7 +201,7 @@ pub fn W_CheckCorrectIWAD(g: &mut GameState, mission: GameMission_t) {
 }
 
 pub struct Lump {
-    pub name: [i8; 8],
+    pub name: [u8; 8],
     pub file: u32,
     pub position: i32,
     pub size: i32,

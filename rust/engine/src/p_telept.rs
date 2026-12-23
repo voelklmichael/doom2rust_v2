@@ -7,7 +7,7 @@ use crate::types::MobjRef;
 use crate::types::*;
 use crate::types::{LineRef, SectorRef};
 pub fn EV_Teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32 {
-    let mut i: i32;
+    let mut i: usize;
 
     let mut m: MobjRef;
     let mut fog: MobjRef;
@@ -23,10 +23,10 @@ pub fn EV_Teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32
     if side == 1 {
         return 0;
     }
-    let tag: i32 = line.get(&g.world.level).tag as i32;
+    let tag: i32 = line.get(&g.world.level).tag;
     i = 0;
     while i < g.world.level.numsectors {
-        if g.world.level.sectors[(i) as usize].tag as i32 == tag {
+        if g.world.level.sectors[i].tag == tag {
             let mut ti_thinker: usize = 0;
             while ti_thinker < g.world.thinkers.thinkers.len() {
                 thinker = g.world.thinkers.thinker_mobj(ti_thinker);
@@ -36,7 +36,7 @@ pub fn EV_Teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32
                 }
                 if !thinker.is_none() {
                     m = thinker;
-                    if g.world.thinkers.mobj(m).type_0 == MT_TELEPORTMAN as i32 as u32 {
+                    if g.world.thinkers.mobj(m).type_0 == MT_TELEPORTMAN {
                         sector = g
                             .world
                             .thinkers
@@ -44,7 +44,7 @@ pub fn EV_Teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> i32
                             .subsector
                             .get(&g.world.level)
                             .sector;
-                        if sector.0 == i as i64 {
+                        if sector.0 == i {
                             oldx = g.world.thinkers.mobj(thing).x;
                             oldy = g.world.thinkers.mobj(thing).y;
                             oldz = g.world.thinkers.mobj(thing).z;
