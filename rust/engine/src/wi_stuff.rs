@@ -473,21 +473,21 @@ pub fn draw_animated_back(g: &mut Overlay) {
         g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize] = a;
     }
 }
-pub fn wi_draw_num(g: &mut Overlay, mut x: i32, y: i32, mut n: i32, mut digits: i32) -> i32 {
+pub fn wi_draw_num(g: &mut Overlay, mut x: i32, y: i32, mut n: i32, digits: Option<i32>) -> i32 {
     let fontwidth: i32 = patch_width(g.w_wad, g.ui.intermission.num[0_usize]);
 
-    if digits < 0 {
+    let mut digits = digits.unwrap_or_else(|| {
         if n == 0 {
-            digits = 1;
-        } else {
-            digits = 0;
-            let mut temp: i32 = n;
-            while temp != 0 {
-                temp /= 10;
-                digits += 1;
-            }
+            return 1;
         }
-    }
+        let mut digits = 0;
+        let mut temp: i32 = n;
+        while temp != 0 {
+            temp /= 10;
+            digits += 1;
+        }
+        digits
+    });
     let neg: i32 = (n < 0) as i32;
     if neg != 0 {
         n = -n;
@@ -507,22 +507,22 @@ pub fn wi_draw_num(g: &mut Overlay, mut x: i32, y: i32, mut n: i32, mut digits: 
     }
     x
 }
-pub fn draw_percent(g: &mut Overlay, x: i32, y: i32, p_0: i32) {
-    if p_0 < 0 {
+pub fn draw_percent(g: &mut Overlay, x: i32, y: i32, p_0: Option<i32>) {
+    let Some(p_0) = p_0.filter(|&p| p >= 0) else {
         return;
-    }
+    };
     v_draw_patch(g, x, y, g.ui.intermission.percent);
-    wi_draw_num(g, x, y, p_0, -1);
+    wi_draw_num(g, x, y, p_0, None);
 }
-pub fn draw_time(g: &mut Overlay, mut x: i32, y: i32, t: i32) {
-    if t < 0 {
+pub fn draw_time(g: &mut Overlay, mut x: i32, y: i32, t: Option<i32>) {
+    let Some(t) = t.filter(|&t| t >= 0) else {
         return;
-    }
+    };
     if t <= 61 * 59 {
         let mut div: i32 = 1;
         loop {
             let n: i32 = t / div % 60;
-            x = wi_draw_num(g, x, y, n, 2) - patch_width(g.w_wad, g.ui.intermission.colon);
+            x = wi_draw_num(g, x, y, n, Some(2)) - patch_width(g.w_wad, g.ui.intermission.colon);
             div *= 60;
             if div == 60 || t / div != 0 {
                 v_draw_patch(g, x, y, g.ui.intermission.colon);
@@ -753,11 +753,17 @@ pub fn draw_deathmatch_stats(g: &mut Overlay) {
         if g.world.roster.playeringame[i] {
             for j in 0..MAXPLAYERS {
                 if g.world.roster.playeringame[j] {
-                    wi_draw_num(g, x + w, y, g.ui.intermission.dm_frags[i][j], 2);
+                    wi_draw_num(g, x + w, y, g.ui.intermission.dm_frags[i][j], Some(2));
                 }
                 x += DM_SPACINGX;
             }
-            wi_draw_num(g, DM_TOTALSX + w, y, g.ui.intermission.dm_totals[i], 2);
+            wi_draw_num(
+                g,
+                DM_TOTALSX + w,
+                y,
+                g.ui.intermission.dm_totals[i],
+                Some(2),
+            );
         }
         y += WI_SPACINGY;
     }
@@ -967,28 +973,32 @@ pub fn draw_netgame_stats(g: &mut Overlay) {
                 );
             }
             x += NG_SPACINGX;
-            draw_percent(g, x - pwidth, y + 10, g.ui.intermission.cnt_kills[i]);
+            draw_percent(g, x - pwidth, y + 10, Some(g.ui.intermission.cnt_kills[i]));
             x += NG_SPACINGX;
-            draw_percent(g, x - pwidth, y + 10, g.ui.intermission.cnt_items[i]);
+            draw_percent(g, x - pwidth, y + 10, Some(g.ui.intermission.cnt_items[i]));
             x += NG_SPACINGX;
-            draw_percent(g, x - pwidth, y + 10, g.ui.intermission.cnt_secret[i]);
+            draw_percent(g, x - pwidth, y + 10, Some(g.ui.intermission.cnt_secret[i]));
             x += NG_SPACINGX;
             if g.ui.intermission.dofrags != 0 {
-                wi_draw_num(g, x, y + 10, g.ui.intermission.cnt_frags[i], -1);
+                wi_draw_num(g, x, y + 10, g.ui.intermission.cnt_frags[i], None);
             }
             y += WI_SPACINGY;
         }
     }
 }
+/// Advances a counter of the statistics, which counts from -1 once it is shown.
+fn count_up(counter: &mut Option<i32>, step: i32) {
+    *counter = Some(counter.unwrap_or(-1) + step);
+}
 pub fn init_stats(g: &mut Overlay) {
     g.ui.intermission.state = STAT_COUNT;
     g.ui.intermission.acceleratestage = false;
     g.ui.intermission.sp_state = 1;
-    g.ui.intermission.cnt_secret[0_usize] = -1;
-    g.ui.intermission.cnt_items[0_usize] = g.ui.intermission.cnt_secret[0_usize];
-    g.ui.intermission.cnt_kills[0_usize] = g.ui.intermission.cnt_items[0_usize];
-    g.ui.intermission.cnt_par = -1;
-    g.ui.intermission.cnt_time = g.ui.intermission.cnt_par;
+    g.ui.intermission.solo_kills = None;
+    g.ui.intermission.solo_items = None;
+    g.ui.intermission.solo_secret = None;
+    g.ui.intermission.solo_time = None;
+    g.ui.intermission.solo_par = None;
     g.ui.intermission.cnt_pause = TICRATE;
     init_animated_back(g);
 }
@@ -996,63 +1006,69 @@ pub fn update_stats(g: &mut Overlay) {
     update_animated_back(g);
     if g.ui.intermission.acceleratestage && g.ui.intermission.sp_state != 10 {
         g.ui.intermission.acceleratestage = false;
-        g.ui.intermission.cnt_kills[0_usize] =
+        g.ui.intermission.solo_kills = Some(
             g.world.roster.wminfo.plyr[g.ui.intermission.me].skills * 100
-                / g.world.roster.wminfo.maxkills;
-        g.ui.intermission.cnt_items[0_usize] =
+                / g.world.roster.wminfo.maxkills,
+        );
+        g.ui.intermission.solo_items = Some(
             g.world.roster.wminfo.plyr[g.ui.intermission.me].sitems * 100
-                / g.world.roster.wminfo.maxitems;
-        g.ui.intermission.cnt_secret[0_usize] =
+                / g.world.roster.wminfo.maxitems,
+        );
+        g.ui.intermission.solo_secret = Some(
             g.world.roster.wminfo.plyr[g.ui.intermission.me].ssecret * 100
-                / g.world.roster.wminfo.maxsecret;
-        g.ui.intermission.cnt_time =
-            g.world.roster.wminfo.plyr[g.ui.intermission.me].stime / TICRATE;
-        g.ui.intermission.cnt_par = g.world.roster.wminfo.partime / TICRATE;
+                / g.world.roster.wminfo.maxsecret,
+        );
+        g.ui.intermission.solo_time =
+            Some(g.world.roster.wminfo.plyr[g.ui.intermission.me].stime / TICRATE);
+        g.ui.intermission.solo_par = Some(g.world.roster.wminfo.partime / TICRATE);
         start_sound_no_origin(g, SFX_BAREXP);
         g.ui.intermission.sp_state = 10;
     }
     if g.ui.intermission.sp_state == 2 {
-        g.ui.intermission.cnt_kills[0_usize] += 2;
+        count_up(&mut g.ui.intermission.solo_kills, 2);
         if g.ui.intermission.bcnt & 3 == 0 {
             start_sound_no_origin(g, SFX_PISTOL);
         }
-        if g.ui.intermission.cnt_kills[0_usize]
+        if g.ui.intermission.solo_kills.unwrap_or(-1)
             >= g.world.roster.wminfo.plyr[g.ui.intermission.me].skills * 100
                 / g.world.roster.wminfo.maxkills
         {
-            g.ui.intermission.cnt_kills[0_usize] =
+            g.ui.intermission.solo_kills = Some(
                 g.world.roster.wminfo.plyr[g.ui.intermission.me].skills * 100
-                    / g.world.roster.wminfo.maxkills;
+                    / g.world.roster.wminfo.maxkills,
+            );
             start_sound_no_origin(g, SFX_BAREXP);
             g.ui.intermission.sp_state += 1;
         }
     } else if g.ui.intermission.sp_state == 4 {
-        g.ui.intermission.cnt_items[0_usize] += 2;
+        count_up(&mut g.ui.intermission.solo_items, 2);
         if g.ui.intermission.bcnt & 3 == 0 {
             start_sound_no_origin(g, SFX_PISTOL);
         }
-        if g.ui.intermission.cnt_items[0_usize]
+        if g.ui.intermission.solo_items.unwrap_or(-1)
             >= g.world.roster.wminfo.plyr[g.ui.intermission.me].sitems * 100
                 / g.world.roster.wminfo.maxitems
         {
-            g.ui.intermission.cnt_items[0_usize] =
+            g.ui.intermission.solo_items = Some(
                 g.world.roster.wminfo.plyr[g.ui.intermission.me].sitems * 100
-                    / g.world.roster.wminfo.maxitems;
+                    / g.world.roster.wminfo.maxitems,
+            );
             start_sound_no_origin(g, SFX_BAREXP);
             g.ui.intermission.sp_state += 1;
         }
     } else if g.ui.intermission.sp_state == 6 {
-        g.ui.intermission.cnt_secret[0_usize] += 2;
+        count_up(&mut g.ui.intermission.solo_secret, 2);
         if g.ui.intermission.bcnt & 3 == 0 {
             start_sound_no_origin(g, SFX_PISTOL);
         }
-        if g.ui.intermission.cnt_secret[0_usize]
+        if g.ui.intermission.solo_secret.unwrap_or(-1)
             >= g.world.roster.wminfo.plyr[g.ui.intermission.me].ssecret * 100
                 / g.world.roster.wminfo.maxsecret
         {
-            g.ui.intermission.cnt_secret[0_usize] =
+            g.ui.intermission.solo_secret = Some(
                 g.world.roster.wminfo.plyr[g.ui.intermission.me].ssecret * 100
-                    / g.world.roster.wminfo.maxsecret;
+                    / g.world.roster.wminfo.maxsecret,
+            );
             start_sound_no_origin(g, SFX_BAREXP);
             g.ui.intermission.sp_state += 1;
         }
@@ -1060,17 +1076,17 @@ pub fn update_stats(g: &mut Overlay) {
         if g.ui.intermission.bcnt & 3 == 0 {
             start_sound_no_origin(g, SFX_PISTOL);
         }
-        g.ui.intermission.cnt_time += 3;
-        if g.ui.intermission.cnt_time
+        count_up(&mut g.ui.intermission.solo_time, 3);
+        if g.ui.intermission.solo_time.unwrap_or(-1)
             >= g.world.roster.wminfo.plyr[g.ui.intermission.me].stime / TICRATE
         {
-            g.ui.intermission.cnt_time =
-                g.world.roster.wminfo.plyr[g.ui.intermission.me].stime / TICRATE;
+            g.ui.intermission.solo_time =
+                Some(g.world.roster.wminfo.plyr[g.ui.intermission.me].stime / TICRATE);
         }
-        g.ui.intermission.cnt_par += 3;
-        if g.ui.intermission.cnt_par >= g.world.roster.wminfo.partime / TICRATE {
-            g.ui.intermission.cnt_par = g.world.roster.wminfo.partime / TICRATE;
-            if g.ui.intermission.cnt_time
+        count_up(&mut g.ui.intermission.solo_par, 3);
+        if g.ui.intermission.solo_par.unwrap_or(-1) >= g.world.roster.wminfo.partime / TICRATE {
+            g.ui.intermission.solo_par = Some(g.world.roster.wminfo.partime / TICRATE);
+            if g.ui.intermission.solo_time.unwrap_or(-1)
                 >= g.world.roster.wminfo.plyr[g.ui.intermission.me].stime / TICRATE
             {
                 start_sound_no_origin(g, SFX_BAREXP);
@@ -1104,14 +1120,14 @@ pub fn draw_stats(g: &mut Overlay) {
         g,
         SCREENWIDTH - SP_STATSX,
         SP_STATSY,
-        g.ui.intermission.cnt_kills[0_usize],
+        g.ui.intermission.solo_kills,
     );
     v_draw_patch(g, SP_STATSX, SP_STATSY + lh, g.ui.intermission.items);
     draw_percent(
         g,
         SCREENWIDTH - SP_STATSX,
         SP_STATSY + lh,
-        g.ui.intermission.cnt_items[0_usize],
+        g.ui.intermission.solo_items,
     );
     v_draw_patch(
         g,
@@ -1123,14 +1139,14 @@ pub fn draw_stats(g: &mut Overlay) {
         g,
         SCREENWIDTH - SP_STATSX,
         SP_STATSY + 2 * lh,
-        g.ui.intermission.cnt_secret[0_usize],
+        g.ui.intermission.solo_secret,
     );
     v_draw_patch(g, SP_TIMEX, SP_TIMEY, g.ui.intermission.timepatch);
     draw_time(
         g,
         SCREENWIDTH / 2 - SP_TIMEX,
         SP_TIMEY,
-        g.ui.intermission.cnt_time,
+        g.ui.intermission.solo_time,
     );
     if g.world.roster.wminfo.epsd < 3 {
         v_draw_patch(
@@ -1143,7 +1159,7 @@ pub fn draw_stats(g: &mut Overlay) {
             g,
             SCREENWIDTH - SP_TIMEX,
             SP_TIMEY,
-            g.ui.intermission.cnt_par,
+            g.ui.intermission.solo_par,
         );
     }
 }
@@ -1373,8 +1389,12 @@ pub struct IntermissionState {
     cnt_kills: [i32; 4],
     cnt_items: [i32; 4],
     cnt_secret: [i32; 4],
-    cnt_time: i32,
-    cnt_par: i32,
+    /// The single player counters; `None` until they are shown.
+    solo_kills: Option<i32>,
+    solo_items: Option<i32>,
+    solo_secret: Option<i32>,
+    solo_time: Option<i32>,
+    solo_par: Option<i32>,
     cnt_pause: i32,
     numcmaps: usize,
     yah: [PatchH; 3],
@@ -1426,8 +1446,11 @@ impl IntermissionState {
             cnt_kills: [0; 4],
             cnt_items: [0; 4],
             cnt_secret: [0; 4],
-            cnt_time: 0,
-            cnt_par: 0,
+            solo_kills: None,
+            solo_items: None,
+            solo_secret: None,
+            solo_time: None,
+            solo_par: None,
             cnt_pause: 0,
             numcmaps: 0,
             yah: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
