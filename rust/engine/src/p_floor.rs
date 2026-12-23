@@ -187,14 +187,13 @@ pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
         g.world.thinkers.floor_mut(floor).type_0 = floortype;
         g.world.thinkers.floor_mut(floor).crush = false;
 
-        let current_block_84: u64 = match floortype {
+        match floortype {
             lowerFloor => {
                 g.world.thinkers.floor_mut(floor).direction = -1;
                 g.world.thinkers.floor_mut(floor).sector = sec;
                 g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
                 g.world.thinkers.floor_mut(floor).floordestheight =
                     P_FindHighestFloorSurrounding(g, sec);
-                15514718523126015390
             }
             lowerFloorToLowest => {
                 g.world.thinkers.floor_mut(floor).direction = -1;
@@ -202,7 +201,6 @@ pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
                 g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
                 g.world.thinkers.floor_mut(floor).floordestheight =
                     P_FindLowestFloorSurrounding(g, sec);
-                15514718523126015390
             }
             turboLower => {
                 g.world.thinkers.floor_mut(floor).direction = -1;
@@ -215,20 +213,31 @@ pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
                 {
                     g.world.thinkers.floor_mut(floor).floordestheight += 8 * FRACUNIT;
                 }
-                15514718523126015390
             }
-            raiseFloorCrush => {
-                g.world.thinkers.floor_mut(floor).crush = true;
-                12700462564138604917
+            raiseFloorCrush | raiseFloor => {
+                if floortype == raiseFloorCrush {
+                    g.world.thinkers.floor_mut(floor).crush = true;
+                }
+                g.world.thinkers.floor_mut(floor).direction = 1;
+                g.world.thinkers.floor_mut(floor).sector = sec;
+                g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
+                g.world.thinkers.floor_mut(floor).floordestheight =
+                    P_FindLowestCeilingSurrounding(g, sec);
+                if g.world.thinkers.floor(floor).floordestheight
+                    > sec.get(&g.world.level).ceilingheight
+                {
+                    g.world.thinkers.floor_mut(floor).floordestheight =
+                        sec.get(&g.world.level).ceilingheight;
+                }
+                g.world.thinkers.floor_mut(floor).floordestheight -=
+                    8 * FRACUNIT * (floortype == raiseFloorCrush) as i32;
             }
-            raiseFloor => 12700462564138604917,
             raiseFloorTurbo => {
                 g.world.thinkers.floor_mut(floor).direction = 1;
                 g.world.thinkers.floor_mut(floor).sector = sec;
                 g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED * 4);
                 g.world.thinkers.floor_mut(floor).floordestheight =
                     P_FindNextHighestFloor(g, sec, sec.get(&g.world.level).floorheight.0);
-                15514718523126015390
             }
             raiseFloorToNearest => {
                 g.world.thinkers.floor_mut(floor).direction = 1;
@@ -236,7 +245,6 @@ pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
                 g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
                 g.world.thinkers.floor_mut(floor).floordestheight =
                     P_FindNextHighestFloor(g, sec, sec.get(&g.world.level).floorheight.0);
-                15514718523126015390
             }
             raiseFloor24 => {
                 g.world.thinkers.floor_mut(floor).direction = 1;
@@ -247,7 +255,6 @@ pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
                         .get(&g.world.level)
                         .floorheight
                         + 24 * FRACUNIT;
-                15514718523126015390
             }
             raiseFloor512 => {
                 g.world.thinkers.floor_mut(floor).direction = 1;
@@ -258,7 +265,6 @@ pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
                         .get(&g.world.level)
                         .floorheight
                         + 512 * FRACUNIT;
-                15514718523126015390
             }
             raiseFloor24AndChange => {
                 g.world.thinkers.floor_mut(floor).direction = 1;
@@ -275,7 +281,6 @@ pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
                 sec.get_mut(&mut g.world.level).special = (line.get(&g.world.level).frontsector)
                     .get(&g.world.level)
                     .special;
-                15514718523126015390
             }
             raiseToTexture => {
                 let mut minsize: i32 = INT_MAX;
@@ -312,7 +317,6 @@ pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
                         .get(&g.world.level)
                         .floorheight
                         + Fixed(minsize);
-                15514718523126015390
             }
             lowerAndChange => {
                 g.world.thinkers.floor_mut(floor).direction = -1;
@@ -348,23 +352,8 @@ pub fn EV_DoFloor(g: &mut Sim, line: LineRef, floortype: floor_e) -> i32 {
                         }
                     }
                 }
-                15514718523126015390
             }
-            _ => 15514718523126015390,
-        };
-        if current_block_84 == 12700462564138604917 {
-            g.world.thinkers.floor_mut(floor).direction = 1;
-            g.world.thinkers.floor_mut(floor).sector = sec;
-            g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
-            g.world.thinkers.floor_mut(floor).floordestheight =
-                P_FindLowestCeilingSurrounding(g, sec);
-            if g.world.thinkers.floor(floor).floordestheight > sec.get(&g.world.level).ceilingheight
-            {
-                g.world.thinkers.floor_mut(floor).floordestheight =
-                    sec.get(&g.world.level).ceilingheight;
-            }
-            g.world.thinkers.floor_mut(floor).floordestheight -=
-                8 * FRACUNIT * (floortype == raiseFloorCrush) as i32;
+            _ => {}
         }
     }
     rtn
