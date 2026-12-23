@@ -1544,7 +1544,7 @@ static void dump_grid(long tic, double px, double py)
       } }
     fprintf(stderr, "dumped %s origin %d %d cell %d\n", fn, gx0, gy0, CS);
 }
-static void note_end(void); static void load_state(void);
+static void note_end(void); static void load_state(void); static void save_state(const char *f);
 static void bot_play(long tic)
 {
     cur_tic = tic;
@@ -1894,7 +1894,21 @@ static void load_replay(const char *path, long until)
 
 int Bot_Done(void) { return phase == 5 && 0; }
 static long next_level_tic;     // the next level has started: the recording can be continued from here
-int Bot_Finished(long tic) { static int stop_end = -1; if (stop_end < 0) stop_end = getenv("DG_BOT_STOPEND") != NULL; if (stop_end && phase == 4 && gamestate == GS_LEVEL && players[consoleplayer].mo && in_end_room()) { fprintf(stderr, "endroom entered %ld\n", tic); return 1; }
+// DG_BOT_STATEEVERY=N: the bot's memory every N tics as <STATEOUT>.<tic> (checkpoints without a stop) and the progress in <STATEOUT>.prog;
+// DG_BOT_REF=<.prog of the best run>: stop when we have less than it had 2000 tics ago
+static int checkpoint(long tic)
+{
+    static int every = -1, nref; static long last; static int (*ref)[2]; static FILE *prog; static const char *f;
+    if (every < 0) { const char *e = getenv("DG_BOT_STATEEVERY"); every = e ? atoi(e) : 0; f = getenv("DG_BOT_STATEOUT"); char b[600]; if (every && f) { snprintf(b, sizeof b, "%s.prog", f); prog = fopen(b, "w"); }
+        const char *r = getenv("DG_BOT_REF"); FILE *q = r ? fopen(r, "r") : NULL; if (q) { ref = malloc(sizeof *ref * 4000); while (nref < 4000 && fscanf(q, "%d %d", &ref[nref][0], &ref[nref][1]) == 2) nref++; fclose(q); } }
+    if (!every || !f || phase != 4 || gamestate != GS_LEVEL || tic == last || tic % 250) return 0;
+    last = tic; player_t *p = &players[consoleplayer]; int n = p->killcount + p->itemcount; if (p->playerstate == PST_DEAD) return 0;
+    if (prog) { fprintf(prog, "%ld %d\n", tic, n); fflush(prog); }
+    if (tic % every == 0) { char b[600]; snprintf(b, sizeof b, "%s.%ld", f, tic); save_state(b); }
+    int was = 0; for (int i = 0; i < nref && ref[i][0] <= tic - 2000; i++) was = ref[i][1];
+    return n < was - 3;
+}
+int Bot_Finished(long tic) { if (checkpoint(tic)) return 1; static int stop_end = -1; if (stop_end < 0) stop_end = getenv("DG_BOT_STOPEND") != NULL; if (stop_end && phase == 4 && gamestate == GS_LEVEL && players[consoleplayer].mo && in_end_room()) { fprintf(stderr, "endroom entered %ld\n", tic); return 1; }
     if (nocheat() && phase == 4 && players[consoleplayer].playerstate == PST_DEAD) { phase = 6; done_tic = tic; } if (nocheat() && phase == 5) return next_level_tic && tic >= next_level_tic + 2; return phase == 6 || phase == 5 && tic > done_tic + 220; }
 
 static char weapon_key(void) { const char *w = getenv("P_WEAPON"); return w ? *w : '4'; }   // 3 shotgun, 4 chaingun, 6 plasma (not in shareware)
@@ -2008,9 +2022,9 @@ int Bot_GetKey(long now_tic, int *pressed, unsigned char *key)
 }
 
 // the bot's memory (used lines, finished manoeuvres, refused items) goes with a checkpoint: DG_BOT_STATEOUT / DG_BOT_STATEIN
-static void save_state(void)
+static void save_state(const char *f)
 {
-    const char *f = getenv("DG_BOT_STATEOUT"); FILE *o = f ? fopen(f, "w") : NULL; if (!o) return;
+    FILE *o = f ? fopen(f, "w") : NULL; if (!o) return;
     for (int i = 0; i < numlines && i < 8192; i++) if (line_tried[i]) fprintf(o, "L %d 0 0\n", i);
     for (int i = 0; i < nsteps; i++) fprintf(o, "S %d %d %d\n", i, steps[i].done, steps[i].tries);
     for (int i = 0; i < nsteps && i < 64; i++) if (sp_step[i]) fprintf(o, "N %d %d 0\n", i, sp_step[i]);
@@ -2054,7 +2068,7 @@ void Bot_Summary(void)
     for (int i = 0; i < nmons; i++) if (mon_alive(mons[i].mo)) fprintf(stderr, "  alive type=%d at %d,%d z=%d hp=%d\n", mons[i].mo->type, FI(mons[i].mo->x), FI(mons[i].mo->y), FI(mons[i].mo->z), mons[i].mo->health);
     for (int i = 0; i < nitems; i++) if (!items[i].done && !items[i].extra) fprintf(stderr, "  missed item type=%d at %d,%d\n", items[i].type, items[i].x, items[i].y);
     if (nocheat()) {
-        if (phase != 5) { note_end(); save_state(); }
+        if (phase != 5) { note_end(); save_state(getenv("DG_BOT_STATEOUT")); }
         int mhp = 0; for (int i = 0; i < nmons; i++) if (mon_alive(mons[i].mo)) mhp += mons[i].mo->health;
         fprintf(stderr, "nc: endroom=%d mhp=%d result=%s exit=%ld next=%ld health=%d armor=%d bullets=%d shells=%d cells=%d rockets=%d weapons=%x kills=%d/%d items=%d/%d secrets=%d map=%d%d\n", phase == 4 && in_end_room(), mhp, phase == 5 ? "exit" : phase == 6 ? "dead" : "timeout",
                 done_tic, next_level_tic, end_health, end_armor, end_ammo[am_clip], end_ammo[am_shell], end_ammo[am_cell], end_ammo[am_misl], end_weapons, end_kills, end_tkills, end_items, end_titems, end_secrets, gameepisode, gamemap);
