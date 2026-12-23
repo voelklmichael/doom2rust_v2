@@ -153,7 +153,7 @@ pub fn start_cast(g: &mut Overlay) {
     g.ui.finale.castdeath = false;
     g.ui.finale.finalestage = Finalestage::Cast;
     g.ui.finale.castframes = 0;
-    g.ui.finale.castonmelee = 0;
+    g.ui.finale.castonmelee = false;
     g.ui.finale.castattacking = false;
     change_music(g, MUS_EVIL, true);
 }
@@ -213,16 +213,16 @@ pub fn cast_ticker(g: &mut Overlay) {
     if !stop_attack {
         if g.ui.finale.castframes == 12 {
             g.ui.finale.castattacking = true;
-            if g.ui.finale.castonmelee != 0 {
+            if g.ui.finale.castonmelee {
                 g.ui.finale.caststate =
                     g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].meleestate;
             } else {
                 g.ui.finale.caststate =
                     g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].missilestate;
             }
-            g.ui.finale.castonmelee ^= 1;
+            g.ui.finale.castonmelee = !g.ui.finale.castonmelee;
             if g.ui.finale.caststate == S_NULL {
-                if g.ui.finale.castonmelee != 0 {
+                if g.ui.finale.castonmelee {
                     g.ui.finale.caststate =
                         g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].meleestate;
                 } else {
@@ -415,7 +415,7 @@ pub struct FinaleState {
     caststate: StateId,
     castdeath: bool,
     castframes: i32,
-    castonmelee: i32,
+    castonmelee: bool,
     castattacking: bool,
 }
 impl FinaleState {
@@ -588,7 +588,7 @@ impl FinaleState {
             caststate: 0,
             castdeath: false,
             castframes: 0,
-            castonmelee: 0,
+            castonmelee: false,
             castattacking: false,
         }
     }

@@ -676,9 +676,9 @@ fn donut_overrun(g: &mut Sim) -> (Fixed, i32) {
         g.world.specials.tmp_s3_floorpic,
     )
 }
-pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> i32 {
+pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
     let mut secnum: Option<SectorRef> = None;
-    let mut rtn: i32 = 0;
+    let mut rtn = false;
     loop {
         secnum = find_sector_from_line_tag(g, line, secnum);
         let Some(found) = secnum else {
@@ -688,7 +688,7 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> i32 {
         if !s1.get(&g.world.level).specialdata.is_none() {
             continue;
         }
-        rtn = 1;
+        rtn = true;
         let s2: SectorRef = get_next_sector(g, s1.line(&g.world.level, 0), s1);
         if s2.is_none() {
             host_eprintln!(g, "EV_DoDonut: linedef had no second sidedef! Unexpected behavior may occur in Vanilla Doom. ");

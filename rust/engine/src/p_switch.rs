@@ -226,7 +226,7 @@ pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -
         132 => (ev_do_floor(g, line, FloorKind::RaiseFloorTurbo), 1),
         _ => return true,
     };
-    if worked != 0 {
+    if worked {
         change_switch_texture(g, line, again);
     }
     true

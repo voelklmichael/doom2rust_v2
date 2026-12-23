@@ -103,9 +103,9 @@ pub fn think_plat_raise(g: &mut Sim, plat: SpecialRef) {
         _ => {}
     };
 }
-pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -> i32 {
+pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -> bool {
     let mut secnum: Option<SectorRef> = None;
-    let mut rtn: i32 = 0;
+    let mut rtn = false;
     if type_0 == PlatAction::PerpetualRaise {
         activate_in_stasis(g, line.get(&g.world.level).tag);
     }
@@ -118,7 +118,7 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -
         if !sec.get(&g.world.level).specialdata.is_none() {
             continue;
         }
-        rtn = 1;
+        rtn = true;
         let plat: SpecialRef = add_special::<Plat>(g);
         g.world.thinkers.plat_mut(plat).type_0 = type_0;
         g.world.thinkers.plat_mut(plat).sector = sec;

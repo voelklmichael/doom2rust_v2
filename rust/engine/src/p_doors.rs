@@ -137,15 +137,15 @@ pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
         _ => {}
     };
 }
-pub fn ev_do_locked_door(g: &mut Sim, line: LineRef, type_0: DoorKind, thing: MobjRef) -> i32 {
+pub fn ev_do_locked_door(g: &mut Sim, line: LineRef, type_0: DoorKind, thing: MobjRef) -> bool {
     let p: PlayerRef = g.world.thinkers.mobj(thing).player;
     if p.is_none() {
-        return 0;
+        return false;
     }
     match line.get(&g.world.level).special {
         99 | 133 => {
             if p.is_none() {
-                return 0;
+                return false;
             }
             if !p.get(&g.world.roster).cards[Card::Bluecard]
                 && !p.get(&g.world.roster).cards[Card::Blueskull]
@@ -153,12 +153,12 @@ pub fn ev_do_locked_door(g: &mut Sim, line: LineRef, type_0: DoorKind, thing: Mo
                 p.get_mut(&mut g.world.roster).message =
                     Some("You need a blue key to activate this object");
                 s_start_sound(g, SoundOrigin::None, SFX_OOF);
-                return 0;
+                return false;
             }
         }
         134 | 135 => {
             if p.is_none() {
-                return 0;
+                return false;
             }
             if !p.get(&g.world.roster).cards[Card::Redcard]
                 && !p.get(&g.world.roster).cards[Card::Redskull]
@@ -166,12 +166,12 @@ pub fn ev_do_locked_door(g: &mut Sim, line: LineRef, type_0: DoorKind, thing: Mo
                 p.get_mut(&mut g.world.roster).message =
                     Some("You need a red key to activate this object");
                 s_start_sound(g, SoundOrigin::None, SFX_OOF);
-                return 0;
+                return false;
             }
         }
         136 | 137 => {
             if p.is_none() {
-                return 0;
+                return false;
             }
             if !p.get(&g.world.roster).cards[Card::Yellowcard]
                 && !p.get(&g.world.roster).cards[Card::Yellowskull]
@@ -179,16 +179,16 @@ pub fn ev_do_locked_door(g: &mut Sim, line: LineRef, type_0: DoorKind, thing: Mo
                 p.get_mut(&mut g.world.roster).message =
                     Some("You need a yellow key to activate this object");
                 s_start_sound(g, SoundOrigin::None, SFX_OOF);
-                return 0;
+                return false;
             }
         }
         _ => {}
     }
     ev_do_door(g, line, type_0)
 }
-pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: DoorKind) -> i32 {
+pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: DoorKind) -> bool {
     let mut secnum: Option<SectorRef> = None;
-    let mut rtn: i32 = 0;
+    let mut rtn = false;
     loop {
         secnum = find_sector_from_line_tag(g, line, secnum);
         let Some(found) = secnum else {
@@ -198,7 +198,7 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: DoorKind) -> i32 {
         if !sec.get(&g.world.level).specialdata.is_none() {
             continue;
         }
-        rtn = 1;
+        rtn = true;
         let door: SpecialRef = add_special::<Door>(g);
         sec.get_mut(&mut g.world.level).specialdata = door;
         g.world.thinkers.door_mut(door).sector = sec;

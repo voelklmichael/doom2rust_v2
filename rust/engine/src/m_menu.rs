@@ -481,7 +481,7 @@ pub fn draw_save(g: &mut GameState) {
             &g.ui.menu.savegamestrings[i].clone(),
         );
     }
-    if g.ui.menu.save_string_enter != 0 {
+    if g.ui.menu.save_string_enter {
         i = string_width(g, &g.ui.menu.savegamestrings[g.ui.menu.save_slot].clone());
         write_text(
             g,
@@ -499,7 +499,7 @@ pub fn do_save(g: &mut GameState, slot: usize) {
     }
 }
 pub fn save_select(g: &mut GameState, choice: usize) {
-    g.ui.menu.save_string_enter = 1;
+    g.ui.menu.save_string_enter = true;
     g.ui.menu.save_slot = choice;
     g.ui.menu.save_old_string = g.ui.menu.savegamestrings[choice].clone();
     if g.ui.menu.savegamestrings[choice] == EMPTYSTRING {
@@ -912,8 +912,8 @@ pub fn start_message(
     routine: Option<fn(&mut GameState, u8)>,
     input: bool,
 ) {
-    g.ui.menu.message_last_menu_active = g.ui.menu.menuactive as i32;
-    g.ui.menu.message_to_print = 1;
+    g.ui.menu.message_last_menu_active = g.ui.menu.menuactive;
+    g.ui.menu.message_to_print = true;
     g.ui.menu.message_string = string.to_string();
     g.ui.menu.message_routine = routine;
     g.ui.menu.message_needs_input = input;
@@ -979,7 +979,7 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
     }
     if *ev == Event::Quit {
         if g.ui.menu.menuactive
-            && g.ui.menu.message_to_print != 0
+            && g.ui.menu.message_to_print
             && g.ui.menu.message_routine.is_some_and(|f| {
                 ::core::ptr::fn_addr_eq(f, quit_response as fn(&mut GameState, u8))
             })
@@ -1076,7 +1076,7 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
     let Some(key) = key else {
         return false;
     };
-    if g.ui.menu.save_string_enter != 0 {
+    if g.ui.menu.save_string_enter {
         match key {
             KEY_BACKSPACE => {
                 if g.ui.menu.save_char_index > 0 {
@@ -1086,11 +1086,11 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
                 }
             }
             KEY_ESCAPE => {
-                g.ui.menu.save_string_enter = 0;
+                g.ui.menu.save_string_enter = false;
                 g.ui.menu.savegamestrings[g.ui.menu.save_slot] = g.ui.menu.save_old_string.clone();
             }
             KEY_ENTER => {
-                g.ui.menu.save_string_enter = 0;
+                g.ui.menu.save_string_enter = false;
                 if !g.ui.menu.savegamestrings[g.ui.menu.save_slot].is_empty() {
                     do_save(g, g.ui.menu.save_slot);
                 }
@@ -1113,7 +1113,7 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
         }
         return true;
     }
-    if g.ui.menu.message_to_print != 0 {
+    if g.ui.menu.message_to_print {
         if g.ui.menu.message_needs_input
             && key != b' '
             && key != KEY_ESCAPE
@@ -1122,8 +1122,8 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
         {
             return false;
         }
-        g.ui.menu.menuactive = (g.ui.menu.message_last_menu_active) != 0;
-        g.ui.menu.message_to_print = 0;
+        g.ui.menu.menuactive = g.ui.menu.message_last_menu_active;
+        g.ui.menu.message_to_print = false;
         if g.ui.menu.message_routine.is_some() {
             g.ui.menu
                 .message_routine
@@ -1344,7 +1344,7 @@ pub fn m_drawer(g: &mut GameState) {
 
     let _start: i32 = 0;
     g.ui.menu.inhelpscreens = false;
-    if g.ui.menu.message_to_print != 0 {
+    if g.ui.menu.message_to_print {
         let message = g.ui.menu.message_string.clone();
         y = SCREENHEIGHT / 2 - string_height(g, &message) / 2;
         for line in message.split_terminator('\n') {
@@ -1407,9 +1407,9 @@ pub fn m_init(g: &mut GameState) {
     g.ui.menu.which_skull = 0;
     g.ui.menu.skull_anim_counter = 10;
     g.ui.menu.screen_size = g.ui.menu.screenblocks - 3;
-    g.ui.menu.message_to_print = 0;
+    g.ui.menu.message_to_print = false;
     g.ui.menu.message_string = String::new();
-    g.ui.menu.message_last_menu_active = g.ui.menu.menuactive as i32;
+    g.ui.menu.message_last_menu_active = g.ui.menu.menuactive;
     g.ui.menu.quick_save_slot = QuickSlot::Unset;
     match g.doomstat.gamemode {
         GameMode::Commercial => {
@@ -1449,13 +1449,13 @@ pub struct MenuState {
     pub screenblocks: i32,
     screen_size: i32,
     quick_save_slot: QuickSlot,
-    message_to_print: i32,
+    message_to_print: bool,
     message_string: String,
-    message_last_menu_active: i32,
+    message_last_menu_active: bool,
     message_needs_input: bool,
     message_routine: Option<fn(&mut GameState, u8) -> ()>,
 
-    save_string_enter: i32,
+    save_string_enter: bool,
     save_slot: usize,
     save_char_index: i32,
     save_old_string: String,
@@ -1485,13 +1485,13 @@ impl MenuState {
             screenblocks: 10,
             screen_size: 0,
             quick_save_slot: QuickSlot::Slot(0),
-            message_to_print: 0,
+            message_to_print: false,
             message_string: String::new(),
-            message_last_menu_active: 0,
+            message_last_menu_active: false,
             message_needs_input: false,
             message_routine: None,
 
-            save_string_enter: 0,
+            save_string_enter: false,
             save_slot: 0,
             save_char_index: 0,
             save_old_string: String::new(),
