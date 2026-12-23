@@ -12,12 +12,6 @@ use crate::m_misc::{M_TempFile, M_WriteFile};
 use crate::m_random::{M_ClearRandom, P_Random};
 use crate::p_map::P_CheckPosition;
 use crate::p_mobj::{P_RemoveMobj, P_SpawnMobj, P_SpawnPlayer};
-use crate::p_saveg::{
-    P_ArchivePlayers, P_ArchiveSpecials, P_ArchiveThinkers, P_ArchiveWorld, P_ReadSaveGameEOF,
-    P_ReadSaveGameHeader, P_SaveGameFile, P_TempSaveGameFile, P_UnArchivePlayers,
-    P_UnArchiveSpecials, P_UnArchiveThinkers, P_UnArchiveWorld, P_WriteSaveGameEOF,
-    P_WriteSaveGameHeader,
-};
 use crate::p_setup::P_SetupLevel;
 use crate::p_tick::P_Ticker;
 use crate::prelude::*;
@@ -26,6 +20,7 @@ use crate::r_draw::R_FillBackScreen;
 use crate::r_main::{R_ExecuteSetViewSize, R_PointInSubsector};
 use crate::roster::RosterState;
 use crate::s_sound::{S_PauseSound, S_ResumeSound, S_StartSound, SoundOrigin};
+use crate::savegame::{self, P_SaveGameFile, P_TempSaveGameFile};
 use crate::sim::AsSim;
 use crate::sim::Sim;
 use crate::st_stuff::{ST_Responder, ST_Ticker};
@@ -907,34 +902,23 @@ pub fn G_LoadGame(g: &mut GameState, name: &str) {
 }
 pub fn G_DoLoadGame(g: &mut GameState) {
     g.requests.gameaction = ga_nothing;
-    g.p_saveg.save_stream = {
-        let p = g.g_game.savename.clone();
-        crate::p_saveg::SaveStream::open_read(g, &p)
-    };
-    if g.p_saveg.save_stream.is_none() {
+    let Some(data) = g.host.read_file(&g.g_game.savename) else {
         return;
-    }
-    g.p_saveg.savegame_error = false;
-    if !P_ReadSaveGameHeader(g) {
-        g.p_saveg.save_stream.take();
-        return;
-    }
-    let savedleveltime: i32 = g.world.thinkers.leveltime;
-    {
-        let __a0 = g.rules.gameskill;
-        let __a1 = g.rules.gameepisode;
-        let __a2 = g.rules.gamemap;
-        G_InitNew(g, __a0, __a1, __a2);
     };
-    g.world.thinkers.leveltime = savedleveltime;
-    P_UnArchivePlayers(g);
-    P_UnArchiveWorld(g);
-    P_UnArchiveThinkers(g);
-    P_UnArchiveSpecials(g);
-    if !P_ReadSaveGameEOF(g) {
-        I_Error(g, "Bad savegame");
-    }
-    g.p_saveg.save_stream.take();
+    let (header, save) = match savegame::parse(&data) {
+        Ok(Some(savegame)) => savegame,
+        // another format or version
+        Ok(None) => return,
+        Err(e) => I_Error(g, &::alloc::format!("Bad savegame: {e}")),
+    };
+    // Set before G_InitNew, as in vanilla: it then sees no change of skill.
+    g.rules.gameskill = header.skill;
+    g.rules.gameepisode = header.episode;
+    g.rules.gamemap = header.map;
+    g.world.roster.playeringame = header.playeringame;
+    G_InitNew(g, header.skill, header.episode, header.map);
+    g.world.thinkers.leveltime = header.leveltime;
+    savegame::restore(g, save);
     if g.renderer.main.setsizeneeded {
         R_ExecuteSetViewSize(g);
     }
@@ -948,15 +932,14 @@ pub fn G_SaveGame(g: &mut GameState, slot: usize, description: &str) {
     g.g_game.sendsave = true;
 }
 pub fn G_DoSaveGame(g: &mut GameState) {
-    let mut recovery_savegame_file: Option<String> = None;
     let temp_savegame_file = P_TempSaveGameFile(&mut g.sim());
     let slot = g.g_game.savegameslot;
     let savegame_file = P_SaveGameFile(&mut g.sim(), slot);
-    g.p_saveg.save_stream = crate::p_saveg::SaveStream::open_write(g, &temp_savegame_file);
-    if g.p_saveg.save_stream.is_none() {
+    let description = g.g_game.savedescription.clone();
+    let data = savegame::write(g, &description);
+    if !g.host.write_file(&temp_savegame_file, &data) {
         let recovery = M_TempFile("recovery.dsg");
-        g.p_saveg.save_stream = crate::p_saveg::SaveStream::open_write(g, &recovery);
-        if g.p_saveg.save_stream.is_none() {
+        if !g.host.write_file(&recovery, &data) {
             I_Error(
                 g,
                 &::alloc::format!(
@@ -966,29 +949,6 @@ pub fn G_DoSaveGame(g: &mut GameState) {
                 ),
             );
         }
-        recovery_savegame_file = Some(recovery);
-    }
-    g.p_saveg.savegame_error = false;
-    {
-        let d = g.g_game.savedescription.clone();
-        {
-            P_WriteSaveGameHeader(g, &d);
-        };
-    }
-    P_ArchivePlayers(g);
-    P_ArchiveWorld(g);
-    P_ArchiveThinkers(g);
-    P_ArchiveSpecials(g);
-    P_WriteSaveGameEOF(g);
-    if VANILLA_SAVEGAME_LIMIT != 0
-        && g.p_saveg.save_stream.as_ref().map_or(0, |s| s.tell()) as i64 > SAVEGAMESIZE as i64
-    {
-        I_Error(g, "Savegame buffer overrun");
-    }
-    if let Some(s) = g.p_saveg.save_stream.take() {
-        s.close(g);
-    }
-    if let Some(recovery) = &recovery_savegame_file {
         I_Error(g, &::alloc::format!("Failed to open savegame file '{}' for writing.\nBut your game has been saved to '{}' for recovery.", temp_savegame_file, recovery));
     }
     g.host.remove_file(&savegame_file);
@@ -1431,7 +1391,6 @@ pub static WEAPON_ORDER_TABLE: [C2RustUnnamed_8f3a1846; 9] = [
         weapon_num: wp_bfg,
     },
 ];
-pub const VANILLA_SAVEGAME_LIMIT: i32 = 1;
 pub const VANILLA_DEMO_LIMIT: i32 = 1;
 pub static PARS: [[i32; 10]; 4] = [
     [0; 10],
