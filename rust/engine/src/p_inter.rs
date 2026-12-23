@@ -650,7 +650,7 @@ pub fn P_DamageMobj(
             .get(&g.world.level)
             .sector
             .get(&g.world.level)
-            .special as i32
+            .special
             == 11
             && damage >= g.world.thinkers.mobj(target).health
         {

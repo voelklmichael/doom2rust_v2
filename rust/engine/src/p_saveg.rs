@@ -61,6 +61,13 @@ fn saveg_write16(g: &mut GameState, value: i16) {
     saveg_write8(g, (value as i32 & 0xff_i32) as byte);
     saveg_write8(g, (value as i32 >> 8 & 0xff_i32) as byte);
 }
+/// A 16 bit field of the savegame, widened.
+fn saveg_read16i(g: &mut GameState) -> i32 {
+    i32::from(saveg_read16(g))
+}
+fn saveg_write16i(g: &mut GameState, value: i32) {
+    saveg_write16(g, value as i16);
+}
 fn saveg_read32(g: &mut GameState) -> i32 {
     let mut result: i32;
     result = saveg_read8(g) as i32;
@@ -86,7 +93,7 @@ fn saveg_write_pad(g: &mut GameState) {
     let pos: u64 = g.p_saveg.save_stream.as_ref().map_or(0, |s| s.tell()) as u64;
     let padding: i32 = (4_u64.wrapping_sub(pos & 3_u64) & 3_u64) as i32;
     for _ in 0..padding {
-        saveg_write8(g, 0 as byte);
+        saveg_write8(g, 0);
     }
 }
 /// Pointer-sized fields of the vanilla savegame format. They are ignored on load; on save they hold
@@ -412,7 +419,7 @@ fn saveg_read_floormove_t(g: &mut GameState, str: &mut floormove_t) {
     str.sector = SectorRef(sector as i64);
     str.direction = saveg_read32(g);
     str.newspecial = saveg_read32(g);
-    str.texture = saveg_read16(g);
+    str.texture = saveg_read16i(g);
     str.floordestheight = Fixed(saveg_read32(g));
     str.speed = Fixed(saveg_read32(g));
 }
@@ -425,7 +432,7 @@ fn saveg_write_floormove_t(g: &mut GameState, str: &floormove_t) {
     };
     saveg_write32(g, str.direction);
     saveg_write32(g, str.newspecial);
-    saveg_write16(g, str.texture);
+    saveg_write16i(g, str.texture);
     saveg_write32(g, str.floordestheight.0);
     saveg_write32(g, str.speed.0);
 }
@@ -531,7 +538,7 @@ pub fn P_WriteSaveGameHeader(g: &mut GameState, description: &str) {
         i += 1;
     }
     while i < SAVESTRINGSIZE {
-        saveg_write8(g, 0 as byte);
+        saveg_write8(g, 0);
         i += 1;
     }
     let name = version_check_bytes(G_VanillaVersionCode(g));
@@ -631,20 +638,20 @@ pub fn P_ArchiveWorld(g: &mut GameState) {
         let sec = g.world.level.sectors[i];
         saveg_write16(g, (sec.floorheight >> FRACBITS) as i16);
         saveg_write16(g, (sec.ceilingheight >> FRACBITS) as i16);
-        saveg_write16(g, sec.floorpic);
-        saveg_write16(g, sec.ceilingpic);
-        saveg_write16(g, sec.lightlevel);
-        saveg_write16(g, sec.special);
-        saveg_write16(g, sec.tag);
+        saveg_write16i(g, sec.floorpic);
+        saveg_write16i(g, sec.ceilingpic);
+        saveg_write16i(g, sec.lightlevel);
+        saveg_write16i(g, sec.special);
+        saveg_write16i(g, sec.tag);
     }
     for i in 0..g.world.level.numlines as usize {
         let li = g.world.level.lines[i];
-        saveg_write16(g, li.flags);
-        saveg_write16(g, li.special);
-        saveg_write16(g, li.tag);
+        saveg_write16i(g, li.flags);
+        saveg_write16i(g, li.special);
+        saveg_write16i(g, li.tag);
         for j in 0..2 {
-            if li.sidenum[j] != -1 {
-                let si = g.world.level.sides[li.sidenum[j] as usize];
+            if let Some(side) = li.sidenum[j] {
+                let si = g.world.level.sides[side];
                 saveg_write16(g, (si.textureoffset >> FRACBITS) as i16);
                 saveg_write16(g, (si.rowoffset >> FRACBITS) as i16);
                 saveg_write16(g, si.toptexture);
@@ -658,11 +665,11 @@ pub fn P_UnArchiveWorld(g: &mut GameState) {
     for i in 0..g.world.level.numsectors as usize {
         let floorheight = (saveg_read16(g) as i32) << FRACBITS;
         let ceilingheight = (saveg_read16(g) as i32) << FRACBITS;
-        let floorpic = saveg_read16(g);
-        let ceilingpic = saveg_read16(g);
-        let lightlevel = saveg_read16(g);
-        let special = saveg_read16(g);
-        let tag = saveg_read16(g);
+        let floorpic = saveg_read16i(g);
+        let ceilingpic = saveg_read16i(g);
+        let lightlevel = saveg_read16i(g);
+        let special = saveg_read16i(g);
+        let tag = saveg_read16i(g);
         let sec = &mut g.world.level.sectors[i];
         sec.floorheight = Fixed(floorheight);
         sec.ceilingheight = Fixed(ceilingheight);
@@ -675,22 +682,22 @@ pub fn P_UnArchiveWorld(g: &mut GameState) {
         sec.soundtarget = MobjRef::NONE;
     }
     for i in 0..g.world.level.numlines as usize {
-        let flags = saveg_read16(g);
-        let special = saveg_read16(g);
-        let tag = saveg_read16(g);
+        let flags = saveg_read16i(g);
+        let special = saveg_read16i(g);
+        let tag = saveg_read16i(g);
         let li = &mut g.world.level.lines[i];
         li.flags = flags;
         li.special = special;
         li.tag = tag;
         let sidenum = li.sidenum;
         for j in 0..2 {
-            if sidenum[j] != -1 {
+            if let Some(side) = sidenum[j] {
                 let textureoffset = (saveg_read16(g) as i32) << FRACBITS;
                 let rowoffset = (saveg_read16(g) as i32) << FRACBITS;
                 let tex_top = saveg_read16(g);
                 let tex_bottom = saveg_read16(g);
                 let tex_mid = saveg_read16(g);
-                let si = &mut g.world.level.sides[sidenum[j] as usize];
+                let si = &mut g.world.level.sides[side];
                 si.textureoffset = Fixed(textureoffset);
                 si.rowoffset = Fixed(rowoffset);
                 si.toptexture = tex_top;

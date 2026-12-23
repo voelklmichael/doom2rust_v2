@@ -708,10 +708,8 @@ pub fn AM_drawWalls(g: &mut Overlay) {
         l.a.y = (g.world.level.lines[(i) as usize].v1).get(&g.world.level).y;
         l.b.x = (g.world.level.lines[(i) as usize].v2).get(&g.world.level).x;
         l.b.y = (g.world.level.lines[(i) as usize].v2).get(&g.world.level).y;
-        if g.ui.automap.cheating != 0
-            || g.world.level.lines[(i) as usize].flags as i32 & ML_MAPPED != 0
-        {
-            if !(g.world.level.lines[(i) as usize].flags as i32 & LINE_NEVERSEE != 0
+        if g.ui.automap.cheating != 0 || g.world.level.lines[(i) as usize].flags & ML_MAPPED != 0 {
+            if !(g.world.level.lines[(i) as usize].flags & LINE_NEVERSEE != 0
                 && g.ui.automap.cheating == 0)
             {
                 if g.world.level.lines[(i) as usize].backsector.is_none() {
@@ -719,9 +717,9 @@ pub fn AM_drawWalls(g: &mut Overlay) {
                         let __a1 = WALLCOLORS + g.ui.automap.lightlev;
                         AM_drawMline(g, &l, __a1);
                     };
-                } else if g.world.level.lines[(i) as usize].special as i32 == 39 {
+                } else if g.world.level.lines[(i) as usize].special == 39 {
                     AM_drawMline(g, &l, WALLCOLORS + WALLRANGE / 2);
-                } else if g.world.level.lines[(i) as usize].flags as i32 & ML_SECRET != 0 {
+                } else if g.world.level.lines[(i) as usize].flags & ML_SECRET != 0 {
                     if g.ui.automap.cheating != 0 {
                         {
                             let __a1 = SECRETWALLCOLORS + g.ui.automap.lightlev;
@@ -763,7 +761,7 @@ pub fn AM_drawWalls(g: &mut Overlay) {
                 }
             }
         } else if g.world.roster.players[g.ui.automap.plr].powers[pw_allmap] != 0
-            && g.world.level.lines[(i) as usize].flags as i32 & LINE_NEVERSEE == 0
+            && g.world.level.lines[(i) as usize].flags & LINE_NEVERSEE == 0
         {
             AM_drawMline(g, &l, GRAYS + 3);
         }

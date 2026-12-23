@@ -142,11 +142,11 @@ fn check_line(g: &mut Sim, clip: &mut Clip, ld: LineRef) -> bool {
         return false;
     }
     if g.world.thinkers.mobj(clip.thing).flags & MF_MISSILE == 0 {
-        if ld.get(&g.world.level).flags as i32 & ML_BLOCKING != 0 {
+        if ld.get(&g.world.level).flags & ML_BLOCKING != 0 {
             return false;
         }
         if g.world.thinkers.mobj(clip.thing).player.is_none()
-            && ld.get(&g.world.level).flags as i32 & ML_BLOCKMONSTERS != 0
+            && ld.get(&g.world.level).flags & ML_BLOCKMONSTERS != 0
         {
             return false;
         }
@@ -471,7 +471,7 @@ impl SlideMove {
             panic!("PTR_SlideTraverse: not a line?");
         }
         let li: LineRef = in_0.d.line;
-        if li.get(&g.world.level).flags as i32 & ML_TWOSIDED == 0 {
+        if li.get(&g.world.level).flags & ML_TWOSIDED == 0 {
             if P_PointOnLineSide(
                 &g.world.level,
                 g.world.thinkers.mobj(self.mo).x,
@@ -640,7 +640,7 @@ impl Aim {
     fn traverse(&mut self, g: &mut Sim, in_0: intercept_t) -> bool {
         if in_0.isaline {
             let li = in_0.d.line;
-            if li.get(&g.world.level).flags as i32 & ML_TWOSIDED == 0 {
+            if li.get(&g.world.level).flags & ML_TWOSIDED == 0 {
                 return false;
             }
             let open = P_LineOpening(&g.world.level, &mut g.world.traversal, li);
@@ -731,8 +731,7 @@ impl Shot {
             if li.get(&g.world.level).special != 0 {
                 P_ShootSpecialLine(g, self.shooter, li);
             }
-            if li.get(&g.world.level).flags as i32 & ML_TWOSIDED != 0
-                && !self.blocked_by(g, li, in_0.frac)
+            if li.get(&g.world.level).flags & ML_TWOSIDED != 0 && !self.blocked_by(g, li, in_0.frac)
             {
                 return true;
             }
@@ -740,13 +739,13 @@ impl Shot {
             let (x, y, z) = self.point(g, frac);
             let line = li.get(&g.world.level);
             let front = line.frontsector.get(&g.world.level);
-            if front.ceilingpic as i32 == g.sky.skyflatnum {
+            if front.ceilingpic == g.sky.skyflatnum {
                 // no puffs on the sky
                 if z > front.ceilingheight {
                     return false;
                 }
                 if !line.backsector.is_none()
-                    && line.backsector.get(&g.world.level).ceilingpic as i32 == g.sky.skyflatnum
+                    && line.backsector.get(&g.world.level).ceilingpic == g.sky.skyflatnum
                 {
                     return false;
                 }

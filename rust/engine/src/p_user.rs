@@ -252,7 +252,7 @@ pub fn P_PlayerThink(g: &mut Sim, player: PlayerRef) {
         P_PlayerInSpecialSector(g, player);
     }
     if player.get(&g.world.roster).cmd.buttons as i32 & BT_SPECIAL != 0 {
-        player.get_mut(&mut g.world.roster).cmd.buttons = 0 as byte;
+        player.get_mut(&mut g.world.roster).cmd.buttons = 0;
     }
     if player.get(&g.world.roster).cmd.buttons as i32 & BT_CHANGE != 0 {
         newweapon = weapontype_t::from_i32(

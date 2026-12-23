@@ -184,7 +184,7 @@ pub fn G_BuildTiccmd(g: &mut GameState, cmd: &mut ticcmd_t, maketic: i32) {
     {
         side += g.input.sidemove[speed as usize];
     }
-    cmd.chatchar = HU_dequeueChatChar(&mut g.overlay()) as byte;
+    cmd.chatchar = HU_dequeueChatChar(&mut g.overlay());
     if g.input.gamekeydown[crate::types::KEY_FIRE]
         || g.input.mousearray[((crate::m_controls::MOUSEBFIRE) + 1) as usize]
         || g.input.joyarray[((crate::m_controls::JOYBFIRE) + 1) as usize]

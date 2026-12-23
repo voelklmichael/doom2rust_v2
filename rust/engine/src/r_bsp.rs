@@ -161,12 +161,12 @@ pub fn R_AddLine(s: &mut Scene, line: SegRef) {
             != s.view.bsp.frontsector.get(&s.level).ceilingheight
             || s.view.bsp.backsector.get(&s.level).floorheight
                 != s.view.bsp.frontsector.get(&s.level).floorheight)
-            && s.view.bsp.backsector.get(&s.level).ceilingpic as i32
-                == s.view.bsp.frontsector.get(&s.level).ceilingpic as i32
-            && s.view.bsp.backsector.get(&s.level).floorpic as i32
-                == s.view.bsp.frontsector.get(&s.level).floorpic as i32
-            && s.view.bsp.backsector.get(&s.level).lightlevel as i32
-                == s.view.bsp.frontsector.get(&s.level).lightlevel as i32
+            && s.view.bsp.backsector.get(&s.level).ceilingpic
+                == s.view.bsp.frontsector.get(&s.level).ceilingpic
+            && s.view.bsp.backsector.get(&s.level).floorpic
+                == s.view.bsp.frontsector.get(&s.level).floorpic
+            && s.view.bsp.backsector.get(&s.level).lightlevel
+                == s.view.bsp.frontsector.get(&s.level).lightlevel
             && (s.view.bsp.curline.get(&s.level).sidedef)
                 .get(&s.level)
                 .midtexture as i32
@@ -265,20 +265,20 @@ pub fn R_Subsector(s: &mut Scene, num: i32) {
     if s.view.bsp.frontsector.get(&s.level).floorheight < s.view.main.viewz {
         s.view.plane.floorplane = {
             let __a0 = s.view.bsp.frontsector.get(&s.level).floorheight;
-            let __a1 = s.view.bsp.frontsector.get(&s.level).floorpic as i32;
-            let __a2 = s.view.bsp.frontsector.get(&s.level).lightlevel as i32;
+            let __a1 = s.view.bsp.frontsector.get(&s.level).floorpic;
+            let __a2 = s.view.bsp.frontsector.get(&s.level).lightlevel;
             R_FindPlane(s, __a0, __a1, __a2)
         };
     } else {
         s.view.plane.floorplane = NOPLANE;
     }
     if s.view.bsp.frontsector.get(&s.level).ceilingheight > s.view.main.viewz
-        || s.view.bsp.frontsector.get(&s.level).ceilingpic as i32 == s.view.sky.skyflatnum
+        || s.view.bsp.frontsector.get(&s.level).ceilingpic == s.view.sky.skyflatnum
     {
         s.view.plane.ceilingplane = {
             let __a0 = s.view.bsp.frontsector.get(&s.level).ceilingheight;
-            let __a1 = s.view.bsp.frontsector.get(&s.level).ceilingpic as i32;
-            let __a2 = s.view.bsp.frontsector.get(&s.level).lightlevel as i32;
+            let __a1 = s.view.bsp.frontsector.get(&s.level).ceilingpic;
+            let __a2 = s.view.bsp.frontsector.get(&s.level).lightlevel;
             R_FindPlane(s, __a0, __a1, __a2)
         };
     } else {

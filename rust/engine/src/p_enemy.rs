@@ -39,19 +39,15 @@ pub fn P_RecursiveSound(g: &mut Sim, target: MobjRef, sec: SectorRef, soundblock
     sec.get_mut(&mut g.world.level).soundtarget = target;
     for i in 0..sec.get(&g.world.level).linecount {
         check = sec.line(&g.world.level, (i) as usize);
-        if check.get(&g.world.level).flags as i32 & ML_TWOSIDED != 0 {
+        if check.get(&g.world.level).flags & ML_TWOSIDED != 0 {
             let open = P_LineOpening(&g.world.level, &mut g.world.traversal, check);
             if open.range > Fixed(0) {
-                if g.world.level.sides[(check.get(&g.world.level).sidenum[0_usize]) as usize].sector
-                    == sec
-                {
-                    other =
-                        g.world.level.sides[check.get(&g.world.level).sidenum[1] as usize].sector;
+                if g.world.level.sides[check.get(&g.world.level).side(0_usize)].sector == sec {
+                    other = g.world.level.sides[check.get(&g.world.level).side(1)].sector;
                 } else {
-                    other =
-                        g.world.level.sides[check.get(&g.world.level).sidenum[0] as usize].sector;
+                    other = g.world.level.sides[check.get(&g.world.level).side(0)].sector;
                 }
-                if check.get(&g.world.level).flags as i32 & ML_SOUNDBLOCK != 0 {
+                if check.get(&g.world.level).flags & ML_SOUNDBLOCK != 0 {
                     if soundblocks == 0 {
                         P_RecursiveSound(g, target, other, 1);
                     }
@@ -357,7 +353,7 @@ pub fn A_KeenDie(g: &mut Sim, mo: MobjRef) {
         flags: 0,
         special: 0,
         tag: 0,
-        sidenum: [0; 2],
+        sidenum: [Some(0); 2],
         bbox: [Fixed(0); 4],
         slopetype: ST_HORIZONTAL,
         frontsector: SectorRef::NONE,
@@ -382,7 +378,7 @@ pub fn A_KeenDie(g: &mut Sim, mo: MobjRef) {
             }
         }
     }
-    junk.tag = 666_i16;
+    junk.tag = 666;
     {
         let __j = scratch_line(&mut g.world.level, junk);
         EV_DoDoor(g, __j, vld_open);
@@ -1260,7 +1256,7 @@ pub fn A_BossDeath(g: &mut Sim, mo: MobjRef) {
         flags: 0,
         special: 0,
         tag: 0,
-        sidenum: [0; 2],
+        sidenum: [Some(0); 2],
         bbox: [Fixed(0); 4],
         slopetype: ST_HORIZONTAL,
         frontsector: SectorRef::NONE,
@@ -1304,7 +1300,7 @@ pub fn A_BossDeath(g: &mut Sim, mo: MobjRef) {
     if g.doomstat.gamemode == commercial {
         if g.rules.gamemap == 7 {
             if g.world.thinkers.mobj(mo).type_0 == MT_FATSO {
-                junk.tag = 666_i16;
+                junk.tag = 666;
                 {
                     let __j = scratch_line(&mut g.world.level, junk);
                     EV_DoFloor(g, __j, lowerFloorToLowest);
@@ -1312,7 +1308,7 @@ pub fn A_BossDeath(g: &mut Sim, mo: MobjRef) {
                 return;
             }
             if g.world.thinkers.mobj(mo).type_0 == MT_BABY {
-                junk.tag = 667_i16;
+                junk.tag = 667;
                 {
                     let __j = scratch_line(&mut g.world.level, junk);
                     EV_DoFloor(g, __j, raiseToTexture);
@@ -1323,7 +1319,7 @@ pub fn A_BossDeath(g: &mut Sim, mo: MobjRef) {
     } else {
         match g.rules.gameepisode {
             1 => {
-                junk.tag = 666_i16;
+                junk.tag = 666;
                 {
                     let __j = scratch_line(&mut g.world.level, junk);
                     EV_DoFloor(g, __j, lowerFloorToLowest);
@@ -1332,7 +1328,7 @@ pub fn A_BossDeath(g: &mut Sim, mo: MobjRef) {
             }
             4 => match g.rules.gamemap {
                 6 => {
-                    junk.tag = 666_i16;
+                    junk.tag = 666;
                     {
                         let __j = scratch_line(&mut g.world.level, junk);
                         EV_DoDoor(g, __j, vld_blazeOpen);
@@ -1340,7 +1336,7 @@ pub fn A_BossDeath(g: &mut Sim, mo: MobjRef) {
                     return;
                 }
                 8 => {
-                    junk.tag = 666_i16;
+                    junk.tag = 666;
                     {
                         let __j = scratch_line(&mut g.world.level, junk);
                         EV_DoFloor(g, __j, lowerFloorToLowest);
