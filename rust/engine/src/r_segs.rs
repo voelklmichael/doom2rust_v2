@@ -8,7 +8,7 @@ use crate::r_things::draw_masked_column;
 use crate::renderer::Scene;
 use crate::types::SegRef;
 use crate::types::{
-    byte, Angle, Fixed, ANG180, ANG90, FRACBITS, HEIGHTBITS, HEIGHTUNIT, INT_MAX, INT_MIN,
+    Angle, Byte, Fixed, ANG180, ANG90, FRACBITS, HEIGHTBITS, HEIGHTUNIT, INT_MAX, INT_MIN,
     LIGHTLEVELS, LIGHTSCALESHIFT, LIGHTSEGSHIFT, MAXDRAWSEGS, MAXLIGHTSCALE, ML_DONTPEGBOTTOM,
     ML_DONTPEGTOP, ML_MAPPED, SHRT_MAX, SIL_BOTH, SIL_BOTTOM, SIL_TOP,
 };
@@ -125,8 +125,8 @@ fn draw_wall_column(s: &mut Scene, texture: i32, column: i32, yl: i32, yh: i32, 
 fn set_plane_column(s: &mut Scene, plane: usize, x: i32, top: i32, bottom: i32) {
     if top <= bottom {
         let visplane = &mut s.view.plane.visplanes[plane];
-        visplane.top[(x + 1) as usize] = top as byte;
-        visplane.bottom[(x + 1) as usize] = bottom as byte;
+        visplane.top[(x + 1) as usize] = top as Byte;
+        visplane.bottom[(x + 1) as usize] = bottom as Byte;
     }
 }
 

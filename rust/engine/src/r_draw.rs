@@ -3,7 +3,7 @@ use crate::game::GameState;
 use crate::prelude::*;
 use crate::renderer::Scene;
 use crate::types::{
-    byte, commercial, Fixed, FRACBITS, FUZZOFF, FUZZTABLE, SBARHEIGHT, SCREENHEIGHT, SCREENWIDTH,
+    commercial, Byte, Fixed, FRACBITS, FUZZOFF, FUZZTABLE, SBARHEIGHT, SCREENHEIGHT, SCREENWIDTH,
 };
 use crate::v_video::{restore_buffer, use_screen, v_draw_patch, Screen};
 use crate::w_wad::get_num_for_name;
@@ -164,13 +164,13 @@ pub fn init_translation_tables(g: &mut GameState) {
     let mut t = vec![0u8; 256 * 3];
     for i in 0..256usize {
         if (0x70..=0x7f).contains(&i) {
-            t[i] = (0x60 + (i & 0xf)) as byte;
-            t[i + 256] = (0x40 + (i & 0xf)) as byte;
-            t[i + 512] = (0x20 + (i & 0xf)) as byte;
+            t[i] = (0x60 + (i & 0xf)) as Byte;
+            t[i + 256] = (0x40 + (i & 0xf)) as Byte;
+            t[i + 512] = (0x20 + (i & 0xf)) as Byte;
         } else {
-            t[i] = i as byte;
-            t[i + 256] = i as byte;
-            t[i + 512] = i as byte;
+            t[i] = i as Byte;
+            t[i + 256] = i as Byte;
+            t[i + 512] = i as Byte;
         }
     }
     g.renderer.draw.translationtables = t;

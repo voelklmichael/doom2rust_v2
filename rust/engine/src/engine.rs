@@ -3,7 +3,7 @@ use crate::doomgeneric::doomgeneric_create;
 use crate::game::GameState;
 use crate::host::Host;
 use crate::prelude::*;
-use crate::types::pixel_t;
+use crate::types::Pixel;
 
 pub struct Engine {
     g: &'static mut GameState,
@@ -25,7 +25,7 @@ impl Engine {
         self.g.d_loop.gametic
     }
     /// The last frame, `DOOMGENERIC_RESX * DOOMGENERIC_RESY` pixels as `0x00RRGGBB`.
-    pub fn screen(&self) -> &[pixel_t] {
+    pub fn screen(&self) -> &[Pixel] {
         &self.g.doomgeneric.DG_ScreenBuffer
     }
 }

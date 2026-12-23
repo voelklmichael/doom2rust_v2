@@ -187,7 +187,7 @@ pub fn generate_hash_table(g: &mut GameState) {
     }
     g.w_wad.hash = Some(h);
 }
-pub fn check_correct_iwad(g: &mut GameState, mission: GameMission_t) {
+pub fn check_correct_iwad(g: &mut GameState, mission: GameMission) {
     for i in 0..UNIQUE_LUMPS.len() {
         let u = UNIQUE_LUMPS[i];
         if mission != u.mission {
@@ -226,20 +226,20 @@ impl WWadState {
     }
 }
 
-pub static UNIQUE_LUMPS: [C2RustUnnamed_3b60098b; 4] = [
-    C2RustUnnamed_3b60098b {
+pub static UNIQUE_LUMPS: [UniqueLump; 4] = [
+    UniqueLump {
         mission: doom,
         lumpname: "POSSA1",
     },
-    C2RustUnnamed_3b60098b {
+    UniqueLump {
         mission: heretic,
         lumpname: "IMPXA1",
     },
-    C2RustUnnamed_3b60098b {
+    UniqueLump {
         mission: hexen,
         lumpname: "ETTNA1",
     },
-    C2RustUnnamed_3b60098b {
+    UniqueLump {
         mission: strife,
         lumpname: "AGRDA1",
     },

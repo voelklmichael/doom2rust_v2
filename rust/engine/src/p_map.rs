@@ -434,7 +434,7 @@ impl SlideMove {
         self.move_y = newlen * lineangle.sin();
     }
     /// Records the closest line that blocks the move.
-    fn traverse(&mut self, g: &mut Sim, in_0: intercept_t) -> bool {
+    fn traverse(&mut self, g: &mut Sim, in_0: Intercept) -> bool {
         if !in_0.isaline {
             panic!("PTR_SlideTraverse: not a line?");
         }
@@ -602,7 +602,7 @@ struct Aim {
 }
 impl Aim {
     /// Narrows the slopes at each line; false stops at a wall or the first thing in them.
-    fn traverse(&mut self, g: &mut Sim, in_0: intercept_t) -> bool {
+    fn traverse(&mut self, g: &mut Sim, in_0: Intercept) -> bool {
         if in_0.isaline {
             let li = in_0.d.line;
             if li.get(&g.world.level).flags & ML_TWOSIDED == 0 {
@@ -690,7 +690,7 @@ impl Shot {
     }
 
     /// False once the shot has hit a wall or a thing.
-    fn traverse(&mut self, g: &mut Sim, in_0: intercept_t) -> bool {
+    fn traverse(&mut self, g: &mut Sim, in_0: Intercept) -> bool {
         if in_0.isaline {
             let li = in_0.d.line;
             if li.get(&g.world.level).special != 0 {
@@ -803,7 +803,7 @@ pub fn line_attack(
         shot.traverse(g, ic)
     });
 }
-fn use_traverse(g: &mut Sim, usething: MobjRef, in_0: intercept_t) -> bool {
+fn use_traverse(g: &mut Sim, usething: MobjRef, in_0: Intercept) -> bool {
     if in_0.d.line.get(&g.world.level).special == 0 {
         let open = line_opening(&g.world.level, &mut g.world.traversal, in_0.d.line);
         if open.range <= Fixed(0) {

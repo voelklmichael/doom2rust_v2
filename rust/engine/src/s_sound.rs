@@ -18,7 +18,7 @@ pub fn s_init(g: &mut GameState, sfxVolume_0: i32, musicVolume_0: i32) {
     set_sfx_volume(g, sfxVolume_0);
     s_set_music_volume(g, musicVolume_0);
     g.s_sound.channels = vec![
-        channel_t {
+        ChannelType {
             sfxinfo: None,
             origin: SoundOrigin::None,
             handle: 0
@@ -189,11 +189,11 @@ fn origin_xy(g: &Sim, o: SoundOrigin) -> (Fixed, Fixed) {
     }
 }
 /// `s_start_sound` without an origin (menus, intermission, HUD): always full volume, centred.
-pub fn start_sound_no_origin<T: AsSim>(game: &mut T, sfx_id: sfxenum_t) {
+pub fn start_sound_no_origin<T: AsSim>(game: &mut T, sfx_id: Sfxenum) {
     let g = &mut game.sim();
     s_start_sound(g, SoundOrigin::None, sfx_id)
 }
-pub fn s_start_sound(g: &mut Sim, origin: SoundOrigin, sfx_id: sfxenum_t) {
+pub fn s_start_sound(g: &mut Sim, origin: SoundOrigin, sfx_id: Sfxenum) {
     let mut sep: i32 = 0;
     let mut volume = g.s_sound.snd_SfxVolume;
     if sfx_id < 1 || sfx_id > NUMSFX {
@@ -349,7 +349,7 @@ pub fn stop_music<T: AsSim>(game: &mut T) {
 }
 
 pub struct SSoundState {
-    pub channels: Vec<channel_t>,
+    pub channels: Vec<ChannelType>,
     pub sfxVolume: i32,
     pub musicVolume: i32,
     pub snd_SfxVolume: i32,

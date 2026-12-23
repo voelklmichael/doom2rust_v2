@@ -72,7 +72,7 @@ pub fn st_font<'a>(g: &'a Overlay, f: StFont) -> &'a [PatchH] {
 }
 
 #[derive(Clone, Copy)]
-pub struct st_number_t {
+pub struct StNumber {
     pub x: i32,
     pub y: i32,
     pub width: i32,
@@ -82,7 +82,7 @@ pub struct st_number_t {
     pub p: StFont,
     pub data: i32,
 }
-impl st_number_t {
+impl StNumber {
     pub const fn new() -> Self {
         Self {
             x: 0,
@@ -98,21 +98,21 @@ impl st_number_t {
 }
 
 #[derive(Clone, Copy)]
-pub struct st_percent_t {
-    pub n: st_number_t,
+pub struct StPercent {
+    pub n: StNumber,
     pub p: PatchH,
 }
-impl st_percent_t {
+impl StPercent {
     pub const fn new() -> Self {
         Self {
-            n: st_number_t::new(),
+            n: StNumber::new(),
             p: PatchH::NONE,
         }
     }
 }
 
 #[derive(Clone, Copy)]
-pub struct st_multicon_t {
+pub struct StMulticon {
     pub x: i32,
     pub y: i32,
     pub oldinum: i32,
@@ -120,7 +120,7 @@ pub struct st_multicon_t {
     pub on: StOn,
     pub p: StFont,
 }
-impl st_multicon_t {
+impl StMulticon {
     pub const fn new() -> Self {
         Self {
             x: 0,
@@ -134,7 +134,7 @@ impl st_multicon_t {
 }
 
 #[derive(Clone, Copy)]
-pub struct st_binicon_t {
+pub struct StBinicon {
     pub x: i32,
     pub y: i32,
     pub oldval: bool,
@@ -142,7 +142,7 @@ pub struct st_binicon_t {
     pub on: StOn,
     pub p: PatchH,
 }
-impl st_binicon_t {
+impl StBinicon {
     pub const fn new() -> Self {
         Self {
             x: 0,
@@ -158,7 +158,7 @@ impl st_binicon_t {
 pub fn stlib_init(g: &mut Overlay) {
     g.ui.widgets.sttminus = w_patch(&g.w_wad, "STTMINUS");
 }
-pub fn init_num(n: &mut st_number_t, x: i32, y: i32, pl: StFont, num: StVal, on: StOn, width: i32) {
+pub fn init_num(n: &mut StNumber, x: i32, y: i32, pl: StFont, num: StVal, on: StOn, width: i32) {
     n.x = x;
     n.y = y;
     n.oldnum = 0;
@@ -168,7 +168,7 @@ pub fn init_num(n: &mut st_number_t, x: i32, y: i32, pl: StFont, num: StVal, on:
     n.p = pl;
 }
 /// Widgets are `Copy`: callers copy a widget out of `g`, call this, and store the result back.
-pub fn stlib_draw_num(g: &mut Overlay, mut n: st_number_t) -> st_number_t {
+pub fn stlib_draw_num(g: &mut Overlay, mut n: StNumber) -> StNumber {
     let mut numdigits: i32 = n.width;
     let value = st_val(g, n.num);
     let mut num: i32 = value;
@@ -219,14 +219,14 @@ pub fn stlib_draw_num(g: &mut Overlay, mut n: st_number_t) -> st_number_t {
     }
     n
 }
-pub fn update_num(g: &mut Overlay, n: st_number_t) -> st_number_t {
+pub fn update_num(g: &mut Overlay, n: StNumber) -> StNumber {
     if st_on(g, n.on) {
         return stlib_draw_num(g, n);
     }
     n
 }
 pub fn init_percent(
-    p: &mut st_percent_t,
+    p: &mut StPercent,
     x: i32,
     y: i32,
     pl: StFont,
@@ -237,14 +237,14 @@ pub fn init_percent(
     init_num(&mut p.n, x, y, pl, num, on, 3);
     p.p = percent;
 }
-pub fn update_percent(g: &mut Overlay, mut per: st_percent_t, refresh: i32) -> st_percent_t {
+pub fn update_percent(g: &mut Overlay, mut per: StPercent, refresh: i32) -> StPercent {
     if refresh != 0 && st_on(g, per.n.on) {
         v_draw_patch(g, per.n.x, per.n.y, per.p);
     }
     per.n = update_num(g, per.n);
     per
 }
-pub fn init_mult_icon(i: &mut st_multicon_t, x: i32, y: i32, il: StFont, inum: StVal, on: StOn) {
+pub fn init_mult_icon(i: &mut StMulticon, x: i32, y: i32, il: StFont, inum: StVal, on: StOn) {
     i.x = x;
     i.y = y;
     i.oldinum = -1;
@@ -252,7 +252,7 @@ pub fn init_mult_icon(i: &mut st_multicon_t, x: i32, y: i32, il: StFont, inum: S
     i.on = on;
     i.p = il;
 }
-pub fn update_mult_icon(g: &mut Overlay, mut mi: st_multicon_t, refresh: bool) -> st_multicon_t {
+pub fn update_mult_icon(g: &mut Overlay, mut mi: StMulticon, refresh: bool) -> StMulticon {
     let inum = st_val(g, mi.inum);
     if st_on(g, mi.on) && (mi.oldinum != inum || refresh) && inum != -1 {
         if mi.oldinum != -1 {
@@ -272,7 +272,7 @@ pub fn update_mult_icon(g: &mut Overlay, mut mi: st_multicon_t, refresh: bool) -
     }
     mi
 }
-pub fn init_bin_icon(b: &mut st_binicon_t, x: i32, y: i32, i: PatchH, val: StVal, on: StOn) {
+pub fn init_bin_icon(b: &mut StBinicon, x: i32, y: i32, i: PatchH, val: StVal, on: StOn) {
     b.x = x;
     b.y = y;
     b.oldval = false;
@@ -280,7 +280,7 @@ pub fn init_bin_icon(b: &mut st_binicon_t, x: i32, y: i32, i: PatchH, val: StVal
     b.on = on;
     b.p = i;
 }
-pub fn update_bin_icon(g: &mut Overlay, mut bi: st_binicon_t, refresh: bool) -> st_binicon_t {
+pub fn update_bin_icon(g: &mut Overlay, mut bi: StBinicon, refresh: bool) -> StBinicon {
     let val = (st_val(g, bi.val)) != 0;
     if st_on(g, bi.on) && (bi.oldval != val || refresh) {
         let x = bi.x - patch_leftoffset(&g.w_wad, bi.p);

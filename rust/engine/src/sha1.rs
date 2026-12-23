@@ -1,7 +1,7 @@
 //! SHA-1 (only used for the network handshake wad checksum).
 use crate::types::*;
-pub fn sha1_init() -> sha1_context_t {
-    sha1_context_s {
+pub fn sha1_init() -> Sha1Context {
+    Sha1Context {
         h0: 0x67452301,
         h1: 0xefcdab89,
         h2: 0x98badcfe,
@@ -12,7 +12,7 @@ pub fn sha1_init() -> sha1_context_t {
         count: 0,
     }
 }
-fn transform(hd: &mut sha1_context_t, data: &[u8]) {
+fn transform(hd: &mut Sha1Context, data: &[u8]) {
     let mut w = [0u32; 80];
     for i in 0..16 {
         w[i] = u32::from_be_bytes([
@@ -51,7 +51,7 @@ fn transform(hd: &mut sha1_context_t, data: &[u8]) {
     hd.h3 = hd.h3.wrapping_add(d);
     hd.h4 = hd.h4.wrapping_add(e);
 }
-pub fn sha1_update(hd: &mut sha1_context_t, inbuf: &[u8]) {
+pub fn sha1_update(hd: &mut Sha1Context, inbuf: &[u8]) {
     for &b in inbuf {
         if hd.count == 64 {
             let blk = hd.buf;
@@ -63,7 +63,7 @@ pub fn sha1_update(hd: &mut sha1_context_t, inbuf: &[u8]) {
         hd.count += 1;
     }
 }
-pub fn sha1_final(hd: &mut sha1_context_t) -> [u8; 20] {
+pub fn sha1_final(hd: &mut Sha1Context) -> [u8; 20] {
     let msb = hd.nblocks >> 26;
     let lsb = hd.nblocks.wrapping_shl(6).wrapping_add(hd.count as u32);
     // total length in bits = (nblocks*64 + count) * 8
@@ -85,10 +85,10 @@ pub fn sha1_final(hd: &mut sha1_context_t) -> [u8; 20] {
     }
     out
 }
-pub fn sha1_update_int32(context: &mut sha1_context_t, val: u32) {
+pub fn sha1_update_int32(context: &mut Sha1Context, val: u32) {
     sha1_update(context, &val.to_be_bytes());
 }
-pub fn sha1_update_string(context: &mut sha1_context_t, str: &str) {
+pub fn sha1_update_string(context: &mut Sha1Context, str: &str) {
     sha1_update(context, str.as_bytes());
     sha1_update(context, &[0]);
 }

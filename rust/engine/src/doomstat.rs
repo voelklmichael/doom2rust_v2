@@ -4,9 +4,9 @@ use crate::types::*;
 pub struct DoomstatState {
     pub gamedescription: &'static str,
     pub modifiedgame: bool,
-    pub gamemode: GameMode_t,
-    pub gamemission: GameMission_t,
-    pub gameversion: GameVersion_t,
+    pub gamemode: GameMode,
+    pub gamemission: GameMission,
+    pub gameversion: GameVersion,
 }
 impl DoomstatState {
     pub const fn new() -> Self {

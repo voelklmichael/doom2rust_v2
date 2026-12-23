@@ -12,7 +12,7 @@ use crate::types::SectorRef;
 use crate::types::SpecialRef;
 use crate::types::*;
 pub fn think_plat_raise(g: &mut Sim, plat: SpecialRef) {
-    let res: result_e;
+    let res: ResultKind;
     match g.world.thinkers.plat(plat).status {
         up => {
             res = think_move_plane(
@@ -103,7 +103,7 @@ pub fn think_plat_raise(g: &mut Sim, plat: SpecialRef) {
         _ => {}
     };
 }
-pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: plattype_e, amount: i32) -> i32 {
+pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: Plattype, amount: i32) -> i32 {
     let mut secnum: Option<SectorRef> = None;
     let mut rtn: i32 = 0;
     if type_0 == perpetualRaise {
@@ -119,7 +119,7 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: plattype_e, amount: i32) -
             continue;
         }
         rtn = 1;
-        let plat: SpecialRef = add_special::<plat_t>(g);
+        let plat: SpecialRef = add_special::<PlatType>(g);
         g.world.thinkers.plat_mut(plat).type_0 = type_0;
         g.world.thinkers.plat_mut(plat).sector = sec;
         (g.world.thinkers.plat(plat).sector)
@@ -186,7 +186,7 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: plattype_e, amount: i32) -
                     g.world.thinkers.plat_mut(plat).high = sec.get(&g.world.level).floorheight;
                 }
                 g.world.thinkers.plat_mut(plat).wait = TICRATE * PLATWAIT;
-                g.world.thinkers.plat_mut(plat).status = plat_e::from_i32(p_random(g) & 1);
+                g.world.thinkers.plat_mut(plat).status = PlatKind::from_i32(p_random(g) & 1);
                 s_start_sound(g, SoundOrigin::sector(sec), sfx_pstart);
             }
         }

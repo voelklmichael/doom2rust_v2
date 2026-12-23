@@ -72,7 +72,7 @@ pub fn box_on_line_side(ps: &PSetupState, tmbox: &[Fixed; 4], ld: LineRef) -> i3
     }
     -1
 }
-pub fn point_on_divline_side(x: Fixed, y: Fixed, line: divline_t) -> i32 {
+pub fn point_on_divline_side(x: Fixed, y: Fixed, line: Divline) -> i32 {
     if line.dx == Fixed(0) {
         if x <= line.x {
             return (line.dy > Fixed(0)) as i32;
@@ -100,16 +100,16 @@ pub fn point_on_divline_side(x: Fixed, y: Fixed, line: divline_t) -> i32 {
     }
     1
 }
-pub fn make_divline(ps: &PSetupState, li: LineRef) -> divline_t {
+pub fn make_divline(ps: &PSetupState, li: LineRef) -> Divline {
     let v1 = li.get(ps).v1.get(ps);
-    divline_t {
+    Divline {
         x: v1.x,
         y: v1.y,
         dx: li.get(ps).dx,
         dy: li.get(ps).dy,
     }
 }
-pub fn p_intercept_vector(v2: divline_t, v1: divline_t) -> Fixed {
+pub fn p_intercept_vector(v2: Divline, v1: Divline) -> Fixed {
     let den: Fixed = (Fixed(v1.dy >> 8) * v2.dx) - (Fixed(v1.dx >> 8) * v2.dy);
     if den == Fixed(0) {
         return Fixed(0);
@@ -195,7 +195,7 @@ pub fn unset_thing_position(g: &mut Sim, thing: MobjRef) {
     }
 }
 pub fn set_thing_position(g: &mut Sim, thing: MobjRef) {
-    let _link: *mut *mut mobj_t = ::core::ptr::null_mut::<*mut mobj_t>();
+    let _link: *mut *mut MobjState = ::core::ptr::null_mut::<*mut MobjState>();
     let ss: SubsectorRef = point_in_subsector(
         &g.world.level,
         g.world.thinkers.mobj(thing).x,
@@ -322,7 +322,7 @@ pub fn visit_add_line_intercepts(g: &mut Sim, ld: LineRef) -> bool {
     if s1 == s2 {
         return true;
     }
-    let dl: divline_t = make_divline(&g.world.level, ld);
+    let dl: Divline = make_divline(&g.world.level, ld);
     let frac: Fixed = p_intercept_vector(g.world.traversal.trace, dl);
     if frac < Fixed(0) {
         return true;
@@ -332,10 +332,10 @@ pub fn visit_add_line_intercepts(g: &mut Sim, ld: LineRef) -> bool {
         return false;
     }
     let n = g.world.traversal.intercepts.len() as i32;
-    let ic = intercept_t {
+    let ic = Intercept {
         frac,
         isaline: true,
-        d: C2RustUnnamed_98e6d6ff {
+        d: InterceptTarget {
             thing: MobjRef::NONE,
             line: ld,
         },
@@ -350,7 +350,7 @@ pub fn visit_add_thing_intercepts(g: &mut Sim, thing: MobjRef) -> bool {
     let x2: Fixed;
     let y2: Fixed;
 
-    let mut dl: divline_t = divline_t {
+    let mut dl: Divline = Divline {
         x: Fixed(0),
         y: Fixed(0),
         dx: Fixed(0),
@@ -383,10 +383,10 @@ pub fn visit_add_thing_intercepts(g: &mut Sim, thing: MobjRef) -> bool {
         return true;
     }
     let n = g.world.traversal.intercepts.len() as i32;
-    let ic = intercept_t {
+    let ic = Intercept {
         frac,
         isaline: false,
-        d: C2RustUnnamed_98e6d6ff {
+        d: InterceptTarget {
             thing,
             line: LineRef::NONE,
         },
@@ -397,7 +397,7 @@ pub fn visit_add_thing_intercepts(g: &mut Sim, thing: MobjRef) -> bool {
 }
 pub fn traverse_intercepts(
     g: &mut Sim,
-    mut func: impl FnMut(&mut Sim, intercept_t) -> bool,
+    mut func: impl FnMut(&mut Sim, Intercept) -> bool,
     maxfrac: Fixed,
 ) -> bool {
     let _count: i32 = 0;
@@ -505,7 +505,7 @@ fn intercepts_memory_overrun(g: &mut Sim, location: i32, value: i32) {
         }
     }
 }
-fn intercepts_overrun(g: &mut Sim, num_intercepts: i32, intercept: intercept_t) {
+fn intercepts_overrun(g: &mut Sim, num_intercepts: i32, intercept: Intercept) {
     if num_intercepts <= MAXINTERCEPTS_ORIGINAL {
         return;
     }
@@ -529,7 +529,7 @@ pub fn path_traverse(
     mut x2: Fixed,
     mut y2: Fixed,
     flags: i32,
-    trav: impl FnMut(&mut Sim, intercept_t) -> bool,
+    trav: impl FnMut(&mut Sim, Intercept) -> bool,
 ) -> bool {
     let xstep: Fixed;
     let ystep: Fixed;
@@ -613,8 +613,8 @@ pub fn path_traverse(
 }
 
 pub struct PMaputlState {
-    pub intercepts: Vec<intercept_t>,
-    pub trace: divline_t,
+    pub intercepts: Vec<Intercept>,
+    pub trace: Divline,
     pub earlyout: bool,
     /// The last line opening; use the value `line_opening` returns instead.
     #[deprecated(
@@ -633,7 +633,7 @@ impl PMaputlState {
                 lowfloor: Fixed(0),
             },
             intercepts: Vec::new(),
-            trace: divline_t {
+            trace: Divline {
                 x: Fixed(0),
                 y: Fixed(0),
                 dx: Fixed(0),

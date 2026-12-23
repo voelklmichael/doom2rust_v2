@@ -7,7 +7,7 @@ use crate::s_sound::{s_start_sound, SoundOrigin};
 use crate::sim::Sim;
 use crate::types::MobjRef;
 use crate::types::*;
-pub fn give_ammo(g: &mut Sim, player: PlayerRef, ammo: ammotype_t, mut num: i32) -> bool {
+pub fn give_ammo(g: &mut Sim, player: PlayerRef, ammo: Ammotype, mut num: i32) -> bool {
     if ammo == am_noammo {
         return false;
     }
@@ -69,7 +69,7 @@ pub fn give_ammo(g: &mut Sim, player: PlayerRef, ammo: ammotype_t, mut num: i32)
     }
     true
 }
-pub fn give_weapon(g: &mut Sim, player: PlayerRef, weapon: weapontype_t, dropped: bool) -> bool {
+pub fn give_weapon(g: &mut Sim, player: PlayerRef, weapon: Weapontype, dropped: bool) -> bool {
     let gaveammo: bool;
     let gaveweapon: bool;
     if g.rules.netgame && g.rules.deathmatch != 2 && !dropped {
@@ -130,14 +130,14 @@ pub fn give_armor(g: &mut Sim, player: PlayerRef, armortype: i32) -> bool {
     player.get_mut(&mut g.world.roster).armorpoints = hits;
     true
 }
-pub fn give_card(g: &mut Sim, player: PlayerRef, card: card_t) {
+pub fn give_card(g: &mut Sim, player: PlayerRef, card: Card) {
     if player.get(&g.world.roster).cards[card] {
         return;
     }
     player.get_mut(&mut g.world.roster).bonuscount = BONUSADD;
     player.get_mut(&mut g.world.roster).cards[card] = true;
 }
-pub fn give_power(g: &mut Sim, player: PlayerRef, power: powertype_t) -> bool {
+pub fn give_power(g: &mut Sim, player: PlayerRef, power: Powertype) -> bool {
     if power == pw_invulnerability {
         player.get_mut(&mut g.world.roster).powers[power] = INVULNTICS;
         return true;
@@ -174,7 +174,7 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
     if delta > g.world.thinkers.mobj(toucher).height || delta < -8 * FRACUNIT {
         return;
     }
-    let mut sound: sfxenum_t = sfx_itemup;
+    let mut sound: Sfxenum = sfx_itemup;
     let player: PlayerRef = g.world.thinkers.mobj(toucher).player;
     if g.world.thinkers.mobj(toucher).health <= 0 {
         return;
@@ -557,7 +557,7 @@ pub fn kill_mobj(g: &mut Sim, source: MobjRef, target: MobjRef) {
     if g.doomstat.gameversion == exe_chex {
         return;
     }
-    let item: mobjtype_t = match g.world.thinkers.mobj(target).type_0 {
+    let item: Mobjtype = match g.world.thinkers.mobj(target).type_0 {
         MT_WOLFSS | MT_POSSESSED => MT_CLIP,
         MT_SHOTGUY => MT_SHOTGUN,
         MT_CHAINGUY => MT_CHAINGUN,

@@ -3,7 +3,7 @@
 //! The engine is `no_std` and does no I/O of its own: everything it needs from the platform
 //! (files, console, clock, input, video, sound) goes through the [`Host`] trait. Front ends
 //! (headless oracle runner, windowed player) implement it.
-use crate::types::pixel_t;
+use crate::types::Pixel;
 use alloc::vec::Vec;
 
 /// A finished frame handed to the host.
@@ -11,7 +11,7 @@ pub struct Frame<'a> {
     /// Game tic at which the frame was drawn.
     pub tic: i32,
     /// `DOOMGENERIC_RESX * DOOMGENERIC_RESY` pixels, `0x00RRGGBB`.
-    pub pixels: &'a [pixel_t],
+    pub pixels: &'a [Pixel],
     /// Hash of the game state; only computed if [`Host::wants_state_hash`] is true, else 0.
     pub state_hash: u64,
 }

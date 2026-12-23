@@ -19,7 +19,7 @@ fn player_quit_game(g: &mut GameState, player_num: usize) {
         check_demo_status(g);
     }
 }
-fn run_tic(g: &mut GameState, set: &ticcmd_set_t) {
+fn run_tic(g: &mut GameState, set: &TiccmdSet) {
     for i in 0..MAXPLAYERS {
         if !g.demo.demoplayback && g.world.roster.playeringame[i] && !set.ingame[i] {
             player_quit_game(g, i);
@@ -31,11 +31,11 @@ fn run_tic(g: &mut GameState, set: &ticcmd_set_t) {
     }
     g_ticker(g);
 }
-fn load_game_settings(g: &mut GameState, settings: &mut net_gamesettings_t) {
+fn load_game_settings(g: &mut GameState, settings: &mut NetGamesettings) {
     g.rules.deathmatch = settings.deathmatch;
     g.d_main.startepisode = settings.episode;
     g.d_main.startmap = settings.map;
-    g.d_main.startskill = skill_t::from_i32(settings.skill);
+    g.d_main.startskill = Skill::from_i32(settings.skill);
     g.d_main.startloadgame = settings.loadgame;
     g.demo.lowres_turn = (settings.lowres_turn) != 0;
     g.d_main.nomonsters = (settings.nomonsters) != 0;
@@ -50,7 +50,7 @@ fn load_game_settings(g: &mut GameState, settings: &mut net_gamesettings_t) {
         g.world.roster.playeringame[i as usize] = i < settings.num_players as u32;
     }
 }
-fn save_game_settings(g: &mut GameState, settings: &mut net_gamesettings_t) {
+fn save_game_settings(g: &mut GameState, settings: &mut NetGamesettings) {
     settings.deathmatch = g.rules.deathmatch;
     settings.episode = g.d_main.startepisode;
     settings.map = g.d_main.startmap;
@@ -63,7 +63,7 @@ fn save_game_settings(g: &mut GameState, settings: &mut net_gamesettings_t) {
     settings.timelimit = g.rules.timelimit;
     settings.lowres_turn = (g.config.record.is_some() && !g.config.longtics) as i32;
 }
-fn init_connect_data(g: &mut GameState, connect_data: &mut net_connect_data_t) {
+fn init_connect_data(g: &mut GameState, connect_data: &mut NetConnectData) {
     connect_data.max_players = MAXPLAYERS as i32;
     connect_data.drone = false;
     connect_data.gamemode = g.doomstat.gamemode as i32;
@@ -73,7 +73,7 @@ fn init_connect_data(g: &mut GameState, connect_data: &mut net_connect_data_t) {
     connect_data.is_freedoom = (check_num_for_name(&g.w_wad, "FREEDOOM") >= 0) as i32;
 }
 pub fn connect_net_game(g: &mut GameState) {
-    let mut connect_data: net_connect_data_t = net_connect_data_t {
+    let mut connect_data: NetConnectData = NetConnectData {
         gamemode: 0,
         gamemission: 0,
         lowres_turn: 0,
@@ -87,7 +87,7 @@ pub fn connect_net_game(g: &mut GameState) {
     g.rules.netgame = init_net_game(g, &mut connect_data);
 }
 pub fn check_net_game(g: &mut GameState) {
-    let mut settings: net_gamesettings_t = net_gamesettings_t {
+    let mut settings: NetGamesettings = NetGamesettings {
         ticdup: 0,
         extratics: 0,
         deathmatch: 0,
@@ -141,15 +141,15 @@ pub fn check_net_game(g: &mut GameState) {
 }
 
 pub struct DNetState {
-    pub netcmds: [ticcmd_t; MAXPLAYERS],
-    pub doom_loop_interface: loop_interface_t,
+    pub netcmds: [Ticcmd; MAXPLAYERS],
+    pub doom_loop_interface: LoopInterface,
 }
 impl DNetState {
     pub const fn new() -> Self {
         Self {
-            netcmds: [ticcmd_t::zeroed(); MAXPLAYERS],
+            netcmds: [Ticcmd::zeroed(); MAXPLAYERS],
             doom_loop_interface: {
-                loop_interface_t {
+                LoopInterface {
                     ProcessEvents: process_events,
                     BuildTiccmd: build_ticcmd,
                     run_tic,

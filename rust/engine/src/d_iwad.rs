@@ -3,8 +3,8 @@ use crate::types::*;
 
 struct IwadInfo {
     name: &'static str,
-    mission: GameMission_t,
-    mode: GameMode_t,
+    mission: GameMission,
+    mode: GameMode,
     description: &'static str,
 }
 static IWADS: [IwadInfo; 14] = [
@@ -94,7 +94,7 @@ static IWADS: [IwadInfo; 14] = [
     },
 ];
 /// The mission a known IWAD file name stands for (`none` if the name is not recognised).
-pub fn identify_iwad_by_name(name: &str) -> GameMission_t {
+pub fn identify_iwad_by_name(name: &str) -> GameMission {
     let name = name.rsplit('/').next().unwrap_or(name);
     let mask = 1 << doom as i32
         | 1 << doom2 as i32
@@ -109,7 +109,7 @@ pub fn identify_iwad_by_name(name: &str) -> GameMission_t {
     }
     none
 }
-pub fn suggest_game_name(mission: GameMission_t, mode: GameMode_t) -> &'static str {
+pub fn suggest_game_name(mission: GameMission, mode: GameMode) -> &'static str {
     IWADS
         .iter()
         .find(|w| w.mission == mission && (mode == indetermined || w.mode == mode))

@@ -301,10 +301,10 @@ pub struct RBspState {
     pub linedef: LineRef,
     pub frontsector: SectorRef,
     pub backsector: SectorRef,
-    pub drawsegs: [drawseg_t; 256],
+    pub drawsegs: [Drawseg; 256],
     pub ds_p: usize,
     pub newend: usize,
-    pub solidsegs: [cliprange_t; 32],
+    pub solidsegs: [Cliprange; 32],
 
     pub curline: SegRef,
 }
@@ -315,7 +315,7 @@ impl RBspState {
             linedef: LineRef::NONE,
             frontsector: SectorRef::NONE,
             backsector: SectorRef::NONE,
-            drawsegs: [drawseg_s {
+            drawsegs: [Drawseg {
                 curline: SegRef::NONE,
                 x1: 0,
                 x2: 0,
@@ -331,7 +331,7 @@ impl RBspState {
             }; 256],
             ds_p: 0,
             newend: 0,
-            solidsegs: [cliprange_t { first: 0, last: 0 }; 32],
+            solidsegs: [Cliprange { first: 0, last: 0 }; 32],
 
             curline: SegRef::NONE,
         }

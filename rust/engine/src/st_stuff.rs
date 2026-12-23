@@ -14,9 +14,9 @@ use crate::p_inter::give_power;
 use crate::r_main::point_to_angle2;
 use crate::s_sound::change_music;
 use crate::st_lib::{
-    init_bin_icon, init_mult_icon, init_num, init_percent, st_binicon_t, st_multicon_t,
-    st_number_t, st_percent_t, stlib_init, update_bin_icon, update_mult_icon, update_num,
-    update_percent, StFont, StOn, StVal,
+    init_bin_icon, init_mult_icon, init_num, init_percent, stlib_init, update_bin_icon,
+    update_mult_icon, update_num, update_percent, StBinicon, StFont, StMulticon, StNumber, StOn,
+    StPercent, StVal,
 };
 use crate::v_video::{copy_rect, restore_buffer, use_screen, v_draw_patch, Screen};
 use crate::w_wad::{get_num_for_name, lump_vec};
@@ -143,7 +143,7 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                         Some("No Clipping Mode OFF");
                 }
             }
-            const POWERS: [powertype_t; 6] = [
+            const POWERS: [Powertype; 6] = [
                 pw_invulnerability,
                 pw_strength,
                 pw_invisibility,
@@ -431,7 +431,7 @@ pub fn st_ticker(g: &mut Overlay) {
 }
 pub fn do_palette_stuff(g: &mut Overlay) {
     let mut palette: i32;
-    let _pal: *mut byte = ::core::ptr::null_mut::<byte>();
+    let _pal: *mut Byte = ::core::ptr::null_mut::<Byte>();
     let mut cnt: i32 = g.world.roster.players[g.ui.status_bar.plyr].damagecount;
     if g.world.roster.players[g.ui.status_bar.plyr].powers[pw_strength] != 0 {
         let bzc: i32 = 12 - (g.world.roster.players[g.ui.status_bar.plyr].powers[pw_strength] >> 6);
@@ -744,7 +744,7 @@ pub fn st_init(g: &mut Overlay) {
     g.v_video.status_bar_backing = vec![0u8; (ST_WIDTH * ST_HEIGHT) as usize];
 }
 pub fn st_stuff_static_init(g: &mut Overlay) {
-    g.ui.status_bar.cheat_clev = cheatseq_t {
+    g.ui.status_bar.cheat_clev = Cheatseq {
         sequence: *b"idclev\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 7]>().wrapping_sub(1_usize),
         parameter_chars: 2,
@@ -752,7 +752,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
-    g.ui.status_bar.cheat_mypos = cheatseq_t {
+    g.ui.status_bar.cheat_mypos = Cheatseq {
         sequence: *b"idmypos\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 8]>().wrapping_sub(1_usize),
         parameter_chars: 0,
@@ -760,7 +760,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
-    g.ui.status_bar.cheat_choppers = cheatseq_t {
+    g.ui.status_bar.cheat_choppers = Cheatseq {
         sequence: *b"idchoppers\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 11]>().wrapping_sub(1_usize),
         parameter_chars: 0,
@@ -769,7 +769,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
         parameter_buf: *b"\0\0\0\0\0",
     };
     g.ui.status_bar.cheat_powerup = [
-        cheatseq_t {
+        Cheatseq {
             sequence: *b"idbeholdv\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
             parameter_chars: 0,
@@ -777,7 +777,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
             param_chars_read: 0,
             parameter_buf: *b"\0\0\0\0\0",
         },
-        cheatseq_t {
+        Cheatseq {
             sequence: *b"idbeholds\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
             parameter_chars: 0,
@@ -785,7 +785,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
             param_chars_read: 0,
             parameter_buf: *b"\0\0\0\0\0",
         },
-        cheatseq_t {
+        Cheatseq {
             sequence: *b"idbeholdi\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
             parameter_chars: 0,
@@ -793,7 +793,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
             param_chars_read: 0,
             parameter_buf: *b"\0\0\0\0\0",
         },
-        cheatseq_t {
+        Cheatseq {
             sequence: *b"idbeholdr\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
             parameter_chars: 0,
@@ -801,7 +801,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
             param_chars_read: 0,
             parameter_buf: *b"\0\0\0\0\0",
         },
-        cheatseq_t {
+        Cheatseq {
             sequence: *b"idbeholda\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
             parameter_chars: 0,
@@ -809,7 +809,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
             param_chars_read: 0,
             parameter_buf: *b"\0\0\0\0\0",
         },
-        cheatseq_t {
+        Cheatseq {
             sequence: *b"idbeholdl\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
             parameter_chars: 0,
@@ -817,7 +817,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
             param_chars_read: 0,
             parameter_buf: *b"\0\0\0\0\0",
         },
-        cheatseq_t {
+        Cheatseq {
             sequence: *b"idbehold\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
             sequence_len: ::core::mem::size_of::<[i8; 9]>().wrapping_sub(1_usize),
             parameter_chars: 0,
@@ -826,7 +826,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
             parameter_buf: *b"\0\0\0\0\0",
         },
     ];
-    g.ui.status_bar.cheat_commercial_noclip = cheatseq_t {
+    g.ui.status_bar.cheat_commercial_noclip = Cheatseq {
         sequence: *b"idclip\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 7]>().wrapping_sub(1_usize),
         parameter_chars: 0,
@@ -834,7 +834,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
-    g.ui.status_bar.cheat_noclip = cheatseq_t {
+    g.ui.status_bar.cheat_noclip = Cheatseq {
         sequence: *b"idspispopd\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 11]>().wrapping_sub(1_usize),
         parameter_chars: 0,
@@ -842,7 +842,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
-    g.ui.status_bar.cheat_mus = cheatseq_t {
+    g.ui.status_bar.cheat_mus = Cheatseq {
         sequence: *b"idmus\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 6]>().wrapping_sub(1_usize),
         parameter_chars: 2,
@@ -850,7 +850,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
-    g.ui.status_bar.cheat_ammo = cheatseq_t {
+    g.ui.status_bar.cheat_ammo = Cheatseq {
         sequence: *b"idkfa\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 6]>().wrapping_sub(1_usize),
         parameter_chars: 0,
@@ -858,7 +858,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
-    g.ui.status_bar.cheat_ammonokey = cheatseq_t {
+    g.ui.status_bar.cheat_ammonokey = Cheatseq {
         sequence: *b"idfa\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 5]>().wrapping_sub(1_usize),
         parameter_chars: 0,
@@ -866,7 +866,7 @@ pub fn st_stuff_static_init(g: &mut Overlay) {
         param_chars_read: 0,
         parameter_buf: *b"\0\0\0\0\0",
     };
-    g.ui.status_bar.cheat_god = cheatseq_t {
+    g.ui.status_bar.cheat_god = Cheatseq {
         sequence: *b"iddqd\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 6]>().wrapping_sub(1_usize),
         parameter_chars: 0,
@@ -886,8 +886,8 @@ pub struct StStuffState {
     lu_palette: i32,
     st_clock: u32,
     st_msgcounter: i32,
-    st_chatstate: st_chatstateenum_t,
-    st_gamestate: st_stateenum_t,
+    st_chatstate: StChatstateenum,
+    st_gamestate: StStateenum,
     pub st_statusbaron: bool,
     st_chat: bool,
     st_oldchat: bool,
@@ -904,16 +904,16 @@ pub struct StStuffState {
     faceback: PatchH,
     armsbg: PatchH,
     pub arms: [[PatchH; 2]; 6],
-    w_ready: st_number_t,
-    w_frags: st_number_t,
-    w_health: st_percent_t,
-    w_armsbg: st_binicon_t,
-    w_arms: [st_multicon_t; 6],
-    w_faces: st_multicon_t,
-    w_keyboxes: [st_multicon_t; 3],
-    w_armor: st_percent_t,
-    w_ammo: [st_number_t; 4],
-    w_maxammo: [st_number_t; 4],
+    w_ready: StNumber,
+    w_frags: StNumber,
+    w_health: StPercent,
+    w_armsbg: StBinicon,
+    w_arms: [StMulticon; 6],
+    w_faces: StMulticon,
+    w_keyboxes: [StMulticon; 3],
+    w_armor: StPercent,
+    w_ammo: [StNumber; 4],
+    w_maxammo: [StNumber; 4],
     pub st_fragscount: i32,
     st_oldhealth: i32,
     oldweaponsowned: [bool; 9],
@@ -921,21 +921,21 @@ pub struct StStuffState {
     pub st_faceindex: i32,
     pub keyboxes: [i32; 3],
     st_randomnumber: i32,
-    cheat_mus: cheatseq_t,
-    cheat_god: cheatseq_t,
-    cheat_ammo: cheatseq_t,
-    cheat_ammonokey: cheatseq_t,
-    cheat_noclip: cheatseq_t,
-    cheat_commercial_noclip: cheatseq_t,
-    cheat_powerup: [cheatseq_t; 7],
-    cheat_choppers: cheatseq_t,
-    cheat_clev: cheatseq_t,
-    cheat_mypos: cheatseq_t,
+    cheat_mus: Cheatseq,
+    cheat_god: Cheatseq,
+    cheat_ammo: Cheatseq,
+    cheat_ammonokey: Cheatseq,
+    cheat_noclip: Cheatseq,
+    cheat_commercial_noclip: Cheatseq,
+    cheat_powerup: [Cheatseq; 7],
+    cheat_choppers: Cheatseq,
+    cheat_clev: Cheatseq,
+    cheat_mypos: Cheatseq,
     st_palette: i32,
     st_stopped: bool,
 }
-const ST_EMPTY_MULTI: st_multicon_t = st_multicon_t::new();
-const ST_EMPTY_NUM: st_number_t = st_number_t::new();
+const ST_EMPTY_MULTI: StMulticon = StMulticon::new();
+const ST_EMPTY_NUM: StNumber = StNumber::new();
 impl StStuffState {
     pub const fn new() -> Self {
         Self {
@@ -966,14 +966,14 @@ impl StStuffState {
             faceback: PatchH::NONE,
             armsbg: PatchH::NONE,
             arms: [[PatchH::NONE; 2]; 6],
-            w_ready: st_number_t::new(),
-            w_frags: st_number_t::new(),
-            w_health: st_percent_t::new(),
-            w_armsbg: st_binicon_t::new(),
+            w_ready: StNumber::new(),
+            w_frags: StNumber::new(),
+            w_health: StPercent::new(),
+            w_armsbg: StBinicon::new(),
             w_arms: [ST_EMPTY_MULTI; 6],
-            w_faces: st_multicon_t::new(),
+            w_faces: StMulticon::new(),
             w_keyboxes: [ST_EMPTY_MULTI; 3],
-            w_armor: st_percent_t::new(),
+            w_armor: StPercent::new(),
             w_ammo: [ST_EMPTY_NUM; 4],
             w_maxammo: [ST_EMPTY_NUM; 4],
             st_fragscount: 0,
@@ -983,7 +983,7 @@ impl StStuffState {
             st_faceindex: 0,
             keyboxes: [0; 3],
             st_randomnumber: 0,
-            cheat_mus: cheatseq_t {
+            cheat_mus: Cheatseq {
                 sequence: [0; 25],
                 sequence_len: 0,
                 parameter_chars: 0,
@@ -991,7 +991,7 @@ impl StStuffState {
                 param_chars_read: 0,
                 parameter_buf: [0; 5],
             },
-            cheat_god: cheatseq_t {
+            cheat_god: Cheatseq {
                 sequence: [0; 25],
                 sequence_len: 0,
                 parameter_chars: 0,
@@ -999,7 +999,7 @@ impl StStuffState {
                 param_chars_read: 0,
                 parameter_buf: [0; 5],
             },
-            cheat_ammo: cheatseq_t {
+            cheat_ammo: Cheatseq {
                 sequence: [0; 25],
                 sequence_len: 0,
                 parameter_chars: 0,
@@ -1007,7 +1007,7 @@ impl StStuffState {
                 param_chars_read: 0,
                 parameter_buf: [0; 5],
             },
-            cheat_ammonokey: cheatseq_t {
+            cheat_ammonokey: Cheatseq {
                 sequence: [0; 25],
                 sequence_len: 0,
                 parameter_chars: 0,
@@ -1015,7 +1015,7 @@ impl StStuffState {
                 param_chars_read: 0,
                 parameter_buf: [0; 5],
             },
-            cheat_noclip: cheatseq_t {
+            cheat_noclip: Cheatseq {
                 sequence: [0; 25],
                 sequence_len: 0,
                 parameter_chars: 0,
@@ -1023,7 +1023,7 @@ impl StStuffState {
                 param_chars_read: 0,
                 parameter_buf: [0; 5],
             },
-            cheat_commercial_noclip: cheatseq_t {
+            cheat_commercial_noclip: Cheatseq {
                 sequence: [0; 25],
                 sequence_len: 0,
                 parameter_chars: 0,
@@ -1031,7 +1031,7 @@ impl StStuffState {
                 param_chars_read: 0,
                 parameter_buf: [0; 5],
             },
-            cheat_powerup: [cheatseq_t {
+            cheat_powerup: [Cheatseq {
                 sequence: [0; 25],
                 sequence_len: 0,
                 parameter_chars: 0,
@@ -1039,7 +1039,7 @@ impl StStuffState {
                 param_chars_read: 0,
                 parameter_buf: [0; 5],
             }; 7],
-            cheat_choppers: cheatseq_t {
+            cheat_choppers: Cheatseq {
                 sequence: [0; 25],
                 sequence_len: 0,
                 parameter_chars: 0,
@@ -1047,7 +1047,7 @@ impl StStuffState {
                 param_chars_read: 0,
                 parameter_buf: [0; 5],
             },
-            cheat_clev: cheatseq_t {
+            cheat_clev: Cheatseq {
                 sequence: [0; 25],
                 sequence_len: 0,
                 parameter_chars: 0,
@@ -1055,7 +1055,7 @@ impl StStuffState {
                 param_chars_read: 0,
                 parameter_buf: [0; 5],
             },
-            cheat_mypos: cheatseq_t {
+            cheat_mypos: Cheatseq {
                 sequence: [0; 25],
                 sequence_len: 0,
                 parameter_chars: 0,

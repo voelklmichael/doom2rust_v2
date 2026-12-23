@@ -31,11 +31,11 @@ pub fn wipe_do_color_x_form(g: &mut Overlay, width: i32, height: i32, ticks: i32
         let (wv, ev) = (*w as i32, e as i32);
         if wv > ev {
             let newval = wv - ticks;
-            *w = if newval < ev { e } else { newval as byte };
+            *w = if newval < ev { e } else { newval as Byte };
             changed = true;
         } else if wv < ev {
             let newval = wv + ticks;
-            *w = if newval > ev { e } else { newval as byte };
+            *w = if newval > ev { e } else { newval as Byte };
             changed = true;
         }
     }

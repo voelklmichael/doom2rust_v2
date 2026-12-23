@@ -8,132 +8,132 @@ use crate::game::GameState;
 use crate::m_random::random_2;
 use crate::s_sound::{change_music, start_sound_no_origin};
 use crate::types::{
-    animenum_t, commercial, mus_dm2int, mus_inter, point_t, retail, sfx_barexp, sfx_pistol,
-    sfx_pldeth, sfx_sgcock, sfx_slop, stateenum_t, NoState, ShowNextLoc, StatCount, ANIM_ALWAYS,
-    ANIM_LEVEL, ANIM_RANDOM, BT_ATTACK, BT_USE, DM_KILLERSX, DM_KILLERSY, DM_MATRIXX, DM_MATRIXY,
-    DM_SPACINGX, DM_TOTALSX, DM_VICTIMSX, DM_VICTIMSY, MAXPLAYERS, NG_SPACINGX, NG_STATSY, NUMMAPS,
+    commercial, mus_dm2int, mus_inter, retail, sfx_barexp, sfx_pistol, sfx_pldeth, sfx_sgcock,
+    sfx_slop, Animenum, NoState, Point, ShowNextLoc, StatCount, Stateenum, ANIM_ALWAYS, ANIM_LEVEL,
+    ANIM_RANDOM, BT_ATTACK, BT_USE, DM_KILLERSX, DM_KILLERSY, DM_MATRIXX, DM_MATRIXY, DM_SPACINGX,
+    DM_TOTALSX, DM_VICTIMSX, DM_VICTIMSY, MAXPLAYERS, NG_SPACINGX, NG_STATSY, NUMMAPS,
     SCREENHEIGHT, SCREENWIDTH, SHOWNEXTLOCDELAY, SP_STATSX, SP_STATSY, SP_TIMEX, SP_TIMEY, TICRATE,
     WI_SPACINGY, WI_TITLEY,
 };
 use crate::v_video::v_draw_patch;
 use crate::w_wad::check_num_for_name;
 #[derive(Copy, Clone)]
-pub struct anim_t {
-    pub type_0: animenum_t,
+pub struct Anim {
+    pub type_0: Animenum,
     pub period: i32,
     pub nanims: i32,
-    pub loc: point_t,
+    pub loc: Point,
     pub data1: i32,
     pub data2: i32,
     pub p: [PatchH; 3],
     pub nexttic: i32,
     pub ctr: i32,
 }
-const EPSD0ANIMINFO: [anim_t; 10] = [
-    anim_t {
+const EPSD0ANIMINFO: [Anim; 10] = [
+    Anim {
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t { x: 224, y: 104 },
+        loc: Point { x: 224, y: 104 },
         data1: 0,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         ctr: 0,
     },
-    anim_t {
+    Anim {
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t { x: 184, y: 160 },
+        loc: Point { x: 184, y: 160 },
         data1: 0,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         ctr: 0,
     },
-    anim_t {
+    Anim {
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t { x: 112, y: 136 },
+        loc: Point { x: 112, y: 136 },
         data1: 0,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         ctr: 0,
     },
-    anim_t {
+    Anim {
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t { x: 72, y: 112 },
+        loc: Point { x: 72, y: 112 },
         data1: 0,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         ctr: 0,
     },
-    anim_t {
+    Anim {
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t { x: 88, y: 96 },
+        loc: Point { x: 88, y: 96 },
         data1: 0,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         ctr: 0,
     },
-    anim_t {
+    Anim {
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t { x: 64, y: 48 },
+        loc: Point { x: 64, y: 48 },
         data1: 0,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         ctr: 0,
     },
-    anim_t {
+    Anim {
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t { x: 192, y: 40 },
+        loc: Point { x: 192, y: 40 },
         data1: 0,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         ctr: 0,
     },
-    anim_t {
+    Anim {
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t { x: 136, y: 16 },
+        loc: Point { x: 136, y: 16 },
         data1: 0,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         ctr: 0,
     },
-    anim_t {
+    Anim {
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t { x: 80, y: 16 },
+        loc: Point { x: 80, y: 16 },
         data1: 0,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         ctr: 0,
     },
-    anim_t {
+    Anim {
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t { x: 64, y: 24 },
+        loc: Point { x: 64, y: 24 },
         data1: 0,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
@@ -141,100 +141,100 @@ const EPSD0ANIMINFO: [anim_t; 10] = [
         ctr: 0,
     },
 ];
-const EPSD1ANIMINFO: [anim_t; 9] = [
-    anim_t {
+const EPSD1ANIMINFO: [Anim; 9] = [
+    Anim {
         type_0: ANIM_LEVEL,
         period: 35 / 3,
         nanims: 1,
-        loc: point_t { x: 128, y: 136 },
+        loc: Point { x: 128, y: 136 },
         data1: 1,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         ctr: 0,
     },
-    anim_t {
+    Anim {
         type_0: ANIM_LEVEL,
         period: 35 / 3,
         nanims: 1,
-        loc: point_t { x: 128, y: 136 },
+        loc: Point { x: 128, y: 136 },
         data1: 2,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         ctr: 0,
     },
-    anim_t {
+    Anim {
         type_0: ANIM_LEVEL,
         period: 35 / 3,
         nanims: 1,
-        loc: point_t { x: 128, y: 136 },
+        loc: Point { x: 128, y: 136 },
         data1: 3,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         ctr: 0,
     },
-    anim_t {
+    Anim {
         type_0: ANIM_LEVEL,
         period: 35 / 3,
         nanims: 1,
-        loc: point_t { x: 128, y: 136 },
+        loc: Point { x: 128, y: 136 },
         data1: 4,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         ctr: 0,
     },
-    anim_t {
+    Anim {
         type_0: ANIM_LEVEL,
         period: 35 / 3,
         nanims: 1,
-        loc: point_t { x: 128, y: 136 },
+        loc: Point { x: 128, y: 136 },
         data1: 5,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         ctr: 0,
     },
-    anim_t {
+    Anim {
         type_0: ANIM_LEVEL,
         period: 35 / 3,
         nanims: 1,
-        loc: point_t { x: 128, y: 136 },
+        loc: Point { x: 128, y: 136 },
         data1: 6,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         ctr: 0,
     },
-    anim_t {
+    Anim {
         type_0: ANIM_LEVEL,
         period: 35 / 3,
         nanims: 1,
-        loc: point_t { x: 128, y: 136 },
+        loc: Point { x: 128, y: 136 },
         data1: 7,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         ctr: 0,
     },
-    anim_t {
+    Anim {
         type_0: ANIM_LEVEL,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t { x: 192, y: 144 },
+        loc: Point { x: 192, y: 144 },
         data1: 8,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         ctr: 0,
     },
-    anim_t {
+    Anim {
         type_0: ANIM_LEVEL,
         period: 35 / 3,
         nanims: 1,
-        loc: point_t { x: 128, y: 136 },
+        loc: Point { x: 128, y: 136 },
         data1: 8,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
@@ -242,67 +242,67 @@ const EPSD1ANIMINFO: [anim_t; 9] = [
         ctr: 0,
     },
 ];
-const EPSD2ANIMINFO: [anim_t; 6] = [
-    anim_t {
+const EPSD2ANIMINFO: [Anim; 6] = [
+    Anim {
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t { x: 104, y: 168 },
+        loc: Point { x: 104, y: 168 },
         data1: 0,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         ctr: 0,
     },
-    anim_t {
+    Anim {
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t { x: 40, y: 136 },
+        loc: Point { x: 40, y: 136 },
         data1: 0,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         ctr: 0,
     },
-    anim_t {
+    Anim {
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t { x: 160, y: 96 },
+        loc: Point { x: 160, y: 96 },
         data1: 0,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         ctr: 0,
     },
-    anim_t {
+    Anim {
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t { x: 104, y: 80 },
+        loc: Point { x: 104, y: 80 },
         data1: 0,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         ctr: 0,
     },
-    anim_t {
+    Anim {
         type_0: ANIM_ALWAYS,
         period: 35 / 3,
         nanims: 3,
-        loc: point_t { x: 120, y: 32 },
+        loc: Point { x: 120, y: 32 },
         data1: 0,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
         nexttic: 0,
         ctr: 0,
     },
-    anim_t {
+    Anim {
         type_0: ANIM_ALWAYS,
         period: 35 / 4,
         nanims: 3,
-        loc: point_t { x: 40, y: 0 },
+        loc: Point { x: 40, y: 0 },
         data1: 0,
         data2: 0,
         p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
@@ -406,7 +406,7 @@ pub fn init_animated_back(g: &mut Overlay) {
         return;
     }
     for i in 0..g.ui.intermission.NUMANIMS[g.world.roster.wminfo.epsd] {
-        let mut a: anim_t = g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize];
+        let mut a: Anim = g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize];
         a.ctr = -1;
         if a.type_0 == ANIM_ALWAYS {
             a.nexttic = g.ui.intermission.bcnt + 1 + random_2(&mut g.m_random) % a.period;
@@ -426,7 +426,7 @@ pub fn update_animated_back(g: &mut Overlay) {
         return;
     }
     for i in 0..g.ui.intermission.NUMANIMS[g.world.roster.wminfo.epsd] {
-        let mut a: anim_t = g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize];
+        let mut a: Anim = g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize];
         if g.ui.intermission.bcnt == a.nexttic {
             match a.type_0 {
                 ANIM_ALWAYS => {
@@ -470,7 +470,7 @@ pub fn draw_animated_back(g: &mut Overlay) {
         return;
     }
     for i in 0..g.ui.intermission.NUMANIMS[g.world.roster.wminfo.epsd] {
-        let a: anim_t = g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize];
+        let a: Anim = g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize];
         if a.ctr >= 0 {
             v_draw_patch(g, a.loc.x, a.loc.y, a.p[a.ctr as usize]);
         }
@@ -1355,18 +1355,17 @@ pub fn wi_stuff_static_init(g: &mut Overlay) {
         EPSD2ANIMINFO.to_vec(),
     ];
     g.ui.intermission.NUMANIMS = [
-        ::core::mem::size_of::<[anim_t; 10]>().wrapping_div(::core::mem::size_of::<anim_t>())
-            as i32,
-        ::core::mem::size_of::<[anim_t; 9]>().wrapping_div(::core::mem::size_of::<anim_t>()) as i32,
-        ::core::mem::size_of::<[anim_t; 6]>().wrapping_div(::core::mem::size_of::<anim_t>()) as i32,
+        ::core::mem::size_of::<[Anim; 10]>().wrapping_div(::core::mem::size_of::<Anim>()) as i32,
+        ::core::mem::size_of::<[Anim; 9]>().wrapping_div(::core::mem::size_of::<Anim>()) as i32,
+        ::core::mem::size_of::<[Anim; 6]>().wrapping_div(::core::mem::size_of::<Anim>()) as i32,
         0,
     ];
 }
 
 pub struct WiStuffState {
-    anims: [Vec<anim_t>; 3],
+    anims: [Vec<Anim>; 3],
     p: [PatchH; 4],
-    state: stateenum_t,
+    state: Stateenum,
 
     NUMANIMS: [i32; 4],
     acceleratestage: i32,
@@ -1470,39 +1469,39 @@ impl WiStuffState {
     }
 }
 
-pub static LNODES: [[point_t; 9]; 4] = [
+pub static LNODES: [[Point; 9]; 4] = [
     [
-        point_t { x: 185, y: 164 },
-        point_t { x: 148, y: 143 },
-        point_t { x: 69, y: 122 },
-        point_t { x: 209, y: 102 },
-        point_t { x: 116, y: 89 },
-        point_t { x: 166, y: 55 },
-        point_t { x: 71, y: 56 },
-        point_t { x: 135, y: 29 },
-        point_t { x: 71, y: 24 },
+        Point { x: 185, y: 164 },
+        Point { x: 148, y: 143 },
+        Point { x: 69, y: 122 },
+        Point { x: 209, y: 102 },
+        Point { x: 116, y: 89 },
+        Point { x: 166, y: 55 },
+        Point { x: 71, y: 56 },
+        Point { x: 135, y: 29 },
+        Point { x: 71, y: 24 },
     ],
     [
-        point_t { x: 254, y: 25 },
-        point_t { x: 97, y: 50 },
-        point_t { x: 188, y: 64 },
-        point_t { x: 128, y: 78 },
-        point_t { x: 214, y: 92 },
-        point_t { x: 133, y: 130 },
-        point_t { x: 208, y: 136 },
-        point_t { x: 148, y: 140 },
-        point_t { x: 235, y: 158 },
+        Point { x: 254, y: 25 },
+        Point { x: 97, y: 50 },
+        Point { x: 188, y: 64 },
+        Point { x: 128, y: 78 },
+        Point { x: 214, y: 92 },
+        Point { x: 133, y: 130 },
+        Point { x: 208, y: 136 },
+        Point { x: 148, y: 140 },
+        Point { x: 235, y: 158 },
     ],
     [
-        point_t { x: 156, y: 168 },
-        point_t { x: 48, y: 154 },
-        point_t { x: 174, y: 95 },
-        point_t { x: 265, y: 75 },
-        point_t { x: 130, y: 48 },
-        point_t { x: 279, y: 23 },
-        point_t { x: 198, y: 48 },
-        point_t { x: 140, y: 25 },
-        point_t { x: 281, y: 136 },
+        Point { x: 156, y: 168 },
+        Point { x: 48, y: 154 },
+        Point { x: 174, y: 95 },
+        Point { x: 265, y: 75 },
+        Point { x: 130, y: 48 },
+        Point { x: 279, y: 23 },
+        Point { x: 198, y: 48 },
+        Point { x: 140, y: 25 },
+        Point { x: 281, y: 136 },
     ],
-    [point_t { x: 0, y: 0 }; 9],
+    [Point { x: 0, y: 0 }; 9],
 ];

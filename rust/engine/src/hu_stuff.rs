@@ -1,8 +1,8 @@
 //! Heads-up display: messages, chat and level title (C: hu_stuff.c).
 use crate::hu_lib::{
     add_char_to_text_line, add_message_to_s_text, draw_i_text, draw_s_text, draw_text_line,
-    erase_i_text, erase_s_text, erase_text_line, hu_itext_t, hu_stext_t, hu_textline_t,
-    init_i_text, init_s_text, init_text_line, key_in_i_text, reset_i_text,
+    erase_i_text, erase_s_text, erase_text_line, init_i_text, init_s_text, init_text_line,
+    key_in_i_text, reset_i_text, HuItext, HuStext, HuTextline,
 };
 use crate::overlay::Overlay;
 use crate::prelude::*;
@@ -298,15 +298,15 @@ pub struct HuStuffState {
     chat_char: i8,
     plr: usize,
     pub hu_font: [PatchH; 63],
-    w_title: hu_textline_t,
+    w_title: HuTextline,
     pub chat_on: bool,
-    w_chat: hu_itext_t,
+    w_chat: HuItext,
     chat_dest: [u8; 4],
-    w_inputbuffer: [hu_itext_t; 4],
+    w_inputbuffer: [HuItext; 4],
     message_on: bool,
     pub message_dontfuckwithme: bool,
     message_nottobefuckedwith: bool,
-    w_message: hu_stext_t,
+    w_message: HuStext,
     message_counter: i32,
     headsupactive: bool,
 
@@ -314,7 +314,7 @@ pub struct HuStuffState {
     head: i32,
     tail: i32,
 }
-const HU_EMPTY_ITEXT: hu_itext_t = hu_itext_t::new();
+const HU_EMPTY_ITEXT: HuItext = HuItext::new();
 impl HuStuffState {
     pub const fn new() -> Self {
         Self {
@@ -324,15 +324,15 @@ impl HuStuffState {
             chat_char: 0,
             plr: 0,
             hu_font: [PatchH::NONE; 63],
-            w_title: hu_textline_t::new(),
+            w_title: HuTextline::new(),
             chat_on: false,
-            w_chat: hu_itext_t::new(),
+            w_chat: HuItext::new(),
             chat_dest: [0; 4],
             w_inputbuffer: [HU_EMPTY_ITEXT; 4],
             message_on: false,
             message_dontfuckwithme: false,
             message_nottobefuckedwith: false,
-            w_message: hu_stext_t::new(),
+            w_message: HuStext::new(),
             message_counter: 0,
             headsupactive: false,
 

@@ -32,15 +32,15 @@ pub struct Config {
     /// Record a demo under this name (`-record`).
     pub record: Option<String>,
     /// Start straight into a game instead of the title screen.
-    pub skill: Option<skill_t>,
+    pub skill: Option<Skill>,
     pub episode: Option<usize>,
     /// Map to warp to (`-warp`); the episode is ignored in Doom II.
     pub warp: Option<(usize, usize)>,
     /// Save slot to load at start.
     pub loadgame: Option<i32>,
     /// Doom II mission pack to emulate (`-pack`): `doom2`, `pack_tnt` or `pack_plut`.
-    pub pack: Option<GameMission_t>,
-    pub gameversion: Option<GameVersion_t>,
+    pub pack: Option<GameMission>,
+    pub gameversion: Option<GameVersion>,
     pub nomonsters: bool,
     pub respawn: bool,
     pub fast: bool,
