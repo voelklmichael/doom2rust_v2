@@ -40,7 +40,7 @@ pub extern "C" fn oracle_state_hash(g: &mut GameState) -> u64 {
         mix(&mut h, p.armorpoints as u32);
         mix(&mut h, p.armortype as u32);
         mix(&mut h, p.readyweapon as u32);
-        mix(&mut h, p.pendingweapon as u32);
+        mix(&mut h, p.pendingweapon.map_or(10, |weapon| weapon as u32));
         mix(&mut h, p.killcount as u32);
         mix(&mut h, p.itemcount as u32);
         mix(&mut h, p.secretcount as u32);

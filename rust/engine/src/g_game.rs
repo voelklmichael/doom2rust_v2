@@ -70,11 +70,7 @@ fn g_next_weapon(
     direction: i32,
 ) -> WeaponType {
     let player = &roster.players[rules.consoleplayer];
-    let weapon = if player.pendingweapon == WeaponType::Nochange {
-        player.readyweapon
-    } else {
-        player.pendingweapon
-    };
+    let weapon = player.pendingweapon.unwrap_or(player.readyweapon);
     let n = WEAPON_ORDER_TABLE.len();
     let start = WEAPON_ORDER_TABLE
         .iter()
@@ -658,8 +654,6 @@ pub fn player_finish_level(
 }
 pub fn player_reborn(roster: &mut RosterState, player: usize) {
     let old = roster.players[player].clone();
-    let mut maxammo = [0; 4];
-    maxammo.copy_from_slice(&crate::p_inter::MAXAMMO[..AMMO_COUNT]);
     let p = &mut roster.players[player];
     *p = Player::zeroed();
     p.frags = old.frags;
@@ -670,12 +664,12 @@ pub fn player_reborn(roster: &mut RosterState, player: usize) {
     p.usedown = p.attackdown;
     p.playerstate = PlayerState::Live;
     p.health = DEH_INITIAL_HEALTH;
-    p.pendingweapon = WeaponType::Pistol;
-    p.readyweapon = p.pendingweapon;
+    p.readyweapon = WeaponType::Pistol;
+    p.pendingweapon = Some(WeaponType::Pistol);
     p.weaponowned[WeaponType::Fist] = true;
     p.weaponowned[WeaponType::Pistol] = true;
     p.ammo[AmmoType::Clip] = DEH_INITIAL_BULLETS;
-    p.maxammo = maxammo;
+    p.maxammo = crate::p_inter::MAXAMMO;
 }
 pub fn check_spot(g: &mut GameState, playernum: usize, mthing: Mapthing) -> bool {
     let body = g.world.roster.players[playernum].mo;

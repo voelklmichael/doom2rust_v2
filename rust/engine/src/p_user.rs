@@ -5,251 +5,271 @@ use crate::p_pspr::move_psprites;
 use crate::p_spec::player_in_special_sector;
 use crate::r_main::point_to_angle2;
 use crate::sim::Sim;
+use crate::tables::FINESINE;
 use crate::types::*;
-pub fn p_thrust(g: &mut Sim, player: PlayerRef, angle: Angle, move_0: Fixed) {
-    g.world.player_mobj_mut(player).momx += move_0 * angle.cos();
-    g.world.player_mobj_mut(player).momy += move_0 * angle.sin();
-}
-pub fn calc_height(world: &mut crate::world::World, player: PlayerRef) {
-    world.roster[player].bob = (world.player_mobj(player).momx * world.player_mobj(player).momx)
-        + (world.player_mobj(player).momy * world.player_mobj(player).momy);
-    world.roster[player].bob >>= 2;
-    if world.roster[player].bob > Fixed(MAXBOB) {
-        world.roster[player].bob = Fixed(MAXBOB);
-    }
-    if world.roster[player]
-        .cheats
-        .intersects(CheatFlags::NOMOMENTUM)
-        || !world.user.onground
-    {
-        world.roster[player].viewz = world.player_mobj(player).z + VIEWHEIGHT;
-        if world.roster[player].viewz > world.player_mobj(player).ceilingz - 4 * FRACUNIT {
-            world.roster[player].viewz = world.player_mobj(player).ceilingz - 4 * FRACUNIT;
+use crate::world::World;
+
+const BT_WEAPONMASK: u8 = 56;
+/// The colormap that shows everything in inverted gray.
+const INVERSECOLORMAP: i32 = 32;
+const MAXBOB: Fixed = Fixed::from_int(16);
+const ANG5: Angle = Angle(ANG90.0 / 18);
+/// How close the eyes get to the ceiling.
+const CEILING_DISTANCE: Fixed = Fixed::from_int(4);
+/// The height of the eyes of a dead player.
+const DEAD_VIEWHEIGHT: Fixed = Fixed::from_int(6);
+
+impl Player {
+    /// Moves the eyes up or down to their normal height, after a step or a fall.
+    fn settle_view(&mut self) {
+        self.viewheight += self.deltaviewheight;
+        if self.viewheight > VIEWHEIGHT {
+            self.viewheight = VIEWHEIGHT;
+            self.deltaviewheight = Fixed(0);
         }
-        world.roster[player].viewz = world.player_mobj(player).z + world.roster[player].viewheight;
+        if self.viewheight < VIEWHEIGHT / 2 {
+            self.viewheight = VIEWHEIGHT / 2;
+            if self.deltaviewheight <= Fixed(0) {
+                self.deltaviewheight = Fixed(1);
+            }
+        }
+        if self.deltaviewheight != Fixed(0) {
+            self.deltaviewheight += FRACUNIT / 4;
+            if self.deltaviewheight == Fixed(0) {
+                self.deltaviewheight = Fixed(1);
+            }
+        }
+    }
+    /// Whether the effect of a power is visible: it blinks before it ends.
+    pub fn shows_power(&self, power: PowerType) -> bool {
+        let tics = self.powers[power];
+        tics > 4 * 32 || tics & 8 != 0
+    }
+    /// The colormap for the whole view, 0 for none.
+    fn power_colormap(&self) -> i32 {
+        if self.powers[PowerType::Invulnerability] != 0 {
+            if self.shows_power(PowerType::Invulnerability) {
+                INVERSECOLORMAP
+            } else {
+                0
+            }
+        } else {
+            self.shows_power(PowerType::Infrared) as i32
+        }
+    }
+    /// The weapon of a number key, which may stand for two weapons.
+    fn weapon_for_number(&self, number: u8, gamemode: GameMode) -> WeaponType {
+        let owns = |weapon| self.weaponowned[weapon];
+        match number {
+            0 => {
+                // with the saw in hand and berserk, the key changes to the fist
+                let wants_fist = self.readyweapon == WeaponType::Chainsaw
+                    && self.powers[PowerType::Strength] != 0;
+                if owns(WeaponType::Chainsaw) && !wants_fist {
+                    WeaponType::Chainsaw
+                } else {
+                    WeaponType::Fist
+                }
+            }
+            1 => WeaponType::Pistol,
+            2 if gamemode == GameMode::Commercial
+                && owns(WeaponType::Supershotgun)
+                && self.readyweapon != WeaponType::Supershotgun =>
+            {
+                WeaponType::Supershotgun
+            }
+            2 => WeaponType::Shotgun,
+            3 => WeaponType::Chaingun,
+            4 => WeaponType::Missile,
+            5 => WeaponType::Plasma,
+            6 => WeaponType::Bfg,
+            _ => WeaponType::Chainsaw,
+        }
+    }
+    fn change_weapon(&mut self, number: u8, gamemode: GameMode) {
+        let weapon = self.weapon_for_number(number, gamemode);
+        let is_missing = gamemode == GameMode::Shareware
+            && matches!(weapon, WeaponType::Plasma | WeaponType::Bfg);
+        if self.weaponowned[weapon] && weapon != self.readyweapon && !is_missing {
+            self.pendingweapon = Some(weapon);
+        }
+    }
+}
+
+/// Finds the height of the eyes, which bob while the player walks.
+fn calc_height(world: &mut World, player: PlayerRef) {
+    let Mobj {
+        z,
+        ceilingz,
+        momx,
+        momy,
+        ..
+    } = *world.player_mobj(player);
+    let onground = world.user.onground;
+    let angle = ((FINEANGLES / 20 * world.thinkers.leveltime) & FINEMASK) as usize;
+    let p = &mut world[player];
+    p.bob = (momx * momx + momy * momy).sar(2).min(MAXBOB);
+    if p.cheats.intersects(CheatFlags::NOMOMENTUM) || !onground {
+        // vanilla bug, kept: the ceiling does not limit the view here
+        p.viewz = z + p.viewheight;
         return;
     }
-    let angle: i32 = (FINEANGLES / 20 * world.thinkers.leveltime) & FINEMASK;
-    let bob: Fixed =
-        (world.roster[player].bob / Fixed(2).0) * crate::tables::FINESINE[angle as usize];
-    if world.roster[player].playerstate == PlayerState::Live {
-        let delta = world.roster[player].deltaviewheight;
-        world.roster[player].viewheight += delta;
-        if world.roster[player].viewheight > VIEWHEIGHT {
-            world.roster[player].viewheight = VIEWHEIGHT;
-            world.roster[player].deltaviewheight = Fixed(0);
+    if p.playerstate == PlayerState::Live {
+        p.settle_view();
+    }
+    let bob = p.bob / 2 * FINESINE[angle];
+    p.viewz = (z + p.viewheight + bob).min(ceilingz - CEILING_DISTANCE);
+}
+fn is_on_ground(world: &World, player: PlayerRef) -> bool {
+    let body = world.player_mobj(player);
+    body.z <= body.floorz
+}
+/// Turns and pushes the player as their command says.
+fn move_player(g: &mut Sim, player: PlayerRef) {
+    /// The speed for one step of a command's movement.
+    const STEP: i32 = 2048;
+    let onground = is_on_ground(g.world, player);
+    g.world.user.onground = onground;
+    let Ticcmd {
+        forwardmove,
+        sidemove,
+        angleturn,
+        ..
+    } = g.world[player].cmd;
+    let mo = g.world[player].mobj();
+    let body = &mut g.world[mo];
+    body.angle = body.angle + Angle(((angleturn as i32) << 16) as u32);
+    if onground {
+        if forwardmove != 0 {
+            body.push(body.angle, Fixed(forwardmove as i32 * STEP));
         }
-        if world.roster[player].viewheight < Fixed((VIEWHEIGHT / 2).0) {
-            world.roster[player].viewheight = Fixed((VIEWHEIGHT / 2).0);
-            if world.roster[player].deltaviewheight <= Fixed(0) {
-                world.roster[player].deltaviewheight = Fixed(1);
-            }
-        }
-        if world.roster[player].deltaviewheight != Fixed(0) {
-            world.roster[player].deltaviewheight += FRACUNIT / 4;
-            if world.roster[player].deltaviewheight == Fixed(0) {
-                world.roster[player].deltaviewheight = Fixed(1);
-            }
+        if sidemove != 0 {
+            body.push(body.angle - ANG90, Fixed(sidemove as i32 * STEP));
         }
     }
-    world.roster[player].viewz =
-        world.player_mobj(player).z + world.roster[player].viewheight + bob;
-    if world.roster[player].viewz > world.player_mobj(player).ceilingz - 4 * FRACUNIT {
-        world.roster[player].viewz = world.player_mobj(player).ceilingz - 4 * FRACUNIT;
+    if (forwardmove != 0 || sidemove != 0) && body.state == Some(StateId::Play) {
+        set_mobj_state(g, mo, Some(StateId::PlayRun1));
     }
 }
-pub fn move_player(g: &mut Sim, player: PlayerRef) {
-    g.world.player_mobj_mut(player).angle = g.world.player_mobj(player).angle.wrapping_add(Angle(
-        ((g.world.roster[player].cmd.angleturn as i32) << 16) as u32,
-    ));
-    g.world.user.onground = g.world.player_mobj(player).z <= g.world.player_mobj(player).floorz;
-    if g.world.roster[player].cmd.forwardmove as i32 != 0 && g.world.user.onground {
-        p_thrust(
-            g,
-            player,
-            g.world.player_mobj(player).angle,
-            Fixed((g.world.roster[player].cmd.forwardmove) as i32) * 2048,
-        );
-    }
-    if g.world.roster[player].cmd.sidemove as i32 != 0 && g.world.user.onground {
-        p_thrust(
-            g,
-            player,
-            g.world.player_mobj(player).angle.wrapping_sub(ANG90),
-            Fixed((g.world.roster[player].cmd.sidemove) as i32) * 2048,
-        );
-    }
-    if (g.world.roster[player].cmd.forwardmove as i32 != 0
-        || g.world.roster[player].cmd.sidemove as i32 != 0)
-        && g.world.player_mobj(player).state == Some(StateId::Play)
-    {
-        set_mobj_state(g, g.world.roster[player].mobj(), Some(StateId::PlayRun1));
-    }
-}
-pub fn death_think(g: &mut Sim, player: PlayerRef) {
+/// A dead player falls down, looks at the killer, and waits for the use key.
+fn death_think(g: &mut Sim, player: PlayerRef) {
     move_psprites(g, player);
-    if g.world.roster[player].viewheight > 6 * FRACUNIT {
-        g.world.roster[player].viewheight -= FRACUNIT;
-    }
-    if g.world.roster[player].viewheight < 6 * FRACUNIT {
-        g.world.roster[player].viewheight = 6 * FRACUNIT;
-    }
-    g.world.roster[player].deltaviewheight = Fixed(0);
-    g.world.user.onground = g.world.player_mobj(player).z <= g.world.player_mobj(player).floorz;
+    let p = &mut g.world[player];
+    p.viewheight = (p.viewheight - FRACUNIT).max(DEAD_VIEWHEIGHT);
+    p.deltaviewheight = Fixed(0);
+    g.world.user.onground = is_on_ground(g.world, player);
     calc_height(g.world, player);
-    let attacker = g.world.thinkers.current(g.world.roster[player].attacker);
-    let killer = attacker.filter(|&attacker| Some(attacker) != g.world.roster[player].mo);
+
+    let p = &g.world[player];
+    let (mo, attacker) = (p.mobj(), p.attacker);
+    let killer = g.world.thinkers.get(attacker.filter(|&other| other != mo));
+    let mut fades = true;
     if let Some(killer) = killer {
-        let angle: Angle = point_to_angle2(
-            g.world.player_mobj(player).x,
-            g.world.player_mobj(player).y,
-            g.world.thinkers[killer].x,
-            g.world.thinkers[killer].y,
-        );
-        let delta: Angle = angle.wrapping_sub(g.world.player_mobj(player).angle);
-        if delta < ANG5 || delta > -ANG5 {
-            g.world.player_mobj_mut(player).angle = angle;
-            if g.world.roster[player].damagecount != 0 {
-                g.world.roster[player].damagecount -= 1;
-            }
+        let body = &g.world[mo];
+        let exact = point_to_angle2(body.x, body.y, killer.x, killer.y);
+        let delta = exact - body.angle;
+        fades = delta < ANG5 || delta > -ANG5;
+        let angle = if fades {
+            exact
         } else if delta < ANG180 {
-            g.world.player_mobj_mut(player).angle =
-                g.world.player_mobj(player).angle.wrapping_add(ANG5);
+            body.angle + ANG5
         } else {
-            g.world.player_mobj_mut(player).angle =
-                g.world.player_mobj(player).angle.wrapping_sub(ANG5);
-        }
-    } else if g.world.roster[player].damagecount != 0 {
-        g.world.roster[player].damagecount -= 1;
+            body.angle - ANG5
+        };
+        g.world[mo].angle = angle;
     }
-    if g.world.roster[player].cmd.buttons & BT_USE != 0 {
-        g.world.roster[player].playerstate = PlayerState::Reborn;
+    let p = &mut g.world[player];
+    if fades && p.damagecount != 0 {
+        // the red fades once the killer is in view
+        p.damagecount -= 1;
+    }
+    if p.cmd.buttons & BT_USE != 0 {
+        p.playerstate = PlayerState::Reborn;
     }
 }
+
+/// Runs a player for one tic.
 pub fn player_think(g: &mut Sim, player: PlayerRef) {
-    if g.world.roster[player].cheats.intersects(CheatFlags::NOCLIP) {
-        g.world.player_mobj_mut(player).flags |= MobjFlags::NOCLIP;
-    } else {
-        g.world
-            .player_mobj_mut(player)
-            .flags
-            .remove(MobjFlags::NOCLIP);
+    let mo = g.world[player].mobj();
+    let noclip = g.world[player].cheats.intersects(CheatFlags::NOCLIP);
+    let body = &mut g.world[mo];
+    body.flags.set(MobjFlags::NOCLIP, noclip);
+    if body.has(MobjFlags::JUSTATTACKED) {
+        // the chainsaw pulls the player forward
+        body.flags.remove(MobjFlags::JUSTATTACKED);
+        let cmd = &mut g.world[player].cmd;
+        cmd.angleturn = 0;
+        cmd.forwardmove = 100;
+        cmd.sidemove = 0;
     }
-    if g.world
-        .player_mobj(player)
-        .flags
-        .intersects(MobjFlags::JUSTATTACKED)
-    {
-        g.world.roster[player].cmd.angleturn = 0_i16;
-        g.world.roster[player].cmd.forwardmove = (0xc800_i32 / 512) as i8;
-        g.world.roster[player].cmd.sidemove = 0_i8;
-        g.world
-            .player_mobj_mut(player)
-            .flags
-            .remove(MobjFlags::JUSTATTACKED);
-    }
-    if g.world.roster[player].playerstate == PlayerState::Dead {
+    if g.world[player].playerstate == PlayerState::Dead {
         death_think(g, player);
         return;
     }
-    if g.world.player_mobj(player).reactiontime != 0 {
-        g.world.player_mobj_mut(player).reactiontime -= 1;
+    let body = &mut g.world[mo];
+    if body.reactiontime != 0 {
+        // just teleported
+        body.reactiontime -= 1;
     } else {
         move_player(g, player);
     }
     calc_height(g.world, player);
-    if g.world.level[g.world.level[g.world.player_mobj(player).subsector].sector].special
-        != SectorSpecial::NONE
-    {
+    let sector = g.world.level.sector_at(g.world[mo].subsector);
+    if sector.special != SectorSpecial::NONE {
         player_in_special_sector(g, player);
     }
-    if g.world.roster[player].cmd.buttons & BT_SPECIAL != 0 {
-        g.world.roster[player].cmd.buttons = 0;
+
+    let gamemode = g.doomstat.gamemode;
+    let p = &mut g.world[player];
+    if p.cmd.buttons & BT_SPECIAL != 0 {
+        p.cmd.buttons = 0;
     }
-    if g.world.roster[player].cmd.buttons & BT_CHANGE != 0 {
-        let mut newweapon: WeaponType = weapon_for_number(
-            (g.world.roster[player].cmd.buttons & BT_WEAPONMASK) >> BT_WEAPONSHIFT,
-        );
-        if newweapon == WeaponType::Fist
-            && g.world.roster[player].weaponowned[WeaponType::Chainsaw]
-            && !(g.world.roster[player].readyweapon == WeaponType::Chainsaw
-                && g.world.roster[player].powers[PowerType::Strength] != 0)
-        {
-            newweapon = WeaponType::Chainsaw;
-        }
-        if g.doomstat.gamemode == GameMode::Commercial
-            && newweapon == WeaponType::Shotgun
-            && g.world.roster[player].weaponowned[WeaponType::Supershotgun]
-            && g.world.roster[player].readyweapon != WeaponType::Supershotgun
-        {
-            newweapon = WeaponType::Supershotgun;
-        }
-        if g.world.roster[player].weaponowned[newweapon as usize]
-            && newweapon != g.world.roster[player].readyweapon
-            && (newweapon != WeaponType::Plasma && newweapon != WeaponType::Bfg
-                || g.doomstat.gamemode != GameMode::Shareware)
-        {
-            g.world.roster[player].pendingweapon = newweapon;
-        }
+    let buttons = p.cmd.buttons;
+    if buttons & BT_CHANGE != 0 {
+        p.change_weapon((buttons & BT_WEAPONMASK) >> BT_WEAPONSHIFT, gamemode);
     }
-    if g.world.roster[player].cmd.buttons & BT_USE != 0 {
-        if !g.world.roster[player].usedown {
-            use_lines(g, player);
-            g.world.roster[player].usedown = true;
-        }
-    } else {
-        g.world.roster[player].usedown = false;
+    if buttons & BT_USE == 0 {
+        p.usedown = false;
+    } else if !p.usedown {
+        use_lines(g, player);
+        g.world[player].usedown = true;
     }
     move_psprites(g, player);
-    if g.world.roster[player].powers[PowerType::Strength] != 0 {
-        g.world.roster[player].powers[PowerType::Strength] += 1;
+    count_down(g.world, player);
+}
+/// Counts the tics of powers and of screen flashes.
+fn count_down(world: &mut World, player: PlayerRef) {
+    let p = &mut world[player];
+    let had_shadow = p.powers[PowerType::Invisibility] != 0;
+    if p.powers[PowerType::Strength] != 0 {
+        // this one stays; it counts up since the red of the screen fades with time
+        p.powers[PowerType::Strength] += 1;
     }
-    if g.world.roster[player].powers[PowerType::Invulnerability] != 0 {
-        g.world.roster[player].powers[PowerType::Invulnerability] -= 1;
-    }
-    if g.world.roster[player].powers[PowerType::Invisibility] != 0 {
-        g.world.roster[player].powers[PowerType::Invisibility] -= 1;
-        if g.world.roster[player].powers[PowerType::Invisibility] == 0 {
-            g.world
-                .player_mobj_mut(player)
-                .flags
-                .remove(MobjFlags::SHADOW);
+    for power in [
+        PowerType::Invulnerability,
+        PowerType::Invisibility,
+        PowerType::Infrared,
+        PowerType::Ironfeet,
+    ] {
+        if p.powers[power] != 0 {
+            p.powers[power] -= 1;
         }
     }
-    if g.world.roster[player].powers[PowerType::Infrared] != 0 {
-        g.world.roster[player].powers[PowerType::Infrared] -= 1;
+    if p.damagecount != 0 {
+        p.damagecount -= 1;
     }
-    if g.world.roster[player].powers[PowerType::Ironfeet] != 0 {
-        g.world.roster[player].powers[PowerType::Ironfeet] -= 1;
+    if p.bonuscount != 0 {
+        p.bonuscount -= 1;
     }
-    if g.world.roster[player].damagecount != 0 {
-        g.world.roster[player].damagecount -= 1;
+    p.fixedcolormap = p.power_colormap();
+    if had_shadow && p.powers[PowerType::Invisibility] == 0 {
+        let mo = p.mobj();
+        world[mo].flags.remove(MobjFlags::SHADOW);
     }
-    if g.world.roster[player].bonuscount != 0 {
-        g.world.roster[player].bonuscount -= 1;
-    }
-    if g.world.roster[player].powers[PowerType::Invulnerability] != 0 {
-        if g.world.roster[player].powers[PowerType::Invulnerability] > 4 * 32
-            || g.world.roster[player].powers[PowerType::Invulnerability] & 8 != 0
-        {
-            g.world.roster[player].fixedcolormap = INVERSECOLORMAP;
-        } else {
-            g.world.roster[player].fixedcolormap = 0;
-        }
-    } else if g.world.roster[player].powers[PowerType::Infrared] != 0 {
-        if g.world.roster[player].powers[PowerType::Infrared] > 4 * 32
-            || g.world.roster[player].powers[PowerType::Infrared] & 8 != 0
-        {
-            g.world.roster[player].fixedcolormap = 1;
-        } else {
-            g.world.roster[player].fixedcolormap = 0;
-        }
-    } else {
-        g.world.roster[player].fixedcolormap = 0;
-    };
 }
 
 pub struct UserMovement {
+    /// Whether the player who moved last stands on the ground.
     pub onground: bool,
 }
 impl UserMovement {
@@ -257,22 +277,3 @@ impl UserMovement {
         Self { onground: false }
     }
 }
-
-/// The weapon of a 3 bit weapon number in the buttons.
-fn weapon_for_number(number: u8) -> WeaponType {
-    match number {
-        0 => WeaponType::Fist,
-        1 => WeaponType::Pistol,
-        2 => WeaponType::Shotgun,
-        3 => WeaponType::Chaingun,
-        4 => WeaponType::Missile,
-        5 => WeaponType::Plasma,
-        6 => WeaponType::Bfg,
-        _ => WeaponType::Chainsaw,
-    }
-}
-
-pub const BT_WEAPONMASK: u8 = 56;
-pub const INVERSECOLORMAP: i32 = 32;
-pub const MAXBOB: i32 = 0x100000_i32;
-pub const ANG5: Angle = Angle(ANG90.0 / 18);

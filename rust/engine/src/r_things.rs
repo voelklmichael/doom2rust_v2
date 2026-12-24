@@ -434,9 +434,7 @@ pub fn draw_p_sprite(s: &mut Scene, psp: Pspdef, state: &State) {
         vis.startfrac += vis.xiscale * (vis.x1 - x1);
     }
     vis.patch = lump;
-    if s.roster.players[s.view.main.viewplayer].powers[PowerType::Invisibility] > 4 * 32
-        || s.roster.players[s.view.main.viewplayer].powers[PowerType::Invisibility] & 8 != 0
-    {
+    if s.roster.players[s.view.main.viewplayer].shows_power(PowerType::Invisibility) {
         vis.colormap = CM_NULL;
     } else if s.view.main.fixedcolormap != CM_NULL {
         vis.colormap = s.view.main.fixedcolormap;
@@ -456,8 +454,7 @@ pub fn draw_player_sprites(s: &mut Scene) {
         s.view.main.scalelight[lightnum.clamp(0, LIGHTLEVELS - 1) as usize];
     s.view.things.mfloorclip = CLIP_SCREENH;
     s.view.things.mceilingclip = CLIP_NEGONE;
-    for i in 0..NUMPSPRITES {
-        let psp = s.roster.players[s.view.main.viewplayer].psprites[i];
+    for psp in s.roster.players[s.view.main.viewplayer].psprites {
         if let Some(state) = psp.state {
             draw_p_sprite(s, psp, state.info());
         }

@@ -25,7 +25,7 @@ const STOPSPEED: Fixed = Fixed(0x1000);
 const FRICTION: Fixed = Fixed(0xe800);
 pub const FLOATSPEED: Fixed = Fixed::from_int(4);
 /// How far a player's missile looks for a target.
-const AIM_RANGE: Fixed = Fixed::from_int(16 * 64);
+pub const AIM_RANGE: Fixed = Fixed::from_int(16 * 64);
 /// How far to the side it looks if there is none straight ahead.
 const AIM_SIDE: Angle = Angle(1 << 26);
 
@@ -65,6 +65,11 @@ impl Mobj {
     pub fn thrust_to(&mut self, angle: Angle, speed: Fixed) {
         self.momx = speed * angle.cos();
         self.momy = speed * angle.sin();
+    }
+    /// Adds to its momentum.
+    pub fn push(&mut self, angle: Angle, thrust: Fixed) {
+        self.momx += thrust * angle.cos();
+        self.momy += thrust * angle.sin();
     }
     /// Shortens the current state, so that things started together do not stay in step.
     pub fn shorten_state(&mut self, tics: i32) {
@@ -651,15 +656,15 @@ pub fn spawn_missile(g: &mut Sim, source: MobjRef, dest: MobjRef, kind: MobjKind
     mo
 }
 
+/// Where a player's shot looks for a target: ahead, and a bit to either side.
+pub fn aim_angles(ahead: Angle) -> [Angle; 3] {
+    [ahead, ahead + AIM_SIDE, ahead - AIM_SIDE]
+}
 /// A player fires ahead, or at something a bit to the side of that.
 pub fn spawn_player_missile(g: &mut Sim, source: MobjRef, kind: MobjKind) {
     let ahead = g.world[source].angle;
     let mut aimed = None;
-    for angle in [
-        ahead,
-        ahead.wrapping_add(AIM_SIDE),
-        ahead.wrapping_sub(AIM_SIDE),
-    ] {
+    for angle in aim_angles(ahead) {
         let aim = aim_line_attack(g, source, angle, AIM_RANGE);
         if aim.target.is_some() {
             aimed = Some((angle, aim.slope));
