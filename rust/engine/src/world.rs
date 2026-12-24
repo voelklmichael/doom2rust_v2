@@ -7,12 +7,15 @@ use crate::p_maputl::Traversal;
 use crate::p_mobj::Respawn;
 use crate::p_plats::ActivePlats;
 use crate::p_pspr::Weapons;
-use crate::p_setup::Level;
+use crate::p_setup::{Level, Sector, Seg, Side, Subsector, Vertex};
 use crate::p_spec::Specials;
 use crate::p_switch::Switches;
 use crate::p_tick::Thinkers;
 use crate::p_user::UserMovement;
-use crate::types::Mobj;
+use crate::types::{
+    Line, LineRef, Mobj, MobjRef, Player, SectorRef, SegRef, SideRef, SubsectorRef, VertexRef,
+};
+use core::ops::{Index, IndexMut};
 
 pub struct World {
     /// Tics since the start of the program.
@@ -60,4 +63,31 @@ impl World {
     pub fn player_mobj_mut(&mut self, player: PlayerRef) -> &mut Mobj {
         &mut self.thinkers[self.roster[player].mobj()]
     }
+}
+
+/// Whatever a handle refers to can be reached through the world.
+macro_rules! index_world {
+    ($($handle:ty => $target:ty, $part:ident;)*) => {$(
+        impl Index<$handle> for World {
+            type Output = $target;
+            fn index(&self, r: $handle) -> &$target {
+                &self.$part[r]
+            }
+        }
+        impl IndexMut<$handle> for World {
+            fn index_mut(&mut self, r: $handle) -> &mut $target {
+                &mut self.$part[r]
+            }
+        }
+    )*};
+}
+index_world! {
+    MobjRef => Mobj, thinkers;
+    PlayerRef => Player, roster;
+    SectorRef => Sector, level;
+    SubsectorRef => Subsector, level;
+    LineRef => Line, level;
+    SideRef => Side, level;
+    SegRef => Seg, level;
+    VertexRef => Vertex, level;
 }

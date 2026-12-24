@@ -22,7 +22,7 @@ use crate::types::{LineSpecial, SectorSpecial};
 use serde::{Deserialize, Serialize};
 
 const MAGIC: [u8; 4] = *b"D2RS";
-const FORMAT: u16 = 8;
+const FORMAT: u16 = 9;
 
 pub fn temp_save_game_file(d_main: &crate::d_main::StartState) -> String {
     ::alloc::format!("{}temp.dsg", d_main.savegamedir)
@@ -280,9 +280,8 @@ fn restore_mobjs(g: &mut Sim, mobjs: Vec<Mobj>) {
     init_thinkers(&mut g.world.thinkers);
 
     for saved in mobjs {
-        let mobj = new_mobj(&mut g.sim());
+        let mobj = new_mobj(g.world, saved);
         let slot = &mut g.world.thinkers[mobj];
-        *slot = saved;
         if let Some(player) = slot.player {
             g.world.roster[player].mo = Some(mobj);
         }
