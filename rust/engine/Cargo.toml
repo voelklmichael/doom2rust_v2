@@ -2,7 +2,7 @@
 name = "doom-engine"
 version = "0.0.0"
 publish = false
-edition = "2021"
+edition.workspace = true
 
 [lib]
 name = "doom_engine"
