@@ -15,7 +15,8 @@ bit-identical, so all of this is outside of them. Vanilla bugs that are kept are
 - **Fast monsters** (`play/info.rs`): the speed follows from the skill and `-fast`. Vanilla edited its tables when a game
   started, and halved the durations of the demon again at every new game with `-fast`.
 - **`idmus`** with a number that names no track (such as `idmus00`, or characters that are not digits) says "IMPOSSIBLE
-  SELECTION". Vanilla looked outside of its table for some of them.
+  SELECTION". Vanilla looked outside of its table for some of them. So does a number whose music the WAD lacks: versions
+  before Ultimate Doom take the digits for a track of Doom II in Doom as well, and vanilla ended with an error.
 - **Shift** counts as held until it is released, even if the front end reports several presses for it.
 - **Intermission** (`ui/intermission.rs`): the players, the mode and the frags stay as they were at the end of the level.
   Vanilla looks at them in every tic, so a player who leaves vanished from the table, and a net demo that ends there

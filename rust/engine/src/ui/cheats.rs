@@ -169,7 +169,10 @@ pub fn type_cheat(g: &mut GameState, typed: u8) {
             player.cards.fill(true);
             "Very Happy Ammo Added"
         }
-        Effect::Music => match chosen_music(parameter, &g.edition) {
+        // Versions before Ultimate Doom can pick a track of Doom II that the WAD lacks.
+        Effect::Music => match chosen_music(parameter, &g.edition)
+            .filter(|music| g.wad.has(&format!("d_{}", music.lump_name())))
+        {
             Some(music) => {
                 g.cues.music(music, true);
                 "Music Change"
