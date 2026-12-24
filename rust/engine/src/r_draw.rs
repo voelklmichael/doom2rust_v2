@@ -113,11 +113,6 @@ impl Scene<'_> {
 
         let colormaps = &self.assets.colormaps;
         let pixels = column.source.pixels(self.lumps, &self.assets.textures);
-        // reads the byte before the pixels if rounding puts the first row at -1
-        let pixel = |row: usize| {
-            let at = column.start.wrapping_add(row);
-            pixels.get(at).copied().unwrap_or(0)
-        };
         let mut position = column.texture_mid + column.step * (top - self.view.window.height / 2);
         let mut next_row = || {
             let row = position >> FRACBITS;
@@ -130,14 +125,18 @@ impl Scene<'_> {
         match column.style {
             ColumnStyle::Lit(light) => {
                 let colormap = light.colormap(colormaps);
+                let pixels = pixels.get(column.start..).unwrap_or(&[]);
                 fill_rows(rows, low_detail, || {
-                    colormap[pixel(next_row() & 127) as usize]
+                    let pixel = pixels.get(next_row() & 127).copied().unwrap_or(0);
+                    colormap[pixel as usize]
                 });
             }
             ColumnStyle::Suit(light, colors) => {
                 let colormap = light.colormap(colormaps);
                 fill_rows(rows, low_detail, || {
-                    let color = match pixel(next_row()) {
+                    // the byte before the pixels, if rounding puts the first row at -1
+                    let at = column.start.wrapping_add(next_row());
+                    let color = match pixels.get(at).copied().unwrap_or(0) {
                         green @ 0x70..=0x7f => colors + (green & 0xf),
                         other => other,
                     };
@@ -195,11 +194,13 @@ fn fill_rows<'a>(
     two: bool,
     mut next_color: impl FnMut() -> u8,
 ) {
-    for row in rows {
-        let color = next_color();
-        row[0] = color;
-        if two {
-            row[1] = color;
+    if two {
+        for row in rows {
+            row[..2].fill(next_color());
+        }
+    } else {
+        for row in rows {
+            row[0] = next_color();
         }
     }
 }
