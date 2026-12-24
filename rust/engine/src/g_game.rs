@@ -68,7 +68,7 @@ fn load_level(g: &mut GameState) -> Result<(), DoomError> {
     g.g_game.paused = false;
     g.g_game.send_save = None;
     g.g_game.send_pause = false;
-    if g.g_game.testcontrols {
+    if g.config.testcontrols {
         g.world.roster.players[g.rules.consoleplayer].message =
             Some("Press escape to quit.".into());
     }
@@ -479,7 +479,7 @@ fn load_game(g: &mut GameState, data: &[u8]) -> Result<(), DoomError> {
 
 /// Writes the file under another name first, so that the old one survives a failure.
 fn save_game(g: &mut GameState, slot: usize) -> Result<(), DoomError> {
-    let temporary = temp_save_game_file(&g.d_main);
+    let temporary = temp_save_game_file();
     let description = g.g_game.savedescription.clone();
     let data = savegame::write(g, &description)?;
     if !g.host.write_file(&temporary, &data) {
@@ -491,7 +491,7 @@ fn save_game(g: &mut GameState, slot: usize) -> Result<(), DoomError> {
             recovered,
         });
     }
-    let file = save_game_file(&g.d_main, slot);
+    let file = save_game_file(slot);
     g.host.remove_file(&file);
     g.host.rename_file(&temporary, &file);
     g.g_game.savedescription.clear();
@@ -569,7 +569,6 @@ pub struct FlowState {
     /// Who was seen to be faster than normal.
     is_turbo: [bool; MAXPLAYERS],
     pub displayplayer: usize,
-    pub testcontrols: bool,
     savedescription: String,
     /// The level before this one, or the one whose intermission is shown.
     pub finished: FinishedLevel,
@@ -588,7 +587,6 @@ impl FlowState {
             viewactive: false,
             is_turbo: [false; MAXPLAYERS],
             displayplayer: 0,
-            testcontrols: false,
             savedescription: String::new(),
             finished: FinishedLevel::new(),
             consistency: [[0; BACKUPTICS as usize]; MAXPLAYERS],

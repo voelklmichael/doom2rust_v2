@@ -1,6 +1,5 @@
 //! `GameState`: everything the engine knows, one field per part.
 use crate::d_loop::LoopState;
-use crate::d_main::StartState;
 use crate::display::Display;
 use crate::edition::Edition;
 use crate::g_game::FlowState;
@@ -26,7 +25,6 @@ pub struct GameState {
     /// What the host's clock said at first.
     pub clock_start: Option<u32>,
     pub d_loop: LoopState,
-    pub d_main: StartState,
     pub title: Title,
     pub display: Display,
     pub i_video: VideoState,
@@ -55,7 +53,6 @@ impl GameState {
             is_shift_down: false,
             clock_start: None,
             d_loop: LoopState::new(),
-            d_main: StartState::new(),
             title: Title::new(),
             display: Display::new(),
             i_video: VideoState::new(),

@@ -2,7 +2,6 @@
 //!
 //! The menus are constant tables. [`MenuState`] has what changes; it returns a [`Request`] for what the rest
 //! of the game has to do, and [`menu_responder`] does it.
-use crate::d_main::StartState;
 use crate::dstrings::{DOOM1_ENDMSG, DOOM2_ENDMSG};
 use crate::edition::Edition;
 use crate::game::GameState;
@@ -411,7 +410,8 @@ impl MouseTravel {
 struct Surroundings<'a> {
     rules: &'a GameRules,
     edition: &'a Edition,
-    start: &'a StartState,
+    /// The help key takes a screenshot.
+    is_devparm: bool,
     /// A game is being played, not a demo.
     usergame: bool,
     in_level: bool,
@@ -594,7 +594,7 @@ impl MenuState {
 impl MenuState {
     fn read_descriptions(&mut self, around: &mut Surroundings) {
         self.saves = core::array::from_fn(|slot| {
-            let file = around.host.read_file(&save_game_file(around.start, slot))?;
+            let file = around.host.read_file(&save_game_file(slot))?;
             let description = read_description(&file)?;
             Some(description.chars().take(SAVE_NAME_LENGTH).collect())
         });
@@ -949,7 +949,7 @@ impl MenuState {
             let question = message.question;
             return self.answer(question, key, around);
         }
-        if around.start.devparm && key == KEY_MENU_HELP || KEY_MENU_SCREENSHOT == Some(key) {
+        if around.is_devparm && key == KEY_MENU_HELP || KEY_MENU_SCREENSHOT == Some(key) {
             return Reaction::Used(Some(Request::ScreenShot));
         }
         if self.open {
@@ -1236,7 +1236,7 @@ fn draw_slider(canvas: &mut Canvas, x: i32, y: i32, max: i32, value: i32) {
 
 /// Lets the menu react to an event; false if it has no use for it.
 pub fn menu_responder(g: &mut GameState, event: &Event) -> bool {
-    if g.g_game.testcontrols {
+    if g.config.testcontrols {
         let quits = matches!(
             *event,
             Event::Quit
@@ -1255,7 +1255,7 @@ pub fn menu_responder(g: &mut GameState, event: &Event) -> bool {
     let mut around = Surroundings {
         rules: &g.rules,
         edition: &g.edition,
-        start: &g.d_main,
+        is_devparm: g.config.devparm,
         usergame: g.g_game.usergame,
         in_level: g.g_game.gamestate == GameStateKind::Level,
         demoplayback: g.demo.is_playing(),
@@ -1301,7 +1301,7 @@ fn carry_out(g: &mut GameState, request: Request) {
             g.requests.new_game(skill, episode, 1);
         }
         Request::Load(slot) => {
-            let file = save_game_file(&g.d_main, slot);
+            let file = save_game_file(slot);
             g.requests.action = Some(GameAction::LoadGame(file));
         }
         Request::Save { slot, description } => g.g_game.save_game(slot, &description),

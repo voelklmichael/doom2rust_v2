@@ -6,6 +6,7 @@ use crate::g_game::g_ticker;
 use crate::game::GameState;
 use crate::prelude::*;
 use crate::sha1::Sha1Digest;
+use crate::startup::StartOptions;
 use crate::title::change_part;
 use crate::types::*;
 
@@ -29,7 +30,7 @@ pub struct NetGameSettings {
     pub skill: Skill,
     pub episode: usize,
     pub map: usize,
-    pub loadgame: Option<i32>,
+    pub savegame: Option<usize>,
     #[expect(dead_code, reason = "there is no network yet")]
     pub gameversion: GameVersion,
     pub no_monsters: bool,
@@ -63,18 +64,15 @@ fn join_server(_data: &ConnectData) -> bool {
 }
 
 /// Agrees on the settings of the game with the other players and takes them over.
-pub fn check_net_game(g: &mut GameState) {
-    if g.rules.netgame {
-        g.d_main.autostart = true;
-    }
+pub fn check_net_game(g: &mut GameState, own: StartOptions) -> StartOptions {
     let own_settings = NetGameSettings {
         ticdup: 1,
         new_sync: false,
         deathmatch: g.rules.deathmatch,
-        skill: g.d_main.startskill,
-        episode: g.d_main.startepisode,
-        map: g.d_main.startmap,
-        loadgame: g.d_main.startloadgame,
+        skill: own.skill,
+        episode: own.episode,
+        map: own.map,
+        savegame: own.savegame,
         gameversion: g.edition.version,
         no_monsters: g.rules.no_monsters,
         fast_monsters: g.rules.fast_option,
@@ -109,6 +107,13 @@ pub fn check_net_game(g: &mut GameState) {
             settings.timelimit
         );
     }
+    StartOptions {
+        skill: settings.skill,
+        episode: settings.episode,
+        map: settings.map,
+        savegame: settings.savegame,
+        ..own
+    }
 }
 fn load_game_settings(g: &mut GameState, settings: &NetGameSettings) {
     g.rules.deathmatch = settings.deathmatch;
@@ -117,10 +122,6 @@ fn load_game_settings(g: &mut GameState, settings: &NetGameSettings) {
     g.rules.respawn_option = settings.respawn_monsters;
     g.rules.timelimit = settings.timelimit;
     g.rules.consoleplayer = settings.consoleplayer;
-    g.d_main.startskill = settings.skill;
-    g.d_main.startepisode = settings.episode;
-    g.d_main.startmap = settings.map;
-    g.d_main.startloadgame = settings.loadgame;
     g.demo.turns_in_steps = settings.lowres_turn;
     if settings.lowres_turn {
         host_println!(

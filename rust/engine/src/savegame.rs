@@ -19,11 +19,14 @@ use serde::{Deserialize, Serialize};
 const MAGIC: [u8; 4] = *b"D2RS";
 const FORMAT: u16 = 11;
 
-pub fn temp_save_game_file(d_main: &crate::d_main::StartState) -> String {
-    ::alloc::format!("{}temp.dsg", d_main.savegamedir)
+/// Where savegames are stored.
+pub const SAVEGAME_DIR: &str = "./.savegame/";
+
+pub fn temp_save_game_file() -> String {
+    format!("{SAVEGAME_DIR}temp.dsg")
 }
-pub fn save_game_file(d_main: &crate::d_main::StartState, slot: usize) -> String {
-    ::alloc::format!("{}doomsav{}.dsg", d_main.savegamedir, slot)
+pub fn save_game_file(slot: usize) -> String {
+    format!("{SAVEGAME_DIR}doomsav{slot}.dsg")
 }
 
 /// What is needed to list a savegame and to start its level.
