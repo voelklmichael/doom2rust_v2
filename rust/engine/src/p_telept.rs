@@ -7,18 +7,13 @@ use crate::types::MobjRef;
 use crate::types::*;
 use crate::types::{LineRef, SectorRef};
 pub fn ev_teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> bool {
-    if g.world
-        .thinkers
-        .mobj(thing)
-        .flags
-        .intersects(MobjFlags::MISSILE)
-    {
+    if g.world.thinkers[thing].flags.intersects(MobjFlags::MISSILE) {
         return false;
     }
     if side == 1 {
         return false;
     }
-    let tag: i32 = line.get(&g.world.level).tag;
+    let tag: i32 = g.world.level[line].tag;
     let mut i: usize = 0;
     while i < g.world.level.numsectors {
         if g.world.level.sectors[i].tag == tag {
@@ -31,64 +26,46 @@ pub fn ev_teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> boo
                 }
                 if !thinker.is_none() {
                     let m: MobjRef = thinker;
-                    if g.world.thinkers.mobj(m).type_0 == MobjKind::Teleportman {
-                        let sector: SectorRef = g
-                            .world
-                            .thinkers
-                            .mobj(m)
-                            .subsector
-                            .get(&g.world.level)
-                            .sector;
+                    if g.world.thinkers[m].type_0 == MobjKind::Teleportman {
+                        let sector: SectorRef = g.world.level[g.world.thinkers[m].subsector].sector;
                         if sector.0 == i {
-                            let oldx: Fixed = g.world.thinkers.mobj(thing).x;
-                            let oldy: Fixed = g.world.thinkers.mobj(thing).y;
-                            let oldz: Fixed = g.world.thinkers.mobj(thing).z;
+                            let oldx: Fixed = g.world.thinkers[thing].x;
+                            let oldy: Fixed = g.world.thinkers[thing].y;
+                            let oldz: Fixed = g.world.thinkers[thing].z;
                             if !teleport_move(
                                 g,
                                 thing,
-                                g.world.thinkers.mobj(m).x,
-                                g.world.thinkers.mobj(m).y,
+                                g.world.thinkers[m].x,
+                                g.world.thinkers[m].y,
                             ) {
                                 return false;
                             }
                             if g.doomstat.gameversion != GameVersion::Final {
-                                g.world.thinkers.mobj_mut(thing).z =
-                                    g.world.thinkers.mobj(thing).floorz;
+                                g.world.thinkers[thing].z = g.world.thinkers[thing].floorz;
                             }
-                            if !g.world.thinkers.mobj(thing).player.is_none() {
-                                g.world
-                                    .thinkers
-                                    .mobj(thing)
-                                    .player
-                                    .get_mut(&mut g.world.roster)
-                                    .viewz = g.world.thinkers.mobj(thing).z
-                                    + g.world
-                                        .thinkers
-                                        .mobj(thing)
-                                        .player
-                                        .get(&g.world.roster)
-                                        .viewheight;
+                            if !g.world.thinkers[thing].player.is_none() {
+                                g.world.roster[g.world.thinkers[thing].player].viewz =
+                                    g.world.thinkers[thing].z
+                                        + g.world.roster[g.world.thinkers[thing].player].viewheight;
                             }
                             let mut fog: MobjRef = spawn_mobj(g, oldx, oldy, oldz, MobjKind::Tfog);
                             s_start_sound(g, SoundOrigin::Mobj(fog), SFX_TELEPT);
-                            let an: Angle = g.world.thinkers.mobj(m).angle;
+                            let an: Angle = g.world.thinkers[m].angle;
                             fog = spawn_mobj(
                                 g,
-                                g.world.thinkers.mobj(m).x + an.cos() * 20,
-                                g.world.thinkers.mobj(m).y + an.sin() * 20,
-                                g.world.thinkers.mobj(thing).z,
+                                g.world.thinkers[m].x + an.cos() * 20,
+                                g.world.thinkers[m].y + an.sin() * 20,
+                                g.world.thinkers[thing].z,
                                 MobjKind::Tfog,
                             );
                             s_start_sound(g, SoundOrigin::Mobj(fog), SFX_TELEPT);
-                            if !g.world.thinkers.mobj(thing).player.is_none() {
-                                g.world.thinkers.mobj_mut(thing).reactiontime = 18;
+                            if !g.world.thinkers[thing].player.is_none() {
+                                g.world.thinkers[thing].reactiontime = 18;
                             }
-                            g.world.thinkers.mobj_mut(thing).angle = g.world.thinkers.mobj(m).angle;
-                            g.world.thinkers.mobj_mut(thing).momz = Fixed(0);
-                            g.world.thinkers.mobj_mut(thing).momy =
-                                g.world.thinkers.mobj(thing).momz;
-                            g.world.thinkers.mobj_mut(thing).momx =
-                                g.world.thinkers.mobj(thing).momy;
+                            g.world.thinkers[thing].angle = g.world.thinkers[m].angle;
+                            g.world.thinkers[thing].momz = Fixed(0);
+                            g.world.thinkers[thing].momy = g.world.thinkers[thing].momz;
+                            g.world.thinkers[thing].momx = g.world.thinkers[thing].momy;
                             return true;
                         }
                     }

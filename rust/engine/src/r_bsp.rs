@@ -108,14 +108,14 @@ pub fn clear_clip_segs(s: &mut Scene) {
 }
 pub fn add_line(s: &mut Scene, line: SegRef) {
     s.view.bsp.curline = line;
-    let mut angle1: Angle = s.view.main.point_to_angle(
-        line.get(s.level).v1.get(s.level).x,
-        line.get(s.level).v1.get(s.level).y,
-    );
-    let mut angle2: Angle = s.view.main.point_to_angle(
-        line.get(s.level).v2.get(s.level).x,
-        line.get(s.level).v2.get(s.level).y,
-    );
+    let mut angle1: Angle = s
+        .view
+        .main
+        .point_to_angle(s.level[s.level[line].v1].x, s.level[s.level[line].v1].y);
+    let mut angle2: Angle = s
+        .view
+        .main
+        .point_to_angle(s.level[s.level[line].v2].x, s.level[s.level[line].v2].y);
     let span: Angle = angle1.wrapping_sub(angle2);
     if span >= ANG180 {
         return;
@@ -144,27 +144,23 @@ pub fn add_line(s: &mut Scene, line: SegRef) {
     if x1 == x2 {
         return;
     }
-    s.view.bsp.backsector = line.get(s.level).backsector;
+    s.view.bsp.backsector = s.level[line].backsector;
     if !s.view.bsp.backsector.is_none()
-        && !(s.view.bsp.backsector.get(s.level).ceilingheight
-            <= s.view.bsp.frontsector.get(s.level).floorheight
-            || s.view.bsp.backsector.get(s.level).floorheight
-                >= s.view.bsp.frontsector.get(s.level).ceilingheight)
+        && !(s.level[s.view.bsp.backsector].ceilingheight
+            <= s.level[s.view.bsp.frontsector].floorheight
+            || s.level[s.view.bsp.backsector].floorheight
+                >= s.level[s.view.bsp.frontsector].ceilingheight)
     {
-        if !(s.view.bsp.backsector.get(s.level).ceilingheight
-            != s.view.bsp.frontsector.get(s.level).ceilingheight
-            || s.view.bsp.backsector.get(s.level).floorheight
-                != s.view.bsp.frontsector.get(s.level).floorheight)
-            && s.view.bsp.backsector.get(s.level).ceilingpic
-                == s.view.bsp.frontsector.get(s.level).ceilingpic
-            && s.view.bsp.backsector.get(s.level).floorpic
-                == s.view.bsp.frontsector.get(s.level).floorpic
-            && s.view.bsp.backsector.get(s.level).lightlevel
-                == s.view.bsp.frontsector.get(s.level).lightlevel
-            && (s.view.bsp.curline.get(s.level).sidedef)
-                .get(s.level)
-                .midtexture
-                == 0
+        if !(s.level[s.view.bsp.backsector].ceilingheight
+            != s.level[s.view.bsp.frontsector].ceilingheight
+            || s.level[s.view.bsp.backsector].floorheight
+                != s.level[s.view.bsp.frontsector].floorheight)
+            && s.level[s.view.bsp.backsector].ceilingpic
+                == s.level[s.view.bsp.frontsector].ceilingpic
+            && s.level[s.view.bsp.backsector].floorpic == s.level[s.view.bsp.frontsector].floorpic
+            && s.level[s.view.bsp.backsector].lightlevel
+                == s.level[s.view.bsp.frontsector].lightlevel
+            && s.level[s.level[s.view.bsp.curline].sidedef].midtexture == 0
         {
             return;
         }
@@ -251,27 +247,27 @@ pub fn r_subsector(s: &mut Scene, num: usize) {
     }
     s.view.main.sscount += 1;
     let sub: SubsectorRef = SubsectorRef(num);
-    s.view.bsp.frontsector = sub.get(s.level).sector;
-    let mut count: i32 = sub.get(s.level).numlines as i32;
-    let mut line: SegRef = SegRef(sub.get(s.level).firstline as usize);
-    if s.view.bsp.frontsector.get(s.level).floorheight < s.view.main.viewz {
+    s.view.bsp.frontsector = s.level[sub].sector;
+    let mut count: i32 = s.level[sub].numlines as i32;
+    let mut line: SegRef = SegRef(s.level[sub].firstline as usize);
+    if s.level[s.view.bsp.frontsector].floorheight < s.view.main.viewz {
         s.view.plane.floorplane = find_plane(
             s,
-            s.view.bsp.frontsector.get(s.level).floorheight,
-            s.view.bsp.frontsector.get(s.level).floorpic,
-            s.view.bsp.frontsector.get(s.level).lightlevel,
+            s.level[s.view.bsp.frontsector].floorheight,
+            s.level[s.view.bsp.frontsector].floorpic,
+            s.level[s.view.bsp.frontsector].lightlevel,
         );
     } else {
         s.view.plane.floorplane = NOPLANE;
     }
-    if s.view.bsp.frontsector.get(s.level).ceilingheight > s.view.main.viewz
-        || s.view.bsp.frontsector.get(s.level).ceilingpic == s.view.sky.skyflatnum
+    if s.level[s.view.bsp.frontsector].ceilingheight > s.view.main.viewz
+        || s.level[s.view.bsp.frontsector].ceilingpic == s.view.sky.skyflatnum
     {
         s.view.plane.ceilingplane = find_plane(
             s,
-            s.view.bsp.frontsector.get(s.level).ceilingheight,
-            s.view.bsp.frontsector.get(s.level).ceilingpic,
-            s.view.bsp.frontsector.get(s.level).lightlevel,
+            s.level[s.view.bsp.frontsector].ceilingheight,
+            s.level[s.view.bsp.frontsector].ceilingpic,
+            s.level[s.view.bsp.frontsector].lightlevel,
         );
     } else {
         s.view.plane.ceilingplane = NOPLANE;

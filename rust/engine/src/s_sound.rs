@@ -117,7 +117,7 @@ fn adjust_sound_params(
     vol: &mut i32,
     sep: &mut i32,
 ) -> bool {
-    let listener = *g.world.thinkers.mobj(listener);
+    let listener = g.world.thinkers[listener];
     let (sx, sy) = origin_xy(&g.world.thinkers, &g.world.level, source);
 
     let adx: Fixed = (listener.x - sx).wrapping_abs();
@@ -178,7 +178,7 @@ fn origin_xy(
             if !thinkers.alive(r) {
                 (Fixed(0), Fixed(0))
             } else {
-                let m = thinkers.mobj(r);
+                let m = &thinkers[r];
                 (m.x, m.y)
             }
         }
@@ -209,7 +209,7 @@ pub fn s_start_sound(g: &mut Sim, origin: SoundOrigin, sfx_id: SfxId) {
         let rc = adjust_sound_params(g, console_mo, origin, &mut volume, &mut sep);
         let (ox, oy) = origin_xy(&g.world.thinkers, &g.world.level, origin);
         let (cx, cy) = {
-            let m = g.world.thinkers.mobj(console_mo);
+            let m = &g.world.thinkers[console_mo];
             (m.x, m.y)
         };
         if ox == cx && oy == cy {

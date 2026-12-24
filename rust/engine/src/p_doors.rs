@@ -61,9 +61,7 @@ pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
                 g,
                 g.world.thinkers.door(door).sector,
                 g.world.thinkers.door(door).speed,
-                (g.world.thinkers.door(door).sector)
-                    .get(&g.world.level)
-                    .floorheight,
+                g.world.level[g.world.thinkers.door(door).sector].floorheight,
                 false,
                 Plane::Ceiling,
                 g.world.thinkers.door(door).direction,
@@ -71,9 +69,8 @@ pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
             if res == ResultKind::Pastdest {
                 match g.world.thinkers.door(door).type_0 {
                     DoorKind::BlazeRaise | DoorKind::BlazeClose => {
-                        (g.world.thinkers.door(door).sector)
-                            .get_mut(&mut g.world.level)
-                            .specialdata = SpecialRef::NONE;
+                        g.world.level[g.world.thinkers.door(door).sector].specialdata =
+                            SpecialRef::NONE;
                         remove_special(g, door);
                         s_start_sound(
                             g,
@@ -82,9 +79,8 @@ pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
                         );
                     }
                     DoorKind::Normal | DoorKind::Close => {
-                        (g.world.thinkers.door(door).sector)
-                            .get_mut(&mut g.world.level)
-                            .specialdata = SpecialRef::NONE;
+                        g.world.level[g.world.thinkers.door(door).sector].specialdata =
+                            SpecialRef::NONE;
                         remove_special(g, door);
                     }
                     DoorKind::Close30thenOpen => {
@@ -125,9 +121,8 @@ pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
                             g.world.thinkers.door(door).topwait;
                     }
                     DoorKind::Close30thenOpen | DoorKind::BlazeOpen | DoorKind::Open => {
-                        (g.world.thinkers.door(door).sector)
-                            .get_mut(&mut g.world.level)
-                            .specialdata = SpecialRef::NONE;
+                        g.world.level[g.world.thinkers.door(door).sector].specialdata =
+                            SpecialRef::NONE;
                         remove_special(g, door);
                     }
                     _ => {}
@@ -137,20 +132,18 @@ pub fn think_vertical_door(g: &mut Sim, door: SpecialRef) {
     };
 }
 pub fn ev_do_locked_door(g: &mut Sim, line: LineRef, type_0: DoorKind, thing: MobjRef) -> bool {
-    let p: PlayerRef = g.world.thinkers.mobj(thing).player;
+    let p: PlayerRef = g.world.thinkers[thing].player;
     if p.is_none() {
         return false;
     }
-    match line.get(&g.world.level).special {
+    match g.world.level[line].special {
         LineSpecial::SR_BLAZE_OPEN_BLUE_KEY | LineSpecial::S1_BLAZE_OPEN_BLUE_KEY => {
             if p.is_none() {
                 return false;
             }
-            if !p.get(&g.world.roster).cards[Card::Bluecard]
-                && !p.get(&g.world.roster).cards[Card::Blueskull]
+            if !g.world.roster[p].cards[Card::Bluecard] && !g.world.roster[p].cards[Card::Blueskull]
             {
-                p.get_mut(&mut g.world.roster).message =
-                    Some("You need a blue key to activate this object");
+                g.world.roster[p].message = Some("You need a blue key to activate this object");
                 s_start_sound(g, SoundOrigin::None, SFX_OOF);
                 return false;
             }
@@ -159,11 +152,8 @@ pub fn ev_do_locked_door(g: &mut Sim, line: LineRef, type_0: DoorKind, thing: Mo
             if p.is_none() {
                 return false;
             }
-            if !p.get(&g.world.roster).cards[Card::Redcard]
-                && !p.get(&g.world.roster).cards[Card::Redskull]
-            {
-                p.get_mut(&mut g.world.roster).message =
-                    Some("You need a red key to activate this object");
+            if !g.world.roster[p].cards[Card::Redcard] && !g.world.roster[p].cards[Card::Redskull] {
+                g.world.roster[p].message = Some("You need a red key to activate this object");
                 s_start_sound(g, SoundOrigin::None, SFX_OOF);
                 return false;
             }
@@ -172,11 +162,10 @@ pub fn ev_do_locked_door(g: &mut Sim, line: LineRef, type_0: DoorKind, thing: Mo
             if p.is_none() {
                 return false;
             }
-            if !p.get(&g.world.roster).cards[Card::Yellowcard]
-                && !p.get(&g.world.roster).cards[Card::Yellowskull]
+            if !g.world.roster[p].cards[Card::Yellowcard]
+                && !g.world.roster[p].cards[Card::Yellowskull]
             {
-                p.get_mut(&mut g.world.roster).message =
-                    Some("You need a yellow key to activate this object");
+                g.world.roster[p].message = Some("You need a yellow key to activate this object");
                 s_start_sound(g, SoundOrigin::None, SFX_OOF);
                 return false;
             }
@@ -194,12 +183,12 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: DoorKind) -> bool {
             break;
         };
         let sec: SectorRef = found;
-        if !sec.get(&g.world.level).specialdata.is_none() {
+        if !g.world.level[sec].specialdata.is_none() {
             continue;
         }
         rtn = true;
         let door: SpecialRef = add_special::<Door>(g);
-        sec.get_mut(&mut g.world.level).specialdata = door;
+        g.world.level[sec].specialdata = door;
         g.world.thinkers.door_mut(door).sector = sec;
         g.world.thinkers.door_mut(door).type_0 = type_0;
         g.world.thinkers.door_mut(door).topwait = VDOORWAIT;
@@ -229,7 +218,7 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: DoorKind) -> bool {
                 );
             }
             DoorKind::Close30thenOpen => {
-                g.world.thinkers.door_mut(door).topheight = sec.get(&g.world.level).ceilingheight;
+                g.world.thinkers.door_mut(door).topheight = g.world.level[sec].ceilingheight;
                 g.world.thinkers.door_mut(door).direction = Direction::Down;
                 s_start_sound(
                     g,
@@ -243,7 +232,7 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: DoorKind) -> bool {
                     find_lowest_ceiling_surrounding(&g.world.level, sec);
                 g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
                 g.world.thinkers.door_mut(door).speed = FRACUNIT * 2 * 4;
-                if g.world.thinkers.door(door).topheight != sec.get(&g.world.level).ceilingheight {
+                if g.world.thinkers.door(door).topheight != g.world.level[sec].ceilingheight {
                     s_start_sound(
                         g,
                         SoundOrigin::sector(g.world.thinkers.door(door).sector),
@@ -256,7 +245,7 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: DoorKind) -> bool {
                 g.world.thinkers.door_mut(door).topheight =
                     find_lowest_ceiling_surrounding(&g.world.level, sec);
                 g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
-                if g.world.thinkers.door(door).topheight != sec.get(&g.world.level).ceilingheight {
+                if g.world.thinkers.door(door).topheight != g.world.level[sec].ceilingheight {
                     s_start_sound(
                         g,
                         SoundOrigin::sector(g.world.thinkers.door(door).sector),
@@ -273,17 +262,16 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
     let mut door: SpecialRef;
 
     let side: i32 = 0;
-    let player: PlayerRef = g.world.thinkers.mobj(thing).player;
-    match line.get(&g.world.level).special {
+    let player: PlayerRef = g.world.thinkers[thing].player;
+    match g.world.level[line].special {
         LineSpecial::DR_DOOR_BLUE_KEY | LineSpecial::D1_DOOR_OPEN_BLUE_KEY => {
             if player.is_none() {
                 return;
             }
-            if !player.get(&g.world.roster).cards[Card::Bluecard]
-                && !player.get(&g.world.roster).cards[Card::Blueskull]
+            if !g.world.roster[player].cards[Card::Bluecard]
+                && !g.world.roster[player].cards[Card::Blueskull]
             {
-                player.get_mut(&mut g.world.roster).message =
-                    Some("You need a blue key to open this door");
+                g.world.roster[player].message = Some("You need a blue key to open this door");
                 s_start_sound(g, SoundOrigin::None, SFX_OOF);
                 return;
             }
@@ -292,11 +280,10 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
             if player.is_none() {
                 return;
             }
-            if !player.get(&g.world.roster).cards[Card::Yellowcard]
-                && !player.get(&g.world.roster).cards[Card::Yellowskull]
+            if !g.world.roster[player].cards[Card::Yellowcard]
+                && !g.world.roster[player].cards[Card::Yellowskull]
             {
-                player.get_mut(&mut g.world.roster).message =
-                    Some("You need a yellow key to open this door");
+                g.world.roster[player].message = Some("You need a yellow key to open this door");
                 s_start_sound(g, SoundOrigin::None, SFX_OOF);
                 return;
             }
@@ -305,22 +292,20 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
             if player.is_none() {
                 return;
             }
-            if !player.get(&g.world.roster).cards[Card::Redcard]
-                && !player.get(&g.world.roster).cards[Card::Redskull]
+            if !g.world.roster[player].cards[Card::Redcard]
+                && !g.world.roster[player].cards[Card::Redskull]
             {
-                player.get_mut(&mut g.world.roster).message =
-                    Some("You need a red key to open this door");
+                g.world.roster[player].message = Some("You need a red key to open this door");
                 s_start_sound(g, SoundOrigin::None, SFX_OOF);
                 return;
             }
         }
         _ => {}
     }
-    let sec: SectorRef =
-        g.world.level.sides[line.get(&g.world.level).side((side ^ 1) as usize)].sector;
-    if !sec.get(&g.world.level).specialdata.is_none() {
-        door = sec.get(&g.world.level).specialdata;
-        match line.get(&g.world.level).special {
+    let sec: SectorRef = g.world.level.sides[g.world.level[line].side((side ^ 1) as usize)].sector;
+    if !g.world.level[sec].specialdata.is_none() {
+        door = g.world.level[sec].specialdata;
+        match g.world.level[line].special {
             LineSpecial::DR_DOOR
             | LineSpecial::DR_DOOR_BLUE_KEY
             | LineSpecial::DR_DOOR_YELLOW_KEY
@@ -354,7 +339,7 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
                 if closing {
                     set_dir(g, Direction::Up);
                 } else {
-                    if g.world.thinkers.mobj(thing).player.is_none() {
+                    if g.world.thinkers[thing].player.is_none() {
                         return;
                     }
                     if kind == SpecialKind::Door {
@@ -374,7 +359,7 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
             _ => {}
         }
     }
-    match line.get(&g.world.level).special {
+    match g.world.level[line].special {
         LineSpecial::DR_BLAZE_DOOR | LineSpecial::D1_BLAZE_DOOR_OPEN => {
             s_start_sound(g, SoundOrigin::sector(sec), SFX_BDOPN);
         }
@@ -386,12 +371,12 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
         }
     }
     door = add_special::<Door>(g);
-    sec.get_mut(&mut g.world.level).specialdata = door;
+    g.world.level[sec].specialdata = door;
     g.world.thinkers.door_mut(door).sector = sec;
     g.world.thinkers.door_mut(door).direction = Direction::Up;
     g.world.thinkers.door_mut(door).speed = FRACUNIT * 2;
     g.world.thinkers.door_mut(door).topwait = VDOORWAIT;
-    match line.get(&g.world.level).special {
+    match g.world.level[line].special {
         LineSpecial::DR_DOOR
         | LineSpecial::DR_DOOR_BLUE_KEY
         | LineSpecial::DR_DOOR_YELLOW_KEY
@@ -403,7 +388,7 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
         | LineSpecial::D1_DOOR_OPEN_RED_KEY
         | LineSpecial::D1_DOOR_OPEN_YELLOW_KEY => {
             g.world.thinkers.door_mut(door).type_0 = DoorKind::Open;
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
+            g.world.level[line].special = LineSpecial::NONE;
         }
         LineSpecial::DR_BLAZE_DOOR => {
             g.world.thinkers.door_mut(door).type_0 = DoorKind::BlazeRaise;
@@ -411,7 +396,7 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
         }
         LineSpecial::D1_BLAZE_DOOR_OPEN => {
             g.world.thinkers.door_mut(door).type_0 = DoorKind::BlazeOpen;
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
+            g.world.level[line].special = LineSpecial::NONE;
             g.world.thinkers.door_mut(door).speed = FRACUNIT * 2 * 4;
         }
         _ => {}
@@ -422,8 +407,8 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
 }
 pub fn spawn_door_close_in30(g: &mut Sim, sec: SectorRef) {
     let door: SpecialRef = add_special::<Door>(g);
-    sec.get_mut(&mut g.world.level).specialdata = door;
-    sec.get_mut(&mut g.world.level).special = SectorSpecial::NONE;
+    g.world.level[sec].specialdata = door;
+    g.world.level[sec].special = SectorSpecial::NONE;
     g.world.thinkers.door_mut(door).sector = sec;
     g.world.thinkers.door_mut(door).direction = Direction::Still;
     g.world.thinkers.door_mut(door).type_0 = DoorKind::Normal;
@@ -432,8 +417,8 @@ pub fn spawn_door_close_in30(g: &mut Sim, sec: SectorRef) {
 }
 pub fn spawn_door_raise_in5_mins(g: &mut Sim, sec: SectorRef) {
     let door: SpecialRef = add_special::<Door>(g);
-    sec.get_mut(&mut g.world.level).specialdata = door;
-    sec.get_mut(&mut g.world.level).special = SectorSpecial::NONE;
+    g.world.level[sec].specialdata = door;
+    g.world.level[sec].special = SectorSpecial::NONE;
     g.world.thinkers.door_mut(door).sector = sec;
     g.world.thinkers.door_mut(door).direction = Direction::InitialWait;
     g.world.thinkers.door_mut(door).type_0 = DoorKind::RaiseIn5mins;

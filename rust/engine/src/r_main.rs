@@ -277,11 +277,9 @@ pub fn r_init(g: &mut GameState) {
 pub fn setup_frame(s: &mut Scene, player_num: usize) {
     let player = s.roster.players[player_num];
     s.view.main.viewplayer = player_num;
-    s.view.main.viewx = s.thinkers.mobj(player.mo).x;
-    s.view.main.viewy = s.thinkers.mobj(player.mo).y;
-    s.view.main.viewangle = s
-        .thinkers
-        .mobj(player.mo)
+    s.view.main.viewx = s.thinkers[player.mo].x;
+    s.view.main.viewy = s.thinkers[player.mo].y;
+    s.view.main.viewangle = s.thinkers[player.mo]
         .angle
         .wrapping_add(Angle(VIEWANGLEOFFSET as u32));
     s.view.main.extralight = player.extralight;
@@ -392,10 +390,10 @@ pub const NUMCOLORMAPS: i32 = 32;
 
 impl Level {
     pub fn point_on_seg_side(&self, x: Fixed, y: Fixed, line: SegRef) -> i32 {
-        let lx: Fixed = line.get(self).v1.get(self).x;
-        let ly: Fixed = line.get(self).v1.get(self).y;
-        let ldx: Fixed = line.get(self).v2.get(self).x - lx;
-        let ldy: Fixed = line.get(self).v2.get(self).y - ly;
+        let lx: Fixed = self[self[line].v1].x;
+        let ly: Fixed = self[self[line].v1].y;
+        let ldx: Fixed = self[self[line].v2].x - lx;
+        let ldy: Fixed = self[self[line].v2].y - ly;
         if ldx == Fixed(0) {
             if x <= lx {
                 return (ldy > Fixed(0)) as i32;

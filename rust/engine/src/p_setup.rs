@@ -281,7 +281,7 @@ pub fn group_lines(g: &mut Sim) {
     );
     for i in 0..g.world.level.subsectors.len() {
         let seg = g.world.level.segs[g.world.level.subsectors[i].firstline as usize];
-        g.world.level.subsectors[i].sector = seg.sidedef.get(&g.world.level).sector;
+        g.world.level.subsectors[i].sector = g.world.level[seg.sidedef].sector;
     }
     g.world.level.totallines = 0;
     for i in 0..g.world.level.numlines {
@@ -317,8 +317,8 @@ pub fn group_lines(g: &mut Sim) {
     for i in 0..g.world.level.numsectors {
         clear_box(&mut bbox);
         for j in 0..g.world.level.sector_lines[i].len() {
-            let li = g.world.level.sector_lines[i][j].get(&g.world.level);
-            let (v1, v2) = (li.v1.get(&g.world.level), li.v2.get(&g.world.level));
+            let li = &g.world.level[g.world.level.sector_lines[i][j]];
+            let (v1, v2) = (&g.world.level[li.v1], &g.world.level[li.v2]);
             add_to_box(&mut bbox, v1.x, v1.y);
             add_to_box(&mut bbox, v2.x, v2.y);
         }
@@ -524,17 +524,22 @@ impl Level {
 pub struct SectorRef(pub usize);
 impl SectorRef {
     pub const NONE: SectorRef = SectorRef(usize::MAX);
-    pub fn get(self, s: &Level) -> &Sector {
-        &s.sectors[self.0]
-    }
-    pub fn get_mut(self, s: &mut Level) -> &mut Sector {
-        &mut s.sectors[self.0]
-    }
     pub fn is_none(self) -> bool {
         self == SectorRef::NONE
     }
     pub fn line(self, s: &Level, i: usize) -> LineRef {
         s.sector_lines[self.0][i]
+    }
+}
+impl core::ops::Index<SectorRef> for Level {
+    type Output = Sector;
+    fn index(&self, r: SectorRef) -> &Sector {
+        &self.sectors[r.0]
+    }
+}
+impl core::ops::IndexMut<SectorRef> for Level {
+    fn index_mut(&mut self, r: SectorRef) -> &mut Sector {
+        &mut self.sectors[r.0]
     }
 }
 
@@ -555,36 +560,63 @@ macro_rules! geom_ref {
     };
 }
 geom_ref!(VertexRef, Vertex, vertexes);
-impl VertexRef {
-    pub fn get(self, s: &Level) -> &Vertex {
-        &s.vertexes[self.0]
+impl core::ops::Index<VertexRef> for Level {
+    type Output = Vertex;
+    fn index(&self, r: VertexRef) -> &Vertex {
+        &self.vertexes[r.0]
+    }
+}
+impl core::ops::IndexMut<VertexRef> for Level {
+    fn index_mut(&mut self, r: VertexRef) -> &mut Vertex {
+        &mut self.vertexes[r.0]
     }
 }
 geom_ref!(LineRef, Line, lines);
-impl LineRef {
-    pub fn get(self, s: &Level) -> &Line {
-        &s.lines[self.0]
+impl core::ops::Index<LineRef> for Level {
+    type Output = Line;
+    fn index(&self, r: LineRef) -> &Line {
+        &self.lines[r.0]
     }
-    pub fn get_mut(self, s: &mut Level) -> &mut Line {
-        &mut s.lines[self.0]
+}
+impl core::ops::IndexMut<LineRef> for Level {
+    fn index_mut(&mut self, r: LineRef) -> &mut Line {
+        &mut self.lines[r.0]
     }
 }
 geom_ref!(SideRef, Side, sides);
-impl SideRef {
-    pub fn get(self, s: &Level) -> &Side {
-        &s.sides[self.0]
+impl core::ops::Index<SideRef> for Level {
+    type Output = Side;
+    fn index(&self, r: SideRef) -> &Side {
+        &self.sides[r.0]
+    }
+}
+impl core::ops::IndexMut<SideRef> for Level {
+    fn index_mut(&mut self, r: SideRef) -> &mut Side {
+        &mut self.sides[r.0]
     }
 }
 geom_ref!(SubsectorRef, Subsector, subsectors);
 geom_ref!(SegRef, Seg, segs);
-impl SegRef {
-    pub fn get(self, s: &Level) -> &Seg {
-        &s.segs[self.0]
+impl core::ops::Index<SegRef> for Level {
+    type Output = Seg;
+    fn index(&self, r: SegRef) -> &Seg {
+        &self.segs[r.0]
     }
 }
-impl SubsectorRef {
-    pub fn get(self, s: &Level) -> &Subsector {
-        &s.subsectors[self.0]
+impl core::ops::IndexMut<SegRef> for Level {
+    fn index_mut(&mut self, r: SegRef) -> &mut Seg {
+        &mut self.segs[r.0]
+    }
+}
+impl core::ops::Index<SubsectorRef> for Level {
+    type Output = Subsector;
+    fn index(&self, r: SubsectorRef) -> &Subsector {
+        &self.subsectors[r.0]
+    }
+}
+impl core::ops::IndexMut<SubsectorRef> for Level {
+    fn index_mut(&mut self, r: SubsectorRef) -> &mut Subsector {
+        &mut self.subsectors[r.0]
     }
 }
 

@@ -268,7 +268,7 @@ pub fn draw_vis_sprite(s: &mut Scene, vis: Vissprite) {
     s.view.main.column_style = ColumnStyle::Normal;
 }
 pub fn project_sprite(s: &mut Scene, thing_ref: MobjRef) {
-    let thing = *s.thinkers.mobj(thing_ref);
+    let thing = s.thinkers[thing_ref];
 
     let lump: usize;
     let flip: bool;
@@ -362,17 +362,17 @@ pub fn project_sprite(s: &mut Scene, thing_ref: MobjRef) {
     };
 }
 pub fn add_sprites(s: &mut Scene, sec: SectorRef) {
-    if sec.get(s.level).validcount == s.level.validcount {
+    if s.level[sec].validcount == s.level.validcount {
         return;
     }
-    sec.get_mut(s.level).validcount = s.level.validcount;
-    let lightnum: i32 = (sec.get(s.level).lightlevel >> LIGHTSEGSHIFT) + s.view.main.extralight;
+    s.level[sec].validcount = s.level.validcount;
+    let lightnum: i32 = (s.level[sec].lightlevel >> LIGHTSEGSHIFT) + s.view.main.extralight;
     s.view.things.spritelights =
         s.view.main.scalelight[lightnum.clamp(0, LIGHTLEVELS - 1) as usize];
-    let mut thing: MobjRef = sec.get(s.level).thinglist;
+    let mut thing: MobjRef = s.level[sec].thinglist;
     while !thing.is_none() {
         project_sprite(s, thing);
-        thing = s.thinkers.mobj(thing).snext;
+        thing = s.thinkers[thing].snext;
     }
 }
 pub fn draw_p_sprite(s: &mut Scene, psp_index: usize) {
@@ -393,15 +393,15 @@ pub fn draw_p_sprite(s: &mut Scene, psp_index: usize) {
         colormap: CM_NULL,
         mobjflags: MobjFlags::empty(),
     };
-    let sprdef = &s.view.things.sprites[psp.state.get(s.info).sprite as usize];
-    if (psp.state.get(s.info).frame & FF_FRAMEMASK) as usize >= sprdef.spriteframes.len() {
+    let sprdef = &s.view.things.sprites[s.info[psp.state].sprite as usize];
+    if (s.info[psp.state].frame & FF_FRAMEMASK) as usize >= sprdef.spriteframes.len() {
         panic!(
             "R_ProjectSprite: invalid sprite frame {:?} : {} ",
-            { psp.state.get(s.info).sprite },
-            psp.state.get(s.info).frame
+            { s.info[psp.state].sprite },
+            s.info[psp.state].frame
         );
     }
-    let sprframe = sprdef.spriteframes[(psp.state.get(s.info).frame & FF_FRAMEMASK) as usize];
+    let sprframe = sprdef.spriteframes[(s.info[psp.state].frame & FF_FRAMEMASK) as usize];
     let lump = sprframe.lump[0];
     let flip = sprframe.flip[0];
     let mut tx: Fixed = psp.sx - 160 * FRACUNIT;
@@ -442,7 +442,7 @@ pub fn draw_p_sprite(s: &mut Scene, psp_index: usize) {
         vis.colormap = CM_NULL;
     } else if s.view.main.fixedcolormap != CM_NULL {
         vis.colormap = s.view.main.fixedcolormap;
-    } else if psp.state.get(s.info).frame & FF_FULLBRIGHT != 0 {
+    } else if s.info[psp.state].frame & FF_FULLBRIGHT != 0 {
         vis.colormap = 0;
     } else {
         vis.colormap = s.view.things.spritelights[(MAXLIGHTSCALE - 1) as usize];
@@ -451,9 +451,9 @@ pub fn draw_p_sprite(s: &mut Scene, psp_index: usize) {
 }
 pub fn draw_player_sprites(s: &mut Scene) {
     let mo = s.roster.players[s.view.main.viewplayer].mo;
-    let sub = s.thinkers.mobj(mo).subsector;
-    let sector = sub.get(s.level).sector;
-    let lightnum = (sector.get(s.level).lightlevel >> LIGHTSEGSHIFT) + s.view.main.extralight;
+    let sub = s.thinkers[mo].subsector;
+    let sector = s.level[sub].sector;
+    let lightnum = (s.level[sector].lightlevel >> LIGHTSEGSHIFT) + s.view.main.extralight;
     s.view.things.spritelights =
         s.view.main.scalelight[lightnum.clamp(0, LIGHTLEVELS - 1) as usize];
     s.view.things.mfloorclip = CLIP_SCREENH;

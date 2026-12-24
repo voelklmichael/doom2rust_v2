@@ -38,7 +38,7 @@ pub extern "C" fn oracle_state_hash(g: &mut GameState) -> u64 {
         let p = &g.world.roster.players[i];
         mix(&mut h, p.playerstate as u32);
         if g.world.thinkers.alive(p.mo) {
-            let m = g.world.thinkers.mobj(p.mo);
+            let m = &g.world.thinkers[p.mo];
             mix(&mut h, m.x.0 as u32);
             mix(&mut h, m.y.0 as u32);
             mix(&mut h, m.z.0 as u32);

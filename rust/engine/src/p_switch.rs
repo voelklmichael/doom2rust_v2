@@ -41,7 +41,7 @@ pub fn start_button(g: &mut Sim, line: LineRef, w: Bwhere, texture: usize, time:
             g.world.switches.buttonlist[i].btexture = texture;
             g.world.switches.buttonlist[i].btimer = time;
             g.world.switches.buttonlist[i].soundorg =
-                SoundOrigin::sector(line.get(&g.world.level).frontsector);
+                SoundOrigin::sector(g.world.level[line].frontsector);
             return;
         }
     }
@@ -49,20 +49,20 @@ pub fn start_button(g: &mut Sim, line: LineRef, w: Bwhere, texture: usize, time:
 }
 pub fn change_switch_texture(g: &mut Sim, line: LineRef, use_again: bool) {
     if !use_again {
-        line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
+        g.world.level[line].special = LineSpecial::NONE;
     }
-    let tex_top = g.world.level.sides[line.get(&g.world.level).side(0)].toptexture;
-    let tex_mid = g.world.level.sides[line.get(&g.world.level).side(0)].midtexture;
-    let tex_bot = g.world.level.sides[line.get(&g.world.level).side(0)].bottomtexture;
+    let tex_top = g.world.level.sides[g.world.level[line].side(0)].toptexture;
+    let tex_mid = g.world.level.sides[g.world.level[line].side(0)].midtexture;
+    let tex_bot = g.world.level.sides[g.world.level[line].side(0)].bottomtexture;
     let mut sound: SfxId = SFX_SWTCHN;
-    if line.get(&g.world.level).special == LineSpecial::S1_EXIT {
+    if g.world.level[line].special == LineSpecial::S1_EXIT {
         sound = SFX_SWTCHX;
     }
     for i in 0..g.world.switches.switchlist.len() {
         if g.world.switches.switchlist[i] == tex_top {
             s_start_sound(g, g.world.switches.buttonlist[0].soundorg, sound);
             {
-                let side = line.get(&g.world.level).side(0);
+                let side = g.world.level[line].side(0);
                 let value = g.world.switches.switchlist[i ^ 1];
                 g.world.level.sides[side].toptexture = value;
             }
@@ -79,7 +79,7 @@ pub fn change_switch_texture(g: &mut Sim, line: LineRef, use_again: bool) {
         } else if g.world.switches.switchlist[i] == tex_mid {
             s_start_sound(g, g.world.switches.buttonlist[0].soundorg, sound);
             {
-                let side = line.get(&g.world.level).side(0);
+                let side = g.world.level[line].side(0);
                 let value = g.world.switches.switchlist[i ^ 1];
                 g.world.level.sides[side].midtexture = value;
             }
@@ -96,7 +96,7 @@ pub fn change_switch_texture(g: &mut Sim, line: LineRef, use_again: bool) {
         } else if g.world.switches.switchlist[i] == tex_bot {
             s_start_sound(g, g.world.switches.buttonlist[0].soundorg, sound);
             {
-                let side = line.get(&g.world.level).side(0);
+                let side = g.world.level[line].side(0);
                 let value = g.world.switches.switchlist[i ^ 1];
                 g.world.level.sides[side].bottomtexture = value;
             }
@@ -116,13 +116,13 @@ pub fn change_switch_texture(g: &mut Sim, line: LineRef, use_again: bool) {
 /// Does what the special of `line` is for when `thing` presses it from `side`; false if it
 /// cannot be used that way.
 pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -> bool {
-    let special = line.get(&g.world.level).special;
+    let special = g.world.level[line].special;
     if side != 0 && special != LineSpecial::W1_SECRET_EXIT {
         return false;
     }
     // monsters only open plain and keyed doors, never secret ones
-    if g.world.thinkers.mobj(thing).player.is_none()
-        && (line.get(&g.world.level).flags.intersects(LineFlags::SECRET)
+    if g.world.thinkers[thing].player.is_none()
+        && (g.world.level[line].flags.intersects(LineFlags::SECRET)
             || !matches!(
                 special,
                 LineSpecial::DR_DOOR

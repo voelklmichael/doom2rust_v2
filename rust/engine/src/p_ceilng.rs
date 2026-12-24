@@ -127,22 +127,21 @@ pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> bool {
             break;
         };
         let sec: SectorRef = found;
-        if !sec.get(&g.world.level).specialdata.is_none() {
+        if !g.world.level[sec].specialdata.is_none() {
             continue;
         }
         rtn = true;
         let ceiling: SpecialRef = add_special::<Ceiling>(g);
-        sec.get_mut(&mut g.world.level).specialdata = ceiling;
+        g.world.level[sec].specialdata = ceiling;
         g.world.thinkers.ceiling_mut(ceiling).sector = sec;
         g.world.thinkers.ceiling_mut(ceiling).crush = false;
 
         match type_0 {
             CeilingKind::FastCrushAndRaise => {
                 g.world.thinkers.ceiling_mut(ceiling).crush = true;
-                g.world.thinkers.ceiling_mut(ceiling).topheight =
-                    sec.get(&g.world.level).ceilingheight;
+                g.world.thinkers.ceiling_mut(ceiling).topheight = g.world.level[sec].ceilingheight;
                 g.world.thinkers.ceiling_mut(ceiling).bottomheight =
-                    sec.get(&g.world.level).floorheight + 8 * FRACUNIT;
+                    g.world.level[sec].floorheight + 8 * FRACUNIT;
                 g.world.thinkers.ceiling_mut(ceiling).direction = Direction::Down;
                 g.world.thinkers.ceiling_mut(ceiling).speed = Fixed(CEILSPEED * 2);
             }
@@ -156,10 +155,9 @@ pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> bool {
                 ) {
                     g.world.thinkers.ceiling_mut(ceiling).crush = true;
                     g.world.thinkers.ceiling_mut(ceiling).topheight =
-                        sec.get(&g.world.level).ceilingheight;
+                        g.world.level[sec].ceilingheight;
                 }
-                g.world.thinkers.ceiling_mut(ceiling).bottomheight =
-                    sec.get(&g.world.level).floorheight;
+                g.world.thinkers.ceiling_mut(ceiling).bottomheight = g.world.level[sec].floorheight;
                 if type_0 != CeilingKind::LowerToFloor {
                     g.world.thinkers.ceiling_mut(ceiling).bottomheight += 8 * FRACUNIT;
                 }
@@ -174,7 +172,7 @@ pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> bool {
             }
         };
 
-        g.world.thinkers.ceiling_mut(ceiling).tag = sec.get(&g.world.level).tag;
+        g.world.thinkers.ceiling_mut(ceiling).tag = g.world.level[sec].tag;
         g.world.thinkers.ceiling_mut(ceiling).type_0 = type_0;
         add_active_ceiling(&mut g.world.ceilings, ceiling);
     }
@@ -192,11 +190,11 @@ pub fn remove_active_ceiling(g: &mut Sim, c: SpecialRef) {
     let mut i: usize = 0;
     while i < MAXCEILINGS {
         if g.world.ceilings.activeceilings[i] == c {
-            (g.world
+            g.world.level[g
+                .world
                 .thinkers
                 .ceiling(g.world.ceilings.activeceilings[i])
-                .sector)
-                .get_mut(&mut g.world.level)
+                .sector]
                 .specialdata = SpecialRef::NONE;
             remove_special(g, c);
             g.world.ceilings.activeceilings[i] = SpecialRef::NONE;
@@ -213,7 +211,7 @@ pub fn activate_in_stasis_ceiling(g: &mut Sim, line: LineRef) {
                 .thinkers
                 .ceiling(g.world.ceilings.activeceilings[i])
                 .tag
-                == line.get(&g.world.level).tag
+                == g.world.level[line].tag
             && g.world
                 .thinkers
                 .ceiling(g.world.ceilings.activeceilings[i])
@@ -244,7 +242,7 @@ pub fn ev_ceiling_crush_stop(g: &mut Sim, line: LineRef) -> bool {
                 .thinkers
                 .ceiling(g.world.ceilings.activeceilings[i])
                 .tag
-                == line.get(&g.world.level).tag
+                == g.world.level[line].tag
             && g.world
                 .thinkers
                 .ceiling(g.world.ceilings.activeceilings[i])

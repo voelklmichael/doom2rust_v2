@@ -316,13 +316,6 @@ impl Thinkers {
         self.mobj_slot(r).is_some()
     }
     /// Safe access to the mobj `r` refers to; panics for none/stale references (C: null dereference).
-    pub fn mobj(&self, r: MobjRef) -> &Mobj {
-        &self.mobjs[self.mobj_slot(r).expect("null mobj reference")].mobj
-    }
-    pub fn mobj_mut(&mut self, r: MobjRef) -> &mut Mobj {
-        let i = self.mobj_slot(r).expect("null mobj reference");
-        &mut self.mobjs[i].mobj
-    }
     /// The live (not removed) mobj at list index `i`, or none for freed slots, removed mobjs and specials.
     pub fn thinker_mobj(&self, i: usize) -> MobjRef {
         match self.thinkers[i].kind {
@@ -371,5 +364,18 @@ impl Thinkers {
             mobj_gen: 0,
             next_serial: 0,
         }
+    }
+}
+
+impl core::ops::Index<MobjRef> for Thinkers {
+    type Output = Mobj;
+    fn index(&self, r: MobjRef) -> &Mobj {
+        &self.mobjs[self.mobj_slot(r).expect("null mobj reference")].mobj
+    }
+}
+impl core::ops::IndexMut<MobjRef> for Thinkers {
+    fn index_mut(&mut self, r: MobjRef) -> &mut Mobj {
+        let i = self.mobj_slot(r).expect("null mobj reference");
+        &mut self.mobjs[i].mobj
     }
 }

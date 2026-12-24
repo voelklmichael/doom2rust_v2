@@ -39,7 +39,7 @@ pub struct Clip {
 impl Clip {
     /// The box of `thing` moved to `(x, y)`, with the heights of the sector there.
     fn new(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> Clip {
-        let mo = g.world.thinkers.mobj(thing);
+        let mo = &g.world.thinkers[thing];
         let (flags, radius) = (mo.flags, mo.radius);
         let mut bbox = [Fixed(0); 4];
         bbox[BOXTOP] = y + radius;
@@ -47,7 +47,7 @@ impl Clip {
         bbox[BOXRIGHT] = x + radius;
         bbox[BOXLEFT] = x - radius;
         let subsector: SubsectorRef = g.world.level.point_in_subsector(x, y);
-        let sector = subsector.get(&g.world.level).sector.get(&g.world.level);
+        let sector = &g.world.level[g.world.level[subsector].sector];
         let (floorz, ceilingz) = (sector.floorheight, sector.ceilingheight);
         g.world.level.validcount += 1;
         Clip {
@@ -75,26 +75,22 @@ pub struct Move {
 }
 
 fn stomp_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
-    if !g
-        .world
-        .thinkers
-        .mobj(thing)
+    if !g.world.thinkers[thing]
         .flags
         .intersects(MobjFlags::SHOOTABLE)
     {
         return true;
     }
-    let blockdist: Fixed =
-        g.world.thinkers.mobj(thing).radius + g.world.thinkers.mobj(clip.thing).radius;
-    if (g.world.thinkers.mobj(thing).x - clip.x).wrapping_abs() >= blockdist
-        || (g.world.thinkers.mobj(thing).y - clip.y).wrapping_abs() >= blockdist
+    let blockdist: Fixed = g.world.thinkers[thing].radius + g.world.thinkers[clip.thing].radius;
+    if (g.world.thinkers[thing].x - clip.x).wrapping_abs() >= blockdist
+        || (g.world.thinkers[thing].y - clip.y).wrapping_abs() >= blockdist
     {
         return true;
     }
     if thing == clip.thing {
         return true;
     }
-    if g.world.thinkers.mobj(clip.thing).player.is_none() && g.rules.gamemap != 30 {
+    if g.world.thinkers[clip.thing].player.is_none() && g.rules.gamemap != 30 {
         return false;
     }
     damage_mobj(g, thing, clip.thing, clip.thing, 10000);
@@ -115,42 +111,36 @@ pub fn teleport_move(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> bool {
         }
     }
     unset_thing_position(g, thing);
-    g.world.thinkers.mobj_mut(thing).floorz = clip.floorz;
-    g.world.thinkers.mobj_mut(thing).ceilingz = clip.ceilingz;
-    g.world.thinkers.mobj_mut(thing).x = x;
-    g.world.thinkers.mobj_mut(thing).y = y;
+    g.world.thinkers[thing].floorz = clip.floorz;
+    g.world.thinkers[thing].ceilingz = clip.ceilingz;
+    g.world.thinkers[thing].x = x;
+    g.world.thinkers[thing].y = y;
     set_thing_position(g, thing);
     true
 }
 fn check_line(g: &mut Sim, clip: &mut Clip, ld: LineRef) -> bool {
-    if clip.bbox[BOXRIGHT] <= ld.get(&g.world.level).bbox[BOXLEFT]
-        || clip.bbox[BOXLEFT] >= ld.get(&g.world.level).bbox[BOXRIGHT]
-        || clip.bbox[BOXTOP] <= ld.get(&g.world.level).bbox[BOXBOTTOM]
-        || clip.bbox[BOXBOTTOM] >= ld.get(&g.world.level).bbox[BOXTOP]
+    if clip.bbox[BOXRIGHT] <= g.world.level[ld].bbox[BOXLEFT]
+        || clip.bbox[BOXLEFT] >= g.world.level[ld].bbox[BOXRIGHT]
+        || clip.bbox[BOXTOP] <= g.world.level[ld].bbox[BOXBOTTOM]
+        || clip.bbox[BOXBOTTOM] >= g.world.level[ld].bbox[BOXTOP]
     {
         return true;
     }
     if g.world.level.box_on_line_side(&clip.bbox, ld) != -1 {
         return true;
     }
-    if ld.get(&g.world.level).backsector.is_none() {
+    if g.world.level[ld].backsector.is_none() {
         return false;
     }
-    if !g
-        .world
-        .thinkers
-        .mobj(clip.thing)
+    if !g.world.thinkers[clip.thing]
         .flags
         .intersects(MobjFlags::MISSILE)
     {
-        if ld.get(&g.world.level).flags.intersects(LineFlags::BLOCKING) {
+        if g.world.level[ld].flags.intersects(LineFlags::BLOCKING) {
             return false;
         }
-        if g.world.thinkers.mobj(clip.thing).player.is_none()
-            && ld
-                .get(&g.world.level)
-                .flags
-                .intersects(LineFlags::BLOCKMONSTERS)
+        if g.world.thinkers[clip.thing].player.is_none()
+            && g.world.level[ld].flags.intersects(LineFlags::BLOCKMONSTERS)
         {
             return false;
         }
@@ -166,7 +156,7 @@ fn check_line(g: &mut Sim, clip: &mut Clip, ld: LineRef) -> bool {
     if open.lowfloor < clip.dropoffz {
         clip.dropoffz = open.lowfloor;
     }
-    if ld.get(&g.world.level).special != LineSpecial::NONE {
+    if g.world.level[ld].special != LineSpecial::NONE {
         clip.spechit[clip.numspechit as usize] = ld;
         clip.numspechit += 1;
         if clip.numspechit > MAXSPECIALCROSS_ORIGINAL {
@@ -177,147 +167,94 @@ fn check_line(g: &mut Sim, clip: &mut Clip, ld: LineRef) -> bool {
 }
 fn check_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
     let damage: i32;
-    if !g
-        .world
-        .thinkers
-        .mobj(thing)
+    if !g.world.thinkers[thing]
         .flags
         .intersects(MobjFlags::SOLID | MobjFlags::SPECIAL | MobjFlags::SHOOTABLE)
     {
         return true;
     }
-    let blockdist: Fixed =
-        g.world.thinkers.mobj(thing).radius + g.world.thinkers.mobj(clip.thing).radius;
-    if (g.world.thinkers.mobj(thing).x - clip.x).wrapping_abs() >= blockdist
-        || (g.world.thinkers.mobj(thing).y - clip.y).wrapping_abs() >= blockdist
+    let blockdist: Fixed = g.world.thinkers[thing].radius + g.world.thinkers[clip.thing].radius;
+    if (g.world.thinkers[thing].x - clip.x).wrapping_abs() >= blockdist
+        || (g.world.thinkers[thing].y - clip.y).wrapping_abs() >= blockdist
     {
         return true;
     }
     if thing == clip.thing {
         return true;
     }
-    if g.world
-        .thinkers
-        .mobj(clip.thing)
+    if g.world.thinkers[clip.thing]
         .flags
         .intersects(MobjFlags::SKULLFLY)
     {
-        damage = (p_random(g) % 8 + 1) * g.world.thinkers.mobj(clip.thing).info.get(g.info).damage;
+        damage = (p_random(g) % 8 + 1) * g.info[g.world.thinkers[clip.thing].info].damage;
         damage_mobj(g, thing, clip.thing, clip.thing, damage);
-        g.world
-            .thinkers
-            .mobj_mut(clip.thing)
+        g.world.thinkers[clip.thing]
             .flags
             .remove(MobjFlags::SKULLFLY);
-        g.world.thinkers.mobj_mut(clip.thing).momz = Fixed(0);
-        g.world.thinkers.mobj_mut(clip.thing).momy = g.world.thinkers.mobj(clip.thing).momz;
-        g.world.thinkers.mobj_mut(clip.thing).momx = g.world.thinkers.mobj(clip.thing).momy;
+        g.world.thinkers[clip.thing].momz = Fixed(0);
+        g.world.thinkers[clip.thing].momy = g.world.thinkers[clip.thing].momz;
+        g.world.thinkers[clip.thing].momx = g.world.thinkers[clip.thing].momy;
         set_mobj_state(
             g,
             clip.thing,
-            g.world
-                .thinkers
-                .mobj(clip.thing)
-                .info
-                .get(g.info)
-                .spawnstate,
+            g.info[g.world.thinkers[clip.thing].info].spawnstate,
         );
         return false;
     }
-    if g.world
-        .thinkers
-        .mobj(clip.thing)
+    if g.world.thinkers[clip.thing]
         .flags
         .intersects(MobjFlags::MISSILE)
     {
-        if g.world.thinkers.mobj(clip.thing).z
-            > g.world.thinkers.mobj(thing).z + g.world.thinkers.mobj(thing).height
+        if g.world.thinkers[clip.thing].z
+            > g.world.thinkers[thing].z + g.world.thinkers[thing].height
         {
             return true;
         }
-        if g.world.thinkers.mobj(clip.thing).z + g.world.thinkers.mobj(clip.thing).height
-            < g.world.thinkers.mobj(thing).z
+        if g.world.thinkers[clip.thing].z + g.world.thinkers[clip.thing].height
+            < g.world.thinkers[thing].z
         {
             return true;
         }
-        if !!g
-            .world
-            .thinkers
-            .alive(g.world.thinkers.mobj(clip.thing).target)
-            && (g
-                .world
-                .thinkers
-                .mobj(g.world.thinkers.mobj(clip.thing).target)
-                .type_0
-                == g.world.thinkers.mobj(thing).type_0
-                || g.world
-                    .thinkers
-                    .mobj(g.world.thinkers.mobj(clip.thing).target)
-                    .type_0
-                    == MobjKind::Knight
-                    && g.world.thinkers.mobj(thing).type_0 == MobjKind::Bruiser
-                || g.world
-                    .thinkers
-                    .mobj(g.world.thinkers.mobj(clip.thing).target)
-                    .type_0
+        if !!g.world.thinkers.alive(g.world.thinkers[clip.thing].target)
+            && (g.world.thinkers[g.world.thinkers[clip.thing].target].type_0
+                == g.world.thinkers[thing].type_0
+                || g.world.thinkers[g.world.thinkers[clip.thing].target].type_0 == MobjKind::Knight
+                    && g.world.thinkers[thing].type_0 == MobjKind::Bruiser
+                || g.world.thinkers[g.world.thinkers[clip.thing].target].type_0
                     == MobjKind::Bruiser
-                    && g.world.thinkers.mobj(thing).type_0 == MobjKind::Knight)
+                    && g.world.thinkers[thing].type_0 == MobjKind::Knight)
         {
-            if thing == g.world.thinkers.mobj(clip.thing).target {
+            if thing == g.world.thinkers[clip.thing].target {
                 return true;
             }
-            if g.world.thinkers.mobj(thing).type_0 != MobjKind::Player
-                && DEH_SPECIES_INFIGHTING == 0
-            {
+            if g.world.thinkers[thing].type_0 != MobjKind::Player && DEH_SPECIES_INFIGHTING == 0 {
                 return false;
             }
         }
-        if !g
-            .world
-            .thinkers
-            .mobj(thing)
+        if !g.world.thinkers[thing]
             .flags
             .intersects(MobjFlags::SHOOTABLE)
         {
-            return !g
-                .world
-                .thinkers
-                .mobj(thing)
-                .flags
-                .intersects(MobjFlags::SOLID);
+            return !g.world.thinkers[thing].flags.intersects(MobjFlags::SOLID);
         }
-        damage = (p_random(g) % 8 + 1) * g.world.thinkers.mobj(clip.thing).info.get(g.info).damage;
+        damage = (p_random(g) % 8 + 1) * g.info[g.world.thinkers[clip.thing].info].damage;
         damage_mobj(
             g,
             thing,
             clip.thing,
-            g.world.thinkers.mobj(clip.thing).target,
+            g.world.thinkers[clip.thing].target,
             damage,
         );
         return false;
     }
-    if g.world
-        .thinkers
-        .mobj(thing)
-        .flags
-        .intersects(MobjFlags::SPECIAL)
-    {
-        let solid: bool = g
-            .world
-            .thinkers
-            .mobj(thing)
-            .flags
-            .intersects(MobjFlags::SOLID);
+    if g.world.thinkers[thing].flags.intersects(MobjFlags::SPECIAL) {
+        let solid: bool = g.world.thinkers[thing].flags.intersects(MobjFlags::SOLID);
         if clip.flags.intersects(MobjFlags::PICKUP) {
             touch_special_thing(g, thing, clip.thing);
         }
         return !solid;
     }
-    !g.world
-        .thinkers
-        .mobj(thing)
-        .flags
-        .intersects(MobjFlags::SOLID)
+    !g.world.thinkers[thing].flags.intersects(MobjFlags::SOLID)
 }
 /// Whether `thing` fits at `(x, y)`, and what it would stand on and touch there.
 pub fn check_position(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> (bool, Clip) {
@@ -378,41 +315,26 @@ pub fn try_move(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> Move {
     if !fits {
         stop!(false);
     }
-    if !g
-        .world
-        .thinkers
-        .mobj(thing)
-        .flags
-        .intersects(MobjFlags::NOCLIP)
-    {
-        if clip.ceilingz - clip.floorz < g.world.thinkers.mobj(thing).height {
+    if !g.world.thinkers[thing].flags.intersects(MobjFlags::NOCLIP) {
+        if clip.ceilingz - clip.floorz < g.world.thinkers[thing].height {
             stop!(false);
         }
         floatok = true;
-        if !g
-            .world
-            .thinkers
-            .mobj(thing)
+        if !g.world.thinkers[thing]
             .flags
             .intersects(MobjFlags::TELEPORT)
-            && clip.ceilingz - g.world.thinkers.mobj(thing).z < g.world.thinkers.mobj(thing).height
+            && clip.ceilingz - g.world.thinkers[thing].z < g.world.thinkers[thing].height
         {
             stop!(false);
         }
-        if !g
-            .world
-            .thinkers
-            .mobj(thing)
+        if !g.world.thinkers[thing]
             .flags
             .intersects(MobjFlags::TELEPORT)
-            && clip.floorz - g.world.thinkers.mobj(thing).z > 24 * FRACUNIT
+            && clip.floorz - g.world.thinkers[thing].z > 24 * FRACUNIT
         {
             stop!(false);
         }
-        if !g
-            .world
-            .thinkers
-            .mobj(thing)
+        if !g.world.thinkers[thing]
             .flags
             .intersects(MobjFlags::DROPOFF | MobjFlags::FLOAT)
             && clip.floorz - clip.dropoffz > 24 * FRACUNIT
@@ -421,17 +343,14 @@ pub fn try_move(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> Move {
         }
     }
     unset_thing_position(g, thing);
-    let oldx: Fixed = g.world.thinkers.mobj(thing).x;
-    let oldy: Fixed = g.world.thinkers.mobj(thing).y;
-    g.world.thinkers.mobj_mut(thing).floorz = clip.floorz;
-    g.world.thinkers.mobj_mut(thing).ceilingz = clip.ceilingz;
-    g.world.thinkers.mobj_mut(thing).x = x;
-    g.world.thinkers.mobj_mut(thing).y = y;
+    let oldx: Fixed = g.world.thinkers[thing].x;
+    let oldy: Fixed = g.world.thinkers[thing].y;
+    g.world.thinkers[thing].floorz = clip.floorz;
+    g.world.thinkers[thing].ceilingz = clip.ceilingz;
+    g.world.thinkers[thing].x = x;
+    g.world.thinkers[thing].y = y;
     set_thing_position(g, thing);
-    if !g
-        .world
-        .thinkers
-        .mobj(thing)
+    if !g.world.thinkers[thing]
         .flags
         .intersects(MobjFlags::TELEPORT | MobjFlags::NOCLIP)
     {
@@ -441,12 +360,12 @@ pub fn try_move(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> Move {
             clip.numspechit -= 1;
             let ld: LineRef = clip.spechit[clip.numspechit as usize];
             let side: i32 = g.world.level.point_on_line_side(
-                g.world.thinkers.mobj(thing).x,
-                g.world.thinkers.mobj(thing).y,
+                g.world.thinkers[thing].x,
+                g.world.thinkers[thing].y,
                 ld,
             );
             let oldside: i32 = g.world.level.point_on_line_side(oldx, oldy, ld);
-            if side != oldside && ld.get(&g.world.level).special != LineSpecial::NONE {
+            if side != oldside && g.world.level[ld].special != LineSpecial::NONE {
                 cross_special_line(g, ld.0 as i32, oldside, thing);
             }
         }
@@ -454,25 +373,25 @@ pub fn try_move(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> Move {
     stop!(true)
 }
 pub fn thing_height_clip(g: &mut Sim, thing: MobjRef) -> bool {
-    let onfloor: bool = g.world.thinkers.mobj(thing).z == g.world.thinkers.mobj(thing).floorz;
+    let onfloor: bool = g.world.thinkers[thing].z == g.world.thinkers[thing].floorz;
     let (_, clip) = check_position(
         g,
         thing,
-        g.world.thinkers.mobj(thing).x,
-        g.world.thinkers.mobj(thing).y,
+        g.world.thinkers[thing].x,
+        g.world.thinkers[thing].y,
     );
-    g.world.thinkers.mobj_mut(thing).floorz = clip.floorz;
-    g.world.thinkers.mobj_mut(thing).ceilingz = clip.ceilingz;
+    g.world.thinkers[thing].floorz = clip.floorz;
+    g.world.thinkers[thing].ceilingz = clip.ceilingz;
     if onfloor {
-        g.world.thinkers.mobj_mut(thing).z = g.world.thinkers.mobj(thing).floorz;
-    } else if g.world.thinkers.mobj(thing).z + g.world.thinkers.mobj(thing).height
-        > g.world.thinkers.mobj(thing).ceilingz
+        g.world.thinkers[thing].z = g.world.thinkers[thing].floorz;
+    } else if g.world.thinkers[thing].z + g.world.thinkers[thing].height
+        > g.world.thinkers[thing].ceilingz
     {
-        g.world.thinkers.mobj_mut(thing).z =
-            g.world.thinkers.mobj(thing).ceilingz - g.world.thinkers.mobj(thing).height;
+        g.world.thinkers[thing].z =
+            g.world.thinkers[thing].ceilingz - g.world.thinkers[thing].height;
     }
-    g.world.thinkers.mobj(thing).ceilingz - g.world.thinkers.mobj(thing).floorz
-        >= g.world.thinkers.mobj(thing).height
+    g.world.thinkers[thing].ceilingz - g.world.thinkers[thing].floorz
+        >= g.world.thinkers[thing].height
 }
 /// One attempt to slide a blocked mobj along the wall it hit.
 struct SlideMove {
@@ -488,24 +407,24 @@ impl SlideMove {
     fn hit_slide_line(&mut self, g: &mut Sim) {
         let ld = self.best_line;
 
-        if ld.get(&g.world.level).slopetype == Slopetype::Horizontal {
+        if g.world.level[ld].slopetype == Slopetype::Horizontal {
             self.move_y = Fixed(0);
             return;
         }
-        if ld.get(&g.world.level).slopetype == Slopetype::Vertical {
+        if g.world.level[ld].slopetype == Slopetype::Vertical {
             self.move_x = Fixed(0);
             return;
         }
         let side: i32 = g.world.level.point_on_line_side(
-            g.world.thinkers.mobj(self.mo).x,
-            g.world.thinkers.mobj(self.mo).y,
+            g.world.thinkers[self.mo].x,
+            g.world.thinkers[self.mo].y,
             ld,
         );
         let mut lineangle: Angle = point_to_angle2(
             Fixed(0),
             Fixed(0),
-            ld.get(&g.world.level).dx,
-            ld.get(&g.world.level).dy,
+            g.world.level[ld].dx,
+            g.world.level[ld].dy,
         );
         if side == 1 {
             lineangle = lineangle.wrapping_add(ANG180);
@@ -526,10 +445,10 @@ impl SlideMove {
             panic!("PTR_SlideTraverse: not a line?");
         }
         let li: LineRef = in_0.d.line;
-        if !li.get(&g.world.level).flags.intersects(LineFlags::TWOSIDED) {
+        if !g.world.level[li].flags.intersects(LineFlags::TWOSIDED) {
             if g.world.level.point_on_line_side(
-                g.world.thinkers.mobj(self.mo).x,
-                g.world.thinkers.mobj(self.mo).y,
+                g.world.thinkers[self.mo].x,
+                g.world.thinkers[self.mo].y,
                 li,
             ) != 0
             {
@@ -537,10 +456,9 @@ impl SlideMove {
             }
         } else {
             let open = g.world.level.line_opening(&mut g.world.traversal, li);
-            if (open.range >= g.world.thinkers.mobj(self.mo).height)
-                && (open.top - g.world.thinkers.mobj(self.mo).z
-                    >= g.world.thinkers.mobj(self.mo).height)
-                && (open.bottom - g.world.thinkers.mobj(self.mo).z <= 24 * FRACUNIT)
+            if (open.range >= g.world.thinkers[self.mo].height)
+                && (open.top - g.world.thinkers[self.mo].z >= g.world.thinkers[self.mo].height)
+                && (open.bottom - g.world.thinkers[self.mo].z <= 24 * FRACUNIT)
             {
                 return true;
             }
@@ -570,27 +488,27 @@ pub fn slide_move(g: &mut Sim, mo: MobjRef) {
         if hitcount == 3 {
             break;
         }
-        if g.world.thinkers.mobj(mo).momx > Fixed(0) {
-            leadx = g.world.thinkers.mobj(mo).x + g.world.thinkers.mobj(mo).radius;
-            trailx = g.world.thinkers.mobj(mo).x - g.world.thinkers.mobj(mo).radius;
+        if g.world.thinkers[mo].momx > Fixed(0) {
+            leadx = g.world.thinkers[mo].x + g.world.thinkers[mo].radius;
+            trailx = g.world.thinkers[mo].x - g.world.thinkers[mo].radius;
         } else {
-            leadx = g.world.thinkers.mobj(mo).x - g.world.thinkers.mobj(mo).radius;
-            trailx = g.world.thinkers.mobj(mo).x + g.world.thinkers.mobj(mo).radius;
+            leadx = g.world.thinkers[mo].x - g.world.thinkers[mo].radius;
+            trailx = g.world.thinkers[mo].x + g.world.thinkers[mo].radius;
         }
-        if g.world.thinkers.mobj(mo).momy > Fixed(0) {
-            leady = g.world.thinkers.mobj(mo).y + g.world.thinkers.mobj(mo).radius;
-            traily = g.world.thinkers.mobj(mo).y - g.world.thinkers.mobj(mo).radius;
+        if g.world.thinkers[mo].momy > Fixed(0) {
+            leady = g.world.thinkers[mo].y + g.world.thinkers[mo].radius;
+            traily = g.world.thinkers[mo].y - g.world.thinkers[mo].radius;
         } else {
-            leady = g.world.thinkers.mobj(mo).y - g.world.thinkers.mobj(mo).radius;
-            traily = g.world.thinkers.mobj(mo).y + g.world.thinkers.mobj(mo).radius;
+            leady = g.world.thinkers[mo].y - g.world.thinkers[mo].radius;
+            traily = g.world.thinkers[mo].y + g.world.thinkers[mo].radius;
         }
         slide.best_frac = FRACUNIT + Fixed(1);
         path_traverse(
             g,
             leadx,
             leady,
-            leadx + g.world.thinkers.mobj(mo).momx,
-            leady + g.world.thinkers.mobj(mo).momy,
+            leadx + g.world.thinkers[mo].momx,
+            leady + g.world.thinkers[mo].momy,
             PathFlags::ADDLINES,
             |g, ic| slide.traverse(g, ic),
         );
@@ -598,8 +516,8 @@ pub fn slide_move(g: &mut Sim, mo: MobjRef) {
             g,
             trailx,
             leady,
-            trailx + g.world.thinkers.mobj(mo).momx,
-            leady + g.world.thinkers.mobj(mo).momy,
+            trailx + g.world.thinkers[mo].momx,
+            leady + g.world.thinkers[mo].momy,
             PathFlags::ADDLINES,
             |g, ic| slide.traverse(g, ic),
         );
@@ -607,8 +525,8 @@ pub fn slide_move(g: &mut Sim, mo: MobjRef) {
             g,
             leadx,
             traily,
-            leadx + g.world.thinkers.mobj(mo).momx,
-            traily + g.world.thinkers.mobj(mo).momy,
+            leadx + g.world.thinkers[mo].momx,
+            traily + g.world.thinkers[mo].momy,
             PathFlags::ADDLINES,
             |g, ic| slide.traverse(g, ic),
         );
@@ -617,13 +535,13 @@ pub fn slide_move(g: &mut Sim, mo: MobjRef) {
         }
         slide.best_frac -= Fixed(0x800_i32);
         if slide.best_frac > Fixed(0) {
-            let newx: Fixed = g.world.thinkers.mobj(mo).momx * slide.best_frac;
-            let newy: Fixed = g.world.thinkers.mobj(mo).momy * slide.best_frac;
+            let newx: Fixed = g.world.thinkers[mo].momx * slide.best_frac;
+            let newy: Fixed = g.world.thinkers[mo].momy * slide.best_frac;
             if !try_move(
                 g,
                 mo,
-                g.world.thinkers.mobj(mo).x + newx,
-                g.world.thinkers.mobj(mo).y + newy,
+                g.world.thinkers[mo].x + newx,
+                g.world.thinkers[mo].y + newy,
             )
             .moved
             {
@@ -637,14 +555,14 @@ pub fn slide_move(g: &mut Sim, mo: MobjRef) {
         if slide.best_frac <= Fixed(0) {
             return;
         }
-        slide.move_x = g.world.thinkers.mobj(mo).momx * slide.best_frac;
-        slide.move_y = g.world.thinkers.mobj(mo).momy * slide.best_frac;
+        slide.move_x = g.world.thinkers[mo].momx * slide.best_frac;
+        slide.move_y = g.world.thinkers[mo].momy * slide.best_frac;
         slide.hit_slide_line(g);
-        g.world.thinkers.mobj_mut(mo).momx = slide.move_x;
-        g.world.thinkers.mobj_mut(mo).momy = slide.move_y;
+        g.world.thinkers[mo].momx = slide.move_x;
+        g.world.thinkers[mo].momy = slide.move_y;
         let (new_x, new_y) = (
-            g.world.thinkers.mobj(mo).x + slide.move_x,
-            g.world.thinkers.mobj(mo).y + slide.move_y,
+            g.world.thinkers[mo].x + slide.move_x,
+            g.world.thinkers[mo].y + slide.move_y,
         );
         if !try_move(g, mo, new_x, new_y).moved {
             continue;
@@ -654,16 +572,16 @@ pub fn slide_move(g: &mut Sim, mo: MobjRef) {
     if !try_move(
         g,
         mo,
-        g.world.thinkers.mobj(mo).x,
-        g.world.thinkers.mobj(mo).y + g.world.thinkers.mobj(mo).momy,
+        g.world.thinkers[mo].x,
+        g.world.thinkers[mo].y + g.world.thinkers[mo].momy,
     )
     .moved
     {
         try_move(
             g,
             mo,
-            g.world.thinkers.mobj(mo).x + g.world.thinkers.mobj(mo).momx,
-            g.world.thinkers.mobj(mo).y,
+            g.world.thinkers[mo].x + g.world.thinkers[mo].momx,
+            g.world.thinkers[mo].y,
         );
     }
 }
@@ -690,7 +608,7 @@ impl Aim {
     fn traverse(&mut self, g: &mut Sim, in_0: Intercept) -> bool {
         if in_0.isaline {
             let li = in_0.d.line;
-            if !li.get(&g.world.level).flags.intersects(LineFlags::TWOSIDED) {
+            if !g.world.level[li].flags.intersects(LineFlags::TWOSIDED) {
                 return false;
             }
             let open = g.world.level.line_opening(&mut g.world.traversal, li);
@@ -698,11 +616,11 @@ impl Aim {
                 return false;
             }
             let dist = self.range * in_0.frac;
-            let line = li.get(&g.world.level);
+            let line = &g.world.level[li];
             let sectors = (!line.backsector.is_none()).then(|| {
                 (
-                    line.frontsector.get(&g.world.level),
-                    line.backsector.get(&g.world.level),
+                    &g.world.level[line.frontsector],
+                    &g.world.level[line.backsector],
                 )
             });
             if sectors.is_none_or(|(front, back)| front.floorheight != back.floorheight) {
@@ -717,7 +635,7 @@ impl Aim {
         if th == self.shooter {
             return true;
         }
-        let thing = g.world.thinkers.mobj(th);
+        let thing = &g.world.thinkers[th];
         if !thing.flags.intersects(MobjFlags::SHOOTABLE) {
             return true;
         }
@@ -761,11 +679,11 @@ impl Shot {
     fn blocked_by(&self, g: &mut Sim, li: LineRef, frac: Fixed) -> bool {
         let open = g.world.level.line_opening(&mut g.world.traversal, li);
         let dist = self.range * frac;
-        let line = li.get(&g.world.level);
+        let line = &g.world.level[li];
         let sectors = (!line.backsector.is_none()).then(|| {
             (
-                line.frontsector.get(&g.world.level),
-                line.backsector.get(&g.world.level),
+                &g.world.level[line.frontsector],
+                &g.world.level[line.backsector],
             )
         });
         sectors.is_none_or(|(front, back)| front.floorheight != back.floorheight)
@@ -778,25 +696,25 @@ impl Shot {
     fn traverse(&mut self, g: &mut Sim, in_0: Intercept) -> bool {
         if in_0.isaline {
             let li = in_0.d.line;
-            if li.get(&g.world.level).special != LineSpecial::NONE {
+            if g.world.level[li].special != LineSpecial::NONE {
                 shoot_special_line(g, self.shooter, li);
             }
-            if li.get(&g.world.level).flags.intersects(LineFlags::TWOSIDED)
+            if g.world.level[li].flags.intersects(LineFlags::TWOSIDED)
                 && !self.blocked_by(g, li, in_0.frac)
             {
                 return true;
             }
             let frac = in_0.frac - ((Fixed(4) * FRACUNIT.0) / self.range);
             let (x, y, z) = self.point(g, frac);
-            let line = li.get(&g.world.level);
-            let front = line.frontsector.get(&g.world.level);
+            let line = &g.world.level[li];
+            let front = &g.world.level[line.frontsector];
             if front.ceilingpic == g.sky.skyflatnum {
                 // no puffs on the sky
                 if z > front.ceilingheight {
                     return false;
                 }
                 if !line.backsector.is_none()
-                    && line.backsector.get(&g.world.level).ceilingpic == g.sky.skyflatnum
+                    && g.world.level[line.backsector].ceilingpic == g.sky.skyflatnum
                 {
                     return false;
                 }
@@ -808,7 +726,7 @@ impl Shot {
         if th == self.shooter {
             return true;
         }
-        let thing = g.world.thinkers.mobj(th);
+        let thing = &g.world.thinkers[th];
         if !thing.flags.intersects(MobjFlags::SHOOTABLE) {
             return true;
         }
@@ -838,7 +756,7 @@ impl Shot {
 #[allow(deprecated)]
 pub fn aim_line_attack(g: &mut Sim, t1: MobjRef, angle: Angle, distance: Fixed) -> AimTarget {
     let t1 = subst_null_mobj(g, t1);
-    let mo = g.world.thinkers.mobj(t1);
+    let mo = &g.world.thinkers[t1];
     let (x, y) = (mo.x, mo.y);
     let mut aim = Aim {
         shooter: t1,
@@ -879,7 +797,7 @@ pub fn line_attack(
     slope: Fixed,
     damage: i32,
 ) {
-    let mo = g.world.thinkers.mobj(t1);
+    let mo = &g.world.thinkers[t1];
     let (x, y) = (mo.x, mo.y);
     let mut shot = Shot {
         shooter: t1,
@@ -902,7 +820,7 @@ pub fn line_attack(
     );
 }
 fn use_traverse(g: &mut Sim, usething: MobjRef, in_0: Intercept) -> bool {
-    if in_0.d.line.get(&g.world.level).special == LineSpecial::NONE {
+    if g.world.level[in_0.d.line].special == LineSpecial::NONE {
         let open = g
             .world
             .level
@@ -915,8 +833,8 @@ fn use_traverse(g: &mut Sim, usething: MobjRef, in_0: Intercept) -> bool {
     }
     let mut side: i32 = 0;
     if g.world.level.point_on_line_side(
-        g.world.thinkers.mobj(usething).x,
-        g.world.thinkers.mobj(usething).y,
+        g.world.thinkers[usething].x,
+        g.world.thinkers[usething].y,
         in_0.d.line,
     ) == 1
     {
@@ -926,10 +844,10 @@ fn use_traverse(g: &mut Sim, usething: MobjRef, in_0: Intercept) -> bool {
     false
 }
 pub fn use_lines(g: &mut Sim, player: PlayerRef) {
-    let usething = player.get(&g.world.roster).mo;
-    let angle: Angle = g.world.thinkers.mobj(player.get(&g.world.roster).mo).angle;
-    let x1: Fixed = g.world.thinkers.mobj(player.get(&g.world.roster).mo).x;
-    let y1: Fixed = g.world.thinkers.mobj(player.get(&g.world.roster).mo).y;
+    let usething = g.world.roster[player].mo;
+    let angle: Angle = g.world.thinkers[g.world.roster[player].mo].angle;
+    let x1: Fixed = g.world.thinkers[g.world.roster[player].mo].x;
+    let y1: Fixed = g.world.thinkers[g.world.roster[player].mo].y;
     let x2: Fixed = x1 + (USERANGE >> FRACBITS) * angle.cos();
     let y2: Fixed = y1 + (USERANGE >> FRACBITS) * angle.sin();
     path_traverse(g, x1, y1, x2, y2, PathFlags::ADDLINES, |g, ic| {
@@ -944,24 +862,21 @@ fn radius_attack_thing(
     source: MobjRef,
     damage: i32,
 ) -> bool {
-    if !g
-        .world
-        .thinkers
-        .mobj(thing)
+    if !g.world.thinkers[thing]
         .flags
         .intersects(MobjFlags::SHOOTABLE)
     {
         return true;
     }
-    if g.world.thinkers.mobj(thing).type_0 == MobjKind::Cyborg
-        || g.world.thinkers.mobj(thing).type_0 == MobjKind::Spider
+    if g.world.thinkers[thing].type_0 == MobjKind::Cyborg
+        || g.world.thinkers[thing].type_0 == MobjKind::Spider
     {
         return true;
     }
-    let dx: Fixed = (g.world.thinkers.mobj(thing).x - g.world.thinkers.mobj(spot).x).wrapping_abs();
-    let dy: Fixed = (g.world.thinkers.mobj(thing).y - g.world.thinkers.mobj(spot).y).wrapping_abs();
+    let dx: Fixed = (g.world.thinkers[thing].x - g.world.thinkers[spot].x).wrapping_abs();
+    let dy: Fixed = (g.world.thinkers[thing].y - g.world.thinkers[spot].y).wrapping_abs();
     let mut dist: Fixed = if dx > dy { dx } else { dy };
-    dist = Fixed((dist - g.world.thinkers.mobj(thing).radius) >> FRACBITS);
+    dist = Fixed((dist - g.world.thinkers[thing].radius) >> FRACBITS);
     if dist < Fixed(0) {
         dist = Fixed(0);
     }
@@ -975,10 +890,10 @@ fn radius_attack_thing(
 }
 pub fn radius_attack(g: &mut Sim, spot: MobjRef, source: MobjRef, damage: i32) {
     let dist: Fixed = Fixed((damage + 32 * FRACUNIT.0) << FRACBITS);
-    let yh: i32 = (g.world.thinkers.mobj(spot).y + dist - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
-    let yl: i32 = (g.world.thinkers.mobj(spot).y - dist - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
-    let xh: i32 = (g.world.thinkers.mobj(spot).x + dist - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
-    let xl: i32 = (g.world.thinkers.mobj(spot).x - dist - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
+    let yh: i32 = (g.world.thinkers[spot].y + dist - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
+    let yl: i32 = (g.world.thinkers[spot].y - dist - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
+    let xh: i32 = (g.world.thinkers[spot].x + dist - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
+    let xl: i32 = (g.world.thinkers[spot].x - dist - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
     for y in yl..=yh {
         for x in xl..=xh {
             block_things_iterator(g, x, y, |g, thing| {
@@ -991,30 +906,18 @@ pub fn visit_change_sector(g: &mut Sim, thing: MobjRef) -> bool {
     if thing_height_clip(g, thing) {
         return true;
     }
-    if g.world.thinkers.mobj(thing).health <= 0 {
+    if g.world.thinkers[thing].health <= 0 {
         set_mobj_state(g, thing, S_GIBS);
-        g.world
-            .thinkers
-            .mobj_mut(thing)
-            .flags
-            .remove(MobjFlags::SOLID);
-        g.world.thinkers.mobj_mut(thing).height = Fixed(0);
-        g.world.thinkers.mobj_mut(thing).radius = Fixed(0);
+        g.world.thinkers[thing].flags.remove(MobjFlags::SOLID);
+        g.world.thinkers[thing].height = Fixed(0);
+        g.world.thinkers[thing].radius = Fixed(0);
         return true;
     }
-    if g.world
-        .thinkers
-        .mobj(thing)
-        .flags
-        .intersects(MobjFlags::DROPPED)
-    {
+    if g.world.thinkers[thing].flags.intersects(MobjFlags::DROPPED) {
         remove_mobj(g, thing);
         return true;
     }
-    if !g
-        .world
-        .thinkers
-        .mobj(thing)
+    if !g.world.thinkers[thing]
         .flags
         .intersects(MobjFlags::SHOOTABLE)
     {
@@ -1025,24 +928,21 @@ pub fn visit_change_sector(g: &mut Sim, thing: MobjRef) -> bool {
         damage_mobj(g, thing, MobjRef::NONE, MobjRef::NONE, 10);
         let mo: MobjRef = spawn_mobj(
             g,
-            g.world.thinkers.mobj(thing).x,
-            g.world.thinkers.mobj(thing).y,
-            g.world.thinkers.mobj(thing).z + g.world.thinkers.mobj(thing).height / 2,
+            g.world.thinkers[thing].x,
+            g.world.thinkers[thing].y,
+            g.world.thinkers[thing].z + g.world.thinkers[thing].height / 2,
             MobjKind::Blood,
         );
-        g.world.thinkers.mobj_mut(mo).momx = Fixed((p_random(g) - p_random(g)) << 12);
-        g.world.thinkers.mobj_mut(mo).momy = Fixed((p_random(g) - p_random(g)) << 12);
+        g.world.thinkers[mo].momx = Fixed((p_random(g) - p_random(g)) << 12);
+        g.world.thinkers[mo].momy = Fixed((p_random(g) - p_random(g)) << 12);
     }
     true
 }
 pub fn p_change_sector(g: &mut Sim, sector: SectorRef, crunch: bool) -> bool {
     g.world.movement.nofit = false;
     g.world.movement.crushchange = crunch;
-    for x in
-        sector.get(&g.world.level).blockbox[BOXLEFT]..=sector.get(&g.world.level).blockbox[BOXRIGHT]
-    {
-        for y in sector.get(&g.world.level).blockbox[BOXBOTTOM]
-            ..=sector.get(&g.world.level).blockbox[BOXTOP]
+    for x in g.world.level[sector].blockbox[BOXLEFT]..=g.world.level[sector].blockbox[BOXRIGHT] {
+        for y in g.world.level[sector].blockbox[BOXBOTTOM]..=g.world.level[sector].blockbox[BOXTOP]
         {
             block_things_iterator(g, x, y, visit_change_sector);
         }
