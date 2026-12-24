@@ -30,20 +30,20 @@ pub fn init_switch_list(g: &mut Sim) {
     }
 }
 pub fn start_button(g: &mut Sim, line: LineRef, w: Bwhere, texture: usize, time: i32) {
-    let buttons = &g.world.switches.buttonlist;
-    if buttons.iter().any(|b| b.btimer != 0 && b.line == line) {
+    let soundorg = SoundOrigin::sector(g.world.level[line].frontsector);
+    let buttons = &mut g.world.switches.buttonlist;
+    if buttons.iter().flatten().any(|b| b.line == line) {
         return;
     }
-    for i in 0..MAXBUTTONS {
-        if g.world.switches.buttonlist[i].btimer == 0 {
-            g.world.switches.buttonlist[i].line = line;
-            g.world.switches.buttonlist[i].where_0 = w;
-            g.world.switches.buttonlist[i].btexture = texture;
-            g.world.switches.buttonlist[i].btimer = time;
-            g.world.switches.buttonlist[i].soundorg =
-                SoundOrigin::sector(g.world.level[line].frontsector);
-            return;
-        }
+    if let Some(slot) = buttons.iter_mut().find(|slot| slot.is_none()) {
+        *slot = Some(Button {
+            line,
+            where_0: w,
+            btexture: texture,
+            btimer: time,
+            soundorg,
+        });
+        return;
     }
     panic!("P_StartButton: no button slots left!");
 }
@@ -54,13 +54,15 @@ pub fn change_switch_texture(g: &mut Sim, line: LineRef, use_again: bool) {
     let tex_top = g.world.level.sides[g.world.level[line].side(0)].toptexture;
     let tex_mid = g.world.level.sides[g.world.level[line].side(0)].midtexture;
     let tex_bot = g.world.level.sides[g.world.level[line].side(0)].bottomtexture;
+    // vanilla bug, kept: the sound comes from the first button that is waiting to pop out
+    let origin = g.world.switches.buttonlist[0].map_or(SoundOrigin::None, |b| b.soundorg);
     let mut sound: SfxId = SFX_SWTCHN;
     if g.world.level[line].special == LineSpecial::S1_EXIT {
         sound = SFX_SWTCHX;
     }
     for i in 0..g.world.switches.switchlist.len() {
         if g.world.switches.switchlist[i] == tex_top {
-            s_start_sound(g, g.world.switches.buttonlist[0].soundorg, sound);
+            s_start_sound(g, origin, sound);
             {
                 let side = g.world.level[line].side(0);
                 let value = g.world.switches.switchlist[i ^ 1];
@@ -77,7 +79,7 @@ pub fn change_switch_texture(g: &mut Sim, line: LineRef, use_again: bool) {
             }
             return;
         } else if g.world.switches.switchlist[i] == tex_mid {
-            s_start_sound(g, g.world.switches.buttonlist[0].soundorg, sound);
+            s_start_sound(g, origin, sound);
             {
                 let side = g.world.level[line].side(0);
                 let value = g.world.switches.switchlist[i ^ 1];
@@ -94,7 +96,7 @@ pub fn change_switch_texture(g: &mut Sim, line: LineRef, use_again: bool) {
             }
             return;
         } else if g.world.switches.switchlist[i] == tex_bot {
-            s_start_sound(g, g.world.switches.buttonlist[0].soundorg, sound);
+            s_start_sound(g, origin, sound);
             {
                 let side = g.world.level[line].side(0);
                 let value = g.world.switches.switchlist[i ^ 1];
@@ -276,19 +278,14 @@ pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -
 pub struct Switches {
     /// The textures of the switches, in pairs: off and on.
     pub switchlist: Vec<usize>,
-    pub buttonlist: [Button; 16],
+    /// The switches that pop out again after a while.
+    pub buttonlist: [Option<Button>; MAXBUTTONS],
 }
 impl Switches {
     pub const fn new() -> Self {
         Self {
             switchlist: Vec::new(),
-            buttonlist: [Button {
-                line: LineRef::NONE,
-                where_0: Bwhere::Upper,
-                btexture: 0,
-                btimer: 0,
-                soundorg: SoundOrigin::None,
-            }; 16],
+            buttonlist: [None; MAXBUTTONS],
         }
     }
 }

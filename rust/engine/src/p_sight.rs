@@ -104,7 +104,10 @@ impl SightTrace {
                 return false;
             }
             let front = &level[level[seg].frontsector];
-            let back = &level[level[seg].backsector];
+            let back = level[seg]
+                .backsector
+                .expect("a seg of a two-sided line has a back sector");
+            let back = &level[back];
             if front.floorheight == back.floorheight && front.ceilingheight == back.ceilingheight {
                 continue;
             }

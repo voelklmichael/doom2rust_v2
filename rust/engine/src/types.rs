@@ -821,8 +821,9 @@ pub struct Line {
     pub sidenum: [Option<usize>; 2],
     pub bbox: [Fixed; 4],
     pub slopetype: Slopetype,
-    pub frontsector: crate::p_setup::SectorRef,
-    pub backsector: crate::p_setup::SectorRef,
+    pub frontsector: SectorRef,
+    /// None for a one-sided line.
+    pub backsector: Option<SectorRef>,
     pub validcount: i32,
 }
 bitflags::bitflags! {
@@ -1597,13 +1598,13 @@ pub struct Divline {
 #[derive(Copy, Clone)]
 pub struct Intercept {
     pub frac: Fixed,
-    pub isaline: bool,
-    pub d: InterceptTarget,
+    pub target: InterceptTarget,
 }
+/// What a trace crosses.
 #[derive(Copy, Clone)]
-pub struct InterceptTarget {
-    pub thing: MobjRef,
-    pub line: LineRef,
+pub enum InterceptTarget {
+    Line(LineRef),
+    Thing(MobjRef),
 }
 pub const VIEWHEIGHT: Fixed = Fixed::from_int(41);
 pub const MAXPLATS: usize = 30;

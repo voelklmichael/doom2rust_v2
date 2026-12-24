@@ -10,8 +10,8 @@ use crate::renderer::Scene;
 use crate::types::LineFlags;
 use crate::types::SegRef;
 use crate::types::{
-    Angle, Byte, Fixed, ANG180, ANG90, FRACBITS, INT_MAX, INT_MIN, LIGHTLEVELS, LIGHTSCALESHIFT,
-    LIGHTSEGSHIFT, MAXDRAWSEGS, MAXLIGHTSCALE, SIL_BOTTOM, SIL_TOP,
+    Angle, Byte, Fixed, SectorRef, ANG180, ANG90, FRACBITS, INT_MAX, INT_MIN, LIGHTLEVELS,
+    LIGHTSCALESHIFT, LIGHTSEGSHIFT, MAXDRAWSEGS, MAXLIGHTSCALE, SIL_BOTTOM, SIL_TOP,
 };
 /// Wall light table for a segment in a sector of this light level.
 fn wall_lights(s: &Scene, curline: SegRef, lightlevel: i32) -> [usize; 48] {
@@ -37,7 +37,12 @@ pub fn render_masked_seg_range(s: &mut Scene, ds: usize, x1: i32, x2: i32) {
     let side = s.level[seg.sidedef];
     let linedef = seg.linedef;
     let front = &s.level[s.view.bsp.frontsector];
-    let back = &s.level[s.view.bsp.backsector];
+    let back = s
+        .view
+        .bsp
+        .backsector
+        .expect("a see-through wall has a sector behind it");
+    let back = &s.level[back];
     let (front_floor, front_ceiling) = (front.floorheight, front.ceilingheight);
     let (back_floor, back_ceiling) = (back.floorheight, back.ceilingheight);
     let lightlevel = front.lightlevel;
@@ -269,6 +274,7 @@ fn two_sided_wall(
     wall: &mut Wall,
     ds: usize,
     side: &Side,
+    back: SectorRef,
     flags: LineFlags,
 ) -> (Fixed, Fixed, Fixed) {
     let viewz = s.view.main.viewz;
@@ -279,7 +285,7 @@ fn two_sided_wall(
     let front_light = front.lightlevel;
     let mut world_top = front_ceiling - viewz;
     let world_bottom = front_floor - viewz;
-    let back = &s.level[s.view.bsp.backsector];
+    let back = &s.level[back];
     let (back_floor, back_ceiling) = (back.floorheight, back.ceilingheight);
     let (back_floorpic, back_ceilingpic) = (back.floorpic, back.ceilingpic);
     let back_light = back.lightlevel;
@@ -452,10 +458,8 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
     let seg = &s.level[curline];
     let (v1x, v1y) = (s.level[seg.v1].x, s.level[seg.v1].y);
     let (seg_angle, seg_offset) = (seg.angle, seg.offset);
-    s.view.bsp.sidedef = seg.sidedef;
-    s.view.bsp.linedef = seg.linedef;
-    let side = s.level[s.view.bsp.sidedef];
-    let line = &mut s.level[s.view.bsp.linedef];
+    let (side, linedef) = (s.level[seg.sidedef], seg.linedef);
+    let line = &mut s.level[linedef];
     line.flags |= LineFlags::MAPPED;
     let flags = line.flags;
 
@@ -529,12 +533,12 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
     let mut world_back: Option<(Fixed, Fixed)> = None;
     s.view.bsp.drawsegs[ds].maskedtexturecol = CLIP_NULL;
 
-    if s.view.bsp.backsector.is_none() {
-        one_sided_wall(s, &mut wall, ds, &side, flags);
-    } else {
-        let (top, high, low) = two_sided_wall(s, &mut wall, ds, &side, flags);
+    if let Some(back) = s.view.bsp.backsector {
+        let (top, high, low) = two_sided_wall(s, &mut wall, ds, &side, back, flags);
         world_top = top;
         world_back = Some((high, low));
+    } else {
+        one_sided_wall(s, &mut wall, ds, &side, flags);
     }
 
     wall.textured = (wall.mid_texture | wall.top_texture | wall.bottom_texture) != 0

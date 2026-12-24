@@ -338,17 +338,14 @@ pub fn ev_build_stairs(g: &mut Sim, line: LineRef, type_0: Stair) -> bool {
                     .flags
                     .intersects(LineFlags::TWOSIDED)
                 {
-                    let mut tsec: SectorRef =
-                        g.world.level[sec.line(&g.world.level, i)].frontsector;
-                    let mut newsecnum: SectorRef = tsec;
-                    if found == newsecnum {
-                        tsec = g.world.level[sec.line(&g.world.level, i)].backsector;
-                        newsecnum = tsec;
+                    let line = &g.world.level[sec.line(&g.world.level, i)];
+                    if line.frontsector == found {
+                        let tsec = line.backsector.expect("a two-sided line has a back sector");
                         if g.world.level[tsec].floorpic == texture {
                             height += stairsize;
                             if g.world.level[tsec].specialdata.is_none() {
                                 sec = tsec;
-                                found = newsecnum;
+                                found = tsec;
                                 secnum = Some(found);
                                 floor = add_special::<FloorMover>(g);
                                 g.world.level[sec].specialdata = floor;

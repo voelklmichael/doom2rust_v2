@@ -664,23 +664,26 @@ pub fn draw_walls(g: &mut Overlay) {
             if !(g.world.level.lines[i].flags.intersects(LINE_NEVERSEE)
                 && g.ui.automap.cheating == 0)
             {
-                if g.world.level.lines[i].backsector.is_none() {
+                let line = g.world.level.lines[i];
+                let front = &g.world.level[line.frontsector];
+                let (floor, ceiling) = (front.floorheight, front.ceilingheight);
+                let back = line.backsector.map(|back| &g.world.level[back]);
+                let back = back.map(|back| (back.floorheight, back.ceilingheight));
+                let Some((back_floor, back_ceiling)) = back else {
                     draw_mline(g, &l, WALLCOLORS + g.ui.automap.lightlev);
-                } else if g.world.level.lines[i].special == LineSpecial::W1_TELEPORT {
+                    continue;
+                };
+                if line.special == LineSpecial::W1_TELEPORT {
                     draw_mline(g, &l, WALLCOLORS + WALLRANGE / 2);
-                } else if g.world.level.lines[i].flags.intersects(LineFlags::SECRET) {
+                } else if line.flags.intersects(LineFlags::SECRET) {
                     if g.ui.automap.cheating != 0 {
                         draw_mline(g, &l, SECRETWALLCOLORS + g.ui.automap.lightlev);
                     } else {
                         draw_mline(g, &l, WALLCOLORS + g.ui.automap.lightlev);
                     }
-                } else if g.world.level[g.world.level.lines[i].backsector].floorheight
-                    != g.world.level[g.world.level.lines[i].frontsector].floorheight
-                {
+                } else if back_floor != floor {
                     draw_mline(g, &l, FDWALLCOLORS + g.ui.automap.lightlev);
-                } else if g.world.level[g.world.level.lines[i].backsector].ceilingheight
-                    != g.world.level[g.world.level.lines[i].frontsector].ceilingheight
-                {
+                } else if back_ceiling != ceiling {
                     draw_mline(g, &l, CDWALLCOLORS + g.ui.automap.lightlev);
                 } else if g.ui.automap.cheating != 0 {
                     draw_mline(g, &l, TSWALLCOLORS + g.ui.automap.lightlev);
