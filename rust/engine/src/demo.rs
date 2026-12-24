@@ -173,7 +173,7 @@ pub fn record_command(g: &mut GameState, player: usize) {
 
 /// Starts the game of a demo.
 pub fn play_demo(g: &mut GameState, lump: &str) -> Result<(), DoomError> {
-    let data = g.w_wad.lump_vec_name(lump);
+    let data = g.w_wad.data_of(lump).to_vec();
     let Some(&header) = data.first_chunk::<HEADER_LENGTH>() else {
         return Err(DoomError::BadDemo(lump.to_string()));
     };

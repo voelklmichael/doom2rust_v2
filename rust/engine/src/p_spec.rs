@@ -540,7 +540,7 @@ impl Specials {
     pub fn load_anims(&mut self, assets: &Assets, wad: &Wad) -> Result<(), DoomError> {
         self.anims.clear();
         for [first, last] in ANIMATED_FLATS {
-            if wad.check_num_for_name(first).is_some() {
+            if wad.has(first) {
                 let pictures = (assets.flat(wad, first)?, assets.flat(wad, last)?);
                 self.add_anim(false, [first, last], pictures)?;
             }

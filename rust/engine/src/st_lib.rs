@@ -2,7 +2,7 @@
 use crate::prelude::*;
 use crate::types::*;
 use crate::v_video::Canvas;
-use crate::w_wad::{PatchH, Wad};
+use crate::w_wad::{Patch, Wad};
 
 /// The empty status bar, to erase numbers and icons with.
 pub struct Background(Vec<u8>);
@@ -29,8 +29,8 @@ impl Background {
 
 /// The patches of the digits 0 to 9 and of the minus sign.
 pub struct Digits {
-    pub digits: [PatchH; 10],
-    pub minus: PatchH,
+    pub digits: [Patch; 10],
+    pub minus: Patch,
 }
 impl Digits {
     /// Draws `number` with its right edge at `right`, over the background; a missing number just erases
@@ -78,7 +78,7 @@ pub struct Icon {
     x: i32,
     y: i32,
     /// The patch that is on the screen.
-    shown: Option<PatchH>,
+    shown: Option<Patch>,
 }
 impl Icon {
     pub const fn new((x, y): (i32, i32)) -> Self {
@@ -96,7 +96,7 @@ impl Icon {
         &mut self,
         canvas: &mut Canvas,
         background: &Background,
-        patch: Option<PatchH>,
+        patch: Option<Patch>,
         refresh: bool,
     ) {
         let Some(patch) = patch else {

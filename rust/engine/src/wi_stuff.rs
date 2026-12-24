@@ -8,7 +8,7 @@ use crate::rules::GameRules;
 use crate::s_sound::Cues;
 use crate::types::*;
 use crate::v_video::Canvas;
-use crate::w_wad::{PatchH, Wad};
+use crate::w_wad::{Patch, Wad};
 
 const TITLE_Y: i32 = 2;
 /// Between the rows of the players.
@@ -136,7 +136,7 @@ static ANIMATIONS: [&[Animation]; 3] = [
 /// An [`Animation`] while it plays.
 struct Playing {
     animation: &'static Animation,
-    patches: Vec<PatchH>,
+    patches: Vec<Patch>,
     /// None until it starts.
     frame: Option<usize>,
     next_tic: i32,
@@ -418,39 +418,39 @@ fn deathmatch_column(level: &FinishedLevel) -> Column {
 }
 
 struct Pictures {
-    background: PatchH,
+    background: Patch,
     /// The names of the levels.
-    levels: Vec<PatchH>,
-    finished: PatchH,
-    entering: PatchH,
+    levels: Vec<Patch>,
+    finished: Patch,
+    entering: Patch,
     /// Marks the next level; the second one is for levels too near to the edge for the first one.
-    you_are_here: [PatchH; 2],
+    you_are_here: Vec<Patch>,
     /// Marks a finished level.
-    splat: PatchH,
+    splat: Vec<Patch>,
 
-    digits: [PatchH; 10],
-    minus: PatchH,
-    percent: PatchH,
-    colon: PatchH,
+    digits: [Patch; 10],
+    minus: Patch,
+    percent: Patch,
+    colon: Patch,
 
-    kills: PatchH,
-    items: PatchH,
-    secret: PatchH,
-    solo_secret: PatchH,
-    frags: PatchH,
-    time: PatchH,
-    par: PatchH,
+    kills: Patch,
+    items: Patch,
+    secret: Patch,
+    solo_secret: Patch,
+    frags: Patch,
+    time: Patch,
+    par: Patch,
     /// Instead of a time of more than an hour.
-    sucks: PatchH,
+    sucks: Patch,
 
-    killers: PatchH,
-    victims: PatchH,
-    total: PatchH,
+    killers: Patch,
+    victims: Patch,
+    total: Patch,
     /// Boxes in the colors of the players.
-    players: [PatchH; MAXPLAYERS],
+    players: [Patch; MAXPLAYERS],
     /// Faces that mark the console player.
-    live_face: PatchH,
-    dead_face: PatchH,
+    live_face: Patch,
+    dead_face: Patch,
 }
 impl Pictures {
     /// `episode` is None in Doom II.
@@ -467,16 +467,13 @@ impl Pictures {
                 .map(|i| wad.patch(&format!("CWILV{i:02}")))
                 .collect(),
         };
-        let you_are_here = match episode {
-            Some(_) => ["WIURH0", "WIURH1"].map(|name| wad.patch(name)),
-            None => [PatchH::NONE; 2],
-        };
-        let splat = match episode {
-            Some(_) => wad.patch("WISPLAT"),
-            None => PatchH::NONE,
+        // Doom II has no map to draw these on.
+        let marks = |names: &[&str]| match episode {
+            Some(_) => names.iter().map(|name| wad.patch(name)).collect(),
+            None => Vec::new(),
         };
         // The French WAD has another title for coop games.
-        let items = if coop && wad.check_num_for_name("WIOBJ").is_some() {
+        let items = if coop && wad.has("WIOBJ") {
             "WIOBJ"
         } else {
             "WIOSTI"
@@ -486,8 +483,8 @@ impl Pictures {
             levels,
             finished: wad.patch("WIF"),
             entering: wad.patch("WIENTER"),
-            you_are_here,
-            splat,
+            you_are_here: marks(&["WIURH0", "WIURH1"]),
+            splat: marks(&["WISPLAT"]),
             digits: core::array::from_fn(|i| wad.patch(&format!("WINUM{i}"))),
             minus: wad.patch("WIMINUS"),
             percent: wad.patch("WIPCNT"),
@@ -565,20 +562,20 @@ impl Pictures {
     }
 }
 
-fn draw_centered(canvas: &mut Canvas, y: i32, patch: PatchH) {
+fn draw_centered(canvas: &mut Canvas, y: i32, patch: Patch) {
     let x = (SCREENWIDTH - canvas.wad.patch_width(patch)) / 2;
     canvas.draw(x, y, patch);
 }
 
 /// Where the second line of a title is, if one of its lines is the name of a level.
-fn second_line(wad: &Wad, name: PatchH) -> i32 {
+fn second_line(wad: &Wad, name: Patch) -> i32 {
     TITLE_Y + 5 * wad.patch_height(name) / 4
 }
 
 /// Draws the first of the `marks` that fits on the screen.
-fn mark_level(canvas: &mut Canvas, (x, y): (i32, i32), marks: &[PatchH]) {
+fn mark_level(canvas: &mut Canvas, (x, y): (i32, i32), marks: &[Patch]) {
     let wad = canvas.wad;
-    let fits = |&&mark: &&PatchH| {
+    let fits = |&&mark: &&Patch| {
         let left = x - wad.patch_leftoffset(mark);
         let top = y - wad.patch_topoffset(mark);
         left >= 0
@@ -739,10 +736,10 @@ impl Intermission {
             // After the secret level, only those before the next one are finished for sure.
             let finished = if last == 8 { next } else { last + 1 };
             for &at in &at[..finished] {
-                mark_level(canvas, at, &[self.pictures.splat]);
+                mark_level(canvas, at, &self.pictures.splat);
             }
             if self.level.did_secret {
-                mark_level(canvas, at[8], &[self.pictures.splat]);
+                mark_level(canvas, at[8], &self.pictures.splat);
             }
             if self.marked {
                 mark_level(canvas, at[next], &self.pictures.you_are_here);

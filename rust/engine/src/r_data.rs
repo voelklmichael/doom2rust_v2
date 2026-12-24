@@ -176,14 +176,14 @@ fn draw_posts(posts: &[u8], column: &mut [u8], y: i32, height: i32) {
 fn load_patch_names(wad: &Wad) -> Result<Vec<Option<usize>>, DoomError> {
     let names = wad.read(wad.find("PNAMES")?)?;
     let count = rd_i32(names, 0).max(0) as usize;
-    let lump = |i| wad.check_num_for_name(&name8(&rd_name(names, 4 + 8 * i)));
+    let lump = |i| wad.number_of(&name8(&rd_name(names, 4 + 8 * i)));
     Ok((0..count).map(lump).collect())
 }
 
 fn load_textures(wad: &Wad) -> Result<Vec<Texture>, DoomError> {
     let patch_lumps = load_patch_names(wad)?;
     // the shareware game has no TEXTURE2
-    let second = wad.check_num_for_name("TEXTURE2");
+    let second = wad.number_of("TEXTURE2");
     let mut textures = Vec::new();
     for lump in [Some(wad.find("TEXTURE1")?), second].into_iter().flatten() {
         let data = wad.read(lump)?;
@@ -266,7 +266,7 @@ impl Assets {
     pub fn flat(&self, wad: &Wad, name: &str) -> Result<usize, DoomError> {
         let shown = || String::from_utf8_lossy(&name.as_bytes()[..name.len().min(8)]).into_owned();
         let lump = wad
-            .check_num_for_name(name)
+            .number_of(name)
             .ok_or_else(|| DoomError::MissingFlat(shown()))?;
         Ok(lump - self.first_flat)
     }

@@ -229,7 +229,7 @@ fn load_demo(g: &mut GameState) -> Result<Option<String>, DoomError> {
 
 /// The title of the game, the license and what may go wrong with these WADs.
 fn print_notices(g: &mut GameState) {
-    let has = |lump| g.w_wad.check_num_for_name(lump).is_some();
+    let has = |lump| g.w_wad.has(lump);
     let has_graphics = has("SS_START") || has("FF_END");
     let is_freedoom = has("FREEDOOM") && !has("FREEDM");
     if has_graphics {

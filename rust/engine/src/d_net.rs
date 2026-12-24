@@ -54,7 +54,7 @@ pub fn connect_net_game(g: &mut GameState) {
         gamemission: g.edition.mission,
         lowres_turn: turns_in_steps(g),
         max_players: MAXPLAYERS,
-        is_freedoom: g.w_wad.check_num_for_name("FREEDOOM").is_some(),
+        is_freedoom: g.w_wad.has("FREEDOOM"),
         wad_checksum: g.w_wad.checksum(),
     };
     g.rules.netgame = join_server(&data);
