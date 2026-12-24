@@ -128,46 +128,48 @@ pub fn scale_from_global_angle(
     scale
 }
 pub fn init_tables() {}
-pub fn init_texture_mapping(g: &mut GameState) {
+pub fn init_texture_mapping(
+    main: &mut crate::r_main::ViewState,
+    draw: &mut crate::r_draw::DrawState,
+) {
     let mut i: i32;
 
-    let focallength: Fixed = g.renderer.main.centerxfrac
-        / crate::tables::FINETANGENT[(FINEANGLES / 4 + FIELDOFVIEW / 2) as usize];
+    let focallength: Fixed =
+        main.centerxfrac / crate::tables::FINETANGENT[(FINEANGLES / 4 + FIELDOFVIEW / 2) as usize];
     for i in 0..FINEANGLES / 2 {
         let mut t: i32;
         if crate::tables::FINETANGENT[i as usize] > FRACUNIT * 2 {
             t = -1;
         } else if crate::tables::FINETANGENT[i as usize] < -FRACUNIT * 2 {
-            t = g.renderer.draw.viewwidth + 1;
+            t = draw.viewwidth + 1;
         } else {
             t = (crate::tables::FINETANGENT[i as usize] * focallength).0;
-            t = (g.renderer.main.centerxfrac - Fixed(t) + FRACUNIT - Fixed(1)) >> FRACBITS;
+            t = (main.centerxfrac - Fixed(t) + FRACUNIT - Fixed(1)) >> FRACBITS;
             if t < -1 {
                 t = -1;
-            } else if t > g.renderer.draw.viewwidth + 1 {
-                t = g.renderer.draw.viewwidth + 1;
+            } else if t > draw.viewwidth + 1 {
+                t = draw.viewwidth + 1;
             }
         }
-        g.renderer.main.viewangletox[i as usize] = t;
+        main.viewangletox[i as usize] = t;
     }
-    for x in 0..=g.renderer.draw.viewwidth {
+    for x in 0..=draw.viewwidth {
         i = 0;
-        while g.renderer.main.viewangletox[i as usize] > x {
+        while main.viewangletox[i as usize] > x {
             i += 1;
         }
-        g.renderer.main.xtoviewangle[x as usize] =
-            Angle((i << ANGLETOFINESHIFT) as u32).wrapping_sub(ANG90);
+        main.xtoviewangle[x as usize] = Angle((i << ANGLETOFINESHIFT) as u32).wrapping_sub(ANG90);
     }
     for i in 0..FINEANGLES / 2 {
-        if g.renderer.main.viewangletox[i as usize] == -1 {
-            g.renderer.main.viewangletox[i as usize] = 0;
-        } else if g.renderer.main.viewangletox[i as usize] == g.renderer.draw.viewwidth + 1 {
-            g.renderer.main.viewangletox[i as usize] = g.renderer.draw.viewwidth;
+        if main.viewangletox[i as usize] == -1 {
+            main.viewangletox[i as usize] = 0;
+        } else if main.viewangletox[i as usize] == draw.viewwidth + 1 {
+            main.viewangletox[i as usize] = draw.viewwidth;
         }
     }
-    g.renderer.main.clipangle = g.renderer.main.xtoviewangle[0_usize];
+    main.clipangle = main.xtoviewangle[0_usize];
 }
-pub fn init_light_tables(g: &mut GameState) {
+pub fn init_light_tables(main: &mut crate::r_main::ViewState) {
     for i in 0..LIGHTLEVELS {
         let startmap: i32 = (LIGHTLEVELS - 1 - i) * 2 * NUMCOLORMAPS / LIGHTLEVELS;
         for j in 0..MAXLIGHTZ {
@@ -180,14 +182,14 @@ pub fn init_light_tables(g: &mut GameState) {
             if level >= NUMCOLORMAPS {
                 level = NUMCOLORMAPS - 1;
             }
-            g.renderer.main.zlight[i as usize][j as usize] = (level * 256) as usize;
+            main.zlight[i as usize][j as usize] = (level * 256) as usize;
         }
     }
 }
-pub fn set_view_size(g: &mut GameState, blocks: i32, detail: i32) {
-    g.renderer.main.setsizeneeded = true;
-    g.renderer.main.setblocks = blocks;
-    g.renderer.main.setdetail = detail;
+pub fn set_view_size(main: &mut crate::r_main::ViewState, blocks: i32, detail: i32) {
+    main.setsizeneeded = true;
+    main.setblocks = blocks;
+    main.setdetail = detail;
 }
 pub fn execute_set_view_size(g: &mut GameState) {
     g.renderer.main.setsizeneeded = false;
@@ -211,7 +213,7 @@ pub fn execute_set_view_size(g: &mut GameState) {
         g.renderer.draw.scaledviewwidth,
         g.renderer.draw.viewheight,
     );
-    init_texture_mapping(g);
+    init_texture_mapping(&mut g.renderer.main, &mut g.renderer.draw);
     g.renderer.things.pspritescale = FRACUNIT * g.renderer.draw.viewwidth / SCREENWIDTH;
     g.renderer.things.pspriteiscale = FRACUNIT * SCREENWIDTH / g.renderer.draw.viewwidth;
     for i in 0..g.renderer.draw.viewwidth {
@@ -258,13 +260,17 @@ pub fn r_init(g: &mut GameState) {
     host_print!(g, ".");
     init_tables();
     host_print!(g, ".");
-    set_view_size(g, g.ui.menu.screenblocks, g.ui.menu.detail_level);
+    set_view_size(
+        &mut g.renderer.main,
+        g.ui.menu.screenblocks,
+        g.ui.menu.detail_level,
+    );
     init_planes();
     host_print!(g, ".");
-    init_light_tables(g);
+    init_light_tables(&mut g.renderer.main);
     host_print!(g, ".");
-    init_sky_map(g);
-    init_translation_tables(g);
+    init_sky_map(&mut g.renderer.sky);
+    init_translation_tables(&mut g.renderer.draw);
     host_print!(g, ".");
     g.renderer.main.framecount = 0;
 }

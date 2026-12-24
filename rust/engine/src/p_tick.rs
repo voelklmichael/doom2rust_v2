@@ -127,12 +127,12 @@ special_access!(strobe, strobe_mut, Strobe, Strobe);
 special_access!(glow, glow_mut, Glow, Glow);
 
 #[allow(deprecated)]
-pub fn init_thinkers(g: &mut Sim) {
-    g.world.thinkers.thinkers.clear();
-    // Old mobjs may still be referenced for a moment (players[].mo.ptr(&g.world.thinkers) of the previous level, ...):
+pub fn init_thinkers(thinkers: &mut crate::p_tick::Thinkers) {
+    thinkers.thinkers.clear();
+    // Old mobjs may still be referenced for a moment (players[].mo.ptr(thinkers) of the previous level, ...):
     // keep the previous arena alive for one more level.
-    g.world.thinkers.prev_mobjs = ::core::mem::take(&mut g.world.thinkers.mobjs);
-    g.world.thinkers.mobj_gen = (g.world.thinkers.mobj_gen + 1) & 0xff;
+    thinkers.prev_mobjs = ::core::mem::take(&mut thinkers.mobjs);
+    thinkers.mobj_gen = (thinkers.mobj_gen + 1) & 0xff;
 }
 /// Allocates a zeroed mobj in the arena (not yet in the thinker list; see `add_thinker`).
 pub fn new_mobj(g: &mut Sim) -> MobjRef {
@@ -172,8 +172,8 @@ pub fn remove_special(g: &mut Sim, p: SpecialRef) {
     }
 }
 /// Pauses (`true`) or resumes (`false`) a special without removing it.
-pub fn set_stasis(g: &mut Sim, p: SpecialRef, stasis: bool) {
-    if let Some(slot) = g.world.thinkers.special_slot(p) {
+pub fn set_stasis(thinkers: &mut crate::p_tick::Thinkers, p: SpecialRef, stasis: bool) {
+    if let Some(slot) = thinkers.special_slot(p) {
         slot.sched = if stasis { Sched::Stasis } else { Sched::Active };
     }
 }
@@ -186,8 +186,8 @@ pub enum SpecialKind {
     Other,
 }
 /// Kind and schedule state of the special `p` points to (C: the thinker's function pointer).
-pub fn special_kind(g: &mut Sim, p: SpecialRef) -> (SpecialKind, Sched) {
-    match g.world.thinkers.special_slot(p) {
+pub fn special_kind(thinkers: &mut crate::p_tick::Thinkers, p: SpecialRef) -> (SpecialKind, Sched) {
+    match thinkers.special_slot(p) {
         Some(s) => (
             match s.kind {
                 Thinker::Door(_) => SpecialKind::Door,

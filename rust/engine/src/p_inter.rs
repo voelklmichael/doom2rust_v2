@@ -173,9 +173,13 @@ fn set_message(g: &mut Sim, player: PlayerRef, message: &'static str) {
     player.get_mut(&mut g.world.roster).message = Some(message);
 }
 
-fn health_of_thing_follows_player(g: &mut Sim, player: PlayerRef) {
-    let player = player.get(&g.world.roster);
-    g.world.thinkers.mobj_mut(player.mo).health = player.health;
+fn health_of_thing_follows_player(
+    roster: &mut crate::roster::RosterState,
+    thinkers: &mut crate::p_tick::Thinkers,
+    player: PlayerRef,
+) {
+    let player = player.get(roster);
+    thinkers.mobj_mut(player.mo).health = player.health;
 }
 
 /// The `pick_up_*` functions return the sound to play, or `None` if the thing stays.
@@ -196,7 +200,7 @@ fn pick_up_health_or_armor(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) ->
         SpriteNum::Bon1 => {
             let p = player.get_mut(&mut g.world.roster);
             p.health = (p.health + 1).min(DEH_MAX_HEALTH);
-            health_of_thing_follows_player(g, player);
+            health_of_thing_follows_player(&mut g.world.roster, &mut g.world.thinkers, player);
             ("Picked up a health bonus.", SFX_ITEMUP)
         }
         SpriteNum::Bon2 => {
@@ -210,7 +214,7 @@ fn pick_up_health_or_armor(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) ->
         SpriteNum::Soul => {
             let p = player.get_mut(&mut g.world.roster);
             p.health = (p.health + DEH_SOULSPHERE_HEALTH).min(DEH_MAX_SOULSPHERE);
-            health_of_thing_follows_player(g, player);
+            health_of_thing_follows_player(&mut g.world.roster, &mut g.world.thinkers, player);
             ("Supercharge!", SFX_GETPOW)
         }
         SpriteNum::Mega => {
@@ -218,7 +222,7 @@ fn pick_up_health_or_armor(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) ->
                 return None;
             }
             player.get_mut(&mut g.world.roster).health = DEH_MEGASPHERE_HEALTH;
-            health_of_thing_follows_player(g, player);
+            health_of_thing_follows_player(&mut g.world.roster, &mut g.world.thinkers, player);
             give_armor(g, player, 2);
             ("MegaSphere!", SFX_GETPOW)
         }

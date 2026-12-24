@@ -231,7 +231,7 @@ pub fn restore_buffer<G: Canvas>(cv: &mut G) {
     screens.dest_screen = Screen::Video;
 }
 fn write_pc_xfile(
-    g: &mut GameState,
+    host: &mut dyn crate::host::Host,
     filename: &str,
     data: &[u8],
     width: i32,
@@ -260,14 +260,14 @@ fn write_pc_xfile(
     }
     out.push(0xc);
     out.extend_from_slice(&palette[..768]);
-    g.host.write_file(filename, &out);
+    host.write_file(filename, &out);
 }
 pub fn v_screen_shot(g: &mut GameState) {
     let mut i: i32 = 0;
     let mut lbmname = String::new();
     while i <= 99 {
         lbmname = ::alloc::format!("DOOM{:02}.pcx", i);
-        if !m_file_exists(g, &lbmname) {
+        if !m_file_exists(&mut *g.host, &lbmname) {
             break;
         }
         i += 1;
@@ -278,7 +278,14 @@ pub fn v_screen_shot(g: &mut GameState) {
     let pl = g.w_wad.get_num_for_name("PLAYPAL");
     let palette = g.w_wad.lump_data(pl).to_vec();
     let video = g.i_video.video.clone();
-    write_pc_xfile(g, &lbmname, &video, SCREENWIDTH, SCREENHEIGHT, &palette);
+    write_pc_xfile(
+        &mut *g.host,
+        &lbmname,
+        &video,
+        SCREENWIDTH,
+        SCREENHEIGHT,
+        &palette,
+    );
 }
 pub fn draw_mouse_speed_box(g: &mut GameState, speed: i32) {
     let mut original_speed: i32;

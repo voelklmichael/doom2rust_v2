@@ -24,7 +24,7 @@ pub fn init_switch_list(g: &mut Sim) {
         .filter(|switch| switch.episode <= episode);
     for switch in used {
         for name in [switch.name1, switch.name2] {
-            let texture = texture_num_for_name(g, name);
+            let texture = texture_num_for_name(g.assets, name);
             g.world.switches.switchlist.push(texture);
         }
     }
@@ -151,7 +151,7 @@ pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -
         }
         LineSpecial::S1_EXIT => {
             change_switch_texture(g, line, 0);
-            exit_level(g);
+            exit_level(g.requests);
             return true;
         }
         LineSpecial::S1_SECRET_EXIT => {

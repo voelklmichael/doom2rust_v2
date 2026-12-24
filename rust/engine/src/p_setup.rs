@@ -42,13 +42,13 @@ fn rdname(d: &[u8], o: usize) -> String {
             .to_string(),
     }
 }
-fn lump_count(g: &mut Sim, lump: usize, size: usize) -> (Vec<u8>, usize) {
-    let d = g.w_wad.lump_vec(lump);
+fn lump_count(w_wad: &crate::w_wad::Wad, lump: usize, size: usize) -> (Vec<u8>, usize) {
+    let d = w_wad.lump_vec(lump);
     let n = d.len() / size;
     (d, n)
 }
 pub fn load_vertexes(g: &mut Sim, lump: usize) {
-    let (d, n) = lump_count(g, lump, 4);
+    let (d, n) = lump_count(g.w_wad, lump, 4);
     g.world.level.numvertexes = n;
     g.world.level.vertexes = (0..n)
         .map(|i| Vertex {
@@ -84,7 +84,7 @@ fn null_sector() -> Sector {
     s
 }
 pub fn load_segs(g: &mut Sim, lump: usize) {
-    let (d, n) = lump_count(g, lump, 12);
+    let (d, n) = lump_count(g.w_wad, lump, 12);
     g.world.level.numsegs = n;
     let mut segs: Vec<Seg> = vec![Seg::default(); n];
     for (i, li) in segs.iter_mut().enumerate() {
@@ -118,7 +118,7 @@ pub fn load_segs(g: &mut Sim, lump: usize) {
     g.world.level.segs = segs;
 }
 pub fn load_subsectors(g: &mut Sim, lump: usize) {
-    let (d, n) = lump_count(g, lump, 4);
+    let (d, n) = lump_count(g.w_wad, lump, 4);
     g.world.level.numsubsectors = n;
     let mut v: Vec<Subsector> = vec![Subsector::default(); n];
     for (i, ss) in v.iter_mut().enumerate() {
@@ -128,7 +128,7 @@ pub fn load_subsectors(g: &mut Sim, lump: usize) {
     g.world.level.subsectors = v;
 }
 pub fn load_sectors(g: &mut Sim, lump: usize) {
-    let (d, n) = lump_count(g, lump, 26);
+    let (d, n) = lump_count(g.w_wad, lump, 26);
     g.world.level.numsectors = n;
     let mut v: Vec<Sector> = vec![Sector::default(); n];
     for (i, ss) in v.iter_mut().enumerate() {
@@ -145,7 +145,7 @@ pub fn load_sectors(g: &mut Sim, lump: usize) {
     g.world.level.sectors = v;
 }
 pub fn load_nodes(g: &mut Sim, lump: usize) {
-    let (d, n) = lump_count(g, lump, 28);
+    let (d, n) = lump_count(g.w_wad, lump, 28);
     g.world.level.numnodes = n;
     let mut v: Vec<Node> = vec![Node::default(); n];
     for (i, no) in v.iter_mut().enumerate() {
@@ -165,7 +165,7 @@ pub fn load_nodes(g: &mut Sim, lump: usize) {
     g.world.level.nodes = v;
 }
 pub fn load_things(g: &mut GameState, lump: usize) {
-    let (d, numthings) = lump_count(&mut g.sim(), lump, 10);
+    let (d, numthings) = lump_count(g.sim().w_wad, lump, 10);
     for i in 0..numthings {
         let o = i * 10;
         let spawnthing = Mapthing {
@@ -188,7 +188,7 @@ pub fn load_things(g: &mut GameState, lump: usize) {
     }
 }
 pub fn load_line_defs(g: &mut Sim, lump: usize) {
-    let (d, n) = lump_count(g, lump, 14);
+    let (d, n) = lump_count(g.w_wad, lump, 14);
     g.world.level.numlines = n;
     let mut v: Vec<Line> = vec![Line::default(); n];
     for (i, ld) in v.iter_mut().enumerate() {
@@ -242,16 +242,16 @@ pub fn load_line_defs(g: &mut Sim, lump: usize) {
     g.world.level.lines = v;
 }
 pub fn load_side_defs(g: &mut Sim, lump: usize) {
-    let (d, n) = lump_count(g, lump, 30);
+    let (d, n) = lump_count(g.w_wad, lump, 30);
     g.world.level.numsides = n;
     let mut v: Vec<Side> = vec![Side::default(); n];
     for (i, sd) in v.iter_mut().enumerate() {
         let o = i * 30;
         sd.textureoffset = Fixed::from_map(rd16(&d, o));
         sd.rowoffset = Fixed::from_map(rd16(&d, o + 2));
-        sd.toptexture = texture_num_for_name(g, &rdname(&d, o + 4));
-        sd.bottomtexture = texture_num_for_name(g, &rdname(&d, o + 12));
-        sd.midtexture = texture_num_for_name(g, &rdname(&d, o + 20));
+        sd.toptexture = texture_num_for_name(g.assets, &rdname(&d, o + 4));
+        sd.bottomtexture = texture_num_for_name(g.assets, &rdname(&d, o + 12));
+        sd.midtexture = texture_num_for_name(g.assets, &rdname(&d, o + 20));
         sd.sector = SectorRef(rd16(&d, o + 28) as usize);
     }
     g.world.level.sides = v;
@@ -394,7 +394,7 @@ pub fn setup_level(g: &mut GameState, episode: usize, map: usize, _playermask: i
     }
     g.world.roster.players[g.rules.consoleplayer].viewz = Fixed(1);
     s_start(g);
-    init_thinkers(&mut g.sim());
+    init_thinkers(&mut g.sim().world.thinkers);
     let lumpname_s: String = if g.doomstat.gamemode == GameMode::Commercial {
         if map < 10 {
             ::alloc::format!("map0{}", map)

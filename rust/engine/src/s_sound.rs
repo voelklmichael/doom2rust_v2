@@ -27,7 +27,7 @@ pub fn s_init(g: &mut GameState, sfx_volume_0: i32, music_volume_0: i32) {
     ];
     g.s_sound.mus_paused = false;
     g.sounds.sfx_lumps = [None; NUMSFX];
-    at_exit(g, s_shutdown, true);
+    at_exit(&mut g.i_system, s_shutdown, true);
 }
 pub fn s_shutdown(_g: &mut GameState) {
     shutdown_music();
@@ -118,7 +118,7 @@ fn adjust_sound_params(
     sep: &mut i32,
 ) -> bool {
     let listener = *g.world.thinkers.mobj(listener);
-    let (sx, sy) = origin_xy(g, source);
+    let (sx, sy) = origin_xy(&g.world.thinkers, &g.world.level, source);
 
     let adx: Fixed = (listener.x - sx).wrapping_abs();
     let ady: Fixed = (listener.y - sy).wrapping_abs();
@@ -167,19 +167,23 @@ impl SoundOrigin {
         SoundOrigin::Sector(sec.0)
     }
 }
-fn origin_xy(g: &Sim, o: SoundOrigin) -> (Fixed, Fixed) {
+fn origin_xy(
+    thinkers: &crate::p_tick::Thinkers,
+    level: &crate::p_setup::Level,
+    o: SoundOrigin,
+) -> (Fixed, Fixed) {
     match o {
         SoundOrigin::None => (Fixed(0), Fixed(0)),
         SoundOrigin::Mobj(r) => {
-            if !g.world.thinkers.alive(r) {
+            if !thinkers.alive(r) {
                 (Fixed(0), Fixed(0))
             } else {
-                let m = g.world.thinkers.mobj(r);
+                let m = thinkers.mobj(r);
                 (m.x, m.y)
             }
         }
         SoundOrigin::Sector(i) => {
-            let so = &g.world.level.sectors[i].soundorg;
+            let so = &level.sectors[i].soundorg;
             (so.x, so.y)
         }
     }
@@ -203,7 +207,7 @@ pub fn s_start_sound(g: &mut Sim, origin: SoundOrigin, sfx_id: SfxId) {
     let console_mo = g.world.roster.players[g.rules.consoleplayer].mo;
     if origin != SoundOrigin::None && origin != SoundOrigin::mobj(console_mo) {
         let rc = adjust_sound_params(g, console_mo, origin, &mut volume, &mut sep);
-        let (ox, oy) = origin_xy(g, origin);
+        let (ox, oy) = origin_xy(&g.world.thinkers, &g.world.level, origin);
         let (cx, cy) = {
             let m = g.world.thinkers.mobj(console_mo);
             (m.x, m.y)
@@ -222,15 +226,15 @@ pub fn s_start_sound(g: &mut Sim, origin: SoundOrigin, sfx_id: SfxId) {
         return;
     };
     if g.sounds.sfx_lumps[sfx].is_none() {
-        g.sounds.sfx_lumps[sfx] = get_sfx_lump_num(g, sfx);
+        g.sounds.sfx_lumps[sfx] = get_sfx_lump_num(g.w_wad, sfx);
     }
     let h = i_start_sound(g, sfx, cnum, volume, sep);
     g.s_sound.channels[cnum].handle = h;
 }
-pub fn pause_sound(g: &mut GameState) {
-    if g.s_sound.mus_playing.is_some() && !g.s_sound.mus_paused {
-        pause_song(g);
-        g.s_sound.mus_paused = true;
+pub fn pause_sound(s_sound: &mut crate::s_sound::ChannelState, host: &mut dyn crate::host::Host) {
+    if s_sound.mus_playing.is_some() && !s_sound.mus_paused {
+        pause_song(&mut *host);
+        s_sound.mus_paused = true;
     }
 }
 pub fn resume_sound(g: &mut GameState) {
@@ -259,7 +263,7 @@ pub fn update_sounds(g: &mut GameState, listener_ref: MobjRef) {
                 if !adjust_sound_params(&mut g.sim(), listener, c.origin, &mut volume, &mut sep) {
                     stop_channel(&mut g.sim(), cnum);
                 } else {
-                    update_sound_params(g, c.handle, volume, sep);
+                    update_sound_params(&mut *g.host, c.handle, volume, sep);
                 }
             }
         } else {
@@ -274,7 +278,7 @@ pub fn s_set_music_volume(g: &mut GameState, volume: i32) {
             &::alloc::format!("Attempt to set music volume at {}", volume),
         );
     }
-    i_set_music_volume(g, volume);
+    i_set_music_volume(&mut *g.host, volume);
 }
 pub fn set_sfx_volume(g: &mut GameState, volume: i32) {
     if !(0..=127).contains(&volume) {
@@ -308,7 +312,7 @@ pub fn change_music<T: AsSim>(game: &mut T, mut musicnum: usize, looping: bool) 
     let name = ::alloc::format!("d_{}", MUSIC[music]);
     let lumpnum = g.w_wad.get_num_for_name(&name);
     let data = g.w_wad.lump_vec(lumpnum);
-    register_song(g, &data);
+    register_song(g.i_sound, &data);
     play_song(g, looping);
     g.s_sound.mus_playing = Some(music);
 }
@@ -319,7 +323,7 @@ pub fn stop_music<T: AsSim>(game: &mut T) {
             resume_song(g);
         }
         stop_song(g);
-        un_register_song(g);
+        un_register_song(g.i_sound);
         g.s_sound.mus_playing = None;
     }
 }

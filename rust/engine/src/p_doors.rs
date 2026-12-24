@@ -206,7 +206,8 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: DoorKind) -> bool {
         g.world.thinkers.door_mut(door).speed = FRACUNIT * 2;
         match type_0 {
             DoorKind::BlazeClose => {
-                g.world.thinkers.door_mut(door).topheight = find_lowest_ceiling_surrounding(g, sec);
+                g.world.thinkers.door_mut(door).topheight =
+                    find_lowest_ceiling_surrounding(&g.world.level, sec);
                 g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
                 g.world.thinkers.door_mut(door).direction = Direction::Down;
                 g.world.thinkers.door_mut(door).speed = FRACUNIT * 2 * 4;
@@ -217,7 +218,8 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: DoorKind) -> bool {
                 );
             }
             DoorKind::Close => {
-                g.world.thinkers.door_mut(door).topheight = find_lowest_ceiling_surrounding(g, sec);
+                g.world.thinkers.door_mut(door).topheight =
+                    find_lowest_ceiling_surrounding(&g.world.level, sec);
                 g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
                 g.world.thinkers.door_mut(door).direction = Direction::Down;
                 s_start_sound(
@@ -237,7 +239,8 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: DoorKind) -> bool {
             }
             DoorKind::BlazeRaise | DoorKind::BlazeOpen => {
                 g.world.thinkers.door_mut(door).direction = Direction::Up;
-                g.world.thinkers.door_mut(door).topheight = find_lowest_ceiling_surrounding(g, sec);
+                g.world.thinkers.door_mut(door).topheight =
+                    find_lowest_ceiling_surrounding(&g.world.level, sec);
                 g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
                 g.world.thinkers.door_mut(door).speed = FRACUNIT * 2 * 4;
                 if g.world.thinkers.door(door).topheight != sec.get(&g.world.level).ceilingheight {
@@ -250,7 +253,8 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, type_0: DoorKind) -> bool {
             }
             DoorKind::Normal | DoorKind::Open => {
                 g.world.thinkers.door_mut(door).direction = Direction::Up;
-                g.world.thinkers.door_mut(door).topheight = find_lowest_ceiling_surrounding(g, sec);
+                g.world.thinkers.door_mut(door).topheight =
+                    find_lowest_ceiling_surrounding(&g.world.level, sec);
                 g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
                 if g.world.thinkers.door(door).topheight != sec.get(&g.world.level).ceilingheight {
                     s_start_sound(
@@ -325,7 +329,7 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
                 // `specialdata` may be any kind of special (vanilla reads/writes it as a door).
                 // The word vanilla reads as `door->direction` (C offset 48) is `direction` of a door,
                 // `count` of a plat and `speed` of a ceiling; for a floor it is padding bytes.
-                let (kind, sched) = special_kind(g, door);
+                let (kind, sched) = special_kind(&mut g.world.thinkers, door);
                 let closing = match kind {
                     SpecialKind::Door => g.world.thinkers.door(door).direction == Direction::Down,
                     SpecialKind::Plat => g.world.thinkers.plat(door).count == -1,
@@ -412,7 +416,8 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
         }
         _ => {}
     }
-    g.world.thinkers.door_mut(door).topheight = find_lowest_ceiling_surrounding(g, sec);
+    g.world.thinkers.door_mut(door).topheight =
+        find_lowest_ceiling_surrounding(&g.world.level, sec);
     g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
 }
 pub fn spawn_door_close_in30(g: &mut Sim, sec: SectorRef) {
@@ -433,7 +438,8 @@ pub fn spawn_door_raise_in5_mins(g: &mut Sim, sec: SectorRef) {
     g.world.thinkers.door_mut(door).direction = Direction::InitialWait;
     g.world.thinkers.door_mut(door).type_0 = DoorKind::RaiseIn5mins;
     g.world.thinkers.door_mut(door).speed = FRACUNIT * 2;
-    g.world.thinkers.door_mut(door).topheight = find_lowest_ceiling_surrounding(g, sec);
+    g.world.thinkers.door_mut(door).topheight =
+        find_lowest_ceiling_surrounding(&g.world.level, sec);
     g.world.thinkers.door_mut(door).topheight -= 4 * FRACUNIT;
     g.world.thinkers.door_mut(door).topwait = VDOORWAIT;
     g.world.thinkers.door_mut(door).topcountdown = 5 * 60 * TICRATE;

@@ -4,36 +4,36 @@ use crate::d_loop::get_make_tic;
 use crate::game::GameState;
 use crate::types::*;
 /// The character `key` types.
-fn get_typed_char(g: &GameState, key: u8) -> u8 {
-    if g.i_input.shiftdown > 0 {
+fn get_typed_char(i_input: &crate::i_input::ShiftState, key: u8) -> u8 {
+    if i_input.shiftdown > 0 {
         SHIFTXFORM.get(usize::from(key)).copied().unwrap_or(0)
     } else {
         key
     }
 }
-fn update_shift_status(g: &mut GameState, pressed: bool, key: u8) {
+fn update_shift_status(i_input: &mut crate::i_input::ShiftState, pressed: bool, key: u8) {
     let change: i32 = if pressed { 1 } else { -1 };
     if key == KEY_RSHIFT {
-        g.i_input.shiftdown += change;
+        i_input.shiftdown += change;
     }
 }
 pub fn get_event(g: &mut GameState) {
     loop {
-        let make_tic = get_make_tic(g);
+        let make_tic = get_make_tic(&g.d_loop);
         let Some((pressed, key)) = g.host.poll_key(make_tic) else {
             break;
         };
-        update_shift_status(g, pressed, key);
+        update_shift_status(&mut g.i_input, pressed, key);
         let event = if pressed {
             Event::KeyDown {
                 key,
-                typed: get_typed_char(g, key),
+                typed: get_typed_char(&g.i_input, key),
             }
         } else {
             Event::KeyUp { key }
         };
         if key != 0 {
-            post_event(g, &event);
+            post_event(&mut g.d_event, &event);
         }
         if !pressed {
             break;

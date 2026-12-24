@@ -16,14 +16,14 @@ pub fn hu_init(g: &mut Overlay) {
         *font = g.w_wad.patch(&buffer_s);
     }
 }
-pub fn hu_stop(g: &mut Overlay) {
-    g.ui.hud.headsupactive = false;
+pub fn hu_stop(hud: &mut crate::hu_stuff::HudState) {
+    hud.headsupactive = false;
 }
 pub fn hu_start(g: &mut Overlay) {
     let _i: i32 = 0;
     let mut s: &str;
     if g.ui.hud.headsupactive {
-        hu_stop(g);
+        hu_stop(&mut g.ui.hud);
     }
     g.ui.hud.plr = g.rules.consoleplayer;
     g.ui.hud.message_on = false;
@@ -171,11 +171,11 @@ pub fn queue_chat_char(g: &mut Overlay, c: u8) {
         g.ui.hud.head = (g.ui.hud.head + 1) & (QUEUESIZE - 1);
     };
 }
-pub fn dequeue_chat_char(g: &mut Overlay) -> u8 {
+pub fn dequeue_chat_char(hud: &mut crate::hu_stuff::HudState) -> u8 {
     let c: u8;
-    if g.ui.hud.head != g.ui.hud.tail {
-        c = g.ui.hud.chatchars[g.ui.hud.tail as usize];
-        g.ui.hud.tail = (g.ui.hud.tail + 1) & (QUEUESIZE - 1);
+    if hud.head != hud.tail {
+        c = hud.chatchars[hud.tail as usize];
+        hud.tail = (hud.tail + 1) & (QUEUESIZE - 1);
     } else {
         c = 0;
     }

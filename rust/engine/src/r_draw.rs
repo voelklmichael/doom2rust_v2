@@ -156,7 +156,7 @@ pub fn r_column(s: &mut Scene) {
         ColumnStyle::Fuzz => draw_fuzz_column(s, xs, n),
     }
 }
-pub fn init_translation_tables(g: &mut GameState) {
+pub fn init_translation_tables(draw: &mut crate::r_draw::DrawState) {
     let mut t = vec![0u8; 256 * 3];
     for i in 0..256usize {
         if (0x70..=0x7f).contains(&i) {
@@ -169,7 +169,7 @@ pub fn init_translation_tables(g: &mut GameState) {
             t[i + 512] = i as Byte;
         }
     }
-    g.renderer.draw.translationtables = t;
+    draw.translationtables = t;
 }
 fn draw_span(s: &mut Scene, low: bool) {
     if s.view.draw.ds_x2 < s.view.draw.ds_x1
@@ -346,10 +346,15 @@ pub fn fill_back_screen(g: &mut GameState) {
     );
     restore_buffer(g);
 }
-pub fn video_erase(g: &mut GameState, ofs: u32, count: i32) {
-    if !g.v_video.background.is_empty() {
+pub fn video_erase(
+    v_video: &mut crate::v_video::ScreenState,
+    i_video: &mut crate::i_video::VideoState,
+    ofs: u32,
+    count: i32,
+) {
+    if !v_video.background.is_empty() {
         let (o, c) = (ofs as usize, count as usize);
-        g.i_video.video[o..o + c].copy_from_slice(&g.v_video.background[o..o + c]);
+        i_video.video[o..o + c].copy_from_slice(&v_video.background[o..o + c]);
     }
 }
 pub fn draw_view_border(g: &mut GameState) {
@@ -358,13 +363,23 @@ pub fn draw_view_border(g: &mut GameState) {
     }
     let top: i32 = (SCREENHEIGHT - SBARHEIGHT - g.renderer.draw.viewheight) / 2;
     let mut side: i32 = (SCREENWIDTH - g.renderer.draw.scaledviewwidth) / 2;
-    video_erase(g, 0_u32, top * SCREENWIDTH + side);
+    video_erase(
+        &mut g.v_video,
+        &mut g.i_video,
+        0_u32,
+        top * SCREENWIDTH + side,
+    );
     let mut ofs: i32 = (g.renderer.draw.viewheight + top) * SCREENWIDTH - side;
-    video_erase(g, ofs as u32, top * SCREENWIDTH + side);
+    video_erase(
+        &mut g.v_video,
+        &mut g.i_video,
+        ofs as u32,
+        top * SCREENWIDTH + side,
+    );
     ofs = top * SCREENWIDTH + SCREENWIDTH - side;
     side <<= 1;
     for _ in 1..g.renderer.draw.viewheight {
-        video_erase(g, ofs as u32, side);
+        video_erase(&mut g.v_video, &mut g.i_video, ofs as u32, side);
         ofs += SCREENWIDTH;
     }
 }

@@ -61,11 +61,11 @@ fn st_icon(g: &Overlay, v: StVal) -> Option<usize> {
         _ => usize::try_from(st_val(g, v)).ok(),
     }
 }
-pub fn st_on(g: &Overlay, o: StOn) -> bool {
+pub fn st_on(status_bar: &crate::st_stuff::StatusBarState, o: StOn) -> bool {
     match o {
-        StOn::StatusBar => g.ui.status_bar.st_statusbaron,
-        StOn::ArmsOn => g.ui.status_bar.st_armson,
-        StOn::FragsOn => g.ui.status_bar.st_fragson,
+        StOn::StatusBar => status_bar.st_statusbaron,
+        StOn::ArmsOn => status_bar.st_armson,
+        StOn::FragsOn => status_bar.st_fragson,
     }
 }
 pub fn st_font<'a>(g: &'a Overlay, f: StFont) -> &'a [PatchH] {
@@ -162,8 +162,8 @@ impl StBinicon {
     }
 }
 
-pub fn stlib_init(g: &mut Overlay) {
-    g.ui.widgets.sttminus = g.w_wad.patch("STTMINUS");
+pub fn stlib_init(widgets: &mut crate::st_lib::WidgetState, w_wad: &mut crate::w_wad::Wad) {
+    widgets.sttminus = w_wad.patch("STTMINUS");
 }
 /// Widgets are `Copy`: callers copy a widget out of `g`, call this, and store the result back.
 pub fn stlib_draw_num(g: &mut Overlay, mut n: StNumber) -> StNumber {
@@ -218,13 +218,13 @@ pub fn stlib_draw_num(g: &mut Overlay, mut n: StNumber) -> StNumber {
     n
 }
 pub fn update_num(g: &mut Overlay, n: StNumber) -> StNumber {
-    if st_on(g, n.on) {
+    if st_on(&g.ui.status_bar, n.on) {
         return stlib_draw_num(g, n);
     }
     n
 }
 pub fn update_percent(g: &mut Overlay, mut per: StPercent, refresh: i32) -> StPercent {
-    if refresh != 0 && st_on(g, per.n.on) {
+    if refresh != 0 && st_on(&g.ui.status_bar, per.n.on) {
         v_draw_patch(g, per.n.x, per.n.y, per.p);
     }
     per.n = update_num(g, per.n);
@@ -234,7 +234,7 @@ pub fn update_mult_icon(g: &mut Overlay, mut mi: StMulticon, refresh: bool) -> S
     let Some(inum) = st_icon(g, mi.inum) else {
         return mi;
     };
-    if st_on(g, mi.on) && (mi.oldinum != Some(inum) || refresh) {
+    if st_on(&g.ui.status_bar, mi.on) && (mi.oldinum != Some(inum) || refresh) {
         if let Some(oldinum) = mi.oldinum {
             let old = st_font(g, mi.p)[oldinum];
             let x = mi.x - g.w_wad.patch_leftoffset(old);
@@ -254,7 +254,7 @@ pub fn update_mult_icon(g: &mut Overlay, mut mi: StMulticon, refresh: bool) -> S
 }
 pub fn update_bin_icon(g: &mut Overlay, mut bi: StBinicon, refresh: bool) -> StBinicon {
     let val = (st_val(g, bi.val)) != 0;
-    if st_on(g, bi.on) && (bi.oldval != val || refresh) {
+    if st_on(&g.ui.status_bar, bi.on) && (bi.oldval != val || refresh) {
         let x = bi.x - g.w_wad.patch_leftoffset(bi.p);
         let y = bi.y - g.w_wad.patch_topoffset(bi.p);
         let w = g.w_wad.patch_width(bi.p);

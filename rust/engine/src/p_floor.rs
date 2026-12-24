@@ -165,17 +165,21 @@ pub fn think_move_floor(g: &mut Sim, floor: SpecialRef) {
     }
 }
 /// The height of the shortest lower texture around `sec`.
-fn shortest_lower_texture(g: &mut Sim, sec: SectorRef) -> Fixed {
+fn shortest_lower_texture(
+    level: &crate::p_setup::Level,
+    assets: &crate::r_data::Assets,
+    sec: SectorRef,
+) -> Fixed {
     let mut minsize: i32 = INT_MAX;
-    for i in 0..sec.get(&g.world.level).linecount {
-        if two_sided(g, sec, i) {
-            let mut side: SideRef = get_side(g, sec, i, 0);
-            if g.assets.textureheight[side.get(&g.world.level).bottomtexture] < Fixed(minsize) {
-                minsize = g.assets.textureheight[side.get(&g.world.level).bottomtexture].0;
+    for i in 0..sec.get(level).linecount {
+        if two_sided(level, sec, i) {
+            let mut side: SideRef = get_side(level, sec, i, 0);
+            if assets.textureheight[side.get(level).bottomtexture] < Fixed(minsize) {
+                minsize = assets.textureheight[side.get(level).bottomtexture].0;
             }
-            side = get_side(g, sec, i, 1);
-            if g.assets.textureheight[side.get(&g.world.level).bottomtexture] < Fixed(minsize) {
-                minsize = g.assets.textureheight[side.get(&g.world.level).bottomtexture].0;
+            side = get_side(level, sec, i, 1);
+            if assets.textureheight[side.get(level).bottomtexture] < Fixed(minsize) {
+                minsize = assets.textureheight[side.get(level).bottomtexture].0;
             }
         }
     }
@@ -183,15 +187,20 @@ fn shortest_lower_texture(g: &mut Sim, sec: SectorRef) -> Fixed {
 }
 
 /// Where a new floor mover of this kind in `sec` is headed.
-fn floor_destination(g: &mut Sim, sec: SectorRef, floortype: FloorKind) -> Fixed {
-    let height = sec.get(&g.world.level).floorheight;
+fn floor_destination(
+    level: &crate::p_setup::Level,
+    assets: &crate::r_data::Assets,
+    sec: SectorRef,
+    floortype: FloorKind,
+) -> Fixed {
+    let height = sec.get(level).floorheight;
     match floortype {
-        FloorKind::LowerFloor => find_highest_floor_surrounding(g, sec),
+        FloorKind::LowerFloor => find_highest_floor_surrounding(level, sec),
         FloorKind::LowerFloorToLowest | FloorKind::LowerAndChange => {
-            find_lowest_floor_surrounding(g, sec)
+            find_lowest_floor_surrounding(level, sec)
         }
         FloorKind::TurboLower => {
-            let highest = find_highest_floor_surrounding(g, sec);
+            let highest = find_highest_floor_surrounding(level, sec);
             if highest != height {
                 highest + 8 * FRACUNIT
             } else {
@@ -200,7 +209,7 @@ fn floor_destination(g: &mut Sim, sec: SectorRef, floortype: FloorKind) -> Fixed
         }
         FloorKind::RaiseFloor | FloorKind::RaiseFloorCrush => {
             let lowest =
-                find_lowest_ceiling_surrounding(g, sec).min(sec.get(&g.world.level).ceilingheight);
+                find_lowest_ceiling_surrounding(level, sec).min(sec.get(level).ceilingheight);
             if floortype == FloorKind::RaiseFloorCrush {
                 lowest - 8 * FRACUNIT
             } else {
@@ -208,35 +217,40 @@ fn floor_destination(g: &mut Sim, sec: SectorRef, floortype: FloorKind) -> Fixed
             }
         }
         FloorKind::RaiseFloorTurbo | FloorKind::RaiseFloorToNearest => {
-            find_next_highest_floor(g, sec, height.0)
+            find_next_highest_floor(level, sec, height.0)
         }
         FloorKind::RaiseFloor24 | FloorKind::RaiseFloor24andChange => height + 24 * FRACUNIT,
         FloorKind::RaiseFloor512 => height + 512 * FRACUNIT,
-        FloorKind::RaiseToTexture => height + shortest_lower_texture(g, sec),
+        FloorKind::RaiseToTexture => height + shortest_lower_texture(level, assets, sec),
         FloorKind::DonutRaise => unreachable!("made by ev_do_donut"),
     }
 }
 
 /// A floor that lowers and changes takes its flat and special from the first neighbour
 /// already at the height it is headed for.
-fn take_neighbour_model(g: &mut Sim, found: SectorRef, floor: SpecialRef) {
-    let mover = g.world.thinkers.floor_mut(floor);
-    mover.texture = found.get(&g.world.level).floorpic;
+fn take_neighbour_model(
+    thinkers: &mut crate::p_tick::Thinkers,
+    level: &mut crate::p_setup::Level,
+    found: SectorRef,
+    floor: SpecialRef,
+) {
+    let mover = thinkers.floor_mut(floor);
+    mover.texture = found.get(level).floorpic;
     let height = mover.floordestheight;
-    for i in 0..found.get(&g.world.level).linecount {
-        if !two_sided(g, found, i) {
+    for i in 0..found.get(level).linecount {
+        if !two_sided(level, found, i) {
             continue;
         }
         // the side of the line that faces away from this sector
-        let away = if get_side(g, found, i, 0).get(&g.world.level).sector == found {
+        let away = if get_side(level, found, i, 0).get(level).sector == found {
             1
         } else {
             0
         };
-        let model = get_sector(g, found, i, away).get(&g.world.level);
+        let model = get_sector(level, found, i, away).get(level);
         if model.floorheight == height {
             let (floorpic, special) = (model.floorpic, model.special);
-            let mover = g.world.thinkers.floor_mut(floor);
+            let mover = thinkers.floor_mut(floor);
             mover.texture = floorpic;
             mover.newspecial = special;
             break;
@@ -270,7 +284,7 @@ pub fn ev_do_floor(g: &mut Sim, line: LineRef, floortype: FloorKind) -> bool {
             FloorKind::TurboLower | FloorKind::RaiseFloorTurbo => FLOORSPEED * 4,
             _ => FLOORSPEED,
         };
-        let destination = floor_destination(g, sec, floortype);
+        let destination = floor_destination(&g.world.level, g.assets, sec, floortype);
         let mover = g.world.thinkers.floor_mut(floor);
         mover.type_0 = floortype;
         mover.crush = floortype == FloorKind::RaiseFloorCrush;
@@ -286,7 +300,7 @@ pub fn ev_do_floor(g: &mut Sim, line: LineRef, floortype: FloorKind) -> bool {
             sector.floorpic = floorpic;
             sector.special = special;
         } else if floortype == FloorKind::LowerAndChange {
-            take_neighbour_model(g, sec, floor);
+            take_neighbour_model(&mut g.world.thinkers, &mut g.world.level, sec, floor);
         }
     }
     rtn
