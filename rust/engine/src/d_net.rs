@@ -62,14 +62,19 @@ fn save_game_settings(g: &mut GameState, settings: &mut NetGamesettings) {
     settings.timelimit = g.rules.timelimit;
     settings.lowres_turn = g.config.record.is_some() && !g.config.longtics;
 }
-fn init_connect_data(g: &mut GameState, connect_data: &mut NetConnectData) {
+fn init_connect_data(
+    doomstat: &crate::doomstat::DoomstatState,
+    config: &crate::config::Config,
+    w_wad: &crate::w_wad::Wad,
+    connect_data: &mut NetConnectData,
+) {
     connect_data.max_players = MAXPLAYERS as i32;
     connect_data.drone = false;
-    connect_data.gamemode = g.doomstat.gamemode as i32;
-    connect_data.gamemission = g.doomstat.gamemission as i32;
-    connect_data.lowres_turn = g.config.record.is_some() && !g.config.longtics;
-    connect_data.wad_sha1sum = checksum_2(&g.w_wad);
-    connect_data.is_freedoom = g.w_wad.check_num_for_name("FREEDOOM").is_some();
+    connect_data.gamemode = doomstat.gamemode as i32;
+    connect_data.gamemission = doomstat.gamemission as i32;
+    connect_data.lowres_turn = config.record.is_some() && !config.longtics;
+    connect_data.wad_sha1sum = checksum_2(w_wad);
+    connect_data.is_freedoom = w_wad.check_num_for_name("FREEDOOM").is_some();
 }
 pub fn connect_net_game(g: &mut GameState) {
     let mut connect_data: NetConnectData = NetConnectData {
@@ -82,7 +87,7 @@ pub fn connect_net_game(g: &mut GameState) {
         wad_sha1sum: [0; 20],
         player_class: 0,
     };
-    init_connect_data(g, &mut connect_data);
+    init_connect_data(&g.doomstat, &g.config, &g.w_wad, &mut connect_data);
     g.rules.netgame = init_net_game(g, &mut connect_data);
 }
 pub fn check_net_game(g: &mut GameState) {

@@ -1326,27 +1326,31 @@ pub fn wi_drawer(g: &mut Overlay) {
         _ => {}
     };
 }
-pub fn wi_init_variables(g: &mut Overlay) {
-    g.ui.intermission.acceleratestage = false;
-    g.ui.intermission.bcnt = 0;
-    g.ui.intermission.cnt = g.ui.intermission.bcnt;
-    g.ui.intermission.firstrefresh = true;
-    g.ui.intermission.me = g.world.roster.wminfo.pnum;
-    if g.world.roster.wminfo.maxkills == 0 {
-        g.world.roster.wminfo.maxkills = 1;
+pub fn wi_init_variables(
+    intermission: &mut crate::wi_stuff::IntermissionState,
+    roster: &mut crate::roster::RosterState,
+    doomstat: &mut crate::doomstat::DoomstatState,
+) {
+    intermission.acceleratestage = false;
+    intermission.bcnt = 0;
+    intermission.cnt = intermission.bcnt;
+    intermission.firstrefresh = true;
+    intermission.me = roster.wminfo.pnum;
+    if roster.wminfo.maxkills == 0 {
+        roster.wminfo.maxkills = 1;
     }
-    if g.world.roster.wminfo.maxitems == 0 {
-        g.world.roster.wminfo.maxitems = 1;
+    if roster.wminfo.maxitems == 0 {
+        roster.wminfo.maxitems = 1;
     }
-    if g.world.roster.wminfo.maxsecret == 0 {
-        g.world.roster.wminfo.maxsecret = 1;
+    if roster.wminfo.maxsecret == 0 {
+        roster.wminfo.maxsecret = 1;
     }
-    if g.doomstat.gamemode != GameMode::Retail && g.world.roster.wminfo.epsd > 2 {
-        g.world.roster.wminfo.epsd -= 3;
+    if doomstat.gamemode != GameMode::Retail && roster.wminfo.epsd > 2 {
+        roster.wminfo.epsd -= 3;
     }
 }
 pub fn wi_start(g: &mut Overlay) {
-    wi_init_variables(g);
+    wi_init_variables(&mut g.ui.intermission, &mut g.world.roster, g.doomstat);
     wi_load_data(g);
     if g.rules.deathmatch != 0 {
         init_deathmatch_stats(g);

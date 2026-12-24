@@ -349,50 +349,26 @@ pub fn change_window_scale(g: &mut Overlay) {
         activate_new_scale(&mut g.ui.automap);
     };
 }
-pub fn do_follow_player(g: &mut Overlay) {
-    if g.ui.automap.f_oldloc.x
-        != g.world
-            .thinkers
-            .mobj(g.world.roster.players[g.ui.automap.plr].mo)
-            .x
-        || g.ui.automap.f_oldloc.y
-            != g.world
-                .thinkers
-                .mobj(g.world.roster.players[g.ui.automap.plr].mo)
-                .y
+pub fn do_follow_player(
+    automap: &mut crate::am_map::AmMapState,
+    thinkers: &mut crate::p_tick::Thinkers,
+    roster: &mut crate::roster::RosterState,
+) {
+    if automap.f_oldloc.x != thinkers.mobj(roster.players[automap.plr].mo).x
+        || automap.f_oldloc.y != thinkers.mobj(roster.players[automap.plr].mo).y
     {
-        g.ui.automap.m_x = ((Fixed(
-            ((g.world
-                .thinkers
-                .mobj(g.world.roster.players[g.ui.automap.plr].mo)
-                .x
-                * g.ui.automap.scale_mtof)
-                >> 16)
-                << 16,
-        )) * g.ui.automap.scale_ftom)
-            - g.ui.automap.m_w / 2;
-        g.ui.automap.m_y = ((Fixed(
-            ((g.world
-                .thinkers
-                .mobj(g.world.roster.players[g.ui.automap.plr].mo)
-                .y
-                * g.ui.automap.scale_mtof)
-                >> 16)
-                << 16,
-        )) * g.ui.automap.scale_ftom)
-            - g.ui.automap.m_h / 2;
-        g.ui.automap.m_x2 = g.ui.automap.m_x + g.ui.automap.m_w;
-        g.ui.automap.m_y2 = g.ui.automap.m_y + g.ui.automap.m_h;
-        g.ui.automap.f_oldloc.x = g
-            .world
-            .thinkers
-            .mobj(g.world.roster.players[g.ui.automap.plr].mo)
-            .x;
-        g.ui.automap.f_oldloc.y = g
-            .world
-            .thinkers
-            .mobj(g.world.roster.players[g.ui.automap.plr].mo)
-            .y;
+        automap.m_x = ((Fixed(
+            ((thinkers.mobj(roster.players[automap.plr].mo).x * automap.scale_mtof) >> 16) << 16,
+        )) * automap.scale_ftom)
+            - automap.m_w / 2;
+        automap.m_y = ((Fixed(
+            ((thinkers.mobj(roster.players[automap.plr].mo).y * automap.scale_mtof) >> 16) << 16,
+        )) * automap.scale_ftom)
+            - automap.m_h / 2;
+        automap.m_x2 = automap.m_x + automap.m_w;
+        automap.m_y2 = automap.m_y + automap.m_h;
+        automap.f_oldloc.x = thinkers.mobj(roster.players[automap.plr].mo).x;
+        automap.f_oldloc.y = thinkers.mobj(roster.players[automap.plr].mo).y;
     }
 }
 pub fn am_ticker(g: &mut Overlay) {
@@ -401,7 +377,11 @@ pub fn am_ticker(g: &mut Overlay) {
     }
     g.ui.automap.amclock += 1;
     if g.ui.automap.followplayer {
-        do_follow_player(g);
+        do_follow_player(
+            &mut g.ui.automap,
+            &mut g.world.thinkers,
+            &mut g.world.roster,
+        );
     }
     if g.ui.automap.ftom_zoommul != FRACUNIT {
         change_window_scale(g);

@@ -22,45 +22,54 @@ use crate::roster::RosterState;
 use crate::s_sound::{pause_sound, resume_sound, s_start_sound, SoundOrigin};
 use crate::savegame::{self, save_game_file, temp_save_game_file};
 use crate::sim::AsSim;
-use crate::sim::Sim;
 use crate::st_stuff::{st_responder, st_ticker};
 use crate::types::MobjRef;
 use crate::types::SubsectorRef;
 use crate::types::*;
 use crate::v_video::v_screen_shot;
 use crate::wi_stuff::{wi_end, wi_start, wi_ticker};
-fn weapon_selectable(g: &mut GameState, weapon: WeaponType) -> bool {
+fn weapon_selectable(
+    doomstat: &crate::doomstat::DoomstatState,
+    roster: &crate::roster::RosterState,
+    rules: &crate::rules::GameRules,
+    weapon: WeaponType,
+) -> bool {
     if weapon == WeaponType::Supershotgun
-        && (if g.doomstat.gamemission == GameMission::PackChex {
+        && (if doomstat.gamemission == GameMission::PackChex {
             GameMission::Doom
-        } else if g.doomstat.gamemission == GameMission::PackHacx {
+        } else if doomstat.gamemission == GameMission::PackHacx {
             GameMission::Doom2
         } else {
-            g.doomstat.gamemission
+            doomstat.gamemission
         }) == GameMission::Doom
     {
         return false;
     }
     if (weapon == WeaponType::Plasma || weapon == WeaponType::Bfg)
-        && g.doomstat.gamemission == GameMission::Doom
-        && g.doomstat.gamemode == GameMode::Shareware
+        && doomstat.gamemission == GameMission::Doom
+        && doomstat.gamemode == GameMode::Shareware
     {
         return false;
     }
-    if !g.world.roster.players[g.rules.consoleplayer].weaponowned[weapon] {
+    if !roster.players[rules.consoleplayer].weaponowned[weapon] {
         return false;
     }
     if weapon == WeaponType::Fist
-        && g.world.roster.players[g.rules.consoleplayer].weaponowned[WeaponType::Chainsaw]
-        && g.world.roster.players[g.rules.consoleplayer].powers[PowerType::Strength] == 0
+        && roster.players[rules.consoleplayer].weaponowned[WeaponType::Chainsaw]
+        && roster.players[rules.consoleplayer].powers[PowerType::Strength] == 0
     {
         return false;
     }
     true
 }
 /// The number key weapon that comes after (`direction` 1) or before (-1) the current one.
-fn g_next_weapon(g: &mut GameState, direction: i32) -> WeaponType {
-    let player = &g.world.roster.players[g.rules.consoleplayer];
+fn g_next_weapon(
+    roster: &crate::roster::RosterState,
+    rules: &crate::rules::GameRules,
+    doomstat: &crate::doomstat::DoomstatState,
+    direction: i32,
+) -> WeaponType {
+    let player = &roster.players[rules.consoleplayer];
     let weapon = if player.pendingweapon == WeaponType::Nochange {
         player.readyweapon
     } else {
@@ -75,7 +84,7 @@ fn g_next_weapon(g: &mut GameState, direction: i32) -> WeaponType {
     let mut i = start;
     loop {
         i = (i + step) % n;
-        if i == start || weapon_selectable(g, WEAPON_ORDER_TABLE[i].weapon) {
+        if i == start || weapon_selectable(doomstat, roster, rules, WEAPON_ORDER_TABLE[i].weapon) {
             return WEAPON_ORDER_TABLE[i].weapon_num;
         }
     }
@@ -176,7 +185,7 @@ fn action_buttons(g: &mut GameState, cmd: &mut Ticcmd) {
         g.input.dclicks = 0;
     }
     if g.g_game.gamestate == GameStateKind::Level && g.input.next_weapon != 0 {
-        let weapon = g_next_weapon(g, g.input.next_weapon);
+        let weapon = g_next_weapon(&g.world.roster, &g.rules, &g.doomstat, g.input.next_weapon);
         cmd.buttons |= BT_CHANGE;
         cmd.buttons |= (weapon as u8) << BT_WEAPONSHIFT;
     } else {
@@ -773,10 +782,14 @@ pub fn exit_level(requests: &mut crate::requests::Requests) {
     requests.secretexit = false;
     requests.gameaction = GameAction::Completed;
 }
-pub fn secret_exit_level(g: &mut Sim) {
-    g.requests.secretexit = !(g.doomstat.gamemode == GameMode::Commercial
-        && g.w_wad.check_num_for_name("map31").is_none());
-    g.requests.gameaction = GameAction::Completed;
+pub fn secret_exit_level(
+    requests: &mut crate::requests::Requests,
+    doomstat: &mut crate::doomstat::DoomstatState,
+    w_wad: &mut crate::w_wad::Wad,
+) {
+    requests.secretexit =
+        !(doomstat.gamemode == GameMode::Commercial && w_wad.check_num_for_name("map31").is_none());
+    requests.gameaction = GameAction::Completed;
 }
 pub fn do_completed(g: &mut GameState) {
     g.requests.gameaction = GameAction::Nothing;
