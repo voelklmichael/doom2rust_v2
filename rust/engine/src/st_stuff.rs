@@ -1,5 +1,6 @@
 //! Status bar: face, cheats and per-frame updates (C: st_stuff.c).
 use crate::g_game::defered_init_new;
+use crate::m_cheat::Cheat;
 use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::sim::AsSim;
@@ -57,12 +58,10 @@ fn give_arsenal(player: &mut Player, armorpoints: i32, armortype: i32) {
     player.ammo = player.maxammo;
 }
 
-fn change_music_cheat(g: &mut Overlay) {
-    let mut buf: [u8; 3] = [0; 3];
+fn change_music_cheat(g: &mut Overlay, track: [u8; 2]) {
     g.world.roster.players[g.ui.status_bar.plyr].message = Some("Music Change".into());
-    g.ui.status_bar.cheat_mus.get_param(&mut buf);
     // the digits count from 0 in Doom II, and from episode 1, map 1 in Doom
-    let digit = |i: usize, first: u8| buf[i] as i32 - first as i32;
+    let digit = |i: usize, first: u8| track[i] as i32 - first as i32;
     let (first, number, last) = if g.doomstat.gamemode == GameMode::Commercial
         || g.doomstat.gameversion < GameVersion::Ultimate
     {
@@ -99,7 +98,7 @@ fn power_cheats(g: &mut GameState, typed: u8) {
         PowerType::Infrared,
     ];
     for (i, &power) in POWERS.iter().enumerate() {
-        if g.ui.status_bar.cheat_powerup[i].check(typed) {
+        if g.ui.status_bar.cheat_powerup[i].check(typed).is_some() {
             if status_player(g).powers[power] == 0 {
                 let player = PlayerRef(g.ui.status_bar.plyr);
                 give_power(&mut g.sim(), player, power);
@@ -121,31 +120,39 @@ fn cheat_codes(g: &mut GameState, typed: u8) {
         mission => mission,
     };
     let doom = mission == GameMission::Doom;
-    if g.ui.status_bar.cheat_god.check(typed) {
+    if g.ui.status_bar.cheat_god.check(typed).is_some() {
         toggle_god_mode(g);
-    } else if g.ui.status_bar.cheat_ammonokey.check(typed) {
+    } else if g.ui.status_bar.cheat_ammonokey.check(typed).is_some() {
         give_arsenal(status_player(g), DEH_IDFA_ARMOR, DEH_IDFA_ARMOR_CLASS);
         status_player(g).message = Some("Ammo (no keys) Added".into());
-    } else if g.ui.status_bar.cheat_ammo.check(typed) {
+    } else if g.ui.status_bar.cheat_ammo.check(typed).is_some() {
         give_arsenal(status_player(g), DEH_IDKFA_ARMOR, DEH_IDKFA_ARMOR_CLASS);
         let player = status_player(g);
         player.cards.fill(true);
         player.message = Some("Very Happy Ammo Added".into());
-    } else if g.ui.status_bar.cheat_mus.check(typed) {
-        change_music_cheat(&mut g.overlay());
-    } else if doom && g.ui.status_bar.cheat_noclip.check(typed)
-        || !doom && g.ui.status_bar.cheat_commercial_noclip.check(typed)
+    } else if let Some(track) = g.ui.status_bar.cheat_mus.check(typed) {
+        change_music_cheat(&mut g.overlay(), track);
+    } else if doom && g.ui.status_bar.cheat_noclip.check(typed).is_some()
+        || !doom
+            && g.ui
+                .status_bar
+                .cheat_commercial_noclip
+                .check(typed)
+                .is_some()
     {
         toggle_noclip(status_player(g));
     }
     power_cheats(g, typed);
-    if g.ui.status_bar.cheat_powerup[6_usize].check(typed) {
+    if g.ui.status_bar.cheat_powerup[6_usize]
+        .check(typed)
+        .is_some()
+    {
         status_player(g).message = Some("inVuln, Str, Inviso, Rad, Allmap, or Lite-amp".into());
-    } else if g.ui.status_bar.cheat_choppers.check(typed) {
+    } else if g.ui.status_bar.cheat_choppers.check(typed).is_some() {
         status_player(g).weaponowned[WeaponType::Chainsaw] = true;
         status_player(g).powers[PowerType::Invulnerability] = 1;
         status_player(g).message = Some("... doesn't suck - GM".into());
-    } else if g.ui.status_bar.cheat_mypos.check(typed) {
+    } else if g.ui.status_bar.cheat_mypos.check(typed).is_some() {
         let console = PlayerRef(g.rules.consoleplayer);
         let mo = g.world.player_mobj(console);
         let buf_0 = ::alloc::format!("ang=0x{:x};x,y=(0x{:x},0x{:x})", mo.angle.0, mo.x, mo.y);
@@ -154,17 +161,15 @@ fn cheat_codes(g: &mut GameState, typed: u8) {
 }
 
 /// IDCLEV.
-fn warp_cheat(g: &mut GameState) {
-    let mut buf_1: [u8; 3] = [0; 3];
+fn warp_cheat(g: &mut GameState, level: [u8; 2]) {
     let mut epsd: i32;
     let map: i32;
-    g.ui.status_bar.cheat_clev.get_param(&mut buf_1);
     if g.doomstat.gamemode == GameMode::Commercial {
         epsd = 1;
-        map = (buf_1[0_usize] as i32 - '0' as i32) * 10 + buf_1[1_usize] as i32 - '0' as i32;
+        map = (level[0_usize] as i32 - '0' as i32) * 10 + level[1_usize] as i32 - '0' as i32;
     } else {
-        epsd = buf_1[0_usize] as i32 - '0' as i32;
-        map = buf_1[1_usize] as i32 - '0' as i32;
+        epsd = level[0_usize] as i32 - '0' as i32;
+        map = level[1_usize] as i32 - '0' as i32;
     }
     if g.doomstat.gameversion == GameVersion::Chex {
         epsd = 1;
@@ -205,8 +210,10 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
         if !g.rules.netgame && g.rules.gameskill != Skill::Nightmare {
             cheat_codes(g, typed);
         }
-        if !g.rules.netgame && g.ui.status_bar.cheat_clev.check(typed) {
-            warp_cheat(g);
+        if !g.rules.netgame
+            && let Some(level) = g.ui.status_bar.cheat_clev.check(typed)
+        {
+            warp_cheat(g, level);
         }
     }
     false
@@ -694,139 +701,6 @@ pub fn st_init(g: &mut Overlay) {
     st_load_data(g);
     g.v_video.status_bar_backing = vec![0u8; (ST_WIDTH * ST_HEIGHT) as usize];
 }
-pub fn st_stuff_static_init(status_bar: &mut StatusBarState) {
-    status_bar.cheat_clev = Cheatseq {
-        sequence: *b"idclev\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: ::core::mem::size_of::<[i8; 7]>().wrapping_sub(1_usize),
-        parameter_chars: 2,
-        chars_read: 0_usize,
-        param_chars_read: 0,
-        parameter_buf: *b"\0\0\0\0\0",
-    };
-    status_bar.cheat_mypos = Cheatseq {
-        sequence: *b"idmypos\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: ::core::mem::size_of::<[i8; 8]>().wrapping_sub(1_usize),
-        parameter_chars: 0,
-        chars_read: 0_usize,
-        param_chars_read: 0,
-        parameter_buf: *b"\0\0\0\0\0",
-    };
-    status_bar.cheat_choppers = Cheatseq {
-        sequence: *b"idchoppers\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: ::core::mem::size_of::<[i8; 11]>().wrapping_sub(1_usize),
-        parameter_chars: 0,
-        chars_read: 0_usize,
-        param_chars_read: 0,
-        parameter_buf: *b"\0\0\0\0\0",
-    };
-    status_bar.cheat_powerup = [
-        Cheatseq {
-            sequence: *b"idbeholdv\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
-            parameter_chars: 0,
-            chars_read: 0_usize,
-            param_chars_read: 0,
-            parameter_buf: *b"\0\0\0\0\0",
-        },
-        Cheatseq {
-            sequence: *b"idbeholds\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
-            parameter_chars: 0,
-            chars_read: 0_usize,
-            param_chars_read: 0,
-            parameter_buf: *b"\0\0\0\0\0",
-        },
-        Cheatseq {
-            sequence: *b"idbeholdi\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
-            parameter_chars: 0,
-            chars_read: 0_usize,
-            param_chars_read: 0,
-            parameter_buf: *b"\0\0\0\0\0",
-        },
-        Cheatseq {
-            sequence: *b"idbeholdr\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
-            parameter_chars: 0,
-            chars_read: 0_usize,
-            param_chars_read: 0,
-            parameter_buf: *b"\0\0\0\0\0",
-        },
-        Cheatseq {
-            sequence: *b"idbeholda\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
-            parameter_chars: 0,
-            chars_read: 0_usize,
-            param_chars_read: 0,
-            parameter_buf: *b"\0\0\0\0\0",
-        },
-        Cheatseq {
-            sequence: *b"idbeholdl\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            sequence_len: ::core::mem::size_of::<[i8; 10]>().wrapping_sub(1_usize),
-            parameter_chars: 0,
-            chars_read: 0_usize,
-            param_chars_read: 0,
-            parameter_buf: *b"\0\0\0\0\0",
-        },
-        Cheatseq {
-            sequence: *b"idbehold\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            sequence_len: ::core::mem::size_of::<[i8; 9]>().wrapping_sub(1_usize),
-            parameter_chars: 0,
-            chars_read: 0_usize,
-            param_chars_read: 0,
-            parameter_buf: *b"\0\0\0\0\0",
-        },
-    ];
-    status_bar.cheat_commercial_noclip = Cheatseq {
-        sequence: *b"idclip\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: ::core::mem::size_of::<[i8; 7]>().wrapping_sub(1_usize),
-        parameter_chars: 0,
-        chars_read: 0_usize,
-        param_chars_read: 0,
-        parameter_buf: *b"\0\0\0\0\0",
-    };
-    status_bar.cheat_noclip = Cheatseq {
-        sequence: *b"idspispopd\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: ::core::mem::size_of::<[i8; 11]>().wrapping_sub(1_usize),
-        parameter_chars: 0,
-        chars_read: 0_usize,
-        param_chars_read: 0,
-        parameter_buf: *b"\0\0\0\0\0",
-    };
-    status_bar.cheat_mus = Cheatseq {
-        sequence: *b"idmus\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: ::core::mem::size_of::<[i8; 6]>().wrapping_sub(1_usize),
-        parameter_chars: 2,
-        chars_read: 0_usize,
-        param_chars_read: 0,
-        parameter_buf: *b"\0\0\0\0\0",
-    };
-    status_bar.cheat_ammo = Cheatseq {
-        sequence: *b"idkfa\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: ::core::mem::size_of::<[i8; 6]>().wrapping_sub(1_usize),
-        parameter_chars: 0,
-        chars_read: 0_usize,
-        param_chars_read: 0,
-        parameter_buf: *b"\0\0\0\0\0",
-    };
-    status_bar.cheat_ammonokey = Cheatseq {
-        sequence: *b"idfa\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: ::core::mem::size_of::<[i8; 5]>().wrapping_sub(1_usize),
-        parameter_chars: 0,
-        chars_read: 0_usize,
-        param_chars_read: 0,
-        parameter_buf: *b"\0\0\0\0\0",
-    };
-    status_bar.cheat_god = Cheatseq {
-        sequence: *b"iddqd\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: ::core::mem::size_of::<[i8; 6]>().wrapping_sub(1_usize),
-        parameter_chars: 0,
-        chars_read: 0_usize,
-        param_chars_read: 0,
-        parameter_buf: *b"\0\0\0\0\0",
-    };
-}
-
 pub struct StatusBarState {
     priority: i32,
     lastattackdown: Option<i32>,
@@ -872,16 +746,16 @@ pub struct StatusBarState {
     pub st_faceindex: i32,
     pub keyboxes: [Option<usize>; 3],
     st_randomnumber: i32,
-    cheat_mus: Cheatseq,
-    cheat_god: Cheatseq,
-    cheat_ammo: Cheatseq,
-    cheat_ammonokey: Cheatseq,
-    cheat_noclip: Cheatseq,
-    cheat_commercial_noclip: Cheatseq,
-    cheat_powerup: [Cheatseq; 7],
-    cheat_choppers: Cheatseq,
-    cheat_clev: Cheatseq,
-    cheat_mypos: Cheatseq,
+    cheat_mus: Cheat,
+    cheat_god: Cheat,
+    cheat_ammo: Cheat,
+    cheat_ammonokey: Cheat,
+    cheat_noclip: Cheat,
+    cheat_commercial_noclip: Cheat,
+    cheat_powerup: [Cheat; 7],
+    cheat_choppers: Cheat,
+    cheat_clev: Cheat,
+    cheat_mypos: Cheat,
     st_palette: Option<i32>,
     st_stopped: bool,
 }
@@ -934,86 +808,24 @@ impl StatusBarState {
             st_faceindex: 0,
             keyboxes: [Some(0); 3],
             st_randomnumber: 0,
-            cheat_mus: Cheatseq {
-                sequence: [0; 25],
-                sequence_len: 0,
-                parameter_chars: 0,
-                chars_read: 0,
-                param_chars_read: 0,
-                parameter_buf: [0; 5],
-            },
-            cheat_god: Cheatseq {
-                sequence: [0; 25],
-                sequence_len: 0,
-                parameter_chars: 0,
-                chars_read: 0,
-                param_chars_read: 0,
-                parameter_buf: [0; 5],
-            },
-            cheat_ammo: Cheatseq {
-                sequence: [0; 25],
-                sequence_len: 0,
-                parameter_chars: 0,
-                chars_read: 0,
-                param_chars_read: 0,
-                parameter_buf: [0; 5],
-            },
-            cheat_ammonokey: Cheatseq {
-                sequence: [0; 25],
-                sequence_len: 0,
-                parameter_chars: 0,
-                chars_read: 0,
-                param_chars_read: 0,
-                parameter_buf: [0; 5],
-            },
-            cheat_noclip: Cheatseq {
-                sequence: [0; 25],
-                sequence_len: 0,
-                parameter_chars: 0,
-                chars_read: 0,
-                param_chars_read: 0,
-                parameter_buf: [0; 5],
-            },
-            cheat_commercial_noclip: Cheatseq {
-                sequence: [0; 25],
-                sequence_len: 0,
-                parameter_chars: 0,
-                chars_read: 0,
-                param_chars_read: 0,
-                parameter_buf: [0; 5],
-            },
-            cheat_powerup: [Cheatseq {
-                sequence: [0; 25],
-                sequence_len: 0,
-                parameter_chars: 0,
-                chars_read: 0,
-                param_chars_read: 0,
-                parameter_buf: [0; 5],
-            }; 7],
-            cheat_choppers: Cheatseq {
-                sequence: [0; 25],
-                sequence_len: 0,
-                parameter_chars: 0,
-                chars_read: 0,
-                param_chars_read: 0,
-                parameter_buf: [0; 5],
-            },
-            cheat_clev: Cheatseq {
-                sequence: [0; 25],
-                sequence_len: 0,
-                parameter_chars: 0,
-                chars_read: 0,
-                param_chars_read: 0,
-                parameter_buf: [0; 5],
-            },
-            cheat_mypos: Cheatseq {
-                sequence: [0; 25],
-                sequence_len: 0,
-                parameter_chars: 0,
-                chars_read: 0,
-                param_chars_read: 0,
-                parameter_buf: [0; 5],
-            },
+            cheat_mus: Cheat::with_parameters("idmus", 2),
+            cheat_god: Cheat::new("iddqd"),
+            cheat_ammo: Cheat::new("idkfa"),
+            cheat_ammonokey: Cheat::new("idfa"),
+            cheat_noclip: Cheat::new("idspispopd"),
+            cheat_commercial_noclip: Cheat::new("idclip"),
+            cheat_powerup: [
+                Cheat::new("idbeholdv"),
+                Cheat::new("idbeholds"),
+                Cheat::new("idbeholdi"),
+                Cheat::new("idbeholdr"),
+                Cheat::new("idbeholda"),
+                Cheat::new("idbeholdl"),
+                Cheat::new("idbehold"),
+            ],
+            cheat_choppers: Cheat::new("idchoppers"),
+            cheat_clev: Cheat::with_parameters("idclev", 2),
+            cheat_mypos: Cheat::new("idmypos"),
             st_palette: Some(0),
             st_stopped: true,
         }

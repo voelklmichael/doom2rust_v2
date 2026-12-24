@@ -1,4 +1,5 @@
 //! Automap: line/thing drawing, panning, zoom and marks (C: am_map.c).
+use crate::m_cheat::Cheat;
 use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::types::*;
@@ -297,7 +298,7 @@ pub fn am_responder(g: &mut GameState, ev: &Event) -> bool {
         } else {
             rc = false;
         }
-        if g.rules.deathmatch == 0 && g.ui.automap.cheat_amap.check(typed) {
+        if g.rules.deathmatch == 0 && g.ui.automap.cheat_amap.check(typed).is_some() {
             rc = false;
             g.ui.automap.cheating = (g.ui.automap.cheating + 1) % 3;
         }
@@ -845,17 +846,6 @@ pub fn am_drawer(g: &mut GameState) {
     draw_crosshair(&mut g.overlay(), XHAIRCOLORS);
     draw_marks(&mut g.overlay());
 }
-pub fn am_map_static_init(automap: &mut AmMapState) {
-    automap.cheat_amap = Cheatseq {
-        sequence: *b"iddt\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-        sequence_len: ::core::mem::size_of::<[i8; 5]>().wrapping_sub(1_usize),
-        parameter_chars: 0,
-        chars_read: 0_usize,
-        param_chars_read: 0,
-        parameter_buf: *b"\0\0\0\0\0",
-    };
-}
-
 pub struct AmMapState {
     bigstate: bool,
     /// Episode and map the map view was last set up for.
@@ -903,7 +893,7 @@ pub struct AmMapState {
     markpoints: [Option<Mpoint>; 10],
     markpointnum: usize,
     followplayer: bool,
-    cheat_amap: Cheatseq,
+    cheat_amap: Cheat,
     stopped: bool,
 }
 impl AmMapState {
@@ -960,14 +950,7 @@ impl AmMapState {
             markpoints: [None; 10],
             markpointnum: 0,
             followplayer: true,
-            cheat_amap: Cheatseq {
-                sequence: [0; 25],
-                sequence_len: 0,
-                parameter_chars: 0,
-                chars_read: 0,
-                param_chars_read: 0,
-                parameter_buf: [0; 5],
-            },
+            cheat_amap: Cheat::new("iddt"),
             stopped: true,
         }
     }

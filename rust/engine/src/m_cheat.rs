@@ -1,36 +1,45 @@
-//! Cheat code sequence matcher (C: m_cheat.c).
-use crate::types::*;
-fn seq_len(s: &[u8; 25]) -> usize {
-    s.iter().position(|&c| c == 0).unwrap_or(25)
+//! Cheat code matcher (C: m_cheat.c).
+
+/// A cheat code and how much of it has been typed.
+pub struct Cheat {
+    code: &'static [u8],
+    /// How many characters of the player's choice follow the code, at most 2.
+    parameters: usize,
+    /// How many characters of the code and the parameters have been typed.
+    typed: usize,
+    parameter: [u8; 2],
 }
 
-impl Cheatseq {
-    pub fn check(&mut self, key: u8) -> bool {
-        if self.parameter_chars > 0 && seq_len(&self.sequence) < self.sequence_len {
-            return false;
-        }
-        if self.chars_read < seq_len(&self.sequence) {
-            if key == self.sequence[self.chars_read] {
-                self.chars_read = self.chars_read.wrapping_add(1);
-            } else {
-                self.chars_read = 0_usize;
-            }
-            self.param_chars_read = 0;
-        } else if self.param_chars_read < self.parameter_chars {
-            self.parameter_buf[self.param_chars_read as usize] = key;
-            self.param_chars_read += 1;
-        }
-        if self.chars_read >= seq_len(&self.sequence)
-            && self.param_chars_read >= self.parameter_chars
-        {
-            self.param_chars_read = 0;
-            self.chars_read = self.param_chars_read as usize;
-            return true;
-        }
-        false
+impl Cheat {
+    pub const fn new(code: &'static str) -> Self {
+        Self::with_parameters(code, 0)
     }
-    pub fn get_param(&self, buffer: &mut [u8]) {
-        let n = self.parameter_chars as usize;
-        buffer[..n].copy_from_slice(&self.parameter_buf[..n]);
+
+    pub const fn with_parameters(code: &'static str, parameters: usize) -> Self {
+        Self {
+            code: code.as_bytes(),
+            parameters,
+            typed: 0,
+            parameter: [0; 2],
+        }
+    }
+
+    /// Feeds the next character; its parameters if that completes the cheat.
+    ///
+    /// A wrong character starts the code over, and does not count as the first one itself.
+    pub fn check(&mut self, character: u8) -> Option<[u8; 2]> {
+        match self.code.get(self.typed) {
+            Some(&expected) if character != expected => self.typed = 0,
+            Some(_) => self.typed += 1,
+            None => {
+                self.parameter[self.typed - self.code.len()] = character;
+                self.typed += 1;
+            }
+        }
+        if self.typed < self.code.len() + self.parameters {
+            return None;
+        }
+        self.typed = 0;
+        Some(self.parameter)
     }
 }
