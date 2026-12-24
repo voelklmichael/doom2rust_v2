@@ -23,8 +23,6 @@ const MAX_WITH_BONUS: i32 = 200;
 const SOULSPHERE_HEALTH: i32 = 100;
 const MEGASPHERE_HEALTH: i32 = 200;
 /// The two kinds of armor.
-const GREEN_ARMOR: i32 = 1;
-const BLUE_ARMOR: i32 = 2;
 /// How long a monster stays angry at who hurt it.
 const BASETHRESHOLD: i32 = 100;
 /// How long the screen flashes for something picked up.
@@ -75,26 +73,25 @@ impl Player {
         self.pendingweapon = Some(weapon);
     }
     /// False if the player has a better armor already.
-    fn give_armor(&mut self, class: i32) -> bool {
-        let points = class * 100;
-        if self.armorpoints >= points {
+    fn give_armor(&mut self, armor: Armor) -> bool {
+        if self.armorpoints >= armor.points() {
             return false;
         }
-        self.armortype = class;
-        self.armorpoints = points;
+        self.armor = Some(armor);
+        self.armorpoints = armor.points();
         true
     }
     /// What the armor leaves of the damage.
     fn absorb(&mut self, damage: i32) -> i32 {
-        let mut saved = match self.armortype {
-            0 => return damage,
-            GREEN_ARMOR => damage / 3,
-            _ => damage / 2,
+        let mut saved = match self.armor {
+            None => return damage,
+            Some(Armor::Green) => damage / 3,
+            Some(Armor::Blue) => damage / 2,
         };
         if self.armorpoints <= saved {
             // the armor is used up
             saved = self.armorpoints;
-            self.armortype = 0;
+            self.armor = None;
         }
         self.armorpoints -= saved;
         damage - saved
@@ -144,8 +141,8 @@ fn pick_up_health_or_armor(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) ->
     let world = &mut *g.world;
     let p = &mut world[player];
     let picked = match sprite {
-        SpriteNum::Arm1 if p.give_armor(GREEN_ARMOR) => ("Picked up the armor.", Sfx::Itemup),
-        SpriteNum::Arm2 if p.give_armor(BLUE_ARMOR) => ("Picked up the MegaArmor!", Sfx::Itemup),
+        SpriteNum::Arm1 if p.give_armor(Armor::Green) => ("Picked up the armor.", Sfx::Itemup),
+        SpriteNum::Arm2 if p.give_armor(Armor::Blue) => ("Picked up the MegaArmor!", Sfx::Itemup),
         SpriteNum::Bon1 => {
             let health = (p.health + 1).min(MAX_WITH_BONUS);
             set_health(world, player, health);
@@ -153,9 +150,7 @@ fn pick_up_health_or_armor(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) ->
         }
         SpriteNum::Bon2 => {
             p.armorpoints = (p.armorpoints + 1).min(MAX_WITH_BONUS);
-            if p.armortype == 0 {
-                p.armortype = GREEN_ARMOR;
-            }
+            p.armor.get_or_insert(Armor::Green);
             ("Picked up an armor bonus.", Sfx::Itemup)
         }
         SpriteNum::Soul => {
@@ -164,7 +159,7 @@ fn pick_up_health_or_armor(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) ->
             ("Supercharge!", Sfx::Getpow)
         }
         SpriteNum::Mega if g.edition.mode == GameMode::Commercial => {
-            p.give_armor(BLUE_ARMOR);
+            p.give_armor(Armor::Blue);
             set_health(world, player, MEGASPHERE_HEALTH);
             ("MegaSphere!", Sfx::Getpow)
         }

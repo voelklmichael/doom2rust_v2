@@ -224,8 +224,8 @@ pub fn type_cheat(g: &mut GameState, typed: u8) {
 
 /// All weapons, full ammo and blue armor.
 fn give_weapons(player: &mut Player) {
-    player.armorpoints = 200;
-    player.armortype = 2;
+    player.armor = Some(Armor::Blue);
+    player.armorpoints = Armor::Blue.points();
     player.weaponowned.fill(true);
     player.ammo = player.maxammo;
 }

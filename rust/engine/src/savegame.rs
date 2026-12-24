@@ -17,7 +17,7 @@ use crate::types::{LineSpecial, SectorSpecial};
 use serde::{Deserialize, Serialize};
 
 const MAGIC: [u8; 4] = *b"D2RS";
-const FORMAT: u16 = 11;
+const FORMAT: u16 = 12;
 
 /// Where savegames are stored.
 pub const SAVEGAME_DIR: &str = "./.savegame/";

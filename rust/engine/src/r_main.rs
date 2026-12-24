@@ -173,8 +173,7 @@ impl Viewpoint {
             z: player.viewz,
             angle: body.angle,
             extra_light: player.extralight,
-            fixed_light: (player.fixedcolormap != 0)
-                .then_some(Light(player.fixedcolormap as usize)),
+            fixed_light: player.fixed_light,
         }
     }
 
