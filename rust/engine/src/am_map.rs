@@ -538,7 +538,6 @@ pub fn clip_mline(automap: &crate::am_map::AmMapState, ml: &Mline, fl: &mut Flin
     }
     true
 }
-#[allow(deprecated)]
 pub fn draw_fline(g: &mut Overlay, fl: &Fline, color: i32) {
     let mut d: i32;
     if fl.a.x < 0
@@ -550,8 +549,6 @@ pub fn draw_fline(g: &mut Overlay, fl: &Fline, color: i32) {
         || fl.b.y < 0
         || fl.b.y >= g.ui.automap.f_h
     {
-        host_eprint!(g, "g.ui.automap.fuck {} \r", g.ui.automap.fuck);
-        g.ui.automap.fuck += 1;
         return;
     }
     let dx: i32 = fl.b.x - fl.a.x;
@@ -862,8 +859,6 @@ pub fn am_map_static_init(automap: &mut crate::am_map::AmMapState) {
 }
 
 pub struct AmMapState {
-    #[deprecated(note = "C compatibility: leftover debug counter of am_map.c")]
-    fuck: i32,
     bigstate: bool,
     /// Episode and map the map view was last set up for.
     lastlevel: Option<(usize, usize)>,
@@ -914,10 +909,8 @@ pub struct AmMapState {
     stopped: bool,
 }
 impl AmMapState {
-    #[allow(deprecated)]
     pub const fn new() -> Self {
         Self {
-            fuck: 0,
             bigstate: false,
             lastlevel: None,
 
