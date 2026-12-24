@@ -222,7 +222,7 @@ pub fn restore(g: &mut GameState, save: SaveBody) {
         i_error(g, "Bad savegame: it was made on a different map");
     }
     restore_players(&mut g.world.roster, save.players);
-    restore_level(&mut g.sim().world.level, save.sectors, save.lines);
+    restore_level(&mut g.world.level, save.sectors, save.lines);
     restore_mobjs(&mut g.sim(), save.mobjs);
     restore_specials(&mut g.sim(), save.specials);
 }
@@ -277,7 +277,7 @@ fn restore_mobjs(g: &mut Sim, mobjs: Vec<Mobj>) {
     for mobj in old {
         remove_mobj(&mut g.sim(), mobj);
     }
-    init_thinkers(&mut g.sim().world.thinkers);
+    init_thinkers(&mut g.world.thinkers);
 
     for saved in mobjs {
         let mobj = new_mobj(&mut g.sim());

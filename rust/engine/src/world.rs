@@ -15,6 +15,8 @@ use crate::p_user::UserMovement;
 use crate::types::Mobj;
 
 pub struct World {
+    /// Tics since the start of the program.
+    pub gametic: i32,
     pub roster: crate::roster::RosterState,
     pub level: Level,
     pub thinkers: Thinkers,
@@ -32,6 +34,7 @@ pub struct World {
 impl World {
     pub const fn new() -> Self {
         Self {
+            gametic: 0,
             roster: crate::roster::RosterState::new(),
             level: Level::new(),
             thinkers: Thinkers::new(),

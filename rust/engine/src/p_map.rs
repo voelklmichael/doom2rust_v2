@@ -953,11 +953,10 @@ fn spechit_overrun(g: &mut Sim, clip: &mut Clip, ld: LineRef) {
             g.world.movement.nofit = (addr) != 0;
         }
         count => {
-            host_eprintln!(
-                g,
+            g.requests.warnings.push(::alloc::format!(
                 "SpechitOverrun: Warning: unable to emulatean overrun where numspechit={}",
                 count
-            );
+            ));
         }
     };
 }

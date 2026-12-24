@@ -5,7 +5,6 @@ use crate::i_video::get_palette_index;
 use crate::m_misc::m_file_exists;
 use crate::prelude::*;
 use crate::r_data::{rd_i16, rd_i32};
-use crate::sim::AsSim;
 use crate::types::*;
 use crate::w_wad::{PatchH, Wad};
 
@@ -289,12 +288,12 @@ pub fn v_screen_shot(g: &mut GameState) {
 pub fn draw_mouse_speed_box(g: &mut GameState, speed: i32) {
     let mut original_speed: i32;
 
-    let bgcolor: i32 = get_palette_index(&mut g.sim(), 0x77_i32, 0x77_i32, 0x77_i32);
-    let bordercolor: i32 = get_palette_index(&mut g.sim(), 0x55_i32, 0x55_i32, 0x55_i32);
-    let red: i32 = get_palette_index(&mut g.sim(), 0xff_i32, 0, 0);
-    let black: i32 = get_palette_index(&mut g.sim(), 0, 0, 0);
-    let yellow: i32 = get_palette_index(&mut g.sim(), 0xff_i32, 0xff_i32, 0);
-    let white: i32 = get_palette_index(&mut g.sim(), 0xff_i32, 0xff_i32, 0xff_i32);
+    let bgcolor: i32 = get_palette_index(g, 0x77_i32, 0x77_i32, 0x77_i32);
+    let bordercolor: i32 = get_palette_index(g, 0x55_i32, 0x55_i32, 0x55_i32);
+    let red: i32 = get_palette_index(g, 0xff_i32, 0, 0);
+    let black: i32 = get_palette_index(g, 0, 0, 0);
+    let yellow: i32 = get_palette_index(g, 0xff_i32, 0xff_i32, 0);
+    let white: i32 = get_palette_index(g, 0xff_i32, 0xff_i32, 0xff_i32);
     if crate::i_video::USEMOUSE == 0
         || ((crate::i_video::MOUSE_ACCELERATION - 1_f32) as f64).abs() < 0.01f64
     {

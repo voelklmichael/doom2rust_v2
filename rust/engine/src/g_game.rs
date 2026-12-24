@@ -345,7 +345,7 @@ pub fn do_load_level(g: &mut GameState) {
     {
         set_sky(g);
     }
-    g.g_game.levelstarttic = g.d_loop.gametic;
+    g.g_game.levelstarttic = g.world.gametic;
     if g.d_main.wipegamestate == GameStateKind::Level {
         g.d_main.wipegamestate = GameStateKind::ForceWipe;
     }
@@ -546,7 +546,7 @@ pub fn g_ticker(g: &mut GameState) {
             _ => {}
         }
     }
-    let buf = (g.d_loop.gametic / g.d_loop.ticdup % BACKUPTICS) as usize;
+    let buf = (g.world.gametic / g.d_loop.ticdup % BACKUPTICS) as usize;
     for i in 0..MAXPLAYERS {
         if g.world.roster.playeringame[i] {
             g.world.roster.players[i].cmd = g.d_net.netcmds[i];
@@ -559,8 +559,8 @@ pub fn g_ticker(g: &mut GameState) {
             if g.world.roster.players[i].cmd.forwardmove > TURBOTHRESHOLD {
                 g.g_game.turbodetected[i] = true;
             }
-            if g.d_loop.gametic & 31 == 0
-                && (g.d_loop.gametic >> 5) as usize % MAXPLAYERS == i
+            if g.world.gametic & 31 == 0
+                && (g.world.gametic >> 5) as usize % MAXPLAYERS == i
                 && g.g_game.turbodetected[i]
             {
                 let turbomessage =
@@ -568,8 +568,8 @@ pub fn g_ticker(g: &mut GameState) {
                 g.world.roster.players[g.rules.consoleplayer].message = Some(turbomessage.into());
                 g.g_game.turbodetected[i] = false;
             }
-            if g.rules.netgame && !g.demo.netdemo && g.d_loop.gametic % g.d_loop.ticdup == 0 {
-                if g.d_loop.gametic > BACKUPTICS
+            if g.rules.netgame && !g.demo.netdemo && g.world.gametic % g.d_loop.ticdup == 0 {
+                if g.world.gametic > BACKUPTICS
                     && g.g_game.consistancy[i][buf] != g.world.roster.players[i].cmd.consistancy
                 {
                     i_error(
@@ -620,6 +620,9 @@ pub fn g_ticker(g: &mut GameState) {
     match g.g_game.gamestate {
         GameStateKind::Level => {
             p_ticker(g);
+            for warning in core::mem::take(&mut g.requests.warnings) {
+                host_eprintln!(g, "{}", warning);
+            }
             if core::mem::take(&mut g.requests.stop_automap) && g.ui.automap.automapactive {
                 am_stop(g);
             }
@@ -634,7 +637,7 @@ pub fn g_ticker(g: &mut GameState) {
             f_ticker(&mut g.overlay());
         }
         GameStateKind::Demoscreen => {
-            page_ticker(&mut g.sim());
+            page_ticker(g);
         }
         _ => {}
     };
@@ -792,17 +795,18 @@ pub fn exit_level(requests: &mut crate::requests::Requests) {
     requests.secretexit = false;
     requests.gameaction = GameAction::Completed;
 }
-pub fn secret_exit_level(
-    requests: &mut crate::requests::Requests,
-    doomstat: &mut crate::doomstat::DoomstatState,
-    w_wad: &mut crate::w_wad::Wad,
-) {
-    requests.secretexit =
-        !(doomstat.gamemode == GameMode::Commercial && w_wad.check_num_for_name("map31").is_none());
+/// Ends the level through its secret exit.
+pub fn secret_exit_level(requests: &mut crate::requests::Requests) {
+    requests.secretexit = true;
     requests.gameaction = GameAction::Completed;
 }
 pub fn do_completed(g: &mut GameState) {
     g.requests.gameaction = GameAction::Nothing;
+    // some releases of Doom II lack the secret levels
+    if g.doomstat.gamemode == GameMode::Commercial && g.w_wad.check_num_for_name("map31").is_none()
+    {
+        g.requests.secretexit = false;
+    }
     for i in 0..MAXPLAYERS {
         if g.world.roster.playeringame[i] {
             player_finish_level(&mut g.world.roster, &mut g.world.thinkers, i);
@@ -970,9 +974,9 @@ pub fn g_save_game(g_game: &mut FlowState, slot: usize, description: &str) {
     g_game.sendsave = true;
 }
 pub fn do_save_game(g: &mut GameState) {
-    let temp_savegame_file = temp_save_game_file(g.sim().d_main);
+    let temp_savegame_file = temp_save_game_file(&g.d_main);
     let slot = g.g_game.savegameslot;
-    let savegame_file = save_game_file(g.sim().d_main, slot);
+    let savegame_file = save_game_file(&g.d_main, slot);
     let description = g.g_game.savedescription.clone();
     let data = savegame::write(g, &description);
     if !g.host.write_file(&temp_savegame_file, &data) {
@@ -1023,9 +1027,9 @@ pub fn do_new_game(g: &mut GameState) {
     g.world.roster.playeringame[3_usize] = false;
     g.world.roster.playeringame[2_usize] = g.world.roster.playeringame[3_usize];
     g.world.roster.playeringame[1_usize] = g.world.roster.playeringame[2_usize];
-    g.d_main.respawnparm = false;
-    g.d_main.fastparm = false;
-    g.d_main.nomonsters = false;
+    g.rules.respawn_option = false;
+    g.rules.fast_option = false;
+    g.rules.no_monsters = false;
     g.rules.consoleplayer = 0;
     init_new(g, g.g_game.d_skill, g.g_game.d_episode, g.g_game.d_map);
     g.requests.gameaction = GameAction::Nothing;
@@ -1055,8 +1059,8 @@ pub fn init_new(g: &mut GameState, mut skill: Skill, mut episode: usize, mut map
         map = 9;
     }
     clear_random(&mut g.m_random);
-    g.rules.respawnmonsters = skill == Skill::Nightmare || g.d_main.respawnparm;
-    g.rules.fast_monsters = skill == Skill::Nightmare || g.d_main.fastparm;
+    g.rules.respawnmonsters = skill == Skill::Nightmare || g.rules.respawn_option;
+    g.rules.fast_monsters = skill == Skill::Nightmare || g.rules.fast_option;
     for player in &mut g.world.roster.players {
         player.playerstate = PlayerState::Reborn;
     }
@@ -1164,9 +1168,9 @@ pub fn begin_recording(g: &mut GameState) {
     demo_write(&mut g.demo, g.rules.gameepisode as Byte);
     demo_write(&mut g.demo, g.rules.gamemap as Byte);
     demo_write(&mut g.demo, g.rules.deathmatch);
-    demo_write(&mut g.demo, g.d_main.respawnparm as Byte);
-    demo_write(&mut g.demo, g.d_main.fastparm as Byte);
-    demo_write(&mut g.demo, g.d_main.nomonsters as Byte);
+    demo_write(&mut g.demo, g.rules.respawn_option as Byte);
+    demo_write(&mut g.demo, g.rules.fast_option as Byte);
+    demo_write(&mut g.demo, g.rules.no_monsters as Byte);
     demo_write(&mut g.demo, g.rules.consoleplayer as Byte);
     for i in 0..MAXPLAYERS {
         demo_write(&mut g.demo, g.world.roster.playeringame[i] as Byte);
@@ -1223,9 +1227,9 @@ pub fn do_play_demo(g: &mut GameState) {
     let episode = demo_read(&mut g.demo) as usize;
     let map = demo_read(&mut g.demo) as usize;
     g.rules.deathmatch = demo_read(&mut g.demo) as u8;
-    g.d_main.respawnparm = (demo_read(&mut g.demo)) != 0;
-    g.d_main.fastparm = (demo_read(&mut g.demo)) != 0;
-    g.d_main.nomonsters = (demo_read(&mut g.demo)) != 0;
+    g.rules.respawn_option = (demo_read(&mut g.demo)) != 0;
+    g.rules.fast_option = (demo_read(&mut g.demo)) != 0;
+    g.rules.no_monsters = (demo_read(&mut g.demo)) != 0;
     g.rules.consoleplayer = demo_read(&mut g.demo) as usize;
     for i in 0..MAXPLAYERS {
         g.world.roster.playeringame[i] = (demo_read(&mut g.demo)) != 0;
@@ -1258,14 +1262,14 @@ pub fn check_demo_status(g: &mut GameState) -> bool {
     if g.demo.timingdemo {
         let endtime: i32 = get_time(&mut *g.host, &mut g.i_timer);
         let realtics: i32 = endtime - g.demo.starttime;
-        let fps: f32 = g.d_loop.gametic as f32 * TICRATE as f32 / realtics as f32;
+        let fps: f32 = g.world.gametic as f32 * TICRATE as f32 / realtics as f32;
         g.demo.timingdemo = false;
         g.demo.demoplayback = false;
         i_error(
             g,
             &::alloc::format!(
                 "timed {} gametics in {} realtics ({:.6} fps)",
-                g.d_loop.gametic,
+                g.world.gametic,
                 realtics,
                 fps as f64
             ),
@@ -1279,9 +1283,9 @@ pub fn check_demo_status(g: &mut GameState) -> bool {
         g.world.roster.playeringame[3_usize] = false;
         g.world.roster.playeringame[2_usize] = g.world.roster.playeringame[3_usize];
         g.world.roster.playeringame[1_usize] = g.world.roster.playeringame[2_usize];
-        g.d_main.respawnparm = false;
-        g.d_main.fastparm = false;
-        g.d_main.nomonsters = false;
+        g.rules.respawn_option = false;
+        g.rules.fast_option = false;
+        g.rules.no_monsters = false;
         g.rules.consoleplayer = 0;
         if g.demo.singledemo {
             i_quit(g);

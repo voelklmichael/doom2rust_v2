@@ -13,7 +13,6 @@ use crate::m_controls::{
 };
 use crate::overlay::Overlay;
 use crate::prelude::*;
-use crate::sim::AsSim;
 use crate::types::*;
 
 use crate::game::GameState;
@@ -408,7 +407,7 @@ fn save_def() -> Menu {
 }
 pub fn read_save_strings(g: &mut Overlay) {
     for i in 0_usize..LOAD_END {
-        let name = save_game_file(g.sim().d_main, i);
+        let name = save_game_file(g.d_main, i);
         let data = g.host.read_file(&name);
         match data.as_deref().and_then(savegame::read_description) {
             None => {
@@ -449,7 +448,7 @@ pub fn draw_save_load_border(g: &mut GameState, mut x: i32, y: i32) {
     draw_patch_direct(g, x, y + 7, g.w_wad.patch("M_LSRGHT"));
 }
 pub fn load_select(g: &mut GameState, choice: usize) {
-    let name = save_game_file(g.sim().d_main, choice);
+    let name = save_game_file(&g.d_main, choice);
     g_load_game(&mut g.g_game, &mut g.requests, &name);
     clear_menus(&mut g.ui.menu);
 }
@@ -818,7 +817,7 @@ pub fn end_game_response(g: &mut GameState, key: u8) {
     }
     g.ui.menu.menus[g.ui.menu.current_menu].last_on = g.ui.menu.item_on;
     clear_menus(&mut g.ui.menu);
-    start_title(&mut g.sim());
+    start_title(g);
 }
 pub fn end_game(g: &mut GameState, _choice: usize) {
     if !g.g_game.usergame {
@@ -862,18 +861,15 @@ pub fn quit_response(g: &mut GameState, key: u8) {
     if !g.rules.netgame {
         if g.doomstat.gamemode == GameMode::Commercial {
             g.cues
-                .start(QUITSOUNDS2[(g.d_loop.gametic >> 2 & 7) as usize]);
+                .start(QUITSOUNDS2[(g.world.gametic >> 2 & 7) as usize]);
         } else {
             g.cues
-                .start(QUITSOUNDS[(g.d_loop.gametic >> 2 & 7) as usize]);
+                .start(QUITSOUNDS[(g.world.gametic >> 2 & 7) as usize]);
         }
     }
     i_quit(g);
 }
-fn select_end_message(
-    doomstat: &crate::doomstat::DoomstatState,
-    d_loop: &crate::d_loop::LoopState,
-) -> &'static str {
+fn select_end_message(doomstat: &crate::doomstat::DoomstatState, gametic: i32) -> &'static str {
     let endmsg: &[&'static str; 8] = if (if doomstat.gamemission == GameMission::PackChex {
         GameMission::Doom
     } else if doomstat.gamemission == GameMission::PackHacx {
@@ -886,12 +882,12 @@ fn select_end_message(
     } else {
         &crate::dstrings::DOOM2_ENDMSG
     };
-    endmsg[(d_loop.gametic % NUM_QUITMESSAGES) as usize]
+    endmsg[(gametic % NUM_QUITMESSAGES) as usize]
 }
 pub fn quit_doom(g: &mut GameState, _choice: usize) {
     let endstring = ::alloc::format!(
         "{}\n\n(press y to quit to dos.)",
-        select_end_message(&g.doomstat, &g.d_loop)
+        select_end_message(&g.doomstat, g.world.gametic)
     );
     {
         start_message(&mut g.ui.menu, &endstring, Some(quit_response), true);

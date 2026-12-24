@@ -6,7 +6,6 @@ use crate::game::GameState;
 use crate::i_system::i_error;
 use crate::m_misc::extract_file_base;
 use crate::prelude::*;
-use crate::sim::AsSim;
 use crate::types::*;
 fn le_i32(b: &[u8], at: usize) -> i32 {
     i32::from_le_bytes([b[at], b[at + 1], b[at + 2], b[at + 3]])
@@ -22,7 +21,7 @@ pub fn w_add_file(g: &mut GameState, filename: &str, file: &[u8]) {
         && filename.as_bytes()[filename.len() - 3..].eq_ignore_ascii_case(b"wad"))
     {
         let mut name = [0_u8; 8];
-        extract_file_base(&mut g.sim(), filename, &mut name);
+        extract_file_base(g, filename, &mut name);
         infos.push((name, 0, file.len() as i32));
     } else {
         // A file too short for a header is reported as a bad id.

@@ -17,8 +17,6 @@ use crate::i_video::{finish_update, init_graphics, set_window_title};
 use crate::m_menu::{m_drawer, m_init, m_responder};
 use crate::overlay::Overlay;
 use crate::prelude::*;
-use crate::sim::AsSim;
-use crate::sim::Sim;
 use crate::types::*;
 
 use crate::game::GameState;
@@ -59,12 +57,12 @@ pub fn d_display(g: &mut GameState) {
     } else {
         wipe = false;
     }
-    if g.g_game.gamestate == GameStateKind::Level && g.d_loop.gametic != 0 {
+    if g.g_game.gamestate == GameStateKind::Level && g.world.gametic != 0 {
         hu_erase(g);
     }
     match g.g_game.gamestate {
         GameStateKind::Level => {
-            if g.d_loop.gametic != 0 {
+            if g.world.gametic != 0 {
                 if g.ui.automap.automapactive {
                     am_drawer(g);
                 }
@@ -94,11 +92,11 @@ pub fn d_display(g: &mut GameState) {
     }
     if g.g_game.gamestate == GameStateKind::Level
         && !g.ui.automap.automapactive
-        && g.d_loop.gametic != 0
+        && g.world.gametic != 0
     {
         render_player_view(g, g.g_game.displayplayer);
     }
-    if g.g_game.gamestate == GameStateKind::Level && g.d_loop.gametic != 0 {
+    if g.g_game.gamestate == GameStateKind::Level && g.world.gametic != 0 {
         hu_drawer(&mut g.overlay());
     }
     if g.g_game.gamestate != g.d_main.oldgamestate && g.g_game.gamestate != GameStateKind::Level {
@@ -210,10 +208,10 @@ pub fn doom_loop(g: &mut GameState) {
     }
     doomgeneric_tick(g);
 }
-pub fn page_ticker(g: &mut Sim) {
+pub fn page_ticker(g: &mut GameState) {
     g.d_main.pagetic -= 1;
     if g.d_main.pagetic < 0 {
-        advance_demo(g.d_main);
+        advance_demo(&mut g.d_main);
     }
 }
 pub fn page_drawer(g: &mut Overlay) {
@@ -291,10 +289,10 @@ pub fn do_advance_demo(g: &mut GameState) {
         g.d_main.pagename = "INTERPIC";
     }
 }
-pub fn start_title(g: &mut Sim) {
+pub fn start_title(g: &mut GameState) {
     g.requests.gameaction = GameAction::Nothing;
     g.d_main.demosequence = -1;
-    advance_demo(g.d_main);
+    advance_demo(&mut g.d_main);
 }
 pub fn identify_version(g: &mut GameState) {
     if g.doomstat.gamemission == GameMission::None_ {
@@ -423,7 +421,7 @@ fn init_game_version(
         doomstat.gamemission = GameMission::Doom2;
     }
 }
-pub fn print_game_version(g: &mut Sim) {
+pub fn print_game_version(g: &mut GameState) {
     for (description, _, version) in GAME_VERSIONS.iter().take(9) {
         if *version == g.doomstat.gameversion {
             host_println!(
@@ -534,11 +532,11 @@ fn apply_start_options(g: &mut GameState) {
 /// Boots the game from `g.config`, then runs the first frame.
 pub fn doom_main(g: &mut GameState) {
     at_exit(&mut g.i_system, d_endoom, false);
-    print_banner(&mut g.sim(), PACKAGE_STRING);
+    print_banner(g, PACKAGE_STRING);
     host_println!(g, "Z_Init: Init zone memory allocation daemon. ");
-    g.d_main.nomonsters = g.config.nomonsters;
-    g.d_main.respawnparm = g.config.respawn;
-    g.d_main.fastparm = g.config.fast;
+    g.rules.no_monsters = g.config.nomonsters;
+    g.rules.respawn_option = g.config.respawn;
+    g.rules.fast_option = g.config.fast;
     g.d_main.devparm = g.config.devparm;
     g.rules.deathmatch = g.config.deathmatch;
     if g.d_main.devparm {
@@ -568,7 +566,7 @@ pub fn doom_main(g: &mut GameState) {
     if g.w_wad.check_num_for_name("SS_START").is_some()
         || g.w_wad.check_num_for_name("FF_END").is_some()
     {
-        print_divider(&mut g.sim());
+        print_divider(g);
         host_print!(
             g,
             " WARNING: The loaded WAD file contains modified sprites or\n floor textures. You may want to use the '-merge' command\n line option instead of '-file'.\n"
@@ -582,7 +580,7 @@ pub fn doom_main(g: &mut GameState) {
             g,
             " WARNING: You are playing using one of the Freedoom IWAD\n files, which might not work in this port. See this page\n for more information on how to play using Freedoom:\n http://www.chocolate-doom.org/wiki/index.php/Freedoom\n"
         );
-        print_divider(&mut g.sim());
+        print_divider(g);
     }
     host_println!(g, "I_Init: Setting up machine state.");
     init_music(&g.w_wad, &mut *g.host);
@@ -602,7 +600,7 @@ pub fn doom_main(g: &mut GameState) {
     play_cues(g);
     host_println!(g, "D_CheckNetGame: Checking network game status.");
     check_net_game(g);
-    print_game_version(&mut g.sim());
+    print_game_version(g);
     host_println!(g, "HU_Init: Setting up heads up display.");
     hu_init(&mut g.overlay());
     host_println!(g, "ST_Init: Init status bar.");
@@ -632,7 +630,7 @@ pub fn doom_main(g: &mut GameState) {
         return;
     }
     if let Some(slot) = g.d_main.startloadgame.and_then(|n| usize::try_from(n).ok()) {
-        let savefile = save_game_file(g.sim().d_main, slot);
+        let savefile = save_game_file(&g.d_main, slot);
         g_load_game(&mut g.g_game, &mut g.requests, &savefile);
     }
     if g.requests.gameaction != GameAction::Loadgame {
@@ -644,7 +642,7 @@ pub fn doom_main(g: &mut GameState) {
                 g.d_main.startmap,
             );
         } else {
-            start_title(&mut g.sim());
+            start_title(g);
         }
     }
     doom_loop(g);
@@ -660,8 +658,6 @@ pub struct StartState {
     pub savegamedir: String,
     pub iwadfile: String,
     pub devparm: bool,
-    pub respawnparm: bool,
-    pub fastparm: bool,
     pub startskill: Skill,
     pub startepisode: usize,
     pub startmap: usize,
@@ -676,7 +672,6 @@ pub struct StartState {
     pub demosequence: i32,
     pub pagetic: i32,
     pub pagename: &'static str,
-    pub nomonsters: bool,
 }
 impl StartState {
     pub const fn new() -> Self {
@@ -690,8 +685,6 @@ impl StartState {
             savegamedir: String::new(),
             iwadfile: String::new(),
             devparm: false,
-            respawnparm: false,
-            fastparm: false,
             startskill: Skill::Baby,
             startepisode: 0,
             startmap: 0,
@@ -706,7 +699,6 @@ impl StartState {
             demosequence: 0,
             pagetic: 0,
             pagename: "",
-            nomonsters: false,
         }
     }
 }

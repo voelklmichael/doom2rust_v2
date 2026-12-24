@@ -20,7 +20,7 @@ fn build_new_tic(g: &mut GameState) -> bool {
         buttons: 0,
         consistancy: 0,
     };
-    let gameticdiv: i32 = g.d_loop.gametic / g.d_loop.ticdup;
+    let gameticdiv: i32 = g.world.gametic / g.d_loop.ticdup;
     start_tic(g);
     let li = g
         .d_loop
@@ -105,7 +105,7 @@ pub fn try_run_tics(g: &mut GameState) {
         net_update(g);
     }
     let mut lowtic: i32 = get_low_tic(&g.d_loop);
-    let availabletics: i32 = lowtic - g.d_loop.gametic / g.d_loop.ticdup;
+    let availabletics: i32 = lowtic - g.world.gametic / g.d_loop.ticdup;
     if g.d_loop.new_sync {
         counts = availabletics;
     } else {
@@ -120,10 +120,10 @@ pub fn try_run_tics(g: &mut GameState) {
     if counts < 1 {
         counts = 1;
     }
-    while lowtic < g.d_loop.gametic / g.d_loop.ticdup + counts {
+    while lowtic < g.world.gametic / g.d_loop.ticdup + counts {
         net_update(g);
         lowtic = get_low_tic(&g.d_loop);
-        if lowtic < g.d_loop.gametic / g.d_loop.ticdup {
+        if lowtic < g.world.gametic / g.d_loop.ticdup {
             i_error(g, "TryRunTics: lowtic < gametic");
         }
         if get_time(&mut *g.host, &mut g.i_timer) / g.d_loop.ticdup - entertic > 0 {
@@ -133,11 +133,11 @@ pub fn try_run_tics(g: &mut GameState) {
     }
     while counts != 0 {
         counts -= 1;
-        let set_idx = (g.d_loop.gametic / g.d_loop.ticdup % BACKUPTICS) as usize;
+        let set_idx = (g.world.gametic / g.d_loop.ticdup % BACKUPTICS) as usize;
         let lp = g.d_loop.localplayer;
         single_player_clear(lp, &mut g.d_loop.ticdata[set_idx]);
         for _ in 0..g.d_loop.ticdup {
-            if g.d_loop.gametic / g.d_loop.ticdup > lowtic {
+            if g.world.gametic / g.d_loop.ticdup > lowtic {
                 i_error(g, "gametic>lowtic");
             }
             let set = g.d_loop.ticdata[set_idx];
@@ -147,7 +147,7 @@ pub fn try_run_tics(g: &mut GameState) {
                 .expect("loop interface not registered");
             (li.run_tic)(g, &set);
             play_cues(g);
-            g.d_loop.gametic += 1;
+            g.world.gametic += 1;
             g.d_loop.ticdata[set_idx].ticdup_squash();
         }
         net_update(g);
@@ -161,7 +161,6 @@ pub struct LoopState {
     pub oldentertics: i32,
     pub ticdata: [TiccmdSet; 128],
     pub maketic: i32,
-    pub gametic: i32,
     pub singletics: bool,
     pub localplayer: i32,
     pub ticdup: i32,
@@ -186,7 +185,6 @@ impl LoopState {
                 ingame: [false; 8],
             }; 128],
             maketic: 0,
-            gametic: 0,
             singletics: false,
             localplayer: 0,
             ticdup: 0,
