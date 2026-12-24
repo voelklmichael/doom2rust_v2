@@ -221,7 +221,7 @@ fn cross_once(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing
             ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
         }
         LineSpecial::W1_TELEPORT => {
-            ev_teleport(g, line, side, thing);
+            ev_teleport(g, g.world.level[line].tag, side, thing);
         }
         LineSpecial::W1_CEILING_RAISE_FLOOR_LOWER => {
             ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::RaiseToHighest);
@@ -280,7 +280,7 @@ fn cross_once(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing
         LineSpecial::W1_MONSTER_TELEPORT => {
             let monster = g.world.thinkers[thing].player.is_none();
             if monster {
-                ev_teleport(g, line, side, thing);
+                ev_teleport(g, g.world.level[line].tag, side, thing);
             }
             return monster;
         }
@@ -368,7 +368,7 @@ fn cross_repeatable(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32,
             ev_do_floor(g, line, FloorKind::RaiseToTexture);
         }
         LineSpecial::WR_TELEPORT => {
-            ev_teleport(g, line, side, thing);
+            ev_teleport(g, g.world.level[line].tag, side, thing);
         }
         LineSpecial::WR_FLOOR_TURBO_LOWER => {
             ev_do_floor(g, line, FloorKind::TurboLower);
@@ -387,7 +387,7 @@ fn cross_repeatable(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32,
         }
         LineSpecial::WR_MONSTER_TELEPORT => {
             if g.world.thinkers[thing].player.is_none() {
-                ev_teleport(g, line, side, thing);
+                ev_teleport(g, g.world.level[line].tag, side, thing);
             }
         }
         LineSpecial::WR_FLOOR_RAISE_TO_NEAREST => {
