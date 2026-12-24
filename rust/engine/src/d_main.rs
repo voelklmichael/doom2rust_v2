@@ -25,6 +25,7 @@ use crate::r_main::{execute_set_view_size, r_init, render_player_view};
 use crate::s_sound::{init_music, play_cues, update_sounds};
 use crate::savegame::save_game_file;
 use crate::st_stuff::draw_status_bar;
+use crate::title::{draw_title, start_title};
 use crate::v_video::Canvas;
 use crate::w_wad::{Wad, name8};
 pub fn process_events(g: &mut GameState) {
@@ -92,7 +93,7 @@ pub fn d_display(g: &mut GameState) {
             draw_finale(g);
         }
         GameStateKind::Demoscreen => {
-            page_drawer(g);
+            draw_title(g);
         }
         _ => {}
     }
@@ -213,93 +214,6 @@ pub fn doom_loop(g: &mut GameState) {
         g.d_main.wipegamestate = g.g_game.gamestate;
     }
     doomgeneric_tick(g);
-}
-pub fn page_ticker(g: &mut GameState) {
-    g.d_main.pagetic -= 1;
-    if g.d_main.pagetic < 0 {
-        advance_demo(&mut g.d_main);
-    }
-}
-pub fn page_drawer(g: &mut GameState) {
-    let page = g.d_main.pagename;
-    g.canvas().draw_named(0, 0, page);
-}
-pub fn advance_demo(d_main: &mut StartState) {
-    d_main.advancedemo = true;
-}
-pub fn do_advance_demo(g: &mut GameState) {
-    g.world.roster.players[g.rules.consoleplayer].playerstate = PlayerState::Live;
-    g.d_main.advancedemo = false;
-    g.g_game.usergame = false;
-    g.g_game.paused = false;
-    g.requests.action = None;
-    if g.doomstat.gameversion == GameVersion::Ultimate
-        || g.doomstat.gameversion == GameVersion::Final
-    {
-        g.d_main.demosequence = (g.d_main.demosequence + 1) % 7;
-    } else {
-        g.d_main.demosequence = (g.d_main.demosequence + 1) % 6;
-    }
-    match g.d_main.demosequence {
-        0 => {
-            if g.doomstat.gamemode == GameMode::Commercial {
-                g.d_main.pagetic = TICRATE * 11;
-            } else {
-                g.d_main.pagetic = 170;
-            }
-            g.g_game.gamestate = GameStateKind::Demoscreen;
-            g.d_main.pagename = "TITLEPIC";
-            if g.doomstat.gamemode == GameMode::Commercial {
-                g.cues.music(Music::Dm2ttl, false);
-            } else {
-                g.cues.music(Music::Intro, false);
-            }
-        }
-        1 => {
-            g.requests.play_demo("demo1");
-        }
-        2 => {
-            g.d_main.pagetic = 200;
-            g.g_game.gamestate = GameStateKind::Demoscreen;
-            g.d_main.pagename = "CREDIT";
-        }
-        3 => {
-            g.requests.play_demo("demo2");
-        }
-        4 => {
-            g.g_game.gamestate = GameStateKind::Demoscreen;
-            if g.doomstat.gamemode == GameMode::Commercial {
-                g.d_main.pagetic = TICRATE * 11;
-                g.d_main.pagename = "TITLEPIC";
-                g.cues.music(Music::Dm2ttl, false);
-            } else {
-                g.d_main.pagetic = 200;
-                if g.doomstat.gamemode == GameMode::Retail {
-                    g.d_main.pagename = "CREDIT";
-                } else {
-                    g.d_main.pagename = "HELP2";
-                }
-            }
-        }
-        5 => {
-            g.requests.play_demo("demo3");
-        }
-        6 => {
-            g.requests.play_demo("demo4");
-        }
-        _ => {}
-    }
-    if g.d_main.bfgedition
-        && g.d_main.pagename.eq_ignore_ascii_case("TITLEPIC")
-        && g.w_wad.check_num_for_name("titlepic").is_none()
-    {
-        g.d_main.pagename = "INTERPIC";
-    }
-}
-pub fn start_title(g: &mut GameState) {
-    g.requests.action = None;
-    g.d_main.demosequence = -1;
-    advance_demo(&mut g.d_main);
 }
 fn print_banner(g: &mut GameState, msg: &str) {
     let spaces: i32 = 35 - msg.len() as i32 / 2;
@@ -639,14 +553,10 @@ pub struct StartState {
     pub startmap: usize,
     pub autostart: bool,
     pub startloadgame: Option<i32>,
-    pub advancedemo: bool,
     pub storedemo: bool,
     pub bfgedition: bool,
 
     pub wipegamestate: GameStateKind,
-    pub demosequence: i32,
-    pub pagetic: i32,
-    pub pagename: &'static str,
 }
 impl StartState {
     pub const fn new() -> Self {
@@ -665,14 +575,10 @@ impl StartState {
             startmap: 0,
             autostart: false,
             startloadgame: Some(0),
-            advancedemo: false,
             storedemo: false,
             bfgedition: false,
 
             wipegamestate: GameStateKind::Demoscreen,
-            demosequence: 0,
-            pagetic: 0,
-            pagename: "",
         }
     }
 }
