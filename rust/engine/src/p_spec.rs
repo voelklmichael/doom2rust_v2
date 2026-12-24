@@ -7,8 +7,8 @@ use crate::p_doors::{ev_do_door, spawn_door_close_in30, spawn_door_raise_in5_min
 use crate::p_floor::{ev_build_stairs, ev_do_floor};
 use crate::p_inter::damage_mobj;
 use crate::p_lights::{
-    ev_light_turn_on, ev_start_light_strobing, ev_turn_tag_lights_off, spawn_fire_flicker,
-    spawn_glowing_light, spawn_light_flash, spawn_strobe_flash,
+    FASTDARK, SLOWDARK, ev_light_turn_on, ev_start_light_strobing, ev_turn_tag_lights_off,
+    spawn_fire_flicker, spawn_glowing_light, spawn_light_flash, spawn_strobe_flash,
 };
 use crate::p_plats::{ev_do_plat, ev_stop_plat};
 use crate::p_setup::{Level, Sector};
@@ -185,16 +185,16 @@ fn cross_once(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing
             ev_do_plat(g, line, PlatAction::DownWaitUpStay, 0);
         }
         LineSpecial::W1_LIGHTS_ON => {
-            ev_light_turn_on(g, line, 0);
+            ev_light_turn_on(g, g.world.level[line].tag, 0);
         }
         LineSpecial::W1_LIGHTS_TO_255 => {
-            ev_light_turn_on(g, line, 255);
+            ev_light_turn_on(g, g.world.level[line].tag, 255);
         }
         LineSpecial::W1_DOOR_CLOSE_30_THEN_OPEN => {
             ev_do_door(g, g.world.level[line].tag, DoorKind::Close30thenOpen);
         }
         LineSpecial::W1_LIGHTS_STROBE => {
-            ev_start_light_strobing(g, line);
+            ev_start_light_strobing(g, g.world.level[line].tag);
         }
         LineSpecial::W1_FLOOR_LOWER => {
             ev_do_floor(g, line, FloorKind::LowerFloor);
@@ -209,7 +209,7 @@ fn cross_once(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing
             ev_do_floor(g, line, FloorKind::RaiseToTexture);
         }
         LineSpecial::W1_LIGHTS_TO_35 => {
-            ev_light_turn_on(g, line, 35);
+            ev_light_turn_on(g, g.world.level[line].tag, 35);
         }
         LineSpecial::W1_FLOOR_TURBO_LOWER => {
             ev_do_floor(g, line, FloorKind::TurboLower);
@@ -253,7 +253,7 @@ fn cross_once(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing
             ev_do_floor(g, line, FloorKind::RaiseFloor24andChange);
         }
         LineSpecial::W1_LIGHTS_OFF => {
-            ev_turn_tag_lights_off(g, line);
+            ev_turn_tag_lights_off(g, g.world.level[line].tag);
         }
         LineSpecial::W1_DOOR_BLAZE_RAISE => {
             ev_do_door(g, g.world.level[line].tag, DoorKind::BlazeRaise);
@@ -317,13 +317,13 @@ fn cross_repeatable(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32,
             ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::FastCrushAndRaise);
         }
         LineSpecial::WR_LIGHTS_TO_35 => {
-            ev_light_turn_on(g, line, 35);
+            ev_light_turn_on(g, g.world.level[line].tag, 35);
         }
         LineSpecial::WR_LIGHTS_ON => {
-            ev_light_turn_on(g, line, 0);
+            ev_light_turn_on(g, g.world.level[line].tag, 0);
         }
         LineSpecial::WR_LIGHTS_TO_255 => {
-            ev_light_turn_on(g, line, 255);
+            ev_light_turn_on(g, g.world.level[line].tag, 255);
         }
         LineSpecial::WR_FLOOR_LOWER_TO_LOWEST => {
             ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
@@ -610,13 +610,13 @@ pub fn spawn_specials(g: &mut Sim) {
                     spawn_light_flash(g, sector);
                 }
                 SectorSpecial::STROBE_FAST => {
-                    spawn_strobe_flash(g, sector, FASTDARK, 0);
+                    spawn_strobe_flash(g, sector, FASTDARK, false);
                 }
                 SectorSpecial::STROBE_SLOW => {
-                    spawn_strobe_flash(g, sector, SLOWDARK, 0);
+                    spawn_strobe_flash(g, sector, SLOWDARK, false);
                 }
                 SectorSpecial::STROBE_FAST_DAMAGE_20 => {
-                    spawn_strobe_flash(g, sector, FASTDARK, 0);
+                    spawn_strobe_flash(g, sector, FASTDARK, false);
                     g.world.level[sector].special = SectorSpecial::STROBE_FAST_DAMAGE_20;
                 }
                 SectorSpecial::GLOW => {
@@ -629,10 +629,10 @@ pub fn spawn_specials(g: &mut Sim) {
                     spawn_door_close_in30(g, sector);
                 }
                 SectorSpecial::STROBE_SLOW_SYNC => {
-                    spawn_strobe_flash(g, sector, SLOWDARK, 1);
+                    spawn_strobe_flash(g, sector, SLOWDARK, true);
                 }
                 SectorSpecial::STROBE_FAST_SYNC => {
-                    spawn_strobe_flash(g, sector, FASTDARK, 1);
+                    spawn_strobe_flash(g, sector, FASTDARK, true);
                 }
                 SectorSpecial::DOOR_RAISE_IN_5MIN => {
                     spawn_door_raise_in5_mins(g, sector);
@@ -752,7 +752,6 @@ static ANIMATED_TEXTURES: [[&str; 2]; 13] = [
     ["DBRAIN1", "DBRAIN4"],
 ];
 
-pub const FASTDARK: i32 = 15;
 pub const MAXLINEANIMS: usize = 64;
 pub const MAX_ADJOINING_SECTORS: i32 = 20;
 pub const DONUT_FLOORHEIGHT_DEFAULT: i32 = 0;
