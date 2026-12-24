@@ -1,60 +1,71 @@
-# Deviations from vanilla / C reference behaviour
+# Deviations from vanilla
 
-One bullet per deviation: file/function, what changed, why. Oracle scenarios stay bit-identical.
+Where the Rust port behaves differently from the C reference in `doomgeneric/`, and why. The oracle scenarios are
+bit-identical, so all of this is outside of them. Vanilla bugs that are kept are marked in the code with
+"vanilla bug, kept".
 
-- `m_misc.rs::M_FileExists`: uses `File::open` / `is_dir` instead of `fopen("r")` + `errno == EISDIR` (same result for files and directories; no errno global).
-- `m_misc.rs::M_ReadFile`: reads the whole file with `std::fs::read` (no `ftell`/`fread` size race); error path is unchanged (`I_Error`).
-- `m_misc.rs::M_MakeDirectory`: `create_dir` (mode follows umask default 0o777 instead of explicit 0o755).
-- `m_fixed.rs`, `g_game.rs`: `abs()` -> `wrapping_abs()`; C `abs(INT_MIN)` is undefined behaviour, now it wraps.
-- `cstr.rs::strtol`: saturates like C; no `errno` is set.
-- `i_system.rs`/`d_main.rs`: `printf` output is written via Rust `print!` (stdout is line buffered by std rather than fully buffered by libc when redirected); text unchanged.
-- `m_menu.rs::M_ReadSaveStrings`: reads via `std::fs`; same partial-read behaviour for short files.
-- `doomgeneric_headless.rs` (`DG_INPUT` parser, `DG_TRACE`, `DG_DUMP`): script lines are tokenised with `split_ascii_whitespace` instead of `sscanf("%ld %15s %63s")` (lines over 255 bytes are no longer split); file-open errors are printed as `path: <io error>` instead of `perror` text; the trace file is line-buffered.
-- `i_system.rs::I_Error`: now `fn I_Error(g, &str) -> !` (call sites use `format!`); popup runs `/usr/bin/zenity --error --text=<msg>` via `std::process::Command` (no shell, so the shell-escaping helper is gone); stdout is flushed before exit; exit status is still 255 (`-1`).
-- `g_game.rs::G_CheckDemoStatus`: timedemo `%f` printed as `{:.6}` (identical to C `%f`).
-- `m_config.rs::ParseIntParameter`, `m_misc.rs::M_StrToInt`, `cstr.rs::atof/sscanf_int`: hand-written scanners replace `sscanf`/`strtod` (decimal floats only; no hex-float/inf/nan; integer overflow wraps instead of the libc behaviour).
-- `m_misc.rs::M_StringJoin`: takes a slice instead of NULL-terminated varargs.
-- `v_video.rs::V_ScreenShot`, `d_main.rs::D_GetGameName`: data-driven printf formats are evaluated by `cstr::format_c` (supports `%d %i %s %%`, `-`/`0` flags, width) instead of libc `snprintf`.
-- Cargo: the `libc` crate dependency is removed (`intptr_t` -> `isize`, allocator on `std::alloc`).
-- `d_iwad.rs`: rewritten in safe Rust (`String`/`&str`); IWAD search dirs are `['.']` as before; `D_FindAllIWADs` (unused) and the DOS/Windows dir lists were dropped.
-- `m_config.rs`, `m_controls.rs`, `i_joystick.rs`, `i_sound.rs`, `i_video.rs`, `d_main.rs::D_BindVariables`: the configuration-variable binding table (`M_BindVariable`, ~145 calls, default_t tables) was removed. In this port `M_LoadDefaults`/`M_SaveDefaults` were already no-ops, so the table had no observable effect; variables keep their built-in defaults. Config file names and the savegame directory logic are kept (config dir join keeps the original no-separator behaviour).
-- Dead code: 66 never-called functions (cdmus, memio, V_Load*Table, Z_DumpHeap, M_StrCaseStr, ...) were deleted; no behaviour change.
-- `d_main.rs`: removed the dehacked banner substitution (`GetGameName`, `PrintDehackedBanners`, `banners` tables): their guard compared a pointer with itself and never fired in this port.
-- `i_system.rs::I_Error`: the zenity popup is skipped when the headless harness variables (`DG_TICS`/`DG_INPUT`/`DG_TRACE`) are set, so automated runs cannot block on a dialog.
-- `m_menu.rs::M_Drawer` (message boxes): lines are drawn with `split_terminator('\n')`; a final line longer than 79 characters is truncated instead of wrapping into an extra line (vanilla used an 80 byte buffer). No vanilla message is that long.
-- HUD lines (messages with the name of the sender, chat) are cut at 80 bytes like in the vanilla 81 byte buffer, but between two characters.
-- `p_tick.rs` / `p_doors.rs` etc. (specials as `Thinker` enum): doors, floors, ceilings, plats and light effects are owned `Box` values in `g.p_tick.thinkers` (no `thinker_t` header, no function-pointer dispatch; pause = `Sched::Stasis`, removal = `Sched::Removed`, freed when `P_RunThinkers` reaches the slot, as before). Each still holds a same-sized zone "shadow" block so zone layout is unchanged. `EV_VerticalDoor` on a sector whose `specialdata` is not a door: vanilla type-punned it as a `vldoor_t`; now the word at that offset is emulated for plats (`count`) and ceilings (`speed`) and treated as "not -1" for floors (vanilla read uninitialised padding bytes there).
-- `doomgeneric.rs`: the 32-bit screen buffer is a zero-initialised `Vec` (vanilla `malloc`, uninitialised). Every frame fully overwrites it, so output is unchanged.
-- Unterminated 8 byte lump/texture/flat names (`mapsector_t.floorpic`, `mapsidedef_t.*texture`, `lumpinfo_t.name`) are read with a bounded `w_wad::name8` instead of C string reads that continued into the neighbouring field (vanilla UB); only the text of a "not found" error message can differ.
-- `i_system.rs::I_ZoneBase`: the zone memory is a zero-initialised, 16 byte aligned `Vec<u128>` owned by `GameState` instead of an uninitialised `malloc` block (only matters for reads of uninitialised zone memory, i.e. vanilla bugs).
-- `p_tick.rs` (mobj arena): mobjs are heap `Box<mobj_t>` entries in `g.p_tick.mobjs`, not zone blocks. A removed mobj is never overwritten by a later allocation (vanilla could hand its freed zone block to a new mobj, so a stale `target`/`tracer` pointer would suddenly refer to an unrelated mobj); stale references keep seeing the removed mobj until the level after next is loaded. A same-sized zone block is still allocated/freed per mobj to keep the zone layout.
-- `i_system.rs::I_GetMemoryValue` (`-setmem`): the custom dump loop incremented its index twice per argument in vanilla (writing every second byte); it now stores consecutive bytes. Only reachable with `-setmem` followed by raw numbers.
-- **C reference bug fix** `r_data.c::R_GetColumn`, `r_segs.c::R_RenderSegLoop` (and the Rust `r_data.rs`/`r_segs.rs`): wall columns were drawn with `dc_source[(frac>>16)&127]`, and at the last row of a column the fixed-point rounding can yield index == texture height, i.e. one byte past the column. For the last column of a composite texture that byte is outside the Z_Malloc'd block and (in vanilla) is the first byte of the next zone block header, so the pixel depended on the zone layout (found: E1M5 attract demo, tic 2217, pixel (288,110), texture 1 (height 96), composite size 7584). Wall columns are now bounded like sprite columns (`dc_srcend`, set from the end of the lump / composite block returned by `R_GetColumn`); reads at or past the end return 0. `oracle/demos.sha256` was regenerated from the fixed C reference (the only scenario that changed: one frame at tic 2217). With this fix the C game is independent of struct sizes / zone layout for this read (verified with `thinker_t` padded by 16 bytes), so the `thinker_t._links` padding is no longer needed for the oracle.
-- `w_wad.rs`: the data of every lump is copied into the lump store when its file is added, and is never purged. A WAD shorter than a header is reported as "doesn't have IWAD or PWAD id" (vanilla read uninitialised memory). The directory ends where the file ends, and a lump extending past the end fails with the vanilla "only read N of M" error when it is used. The latest lump with a name wins, as in vanilla.
-- `r_data.rs`: textures, column tables, composites, sprite size tables, flat/texture translation are `Vec`s in `GameState.r_data` parsed with explicit little-endian reads from the lump store (PNAMES/TEXTUREx/patch headers); composite texture buffers are zero-initialised (vanilla: uninitialised zone memory; the gaps are never drawn, verified by poisoning every zone allocation in the C build). Reads past the end of a lump while compositing return 0; an out-of-range PNAMES index is the "Missing patch" error instead of UB. `R_PrecacheLevel` is removed (it only touched the lump cache and the unused `*memory` counters; lumps are always resident). Clipping a patch column at the top of a texture does not advance the source pointer (vanilla behaviour, kept).
-- `z_zone.rs`: the fixed 6 MiB zone with fragmentation/rover/purging is replaced by a thin arena: each `Z_Malloc` is its own zero-initialised, 16 byte aligned `Vec<u128>` (no "failed on allocation" limit, no `-mb`, no `I_ZoneBase`), tracked by tag for `Z_FreeTags`. `Z_Free`d blocks are kept (not reused) until the next `Z_FreeTags`, because the playsim follows a few pointers to just-removed mobjs/thinkers (vanilla left freed memory intact too, but reused it). Nothing is purgable any more. Zeroed instead of stale memory only matters for vanilla bugs (verified by poisoning all allocations in the C build: no scenario changes).
-- `r_draw.rs`/`r_segs.rs`/`r_things.rs`: every read past the end of a source buffer yields 0 (this generalises the sprite/wall `dc_srcend` fix above to all columns and flats); a column of posts ends at a byte outside of its source (vanilla read arbitrary memory when a see-through middle texture was not a single-patch texture).
-- `wi_stuff.rs`/`v_video.rs`/`f_finale.rs`/`m_menu.rs`/`hu_*.rs`: patches are `PatchH` (lump number) handles; `V_DrawPatch*` and the width/height/offset accessors read the lump store. `WI_drawLF` in a commercial game with `last > NUMCMAPS` drew a fake on-stack patch whose column table was garbage (vanilla UB); it now draws nothing (unreachable in the shareware/registered games and in normal Doom 2).
-- `wi_stuff.rs`: the intermission keeps the players, the game mode and the frags as they were at the end of the level. Vanilla looks at `playeringame`, `netgame` and `deathmatch` again in every tic, so a player who leaves during the intermission vanished from the table there, and a net demo that ends in it (only as one of the title demos) showed the single player table for a moment. The debug message "Could not place patch on level" is gone; no level of the known games triggers it.
-- `s_sound.rs`/`sounds.rs`/`i_sound.rs`: sound channels are a `Vec<channel_t>` holding `Option<usize>` indices into `S_sfx` (`sfxinfo_t.link` is an index too); music registration works on a copy of the lump (`musicinfo_t.data` is gone). `S_StartSound` with `sfx_id == NUMSFX` (one past the table in vanilla) now panics instead of reading out of bounds. Callers without an origin use the safe `S_StartSoundNoOrigin`.
-- `g_game.rs`: the demo buffer is a `Vec<u8>` with an index; a played-back demo gets one extra `DEMOMARKER` byte appended so a demo lump lacking the end marker stops instead of reading past the lump (vanilla UB).
-- `p_switch.rs`/`p_spec.rs`/`s_sound.rs` (#218): button sound origins are `SoundOrigin` values. The transpiled `P_StartButton` passed the address of the button's `soundorg` field instead of the stored origin; the stored origin (the line's front sector) is used, as in vanilla. Sound origins are `SoundOrigin::{None, Mobj, Sector}` instead of `void*`.
-- `p_setup.rs`/`types.rs` (#221-#225): level geometry/table cross references (`frontsector`, `backsector`, `.sector`, `v1/v2`, `linedef`, `sidedef`, `subsector`, mobj `info/state/player`) are index handles (`SectorRef`, ...) resolved against the level arrays. Behaviour unchanged; the savegame still writes/reads the same bytes (state/player indices as before, `info` is recomputed from the mobj type on load).
-- `p_*.rs`/`g_game.rs` (#229-#234 and follow-ups): playsim code reaches mobjs through arena accessors (`g.p_tick.mobj(r)` / `mobj_mut(r)`), specials through `SpecialRef` accessors (`door/floor/ceiling/plat/...`), players through `PlayerRef`. A null or stale `MobjRef` dereference now panics (vanilla: null/dangling dereference, UB). Level arrays (`sectors/lines/sides/vertexes/segs/subsectors/nodes`) are `Vec`s indexed by handles; `sector.lines` is `g.p_setup.sector_lines`. `finecosine` is `finesine[2048 + x]`. Savegame pointer-sized fields (mobj `snext/sprev/bnext/bprev/subsector/info/target/tracer`, player `mo/attacker`, thinker function slots) hold stable handle ids / small thinker-kind ids rather than memory addresses; they are ignored on load in vanilla too, so only the bytes of those (never-read) fields differ from a vanilla save. The intercept-overflow emulation (`InterceptsMemoryOverrun`) writes to the corresponding state fields through a const table instead of raw addresses. `A_BrainSpit`'s `easy` toggle is a field of `PEnemyState`. `M_ClearBox/M_AddToBox` take `&mut [fixed_t; 4]`.
-- `p_setup.rs` (playsim unsafe removal): map lumps are parsed with bounds-checked little-endian reads (`rd16`/`rdname`); bytes past the end of a truncated lump read as 0. A seg whose back sidedef number is out of range gets the vanilla "null sector" (floor/ceiling heights read from the emulated DOS low memory, see `-setmem`) as an extra sector at index `numsectors` instead of a pointer to a static; it is created fresh per level. `P_LoadReject` pads a short REJECT lump in a `Vec<u8>` (same bytes as before); a REJECT lookup past the end of the lump reads as "visible" (vanilla read adjacent memory). The block map is a `Vec<i16>`; a block list that runs off the end of the lump terminates (vanilla read adjacent memory). `P_LoadVertexes/LineDefs/SideDefs` panic (instead of reading adjacent memory) when a lump refers to a vertex/side index that does not exist.
-- `p_maputl.rs`: intercepts are a growable `Vec` (vanilla: fixed array of 128; the Rust port had 189 entries). The vanilla overrun emulation (`InterceptsOverrun`, a table of the variables that follow `intercepts[]` in memory) is unchanged and still triggers at the same count; more than 189 intercepts no longer corrupt memory but simply grow the Vec. For a line intercept the third overrun word is the line index (it was the same union word before).
-- `p_map.rs`: the special lines a move touches are a growable `Vec` as well (the Rust port had 20 entries and panicked past them). The emulated effects of vanilla's overrun past 8 entries are unchanged.
-- `p_enemy.rs`: the spots the boss brain spits at are a growable `Vec` (vanilla: 32 entries and memory corruption past them; the Rust port panicked).
-- `p_mobj.rs`/`p_enemy.rs`: a missing/stale target substituted by `P_SubstNullMobj` is a real arena mobj at (0,0,0) with no flags (vanilla: static `dummy_mobj`); `A_BrainSpit`'s `easy` toggle is part of `GameState`.
+## Playing
 
-- `r_segs.rs` `R_RenderSegLoop`: vanilla reads `finetangent[angle]` with `angle` up to 8191 although the table has 4096 entries. The out-of-bounds half of the read lands in `finesine` in the C binary (it is laid out directly after `finetangent`). Rust reproduces that read explicitly (`finesine[angle - 4096]`) so frames stay identical to the C reference; found by the `levels` oracle scenario (E1M3, tic 2361).
-- Renderer (`r_*.rs`): internal limit and sanity errors (visplane/opening overflow, bad ranges) panic with the same message instead of going through `I_Error` (no exit functions or popup). More than 32 ranges of solid columns panic too (vanilla wrote past the end of `solidsegs`).
-- `r_plane.rs`: the distance of each row of a plane is worked out every time instead of being cached by height for the frame. Vanilla would reuse a stale distance for a plane exactly at the height of the eye, but such planes are never drawn.
-- Simulation functions that take `Sim`: fatal errors panic with the same message instead of going through `I_Error`. When the console player dies with the automap open, the automap is closed right after the tic (`g_game.stop_automap`) instead of from inside `P_KillMobj`.
-- `savegame.rs`: savegames use our own format (a `D2RS` header and the simulation state, encoded with `postcard`), not the vanilla `.dsg` layout; files from vanilla or earlier builds show as empty slots. What is saved and lost matches vanilla. There is no 180 KB savegame limit, a damaged file is rejected before anything is loaded, and descriptions typed in the menu are stored as text.
-- Fast monsters (`info.rs`, `rules.fast_monsters`): vanilla edited the state and thing tables when a game started, and with `-fast` halved the demon's durations again at every new game. The tables are now constant and the speed follows from the rule, so it is the same in every game.
-- `idmus` with a number that names no track (such as `idmus00`, or characters that are not digits) says "IMPOSSIBLE SELECTION"; vanilla looked outside the range of tracks for the game.
-- Loading a level (`p_setup.rs`): a map that refers to a vertex, side, sector, line or seg it does not have ends the game with an error message; vanilla read the memory next to the array.
-- `-testcontrols`: the box with the speed of the mouse is gone. It was only drawn with a mouse, and this port has none yet.
-- Quitting with `-testcontrols` ends the program. In doomgeneric only the function that shows ENDOOM ends it, and that one does nothing while the controls are tested.
-- Shift counts as held until it is released, even if the front end reports several presses for it.
+- **Savegames** (`game/savegame.rs`) have a format of their own (a `D2RS` header and the state of the simulation). Files
+  from vanilla or from builds with another `FORMAT` show as empty slots. What a savegame keeps and loses is the same as
+  in vanilla. There is no limit of 180 KB, a damaged file is rejected before anything is loaded, and descriptions are
+  stored as typed.
+- **Fast monsters** (`play/info.rs`): the speed follows from the skill and `-fast`. Vanilla edited its tables when a game
+  started, and halved the durations of the demon again at every new game with `-fast`.
+- **`idmus`** with a number that names no track (such as `idmus00`, or characters that are not digits) says "IMPOSSIBLE
+  SELECTION". Vanilla looked outside of its table for some of them.
+- **Shift** counts as held until it is released, even if the front end reports several presses for it.
+- **Intermission** (`ui/intermission.rs`): the players, the mode and the frags stay as they were at the end of the level.
+  Vanilla looks at them in every tic, so a player who leaves vanished from the table, and a net demo that ends there
+  showed the table for one player for a moment.
+- **Finale**: the monster that is shown last forgets its shots when the finale starts anew.
+- **Player's death with the automap open**: the map closes right after the tic, not in the middle of it.
+- **`-testcontrols`**: the box with the speed of the mouse is gone (this port has no mouse yet), and quitting ends the
+  program. In doomgeneric only the function that shows ENDOOM ends it, and that one does nothing in this mode.
+- **`-setmem`**, `-mb`, response files, configuration files and the ENDOOM screen do not exist. The configuration files
+  were not read or written by doomgeneric either.
+- **Messages** that are longer than vanilla's buffers are cut off between two characters. The last line of a question in
+  the menu that is longer than 79 characters is cut off instead of continued on another line; vanilla has none.
+- **Console output**: no progress dots and no lines about the frame buffer. Errors in data files have texts of their own.
+
+## Broken or unusual WADs
+
+Vanilla reads whatever is in memory behind an array. The port does this instead:
+
+- Reads past the end of a lump, a texture, a sprite or a flat give 0.
+- A map that refers to a vertex, side, sector, line or seg it does not have ends the game with an error. The exception is
+  a seg whose back side does not exist: it gets the sector that vanilla read from address 0 of DOS.
+- A `REJECT` lump that is too short is padded with the words that followed it in vanilla's memory; past those it rules
+  out nothing. A list of the block map that has no end stops at the end of the lump.
+- A demo without an end marker stops at its end. A demo that cannot be played is reported by name.
+- A WAD without a complete header is "not a WAD"; its directory ends where the file ends.
+- Lump names that fill all 8 bytes end there. This only changes texts of errors.
+- An animation, a sprite or a texture that is not complete ends the game with an error that names it.
+
+## Limits
+
+- There is no zone memory, so nothing runs out of it, and no lump is thrown out and loaded again.
+- A removed thing stays readable until the next level. Vanilla reused its memory, so a `target` could suddenly be another
+  thing. A missing target is replaced by a thing at (0, 0, 0), as in vanilla.
+- Intercepts, special lines crossed in one move, and the spots the boss brain spits at have no limit. What vanilla
+  overwrites when there are too many intercepts or special lines is emulated (`play/blockmap.rs`, `play/movement.rs`).
+- Vanilla's other limits (planes, walls, openings, platforms, scrolling walls, buttons) are kept. Where vanilla ends with
+  an error, the port panics with a similar message. More than 32 ranges of solid columns panic too; vanilla wrote past
+  the end of the array.
+- Using a door by hand whose sector is moved by something else: vanilla writes into the mover as if it were a door. The
+  port does the same for platforms and ceilings, where this has an effect (`turn_round` in `play/doors.rs`).
+
+## Reproduced on purpose
+
+- **Tangents** (`render/walls.rs`): vanilla reads the table of 4096 tangents with angles up to 8191. In the C binary the
+  second half of the angles reads the table of sines that follows. The port reads the sines there as well (found by the
+  `levels` scenario, E1M3, tic 2361).
+- **Smoke of revenant missiles**, the overruns above and the stand-in for missing targets need values that look unused.
+  Their fields are marked `#[deprecated]`.
+
+## Changes to the C reference
+
+- **Last row of a wall column** (`R_GetColumn`, `R_RenderSegLoop`): rounding can read one byte past a column. For the last
+  column of a composite texture that byte is in the header of the next memory block, so a pixel depended on the layout
+  of the memory (E1M5 in the title demos, tic 2217, pixel (288,110)). C and Rust both read 0 there now;
+  `oracle/demos.sha256` was made with the fixed C program.

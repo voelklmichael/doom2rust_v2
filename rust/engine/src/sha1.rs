@@ -1,6 +1,6 @@
 //! SHA-1, with which net games will compare the WADs of the players (C: sha1.c, w_checksum.c).
 use crate::prelude::*;
-use crate::w_wad::{Wad, name8};
+use crate::wad::{Wad, name8};
 
 pub type Sha1Digest = [u8; 20];
 

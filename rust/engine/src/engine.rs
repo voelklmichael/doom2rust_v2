@@ -1,9 +1,9 @@
 //! Public entry point: create the engine on a [`Host`] and tick it.
-use crate::d_main::doom_main;
 use crate::game::GameState;
+use crate::game::startup::{run_frame, start};
 use crate::host::Host;
+use crate::prelude::Pixel;
 use crate::prelude::*;
-use crate::types::Pixel;
 
 pub struct Engine {
     g: Box<GameState>,
@@ -14,12 +14,12 @@ impl Engine {
     pub fn new(host: Box<dyn Host>, config: crate::config::Config) -> Engine {
         let mut g = Box::new(GameState::new(host));
         g.config = config;
-        doom_main(&mut g);
+        start(&mut g);
         Engine { g }
     }
     /// Runs one frame: input, game tics, drawing; calls `Host::present` when a frame is shown.
     pub fn tick(&mut self) {
-        crate::d_main::doomgeneric_tick(&mut self.g);
+        run_frame(&mut self.g);
     }
     /// Game tics run so far.
     pub fn gametic(&self) -> i32 {
@@ -27,6 +27,6 @@ impl Engine {
     }
     /// The last frame, `DOOMGENERIC_RESX * DOOMGENERIC_RESY` pixels as `0x00RRGGBB`.
     pub fn screen(&self) -> &[Pixel] {
-        &self.g.i_video.frame
+        &self.g.video.frame
     }
 }

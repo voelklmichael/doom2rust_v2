@@ -5,7 +5,7 @@
 per-frame trace (frame hash + reduced game-state hash) with `oracle/<name>.sha256` (generated from the C reference).
 `SCEN="levels cheats" oracle/run.sh full rust` runs only some scenarios of the set.
 
-The reduced state (`oracle_state.c` / `oracle_state.rs`) is a small stable subset: game state, map, level time, RNG
+The reduced state (`oracle_state.c` / `game/oracle.rs`) is a small stable subset: game state, map, level time, RNG
 indices, number of live mobjs, and per player the mobj position/momentum, health, armor, weapons, ammo, powers,
 cards and counters. It deliberately does not walk every mobj, so the engine may store mobjs any way it likes.
 
@@ -59,7 +59,7 @@ under 25 s of C time each.
 * **doom2_viles** (`gen.py doom2_viles`): MAP14 and MAP16, Arch-viles raising the monsters just killed.
 
 ## Rust status
-`docs/ORACLE_FINDINGS.md`.
+All scenarios are identical to C. `docs/DEVIATIONS.md` lists what differs outside of them.
 
 ## Fast authoring: `DG_NORENDER=1`
 The C headless build (and the `DG_BOT` autopilot build) skips all drawing and the per-frame screen hash when

@@ -3,7 +3,7 @@
 //! The engine is `no_std` and does no I/O of its own: everything it needs from the platform
 //! (files, console, clock, input, video, sound) goes through the [`Host`] trait. Front ends
 //! (headless oracle runner, windowed player) implement it.
-use crate::types::Pixel;
+use crate::prelude::Pixel;
 use alloc::vec::Vec;
 
 /// A finished frame handed to the host.
@@ -67,9 +67,9 @@ pub trait Host {
     fn print(&mut self, text: &str);
     /// Diagnostics (stderr).
     fn eprint(&mut self, text: &str);
-    /// Unrecoverable engine error (`i_error`): show `msg` and terminate.
+    /// Unrecoverable engine error (`fail`): show `msg` and terminate.
     fn fatal(&mut self, msg: &str) -> !;
-    /// The player quit the game (`i_quit`): terminate.
+    /// The player quit the game (`quit`): terminate.
     fn quit(&mut self) -> !;
 
     // ---- time ----

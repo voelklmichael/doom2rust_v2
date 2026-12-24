@@ -1,0 +1,30 @@
+//! The numbers of the keys that are not letters or digits (C: doomkeys.h).
+
+pub const KEY_ENTER: u8 = 13;
+pub const KEY_BACKSPACE: u8 = 0x7f;
+pub const KEY_RIGHT_ARROW: u8 = 0xae;
+pub const KEY_LEFT_ARROW: u8 = 0xac;
+pub const KEY_UP_ARROW: u8 = 0xad;
+pub const KEY_DOWN_ARROW: u8 = 0xaf;
+pub const KEY_STRAFE_L: u8 = 0xa0;
+pub const KEY_STRAFE_R: u8 = 0xa1;
+pub const KEY_USE: u8 = 0xa2;
+pub const KEY_FIRE: u8 = 0xa3;
+pub const KEY_ESCAPE: u8 = 27;
+pub const KEY_TAB: u8 = 9;
+pub const KEY_F1: u8 = 0x80 + 0x3b;
+pub const KEY_F2: u8 = 0x80 + 0x3c;
+pub const KEY_F3: u8 = 0x80 + 0x3d;
+pub const KEY_F4: u8 = 0x80 + 0x3e;
+pub const KEY_F5: u8 = 0x80 + 0x3f;
+pub const KEY_F6: u8 = 0x80 + 0x40;
+pub const KEY_F7: u8 = 0x80 + 0x41;
+pub const KEY_F8: u8 = 0x80 + 0x42;
+pub const KEY_F9: u8 = 0x80 + 0x43;
+pub const KEY_F10: u8 = 0x80 + 0x44;
+pub const KEY_F11: u8 = 0x80 + 0x57;
+pub const KEY_F12: u8 = 0x80 + 0x58;
+pub const KEY_SHIFT: u8 = 0x80 + 0x36;
+pub const KEY_CTRL: u8 = 0x80 + 0x1d;
+pub const KEY_ALT: u8 = 0x80 + 0x38;
+pub const KEY_PAUSE: u8 = 0xff;
