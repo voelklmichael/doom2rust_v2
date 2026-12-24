@@ -724,6 +724,9 @@ static int item_wanted(int i)
 {
     if (!nocheat()) return 1;
     if (cur_tic < item_later[i]) return 0;
+    static int nskip = -1, sx[64], sy[64];       // DG_BOT_SKIP=x,y;x,y..: these may stay where they are
+    if (nskip < 0) { nskip = 0; const char *e = getenv("DG_BOT_SKIP"); while (e && *e && nskip < 64) { if (sscanf(e, "%d,%d", &sx[nskip], &sy[nskip]) == 2) nskip++; e = strchr(e, ';'); if (e) e++; } }
+    for (int k = 0; k < nskip; k++) if (abs(items[i].x - sx[k]) < 8 && abs(items[i].y - sy[k]) < 8) return 0;
     player_t *p = &players[consoleplayer];
     if (saved_item(i) && mons_left() && p->health > 40) return 0;
     if (item_later[i] && !mons_left() && all_done_tic && cur_tic - all_done_tic > 5000 && !(is_health(items[i].spr) && p->health < 60)) return 0;      // it was refused once (full) and the level is clear: it may stay
