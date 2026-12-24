@@ -164,12 +164,12 @@ fn shortest_lower_texture(
     for i in 0..level.lines_of(sec).len() {
         if two_sided(level, sec, i) {
             let mut side: SideRef = get_side(level, sec, i, 0);
-            if assets.textureheight[level[side].bottomtexture] < Fixed(minsize) {
-                minsize = assets.textureheight[level[side].bottomtexture].0;
+            if assets.textures[level[side].bottomtexture].height < Fixed(minsize) {
+                minsize = assets.textures[level[side].bottomtexture].height.0;
             }
             side = get_side(level, sec, i, 1);
-            if assets.textureheight[level[side].bottomtexture] < Fixed(minsize) {
-                minsize = assets.textureheight[level[side].bottomtexture].0;
+            if assets.textures[level[side].bottomtexture].height < Fixed(minsize) {
+                minsize = assets.textures[level[side].bottomtexture].height.0;
             }
         }
     }

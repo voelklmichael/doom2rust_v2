@@ -870,14 +870,7 @@ pub fn quit_response(g: &mut GameState, key: u8) {
     i_quit(g);
 }
 fn select_end_message(doomstat: &crate::doomstat::DoomstatState, gametic: i32) -> &'static str {
-    let endmsg: &[&'static str; 8] = if (if doomstat.gamemission == GameMission::PackChex {
-        GameMission::Doom
-    } else if doomstat.gamemission == GameMission::PackHacx {
-        GameMission::Doom2
-    } else {
-        doomstat.gamemission
-    }) == GameMission::Doom
-    {
+    let endmsg: &[&'static str; 8] = if doomstat.gamemission.base() == GameMission::Doom {
         &crate::dstrings::DOOM1_ENDMSG
     } else {
         &crate::dstrings::DOOM2_ENDMSG

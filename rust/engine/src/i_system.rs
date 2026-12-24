@@ -27,9 +27,6 @@ pub fn print_startup_banner(g: &mut GameState, gamedescription: &str) {
     );
     print_divider(g);
 }
-pub fn console_stdout() -> bool {
-    false
-}
 pub fn i_quit(g: &mut GameState) {
     // most recently registered first
     let funcs = g.i_system.exit_funcs.clone();

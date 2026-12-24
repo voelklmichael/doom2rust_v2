@@ -6,8 +6,8 @@
 //! the WAD.
 //!
 //! The encoding has no field names, so bump `FORMAT` whenever a stored type changes.
+use crate::error::DoomError;
 use crate::game::GameState;
-use crate::i_system::i_error;
 use crate::p_ceilng::add_active_ceiling;
 use crate::p_mobj::remove_mobj;
 use crate::p_plats::add_active_plat;
@@ -114,15 +114,16 @@ pub fn read_description(data: &[u8]) -> Option<String> {
 }
 
 /// Parses a savegame file. `Ok(None)` if it is not one this version can load.
-pub fn parse(data: &[u8]) -> Result<Option<(SaveHeader, SaveBody)>, postcard::Error> {
+pub fn parse(data: &[u8]) -> Result<Option<(SaveHeader, SaveBody)>, DoomError> {
     let Some((header, rest)) = read_header(data) else {
         return Ok(None);
     };
-    Ok(Some((header, postcard::from_bytes(rest)?)))
+    let body = postcard::from_bytes(rest).map_err(DoomError::BadSavegame)?;
+    Ok(Some((header, body)))
 }
 
 /// The current game as a savegame file.
-pub fn write(g: &mut GameState, description: &str) -> Vec<u8> {
+pub fn write(g: &mut GameState, description: &str) -> Result<Vec<u8>, DoomError> {
     let header = SaveHeader {
         magic: MAGIC,
         format: FORMAT,
@@ -134,11 +135,8 @@ pub fn write(g: &mut GameState, description: &str) -> Vec<u8> {
         leveltime: g.world.thinkers.leveltime,
     };
     let body = snapshot(&g.sim());
-    let data = postcard::to_allocvec(&header).and_then(|mut data| {
-        data.extend(postcard::to_allocvec(&body)?);
-        Ok(data)
-    });
-    data.unwrap_or_else(|e| i_error(g, &::alloc::format!("Failed to encode savegame: {e}")))
+    let data = postcard::to_allocvec(&header).map_err(DoomError::BadSavegame)?;
+    postcard::to_extend(&body, data).map_err(DoomError::BadSavegame)
 }
 
 fn snapshot(g: &Sim) -> SaveBody {
@@ -215,15 +213,16 @@ fn snapshot(g: &Sim) -> SaveBody {
 }
 
 /// Puts a saved state onto the freshly loaded level it was taken from.
-pub fn restore(g: &mut GameState, save: SaveBody) {
+pub fn restore(g: &mut GameState, save: SaveBody) -> Result<(), DoomError> {
     if save.sectors.len() != g.world.level.numsectors || save.lines.len() != g.world.level.numlines
     {
-        i_error(g, "Bad savegame: it was made on a different map");
+        return Err(DoomError::SavegameOfOtherMap);
     }
     restore_players(&mut g.world.roster, save.players);
     restore_level(&mut g.world.level, save.sectors, save.lines);
     restore_mobjs(&mut g.sim(), save.mobjs);
     restore_specials(&mut g.sim(), save.specials);
+    Ok(())
 }
 
 fn restore_players(roster: &mut crate::roster::RosterState, players: [Option<Player>; 4]) {

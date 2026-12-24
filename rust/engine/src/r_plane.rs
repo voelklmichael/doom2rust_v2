@@ -1,5 +1,4 @@
 //! Floor/ceiling visplane rendering (C: r_plane.c).
-use crate::r_data::get_column;
 use crate::r_draw::CM_NULL;
 use crate::r_draw::r_column;
 use crate::r_draw::r_span;
@@ -191,13 +190,13 @@ pub fn draw_planes(s: &mut Scene) {
                         >> ANGLETOSKYSHIFT) as i32;
                     s.view.draw.dc_x = x;
                     (s.view.draw.dc_source, s.view.draw.dc_source_ofs) =
-                        get_column(s, s.view.sky.skytexture, angle);
+                        s.assets
+                            .texture_column(s.lumps, s.view.sky.skytexture, angle);
                     r_column(s);
                 }
             }
         } else {
-            let lumpnum = s.assets.firstflat + s.assets.flattranslation[picnum];
-            s.view.draw.ds_source = lumpnum;
+            s.view.draw.ds_source = s.assets.flat_lump(picnum);
             s.view.plane.planeheight =
                 (s.view.plane.visplanes[pli].height - s.view.main.viewz).wrapping_abs();
             let mut light =
@@ -311,6 +310,11 @@ impl PlaneState {
             cachedxstep: [Fixed(0); 200],
             cachedystep: [Fixed(0); 200],
         }
+    }
+    /// Fills the clip array that lets everything through at the top; the others follow the size
+    /// of the view.
+    pub fn init_clip_arrays(&mut self) {
+        self.clipmem[CLIP_NEGONE as usize..CLIP_SCREENH as usize].fill(-1);
     }
 }
 
