@@ -298,7 +298,7 @@ pub fn try_move(g: &mut Sim, mo: MobjRef, x: Fixed, y: Fixed) -> Move {
         if level.point_on_line_side(x, y, line) != old_side
             && level[line].special != LineSpecial::NONE
         {
-            cross_special_line(g, line.0 as i32, old_side, mo);
+            cross_special_line(g, line, old_side, mo);
         }
     }
     attempt

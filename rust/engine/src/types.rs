@@ -962,21 +962,6 @@ pub struct Node {
     pub children: [usize; 2],
 }
 pub const NF_SUBSECTOR: usize = 0x8000;
-#[derive(Copy, Clone)]
-pub struct Button {
-    pub line: LineRef,
-    pub where_0: Bwhere,
-    pub btexture: usize,
-    pub btimer: i32,
-    pub soundorg: crate::s_sound::SoundOrigin,
-}
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum Bwhere {
-    Upper = 0,
-    Middle = 1,
-    Lower = 2,
-}
-pub const MAXBUTTONS: usize = 16;
 pub const LIGHTLEVELS: i32 = 16;
 pub const MAXLIGHTSCALE: i32 = 48;
 pub const LIGHTSCALESHIFT: i32 = 12;
