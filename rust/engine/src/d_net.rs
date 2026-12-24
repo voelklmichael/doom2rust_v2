@@ -13,7 +13,7 @@ fn player_quit_game(g: &mut GameState, player_num: usize) {
         ((b'1' as u32).wrapping_add(player_num as u32) as u8) as char
     );
     g.world.roster.playeringame[player_num] = false;
-    g.world.roster.players[g.rules.consoleplayer].message = Some(crate::cstr::intern(g, &exitmsg));
+    g.world.roster.players[g.rules.consoleplayer].message = Some(exitmsg.into());
     if g.demo.demorecording {
         check_demo_status(g);
     }

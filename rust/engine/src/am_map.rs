@@ -276,25 +276,24 @@ pub fn am_responder(g: &mut GameState, ev: &Event) -> bool {
             g.ui.automap.followplayer = !g.ui.automap.followplayer;
             g.ui.automap.f_oldloc.x = Fixed(INT_MAX);
             if g.ui.automap.followplayer {
-                g.world.roster.players[g.ui.automap.plr].message = Some("Follow Mode ON");
+                g.world.roster.players[g.ui.automap.plr].message = Some("Follow Mode ON".into());
             } else {
-                g.world.roster.players[g.ui.automap.plr].message = Some("Follow Mode OFF");
+                g.world.roster.players[g.ui.automap.plr].message = Some("Follow Mode OFF".into());
             }
         } else if key == crate::m_controls::KEY_MAP_GRID {
             g.ui.automap.grid = !g.ui.automap.grid;
             if g.ui.automap.grid {
-                g.world.roster.players[g.ui.automap.plr].message = Some("Grid ON");
+                g.world.roster.players[g.ui.automap.plr].message = Some("Grid ON".into());
             } else {
-                g.world.roster.players[g.ui.automap.plr].message = Some("Grid OFF");
+                g.world.roster.players[g.ui.automap.plr].message = Some("Grid OFF".into());
             }
         } else if key == crate::m_controls::KEY_MAP_MARK {
             let buffer = ::alloc::format!("{} {}", "Marked Spot", g.ui.automap.markpointnum);
-            g.world.roster.players[g.ui.automap.plr].message =
-                Some(crate::cstr::intern(g, &buffer));
+            g.world.roster.players[g.ui.automap.plr].message = Some(buffer.into());
             add_mark(&mut g.overlay().ui.automap);
         } else if key == crate::m_controls::KEY_MAP_CLEARMARK {
             clear_marks(&mut g.overlay().ui.automap);
-            g.world.roster.players[g.ui.automap.plr].message = Some("All Marks Cleared");
+            g.world.roster.players[g.ui.automap.plr].message = Some("All Marks Cleared".into());
         } else {
             rc = false;
         }

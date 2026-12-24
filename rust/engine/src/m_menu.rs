@@ -801,9 +801,9 @@ pub fn m_options(g: &mut GameState, _choice: usize) {
 pub fn change_messages(g: &mut GameState, _choice: usize) {
     g.ui.menu.show_messages = !g.ui.menu.show_messages;
     if !g.ui.menu.show_messages {
-        g.world.roster.players[g.rules.consoleplayer].message = Some("Messages OFF");
+        g.world.roster.players[g.rules.consoleplayer].message = Some("Messages OFF".into());
     } else {
-        g.world.roster.players[g.rules.consoleplayer].message = Some("Messages ON");
+        g.world.roster.players[g.rules.consoleplayer].message = Some("Messages ON".into());
     }
     g.ui.hud.message_dontfuckwithme = true;
 }
@@ -913,9 +913,9 @@ pub fn change_detail(g: &mut GameState, _choice: usize) {
         g.ui.menu.detail_level,
     );
     if g.ui.menu.detail_level == 0 {
-        g.world.roster.players[g.rules.consoleplayer].message = Some("High detail");
+        g.world.roster.players[g.rules.consoleplayer].message = Some("High detail".into());
     } else {
-        g.world.roster.players[g.rules.consoleplayer].message = Some("Low detail");
+        g.world.roster.players[g.rules.consoleplayer].message = Some("Low detail".into());
     };
 }
 pub fn size_display(g: &mut GameState, choice: usize) {
@@ -1231,7 +1231,7 @@ fn shortcut_key(g: &mut GameState, key: u8) -> bool {
                 g.i_video.usegamma = 0;
             }
             g.world.roster.players[g.rules.consoleplayer].message =
-                Some(GAMMAMSG[g.i_video.usegamma]);
+                Some(GAMMAMSG[g.i_video.usegamma].into());
             g.i_video.set_palette(&(g.w_wad.lump_vec_name("PLAYPAL")));
             true
         }

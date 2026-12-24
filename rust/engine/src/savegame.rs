@@ -205,7 +205,9 @@ fn snapshot(g: &Sim) -> SaveBody {
         .collect();
 
     SaveBody {
-        players: core::array::from_fn(|i| roster.playeringame[i].then(|| roster.players[i])),
+        players: core::array::from_fn(|i| {
+            roster.playeringame[i].then(|| roster.players[i].clone())
+        }),
         sectors,
         lines,
         mobjs,

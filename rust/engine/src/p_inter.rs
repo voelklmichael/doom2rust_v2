@@ -168,7 +168,7 @@ pub fn give_power(g: &mut Sim, player: PlayerRef, power: PowerType) -> bool {
     true
 }
 fn set_message(roster: &mut crate::roster::RosterState, player: PlayerRef, message: &'static str) {
-    roster[player].message = Some(message);
+    roster[player].message = Some(message.into());
 }
 
 fn health_of_thing_follows_player(

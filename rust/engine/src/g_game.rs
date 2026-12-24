@@ -355,7 +355,8 @@ pub fn do_load_level(g: &mut GameState) {
     g.input.mousearray.fill(false);
     g.input.joyarray.fill(false);
     if g.g_game.testcontrols {
-        g.world.roster.players[g.rules.consoleplayer].message = Some("Press escape to quit.");
+        g.world.roster.players[g.rules.consoleplayer].message =
+            Some("Press escape to quit.".into());
     }
 }
 fn set_joy_buttons(input: &mut crate::input::InputState, buttons_mask: u32) {
@@ -518,7 +519,7 @@ pub fn g_ticker(g: &mut GameState) {
             }
             GameAction::Screenshot => {
                 v_screen_shot(g);
-                g.world.roster.players[g.rules.consoleplayer].message = Some("screen shot");
+                g.world.roster.players[g.rules.consoleplayer].message = Some("screen shot".into());
                 g.requests.gameaction = GameAction::Nothing;
             }
             _ => {}
@@ -543,8 +544,7 @@ pub fn g_ticker(g: &mut GameState) {
             {
                 let turbomessage =
                     ::alloc::format!("{} is turbo!", crate::hu_stuff::PLAYER_NAMES[i]);
-                g.world.roster.players[g.rules.consoleplayer].message =
-                    Some(crate::cstr::intern(g, &turbomessage));
+                g.world.roster.players[g.rules.consoleplayer].message = Some(turbomessage.into());
                 g.g_game.turbodetected[i] = false;
             }
             if g.rules.netgame && !g.demo.netdemo && g.d_loop.gametic % g.d_loop.ticdup == 0 {
@@ -633,7 +633,7 @@ pub fn player_finish_level(
     p.bonuscount = 0;
 }
 pub fn player_reborn(roster: &mut crate::roster::RosterState, player: usize) {
-    let old = roster.players[player];
+    let old = roster.players[player].clone();
     let mut maxammo = [0; 4];
     maxammo.copy_from_slice(&crate::p_inter::MAXAMMO[..AMMO_COUNT]);
     let p = &mut roster.players[player];
@@ -976,7 +976,7 @@ pub fn do_save_game(g: &mut GameState) {
     g.host.rename_file(&temp_savegame_file, &savegame_file);
     g.requests.gameaction = GameAction::Nothing;
     g.g_game.savedescription.clear();
-    g.world.roster.players[g.rules.consoleplayer].message = Some("game saved.");
+    g.world.roster.players[g.rules.consoleplayer].message = Some("game saved.".into());
     fill_back_screen(g);
 }
 pub fn defered_init_new(

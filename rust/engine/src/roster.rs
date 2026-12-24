@@ -17,7 +17,7 @@ impl RosterState {
     pub const fn new() -> Self {
         Self {
             playeringame: [false; 4],
-            players: [Player::zeroed(); 4],
+            players: [const { Player::zeroed() }; 4],
             totalkills: 0,
             totalitems: 0,
             totalsecret: 0,

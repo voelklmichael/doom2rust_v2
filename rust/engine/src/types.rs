@@ -2,6 +2,7 @@
 pub use crate::fixed::Angle;
 pub use crate::fixed::{Fixed, FRACBITS, FRACUNIT};
 use crate::game::GameState;
+use alloc::borrow::Cow;
 use serde::{Deserialize, Serialize};
 pub type Byte = u8;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
@@ -160,7 +161,7 @@ pub struct Mobj {
     #[serde(skip)]
     pub tracer: Option<MobjRef>,
 }
-#[derive(Copy, Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct Player {
     /// The player's body, none until it is spawned. See `mobj`.
     #[serde(skip)]
@@ -191,7 +192,7 @@ pub struct Player {
     pub itemcount: i32,
     pub secretcount: i32,
     #[serde(skip)]
-    pub message: Option<&'static str>,
+    pub message: Option<Cow<'static, str>>,
     pub damagecount: i32,
     pub bonuscount: i32,
     /// Who did the last damage. It may be of an earlier level.
