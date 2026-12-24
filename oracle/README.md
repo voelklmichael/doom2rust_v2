@@ -9,6 +9,10 @@ The reduced state (`oracle_state.c` / `oracle_state.rs`) is a small stable subse
 indices, number of live mobjs, and per player the mobj position/momentum, health, armor, weapons, ammo, powers,
 cards and counters. It deliberately does not walk every mobj, so the engine may store mobjs any way it likes.
 
+Sound is not part of that trace. The Rust runner writes every sound and music command with its time to `DG_SOUND=f`,
+and `run.sh ... rust` compares it with `<name>.sound.sha256`. The C reference has no such trace: the hash is from the
+Rust port itself (`run.sh ... update-sound`), so it finds changes, not old mistakes.
+
 Authoring aids: `DG_EVENTS=f` (map changes, damage, kills, death), `DG_POS=f` (per frame: tic, x, y, angle, health,
 kills, items, secrets of the console player), `DG_DUMP=f.ppm` (last frame). `oracle/probe.sh <scenario> [c|rust]` runs
 one scenario in a scratch dir with all of them (outputs in `$PROBE`, default `/tmp/probe`).
