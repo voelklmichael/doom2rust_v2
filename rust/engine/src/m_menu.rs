@@ -3,6 +3,14 @@ use crate::d_main::start_title;
 use crate::g_game::{defered_init_new, g_load_game, g_save_game, g_screen_shot};
 use crate::i_system::{i_error, i_quit};
 use crate::i_timer::get_time;
+use crate::m_controls::JOYBMENU;
+use crate::m_controls::{
+    KEY_MENU_ABORT, KEY_MENU_ACTIVATE, KEY_MENU_BACK, KEY_MENU_CONFIRM, KEY_MENU_DECSCREEN,
+    KEY_MENU_DETAIL, KEY_MENU_DOWN, KEY_MENU_ENDGAME, KEY_MENU_FORWARD, KEY_MENU_GAMMA,
+    KEY_MENU_HELP, KEY_MENU_INCSCREEN, KEY_MENU_LEFT, KEY_MENU_LOAD, KEY_MENU_MESSAGES,
+    KEY_MENU_QLOAD, KEY_MENU_QSAVE, KEY_MENU_QUIT, KEY_MENU_RIGHT, KEY_MENU_SAVE, KEY_MENU_UP,
+    KEY_MENU_VOLUME,
+};
 use crate::prelude::*;
 use crate::sim::AsSim;
 use crate::types::*;
@@ -955,6 +963,317 @@ pub fn write_text(g: &mut GameState, x: i32, y: i32, string: &str) {
 fn is_null_key(key: u8) -> bool {
     key == KEY_PAUSE || key == KEY_CAPSLOCK || key == KEY_SCRLCK || key == KEY_NUMLOCK
 }
+/// The menu key a joystick event stands for.
+fn joystick_key(g: &mut GameState, buttons: u32, x: i32, y: i32) -> Option<u8> {
+    let mut key = None;
+    if y < 0 {
+        key = Some(KEY_MENU_UP);
+        g.ui.menu.joywait = get_time(g) + 5;
+    } else if y > 0 {
+        key = Some(KEY_MENU_DOWN);
+        g.ui.menu.joywait = get_time(g) + 5;
+    }
+    if x < 0 {
+        key = Some(KEY_MENU_LEFT);
+        g.ui.menu.joywait = get_time(g) + 2;
+    } else if x > 0 {
+        key = Some(KEY_MENU_RIGHT);
+        g.ui.menu.joywait = get_time(g) + 2;
+    }
+    if buttons & 1 != 0 {
+        key = Some(KEY_MENU_FORWARD);
+        g.ui.menu.joywait = get_time(g) + 5;
+    }
+    if buttons & 2 != 0 {
+        key = Some(KEY_MENU_BACK);
+        g.ui.menu.joywait = get_time(g) + 5;
+    }
+    if JOYBMENU.is_some_and(|b| buttons & 1 << b != 0) {
+        key = Some(KEY_MENU_ACTIVATE);
+        g.ui.menu.joywait = get_time(g) + 5;
+    }
+    key
+}
+
+/// The menu key a mouse movement or button stands for.
+fn mouse_key(g: &mut GameState, buttons: u32, dx: i32, dy: i32) -> Option<u8> {
+    let mut key = None;
+    g.ui.menu.mousey += dy;
+    if g.ui.menu.mousey < g.ui.menu.lasty - 30 {
+        key = Some(KEY_MENU_DOWN);
+        g.ui.menu.mousewait = get_time(g) + 5;
+        g.ui.menu.lasty -= 30;
+        g.ui.menu.mousey = g.ui.menu.lasty;
+    } else if g.ui.menu.mousey > g.ui.menu.lasty + 30 {
+        key = Some(KEY_MENU_UP);
+        g.ui.menu.mousewait = get_time(g) + 5;
+        g.ui.menu.lasty += 30;
+        g.ui.menu.mousey = g.ui.menu.lasty;
+    }
+    g.ui.menu.mousex += dx;
+    if g.ui.menu.mousex < g.ui.menu.lastx - 30 {
+        key = Some(KEY_MENU_LEFT);
+        g.ui.menu.mousewait = get_time(g) + 5;
+        g.ui.menu.lastx -= 30;
+        g.ui.menu.mousex = g.ui.menu.lastx;
+    } else if g.ui.menu.mousex > g.ui.menu.lastx + 30 {
+        key = Some(KEY_MENU_RIGHT);
+        g.ui.menu.mousewait = get_time(g) + 5;
+        g.ui.menu.lastx += 30;
+        g.ui.menu.mousex = g.ui.menu.lastx;
+    }
+    if buttons & 1 != 0 {
+        key = Some(KEY_MENU_FORWARD);
+        g.ui.menu.mousewait = get_time(g) + 15;
+    }
+    if buttons & 2 != 0 {
+        key = Some(KEY_MENU_BACK);
+        g.ui.menu.mousewait = get_time(g) + 15;
+    }
+    key
+}
+
+/// Typing the name of a savegame.
+fn edit_save_name(g: &mut GameState, key: u8, mut ch: u8) {
+    match key {
+        KEY_BACKSPACE => {
+            if g.ui.menu.save_char_index > 0 {
+                g.ui.menu.save_char_index -= 1;
+                g.ui.menu.savegamestrings[g.ui.menu.save_slot]
+                    .truncate(g.ui.menu.save_char_index as usize);
+            }
+        }
+        KEY_ESCAPE => {
+            g.ui.menu.save_string_enter = false;
+            g.ui.menu.savegamestrings[g.ui.menu.save_slot] = g.ui.menu.save_old_string.clone();
+        }
+        KEY_ENTER => {
+            g.ui.menu.save_string_enter = false;
+            if !g.ui.menu.savegamestrings[g.ui.menu.save_slot].is_empty() {
+                do_save(g, g.ui.menu.save_slot);
+            }
+        }
+        _ => {
+            if crate::i_input::VANILLA_KEYBOARD_MAPPING != 0 {
+                ch = key;
+            }
+            ch = ch.to_ascii_uppercase();
+            // space or a character of the HUD font
+            if (b' '..=b'_').contains(&ch)
+                && g.ui.menu.save_char_index < SAVESTRINGSIZE - 1
+                && string_width(g, &g.ui.menu.savegamestrings[g.ui.menu.save_slot].clone())
+                    < (SAVESTRINGSIZE - 2) * 8
+            {
+                g.ui.menu.save_char_index += 1;
+                g.ui.menu.savegamestrings[g.ui.menu.save_slot].push(char::from(ch));
+            }
+        }
+    }
+}
+
+/// A key pressed while a message is shown.
+fn answer_message(g: &mut GameState, key: u8) -> bool {
+    if g.ui.menu.message_needs_input
+        && key != b' '
+        && key != KEY_ESCAPE
+        && key != KEY_MENU_CONFIRM
+        && key != KEY_MENU_ABORT
+    {
+        return false;
+    }
+    g.ui.menu.menuactive = g.ui.menu.message_last_menu_active;
+    g.ui.menu.message_to_print = false;
+    if g.ui.menu.message_routine.is_some() {
+        g.ui.menu
+            .message_routine
+            .expect("non-null function pointer")(g, key);
+    }
+    g.ui.menu.menuactive = false;
+    start_sound_no_origin(g, SFX_SWTCHX);
+    true
+}
+
+/// Shortcut keys while no menu is open.
+fn shortcut_key(g: &mut GameState, key: u8) -> bool {
+    match key {
+        KEY_MENU_DECSCREEN => {
+            if g.ui.automap.automapactive || g.ui.hud.chat_on {
+                return false;
+            }
+            size_display(g, 0);
+            start_sound_no_origin(g, SFX_STNMOV);
+            true
+        }
+        KEY_MENU_INCSCREEN => {
+            if g.ui.automap.automapactive || g.ui.hud.chat_on {
+                return false;
+            }
+            size_display(g, 1);
+            start_sound_no_origin(g, SFX_STNMOV);
+            true
+        }
+        KEY_MENU_HELP => {
+            start_control_panel(g);
+            if g.doomstat.gamemode == GameMode::Retail {
+                g.ui.menu.current_menu = MENU_READ2;
+            } else {
+                g.ui.menu.current_menu = MENU_READ1;
+            }
+            g.ui.menu.item_on = 0;
+            start_sound_no_origin(g, SFX_SWTCHN);
+            true
+        }
+        KEY_MENU_SAVE => {
+            start_control_panel(g);
+            start_sound_no_origin(g, SFX_SWTCHN);
+            m_save_game(g, 0);
+            true
+        }
+        KEY_MENU_LOAD => {
+            start_control_panel(g);
+            start_sound_no_origin(g, SFX_SWTCHN);
+            m_load_game(g, 0);
+            true
+        }
+        KEY_MENU_VOLUME => {
+            start_control_panel(g);
+            g.ui.menu.current_menu = MENU_SOUND;
+            g.ui.menu.item_on = SFX_VOL;
+            start_sound_no_origin(g, SFX_SWTCHN);
+            true
+        }
+        KEY_MENU_DETAIL => {
+            change_detail(g, 0);
+            start_sound_no_origin(g, SFX_SWTCHN);
+            true
+        }
+        KEY_MENU_QSAVE => {
+            start_sound_no_origin(g, SFX_SWTCHN);
+            quick_save(g);
+            true
+        }
+        KEY_MENU_ENDGAME => {
+            start_sound_no_origin(g, SFX_SWTCHN);
+            end_game(g, 0);
+            true
+        }
+        KEY_MENU_MESSAGES => {
+            change_messages(g, 0);
+            start_sound_no_origin(g, SFX_SWTCHN);
+            true
+        }
+        KEY_MENU_QLOAD => {
+            start_sound_no_origin(g, SFX_SWTCHN);
+            quick_load(g);
+            true
+        }
+        KEY_MENU_QUIT => {
+            start_sound_no_origin(g, SFX_SWTCHN);
+            quit_doom(g, 0);
+            true
+        }
+        KEY_MENU_GAMMA => {
+            g.i_video.usegamma += 1;
+            if g.i_video.usegamma > 4 {
+                g.i_video.usegamma = 0;
+            }
+            g.world.roster.players[g.rules.consoleplayer].message =
+                Some(GAMMAMSG[g.i_video.usegamma]);
+            g.i_video.set_palette(&(g.w_wad.lump_vec_name("PLAYPAL")));
+            true
+        }
+        KEY_MENU_ACTIVATE => {
+            start_control_panel(g);
+            start_sound_no_origin(g, SFX_SWTCHN);
+            true
+        }
+        _ => false,
+    }
+}
+
+/// Moves to the next or previous item of the open menu, skipping spacers.
+fn move_cursor(g: &mut GameState, down: bool) {
+    loop {
+        let count = g.ui.menu.menus[g.ui.menu.current_menu].numitems;
+        let step = if down { 1 } else { count - 1 };
+        g.ui.menu.item_on = (g.ui.menu.item_on + step) % count;
+        start_sound_no_origin(g, SFX_PSTOP);
+        if g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on].kind != ItemKind::Spacer
+        {
+            break;
+        }
+    }
+}
+
+fn move_slider(g: &mut GameState, choice: usize) {
+    let item = &g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on];
+    if let (Some(routine), ItemKind::Slider) = (item.routine, item.kind) {
+        start_sound_no_origin(g, SFX_STNMOV);
+        routine(g, choice);
+    }
+}
+
+fn select_item(g: &mut GameState) {
+    let item = &g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on];
+    let kind = item.kind;
+    let Some(routine) = item.routine else {
+        return;
+    };
+    if kind == ItemKind::Empty {
+        return;
+    }
+    g.ui.menu.menus[g.ui.menu.current_menu].last_on = g.ui.menu.item_on;
+    if kind == ItemKind::Slider {
+        routine(g, 1);
+        start_sound_no_origin(g, SFX_STNMOV);
+    } else {
+        routine(g, g.ui.menu.item_on);
+        start_sound_no_origin(g, SFX_PISTOL);
+    }
+}
+
+/// A key pressed while a menu is open.
+fn navigate_menu(g: &mut GameState, key: u8, ch: u8) -> bool {
+    match key {
+        KEY_MENU_DOWN => move_cursor(g, true),
+        KEY_MENU_UP => move_cursor(g, false),
+        KEY_MENU_LEFT => move_slider(g, 0),
+        KEY_MENU_RIGHT => move_slider(g, 1),
+        KEY_MENU_FORWARD => select_item(g),
+        KEY_MENU_ACTIVATE => {
+            g.ui.menu.menus[g.ui.menu.current_menu].last_on = g.ui.menu.item_on;
+            clear_menus(g);
+            start_sound_no_origin(g, SFX_SWTCHX);
+        }
+        KEY_MENU_BACK => {
+            let menu = &mut g.ui.menu.menus[g.ui.menu.current_menu];
+            menu.last_on = g.ui.menu.item_on;
+            if let Some(previous) = menu.prev_menu {
+                g.ui.menu.current_menu = previous;
+                g.ui.menu.item_on = g.ui.menu.menus[previous].last_on;
+                start_sound_no_origin(g, SFX_SWTCHN);
+            }
+        }
+        _ if ch != 0 || is_null_key(key) => return jump_to_hotkey(g, ch),
+        _ => return false,
+    }
+    true
+}
+
+/// Moves to the next item after the current one whose letter is `ch`, wrapping around.
+fn jump_to_hotkey(g: &mut GameState, ch: u8) -> bool {
+    let menu = &g.ui.menu.menus[g.ui.menu.current_menu];
+    let on = g.ui.menu.item_on;
+    let found = (on + 1..menu.numitems)
+        .chain(0..=on)
+        .find(|&i| menu.items[i].alpha_key == ch);
+    if let Some(i) = found {
+        g.ui.menu.item_on = i;
+        start_sound_no_origin(g, SFX_PSTOP);
+    }
+    found.is_some()
+}
+
 pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
     if g.g_game.testcontrols {
         if matches!(
@@ -985,146 +1304,28 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
         return true;
     }
     let mut ch: u8 = 0;
-    let mut key: Option<u8> = None;
-    let joystick = match *ev {
+    let key = match *ev {
         Event::Joystick { buttons, x, y, .. } if g.ui.menu.joywait < get_time(g) => {
-            Some((buttons, x, y))
+            joystick_key(g, buttons, x, y)
         }
-        _ => None,
-    };
-    let mouse = match *ev {
         Event::Mouse { buttons, dx, dy } if g.ui.menu.mousewait < get_time(g) => {
-            Some((buttons, dx, dy))
+            mouse_key(g, buttons, dx, dy)
+        }
+        Event::KeyDown { key, typed } => {
+            ch = typed;
+            Some(key)
         }
         _ => None,
     };
-    if let Some((buttons, x, y)) = joystick {
-        if y < 0 {
-            key = Some(crate::m_controls::KEY_MENU_UP);
-            g.ui.menu.joywait = get_time(g) + 5;
-        } else if y > 0 {
-            key = Some(crate::m_controls::KEY_MENU_DOWN);
-            g.ui.menu.joywait = get_time(g) + 5;
-        }
-        if x < 0 {
-            key = Some(crate::m_controls::KEY_MENU_LEFT);
-            g.ui.menu.joywait = get_time(g) + 2;
-        } else if x > 0 {
-            key = Some(crate::m_controls::KEY_MENU_RIGHT);
-            g.ui.menu.joywait = get_time(g) + 2;
-        }
-        if buttons & 1 != 0 {
-            key = Some(crate::m_controls::KEY_MENU_FORWARD);
-            g.ui.menu.joywait = get_time(g) + 5;
-        }
-        if buttons & 2 != 0 {
-            key = Some(crate::m_controls::KEY_MENU_BACK);
-            g.ui.menu.joywait = get_time(g) + 5;
-        }
-        if crate::m_controls::JOYBMENU.is_some_and(|b| buttons & 1 << b != 0) {
-            key = Some(crate::m_controls::KEY_MENU_ACTIVATE);
-            g.ui.menu.joywait = get_time(g) + 5;
-        }
-    } else if let Some((buttons, dx, dy)) = mouse {
-        g.ui.menu.mousey += dy;
-        if g.ui.menu.mousey < g.ui.menu.lasty - 30 {
-            key = Some(crate::m_controls::KEY_MENU_DOWN);
-            g.ui.menu.mousewait = get_time(g) + 5;
-            g.ui.menu.lasty -= 30;
-            g.ui.menu.mousey = g.ui.menu.lasty;
-        } else if g.ui.menu.mousey > g.ui.menu.lasty + 30 {
-            key = Some(crate::m_controls::KEY_MENU_UP);
-            g.ui.menu.mousewait = get_time(g) + 5;
-            g.ui.menu.lasty += 30;
-            g.ui.menu.mousey = g.ui.menu.lasty;
-        }
-        g.ui.menu.mousex += dx;
-        if g.ui.menu.mousex < g.ui.menu.lastx - 30 {
-            key = Some(crate::m_controls::KEY_MENU_LEFT);
-            g.ui.menu.mousewait = get_time(g) + 5;
-            g.ui.menu.lastx -= 30;
-            g.ui.menu.mousex = g.ui.menu.lastx;
-        } else if g.ui.menu.mousex > g.ui.menu.lastx + 30 {
-            key = Some(crate::m_controls::KEY_MENU_RIGHT);
-            g.ui.menu.mousewait = get_time(g) + 5;
-            g.ui.menu.lastx += 30;
-            g.ui.menu.mousex = g.ui.menu.lastx;
-        }
-        if buttons & 1 != 0 {
-            key = Some(crate::m_controls::KEY_MENU_FORWARD);
-            g.ui.menu.mousewait = get_time(g) + 15;
-        }
-        if buttons & 2 != 0 {
-            key = Some(crate::m_controls::KEY_MENU_BACK);
-            g.ui.menu.mousewait = get_time(g) + 15;
-        }
-    } else if let Event::KeyDown {
-        key: pressed,
-        typed,
-    } = *ev
-    {
-        key = Some(pressed);
-        ch = typed;
-    }
     let Some(key) = key else {
         return false;
     };
     if g.ui.menu.save_string_enter {
-        match key {
-            KEY_BACKSPACE => {
-                if g.ui.menu.save_char_index > 0 {
-                    g.ui.menu.save_char_index -= 1;
-                    g.ui.menu.savegamestrings[g.ui.menu.save_slot]
-                        .truncate(g.ui.menu.save_char_index as usize);
-                }
-            }
-            KEY_ESCAPE => {
-                g.ui.menu.save_string_enter = false;
-                g.ui.menu.savegamestrings[g.ui.menu.save_slot] = g.ui.menu.save_old_string.clone();
-            }
-            KEY_ENTER => {
-                g.ui.menu.save_string_enter = false;
-                if !g.ui.menu.savegamestrings[g.ui.menu.save_slot].is_empty() {
-                    do_save(g, g.ui.menu.save_slot);
-                }
-            }
-            _ => {
-                if crate::i_input::VANILLA_KEYBOARD_MAPPING != 0 {
-                    ch = key;
-                }
-                ch = ch.to_ascii_uppercase();
-                // space or a character of the HUD font
-                if (b' '..=b'_').contains(&ch)
-                    && g.ui.menu.save_char_index < SAVESTRINGSIZE - 1
-                    && string_width(g, &g.ui.menu.savegamestrings[g.ui.menu.save_slot].clone())
-                        < (SAVESTRINGSIZE - 2) * 8
-                {
-                    g.ui.menu.save_char_index += 1;
-                    g.ui.menu.savegamestrings[g.ui.menu.save_slot].push(char::from(ch));
-                }
-            }
-        }
+        edit_save_name(g, key, ch);
         return true;
     }
     if g.ui.menu.message_to_print {
-        if g.ui.menu.message_needs_input
-            && key != b' '
-            && key != KEY_ESCAPE
-            && key != crate::m_controls::KEY_MENU_CONFIRM
-            && key != crate::m_controls::KEY_MENU_ABORT
-        {
-            return false;
-        }
-        g.ui.menu.menuactive = g.ui.menu.message_last_menu_active;
-        g.ui.menu.message_to_print = false;
-        if g.ui.menu.message_routine.is_some() {
-            g.ui.menu
-                .message_routine
-                .expect("non-null function pointer")(g, key);
-        }
-        g.ui.menu.menuactive = false;
-        start_sound_no_origin(g, SFX_SWTCHX);
-        return true;
+        return answer_message(g, key);
     }
     if g.d_main.devparm && key == crate::m_controls::KEY_MENU_HELP
         || key != 0 && key == crate::m_controls::KEY_MENU_SCREENSHOT
@@ -1133,204 +1334,9 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
         return true;
     }
     if !g.ui.menu.menuactive {
-        if key == crate::m_controls::KEY_MENU_DECSCREEN {
-            if g.ui.automap.automapactive || g.ui.hud.chat_on {
-                return false;
-            }
-            size_display(g, 0);
-            start_sound_no_origin(g, SFX_STNMOV);
-            return true;
-        } else if key == crate::m_controls::KEY_MENU_INCSCREEN {
-            if g.ui.automap.automapactive || g.ui.hud.chat_on {
-                return false;
-            }
-            size_display(g, 1);
-            start_sound_no_origin(g, SFX_STNMOV);
-            return true;
-        } else if key == crate::m_controls::KEY_MENU_HELP {
-            start_control_panel(g);
-            if g.doomstat.gamemode == GameMode::Retail {
-                g.ui.menu.current_menu = MENU_READ2;
-            } else {
-                g.ui.menu.current_menu = MENU_READ1;
-            }
-            g.ui.menu.item_on = 0;
-            start_sound_no_origin(g, SFX_SWTCHN);
-            return true;
-        } else if key == crate::m_controls::KEY_MENU_SAVE {
-            start_control_panel(g);
-            start_sound_no_origin(g, SFX_SWTCHN);
-            m_save_game(g, 0);
-            return true;
-        } else if key == crate::m_controls::KEY_MENU_LOAD {
-            start_control_panel(g);
-            start_sound_no_origin(g, SFX_SWTCHN);
-            m_load_game(g, 0);
-            return true;
-        } else if key == crate::m_controls::KEY_MENU_VOLUME {
-            start_control_panel(g);
-            g.ui.menu.current_menu = MENU_SOUND;
-            g.ui.menu.item_on = SFX_VOL;
-            start_sound_no_origin(g, SFX_SWTCHN);
-            return true;
-        } else if key == crate::m_controls::KEY_MENU_DETAIL {
-            change_detail(g, 0);
-            start_sound_no_origin(g, SFX_SWTCHN);
-            return true;
-        } else if key == crate::m_controls::KEY_MENU_QSAVE {
-            start_sound_no_origin(g, SFX_SWTCHN);
-            quick_save(g);
-            return true;
-        } else if key == crate::m_controls::KEY_MENU_ENDGAME {
-            start_sound_no_origin(g, SFX_SWTCHN);
-            end_game(g, 0);
-            return true;
-        } else if key == crate::m_controls::KEY_MENU_MESSAGES {
-            change_messages(g, 0);
-            start_sound_no_origin(g, SFX_SWTCHN);
-            return true;
-        } else if key == crate::m_controls::KEY_MENU_QLOAD {
-            start_sound_no_origin(g, SFX_SWTCHN);
-            quick_load(g);
-            return true;
-        } else if key == crate::m_controls::KEY_MENU_QUIT {
-            start_sound_no_origin(g, SFX_SWTCHN);
-            quit_doom(g, 0);
-            return true;
-        } else if key == crate::m_controls::KEY_MENU_GAMMA {
-            g.i_video.usegamma += 1;
-            if g.i_video.usegamma > 4 {
-                g.i_video.usegamma = 0;
-            }
-            g.world.roster.players[g.rules.consoleplayer].message =
-                Some(GAMMAMSG[g.i_video.usegamma]);
-            g.i_video.set_palette(&(g.w_wad.lump_vec_name("PLAYPAL")));
-            return true;
-        }
+        return shortcut_key(g, key);
     }
-    if !g.ui.menu.menuactive {
-        if key == crate::m_controls::KEY_MENU_ACTIVATE {
-            start_control_panel(g);
-            start_sound_no_origin(g, SFX_SWTCHN);
-            return true;
-        }
-        return false;
-    }
-    if key == crate::m_controls::KEY_MENU_DOWN {
-        loop {
-            if g.ui.menu.item_on as i32 + 1
-                > g.ui.menu.menus[g.ui.menu.current_menu].numitems as i32 - 1
-            {
-                g.ui.menu.item_on = 0;
-            } else {
-                g.ui.menu.item_on += 1;
-            }
-            start_sound_no_origin(g, SFX_PSTOP);
-            if g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on].kind
-                != ItemKind::Spacer
-            {
-                break;
-            }
-        }
-        return true;
-    } else if key == crate::m_controls::KEY_MENU_UP {
-        loop {
-            if g.ui.menu.item_on == 0 {
-                g.ui.menu.item_on = g.ui.menu.menus[g.ui.menu.current_menu].numitems - 1;
-            } else {
-                g.ui.menu.item_on -= 1;
-            }
-            start_sound_no_origin(g, SFX_PSTOP);
-            if g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on].kind
-                != ItemKind::Spacer
-            {
-                break;
-            }
-        }
-        return true;
-    } else if key == crate::m_controls::KEY_MENU_LEFT {
-        if g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on]
-            .routine
-            .is_some()
-            && g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on].kind
-                == ItemKind::Slider
-        {
-            start_sound_no_origin(g, SFX_STNMOV);
-            g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on]
-                .routine
-                .expect("non-null function pointer")(g, 0);
-        }
-        return true;
-    } else if key == crate::m_controls::KEY_MENU_RIGHT {
-        if g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on]
-            .routine
-            .is_some()
-            && g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on].kind
-                == ItemKind::Slider
-        {
-            start_sound_no_origin(g, SFX_STNMOV);
-            g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on]
-                .routine
-                .expect("non-null function pointer")(g, 1);
-        }
-        return true;
-    } else if key == crate::m_controls::KEY_MENU_FORWARD {
-        if g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on]
-            .routine
-            .is_some()
-            && g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on].kind
-                != ItemKind::Empty
-        {
-            g.ui.menu.menus[g.ui.menu.current_menu].last_on = g.ui.menu.item_on;
-            if g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on].kind
-                == ItemKind::Slider
-            {
-                g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on]
-                    .routine
-                    .expect("non-null function pointer")(g, 1);
-                start_sound_no_origin(g, SFX_STNMOV);
-            } else {
-                g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on]
-                    .routine
-                    .expect("non-null function pointer")(g, g.ui.menu.item_on);
-                start_sound_no_origin(g, SFX_PISTOL);
-            }
-        }
-        return true;
-    } else if key == crate::m_controls::KEY_MENU_ACTIVATE {
-        g.ui.menu.menus[g.ui.menu.current_menu].last_on = g.ui.menu.item_on;
-        clear_menus(g);
-        start_sound_no_origin(g, SFX_SWTCHX);
-        return true;
-    } else if key == crate::m_controls::KEY_MENU_BACK {
-        g.ui.menu.menus[g.ui.menu.current_menu].last_on = g.ui.menu.item_on;
-        if g.ui.menu.menus[g.ui.menu.current_menu].prev_menu.is_some() {
-            g.ui.menu.current_menu = g.ui.menu.menus[g.ui.menu.current_menu].prev_menu.unwrap();
-            g.ui.menu.item_on = g.ui.menu.menus[g.ui.menu.current_menu].last_on;
-            start_sound_no_origin(g, SFX_SWTCHN);
-        }
-        return true;
-    } else if ch != 0 || is_null_key(key) {
-        let mut i: i32 = g.ui.menu.item_on as i32 + 1;
-        while i < g.ui.menu.menus[g.ui.menu.current_menu].numitems as i32 {
-            if g.ui.menu.menus[g.ui.menu.current_menu].items[i as usize].alpha_key == ch {
-                g.ui.menu.item_on = i as usize;
-                start_sound_no_origin(g, SFX_PSTOP);
-                return true;
-            }
-            i += 1;
-        }
-        i = 0;
-        while i <= g.ui.menu.item_on as i32 {
-            if g.ui.menu.menus[g.ui.menu.current_menu].items[i as usize].alpha_key == ch {
-                g.ui.menu.item_on = i as usize;
-                start_sound_no_origin(g, SFX_PSTOP);
-                return true;
-            }
-            i += 1;
-        }
-    }
-    false
+    navigate_menu(g, key, ch)
 }
 pub fn start_control_panel(g: &mut GameState) {
     if g.ui.menu.menuactive {
