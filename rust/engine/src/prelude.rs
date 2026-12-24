@@ -15,7 +15,7 @@ pub use crate::math::fixed::{ANG45, ANG90, ANG180, ANG270, Angle, FRACBITS, FRAC
 pub use crate::math::geometry::{Bounds, Divline};
 pub use crate::play::ceilings::Ceiling;
 pub use crate::play::doors::{Door, DoorKind};
-pub use crate::play::floors::{Direction, FloorKind, FloorMover, Plane, ResultKind};
+pub use crate::play::floors::{Direction, FloorKind, FloorMover};
 pub use crate::play::info::{MobjKind, SpriteNum, StateId};
 pub use crate::play::level::{
     Line, LineFlags, LineRef, NF_SUBSECTOR, SectorRef, SegRef, SubsectorRef,

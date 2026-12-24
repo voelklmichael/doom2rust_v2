@@ -11,30 +11,27 @@ use crate::render::assets::Assets;
 use crate::sound::channels::{SoundOrigin, start_sound};
 use serde::{Deserialize, Serialize};
 
-/// Which way a moving floor, ceiling, door or glowing light is going.
-#[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+/// Which way a floor, a ceiling or a glowing light is going.
+#[derive(Copy, Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum Direction {
     Down,
-    /// A ceiling in stasis, or a door waiting at the top.
-    #[default]
-    Still,
     Up,
-    /// Only doors: waiting for the first time before opening.
-    InitialWait,
 }
 
 /// The surface of a sector that a mover moves.
 #[derive(Copy, Clone)]
-pub enum Plane {
+enum Plane {
     Floor,
     Ceiling,
 }
 
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum ResultKind {
+/// How far a floor or ceiling got in a tic.
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+pub enum Progress {
     Moved,
-    Crushed,
-    Pastdest,
+    /// A thing is in the way.
+    Blocked,
+    Arrived,
 }
 
 #[derive(
@@ -84,65 +81,85 @@ fn plane_height(sector: &mut Sector, plane: Plane) -> &mut Fixed {
     }
 }
 
-/// Moves the floor or ceiling of `sector` by one tic towards `dest`, and back if a thing is in the
-/// way. A crusher stays where it got to.
-pub fn think_move_plane(
+/// Moves the floor of `sector` by one tic towards `dest`, and back if a thing is in the way. With
+/// `crush` it stays where it got to.
+pub fn move_floor(
     g: &mut Sim,
     sector: SectorRef,
+    direction: Direction,
     speed: Fixed,
     dest: Fixed,
     crush: bool,
+) -> Progress {
+    move_plane(g, sector, Plane::Floor, direction, speed, dest, crush)
+}
+
+/// `move_floor` for the ceiling.
+pub fn move_ceiling(
+    g: &mut Sim,
+    sector: SectorRef,
+    direction: Direction,
+    speed: Fixed,
+    dest: Fixed,
+    crush: bool,
+) -> Progress {
+    move_plane(g, sector, Plane::Ceiling, direction, speed, dest, crush)
+}
+
+fn move_plane(
+    g: &mut Sim,
+    sector: SectorRef,
     plane: Plane,
     direction: Direction,
-) -> ResultKind {
+    speed: Fixed,
+    dest: Fixed,
+    crush: bool,
+) -> Progress {
     let height = *plane_height(&mut g.world.level[sector], plane);
-    let (next, past) = match direction {
+    let (next, arrived) = match direction {
         Direction::Down => (height - speed, height - speed < dest),
         Direction::Up => (height + speed, height + speed > dest),
-        Direction::Still | Direction::InitialWait => return ResultKind::Moved,
     };
-    *plane_height(&mut g.world.level[sector], plane) = if past { dest } else { next };
-    if !change_sector(g, sector, crush) {
-        return if past {
-            ResultKind::Pastdest
-        } else {
-            ResultKind::Moved
-        };
-    }
-    match (plane, direction) {
-        // vanilla bug, kept: a rising ceiling goes on whatever is in the way
-        (Plane::Ceiling, Direction::Up) if !past => return ResultKind::Moved,
-        (Plane::Floor, Direction::Up) | (Plane::Ceiling, Direction::Down) if crush && !past => {
-            return ResultKind::Crushed;
+    let next = if arrived { dest } else { next };
+    *plane_height(&mut g.world.level[sector], plane) = next;
+    let blocked = change_sector(g, sector, crush);
+    if blocked && !arrived {
+        match (plane, direction) {
+            // vanilla bug, kept: a rising ceiling goes on whatever is in the way
+            (Plane::Ceiling, Direction::Up) => return Progress::Moved,
+            (Plane::Floor, Direction::Up) | (Plane::Ceiling, Direction::Down) if crush => {
+                return Progress::Blocked;
+            }
+            _ => {}
         }
-        _ => {}
     }
-    *plane_height(&mut g.world.level[sector], plane) = height;
-    change_sector(g, sector, crush);
-    if past {
-        ResultKind::Pastdest
-    } else {
-        ResultKind::Crushed
+    if blocked {
+        *plane_height(&mut g.world.level[sector], plane) = height;
+        change_sector(g, sector, crush);
+    }
+    match (arrived, blocked) {
+        (true, _) => Progress::Arrived,
+        (false, true) => Progress::Blocked,
+        (false, false) => Progress::Moved,
     }
 }
 
 /// Runs a floor mover for one tic.
-pub fn think_move_floor(g: &mut Sim, r: SpecialRef) {
+pub fn think_floor(g: &mut Sim, r: SpecialRef) {
     let floor = *g.world.thinkers.floor(r);
-    let moved = think_move_plane(
+    let progress = move_floor(
         g,
         floor.sector,
+        floor.direction,
         floor.speed,
         floor.target_height,
         floor.crush,
-        Plane::Floor,
-        floor.direction,
     );
     let origin = SoundOrigin::sector(floor.sector);
     if g.world.thinkers.level_time & 7 == 0 {
         start_sound(g, origin, Sfx::Stnmov);
     }
-    if moved != ResultKind::Pastdest {
+    if progress != Progress::Arrived {
         return;
     }
     let sector = &mut g.world.level[floor.sector];

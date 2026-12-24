@@ -11,7 +11,7 @@ use crate::play::lights::{
     FASTDARK, SLOWDARK, spawn_fire_flicker, spawn_glowing_light, spawn_light_flash,
     spawn_strobe_flash, start_strobes, turn_lights_off, turn_lights_on,
 };
-use crate::play::platforms::{PlatAction, start_platforms, stop_platforms};
+use crate::play::platforms::{PlatKind, start_platforms, stop_platforms};
 use crate::play::sim::Sim;
 use crate::play::surroundings::{TaggedSectors, get_next_sector};
 use crate::play::switches::{change_switch_texture, update_buttons};
@@ -68,7 +68,7 @@ pub enum LineAction {
     Ceiling(CeilingKind),
     RaiseCeilingLowerFloor,
     /// With the height in map units for `RaiseAndChange`.
-    Plat(PlatAction, i32),
+    Plat(PlatKind, i32),
     StopPlats,
     StopCrushers,
     Stairs(Stair),
@@ -149,14 +149,14 @@ fn walk_action(special: LineSpecial) -> Option<(LineAction, bool)> {
             (Ceiling(CeilingKind::FastCrushAndRaise), false)
         }
         LineSpecial::W1_STAIRS_BUILD_8 => (Stairs(Stair::Build8), false),
-        LineSpecial::W1_PLAT_DOWN_WAIT_UP_STAY => (Plat(PlatAction::DownWaitUpStay, 0), false),
+        LineSpecial::W1_PLAT_DOWN_WAIT_UP_STAY => (Plat(PlatKind::DownWaitUpStay, 0), false),
         LineSpecial::W1_LIGHTS_ON => (LightsOn(0), false),
         LineSpecial::W1_LIGHTS_TO_255 => (LightsOn(255), false),
         LineSpecial::W1_DOOR_CLOSE_30_THEN_OPEN => (Door(DoorKind::Close30thenOpen), false),
         LineSpecial::W1_LIGHTS_STROBE => (Strobe, false),
         LineSpecial::W1_FLOOR_LOWER => (Floor(FloorKind::LowerFloor), false),
         LineSpecial::W1_PLAT_RAISE_TO_NEAREST_AND_CHANGE => {
-            (Plat(PlatAction::RaiseToNearestAndChange, 0), false)
+            (Plat(PlatKind::RaiseToNearestAndChange, 0), false)
         }
         LineSpecial::W1_CEILING_CRUSH_AND_RAISE => (Ceiling(CeilingKind::CrushAndRaise), false),
         LineSpecial::W1_FLOOR_RAISE_TO_TEXTURE => (Floor(FloorKind::RaiseToTexture), false),
@@ -168,7 +168,7 @@ fn walk_action(special: LineSpecial) -> Option<(LineAction, bool)> {
         LineSpecial::W1_CEILING_RAISE_FLOOR_LOWER => (RaiseCeilingLowerFloor, false),
         LineSpecial::W1_CEILING_LOWER_AND_CRUSH => (Ceiling(CeilingKind::LowerAndCrush), false),
         LineSpecial::W1_EXIT => (Exit, true),
-        LineSpecial::W1_PLAT_PERPETUAL_RAISE => (Plat(PlatAction::PerpetualRaise, 0), false),
+        LineSpecial::W1_PLAT_PERPETUAL_RAISE => (Plat(PlatKind::PerpetualRaise, 0), false),
         LineSpecial::W1_PLAT_STOP => (StopPlats, false),
         LineSpecial::W1_FLOOR_RAISE_CRUSH => (Floor(FloorKind::RaiseFloorCrush), false),
         LineSpecial::W1_CRUSHER_STOP => (StopCrushers, false),
@@ -182,7 +182,7 @@ fn walk_action(special: LineSpecial) -> Option<(LineAction, bool)> {
         LineSpecial::W1_STAIRS_TURBO_16 => (Stairs(Stair::Turbo16), false),
         LineSpecial::W1_DOOR_BLAZE_CLOSE => (Door(DoorKind::BlazeClose), false),
         LineSpecial::W1_FLOOR_RAISE_TO_NEAREST => (Floor(FloorKind::RaiseFloorToNearest), false),
-        LineSpecial::W1_PLAT_BLAZE_DWUS => (Plat(PlatAction::BlazeDwus, 0), false),
+        LineSpecial::W1_PLAT_BLAZE_DWUS => (Plat(PlatKind::BlazeDownWaitUpStay, 0), false),
         LineSpecial::W1_SECRET_EXIT => (SecretExit, true),
         LineSpecial::W1_MONSTER_TELEPORT => (MonsterTeleport, false),
         LineSpecial::W1_FLOOR_RAISE_TURBO => (Floor(FloorKind::RaiseFloorTurbo), false),
@@ -204,8 +204,8 @@ fn walk_action(special: LineSpecial) -> Option<(LineAction, bool)> {
         LineSpecial::WR_FLOOR_LOWER => (Floor(FloorKind::LowerFloor), true),
         LineSpecial::WR_FLOOR_LOWER_AND_CHANGE => (Floor(FloorKind::LowerAndChange), true),
         LineSpecial::WR_DOOR_OPEN => (Door(DoorKind::Open), true),
-        LineSpecial::WR_PLAT_PERPETUAL_RAISE => (Plat(PlatAction::PerpetualRaise, 0), true),
-        LineSpecial::WR_PLAT_DOWN_WAIT_UP_STAY => (Plat(PlatAction::DownWaitUpStay, 0), true),
+        LineSpecial::WR_PLAT_PERPETUAL_RAISE => (Plat(PlatKind::PerpetualRaise, 0), true),
+        LineSpecial::WR_PLAT_DOWN_WAIT_UP_STAY => (Plat(PlatKind::DownWaitUpStay, 0), true),
         LineSpecial::WR_PLAT_STOP => (StopPlats, true),
         LineSpecial::WR_DOOR_NORMAL => (Door(DoorKind::Normal), true),
         LineSpecial::WR_FLOOR_RAISE => (Floor(FloorKind::RaiseFloor), true),
@@ -215,7 +215,7 @@ fn walk_action(special: LineSpecial) -> Option<(LineAction, bool)> {
         }
         LineSpecial::WR_FLOOR_RAISE_CRUSH => (Floor(FloorKind::RaiseFloorCrush), true),
         LineSpecial::WR_PLAT_RAISE_TO_NEAREST_AND_CHANGE => {
-            (Plat(PlatAction::RaiseToNearestAndChange, 0), true)
+            (Plat(PlatKind::RaiseToNearestAndChange, 0), true)
         }
         LineSpecial::WR_FLOOR_RAISE_TO_TEXTURE => (Floor(FloorKind::RaiseToTexture), true),
         LineSpecial::WR_TELEPORT => (Teleport, true),
@@ -223,7 +223,7 @@ fn walk_action(special: LineSpecial) -> Option<(LineAction, bool)> {
         LineSpecial::WR_DOOR_BLAZE_RAISE => (Door(DoorKind::BlazeRaise), true),
         LineSpecial::WR_DOOR_BLAZE_OPEN => (Door(DoorKind::BlazeOpen), true),
         LineSpecial::WR_DOOR_BLAZE_CLOSE => (Door(DoorKind::BlazeClose), true),
-        LineSpecial::WR_PLAT_BLAZE_DWUS => (Plat(PlatAction::BlazeDwus, 0), true),
+        LineSpecial::WR_PLAT_BLAZE_DWUS => (Plat(PlatKind::BlazeDownWaitUpStay, 0), true),
         LineSpecial::WR_MONSTER_TELEPORT => (MonsterTeleport, true),
         LineSpecial::WR_FLOOR_RAISE_TO_NEAREST => (Floor(FloorKind::RaiseFloorToNearest), true),
         LineSpecial::WR_FLOOR_RAISE_TURBO => (Floor(FloorKind::RaiseFloorTurbo), true),
@@ -260,7 +260,7 @@ pub fn shoot_special_line(g: &mut Sim, thing: MobjRef, line: LineRef) {
         LineSpecial::G1_FLOOR_RAISE => (LineAction::Floor(FloorKind::RaiseFloor), false),
         LineSpecial::GR_DOOR_OPEN => (LineAction::Door(DoorKind::Open), true),
         LineSpecial::G1_PLAT_RAISE_TO_NEAREST_AND_CHANGE => (
-            LineAction::Plat(PlatAction::RaiseToNearestAndChange, 0),
+            LineAction::Plat(PlatKind::RaiseToNearestAndChange, 0),
             false,
         ),
         _ => return,

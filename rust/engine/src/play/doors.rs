@@ -1,5 +1,5 @@
 //! Door thinkers and door specials (C: p_doors.c).
-use crate::play::floors::think_move_plane;
+use crate::play::floors::{Progress, move_ceiling};
 use crate::play::level::Level;
 use crate::play::player::KeyColor;
 use crate::play::sim::Sim;
@@ -24,15 +24,30 @@ pub enum DoorKind {
     BlazeClose,
 }
 
+/// What a door is doing.
+#[derive(Copy, Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+enum DoorStatus {
+    Closing,
+    Opening,
+    /// It moves again when this many tics are over.
+    Waiting {
+        tics: i32,
+    },
+    /// Waiting to open for the first time.
+    Shut {
+        tics: i32,
+    },
+}
+
 #[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct Door {
-    pub kind: DoorKind,
+    kind: DoorKind,
     pub sector: SectorRef,
-    pub top_height: Fixed,
-    pub speed: Fixed,
-    pub direction: Direction,
+    top_height: Fixed,
+    speed: Fixed,
+    status: DoorStatus,
+    /// Tics it stays open.
     top_wait: i32,
-    countdown: i32,
 }
 
 const DOOR_SPEED: Fixed = Fixed(FRACUNIT.0 * 2);
@@ -41,93 +56,77 @@ const BLAZE_SPEED: Fixed = Fixed(DOOR_SPEED.0 * 4);
 const DOOR_WAIT: i32 = 150;
 
 /// Runs a door for one tic.
-pub fn think_vertical_door(g: &mut Sim, r: SpecialRef) {
+pub fn think_door(g: &mut Sim, r: SpecialRef) {
     let door = g.world.thinkers.door_mut(r);
-    match door.direction {
-        Direction::Still => {
-            door.countdown -= 1;
-            if door.countdown != 0 {
-                return;
-            }
-            let (direction, sound) = match door.kind {
-                DoorKind::BlazeRaise => (Direction::Down, Sfx::Bdcls),
-                DoorKind::Normal => (Direction::Down, Sfx::Dorcls),
-                DoorKind::Close30thenOpen => (Direction::Up, Sfx::Doropn),
-                _ => return,
+    let sound = match &mut door.status {
+        DoorStatus::Closing => return close(g, r),
+        DoorStatus::Opening => return open(g, r),
+        DoorStatus::Waiting { tics } | DoorStatus::Shut { tics } if *tics != 1 => {
+            *tics -= 1;
+            return;
+        }
+        DoorStatus::Waiting { .. } => {
+            let (status, sound) = match door.kind {
+                DoorKind::BlazeRaise => (DoorStatus::Closing, Sfx::Bdcls),
+                DoorKind::Normal => (DoorStatus::Closing, Sfx::Dorcls),
+                _ => (DoorStatus::Opening, Sfx::Doropn),
             };
-            door.direction = direction;
-            let sector = door.sector;
-            start_sound(g, SoundOrigin::sector(sector), sound);
+            door.status = status;
+            sound
         }
-        Direction::InitialWait => {
-            door.countdown -= 1;
-            if door.countdown == 0 && door.kind == DoorKind::RaiseIn5mins {
-                door.direction = Direction::Up;
-                door.kind = DoorKind::Normal;
-                let sector = door.sector;
-                start_sound(g, SoundOrigin::sector(sector), Sfx::Doropn);
-            }
+        DoorStatus::Shut { .. } => {
+            door.status = DoorStatus::Opening;
+            door.kind = DoorKind::Normal;
+            Sfx::Doropn
         }
-        Direction::Down => close(g, r),
-        Direction::Up => open(g, r),
-    }
+    };
+    let sector = door.sector;
+    start_sound(g, SoundOrigin::sector(sector), sound);
 }
 
 /// Moves a closing door down, and does what its kind does at the floor or on something in the way.
 fn close(g: &mut Sim, r: SpecialRef) {
     let door = *g.world.thinkers.door(r);
     let floor = g.world.level[door.sector].floor_height;
-    let moved = think_move_plane(
-        g,
-        door.sector,
-        door.speed,
-        floor,
-        false,
-        Plane::Ceiling,
-        Direction::Down,
-    );
-    match (moved, door.kind) {
-        (ResultKind::Pastdest, DoorKind::BlazeRaise | DoorKind::BlazeClose) => {
+    let progress = move_ceiling(g, door.sector, Direction::Down, door.speed, floor, false);
+    match (progress, door.kind) {
+        (Progress::Arrived, DoorKind::BlazeRaise | DoorKind::BlazeClose) => {
             finish(g, r);
             start_sound(g, SoundOrigin::sector(door.sector), Sfx::Bdcls);
         }
-        (ResultKind::Pastdest, DoorKind::Normal | DoorKind::Close) => finish(g, r),
-        (ResultKind::Pastdest, DoorKind::Close30thenOpen) => {
-            let door = g.world.thinkers.door_mut(r);
-            door.direction = Direction::Still;
-            door.countdown = TICRATE * 30;
+        (Progress::Arrived, DoorKind::Normal | DoorKind::Close) => finish(g, r),
+        (Progress::Arrived, DoorKind::Close30thenOpen) => {
+            g.world.thinkers.door_mut(r).status = DoorStatus::Waiting { tics: 30 * TICRATE };
         }
-        (ResultKind::Pastdest, _) => {}
+        (Progress::Arrived, _) => {}
         // these stay down on what they hit
-        (ResultKind::Crushed, DoorKind::BlazeClose | DoorKind::Close) => {}
-        (ResultKind::Crushed, _) => {
-            g.world.thinkers.door_mut(r).direction = Direction::Up;
+        (Progress::Blocked, DoorKind::BlazeClose | DoorKind::Close) => {}
+        (Progress::Blocked, _) => {
+            g.world.thinkers.door_mut(r).status = DoorStatus::Opening;
             start_sound(g, SoundOrigin::sector(door.sector), Sfx::Doropn);
         }
-        (ResultKind::Moved, _) => {}
+        (Progress::Moved, _) => {}
     }
 }
 
 /// Moves an opening door up, and lets it wait or ends it at the top.
 fn open(g: &mut Sim, r: SpecialRef) {
     let door = *g.world.thinkers.door(r);
-    let moved = think_move_plane(
+    let progress = move_ceiling(
         g,
         door.sector,
+        Direction::Up,
         door.speed,
         door.top_height,
         false,
-        Plane::Ceiling,
-        Direction::Up,
     );
-    if moved != ResultKind::Pastdest {
+    if progress != Progress::Arrived {
         return;
     }
     match door.kind {
         DoorKind::BlazeRaise | DoorKind::Normal => {
-            let door = g.world.thinkers.door_mut(r);
-            door.direction = Direction::Still;
-            door.countdown = door.top_wait;
+            let tics = door.top_wait;
+            g.world.thinkers.door_mut(r).status = DoorStatus::Waiting { tics };
         }
         DoorKind::Close30thenOpen | DoorKind::BlazeOpen | DoorKind::Open => finish(g, r),
         _ => {}
@@ -207,17 +206,21 @@ pub fn start_doors(g: &mut Sim, tag: i32, kind: DoorKind) -> bool {
         let open_height = open_height(&g.world.level, sector);
         // An opening door that is open already makes no sound.
         let opens = ceiling != open_height;
-        let (direction, top_height, sound) = match kind {
-            DoorKind::BlazeClose => (Direction::Down, open_height, Some(Sfx::Bdcls)),
-            DoorKind::Close => (Direction::Down, open_height, Some(Sfx::Dorcls)),
-            DoorKind::Close30thenOpen => (Direction::Down, ceiling, Some(Sfx::Dorcls)),
-            DoorKind::BlazeRaise | DoorKind::BlazeOpen => {
-                (Direction::Up, open_height, opens.then_some(Sfx::Bdopn))
-            }
-            DoorKind::Normal | DoorKind::Open => {
-                (Direction::Up, open_height, opens.then_some(Sfx::Doropn))
-            }
-            DoorKind::RaiseIn5mins => (Direction::Still, Fixed(0), None),
+        let (status, top_height, sound) = match kind {
+            DoorKind::BlazeClose => (DoorStatus::Closing, open_height, Some(Sfx::Bdcls)),
+            DoorKind::Close => (DoorStatus::Closing, open_height, Some(Sfx::Dorcls)),
+            DoorKind::Close30thenOpen => (DoorStatus::Closing, ceiling, Some(Sfx::Dorcls)),
+            DoorKind::BlazeRaise | DoorKind::BlazeOpen => (
+                DoorStatus::Opening,
+                open_height,
+                opens.then_some(Sfx::Bdopn),
+            ),
+            DoorKind::Normal | DoorKind::Open => (
+                DoorStatus::Opening,
+                open_height,
+                opens.then_some(Sfx::Doropn),
+            ),
+            DoorKind::RaiseIn5mins => unreachable!("made by spawn_door_raise_in5_mins"),
         };
         let blaze = matches!(
             kind,
@@ -230,9 +233,8 @@ pub fn start_doors(g: &mut Sim, tag: i32, kind: DoorKind) -> bool {
                 sector,
                 top_height,
                 speed: if blaze { BLAZE_SPEED } else { DOOR_SPEED },
-                direction,
+                status,
                 top_wait: DOOR_WAIT,
-                countdown: 0,
             },
         );
         if let Some(sound) = sound {
@@ -295,9 +297,8 @@ pub fn use_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
             sector,
             top_height,
             speed,
-            direction: Direction::Up,
+            status: DoorStatus::Opening,
             top_wait: DOOR_WAIT,
-            countdown: 0,
         },
     );
 }
@@ -312,13 +313,13 @@ fn turn_round(g: &mut Sim, r: SpecialRef, thing: MobjRef) {
     let Some(slot) = g.world.thinkers.special(r) else {
         return;
     };
-    let is_paused = slot.sched == Sched::Stasis;
+    let is_paused = slot.sched == Sched::Paused;
     let opens_again = match &mut slot.kind {
         Thinker::Door(door) => {
-            if door.direction == Direction::Down {
-                door.direction = Direction::Up;
+            if door.status == DoorStatus::Closing {
+                door.status = DoorStatus::Opening;
             } else if is_player {
-                door.direction = Direction::Down;
+                door.status = DoorStatus::Closing;
             }
             return;
         }
@@ -366,9 +367,8 @@ pub fn spawn_door_close_in30(g: &mut Sim, sector: SectorRef) {
             sector,
             top_height: Fixed(0),
             speed: DOOR_SPEED,
-            direction: Direction::Still,
+            status: DoorStatus::Waiting { tics: 30 * TICRATE },
             top_wait: 0,
-            countdown: 30 * TICRATE,
         },
     );
 }
@@ -384,9 +384,10 @@ pub fn spawn_door_raise_in5_mins(g: &mut Sim, sector: SectorRef) {
             sector,
             top_height,
             speed: DOOR_SPEED,
-            direction: Direction::InitialWait,
+            status: DoorStatus::Shut {
+                tics: 5 * 60 * TICRATE,
+            },
             top_wait: DOOR_WAIT,
-            countdown: 5 * 60 * TICRATE,
         },
     );
 }
