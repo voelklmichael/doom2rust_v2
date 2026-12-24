@@ -102,7 +102,7 @@ fn shortest_lower_texture(level: &Level, assets: &Assets, sector: SectorRef) -> 
         .filter(|line| line.flags.intersects(LineFlags::TWOSIDED))
         .flat_map(|line| [line.side(0), line.side(1)])
         .map(|side| assets.textures[level.sides[side].bottomtexture].height)
-        .fold(Fixed(INT_MAX), Fixed::min)
+        .fold(Fixed::MAX, Fixed::min)
 }
 
 /// Where a new floor mover of this kind in `sector` is headed.

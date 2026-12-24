@@ -22,10 +22,10 @@ fn destination(world: &World, tag: i32) -> Option<MobjRef> {
     None
 }
 
-/// Teleports `thing`, which crosses a line with `tag` from `side`; false if it stays.
-pub fn ev_teleport(g: &mut Sim, tag: i32, side: i32, thing: MobjRef) -> bool {
+/// Teleports `thing`, which crosses a line with `tag`; false if it stays.
+pub fn ev_teleport(g: &mut Sim, tag: i32, from_behind: bool, thing: MobjRef) -> bool {
     // missiles fly over teleporters, and the back side lets one step off them
-    if g.world.thinkers[thing].flags.intersects(MobjFlags::MISSILE) || side == 1 {
+    if g.world.thinkers[thing].flags.intersects(MobjFlags::MISSILE) || from_behind {
         return false;
     }
     let Some(exit) = destination(g.world, tag) else {

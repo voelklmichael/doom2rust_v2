@@ -91,9 +91,13 @@ impl Renderer {
     }
 
     /// Whether anything inside of the box may be seen.
-    fn is_box_visible(&self, bbox: &[Fixed; 4]) -> bool {
-        let (left, right) = (bbox[BOXLEFT], bbox[BOXRIGHT]);
-        let (top, bottom) = (bbox[BOXTOP], bbox[BOXBOTTOM]);
+    fn is_box_visible(&self, bounds: &Bounds) -> bool {
+        let &Bounds {
+            top,
+            bottom,
+            left,
+            right,
+        } = bounds;
         let is_left = self.pov.x <= left;
         let is_right = self.pov.x >= right;
         let is_above = self.pov.y >= top;
@@ -150,7 +154,7 @@ impl Scene<'_> {
         let near = node.side_of(self.view.pov.x, self.view.pov.y);
         let far = near ^ 1;
         self.draw_node(node.children[near]);
-        if self.view.is_box_visible(&node.bbox[far]) {
+        if self.view.is_box_visible(&node.bounds[far]) {
             self.draw_node(node.children[far]);
         }
     }

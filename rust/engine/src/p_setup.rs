@@ -1,7 +1,7 @@
 //! Level loading: vertices, sectors, lines, nodes, blockmap (C: p_setup.c).
 use crate::error::DoomError;
 use crate::game::GameState;
-use crate::m_bbox::{add_to_box, clear_box};
+use crate::p_map::MAXRADIUS;
 use crate::p_mobj::spawn_map_thing;
 use crate::p_spec::spawn_specials;
 use crate::player_start::spawn_deathmatch_player;
@@ -89,26 +89,21 @@ fn load_sides(lump: &[u8], assets: &Assets) -> Result<Vec<Side>, DoomError> {
 fn load_nodes(lump: &[u8]) -> Vec<Node> {
     records(lump, 28)
         .map(|r| Node {
-            x: r.fixed(0),
-            y: r.fixed(2),
-            dx: r.fixed(4),
-            dy: r.fixed(6),
-            bbox: [0, 1].map(|child| [0, 1, 2, 3].map(|side| r.fixed(8 + child * 8 + side * 2))),
+            line: Divline {
+                x: r.fixed(0),
+                y: r.fixed(2),
+                dx: r.fixed(4),
+                dy: r.fixed(6),
+            },
+            bounds: [8, 16].map(|at| Bounds {
+                top: r.fixed(at),
+                bottom: r.fixed(at + 2),
+                left: r.fixed(at + 4),
+                right: r.fixed(at + 6),
+            }),
             children: [24, 26].map(|at| r.short(at) as u16 as usize),
         })
         .collect()
-}
-
-impl Node {
-    /// The line that the node divides the map along.
-    pub fn partition(&self) -> Divline {
-        Divline {
-            x: self.x,
-            y: self.y,
-            dx: self.dx,
-            dy: self.dy,
-        }
-    }
 }
 
 /// The sector vanilla Doom read from the (emulated DOS) memory at address 0 when a seg's back side was out of range.
@@ -121,10 +116,6 @@ fn null_sector() -> Sector {
 }
 
 /// Orders the two ends of a line on one axis.
-fn span(a: Fixed, b: Fixed) -> (Fixed, Fixed) {
-    if a < b { (a, b) } else { (b, a) }
-}
-
 impl Level {
     /// Loads the map whose name is that of lump `map`, without its things.
     fn load(
@@ -173,9 +164,6 @@ impl Level {
             } else {
                 Slopetype::Negative
             };
-            let mut bbox = [Fixed(0); 4];
-            (bbox[BOXLEFT], bbox[BOXRIGHT]) = span(a.x, b.x);
-            (bbox[BOXBOTTOM], bbox[BOXTOP]) = span(a.y, b.y);
 
             // -1: nothing there
             let sidenum = [10, 12].map(|at| (r.short(at) >= 0).then(|| r.index(at)));
@@ -193,7 +181,7 @@ impl Level {
                 special: LineSpecial(r.int(6)),
                 tag: r.int(8),
                 sidenum,
-                bbox,
+                bounds: Bounds::between((a.x, a.y), (b.x, b.y)),
                 slopetype,
                 frontsector: self.sector_of_side(front)?,
                 backsector,
@@ -268,27 +256,22 @@ impl Level {
             }
         }
         for i in 0..self.numsectors {
-            let mut bbox = [Fixed(0); 4];
-            clear_box(&mut bbox);
-            for &line in &self.sector_lines[i] {
-                for vertex in [self[line].v1, self[line].v2] {
-                    add_to_box(&mut bbox, self[vertex].x, self[vertex].y);
-                }
-            }
-            let margin = 32 * FRACUNIT;
-            let column = |x: Fixed| (x - self.bmaporgx) >> MAPBLOCKSHIFT;
-            let row = |y: Fixed| (y - self.bmaporgy) >> MAPBLOCKSHIFT;
-            let mut blockbox = [0; 4];
-            blockbox[BOXTOP] = row(bbox[BOXTOP] + margin).min(self.bmapheight - 1);
-            blockbox[BOXBOTTOM] = row(bbox[BOXBOTTOM] - margin).max(0);
-            blockbox[BOXRIGHT] = column(bbox[BOXRIGHT] + margin).min(self.bmapwidth - 1);
-            blockbox[BOXLEFT] = column(bbox[BOXLEFT] - margin).max(0);
+            let ends = |&line: &LineRef| [self[line].v1, self[line].v2];
+            let vertices = self.sector_lines[i].iter().flat_map(ends);
+            let bounds = Bounds::of_points(vertices.map(|v| (self[v].x, self[v].y)));
+            let (columns, rows) = self.blocks_around(&bounds, MAXRADIUS);
+            let blocks = Bounds {
+                top: *rows.end().min(&(self.bmapheight - 1)),
+                bottom: *rows.start().max(&0),
+                left: *columns.start().max(&0),
+                right: *columns.end().min(&(self.bmapwidth - 1)),
+            };
 
             let sector = &mut self.sectors[i];
-            sector.blockbox = blockbox;
+            sector.blocks = blocks;
             sector.soundorg = SoundPoint {
-                x: (bbox[BOXRIGHT] + bbox[BOXLEFT]) / 2,
-                y: (bbox[BOXTOP] + bbox[BOXBOTTOM]) / 2,
+                x: (bounds.right + bounds.left) / 2,
+                y: (bounds.top + bounds.bottom) / 2,
             };
         }
     }
@@ -494,7 +477,7 @@ pub struct Sector {
     pub soundtraversed: i32,
     /// Who made the last noise heard here.
     pub soundtarget: Option<MobjRef>,
-    pub blockbox: [i32; 4],
+    pub blocks: Bounds<i32>,
     pub soundorg: SoundPoint,
     pub validcount: i32,
     /// The first mobj in the sector; `snext` leads to the others.

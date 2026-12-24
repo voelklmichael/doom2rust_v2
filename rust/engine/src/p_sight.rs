@@ -1,5 +1,4 @@
 //! Line-of-sight checks (C: p_sight.c).
-use crate::p_maputl::intercept_vector;
 use crate::p_setup::Level;
 use crate::sim::Sim;
 use crate::types::*;
@@ -106,7 +105,7 @@ impl SightTrace {
             if openbottom >= opentop {
                 return false;
             }
-            let frac = intercept_vector(self.line, wall);
+            let frac = self.line.crossing(wall);
             if front.floorheight != back.floorheight {
                 self.bottomslope = self.bottomslope.max((openbottom - self.zstart) / frac);
             }
@@ -127,7 +126,7 @@ impl SightTrace {
         }
         let node = &level.nodes[number];
         let [front, back] = node.children;
-        let partition = node.partition();
+        let partition = node.line;
         let (near, near_side, far) = match side_of(self.eye(), partition) {
             LineSide::Back => (back, LineSide::Back, front),
             LineSide::Front | LineSide::On => (front, LineSide::Front, back),
