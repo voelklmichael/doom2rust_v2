@@ -49,16 +49,6 @@ pub struct GameState {
     pub i_system: ExitState,
 }
 impl GameState {
-    /// The one game state, created at program start. It is leaked (never moved or freed):
-    /// some fields hold pointers into other fields, set up by the `*_static_init` functions.
-    pub fn new_leaked(host: Box<dyn crate::host::Host>) -> &'static mut GameState {
-        let g: &'static mut GameState = Box::leak(Box::new(GameState::new(host)));
-        crate::am_map::am_map_static_init(&mut g.overlay().ui.automap);
-        crate::st_stuff::st_stuff_static_init(&mut g.overlay().ui.status_bar);
-        crate::wi_stuff::wi_stuff_static_init(&mut g.overlay().ui.intermission);
-        crate::m_menu::m_menu_static_init(&mut g.ui.menu);
-        g
-    }
     pub fn new(host: Box<dyn crate::host::Host>) -> Self {
         Self {
             requests: crate::requests::Requests::new(),
