@@ -1420,7 +1420,7 @@ static int route_pick(int start)
             if (route[r].kind == 'i') {
                 for (int i = 0; i < nitems; i++) if (!items[i].done && !items[i].extra && !tried[i] && abs(items[i].x - a) < 8 && abs(items[i].y - b) < 8 && item_wanted(i)) { int c = best_cell_item(items[i].x, items[i].y, items[i].z); if (c >= 0 && dist[c] < (1 << 30)) { kind = G_ITEM; idx = i; cell = c; fx = items[i].x; fy = items[i].y; } }
             } else if (route[r].kind == 'l' && timed_for(a) >= 0) {      // a lift that is only down for a moment: the run over its trigger line
-                int t = timed_for(a), c; if (timed[t].done || timed[t].tries >= 6) continue;
+                int t = timed_for(a), c; if (timed[t].done || timed[t].tries >= 6) { cell = was; continue; }
                 c = best_cell_near(timed[t].x, timed[t].y, 24); if (c >= 0 && dist[c] < (1 << 30)) { kind = G_STAGE; idx = t; cell = c; fx = timed[t].x; fy = timed[t].y; }
             } else if (route[r].kind == 'l' && a < numlines && a < 8192 && !line_tried[a] && lines[a].special && have_key_for(lines[a].special)) {
                 double x, y; int c = stand_cell_for_line(&lines[a], &x, &y); if (c >= 0 && dist[c] < (1 << 30)) { kind = use_spec(lines[a].special) || manual_door(lines[a].special) ? G_USE : G_WALK; idx = a; cell = c; fx = x; fy = y; }
