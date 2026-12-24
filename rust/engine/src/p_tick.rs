@@ -155,15 +155,19 @@ pub fn add_thinker(g: &mut Sim, mobj: MobjRef) {
 /// returns a pointer to its heap data, which stays valid until `run_thinkers` frees it after
 /// `remove_special`.
 pub fn add_special<T: Special>(g: &mut Sim) -> SpecialRef {
-    let b: Box<T> = Box::default();
-    g.world.thinkers.next_serial += 1;
-    let serial = g.world.thinkers.next_serial;
-    g.world.thinkers.thinkers.push(ThinkerSlot {
-        serial,
-        kind: T::wrap(b),
-        sched: Sched::Active,
-    });
-    SpecialRef(serial)
+    g.world.thinkers.add_special(T::default())
+}
+impl Thinkers {
+    /// Adds a special at the end of the thinker list.
+    pub fn add_special<T: Special>(&mut self, special: T) -> SpecialRef {
+        self.next_serial += 1;
+        self.thinkers.push(ThinkerSlot {
+            serial: self.next_serial,
+            kind: T::wrap(Box::new(special)),
+            sched: Sched::Active,
+        });
+        SpecialRef(self.next_serial)
+    }
 }
 /// Marks a special for removal (it is freed when `run_thinkers` reaches it, never run again).
 pub fn remove_special(g: &mut Sim, p: SpecialRef) {
