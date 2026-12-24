@@ -9,9 +9,7 @@
 use crate::error::DoomError;
 use crate::game::GameState;
 use crate::p_mobj::remove_mobj;
-use crate::p_tick::{
-    Sched, Thinker, add_special, add_thinker, init_thinkers, new_mobj, set_stasis,
-};
+use crate::p_tick::{Sched, Thinker, add_thinker, init_thinkers, new_mobj};
 use crate::prelude::*;
 use crate::sim::{AsSim, Sim};
 use crate::types::*;
@@ -295,43 +293,35 @@ fn restore_mobjs(g: &mut Sim, mobjs: Vec<Mobj>) {
 
 fn restore_specials(g: &mut Sim, specials: Vec<SavedSpecial>) {
     for special in specials {
+        let thinkers = &mut g.world.thinkers;
         match special {
             SavedSpecial::Ceiling { ceiling, running } => {
-                let handle = add_special::<Ceiling>(g);
-                *g.world.thinkers.ceiling_mut(handle) = ceiling;
-                g.world.level[ceiling.sector].specialdata = Some(handle);
+                let handle = thinkers.add_special(ceiling);
                 if !running {
-                    set_stasis(&mut g.world.thinkers, handle, true);
+                    thinkers.set_stasis(handle, true);
                 }
+                g.world.level[ceiling.sector].specialdata = Some(handle);
                 g.world.ceilings.add(handle);
             }
             SavedSpecial::Door(door) => {
-                let handle = add_special::<Door>(g);
-                *g.world.thinkers.door_mut(handle) = door;
-                g.world.level[door.sector].specialdata = Some(handle);
+                g.world.level[door.sector].specialdata = Some(thinkers.add_special(door));
             }
             SavedSpecial::Floor(floor) => {
-                let handle = add_special::<FloorMover>(g);
-                *g.world.thinkers.floor_mut(handle) = floor;
-                g.world.level[floor.sector].specialdata = Some(handle);
+                g.world.level[floor.sector].specialdata = Some(thinkers.add_special(floor));
             }
             SavedSpecial::Plat(plat) => {
-                let handle = add_special::<Plat>(g);
-                *g.world.thinkers.plat_mut(handle) = plat;
+                let handle = thinkers.add_special(plat);
                 g.world.level[plat.sector].specialdata = Some(handle);
                 g.world.plats.add(handle);
             }
             SavedSpecial::LightFlash(flash) => {
-                let handle = add_special::<LightFlash>(g);
-                *g.world.thinkers.flash_mut(handle) = flash;
+                thinkers.add_special(flash);
             }
             SavedSpecial::Strobe(strobe) => {
-                let handle = add_special::<Strobe>(g);
-                *g.world.thinkers.strobe_mut(handle) = strobe;
+                thinkers.add_special(strobe);
             }
             SavedSpecial::Glow(glow) => {
-                let handle = add_special::<Glow>(g);
-                *g.world.thinkers.glow_mut(handle) = glow;
+                thinkers.add_special(glow);
             }
         }
     }

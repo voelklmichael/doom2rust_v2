@@ -57,7 +57,7 @@ pub struct ThinkerSlot {
     pub sched: Sched,
 }
 /// Special types that live in the thinker list.
-pub trait Special: Sized + Default {
+pub trait Special: Sized {
     fn wrap(b: Box<Self>) -> Thinker;
 }
 macro_rules! special {
@@ -132,11 +132,6 @@ pub fn add_thinker(g: &mut Sim, mobj: MobjRef) {
         sched: Sched::Active,
     });
 }
-/// Adds a zero-initialised special (the caller fills in the fields) at the end of the thinker list and
-/// returns its handle, which resolves until `run_thinkers` frees it after `remove_special`.
-pub fn add_special<T: Special>(g: &mut Sim) -> SpecialRef {
-    g.world.thinkers.add_special(T::default())
-}
 impl Thinkers {
     /// Adds a special at the end of the thinker list.
     pub fn add_special<T: Special>(&mut self, special: T) -> SpecialRef {
@@ -148,17 +143,31 @@ impl Thinkers {
         });
         SpecialRef(self.next_serial)
     }
-}
-/// Marks a special for removal (it is freed when `run_thinkers` reaches it, never run again).
-pub fn remove_special(g: &mut Sim, p: SpecialRef) {
-    if let Some(slot) = g.world.thinkers.special_slot(p) {
-        slot.sched = Sched::Removed;
+    /// Marks a special for removal: it is freed when `run_thinkers` reaches it, never run again.
+    pub fn remove_special(&mut self, r: SpecialRef) {
+        if let Some(slot) = self.special_slot(r) {
+            slot.sched = Sched::Removed;
+        }
     }
-}
-/// Pauses (`true`) or resumes (`false`) a special without removing it.
-pub fn set_stasis(thinkers: &mut Thinkers, p: SpecialRef, stasis: bool) {
-    if let Some(slot) = thinkers.special_slot(p) {
-        slot.sched = if stasis { Sched::Stasis } else { Sched::Active };
+    /// Pauses or resumes a special without removing it.
+    pub fn set_stasis(&mut self, r: SpecialRef, stasis: bool) {
+        if let Some(slot) = self.special_slot(r) {
+            slot.sched = if stasis { Sched::Stasis } else { Sched::Active };
+        }
+    }
+    /// Kind and schedule state of a special; a freed one is `Other` and `Removed`.
+    pub fn special_kind(&mut self, r: SpecialRef) -> (SpecialKind, Sched) {
+        let Some(slot) = self.special_slot(r) else {
+            return (SpecialKind::Other, Sched::Removed);
+        };
+        let kind = match slot.kind {
+            Thinker::Door(_) => SpecialKind::Door,
+            Thinker::Floor(_) => SpecialKind::Floor,
+            Thinker::Ceiling(_) => SpecialKind::Ceiling,
+            Thinker::Plat(_) => SpecialKind::Plat,
+            _ => SpecialKind::Other,
+        };
+        (kind, slot.sched)
     }
 }
 #[derive(Copy, Clone, PartialEq, Eq)]
@@ -168,22 +177,6 @@ pub enum SpecialKind {
     Ceiling,
     Plat,
     Other,
-}
-/// Kind and schedule state of the special `p`; a freed one is `Other` and `Removed`.
-pub fn special_kind(thinkers: &mut Thinkers, p: SpecialRef) -> (SpecialKind, Sched) {
-    match thinkers.special_slot(p) {
-        Some(s) => (
-            match s.kind {
-                Thinker::Door(_) => SpecialKind::Door,
-                Thinker::Floor(_) => SpecialKind::Floor,
-                Thinker::Ceiling(_) => SpecialKind::Ceiling,
-                Thinker::Plat(_) => SpecialKind::Plat,
-                _ => SpecialKind::Other,
-            },
-            s.sched,
-        ),
-        None => (SpecialKind::Other, Sched::Removed),
-    }
 }
 pub fn run_thinkers(g: &mut Sim) {
     // Thinkers added while running are appended and run in the same pass (as in the linked list).

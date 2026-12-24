@@ -2,7 +2,6 @@
 use crate::p_floor::think_move_plane;
 use crate::p_setup::{Level, Sector};
 use crate::p_spec::{TaggedSectors, find_highest_ceiling_surrounding};
-use crate::p_tick::{remove_special, set_stasis};
 use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::sim::Sim;
 use crate::types::*;
@@ -168,7 +167,7 @@ fn remove_active_ceiling(g: &mut Sim, r: SpecialRef) {
         *slot = None;
         let sector = g.world.thinkers.ceiling(r).sector;
         g.world.level[sector].specialdata = None;
-        remove_special(g, r);
+        g.world.thinkers.remove_special(r);
     }
 }
 
@@ -178,7 +177,7 @@ fn resume_ceilings(g: &mut Sim, tag: i32) {
         let ceiling = g.world.thinkers.ceiling_mut(r);
         if ceiling.tag == tag && ceiling.direction == Direction::Still {
             ceiling.direction = ceiling.olddirection;
-            set_stasis(&mut g.world.thinkers, r, false);
+            g.world.thinkers.set_stasis(r, false);
         }
     }
 }
@@ -191,7 +190,7 @@ pub fn ev_ceiling_crush_stop(g: &mut Sim, tag: i32) -> bool {
         if ceiling.tag == tag && ceiling.direction != Direction::Still {
             ceiling.olddirection = ceiling.direction;
             ceiling.direction = Direction::Still;
-            set_stasis(&mut g.world.thinkers, r, true);
+            g.world.thinkers.set_stasis(r, true);
             stopped = true;
         }
     }

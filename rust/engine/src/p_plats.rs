@@ -5,7 +5,6 @@ use crate::p_spec::{
     TaggedSectors, find_highest_floor_surrounding, find_lowest_floor_surrounding,
     find_next_highest_floor,
 };
-use crate::p_tick::{remove_special, set_stasis};
 use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::sim::Sim;
 use crate::types::*;
@@ -195,7 +194,7 @@ fn resume_plats(g: &mut Sim, tag: i32) {
         let plat = g.world.thinkers.plat_mut(r);
         if plat.tag == tag && plat.status == PlatKind::InStasis {
             plat.status = plat.oldstatus;
-            set_stasis(&mut g.world.thinkers, r, false);
+            g.world.thinkers.set_stasis(r, false);
         }
     }
 }
@@ -207,7 +206,7 @@ pub fn ev_stop_plat(g: &mut Sim, tag: i32) {
         if plat.status != PlatKind::InStasis && plat.tag == tag {
             plat.oldstatus = plat.status;
             plat.status = PlatKind::InStasis;
-            set_stasis(&mut g.world.thinkers, r, true);
+            g.world.thinkers.set_stasis(r, true);
         }
     }
 }
@@ -219,7 +218,7 @@ fn remove_active_plat(g: &mut Sim, r: SpecialRef) {
     *slot.expect("P_RemoveActivePlat: can't find plat!") = None;
     let sector = g.world.thinkers.plat(r).sector;
     g.world.level[sector].specialdata = None;
-    remove_special(g, r);
+    g.world.thinkers.remove_special(r);
 }
 
 /// The platforms that can be stopped and resumed.
