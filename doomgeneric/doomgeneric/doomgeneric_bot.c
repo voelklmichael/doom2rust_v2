@@ -1198,6 +1198,7 @@ static void parse_step(const char *t)
     nsteps++;
 }
 static struct { int trig, line, x, y, tx, ty, state, tries, done; } timed[8]; static int ntimed, tcur = -1;
+static int timed_for(int line) { for (int i = 0; i < ntimed; i++) if (timed[i].line == line) return i; return -1; }
 static int plan_lines[256], plan_rush[256], nplan, plan_loaded;
 // plan tokens Ri<x>,<y> (item there), Rl<line>, Rk<number of the S token>: stops of a hand-made route, in this order
 static int rehearse_line = -1; static unsigned char rehearsed[8192];
@@ -1407,6 +1408,9 @@ static int route_pick(int start)
             int was = cell; cell = -1; int a = route[r].a, b = route[r].b;
             if (route[r].kind == 'i') {
                 for (int i = 0; i < nitems; i++) if (!items[i].done && !items[i].extra && !tried[i] && abs(items[i].x - a) < 8 && abs(items[i].y - b) < 8 && item_wanted(i)) { int c = best_cell_item(items[i].x, items[i].y, items[i].z); if (c >= 0 && dist[c] < (1 << 30)) { kind = G_ITEM; idx = i; cell = c; fx = items[i].x; fy = items[i].y; } }
+            } else if (route[r].kind == 'l' && timed_for(a) >= 0) {      // a lift that is only down for a moment: the run over its trigger line
+                int t = timed_for(a), c; if (timed[t].done || timed[t].tries >= 6) continue;
+                c = best_cell_near(timed[t].x, timed[t].y, 24); if (c >= 0 && dist[c] < (1 << 30)) { kind = G_STAGE; idx = t; cell = c; fx = timed[t].x; fy = timed[t].y; }
             } else if (route[r].kind == 'l' && a < numlines && a < 8192 && !line_tried[a] && lines[a].special && have_key_for(lines[a].special)) {
                 double x, y; int c = stand_cell_for_line(&lines[a], &x, &y); if (c >= 0 && dist[c] < (1 << 30)) { kind = use_spec(lines[a].special) || manual_door(lines[a].special) ? G_USE : G_WALK; idx = a; cell = c; fx = x; fy = y; }
             } else if (route[r].kind == 'm' && kill_mode()) {
@@ -1426,6 +1430,7 @@ static int route_pick(int start)
     if (kill_mode() && nearest_reachable_kill(&kc) && kc < tp(37, "P_NEARK", 700)) return 1;
     allow_drop = drop; dijkstra(start);
     goal_kind = kind; goal_idx = idx; goal_cell = cell; goal_fx = fx; goal_fy = fy; if (kind == G_USE || kind == G_WALK) { walking = 0; rush = 0; }
+    if (kind == G_STAGE) { tcur = idx; timed[idx].state = 0; }
     if (botlog) fprintf(botlog, "# %ld route kind=%d idx=%d at %.0f,%.0f drop=%d\n", cur_tic, kind, idx, fx, fy, drop);
     return 1;
 }
