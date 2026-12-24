@@ -1,7 +1,6 @@
 //! Video backend stub: palette and framebuffer blit (C: i_video.c).
 use crate::game::GameState;
 use crate::i_input::get_event;
-use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::types::*;
 impl Bgra {
@@ -49,7 +48,7 @@ fn cmap_to_fb(g: &GameState, out: &mut [u8], inp: &[u8]) -> usize {
     }
     at
 }
-pub fn init_graphics(g: &mut Overlay) {
+pub fn init_graphics(g: &mut GameState) {
     host_println!(
         g,
         "I_InitGraphics: DOOM screen size: w x h: {} x {}",

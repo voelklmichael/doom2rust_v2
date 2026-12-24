@@ -488,7 +488,7 @@ pub fn spawn_player(g: &mut GameState, start: Mapthing) {
         g.world[p].cards.fill(true);
     }
     if number == g.rules.consoleplayer {
-        ui::start_level(&mut g.overlay());
+        ui::start_level(g);
     }
 }
 

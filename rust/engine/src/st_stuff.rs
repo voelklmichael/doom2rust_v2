@@ -1,7 +1,7 @@
 //! Status bar: numbers, icons, the face and the palette (C: st_stuff.c).
 use crate::doomstat::DoomstatState;
+use crate::game::GameState;
 use crate::i_video::VideoState;
-use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::r_main::point_to_angle2;
 use crate::rules::GameRules;
@@ -424,17 +424,17 @@ fn palette_for(player: &Player, chex: bool) -> usize {
 }
 
 /// Draws the status bar, or what changed of it. In a `fullscreen` view it is only shown with the automap.
-pub fn draw_status_bar(g: &mut Overlay, fullscreen: bool, refresh: bool) {
+pub fn draw_status_bar(g: &mut GameState, fullscreen: bool, refresh: bool) {
     let bar = &mut g.ui.status_bar;
     let player = &g.world.roster.players[g.rules.consoleplayer];
-    bar.update_palette(player, g.doomstat, g.w_wad, g.i_video);
+    bar.update_palette(player, &g.doomstat, &g.w_wad, &mut g.i_video);
     let refresh = core::mem::take(&mut bar.needs_redraw) || refresh;
     if fullscreen && !g.ui.automap.is_active() {
         return;
     }
     let mut canvas = Canvas {
         pixels: &mut g.i_video.video,
-        wad: g.w_wad,
+        wad: &g.w_wad,
     };
-    bar.draw(&mut canvas, player, g.rules, refresh);
+    bar.draw(&mut canvas, player, &g.rules, refresh);
 }

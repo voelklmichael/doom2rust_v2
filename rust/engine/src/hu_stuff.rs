@@ -3,7 +3,6 @@ use crate::doomstat::DoomstatState;
 use crate::game::GameState;
 use crate::hu_lib::{Font, TextLine, ToggledLine, erase_rows};
 use crate::m_controls::{KEY_MESSAGE_REFRESH, KEY_MULTI_MSG};
-use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::roster::RosterState;
 use crate::rules::GameRules;
@@ -308,10 +307,10 @@ pub fn erase_hud(g: &mut GameState) {
     hud.title.fade(&mut erase);
 }
 
-pub fn start_hud(g: &mut Overlay) {
-    let line_height = g.ui.font.line_height(g.w_wad);
-    g.ui.hud
-        .start(level_title(g.rules, g.doomstat), line_height);
+pub fn start_hud(g: &mut GameState) {
+    let line_height = g.ui.font.line_height(&g.w_wad);
+    let title = level_title(&g.rules, &g.doomstat);
+    g.ui.hud.start(title, line_height);
 }
 
 fn level_title(rules: &GameRules, doomstat: &DoomstatState) -> &'static str {

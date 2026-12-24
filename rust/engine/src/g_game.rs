@@ -917,7 +917,7 @@ pub fn do_completed(g: &mut GameState) {
     g.g_game.gamestate = GameStateKind::Intermission;
     g.g_game.viewactive = false;
     g.ui.automap.hide();
-    start_intermission(&mut g.overlay());
+    start_intermission(g);
 }
 pub fn world_done(g: &mut GameState) {
     g.requests.gameaction = GameAction::Worlddone;
