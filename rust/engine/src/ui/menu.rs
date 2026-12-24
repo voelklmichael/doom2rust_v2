@@ -479,7 +479,7 @@ impl MenuState {
         None
     }
 
-    fn choose_episode(&mut self, episode: usize, around: &mut Surroundings) {
+    fn choose_episode(&mut self, mut episode: usize, around: &mut Surroundings) {
         let mode = around.edition.mode;
         if mode == GameMode::Shareware && episode != 1 {
             self.tell(
@@ -492,6 +492,7 @@ impl MenuState {
             around
                 .host
                 .eprint("M_Episode: 4th episode requires UltimateDOOM\n");
+            episode = 1;
         }
         self.episode = episode;
         self.switch_to(MenuId::Skill);
