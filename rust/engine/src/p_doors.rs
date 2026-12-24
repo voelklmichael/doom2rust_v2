@@ -2,7 +2,7 @@
 use crate::p_floor::think_move_plane;
 use crate::p_setup::Level;
 use crate::p_spec::{TaggedSectors, find_lowest_ceiling_surrounding};
-use crate::p_tick::{Sched, SpecialKind, remove_special, special_kind};
+use crate::p_tick::{Sched, SpecialKind};
 use crate::prelude::*;
 use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::sim::Sim;
@@ -111,7 +111,7 @@ fn open(g: &mut Sim, r: SpecialRef) {
 fn finish(g: &mut Sim, r: SpecialRef) {
     let sector = g.world.thinkers.door(r).sector;
     g.world.level[sector].specialdata = None;
-    remove_special(g, r);
+    g.world.thinkers.remove_special(r);
 }
 
 /// The key that `special` asks for.
@@ -281,7 +281,7 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
 /// The special may be of any kind, and vanilla reads and writes it as a door. The word it takes for
 /// the direction is `count` of a plat and `speed` of a ceiling; in a floor it is padding.
 fn turn_round(g: &mut Sim, r: SpecialRef, thing: MobjRef) {
-    let (kind, sched) = special_kind(&mut g.world.thinkers, r);
+    let (kind, sched) = g.world.thinkers.special_kind(r);
     let thinkers = &mut g.world.thinkers;
     let closing = match kind {
         SpecialKind::Door => thinkers.door(r).direction == Direction::Down,

@@ -783,7 +783,7 @@ pub enum Plane {
     Floor,
     Ceiling,
 }
-#[derive(Copy, Clone, Default, Serialize, Deserialize)]
+#[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct Ceiling {
     pub kind: CeilingKind,
     pub sector: SectorRef,
@@ -822,7 +822,7 @@ pub enum PlatAction {
     RaiseToNearestAndChange = 3,
     BlazeDwus = 4,
 }
-#[derive(Copy, Clone, Default, Serialize, Deserialize)]
+#[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct Plat {
     pub sector: SectorRef,
     pub speed: Fixed,
@@ -850,7 +850,7 @@ pub enum DoorKind {
     BlazeOpen = 6,
     BlazeClose = 7,
 }
-#[derive(Copy, Clone, Default, Serialize, Deserialize)]
+#[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct Door {
     pub kind: DoorKind,
     pub sector: SectorRef,
@@ -888,7 +888,7 @@ pub enum Stair {
     Build8 = 0,
     Turbo16 = 1,
 }
-#[derive(Copy, Clone, Default, Serialize, Deserialize)]
+#[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct FloorMover {
     pub kind: FloorKind,
     pub crush: bool,
@@ -899,14 +899,14 @@ pub struct FloorMover {
     pub floordestheight: Fixed,
     pub speed: Fixed,
 }
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone)]
 pub struct Fireflicker {
     pub sector: SectorRef,
     pub count: i32,
     pub maxlight: i32,
     pub minlight: i32,
 }
-#[derive(Copy, Clone, Default, Serialize, Deserialize)]
+#[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct LightFlash {
     pub sector: SectorRef,
     pub count: i32,
@@ -915,7 +915,7 @@ pub struct LightFlash {
     pub maxtime: i32,
     pub mintime: i32,
 }
-#[derive(Copy, Clone, Default, Serialize, Deserialize)]
+#[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct Strobe {
     pub sector: SectorRef,
     pub count: i32,
@@ -924,7 +924,7 @@ pub struct Strobe {
     pub darktime: i32,
     pub brighttime: i32,
 }
-#[derive(Copy, Clone, Default, Serialize, Deserialize)]
+#[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct Glow {
     pub sector: SectorRef,
     pub minlight: i32,

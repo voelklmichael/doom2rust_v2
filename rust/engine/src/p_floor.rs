@@ -5,7 +5,6 @@ use crate::p_spec::{
     TaggedSectors, find_highest_floor_surrounding, find_lowest_ceiling_surrounding,
     find_lowest_floor_surrounding, find_next_highest_floor,
 };
-use crate::p_tick::remove_special;
 use crate::r_data::Assets;
 use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::sim::Sim;
@@ -90,7 +89,7 @@ pub fn think_move_floor(g: &mut Sim, r: SpecialRef) {
         sector.special = floor.newspecial;
         sector.floorpic = floor.texture;
     }
-    remove_special(g, r);
+    g.world.thinkers.remove_special(r);
     s_start_sound(g, origin, Sfx::Pstop);
 }
 
