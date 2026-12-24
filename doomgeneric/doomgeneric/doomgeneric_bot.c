@@ -2108,9 +2108,10 @@ static void after_replay(void)
     if (!plan_loaded) { rebuild(); plan_pick(cell_of(FI(players[consoleplayer].mo->x), FI(players[consoleplayer].mo->y)), 0); goal_kind = G_NONE; }
     for (int i = 0; i < numlines && i < 8192; i++) if (rep_line[i]) line_tried[i] = 1;
     for (int i = 0; i < ntimed; i++) if (timed[i].line >= 0 && timed[i].line < 8192 && rep_line[timed[i].line]) timed[i].done = 1;
-    for (int i = 0; i < nsteps; i++) {      // a special route is done when every point of it was walked
-        int pts = 0, was = 0;
-        for (int o = 0; o < steps[i].n; o++) if (steps[i].op[o].op == 'g') { pts++; for (int k = 0; k < ntrail; k++) if (trail_dist(k, steps[i].op[o].a, steps[i].op[o].b) < 40) { was++; break; } }
+    for (int i = 0; i < nsteps; i++) {      // a special route is done when every point of it was walked (and its end, even when it is run to: two may begin alike)
+        int pts = 0, was = 0, end = -1;
+        for (int o = 0; o < steps[i].n; o++) if (steps[i].op[o].op == 'g' || steps[i].op[o].op == 'r') end = o;
+        for (int o = 0; o < steps[i].n; o++) if (steps[i].op[o].op == 'g' || o == end) { pts++; for (int k = 0; k < ntrail; k++) if (trail_dist(k, steps[i].op[o].a, steps[i].op[o].b) < 40) { was++; break; } }
         if (pts && was == pts) steps[i].done = 1;
     }
 }
