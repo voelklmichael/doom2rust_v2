@@ -163,7 +163,7 @@ pub fn ev_do_ceiling(g: &mut Sim, tag: i32, kind: CeilingKind) -> bool {
 /// The ceiling is done: its sector is free for another special. Ceilings that did not get a slot
 /// stay (vanilla bug, kept).
 fn remove_active_ceiling(g: &mut Sim, r: SpecialRef) {
-    let mut slots = g.world.ceilings.activeceilings.iter_mut();
+    let mut slots = g.world.ceilings.slots.iter_mut();
     if let Some(slot) = slots.find(|slot| **slot == Some(r)) {
         *slot = None;
         let sector = g.world.thinkers.ceiling(r).sector;
@@ -174,7 +174,7 @@ fn remove_active_ceiling(g: &mut Sim, r: SpecialRef) {
 
 /// Lets the stopped crushers with `tag` go on.
 fn resume_ceilings(g: &mut Sim, tag: i32) {
-    for r in g.world.ceilings.activeceilings.into_iter().flatten() {
+    for r in g.world.ceilings.slots.into_iter().flatten() {
         let ceiling = g.world.thinkers.ceiling_mut(r);
         if ceiling.tag == tag && ceiling.direction == Direction::Still {
             ceiling.direction = ceiling.olddirection;
@@ -186,7 +186,7 @@ fn resume_ceilings(g: &mut Sim, tag: i32) {
 /// Stops the crushers with `tag` where they are; false if none was moving.
 pub fn ev_ceiling_crush_stop(g: &mut Sim, tag: i32) -> bool {
     let mut stopped = false;
-    for r in g.world.ceilings.activeceilings.into_iter().flatten() {
+    for r in g.world.ceilings.slots.into_iter().flatten() {
         let ceiling = g.world.thinkers.ceiling_mut(r);
         if ceiling.tag == tag && ceiling.direction != Direction::Still {
             ceiling.olddirection = ceiling.direction;
@@ -200,18 +200,22 @@ pub fn ev_ceiling_crush_stop(g: &mut Sim, tag: i32) -> bool {
 
 /// The ceilings that can be stopped and resumed.
 pub struct ActiveCeilings {
-    pub activeceilings: [Option<SpecialRef>; MAXCEILINGS],
+    slots: [Option<SpecialRef>; MAXCEILINGS],
 }
 impl ActiveCeilings {
     pub const fn new() -> Self {
         Self {
-            activeceilings: [None; MAXCEILINGS],
+            slots: [None; MAXCEILINGS],
         }
     }
     /// Takes `ceiling` into the first free slot, if there is one.
     pub fn add(&mut self, ceiling: SpecialRef) {
-        if let Some(slot) = self.activeceilings.iter_mut().find(|slot| slot.is_none()) {
+        if let Some(slot) = self.slots.iter_mut().find(|slot| slot.is_none()) {
             *slot = Some(ceiling);
         }
+    }
+    /// Forgets all of them.
+    pub fn clear(&mut self) {
+        self.slots.fill(None);
     }
 }

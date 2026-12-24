@@ -11,7 +11,7 @@ use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::sim::Sim;
 use crate::types::*;
 
-const FLOOR_SPEED: Fixed = FRACUNIT;
+pub const FLOOR_SPEED: Fixed = FRACUNIT;
 
 fn plane_height(sector: &mut Sector, plane: Plane) -> &mut Fixed {
     match plane {
@@ -167,7 +167,7 @@ fn neighbour_model(level: &Level, sector: SectorRef, height: Fixed) -> (usize, S
 }
 
 /// Adds a floor mover to the thinkers and to its sector.
-fn add_floor(g: &mut Sim, floor: FloorMover) {
+pub fn add_floor(g: &mut Sim, floor: FloorMover) {
     let sector = floor.sector;
     g.world.level[sector].specialdata = Some(g.world.thinkers.add_special(floor));
 }
