@@ -10,6 +10,8 @@ bit-identical, so all of this is outside of them. Vanilla bugs that are kept are
   from vanilla or from builds with another `FORMAT` show as empty slots. What a savegame keeps and loses is the same as
   in vanilla. There is no limit of 180 KB, a damaged file is rejected before anything is loaded, and descriptions are
   stored as typed.
+- **`-loadgame`** with a slot that is empty or cannot be read says so on the console and starts as without it. Vanilla
+  skipped the title and crashed.
 - **Fast monsters** (`play/info.rs`): the speed follows from the skill and `-fast`. Vanilla edited its tables when a game
   started, and halved the durations of the demon again at every new game with `-fast`.
 - **`idmus`** with a number that names no track (such as `idmus00`, or characters that are not digits) says "IMPOSSIBLE
