@@ -1,9 +1,9 @@
 //! Shared types and constants.
-pub use crate::fixed::Angle;
-pub use crate::fixed::{FRACBITS, FRACUNIT, Fixed};
-pub use crate::geometry::{Bounds, Divline};
-use crate::p_enemy::Heading;
-use crate::r_draw::Light;
+pub use crate::math::fixed::Angle;
+pub use crate::math::fixed::{FRACBITS, FRACUNIT, Fixed};
+pub use crate::math::geometry::{Bounds, Divline};
+use crate::play::monsters::Heading;
+use crate::render::draw::Light;
 use alloc::borrow::Cow;
 use serde::{Deserialize, Serialize};
 pub type Byte = u8;
@@ -56,11 +56,11 @@ pub enum Event {
     /// The window was closed.
     Quit,
 }
-pub use crate::info::{MobjInfo, MobjKind, SpriteNum, StateId};
-pub use crate::p_setup::{LineRef, SectorRef, SegRef, SideRef, SubsectorRef, VertexRef};
-pub use crate::p_tick::{MobjRef, SpecialRef};
-pub use crate::roster::PlayerRef;
-pub use crate::sounds::{Music, Sfx};
+pub use crate::play::info::{MobjInfo, MobjKind, SpriteNum, StateId};
+pub use crate::play::level::{LineRef, SectorRef, SegRef, SideRef, SubsectorRef, VertexRef};
+pub use crate::play::roster::PlayerRef;
+pub use crate::play::thinkers::{MobjRef, SpecialRef};
+pub use crate::sound::list::{Music, Sfx};
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct Mapthing {
     pub x: i16,

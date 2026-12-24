@@ -5,7 +5,7 @@
 per-frame trace (frame hash + reduced game-state hash) with `oracle/<name>.sha256` (generated from the C reference).
 `SCEN="levels cheats" oracle/run.sh full rust` runs only some scenarios of the set.
 
-The reduced state (`oracle_state.c` / `oracle_state.rs`) is a small stable subset: game state, map, level time, RNG
+The reduced state (`oracle_state.c` / `game/oracle.rs`) is a small stable subset: game state, map, level time, RNG
 indices, number of live mobjs, and per player the mobj position/momentum, health, armor, weapons, ammo, powers,
 cards and counters. It deliberately does not walk every mobj, so the engine may store mobjs any way it likes.
 

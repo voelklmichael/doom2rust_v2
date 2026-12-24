@@ -1,8 +1,8 @@
 //! Public entry point: create the engine on a [`Host`] and tick it.
 use crate::game::GameState;
+use crate::game::startup::{run_frame, start};
 use crate::host::Host;
 use crate::prelude::*;
-use crate::startup::{run_frame, start};
 use crate::types::Pixel;
 
 pub struct Engine {
