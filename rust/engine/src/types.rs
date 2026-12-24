@@ -55,16 +55,6 @@ pub enum Event {
     /// The automap opened (tells the status bar).
     AutomapEntered,
 }
-#[derive(Copy, Clone)]
-pub struct Cheatseq {
-    pub sequence: [u8; 25],
-    pub sequence_len: usize,
-    pub parameter_chars: i32,
-    pub chars_read: usize,
-    pub param_chars_read: i32,
-    pub parameter_buf: [u8; 5],
-}
-
 pub use crate::g_game::PlayerRef;
 pub use crate::info::{MobjInfo, MobjKind, SpriteNum, State, StateId};
 pub use crate::p_setup::{LineRef, SectorRef, SegRef, SideRef, SubsectorRef, VertexRef};
