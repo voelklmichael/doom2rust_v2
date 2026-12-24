@@ -1,5 +1,6 @@
 //! Wall segment rendering (C: r_segs.c).
 use crate::p_setup::Side;
+use crate::r_bsp::Front;
 use crate::r_draw::{Column, ColumnStyle, Light};
 use crate::r_plane::{CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH, check_plane};
 use crate::r_things::draw_masked_column;
@@ -41,16 +42,11 @@ fn wall_scale(view: &Renderer, angle: Angle, normal: Angle, distance: Fixed) -> 
 /// Draws the see-through middle texture of drawseg `ds` between columns `x1` and `x2`.
 pub fn render_masked_seg_range(s: &mut Scene, ds: usize, x1: i32, x2: i32) {
     let drawseg = s.view.bsp.drawsegs[ds];
-    s.view.bsp.curline = drawseg.curline;
     let seg = &s.level[drawseg.curline];
-    s.view.bsp.frontsector = seg.frontsector;
-    s.view.bsp.backsector = seg.backsector;
     let side = s.level[seg.sidedef];
     let linedef = seg.linedef;
-    let front = &s.level[s.view.bsp.frontsector];
-    let back = s
-        .view
-        .bsp
+    let front = &s.level[seg.frontsector];
+    let back = seg
         .backsector
         .expect("a see-through wall has a sector behind it");
     let back = &s.level[back];
@@ -167,19 +163,21 @@ fn set_plane_column(s: &mut Scene, plane: usize, x: i32, top: i32, bottom: i32) 
     }
 }
 
-fn render_seg_loop(s: &mut Scene, wall: &mut Wall) {
+fn render_seg_loop(s: &mut Scene, front: &Front, wall: &mut Wall) {
     while wall.x < wall.stop_x {
         let x = wall.x as usize;
         let ceiling = s.view.plane.ceilingclip[x] as i32;
         let floor = s.view.plane.floorclip[x] as i32;
         let yl = ((wall.top_frac + Fixed(HEIGHTUNIT) - Fixed(1)) >> HEIGHTBITS).max(ceiling + 1);
-        if wall.mark_ceiling {
-            let plane = s.view.plane.ceilingplane;
+        if wall.mark_ceiling
+            && let Some(plane) = front.ceiling
+        {
             set_plane_column(s, plane, wall.x, ceiling + 1, (yl - 1).min(floor - 1));
         }
         let yh = (wall.bottom_frac >> HEIGHTBITS).min(floor - 1);
-        if wall.mark_floor {
-            let plane = s.view.plane.floorplane;
+        if wall.mark_floor
+            && let Some(plane) = front.floor
+        {
             set_plane_column(s, plane, wall.x, (yh + 1).max(ceiling + 1), floor - 1);
         }
 
@@ -269,12 +267,17 @@ fn save_clip(s: &mut Scene, floor: bool, start: i32, stop_x: i32) -> isize {
     dst - start as isize
 }
 
-/// Draws columns `start..=stop` of the current seg (`curline`), seen at `angle1` for its first
-/// vertex, and records them as a drawseg.
 /// A wall with a single side: it closes off everything behind it.
-fn one_sided_wall(s: &mut Scene, wall: &mut Wall, ds: usize, side: &Side, flags: LineFlags) {
+fn one_sided_wall(
+    s: &mut Scene,
+    front: &Front,
+    wall: &mut Wall,
+    ds: usize,
+    side: &Side,
+    flags: LineFlags,
+) {
     let viewz = s.view.pov.z;
-    let front = &s.level[s.view.bsp.frontsector];
+    let front = &s.level[front.sector];
     let (front_floor, world_top) = (front.floorheight, front.ceilingheight - viewz);
     wall.mid_texture = s.assets.texturetranslation[side.midtexture];
     wall.mark_floor = true;
@@ -298,6 +301,7 @@ fn one_sided_wall(s: &mut Scene, wall: &mut Wall, ds: usize, side: &Side, flags:
 /// the ceiling and floor behind, relative to the eye.
 fn two_sided_wall(
     s: &mut Scene,
+    front: &Front,
     wall: &mut Wall,
     ds: usize,
     side: &Side,
@@ -306,7 +310,7 @@ fn two_sided_wall(
 ) -> (Fixed, Fixed, Fixed) {
     let viewz = s.view.pov.z;
     let start = wall.x;
-    let front = &s.level[s.view.bsp.frontsector];
+    let front = &s.level[front.sector];
     let (front_floor, front_ceiling) = (front.floorheight, front.ceilingheight);
     let (front_floorpic, front_ceilingpic) = (front.floorpic, front.ceilingpic);
     let front_light = front.lightlevel;
@@ -388,7 +392,7 @@ fn two_sided_wall(
     (world_top, world_high, world_low)
 }
 
-/// The column of the texture to start with and the light levels of a textured wall.
+/// The column of the texture to start with.
 fn align_texture(
     s: &mut Scene,
     wall: &mut Wall,
@@ -409,11 +413,6 @@ fn align_texture(
     wall.center_angle = ANG90
         .wrapping_add(s.view.pov.angle)
         .wrapping_sub(normalangle);
-    wall.light_level = wall_light_level(
-        s,
-        s.view.bsp.curline,
-        s.level[s.view.bsp.frontsector].lightlevel,
-    );
 }
 
 /// Where the top and bottom of the wall and of its opening are on screen, per column.
@@ -471,7 +470,16 @@ fn save_sprite_clips(s: &mut Scene, wall: &Wall, ds: usize, start: i32) {
     }
 }
 
-pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
+/// Draws columns `start..=stop` of a seg, seen at `angle1` for its first vertex, and records them for
+/// the sprites behind.
+pub fn draw_wall(
+    s: &mut Scene,
+    front: &mut Front,
+    curline: SegRef,
+    angle1: Angle,
+    start: i32,
+    stop: i32,
+) {
     if s.view.bsp.ds_p == MAXDRAWSEGS {
         return;
     }
@@ -479,7 +487,6 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
         panic!("Bad R_RenderWallRange: {} to {}", start, stop);
     }
     let ds = s.view.bsp.ds_p;
-    let curline = s.view.bsp.curline;
     let seg = &s.level[curline];
     let (v1x, v1y) = (s.level[seg.v1].x, s.level[seg.v1].y);
     let (seg_angle, seg_offset) = (seg.angle, seg.offset);
@@ -545,25 +552,25 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
         top_step: Fixed(0),
         bottom_frac: Fixed(0),
         bottom_step: Fixed(0),
-        light_level: 0,
+        light_level: wall_light_level(s, curline, s.level[front.sector].lightlevel),
     };
 
     let viewz = s.view.pov.z;
-    let front = &s.level[s.view.bsp.frontsector];
-    let (front_floor, front_ceiling) = (front.floorheight, front.ceilingheight);
-    let front_ceilingpic = front.ceilingpic;
+    let sector = &s.level[front.sector];
+    let (front_floor, front_ceiling) = (sector.floorheight, sector.ceilingheight);
+    let front_ceilingpic = sector.ceilingpic;
     let mut world_top = front_ceiling - viewz;
     let world_bottom = front_floor - viewz;
     // Heights of the sector behind, if there is one.
     let mut world_back: Option<(Fixed, Fixed)> = None;
     s.view.bsp.drawsegs[ds].maskedtexturecol = CLIP_NULL;
 
-    if let Some(back) = s.view.bsp.backsector {
-        let (top, high, low) = two_sided_wall(s, &mut wall, ds, &side, back, flags);
+    if let Some(back) = s.level[curline].backsector {
+        let (top, high, low) = two_sided_wall(s, front, &mut wall, ds, &side, back, flags);
         world_top = top;
         world_back = Some((high, low));
     } else {
-        one_sided_wall(s, &mut wall, ds, &side, flags);
+        one_sided_wall(s, front, &mut wall, ds, &side, flags);
     }
 
     wall.textured = (wall.mid_texture | wall.top_texture | wall.bottom_texture) != 0
@@ -583,12 +590,14 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
     project_heights(s, &mut wall, world_top, world_bottom, world_back);
 
     if wall.mark_ceiling {
-        s.view.plane.ceilingplane = check_plane(s, s.view.plane.ceilingplane, start, stop);
+        front.ceiling = front
+            .ceiling
+            .map(|plane| check_plane(s, plane, start, stop));
     }
     if wall.mark_floor {
-        s.view.plane.floorplane = check_plane(s, s.view.plane.floorplane, start, stop);
+        front.floor = front.floor.map(|plane| check_plane(s, plane, start, stop));
     }
-    render_seg_loop(s, &mut wall);
+    render_seg_loop(s, front, &mut wall);
 
     save_sprite_clips(s, &wall, ds, start);
     s.view.bsp.ds_p += 1;

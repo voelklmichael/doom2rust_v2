@@ -1,342 +1,237 @@
-//! BSP traversal and wall/sector clipping for rendering (C: r_bsp.c).
-use crate::r_plane::{NOPLANE, find_plane};
-use crate::r_segs::store_wall_range;
+//! Walking the map from near to far, and finding where its walls can be seen (C: r_bsp.c).
+use crate::prelude::*;
+use crate::r_plane::find_plane;
+use crate::r_segs::draw_wall;
 use crate::r_things::add_sprites;
-use crate::renderer::Scene;
-use crate::types::SegRef;
-use crate::types::SubsectorRef;
+use crate::renderer::{Renderer, Scene};
 use crate::types::*;
-pub fn clear_draw_segs(s: &mut Scene) {
-    s.view.bsp.ds_p = 0;
-}
-pub fn clip_solid_wall_segment(s: &mut Scene, angle1: Angle, first: i32, last: i32) {
-    let mut start = 0usize;
-    while s.view.bsp.solidsegs[start].last < first - 1 {
-        start += 1;
+
+/// The columns that are filled from top to bottom, so that nothing farther away can be seen there:
+/// ranges with their first and last column, from left to right. There are gaps between them.
+#[derive(Default)]
+pub struct SolidColumns(Vec<(i32, i32)>);
+
+impl SolidColumns {
+    /// How many ranges vanilla has room for.
+    const MAX_RANGES: usize = 32;
+
+    /// Leaves only what is outside of the view.
+    pub fn clear(&mut self, columns: i32) {
+        self.0.clear();
+        self.0.extend([(i32::MIN, -1), (columns, i32::MAX)]);
     }
-    if first < s.view.bsp.solidsegs[start].first {
-        if last < s.view.bsp.solidsegs[start].first - 1 {
-            store_wall_range(s, angle1, first, last);
-            let mut next = s.view.bsp.newend;
-            s.view.bsp.newend += 1;
-            while next != start {
-                s.view.bsp.solidsegs[next] = s.view.bsp.solidsegs[next - 1];
-                next -= 1;
+
+    /// Whether all of these columns are solid.
+    fn contains(&self, first: i32, last: i32) -> bool {
+        self.0
+            .iter()
+            .any(|&(start, end)| start <= first && last <= end)
+    }
+
+    /// The first part of these columns that is not solid.
+    fn first_gap(&self, mut first: i32, last: i32) -> Option<(i32, i32)> {
+        for &(start, end) in &self.0 {
+            if first > last || end >= last && start <= first {
+                return None;
             }
-            s.view.bsp.solidsegs[next].first = first;
-            s.view.bsp.solidsegs[next].last = last;
-            return;
-        }
-        let f = s.view.bsp.solidsegs[start].first - 1;
-        store_wall_range(s, angle1, first, f);
-        s.view.bsp.solidsegs[start].first = first;
-    }
-    if last <= s.view.bsp.solidsegs[start].last {
-        return;
-    }
-    let mut next = start;
-    let mut merged = false;
-    while last >= s.view.bsp.solidsegs[next + 1].first - 1 {
-        let (a, b) = (
-            s.view.bsp.solidsegs[next].last + 1,
-            s.view.bsp.solidsegs[next + 1].first - 1,
-        );
-        store_wall_range(s, angle1, a, b);
-        next += 1;
-        if last <= s.view.bsp.solidsegs[next].last {
-            s.view.bsp.solidsegs[start].last = s.view.bsp.solidsegs[next].last;
-            merged = true;
-            break;
-        }
-    }
-    if !merged {
-        let a = s.view.bsp.solidsegs[next].last + 1;
-        store_wall_range(s, angle1, a, last);
-        s.view.bsp.solidsegs[start].last = last;
-    }
-    if next == start {
-        return;
-    }
-    loop {
-        let cur = next;
-        next += 1;
-        if cur == s.view.bsp.newend {
-            break;
-        }
-        start += 1;
-        s.view.bsp.solidsegs[start] = s.view.bsp.solidsegs[next];
-    }
-    s.view.bsp.newend = start + 1;
-}
-pub fn clip_pass_wall_segment(s: &mut Scene, angle1: Angle, first: i32, last: i32) {
-    let mut start = 0usize;
-    while s.view.bsp.solidsegs[start].last < first - 1 {
-        start += 1;
-    }
-    if first < s.view.bsp.solidsegs[start].first {
-        if last < s.view.bsp.solidsegs[start].first - 1 {
-            store_wall_range(s, angle1, first, last);
-            return;
-        }
-        let f = s.view.bsp.solidsegs[start].first - 1;
-        store_wall_range(s, angle1, first, f);
-    }
-    if last <= s.view.bsp.solidsegs[start].last {
-        return;
-    }
-    while last >= s.view.bsp.solidsegs[start + 1].first - 1 {
-        let (a, b) = (
-            s.view.bsp.solidsegs[start].last + 1,
-            s.view.bsp.solidsegs[start + 1].first - 1,
-        );
-        store_wall_range(s, angle1, a, b);
-        start += 1;
-        if last <= s.view.bsp.solidsegs[start].last {
-            return;
-        }
-    }
-    let a = s.view.bsp.solidsegs[start].last + 1;
-    store_wall_range(s, angle1, a, last);
-}
-pub fn clear_clip_segs(s: &mut Scene) {
-    s.view.bsp.solidsegs[0_usize].first = -0x7fffffff_i32;
-    s.view.bsp.solidsegs[0_usize].last = -1;
-    s.view.bsp.solidsegs[1_usize].first = s.view.window.columns;
-    s.view.bsp.solidsegs[1_usize].last = 0x7fffffff_i32;
-    s.view.bsp.newend = 2;
-}
-pub fn add_line(s: &mut Scene, line: SegRef) {
-    s.view.bsp.curline = line;
-    let mut angle1: Angle = s
-        .view
-        .pov
-        .angle_to(s.level[s.level[line].v1].x, s.level[s.level[line].v1].y);
-    let mut angle2: Angle = s
-        .view
-        .pov
-        .angle_to(s.level[s.level[line].v2].x, s.level[s.level[line].v2].y);
-    let span: Angle = angle1.wrapping_sub(angle2);
-    if span >= ANG180 {
-        return;
-    }
-    let seg_angle1 = angle1;
-    angle1 = angle1.wrapping_sub(s.view.pov.angle);
-    angle2 = angle2.wrapping_sub(s.view.pov.angle);
-    let mut tspan: Angle = angle1.wrapping_add(s.view.window.clip_angle);
-    if tspan > Angle(2).wrapping_mul(s.view.window.clip_angle) {
-        tspan = tspan.wrapping_sub(Angle(2).wrapping_mul(s.view.window.clip_angle));
-        if tspan >= span {
-            return;
-        }
-        angle1 = s.view.window.clip_angle;
-    }
-    tspan = s.view.window.clip_angle.wrapping_sub(angle2);
-    if tspan > Angle(2).wrapping_mul(s.view.window.clip_angle) {
-        tspan = tspan.wrapping_sub(Angle(2).wrapping_mul(s.view.window.clip_angle));
-        if tspan >= span {
-            return;
-        }
-        angle2 = s.view.window.clip_angle.wrapping_neg();
-    }
-    let x1: i32 = s.view.window.angle_to_x[angle1.wrapping_add(ANG90).fine()];
-    let x2: i32 = s.view.window.angle_to_x[angle2.wrapping_add(ANG90).fine()];
-    if x1 == x2 {
-        return;
-    }
-    s.view.bsp.backsector = s.level[line].backsector;
-    if let Some(back) = s.view.bsp.backsector {
-        let front = &s.level[s.view.bsp.frontsector];
-        let back = &s.level[back];
-        let closed =
-            back.ceilingheight <= front.floorheight || back.floorheight >= front.ceilingheight;
-        if !closed {
-            // nothing to draw on a line between equal sectors, such as a trigger
-            if back.ceilingheight == front.ceilingheight
-                && back.floorheight == front.floorheight
-                && back.ceilingpic == front.ceilingpic
-                && back.floorpic == front.floorpic
-                && back.lightlevel == front.lightlevel
-                && s.level[s.level[line].sidedef].midtexture == 0
-            {
-                return;
+            if start > first {
+                return Some((first, last.min(start - 1)));
             }
-            clip_pass_wall_segment(s, seg_angle1, x1, x2 - 1);
-            return;
+            first = first.max(end + 1);
         }
+        None
     }
-    clip_solid_wall_segment(s, seg_angle1, x1, x2 - 1);
-}
-pub fn check_b_box(s: &mut Scene, bspcoord: [Fixed; 4]) -> bool {
-    let boxx: i32 = if s.view.pov.x <= bspcoord[(BOXLEFT as i32) as usize] {
-        0
-    } else if s.view.pov.x < bspcoord[(BOXRIGHT as i32) as usize] {
-        1
-    } else {
-        2
-    };
-    let boxy: i32 = if s.view.pov.y >= bspcoord[(BOXTOP as i32) as usize] {
-        0
-    } else if s.view.pov.y > bspcoord[(BOXBOTTOM as i32) as usize] {
-        1
-    } else {
-        2
-    };
-    let boxpos: i32 = (boxy << 2) + boxx;
-    if boxpos == 5 {
-        return true;
-    }
-    let x1: Fixed = bspcoord[(CHECKCOORD[boxpos as usize][0_usize]) as usize];
-    let y1: Fixed = bspcoord[(CHECKCOORD[boxpos as usize][1_usize]) as usize];
-    let x2: Fixed = bspcoord[(CHECKCOORD[boxpos as usize][2_usize]) as usize];
-    let y2: Fixed = bspcoord[(CHECKCOORD[boxpos as usize][3_usize]) as usize];
-    let mut angle1: Angle = s.view.pov.angle_to(x1, y1).wrapping_sub(s.view.pov.angle);
-    let mut angle2: Angle = s.view.pov.angle_to(x2, y2).wrapping_sub(s.view.pov.angle);
-    let span: Angle = angle1.wrapping_sub(angle2);
-    if span >= ANG180 {
-        return true;
-    }
-    let mut tspan: Angle = angle1.wrapping_add(s.view.window.clip_angle);
-    if tspan > Angle(2).wrapping_mul(s.view.window.clip_angle) {
-        tspan = tspan.wrapping_sub(Angle(2).wrapping_mul(s.view.window.clip_angle));
-        if tspan >= span {
-            return false;
+
+    fn add(&mut self, mut first: i32, mut last: i32) {
+        // it becomes one range with those it touches
+        let from = self.0.partition_point(|&(_, end)| end < first - 1);
+        let to = self.0.partition_point(|&(start, _)| start <= last + 1);
+        if from < to {
+            first = first.min(self.0[from].0);
+            last = last.max(self.0[to - 1].1);
         }
-        angle1 = s.view.window.clip_angle;
-    }
-    tspan = s.view.window.clip_angle.wrapping_sub(angle2);
-    if tspan > Angle(2).wrapping_mul(s.view.window.clip_angle) {
-        tspan = tspan.wrapping_sub(Angle(2).wrapping_mul(s.view.window.clip_angle));
-        if tspan >= span {
-            return false;
-        }
-        angle2 = s.view.window.clip_angle.wrapping_neg();
-    }
-    let sx1: i32 = s.view.window.angle_to_x[angle1.wrapping_add(ANG90).fine()];
-    let mut sx2: i32 = s.view.window.angle_to_x[angle2.wrapping_add(ANG90).fine()];
-    if sx1 == sx2 {
-        return false;
-    }
-    sx2 -= 1;
-    let mut start: usize = 0;
-    while s.view.bsp.solidsegs[start].last < sx2 {
-        start += 1;
-    }
-    !(sx1 >= s.view.bsp.solidsegs[start].first && sx2 <= s.view.bsp.solidsegs[start].last)
-}
-pub fn r_subsector(s: &mut Scene, num: usize) {
-    if num >= s.level.subsectors.len() {
-        panic!(
-            "{}",
-            &::alloc::format!(
-                "R_Subsector: ss {} with numss = {}",
-                num,
-                s.level.subsectors.len()
-            )
-        );
-    }
-    let sub: SubsectorRef = SubsectorRef(num);
-    s.view.bsp.frontsector = s.level[sub].sector;
-    let mut count: i32 = s.level[sub].numlines as i32;
-    let mut line: SegRef = SegRef(s.level[sub].firstline as usize);
-    if s.level[s.view.bsp.frontsector].floorheight < s.view.pov.z {
-        s.view.plane.floorplane = find_plane(
-            s,
-            s.level[s.view.bsp.frontsector].floorheight,
-            s.level[s.view.bsp.frontsector].floorpic,
-            s.level[s.view.bsp.frontsector].lightlevel,
-        );
-    } else {
-        s.view.plane.floorplane = NOPLANE;
-    }
-    if s.level[s.view.bsp.frontsector].ceilingheight > s.view.pov.z
-        || s.level[s.view.bsp.frontsector].ceilingpic == s.assets.sky_flat
-    {
-        s.view.plane.ceilingplane = find_plane(
-            s,
-            s.level[s.view.bsp.frontsector].ceilingheight,
-            s.level[s.view.bsp.frontsector].ceilingpic,
-            s.level[s.view.bsp.frontsector].lightlevel,
-        );
-    } else {
-        s.view.plane.ceilingplane = NOPLANE;
-    }
-    add_sprites(s, s.view.bsp.frontsector);
-    while count != 0 {
-        count -= 1;
-        add_line(s, line);
-        line = SegRef(line.0 + 1);
+        self.0.splice(from..to, [(first, last)]);
+        assert!(self.0.len() <= Self::MAX_RANGES, "no more solidsegs");
     }
 }
-pub fn render_bsp_node(s: &mut Scene, bspnum: usize) {
-    if bspnum & NF_SUBSECTOR != 0 {
-        if bspnum == usize::MAX {
-            r_subsector(s, 0);
+
+/// The subsector whose walls are drawn: its sector, and the planes that get what is seen of its floor
+/// and ceiling. A plane that is seen from its back is none.
+pub struct Front {
+    pub sector: SectorRef,
+    pub floor: Option<usize>,
+    pub ceiling: Option<usize>,
+}
+
+impl Renderer {
+    /// The first and the last column of what is seen between two directions, if any of it is in the
+    /// view.
+    fn columns_between(&self, left: Angle, right: Angle) -> Option<(i32, i32)> {
+        let span = left - right;
+        let mut left = left - self.pov.angle;
+        let mut right = right - self.pov.angle;
+        let edge = self.window.clip_angle;
+        let whole_view = edge * 2;
+        // how far an end is from the opposite edge of the view
+        let from_right = left + edge;
+        if from_right > whole_view {
+            if from_right - whole_view >= span {
+                return None;
+            }
+            left = edge;
+        }
+        let from_left = edge - right;
+        if from_left > whole_view {
+            if from_left - whole_view >= span {
+                return None;
+            }
+            right = -edge;
+        }
+        let column = |angle: Angle| self.window.angle_to_x[(angle + ANG90).fine()];
+        let (first, end) = (column(left), column(right));
+        (first != end).then_some((first, end - 1))
+    }
+
+    /// Whether anything inside of the box may be seen.
+    fn is_box_visible(&self, bbox: &[Fixed; 4]) -> bool {
+        let (left, right) = (bbox[BOXLEFT], bbox[BOXRIGHT]);
+        let (top, bottom) = (bbox[BOXTOP], bbox[BOXBOTTOM]);
+        let is_left = self.pov.x <= left;
+        let is_right = self.pov.x >= right;
+        let is_above = self.pov.y >= top;
+        let is_below = self.pov.y <= bottom;
+        // the corners that are farthest to the left and to the right, as seen from here
+        let (x1, x2) = if is_above {
+            (right, left)
+        } else if is_below {
+            (left, right)
+        } else if is_left {
+            (left, left)
+        } else if is_right {
+            (right, right)
         } else {
-            r_subsector(s, bspnum & !NF_SUBSECTOR);
+            return true;
+        };
+        let (y1, y2) = if is_left {
+            (top, bottom)
+        } else if is_right {
+            (bottom, top)
+        } else if is_above {
+            (top, top)
+        } else {
+            (bottom, bottom)
+        };
+        let start = self.pov.angle_to(x1, y1);
+        let end = self.pov.angle_to(x2, y2);
+        // on an edge of the box
+        if start - end >= ANG180 {
+            return true;
         }
-        return;
-    }
-    let bsp = s.level.nodes[bspnum];
-    let side = bsp.side_of(s.view.pov.x, s.view.pov.y);
-    render_bsp_node(s, bsp.children[side]);
-    if check_b_box(s, bsp.bbox[side ^ 1]) {
-        render_bsp_node(s, bsp.children[side ^ 1]);
+        self.columns_between(start, end)
+            .is_some_and(|(first, last)| !self.solid.contains(first, last))
     }
 }
 
-pub struct BspState {
-    /// The sector being drawn, and the one behind the current seg.
-    pub frontsector: SectorRef,
-    pub backsector: Option<SectorRef>,
-    pub drawsegs: [Drawseg; 256],
-    pub ds_p: usize,
-    pub newend: usize,
-    pub solidsegs: [Cliprange; 32],
-
-    pub curline: SegRef,
-}
-impl BspState {
-    pub const fn new() -> Self {
-        Self {
-            frontsector: SectorRef(0),
-            backsector: None,
-            drawsegs: [Drawseg {
-                curline: SegRef(0),
-                x1: 0,
-                x2: 0,
-                scale1: Fixed(0),
-                scale2: Fixed(0),
-                scalestep: Fixed(0),
-                silhouette: 0,
-                bsilheight: Fixed(0),
-                tsilheight: Fixed(0),
-                sprtopclip: crate::r_plane::CLIP_NULL,
-                sprbottomclip: crate::r_plane::CLIP_NULL,
-                maskedtexturecol: crate::r_plane::CLIP_NULL,
-            }; 256],
-            ds_p: 0,
-            newend: 0,
-            solidsegs: [Cliprange { first: 0, last: 0 }; 32],
-
-            curline: SegRef(0),
+impl Scene<'_> {
+    /// Draws the walls of the whole map, and collects its planes and sprites.
+    pub fn draw_map(&mut self) {
+        match self.level.nodes.len().checked_sub(1) {
+            Some(root) => self.draw_node(root),
+            // a map with a single subsector has no nodes
+            None => self.draw_subsector(0),
         }
     }
-}
 
-pub static CHECKCOORD: [[i32; 4]; 12] = [
-    [3, 0, 2, 1],
-    [3, 0, 2, 0],
-    [3, 1, 2, 0],
-    [0; 4],
-    [2, 0, 2, 1],
-    [0, 0, 0, 0],
-    [3, 1, 3, 0],
-    [0; 4],
-    [2, 0, 3, 1],
-    [2, 1, 3, 1],
-    [2, 1, 3, 0],
-    [0; 4],
-];
+    /// Draws a node of the BSP tree or a subsector: the near side, then the far one.
+    fn draw_node(&mut self, number: usize) {
+        if number & NF_SUBSECTOR != 0 {
+            self.draw_subsector(number & !NF_SUBSECTOR);
+            return;
+        }
+        let node = self.level.nodes[number];
+        let near = node.side_of(self.view.pov.x, self.view.pov.y);
+        let far = near ^ 1;
+        self.draw_node(node.children[near]);
+        if self.view.is_box_visible(&node.bbox[far]) {
+            self.draw_node(node.children[far]);
+        }
+    }
+
+    fn draw_subsector(&mut self, number: usize) {
+        let count = self.level.subsectors.len();
+        if number >= count {
+            panic!("R_Subsector: ss {number} with numss = {count}");
+        }
+        let subsector = self.level.subsectors[number];
+        let sector = self.level[subsector.sector];
+        let eye = self.view.pov.z;
+        let floor = (sector.floorheight < eye)
+            .then(|| find_plane(self, sector.floorheight, sector.floorpic, sector.lightlevel));
+        let has_ceiling = sector.ceilingheight > eye || sector.ceilingpic == self.assets.sky_flat;
+        let ceiling = has_ceiling.then(|| {
+            find_plane(
+                self,
+                sector.ceilingheight,
+                sector.ceilingpic,
+                sector.lightlevel,
+            )
+        });
+        let mut front = Front {
+            sector: subsector.sector,
+            floor,
+            ceiling,
+        };
+        add_sprites(self, subsector.sector);
+        let first = subsector.firstline as usize;
+        for seg in first..first + subsector.numlines as usize {
+            self.draw_seg(&mut front, SegRef(seg));
+        }
+    }
+
+    /// Draws the parts of a wall that are not hidden by nearer ones.
+    fn draw_seg(&mut self, front: &mut Front, line: SegRef) {
+        let level = &*self.level;
+        let seg = &level[line];
+        let (v1, v2) = (level[seg.v1], level[seg.v2]);
+        let start = self.view.pov.angle_to(v1.x, v1.y);
+        let end = self.view.pov.angle_to(v2.x, v2.y);
+        // seen from behind
+        if start - end >= ANG180 {
+            return;
+        }
+        let Some((mut first, last)) = self.view.columns_between(start, end) else {
+            return;
+        };
+        let is_solid = match seg.backsector {
+            None => true,
+            Some(back) => {
+                let (near, far) = (&level[front.sector], &level[back]);
+                let is_closed =
+                    far.ceilingheight <= near.floorheight || far.floorheight >= near.ceilingheight;
+                // nothing to draw on a line between equal sectors, such as a trigger
+                if !is_closed
+                    && far.ceilingheight == near.ceilingheight
+                    && far.floorheight == near.floorheight
+                    && far.ceilingpic == near.ceilingpic
+                    && far.floorpic == near.floorpic
+                    && far.lightlevel == near.lightlevel
+                    && level[seg.sidedef].midtexture == 0
+                {
+                    return;
+                }
+                is_closed
+            }
+        };
+        let whole = (first, last);
+        while let Some((from, to)) = self.view.solid.first_gap(first, last) {
+            draw_wall(self, front, line, start, from, to);
+            first = to + 1;
+        }
+        if is_solid {
+            self.view.solid.add(whole.0, whole.1);
+        }
+    }
+}
 
 #[derive(Copy, Clone)]
 pub struct Drawseg {
@@ -354,8 +249,29 @@ pub struct Drawseg {
     pub sprbottomclip: isize,
     pub maskedtexturecol: isize,
 }
-#[derive(Copy, Clone)]
-pub struct Cliprange {
-    pub first: i32,
-    pub last: i32,
+
+pub struct BspState {
+    pub drawsegs: [Drawseg; 256],
+    pub ds_p: usize,
+}
+impl BspState {
+    pub const fn new() -> Self {
+        Self {
+            drawsegs: [Drawseg {
+                curline: SegRef(0),
+                x1: 0,
+                x2: 0,
+                scale1: Fixed(0),
+                scale2: Fixed(0),
+                scalestep: Fixed(0),
+                silhouette: 0,
+                bsilheight: Fixed(0),
+                tsilheight: Fixed(0),
+                sprtopclip: crate::r_plane::CLIP_NULL,
+                sprbottomclip: crate::r_plane::CLIP_NULL,
+                maskedtexturecol: crate::r_plane::CLIP_NULL,
+            }; 256],
+            ds_p: 0,
+        }
+    }
 }

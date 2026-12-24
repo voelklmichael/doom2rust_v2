@@ -269,13 +269,10 @@ pub const CLIP_SCREENH: isize = CLIP_NEGONE + 320;
 pub const CLIP_BOT: isize = CLIP_SCREENH + 320;
 pub const CLIP_TOP: isize = CLIP_BOT + 320;
 pub const CLIP_LEN: usize = (CLIP_TOP + 320) as usize;
-pub const NOPLANE: usize = usize::MAX;
 
 pub struct PlaneState {
     pub visplanes: [Visplane; 128],
     pub lastvisplane: usize,
-    pub floorplane: usize,
-    pub ceilingplane: usize,
     /// openings (`CLIP_OPENINGS..`) followed by negonearray, screenheightarray, clipbot, cliptop
     pub clipmem: [i16; CLIP_LEN],
     pub lastopening: isize,
@@ -298,8 +295,6 @@ impl PlaneState {
         Self {
             visplanes: [Visplane::new(); 128],
             lastvisplane: 0,
-            floorplane: NOPLANE,
-            ceilingplane: NOPLANE,
             clipmem: [0; CLIP_LEN],
             lastopening: 0,
             floorclip: [0; 320],
