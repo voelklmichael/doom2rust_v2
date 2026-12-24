@@ -4,6 +4,7 @@ use crate::g_game::player_reborn;
 use crate::game::GameState;
 use crate::hu_stuff::hu_start;
 use crate::m_random::{p_random, random_difference};
+use crate::p_enemy::Heading;
 use crate::p_map::{aim_line_attack, check_position, slide_move, try_move};
 use crate::p_maputl::aprox_distance;
 use crate::p_pspr::setup_psprites;
@@ -45,7 +46,7 @@ impl Mobj {
         self.momy = Fixed(0);
         self.momz = Fixed(0);
     }
-    fn stop_sliding(&mut self) {
+    pub fn stop_sliding(&mut self) {
         self.momx = Fixed(0);
         self.momy = Fixed(0);
     }
@@ -390,6 +391,7 @@ fn spawn_at(g: &mut Sim, x: Fixed, y: Fixed, height: SpawnHeight, kind: MobjKind
                 info.reactiontime
             },
             lastlook: g.m_random.p_random() as usize % MAXPLAYERS,
+            movedir: Some(Heading::East),
             state,
             tics: state.map_or(-1, |state| state.tics(g.rules.fast_monsters)),
             sprite: state.map_or(SpriteNum::default(), |state| state.info().sprite),

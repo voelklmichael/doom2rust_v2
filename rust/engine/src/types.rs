@@ -2,6 +2,7 @@
 pub use crate::fixed::Angle;
 pub use crate::fixed::{FRACBITS, FRACUNIT, Fixed};
 use crate::game::GameState;
+use crate::p_enemy::Heading;
 use alloc::borrow::Cow;
 use serde::{Deserialize, Serialize};
 pub type Byte = u8;
@@ -156,7 +157,8 @@ pub struct Mobj {
     pub state: Option<StateId>,
     pub flags: MobjFlags,
     pub health: i32,
-    pub movedir: crate::p_enemy::Dirtype,
+    /// Where a monster walks, if it does.
+    pub movedir: Option<Heading>,
     pub movecount: i32,
     #[serde(skip)]
     pub target: Option<MobjRef>,

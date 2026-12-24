@@ -1,7 +1,7 @@
 //! The state of the game simulation: the level, everything in it and what moves it.
 use crate::g_game::PlayerRef;
+use crate::p_boss::Monsters;
 use crate::p_ceilng::ActiveCeilings;
-use crate::p_enemy::Monsters;
 use crate::p_map::Movement;
 use crate::p_maputl::Traversal;
 use crate::p_mobj::Respawn;

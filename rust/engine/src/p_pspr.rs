@@ -6,7 +6,7 @@ use crate::p_inter::damage_mobj;
 use crate::p_map::{aim_line_attack, line_attack};
 use crate::p_mobj::{set_mobj_state, spawn_mobj, spawn_player_missile, subst_null_mobj};
 use crate::r_main::point_to_angle2;
-use crate::s_sound::{SoundOrigin, s_start_sound};
+use crate::s_sound::{SoundOrigin, mobj_sound, s_start_sound};
 use crate::sim::Sim;
 use crate::types::MobjRef;
 use crate::types::*;
@@ -179,6 +179,16 @@ pub fn action_re_fire(g: &mut Sim, player: PlayerRef, _psp: usize) {
         g.world.roster[player].refire = 0;
         check_ammo(g, player);
     };
+}
+pub fn action_open_shotgun2(g: &mut Sim, player: PlayerRef, _psp: usize) {
+    mobj_sound(g, g.world[player].mobj(), Sfx::Dbopn);
+}
+pub fn action_load_shotgun2(g: &mut Sim, player: PlayerRef, _psp: usize) {
+    mobj_sound(g, g.world[player].mobj(), Sfx::Dbload);
+}
+pub fn action_close_shotgun2(g: &mut Sim, player: PlayerRef, psp: usize) {
+    mobj_sound(g, g.world[player].mobj(), Sfx::Dbcls);
+    action_re_fire(g, player, psp);
 }
 pub fn action_check_reload(g: &mut Sim, player: PlayerRef, _psp: usize) {
     check_ammo(g, player);
