@@ -1,6 +1,6 @@
 //! Light effects: flicker, strobe, glow (C: p_lights.c).
 use crate::m_random::p_random;
-use crate::p_spec::{find_min_surrounding_light, find_sector_from_line_tag, get_next_sector};
+use crate::p_spec::{find_min_surrounding_light, find_sector_from_line_tag, surrounding};
 use crate::p_tick::add_special;
 use crate::sim::Sim;
 use crate::types::LineRef;
@@ -117,15 +117,9 @@ pub fn ev_turn_tag_lights_off(g: &mut Sim, line: LineRef) {
     let mut j: usize = 0;
     while j < g.world.level.numsectors {
         if g.world.level[sector].tag == g.world.level[line].tag {
-            let mut min: i32 = g.world.level[sector].lightlevel;
-            for i in 0..g.world.level[sector].linecount {
-                let templine: LineRef = sector.line(&g.world.level, i);
-                let tsec: SectorRef = get_next_sector(&g.world.level, templine, sector);
-                if !tsec.is_none() && g.world.level[tsec].lightlevel < min {
-                    min = g.world.level[tsec].lightlevel;
-                }
-            }
-            g.world.level[sector].lightlevel = min;
+            let light = g.world.level[sector].lightlevel;
+            g.world.level[sector].lightlevel =
+                find_min_surrounding_light(&g.world.level, sector, light);
         }
         j += 1;
         sector = SectorRef(sector.0 + 1);
@@ -137,13 +131,9 @@ pub fn ev_light_turn_on(g: &mut Sim, line: LineRef, mut bright: i32) {
     while i < g.world.level.numsectors {
         if g.world.level[sector].tag == g.world.level[line].tag {
             if bright == 0 {
-                for j in 0..g.world.level[sector].linecount {
-                    let templine: LineRef = sector.line(&g.world.level, j);
-                    let temp: SectorRef = get_next_sector(&g.world.level, templine, sector);
-                    if !temp.is_none() && g.world.level[temp].lightlevel > bright {
-                        bright = g.world.level[temp].lightlevel;
-                    }
-                }
+                bright = surrounding(&g.world.level, sector)
+                    .map(|other| other.lightlevel)
+                    .fold(0, i32::max);
             }
             g.world.level[sector].lightlevel = bright;
         }

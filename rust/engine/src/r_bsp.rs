@@ -5,8 +5,8 @@ use crate::r_segs::store_wall_range;
 use crate::r_things::add_sprites;
 use crate::renderer::Scene;
 use crate::types::SegRef;
+use crate::types::SubsectorRef;
 use crate::types::*;
-use crate::types::{SideRef, SubsectorRef};
 pub fn clear_draw_segs(s: &mut Scene) {
     s.view.bsp.ds_p = 0;
 }
@@ -145,27 +145,25 @@ pub fn add_line(s: &mut Scene, line: SegRef) {
         return;
     }
     s.view.bsp.backsector = s.level[line].backsector;
-    if !s.view.bsp.backsector.is_none()
-        && !(s.level[s.view.bsp.backsector].ceilingheight
-            <= s.level[s.view.bsp.frontsector].floorheight
-            || s.level[s.view.bsp.backsector].floorheight
-                >= s.level[s.view.bsp.frontsector].ceilingheight)
-    {
-        if !(s.level[s.view.bsp.backsector].ceilingheight
-            != s.level[s.view.bsp.frontsector].ceilingheight
-            || s.level[s.view.bsp.backsector].floorheight
-                != s.level[s.view.bsp.frontsector].floorheight)
-            && s.level[s.view.bsp.backsector].ceilingpic
-                == s.level[s.view.bsp.frontsector].ceilingpic
-            && s.level[s.view.bsp.backsector].floorpic == s.level[s.view.bsp.frontsector].floorpic
-            && s.level[s.view.bsp.backsector].lightlevel
-                == s.level[s.view.bsp.frontsector].lightlevel
-            && s.level[s.level[s.view.bsp.curline].sidedef].midtexture == 0
-        {
+    if let Some(back) = s.view.bsp.backsector {
+        let front = &s.level[s.view.bsp.frontsector];
+        let back = &s.level[back];
+        let closed =
+            back.ceilingheight <= front.floorheight || back.floorheight >= front.ceilingheight;
+        if !closed {
+            // nothing to draw on a line between equal sectors, such as a trigger
+            if back.ceilingheight == front.ceilingheight
+                && back.floorheight == front.floorheight
+                && back.ceilingpic == front.ceilingpic
+                && back.floorpic == front.floorpic
+                && back.lightlevel == front.lightlevel
+                && s.level[s.level[line].sidedef].midtexture == 0
+            {
+                return;
+            }
+            clip_pass_wall_segment(s, seg_angle1, x1, x2 - 1);
             return;
         }
-        clip_pass_wall_segment(s, seg_angle1, x1, x2 - 1);
-        return;
     }
     clip_solid_wall_segment(s, seg_angle1, x1, x2 - 1);
 }
@@ -297,10 +295,9 @@ pub fn render_bsp_node(s: &mut Scene, bspnum: usize) {
 }
 
 pub struct BspState {
-    pub sidedef: SideRef,
-    pub linedef: LineRef,
+    /// The sector being drawn, and the one behind the current seg.
     pub frontsector: SectorRef,
-    pub backsector: SectorRef,
+    pub backsector: Option<SectorRef>,
     pub drawsegs: [Drawseg; 256],
     pub ds_p: usize,
     pub newend: usize,
@@ -311,12 +308,10 @@ pub struct BspState {
 impl BspState {
     pub const fn new() -> Self {
         Self {
-            sidedef: SideRef::NONE,
-            linedef: LineRef::NONE,
-            frontsector: SectorRef::NONE,
-            backsector: SectorRef::NONE,
+            frontsector: SectorRef(0),
+            backsector: None,
             drawsegs: [Drawseg {
-                curline: SegRef::NONE,
+                curline: SegRef(0),
                 x1: 0,
                 x2: 0,
                 scale1: Fixed(0),
@@ -333,7 +328,7 @@ impl BspState {
             newend: 0,
             solidsegs: [Cliprange { first: 0, last: 0 }; 32],
 
-            curline: SegRef::NONE,
+            curline: SegRef(0),
         }
     }
 }

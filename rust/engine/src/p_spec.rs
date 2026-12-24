@@ -10,29 +10,15 @@ use crate::p_lights::{
     spawn_glowing_light, spawn_light_flash, spawn_strobe_flash,
 };
 use crate::p_plats::{ev_do_plat, ev_stop_plat};
+use crate::p_setup::{Level, Sector};
 use crate::p_switch::change_switch_texture;
 use crate::p_telept::ev_teleport;
 use crate::p_tick::add_special;
 use crate::prelude::*;
 use crate::r_data::{check_texture_num_for_name, flat_num_for_name, texture_num_for_name};
-use crate::s_sound::{s_start_sound, SoundOrigin};
+use crate::s_sound::s_start_sound;
 use crate::sim::Sim;
-use crate::types::CheatFlags;
-use crate::types::Direction;
-use crate::types::LineFlags;
-use crate::types::LineRef;
-use crate::types::LineSpecial;
-use crate::types::MobjKind;
-use crate::types::MobjRef;
-use crate::types::PlayerRef;
-use crate::types::SectorRef;
-use crate::types::SectorSpecial;
-use crate::types::SideRef;
-use crate::types::SpecialRef;
-use crate::types::{
-    Button, CeilingKind, DoorKind, Fixed, FloorKind, FloorMover, PlatAction, PowerType, Stair,
-    FLOORSPEED, FRACUNIT, INT_MAX, MAXBUTTONS, SFX_SWTCHN, SLOWDARK, TICRATE,
-};
+use crate::types::*;
 #[derive(Copy, Clone)]
 pub struct Anim {
     pub istexture: bool,
@@ -84,81 +70,60 @@ pub fn init_pic_anims(g: &mut Sim) {
         i += 1;
     }
 }
-pub fn get_side(
-    level: &crate::p_setup::Level,
-    sector: SectorRef,
-    line: usize,
-    side: usize,
-) -> SideRef {
+pub fn get_side(level: &Level, sector: SectorRef, line: usize, side: usize) -> SideRef {
     let line = sector.line(level, line);
     SideRef(level[line].side(side))
 }
-pub fn get_sector(
-    level: &crate::p_setup::Level,
-    sector: SectorRef,
-    line: usize,
-    side: usize,
-) -> SectorRef {
+pub fn get_sector(level: &Level, sector: SectorRef, line: usize, side: usize) -> SectorRef {
     let side = get_side(level, sector, line, side);
     level[side].sector
 }
-pub fn two_sided(level: &crate::p_setup::Level, sector: SectorRef, line: usize) -> bool {
+pub fn two_sided(level: &Level, sector: SectorRef, line: usize) -> bool {
     let line = sector.line(level, line);
     level[line].flags.intersects(LineFlags::TWOSIDED)
 }
-pub fn get_next_sector(level: &crate::p_setup::Level, line: LineRef, sec: SectorRef) -> SectorRef {
-    if !level[line].flags.intersects(LineFlags::TWOSIDED) {
-        return SectorRef::NONE;
+/// The sector on the other side of `line`, seen from `sec`.
+pub fn get_next_sector(level: &Level, line: LineRef, sec: SectorRef) -> Option<SectorRef> {
+    let line = &level[line];
+    if !line.flags.intersects(LineFlags::TWOSIDED) {
+        return None;
     }
-    if level[line].frontsector == sec {
-        return level[line].backsector;
+    if line.frontsector == sec {
+        return line.backsector;
     }
-    level[line].frontsector
+    Some(line.frontsector)
 }
-pub fn find_lowest_floor_surrounding(level: &crate::p_setup::Level, sec: SectorRef) -> Fixed {
-    let mut floor: Fixed = level[sec].floorheight;
-    for i in 0..level[sec].linecount {
-        let check: LineRef = sec.line(level, i);
-        let other: SectorRef = get_next_sector(level, check, sec);
-        if !other.is_none() && level[other].floorheight < floor {
-            floor = level[other].floorheight;
-        }
-    }
-    floor
+/// The sectors around `sec`, once for every line between them.
+pub fn surrounding(level: &Level, sec: SectorRef) -> impl Iterator<Item = &Sector> {
+    level.sector_lines[sec.0]
+        .iter()
+        .filter_map(move |&line| get_next_sector(level, line, sec))
+        .map(|other| &level[other])
 }
-pub fn find_highest_floor_surrounding(level: &crate::p_setup::Level, sec: SectorRef) -> Fixed {
-    let mut floor: Fixed = -Fixed(500) * FRACUNIT.0;
-    for i in 0..level[sec].linecount {
-        let check: LineRef = sec.line(level, i);
-        let other: SectorRef = get_next_sector(level, check, sec);
-        if !other.is_none() && level[other].floorheight > floor {
-            floor = level[other].floorheight;
-        }
-    }
-    floor
+pub fn find_lowest_floor_surrounding(level: &Level, sec: SectorRef) -> Fixed {
+    surrounding(level, sec)
+        .map(|other| other.floorheight)
+        .fold(level[sec].floorheight, Fixed::min)
 }
-pub fn find_next_highest_floor(
-    level: &crate::p_setup::Level,
-    sec: SectorRef,
-    currentheight: i32,
-) -> Fixed {
+pub fn find_highest_floor_surrounding(level: &Level, sec: SectorRef) -> Fixed {
+    surrounding(level, sec)
+        .map(|other| other.floorheight)
+        .fold(-Fixed(500) * FRACUNIT.0, Fixed::max)
+}
+pub fn find_next_highest_floor(level: &Level, sec: SectorRef, currentheight: i32) -> Fixed {
     let mut height: Fixed = Fixed(currentheight);
     let mut heightlist: [Fixed; 22] = [Fixed(0); 22];
-    let mut i: usize = 0;
     let mut h: i32 = 0;
-    while i < level[sec].linecount {
-        let check: LineRef = sec.line(level, i);
-        let other: SectorRef = get_next_sector(level, check, sec);
-        if !other.is_none() && level[other].floorheight > height {
+    for other in surrounding(level, sec) {
+        if other.floorheight > height {
             if h == MAX_ADJOINING_SECTORS + 1 {
-                height = level[other].floorheight;
+                height = other.floorheight;
             } else if h == MAX_ADJOINING_SECTORS + 2 {
                 panic!("Sector with more than 22 adjoining sectors. Vanilla will crash here");
             }
-            heightlist[h as usize] = level[other].floorheight;
+            heightlist[h as usize] = other.floorheight;
             h += 1;
         }
-        i += 1;
     }
     if h == 0 {
         return Fixed(currentheight);
@@ -171,27 +136,15 @@ pub fn find_next_highest_floor(
     }
     Fixed(min)
 }
-pub fn find_lowest_ceiling_surrounding(level: &crate::p_setup::Level, sec: SectorRef) -> Fixed {
-    let mut height: Fixed = Fixed(INT_MAX);
-    for i in 0..level[sec].linecount {
-        let check: LineRef = sec.line(level, i);
-        let other: SectorRef = get_next_sector(level, check, sec);
-        if !other.is_none() && level[other].ceilingheight < height {
-            height = level[other].ceilingheight;
-        }
-    }
-    height
+pub fn find_lowest_ceiling_surrounding(level: &Level, sec: SectorRef) -> Fixed {
+    surrounding(level, sec)
+        .map(|other| other.ceilingheight)
+        .fold(Fixed(INT_MAX), Fixed::min)
 }
-pub fn find_highest_ceiling_surrounding(level: &crate::p_setup::Level, sec: SectorRef) -> Fixed {
-    let mut height: Fixed = Fixed(0);
-    for i in 0..level[sec].linecount {
-        let check: LineRef = sec.line(level, i);
-        let other: SectorRef = get_next_sector(level, check, sec);
-        if !other.is_none() && level[other].ceilingheight > height {
-            height = level[other].ceilingheight;
-        }
-    }
-    height
+pub fn find_highest_ceiling_surrounding(level: &Level, sec: SectorRef) -> Fixed {
+    surrounding(level, sec)
+        .map(|other| other.ceilingheight)
+        .fold(Fixed(0), Fixed::max)
 }
 /// The first sector after `after` with the tag of `line`.
 pub fn find_sector_from_line_tag(
@@ -205,20 +158,11 @@ pub fn find_sector_from_line_tag(
         .find(|&i| g.world.level.sectors[i].tag == tag)
         .map(SectorRef)
 }
-pub fn find_min_surrounding_light(
-    level: &crate::p_setup::Level,
-    sector: SectorRef,
-    max: i32,
-) -> i32 {
-    let mut min: i32 = max;
-    for i in 0..level[sector].linecount {
-        let line: LineRef = sector.line(level, i);
-        let check: SectorRef = get_next_sector(level, line, sector);
-        if !check.is_none() && level[check].lightlevel < min {
-            min = level[check].lightlevel;
-        }
-    }
-    min
+/// The lowest light level around `sector`, at most `max`.
+pub fn find_min_surrounding_light(level: &Level, sector: SectorRef, max: i32) -> i32 {
+    surrounding(level, sector)
+        .map(|other| other.lightlevel)
+        .fold(max, i32::min)
 }
 /// Projectiles trigger nothing and other monsters only teleports, lifts and doors.
 fn may_cross(thinkers: &crate::p_tick::Thinkers, special: LineSpecial, thing: MobjRef) -> bool {
@@ -612,46 +556,30 @@ pub fn update_specials(g: &mut Sim) {
             }
         }
     }
-    for i in 0..g.world.specials.numlinespecials as i32 {
-        let line: LineRef = g.world.specials.linespeciallist[i as usize];
+    for &line in &g.world.specials.linespeciallist {
         if g.world.level[line].special == LineSpecial::SCROLL_LEFT {
-            {
-                let side = g.world.level[line].side(0);
-                g.world.level.sides[side].textureoffset += FRACUNIT;
-            }
+            let side = g.world.level[line].side(0);
+            g.world.level.sides[side].textureoffset += FRACUNIT;
         }
     }
     for i in 0..MAXBUTTONS {
-        if g.world.switches.buttonlist[i].btimer != 0 {
-            g.world.switches.buttonlist[i].btimer -= 1;
-            if g.world.switches.buttonlist[i].btimer == 0 {
-                match g.world.switches.buttonlist[i].where_0 {
-                    crate::types::Bwhere::Upper => {
-                        let side = g.world.level[g.world.switches.buttonlist[i].line].side(0);
-                        g.world.level.sides[side].toptexture =
-                            g.world.switches.buttonlist[i].btexture;
-                    }
-                    crate::types::Bwhere::Middle => {
-                        let side = g.world.level[g.world.switches.buttonlist[i].line].side(0);
-                        g.world.level.sides[side].midtexture =
-                            g.world.switches.buttonlist[i].btexture;
-                    }
-                    crate::types::Bwhere::Lower => {
-                        let side = g.world.level[g.world.switches.buttonlist[i].line].side(0);
-                        g.world.level.sides[side].bottomtexture =
-                            g.world.switches.buttonlist[i].btexture;
-                    }
-                }
-                s_start_sound(g, g.world.switches.buttonlist[i].soundorg, SFX_SWTCHN);
-                g.world.switches.buttonlist[i] = Button {
-                    line: LineRef::NONE,
-                    where_0: crate::types::Bwhere::Upper,
-                    btexture: 0,
-                    btimer: 0,
-                    soundorg: SoundOrigin::None,
-                };
-            }
+        let Some(button) = &mut g.world.switches.buttonlist[i] else {
+            continue;
+        };
+        button.btimer -= 1;
+        if button.btimer != 0 {
+            continue;
         }
+        let button = *button;
+        let side = g.world.level[button.line].side(0);
+        let side = &mut g.world.level.sides[side];
+        match button.where_0 {
+            Bwhere::Upper => side.toptexture = button.btexture,
+            Bwhere::Middle => side.midtexture = button.btexture,
+            Bwhere::Lower => side.bottomtexture = button.btexture,
+        }
+        s_start_sound(g, button.soundorg, SFX_SWTCHN);
+        g.world.switches.buttonlist[i] = None;
     }
 }
 #[allow(deprecated)]
@@ -676,46 +604,45 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
             continue;
         }
         rtn = true;
-        let s2: SectorRef = get_next_sector(&g.world.level, s1.line(&g.world.level, 0), s1);
-        if s2.is_none() {
+        let next = get_next_sector(&g.world.level, s1.line(&g.world.level, 0), s1);
+        let Some(s2) = next else {
             host_eprintln!(g, "EV_DoDonut: linedef had no second sidedef! Unexpected behavior may occur in Vanilla Doom. ");
             break;
-        } else {
-            let mut i: usize = 0;
-            while i < g.world.level[s2].linecount {
-                let s3: SectorRef = g.world.level[s2.line(&g.world.level, i)].backsector;
-                if s3 == s1 {
-                    i += 1;
+        };
+        let mut i: usize = 0;
+        while i < g.world.level[s2].linecount {
+            let s3 = g.world.level[s2.line(&g.world.level, i)].backsector;
+            if s3 == Some(s1) {
+                i += 1;
+            } else {
+                let s3_floorpic: usize;
+                let s3_floorheight: Fixed;
+                if let Some(s3) = s3 {
+                    s3_floorheight = g.world.level[s3].floorheight;
+                    s3_floorpic = g.world.level[s3].floorpic;
                 } else {
-                    let s3_floorpic: usize;
-                    let s3_floorheight: Fixed;
-                    if s3.is_none() {
-                        host_eprintln!(g, "EV_DoDonut: WARNING: emulating buffer overrun due to NULL back sector. Unexpected behavior may occur in Vanilla Doom.");
-                        (s3_floorheight, s3_floorpic) = donut_overrun(&mut g.world.specials);
-                    } else {
-                        s3_floorheight = g.world.level[s3].floorheight;
-                        s3_floorpic = g.world.level[s3].floorpic;
-                    }
-                    let mut floor: SpecialRef = add_special::<FloorMover>(g);
-                    g.world.level[s2].specialdata = floor;
-                    g.world.thinkers.floor_mut(floor).type_0 = FloorKind::DonutRaise;
-                    g.world.thinkers.floor_mut(floor).crush = false;
-                    g.world.thinkers.floor_mut(floor).direction = Direction::Up;
-                    g.world.thinkers.floor_mut(floor).sector = s2;
-                    g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED / 2);
-                    g.world.thinkers.floor_mut(floor).texture = s3_floorpic;
-                    g.world.thinkers.floor_mut(floor).newspecial = SectorSpecial::NONE;
-                    g.world.thinkers.floor_mut(floor).floordestheight = s3_floorheight;
-                    floor = add_special::<FloorMover>(g);
-                    g.world.level[s1].specialdata = floor;
-                    g.world.thinkers.floor_mut(floor).type_0 = FloorKind::LowerFloor;
-                    g.world.thinkers.floor_mut(floor).crush = false;
-                    g.world.thinkers.floor_mut(floor).direction = Direction::Down;
-                    g.world.thinkers.floor_mut(floor).sector = s1;
-                    g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED / 2);
-                    g.world.thinkers.floor_mut(floor).floordestheight = s3_floorheight;
-                    break;
+                    host_eprintln!(g, "EV_DoDonut: WARNING: emulating buffer overrun due to NULL back sector. Unexpected behavior may occur in Vanilla Doom.");
+                    (s3_floorheight, s3_floorpic) = donut_overrun(&mut g.world.specials);
                 }
+                let mut floor: SpecialRef = add_special::<FloorMover>(g);
+                g.world.level[s2].specialdata = floor;
+                g.world.thinkers.floor_mut(floor).type_0 = FloorKind::DonutRaise;
+                g.world.thinkers.floor_mut(floor).crush = false;
+                g.world.thinkers.floor_mut(floor).direction = Direction::Up;
+                g.world.thinkers.floor_mut(floor).sector = s2;
+                g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED / 2);
+                g.world.thinkers.floor_mut(floor).texture = s3_floorpic;
+                g.world.thinkers.floor_mut(floor).newspecial = SectorSpecial::NONE;
+                g.world.thinkers.floor_mut(floor).floordestheight = s3_floorheight;
+                floor = add_special::<FloorMover>(g);
+                g.world.level[s1].specialdata = floor;
+                g.world.thinkers.floor_mut(floor).type_0 = FloorKind::LowerFloor;
+                g.world.thinkers.floor_mut(floor).crush = false;
+                g.world.thinkers.floor_mut(floor).direction = Direction::Down;
+                g.world.thinkers.floor_mut(floor).sector = s1;
+                g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED / 2);
+                g.world.thinkers.floor_mut(floor).floordestheight = s3_floorheight;
+                break;
             }
         }
     }
@@ -773,26 +700,18 @@ pub fn spawn_specials(g: &mut Sim) {
         i += 1;
         sector = SectorRef(sector.0 + 1);
     }
-    g.world.specials.numlinespecials = 0_i16;
+    g.world.specials.linespeciallist.clear();
     for i in 0..g.world.level.numlines {
         if g.world.level.lines[i].special == LineSpecial::SCROLL_LEFT {
-            if g.world.specials.numlinespecials as i32 >= MAXLINEANIMS {
+            if g.world.specials.linespeciallist.len() >= MAXLINEANIMS {
                 panic!("Too many scrolling wall linedefs! (Vanilla limit is 64)");
             }
-            g.world.specials.linespeciallist[g.world.specials.numlinespecials as usize] =
-                LineRef(i);
-            g.world.specials.numlinespecials += 1;
+            g.world.specials.linespeciallist.push(LineRef(i));
         }
     }
     g.world.ceilings.activeceilings.fill(SpecialRef::NONE);
     g.world.plats.activeplats.fill(SpecialRef::NONE);
-    g.world.switches.buttonlist.fill(Button {
-        line: LineRef::NONE,
-        where_0: crate::types::Bwhere::Upper,
-        btexture: 0,
-        btimer: 0,
-        soundorg: SoundOrigin::None,
-    });
+    g.world.switches.buttonlist.fill(None);
 }
 
 pub struct Specials {
@@ -805,8 +724,8 @@ pub struct Specials {
     pub anims: Vec<Anim>,
     pub level_timer: bool,
     pub level_time_count: i32,
-    pub numlinespecials: i16,
-    pub linespeciallist: [LineRef; 64],
+    /// The lines whose wall scrolls.
+    pub linespeciallist: Vec<LineRef>,
 }
 impl Specials {
     #[allow(deprecated)]
@@ -819,8 +738,7 @@ impl Specials {
             anims: Vec::new(),
             level_timer: false,
             level_time_count: 0,
-            numlinespecials: 0,
-            linespeciallist: [LineRef::NONE; 64],
+            linespeciallist: Vec::new(),
         }
     }
 }
@@ -976,7 +894,7 @@ pub struct Animdef {
     pub speed: i32,
 }
 pub const FASTDARK: i32 = 15;
-pub const MAXLINEANIMS: i32 = 64;
+pub const MAXLINEANIMS: usize = 64;
 pub const MAX_ADJOINING_SECTORS: i32 = 20;
 pub const DONUT_FLOORHEIGHT_DEFAULT: i32 = 0;
 pub const DONUT_FLOORPIC_DEFAULT: usize = 0x16;

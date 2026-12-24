@@ -8,6 +8,7 @@ use crate::p_maputl::{
 use crate::p_mobj::{
     remove_mobj, set_mobj_state, spawn_blood, spawn_mobj, spawn_puff, subst_null_mobj,
 };
+use crate::prelude::*;
 use crate::sim::Sim;
 use crate::types::LineRef;
 use crate::types::MobjRef;
@@ -31,10 +32,9 @@ pub struct Clip {
     pub ceilingz: Fixed,
     dropoffz: Fixed,
     /// The line that lowered `ceilingz`.
-    pub ceilingline: LineRef,
+    pub ceilingline: Option<LineRef>,
     /// Special lines touched.
-    pub spechit: [LineRef; 20],
-    pub numspechit: i32,
+    pub spechit: Vec<LineRef>,
 }
 impl Clip {
     /// The box of `thing` moved to `(x, y)`, with the heights of the sector there.
@@ -59,9 +59,8 @@ impl Clip {
             floorz,
             ceilingz,
             dropoffz: floorz,
-            ceilingline: LineRef::NONE,
-            spechit: [LineRef::NONE; 20],
-            numspechit: 0,
+            ceilingline: None,
+            spechit: Vec::new(),
         }
     }
 }
@@ -148,7 +147,7 @@ fn check_line(g: &mut Sim, clip: &mut Clip, ld: LineRef) -> bool {
     let open = g.world.level.line_opening(&mut g.world.traversal, ld);
     if open.top < clip.ceilingz {
         clip.ceilingz = open.top;
-        clip.ceilingline = ld;
+        clip.ceilingline = Some(ld);
     }
     if open.bottom > clip.floorz {
         clip.floorz = open.bottom;
@@ -157,9 +156,8 @@ fn check_line(g: &mut Sim, clip: &mut Clip, ld: LineRef) -> bool {
         clip.dropoffz = open.lowfloor;
     }
     if g.world.level[ld].special != LineSpecial::NONE {
-        clip.spechit[clip.numspechit as usize] = ld;
-        clip.numspechit += 1;
-        if clip.numspechit > MAXSPECIALCROSS_ORIGINAL {
+        clip.spechit.push(ld);
+        if clip.spechit.len() > MAXSPECIALCROSS_ORIGINAL {
             spechit_overrun(g, clip, ld);
         }
     }
@@ -356,9 +354,10 @@ pub fn try_move(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> Move {
     {
         let teleports = g.world.movement.teleports;
         // a teleport on the way ends the crossing
-        while clip.numspechit != 0 && g.world.movement.teleports == teleports {
-            clip.numspechit -= 1;
-            let ld: LineRef = clip.spechit[clip.numspechit as usize];
+        while g.world.movement.teleports == teleports {
+            let Some(ld) = clip.spechit.pop() else {
+                break;
+            };
             let side: i32 = g.world.level.point_on_line_side(
                 g.world.thinkers[thing].x,
                 g.world.thinkers[thing].y,
@@ -398,15 +397,13 @@ struct SlideMove {
     mo: MobjRef,
     /// Fraction of the move before the closest blocking line.
     best_frac: Fixed,
-    best_line: LineRef,
+    best_line: Option<LineRef>,
     move_x: Fixed,
     move_y: Fixed,
 }
 impl SlideMove {
-    /// Turns the rest of the move along `best_line`.
-    fn hit_slide_line(&mut self, g: &mut Sim) {
-        let ld = self.best_line;
-
+    /// Turns the rest of the move along `ld`.
+    fn hit_slide_line(&mut self, g: &mut Sim, ld: LineRef) {
         if g.world.level[ld].slopetype == Slopetype::Horizontal {
             self.move_y = Fixed(0);
             return;
@@ -441,10 +438,9 @@ impl SlideMove {
     }
     /// Records the closest line that blocks the move.
     fn traverse(&mut self, g: &mut Sim, in_0: Intercept) -> bool {
-        if !in_0.isaline {
+        let InterceptTarget::Line(li) = in_0.target else {
             panic!("PTR_SlideTraverse: not a line?");
-        }
-        let li: LineRef = in_0.d.line;
+        };
         if !g.world.level[li].flags.intersects(LineFlags::TWOSIDED) {
             if g.world.level.point_on_line_side(
                 g.world.thinkers[self.mo].x,
@@ -465,7 +461,7 @@ impl SlideMove {
         }
         if in_0.frac < self.best_frac {
             self.best_frac = in_0.frac;
-            self.best_line = li;
+            self.best_line = Some(li);
         }
         false
     }
@@ -474,7 +470,7 @@ pub fn slide_move(g: &mut Sim, mo: MobjRef) {
     let mut slide = SlideMove {
         mo,
         best_frac: Fixed(0),
-        best_line: LineRef::NONE,
+        best_line: None,
         move_x: Fixed(0),
         move_y: Fixed(0),
     };
@@ -503,6 +499,7 @@ pub fn slide_move(g: &mut Sim, mo: MobjRef) {
             traily = g.world.thinkers[mo].y + g.world.thinkers[mo].radius;
         }
         slide.best_frac = FRACUNIT + Fixed(1);
+        slide.best_line = None;
         path_traverse(
             g,
             leadx,
@@ -530,9 +527,9 @@ pub fn slide_move(g: &mut Sim, mo: MobjRef) {
             PathFlags::ADDLINES,
             |g, ic| slide.traverse(g, ic),
         );
-        if slide.best_frac == FRACUNIT + Fixed(1) {
+        let Some(line) = slide.best_line else {
             break;
-        }
+        };
         slide.best_frac -= Fixed(0x800_i32);
         if slide.best_frac > Fixed(0) {
             let newx: Fixed = g.world.thinkers[mo].momx * slide.best_frac;
@@ -557,7 +554,7 @@ pub fn slide_move(g: &mut Sim, mo: MobjRef) {
         }
         slide.move_x = g.world.thinkers[mo].momx * slide.best_frac;
         slide.move_y = g.world.thinkers[mo].momy * slide.best_frac;
-        slide.hit_slide_line(g);
+        slide.hit_slide_line(g, line);
         g.world.thinkers[mo].momx = slide.move_x;
         g.world.thinkers[mo].momy = slide.move_y;
         let (new_x, new_y) = (
@@ -606,32 +603,30 @@ struct Aim {
 impl Aim {
     /// Narrows the slopes at each line; false stops at a wall or the first thing in them.
     fn traverse(&mut self, g: &mut Sim, in_0: Intercept) -> bool {
-        if in_0.isaline {
-            let li = in_0.d.line;
-            if !g.world.level[li].flags.intersects(LineFlags::TWOSIDED) {
-                return false;
+        let th = match in_0.target {
+            InterceptTarget::Thing(th) => th,
+            InterceptTarget::Line(li) => {
+                if !g.world.level[li].flags.intersects(LineFlags::TWOSIDED) {
+                    return false;
+                }
+                let open = g.world.level.line_opening(&mut g.world.traversal, li);
+                if open.bottom >= open.top {
+                    return false;
+                }
+                let dist = self.range * in_0.frac;
+                let line = &g.world.level[li];
+                let sectors = line
+                    .backsector
+                    .map(|back| (&g.world.level[line.frontsector], &g.world.level[back]));
+                if sectors.is_none_or(|(front, back)| front.floorheight != back.floorheight) {
+                    self.bottom_slope = self.bottom_slope.max((open.bottom - self.z) / dist);
+                }
+                if sectors.is_none_or(|(front, back)| front.ceilingheight != back.ceilingheight) {
+                    self.top_slope = self.top_slope.min((open.top - self.z) / dist);
+                }
+                return self.top_slope > self.bottom_slope;
             }
-            let open = g.world.level.line_opening(&mut g.world.traversal, li);
-            if open.bottom >= open.top {
-                return false;
-            }
-            let dist = self.range * in_0.frac;
-            let line = &g.world.level[li];
-            let sectors = (!line.backsector.is_none()).then(|| {
-                (
-                    &g.world.level[line.frontsector],
-                    &g.world.level[line.backsector],
-                )
-            });
-            if sectors.is_none_or(|(front, back)| front.floorheight != back.floorheight) {
-                self.bottom_slope = self.bottom_slope.max((open.bottom - self.z) / dist);
-            }
-            if sectors.is_none_or(|(front, back)| front.ceilingheight != back.ceilingheight) {
-                self.top_slope = self.top_slope.min((open.top - self.z) / dist);
-            }
-            return self.top_slope > self.bottom_slope;
-        }
-        let th = in_0.d.thing;
+        };
         if th == self.shooter {
             return true;
         }
@@ -680,12 +675,9 @@ impl Shot {
         let open = g.world.level.line_opening(&mut g.world.traversal, li);
         let dist = self.range * frac;
         let line = &g.world.level[li];
-        let sectors = (!line.backsector.is_none()).then(|| {
-            (
-                &g.world.level[line.frontsector],
-                &g.world.level[line.backsector],
-            )
-        });
+        let sectors = line
+            .backsector
+            .map(|back| (&g.world.level[line.frontsector], &g.world.level[back]));
         sectors.is_none_or(|(front, back)| front.floorheight != back.floorheight)
             && (open.bottom - self.z) / dist > self.slope
             || sectors.is_none_or(|(front, back)| front.ceilingheight != back.ceilingheight)
@@ -694,35 +686,37 @@ impl Shot {
 
     /// False once the shot has hit a wall or a thing.
     fn traverse(&mut self, g: &mut Sim, in_0: Intercept) -> bool {
-        if in_0.isaline {
-            let li = in_0.d.line;
-            if g.world.level[li].special != LineSpecial::NONE {
-                shoot_special_line(g, self.shooter, li);
-            }
-            if g.world.level[li].flags.intersects(LineFlags::TWOSIDED)
-                && !self.blocked_by(g, li, in_0.frac)
-            {
-                return true;
-            }
-            let frac = in_0.frac - ((Fixed(4) * FRACUNIT.0) / self.range);
-            let (x, y, z) = self.point(g, frac);
-            let line = &g.world.level[li];
-            let front = &g.world.level[line.frontsector];
-            if front.ceilingpic == g.sky.skyflatnum {
-                // no puffs on the sky
-                if z > front.ceilingheight {
-                    return false;
+        let th = match in_0.target {
+            InterceptTarget::Thing(th) => th,
+            InterceptTarget::Line(li) => {
+                if g.world.level[li].special != LineSpecial::NONE {
+                    shoot_special_line(g, self.shooter, li);
                 }
-                if !line.backsector.is_none()
-                    && g.world.level[line.backsector].ceilingpic == g.sky.skyflatnum
+                if g.world.level[li].flags.intersects(LineFlags::TWOSIDED)
+                    && !self.blocked_by(g, li, in_0.frac)
                 {
-                    return false;
+                    return true;
                 }
+                let frac = in_0.frac - ((Fixed(4) * FRACUNIT.0) / self.range);
+                let (x, y, z) = self.point(g, frac);
+                let line = &g.world.level[li];
+                let front = &g.world.level[line.frontsector];
+                if front.ceilingpic == g.sky.skyflatnum {
+                    // no puffs on the sky
+                    if z > front.ceilingheight {
+                        return false;
+                    }
+                    if line
+                        .backsector
+                        .is_some_and(|back| g.world.level[back].ceilingpic == g.sky.skyflatnum)
+                    {
+                        return false;
+                    }
+                }
+                spawn_puff(g, x, y, z);
+                return false;
             }
-            spawn_puff(g, x, y, z);
-            return false;
-        }
-        let th = in_0.d.thing;
+        };
         if th == self.shooter {
             return true;
         }
@@ -820,11 +814,11 @@ pub fn line_attack(
     );
 }
 fn use_traverse(g: &mut Sim, usething: MobjRef, in_0: Intercept) -> bool {
-    if g.world.level[in_0.d.line].special == LineSpecial::NONE {
-        let open = g
-            .world
-            .level
-            .line_opening(&mut g.world.traversal, in_0.d.line);
+    let InterceptTarget::Line(line) = in_0.target else {
+        unreachable!("only lines are asked for");
+    };
+    if g.world.level[line].special == LineSpecial::NONE {
+        let open = g.world.level.line_opening(&mut g.world.traversal, line);
         if open.range <= Fixed(0) {
             s_start_sound(g, SoundOrigin::mobj(usething), SFX_NOWAY);
             return false;
@@ -835,12 +829,12 @@ fn use_traverse(g: &mut Sim, usething: MobjRef, in_0: Intercept) -> bool {
     if g.world.level.point_on_line_side(
         g.world.thinkers[usething].x,
         g.world.thinkers[usething].y,
-        in_0.d.line,
+        line,
     ) == 1
     {
         side = 1;
     }
-    use_special_line(g, usething, in_0.d.line, side);
+    use_special_line(g, usething, line, side);
     false
 }
 pub fn use_lines(g: &mut Sim, player: PlayerRef) {
@@ -955,9 +949,9 @@ fn spechit_overrun(g: &mut Sim, clip: &mut Clip, ld: LineRef) {
         g.world.movement.baseaddr = DEFAULT_SPECHIT_MAGIC as u32;
     }
     let addr: u32 = (g.world.movement.baseaddr as i64 + ld.0 as i64 * 0x3e) as u32;
-    match clip.numspechit {
-        9..=12 => {
-            clip.bbox[(clip.numspechit - 9) as usize] = Fixed((addr) as i32);
+    match clip.spechit.len() {
+        count @ 9..=12 => {
+            clip.bbox[count - 9] = Fixed((addr) as i32);
         }
         13 => {
             g.world.movement.crushchange = (addr) != 0;
@@ -965,11 +959,11 @@ fn spechit_overrun(g: &mut Sim, clip: &mut Clip, ld: LineRef) {
         14 => {
             g.world.movement.nofit = (addr) != 0;
         }
-        _ => {
+        count => {
             host_eprintln!(
                 g,
                 "SpechitOverrun: Warning: unable to emulatean overrun where numspechit={}",
-                clip.numspechit
+                count
             );
         }
     };
@@ -1007,5 +1001,5 @@ pub const SFX_NOWAY: SfxId = 81;
 pub const DEH_DEFAULT_SPECIES_INFIGHTING: i32 = 0;
 pub const DEH_SPECIES_INFIGHTING: i32 = DEH_DEFAULT_SPECIES_INFIGHTING;
 pub const USERANGE: Fixed = Fixed::from_int(64);
-pub const MAXSPECIALCROSS_ORIGINAL: i32 = 8;
+pub const MAXSPECIALCROSS_ORIGINAL: usize = 8;
 pub const DEFAULT_SPECHIT_MAGIC: i32 = 0x1c09c98_i32;

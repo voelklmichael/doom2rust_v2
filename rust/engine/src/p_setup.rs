@@ -101,18 +101,16 @@ pub fn load_segs(g: &mut Sim, lump: usize) {
         li.frontsector = g.world.level.sides[ldef.side(side as usize)].sector;
         if ldef.flags.intersects(LineFlags::TWOSIDED) {
             let back = ldef.sidenum[(side ^ 1) as usize].filter(|&n| n < g.world.level.numsides);
-            if let Some(back) = back {
-                li.backsector = g.world.level.sides[back].sector;
+            li.backsector = Some(if let Some(back) = back {
+                g.world.level.sides[back].sector
             } else {
                 // the "null sector" lives one past the level's sectors
                 if g.world.level.sectors.len() == g.world.level.numsectors {
                     let ns = null_sector();
                     g.world.level.sectors.push(ns);
                 }
-                li.backsector = SectorRef(g.world.level.numsectors);
-            }
-        } else {
-            li.backsector = SectorRef::NONE;
+                SectorRef(g.world.level.numsectors)
+            });
         }
     }
     g.world.level.segs = segs;
@@ -228,16 +226,9 @@ pub fn load_line_defs(g: &mut Sim, lump: usize) {
         // -1: no side
         ld.sidenum[0] = usize::try_from(rd16(&d, o + 10)).ok();
         ld.sidenum[1] = usize::try_from(rd16(&d, o + 12)).ok();
-        ld.frontsector = if let Some(side) = ld.sidenum[0] {
-            g.world.level.sides[side].sector
-        } else {
-            SectorRef::NONE
-        };
-        ld.backsector = if let Some(side) = ld.sidenum[1] {
-            g.world.level.sides[side].sector
-        } else {
-            SectorRef::NONE
-        };
+        let front = ld.sidenum[0].expect("line without a front side");
+        ld.frontsector = g.world.level.sides[front].sector;
+        ld.backsector = ld.sidenum[1].map(|side| g.world.level.sides[side].sector);
     }
     g.world.level.lines = v;
 }
@@ -291,7 +282,7 @@ pub fn group_lines(g: &mut Sim) {
         );
         g.world.level.totallines += 1;
         g.world.level.sectors[front.0].linecount += 1;
-        if !back.is_none() && back != front {
+        if let Some(back) = back.filter(|&back| back != front) {
             g.world.level.sectors[back.0].linecount += 1;
             g.world.level.totallines += 1;
         }
@@ -305,11 +296,9 @@ pub fn group_lines(g: &mut Sim) {
             g.world.level.lines[i].frontsector,
             g.world.level.lines[i].backsector,
         );
-        if !front.is_none() {
-            g.world.level.sector_lines[front.0].push(LineRef(i));
-            g.world.level.sectors[front.0].linecount += 1;
-        }
-        if !back.is_none() && front != back {
+        g.world.level.sector_lines[front.0].push(LineRef(i));
+        g.world.level.sectors[front.0].linecount += 1;
+        if let Some(back) = back.filter(|&back| back != front) {
             g.world.level.sector_lines[back.0].push(LineRef(i));
             g.world.level.sectors[back.0].linecount += 1;
         }
@@ -519,105 +508,34 @@ impl Level {
     }
 }
 
-/// Reference to a sector by its index in `(g.world.level.sectors.as_ptr() as *mut sector_t)` (what `*mut sector_t` fields of lines,
-/// segs, ... were). Resolve with `.ptr(&g.world.level)`.
-#[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct SectorRef(pub usize);
-impl SectorRef {
-    pub const NONE: SectorRef = SectorRef(usize::MAX);
-    pub fn is_none(self) -> bool {
-        self == SectorRef::NONE
-    }
-    pub fn line(self, s: &Level, i: usize) -> LineRef {
-        s.sector_lines[self.0][i]
-    }
-}
-impl core::ops::Index<SectorRef> for Level {
-    type Output = Sector;
-    fn index(&self, r: SectorRef) -> &Sector {
-        &self.sectors[r.0]
-    }
-}
-impl core::ops::IndexMut<SectorRef> for Level {
-    fn index_mut(&mut self, r: SectorRef) -> &mut Sector {
-        &mut self.sectors[r.0]
-    }
-}
-
-macro_rules! geom_ref {
-    ($name:ident, $ty:ty, $base:ident) => {
-        /// Index of an element of `g.world.level.$base` (replaces a `*mut` into that array).
-        #[derive(
-            Copy, Clone, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize,
-        )]
+/// A handle of an element of a `Vec` or array: its index, which indexes the owner of the array too.
+#[macro_export]
+macro_rules! index_ref {
+    ($name:ident, $ty:ty, $owner:ty, $array:ident) => {
+        #[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
         pub struct $name(pub usize);
-        impl $name {
-            pub const NONE: $name = $name(usize::MAX);
-            #[allow(dead_code)] // not every handle type is tested for "none"
-            pub fn is_none(self) -> bool {
-                self == $name::NONE
+        impl core::ops::Index<$name> for $owner {
+            type Output = $ty;
+            fn index(&self, r: $name) -> &$ty {
+                &self.$array[r.0]
+            }
+        }
+        impl core::ops::IndexMut<$name> for $owner {
+            fn index_mut(&mut self, r: $name) -> &mut $ty {
+                &mut self.$array[r.0]
             }
         }
     };
 }
-geom_ref!(VertexRef, Vertex, vertexes);
-impl core::ops::Index<VertexRef> for Level {
-    type Output = Vertex;
-    fn index(&self, r: VertexRef) -> &Vertex {
-        &self.vertexes[r.0]
-    }
-}
-impl core::ops::IndexMut<VertexRef> for Level {
-    fn index_mut(&mut self, r: VertexRef) -> &mut Vertex {
-        &mut self.vertexes[r.0]
-    }
-}
-geom_ref!(LineRef, Line, lines);
-impl core::ops::Index<LineRef> for Level {
-    type Output = Line;
-    fn index(&self, r: LineRef) -> &Line {
-        &self.lines[r.0]
-    }
-}
-impl core::ops::IndexMut<LineRef> for Level {
-    fn index_mut(&mut self, r: LineRef) -> &mut Line {
-        &mut self.lines[r.0]
-    }
-}
-geom_ref!(SideRef, Side, sides);
-impl core::ops::Index<SideRef> for Level {
-    type Output = Side;
-    fn index(&self, r: SideRef) -> &Side {
-        &self.sides[r.0]
-    }
-}
-impl core::ops::IndexMut<SideRef> for Level {
-    fn index_mut(&mut self, r: SideRef) -> &mut Side {
-        &mut self.sides[r.0]
-    }
-}
-geom_ref!(SubsectorRef, Subsector, subsectors);
-geom_ref!(SegRef, Seg, segs);
-impl core::ops::Index<SegRef> for Level {
-    type Output = Seg;
-    fn index(&self, r: SegRef) -> &Seg {
-        &self.segs[r.0]
-    }
-}
-impl core::ops::IndexMut<SegRef> for Level {
-    fn index_mut(&mut self, r: SegRef) -> &mut Seg {
-        &mut self.segs[r.0]
-    }
-}
-impl core::ops::Index<SubsectorRef> for Level {
-    type Output = Subsector;
-    fn index(&self, r: SubsectorRef) -> &Subsector {
-        &self.subsectors[r.0]
-    }
-}
-impl core::ops::IndexMut<SubsectorRef> for Level {
-    fn index_mut(&mut self, r: SubsectorRef) -> &mut Subsector {
-        &mut self.subsectors[r.0]
+index_ref!(SectorRef, Sector, Level, sectors);
+index_ref!(VertexRef, Vertex, Level, vertexes);
+index_ref!(LineRef, Line, Level, lines);
+index_ref!(SideRef, Side, Level, sides);
+index_ref!(SubsectorRef, Subsector, Level, subsectors);
+index_ref!(SegRef, Seg, Level, segs);
+impl SectorRef {
+    pub fn line(self, s: &Level, i: usize) -> LineRef {
+        s.sector_lines[self.0][i]
     }
 }
 
@@ -707,14 +625,19 @@ pub struct Seg {
     pub angle: Angle,
     pub sidedef: SideRef,
     pub linedef: LineRef,
-    pub frontsector: crate::p_setup::SectorRef,
-    pub backsector: crate::p_setup::SectorRef,
+    pub frontsector: SectorRef,
+    /// None behind a one-sided line.
+    pub backsector: Option<SectorRef>,
 }
 
 impl Level {
-    /// A line outside the level's lines (index `numlines`) holding `l`, for the engine's "fake" trigger lines
-    /// (`junk` in vanilla); only its `tag` is used.
-    pub fn scratch_line(&mut self, l: Line) -> LineRef {
+    /// A line outside the level's lines (index `numlines`) with `tag`, for the engine's "fake" trigger lines
+    /// (`junk` in vanilla); only its tag is used.
+    pub fn scratch_line(&mut self, tag: i32) -> LineRef {
+        let l = Line {
+            tag,
+            ..Line::default()
+        };
         let n = self.numlines;
         if self.lines.len() <= n {
             self.lines.push(l);

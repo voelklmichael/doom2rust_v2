@@ -234,11 +234,7 @@ pub fn visit_add_line_intercepts(g: &mut Sim, ld: LineRef) -> bool {
     let n = g.world.traversal.intercepts.len() as i32;
     let ic = Intercept {
         frac,
-        isaline: true,
-        d: InterceptTarget {
-            thing: MobjRef::NONE,
-            line: ld,
-        },
+        target: InterceptTarget::Line(ld),
     };
     g.world.traversal.intercepts.push(ic);
     intercepts_overrun(g, n, ic);
@@ -285,11 +281,7 @@ pub fn visit_add_thing_intercepts(g: &mut Sim, thing: MobjRef) -> bool {
     let n = g.world.traversal.intercepts.len() as i32;
     let ic = Intercept {
         frac,
-        isaline: false,
-        d: InterceptTarget {
-            thing,
-            line: LineRef::NONE,
-        },
+        target: InterceptTarget::Thing(thing),
     };
     g.world.traversal.intercepts.push(ic);
     intercepts_overrun(g, n, ic);
@@ -410,17 +402,13 @@ fn intercepts_overrun(g: &mut Sim, num_intercepts: i32, intercept: Intercept) {
         return;
     }
     let location: i32 = (num_intercepts - MAXINTERCEPTS_ORIGINAL - 1) * 12;
+    let (isaline, target) = match intercept.target {
+        InterceptTarget::Line(line) => (1, line.0 as i32),
+        InterceptTarget::Thing(thing) => (0, thing.0 as i32),
+    };
     intercepts_memory_overrun(g, location, intercept.frac.0);
-    intercepts_memory_overrun(g, location + 4, intercept.isaline as i32);
-    intercepts_memory_overrun(
-        g,
-        location + 8,
-        if intercept.isaline {
-            intercept.d.line.0 as i32
-        } else {
-            intercept.d.thing.0 as i32
-        },
-    );
+    intercepts_memory_overrun(g, location + 4, isaline);
+    intercepts_memory_overrun(g, location + 8, target);
 }
 pub fn path_traverse(
     g: &mut Sim,
@@ -620,12 +608,12 @@ impl Level {
     pub fn line_opening(&self, mu: &mut Traversal, linedef: LineRef) -> LineOpening {
         let open = &mut mu.opening;
         let line = &self[linedef];
-        if line.sidenum[1].is_none() {
+        let Some(back) = line.backsector else {
             open.range = Fixed(0);
             return *open;
-        }
+        };
         let front = &self[line.frontsector];
-        let back = &self[line.backsector];
+        let back = &self[back];
         open.top = front.ceilingheight.min(back.ceilingheight);
         open.bottom = front.floorheight.max(back.floorheight);
         open.lowfloor = front.floorheight.min(back.floorheight);

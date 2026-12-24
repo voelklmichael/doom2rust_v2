@@ -18,7 +18,6 @@ use crate::sim::Sim;
 use crate::types::LineRef;
 use crate::types::MobjRef;
 use crate::types::SectorRef;
-use crate::types::VertexRef;
 use crate::types::*;
 use serde::{Deserialize, Serialize};
 
@@ -146,14 +145,12 @@ pub fn p_move(g: &mut Sim, actor: MobjRef) -> bool {
             g.world.thinkers[actor].flags |= MobjFlags::INFLOAT;
             return true;
         }
-        if attempt.clip.numspechit == 0 {
+        if attempt.clip.spechit.is_empty() {
             return false;
         }
         g.world.thinkers[actor].movedir = Dirtype::Nodir;
         let mut good: bool = false;
-        while attempt.clip.numspechit != 0 {
-            attempt.clip.numspechit -= 1;
-            let ld: LineRef = attempt.clip.spechit[attempt.clip.numspechit as usize];
+        while let Some(ld) = attempt.clip.spechit.pop() {
             if use_special_line(g, actor, ld, 0) {
                 good = true;
             }
@@ -287,21 +284,6 @@ pub fn look_for_players(g: &mut Sim, actor: MobjRef, allaround: bool) -> bool {
     }
 }
 pub fn action_keen_die(g: &mut Sim, mo: MobjRef) {
-    let mut junk: Line = Line {
-        v1: VertexRef::NONE,
-        v2: VertexRef::NONE,
-        dx: Fixed(0),
-        dy: Fixed(0),
-        flags: LineFlags::empty(),
-        special: LineSpecial::NONE,
-        tag: 0,
-        sidenum: [Some(0); 2],
-        bbox: [Fixed(0); 4],
-        slopetype: Slopetype::Horizontal,
-        frontsector: SectorRef::NONE,
-        backsector: SectorRef::NONE,
-        validcount: 0,
-    };
     action_fall(&mut g.world.thinkers, mo);
     let mut ti_th: usize = 0;
     while ti_th < g.world.thinkers.thinkers.len() {
@@ -320,11 +302,8 @@ pub fn action_keen_die(g: &mut Sim, mo: MobjRef) {
             }
         }
     }
-    junk.tag = 666;
-    {
-        let line = g.world.level.scratch_line(junk);
-        ev_do_door(g, line, DoorKind::Open);
-    }
+    let line = g.world.level.scratch_line(666);
+    ev_do_door(g, line, DoorKind::Open);
 }
 pub fn action_look(g: &mut Sim, actor: MobjRef) {
     g.world.thinkers[actor].threshold = 0;
@@ -1058,21 +1037,6 @@ fn check_boss_end(
     }
 }
 pub fn action_boss_death(g: &mut Sim, mo: MobjRef) {
-    let mut junk: Line = Line {
-        v1: VertexRef::NONE,
-        v2: VertexRef::NONE,
-        dx: Fixed(0),
-        dy: Fixed(0),
-        flags: LineFlags::empty(),
-        special: LineSpecial::NONE,
-        tag: 0,
-        sidenum: [Some(0); 2],
-        bbox: [Fixed(0); 4],
-        slopetype: Slopetype::Horizontal,
-        frontsector: SectorRef::NONE,
-        backsector: SectorRef::NONE,
-        validcount: 0,
-    };
     if g.doomstat.gamemode == GameMode::Commercial {
         if g.rules.gamemap != 7 {
             return;
@@ -1110,47 +1074,32 @@ pub fn action_boss_death(g: &mut Sim, mo: MobjRef) {
     if g.doomstat.gamemode == GameMode::Commercial {
         if g.rules.gamemap == 7 {
             if g.world.thinkers[mo].type_0 == MobjKind::Fatso {
-                junk.tag = 666;
-                {
-                    let line = g.world.level.scratch_line(junk);
-                    ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
-                }
+                let line = g.world.level.scratch_line(666);
+                ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
                 return;
             }
             if g.world.thinkers[mo].type_0 == MobjKind::Baby {
-                junk.tag = 667;
-                {
-                    let line = g.world.level.scratch_line(junk);
-                    ev_do_floor(g, line, FloorKind::RaiseToTexture);
-                }
+                let line = g.world.level.scratch_line(667);
+                ev_do_floor(g, line, FloorKind::RaiseToTexture);
                 return;
             }
         }
     } else {
         match g.rules.gameepisode {
             1 => {
-                junk.tag = 666;
-                {
-                    let line = g.world.level.scratch_line(junk);
-                    ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
-                }
+                let line = g.world.level.scratch_line(666);
+                ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
                 return;
             }
             4 => match g.rules.gamemap {
                 6 => {
-                    junk.tag = 666;
-                    {
-                        let line = g.world.level.scratch_line(junk);
-                        ev_do_door(g, line, DoorKind::BlazeOpen);
-                    }
+                    let line = g.world.level.scratch_line(666);
+                    ev_do_door(g, line, DoorKind::BlazeOpen);
                     return;
                 }
                 8 => {
-                    junk.tag = 666;
-                    {
-                        let line = g.world.level.scratch_line(junk);
-                        ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
-                    }
+                    let line = g.world.level.scratch_line(666);
+                    ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
                     return;
                 }
                 _ => {}

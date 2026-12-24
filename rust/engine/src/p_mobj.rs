@@ -103,11 +103,12 @@ pub fn xy_movement(g: &mut Sim, mo: MobjRef) {
             if !g.world.thinkers[mo].player.is_none() {
                 slide_move(g, mo);
             } else if g.world.thinkers[mo].flags.intersects(MobjFlags::MISSILE) {
-                if !attempt.clip.ceilingline.is_none()
-                    && !g.world.level[attempt.clip.ceilingline].backsector.is_none()
-                    && g.world.level[g.world.level[attempt.clip.ceilingline].backsector].ceilingpic
-                        == g.sky.skyflatnum
-                {
+                let level = &g.world.level;
+                let behind = attempt
+                    .clip
+                    .ceilingline
+                    .and_then(|line| level[line].backsector);
+                if behind.is_some_and(|sector| level[sector].ceilingpic == g.sky.skyflatnum) {
                     remove_mobj(g, mo);
                     return;
                 }
