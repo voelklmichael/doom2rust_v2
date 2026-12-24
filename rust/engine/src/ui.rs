@@ -9,7 +9,7 @@ use crate::m_cheat::Cheats;
 use crate::m_menu::MenuState;
 use crate::overlay::Overlay;
 use crate::st_stuff::StatusBar;
-use crate::wi_stuff::{IntermissionState, wi_stuff_static_init};
+use crate::wi_stuff::Intermission;
 
 pub struct Ui {
     pub font: Font,
@@ -18,25 +18,24 @@ pub struct Ui {
     pub status_bar: StatusBar,
     pub cheats: Cheats,
     pub automap: Automap,
-    pub intermission: IntermissionState,
+    /// The current one, or the last one.
+    pub intermission: Option<Intermission>,
     pub finale: FinaleState,
     pub wipe: WipeState,
 }
 impl Ui {
     pub fn new() -> Self {
-        let mut ui = Self {
+        Self {
             font: Font::new(),
             menu: MenuState::new(),
             hud: Hud::new(),
             status_bar: StatusBar::new(),
             cheats: Cheats::new(),
             automap: Automap::new(),
-            intermission: IntermissionState::new(),
+            intermission: None,
             finale: FinaleState::new(),
             wipe: WipeState::new(),
-        };
-        wi_stuff_static_init(&mut ui.intermission);
-        ui
+        }
     }
 }
 

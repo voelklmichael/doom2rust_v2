@@ -1,1557 +1,875 @@
-//! Intermission/statistics screen between levels (C: wi_stuff.c).
-use crate::g_game::world_done;
+//! Intermission: the statistics of the finished level and the way to the next one (C: wi_stuff.c).
+use crate::m_random::RandomState;
 use crate::overlay::Overlay;
 use crate::prelude::*;
+use crate::roster::{RosterState, Wbstartstruct};
+use crate::rules::GameRules;
+use crate::s_sound::Cues;
 use crate::types::*;
-use crate::w_wad::PatchH;
+use crate::v_video::Canvas;
+use crate::w_wad::{PatchH, Wad};
 
-use crate::game::GameState;
+const TITLE_Y: i32 = 2;
+/// Between the rows of the players.
+const ROW_HEIGHT: i32 = 33;
 
-use crate::types::{BT_ATTACK, BT_USE, GameMode, MAXPLAYERS, SCREENHEIGHT, SCREENWIDTH, TICRATE};
-use crate::v_video::v_draw_patch;
-#[derive(Copy, Clone)]
-pub struct Anim {
-    pub kind: Animenum,
-    pub period: i32,
-    pub nanims: i32,
-    pub loc: Point,
-    pub data1: i32,
-    pub data2: i32,
-    pub p: [PatchH; 3],
-    pub nexttic: i32,
-    pub ctr: i32,
-}
-const EPSD0ANIMINFO: [Anim; 10] = [
-    Anim {
-        kind: Animenum::Always,
-        period: 35 / 3,
-        nanims: 3,
-        loc: Point { x: 224, y: 104 },
-        data1: 0,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-    Anim {
-        kind: Animenum::Always,
-        period: 35 / 3,
-        nanims: 3,
-        loc: Point { x: 184, y: 160 },
-        data1: 0,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-    Anim {
-        kind: Animenum::Always,
-        period: 35 / 3,
-        nanims: 3,
-        loc: Point { x: 112, y: 136 },
-        data1: 0,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-    Anim {
-        kind: Animenum::Always,
-        period: 35 / 3,
-        nanims: 3,
-        loc: Point { x: 72, y: 112 },
-        data1: 0,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-    Anim {
-        kind: Animenum::Always,
-        period: 35 / 3,
-        nanims: 3,
-        loc: Point { x: 88, y: 96 },
-        data1: 0,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-    Anim {
-        kind: Animenum::Always,
-        period: 35 / 3,
-        nanims: 3,
-        loc: Point { x: 64, y: 48 },
-        data1: 0,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-    Anim {
-        kind: Animenum::Always,
-        period: 35 / 3,
-        nanims: 3,
-        loc: Point { x: 192, y: 40 },
-        data1: 0,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-    Anim {
-        kind: Animenum::Always,
-        period: 35 / 3,
-        nanims: 3,
-        loc: Point { x: 136, y: 16 },
-        data1: 0,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-    Anim {
-        kind: Animenum::Always,
-        period: 35 / 3,
-        nanims: 3,
-        loc: Point { x: 80, y: 16 },
-        data1: 0,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-    Anim {
-        kind: Animenum::Always,
-        period: 35 / 3,
-        nanims: 3,
-        loc: Point { x: 64, y: 24 },
-        data1: 0,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-];
-const EPSD1ANIMINFO: [Anim; 9] = [
-    Anim {
-        kind: Animenum::Level,
-        period: 35 / 3,
-        nanims: 1,
-        loc: Point { x: 128, y: 136 },
-        data1: 1,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-    Anim {
-        kind: Animenum::Level,
-        period: 35 / 3,
-        nanims: 1,
-        loc: Point { x: 128, y: 136 },
-        data1: 2,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-    Anim {
-        kind: Animenum::Level,
-        period: 35 / 3,
-        nanims: 1,
-        loc: Point { x: 128, y: 136 },
-        data1: 3,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-    Anim {
-        kind: Animenum::Level,
-        period: 35 / 3,
-        nanims: 1,
-        loc: Point { x: 128, y: 136 },
-        data1: 4,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-    Anim {
-        kind: Animenum::Level,
-        period: 35 / 3,
-        nanims: 1,
-        loc: Point { x: 128, y: 136 },
-        data1: 5,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-    Anim {
-        kind: Animenum::Level,
-        period: 35 / 3,
-        nanims: 1,
-        loc: Point { x: 128, y: 136 },
-        data1: 6,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-    Anim {
-        kind: Animenum::Level,
-        period: 35 / 3,
-        nanims: 1,
-        loc: Point { x: 128, y: 136 },
-        data1: 7,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-    Anim {
-        kind: Animenum::Level,
-        period: 35 / 3,
-        nanims: 3,
-        loc: Point { x: 192, y: 144 },
-        data1: 8,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-    Anim {
-        kind: Animenum::Level,
-        period: 35 / 3,
-        nanims: 1,
-        loc: Point { x: 128, y: 136 },
-        data1: 8,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-];
-const EPSD2ANIMINFO: [Anim; 6] = [
-    Anim {
-        kind: Animenum::Always,
-        period: 35 / 3,
-        nanims: 3,
-        loc: Point { x: 104, y: 168 },
-        data1: 0,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-    Anim {
-        kind: Animenum::Always,
-        period: 35 / 3,
-        nanims: 3,
-        loc: Point { x: 40, y: 136 },
-        data1: 0,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-    Anim {
-        kind: Animenum::Always,
-        period: 35 / 3,
-        nanims: 3,
-        loc: Point { x: 160, y: 96 },
-        data1: 0,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-    Anim {
-        kind: Animenum::Always,
-        period: 35 / 3,
-        nanims: 3,
-        loc: Point { x: 104, y: 80 },
-        data1: 0,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-    Anim {
-        kind: Animenum::Always,
-        period: 35 / 3,
-        nanims: 3,
-        loc: Point { x: 120, y: 32 },
-        data1: 0,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-    Anim {
-        kind: Animenum::Always,
-        period: 35 / 4,
-        nanims: 3,
-        loc: Point { x: 40, y: 0 },
-        data1: 0,
-        data2: 0,
-        p: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-        nexttic: 0,
-        ctr: 0,
-    },
-];
-pub fn slam_background(g: &mut Overlay) {
-    v_draw_patch(g, 0, 0, g.ui.intermission.background);
-}
-pub fn draw_lf(g: &mut Overlay) {
-    let mut y: i32 = WI_TITLEY;
-    if g.doomstat.gamemode != GameMode::Commercial
-        || g.world.roster.wminfo.last < g.ui.intermission.numcmaps
-    {
-        v_draw_patch(
-            g,
-            (SCREENWIDTH
-                - g.w_wad
-                    .patch_width(g.ui.intermission.lnames[g.world.roster.wminfo.last]))
-                / 2,
-            y,
-            g.ui.intermission.lnames[g.world.roster.wminfo.last],
-        );
-        y += 5 * g
-            .w_wad
-            .patch_height(g.ui.intermission.lnames[g.world.roster.wminfo.last])
-            / 4;
-        v_draw_patch(
-            g,
-            (SCREENWIDTH - g.w_wad.patch_width(g.ui.intermission.finished)) / 2,
-            y,
-            g.ui.intermission.finished,
-        );
-    } else if (g.world.roster.wminfo.last != g.ui.intermission.numcmaps)
-        && g.world.roster.wminfo.last > g.ui.intermission.numcmaps
-    {
-        // vanilla drew a fake patch whose column table pointed into the stack (undefined behaviour); nothing sensible is drawn (see docs/DEVIATIONS.md)
-    }
-}
-pub fn draw_el(g: &mut Overlay) {
-    let mut y: i32 = WI_TITLEY;
-    v_draw_patch(
-        g,
-        (SCREENWIDTH - g.w_wad.patch_width(g.ui.intermission.entering)) / 2,
-        y,
-        g.ui.intermission.entering,
-    );
-    y += 5 * g
-        .w_wad
-        .patch_height(g.ui.intermission.lnames[g.world.roster.wminfo.next])
-        / 4;
-    v_draw_patch(
-        g,
-        (SCREENWIDTH
-            - g.w_wad
-                .patch_width(g.ui.intermission.lnames[g.world.roster.wminfo.next]))
-            / 2,
-        y,
-        g.ui.intermission.lnames[g.world.roster.wminfo.next],
-    );
-}
-pub fn draw_on_lnode(g: &mut Overlay, n: usize, c: &[PatchH]) {
-    let mut fits: bool = false;
-    let mut i: usize = 0;
-    loop {
-        let left: i32 = LNODES[g.world.roster.wminfo.epsd][n].x - g.w_wad.patch_leftoffset(c[i]);
-        let top: i32 = LNODES[g.world.roster.wminfo.epsd][n].y - g.w_wad.patch_topoffset(c[i]);
-        let right: i32 = left + g.w_wad.patch_width(c[i]);
-        let bottom: i32 = top + g.w_wad.patch_height(c[i]);
-        if left >= 0 && right < SCREENWIDTH && top >= 0 && bottom < SCREENHEIGHT {
-            fits = true;
-        } else {
-            i += 1;
-        }
-        if !(!fits && i != 2 && c[i] != PatchH::NONE) {
-            break;
-        }
-    }
-    if fits && i < 2 {
-        v_draw_patch(
-            g,
-            LNODES[g.world.roster.wminfo.epsd][n].x,
-            LNODES[g.world.roster.wminfo.epsd][n].y,
-            c[i],
-        );
-    } else {
-        host_print!(g, "Could not place patch on level {}", n + 1);
-    };
-}
-pub fn init_animated_back(g: &mut Overlay) {
-    if g.doomstat.gamemode == GameMode::Commercial {
-        return;
-    }
-    if g.world.roster.wminfo.epsd > 2 {
-        return;
-    }
-    for i in 0..g.ui.intermission.numanims[g.world.roster.wminfo.epsd] {
-        let mut a: Anim = g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize];
-        a.ctr = -1;
-        if a.kind == Animenum::Always {
-            a.nexttic = g.ui.intermission.bcnt + 1 + g.m_random.random_2() % a.period;
-        } else if a.kind == Animenum::Random {
-            a.nexttic = g.ui.intermission.bcnt + 1 + a.data2 + g.m_random.random_2() % a.data1;
-        } else if a.kind == Animenum::Level {
-            a.nexttic = g.ui.intermission.bcnt + 1;
-        }
-        g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize] = a;
-    }
-}
-pub fn update_animated_back(g: &mut Overlay) {
-    if g.doomstat.gamemode == GameMode::Commercial {
-        return;
-    }
-    if g.world.roster.wminfo.epsd > 2 {
-        return;
-    }
-    for i in 0..g.ui.intermission.numanims[g.world.roster.wminfo.epsd] {
-        let mut a: Anim = g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize];
-        if g.ui.intermission.bcnt == a.nexttic {
-            match a.kind {
-                Animenum::Always => {
-                    a.ctr += 1;
-                    if a.ctr >= a.nanims {
-                        a.ctr = 0;
-                    }
-                    a.nexttic = g.ui.intermission.bcnt + a.period;
-                }
-                Animenum::Random => {
-                    a.ctr += 1;
-                    if a.ctr == a.nanims {
-                        a.ctr = -1;
-                        a.nexttic =
-                            g.ui.intermission.bcnt + a.data2 + g.m_random.random_2() % a.data1;
-                    } else {
-                        a.nexttic = g.ui.intermission.bcnt + a.period;
-                    }
-                }
-                Animenum::Level
-                    if !(g.ui.intermission.state == STAT_COUNT && i == 7)
-                        && g.world.roster.wminfo.next == a.data1 as usize =>
-                {
-                    a.ctr += 1;
-                    if a.ctr == a.nanims {
-                        a.ctr -= 1;
-                    }
-                    a.nexttic = g.ui.intermission.bcnt + a.period;
-                }
-                _ => {}
-            }
-        }
-        g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize] = a;
-    }
-}
-pub fn draw_animated_back(g: &mut Overlay) {
-    if g.doomstat.gamemode == GameMode::Commercial {
-        return;
-    }
-    if g.world.roster.wminfo.epsd > 2 {
-        return;
-    }
-    for i in 0..g.ui.intermission.numanims[g.world.roster.wminfo.epsd] {
-        let a: Anim = g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize];
-        if a.ctr >= 0 {
-            v_draw_patch(g, a.loc.x, a.loc.y, a.p[a.ctr as usize]);
-        }
-        g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize] = a;
-    }
-}
-pub fn wi_draw_num(g: &mut Overlay, mut x: i32, y: i32, mut n: i32, digits: Option<i32>) -> i32 {
-    let fontwidth: i32 = g.w_wad.patch_width(g.ui.intermission.num[0_usize]);
+const SOLO_AT: (i32, i32) = (50, 50);
+const SOLO_TIME_AT: (i32, i32) = (16, SCREENHEIGHT - 32);
 
-    let mut digits = digits.unwrap_or_else(|| {
-        if n == 0 {
-            return 1;
-        }
-        let mut digits = 0;
-        let mut temp: i32 = n;
-        while temp != 0 {
-            temp /= 10;
-            digits += 1;
-        }
-        digits
-    });
-    let neg: i32 = (n < 0) as i32;
-    if neg != 0 {
-        n = -n;
-    }
-    if n == 1994 {
-        return 0;
-    }
-    while digits != 0 {
-        digits -= 1;
-        x -= fontwidth;
-        v_draw_patch(g, x, y, g.ui.intermission.num[(n % 10) as usize]);
-        n /= 10;
-    }
-    if neg != 0 {
-        x -= 8;
-        v_draw_patch(g, x, y, g.ui.intermission.wiminus);
-    }
-    x
+const COOP_Y: i32 = 50;
+const COOP_COLUMN_WIDTH: i32 = 64;
+
+const DEATHMATCH_AT: (i32, i32) = (42, 68);
+const DEATHMATCH_COLUMN_WIDTH: i32 = 40;
+const TOTALS_X: i32 = 269;
+const KILLERS_AT: (i32, i32) = (10, 100);
+const VICTIMS_AT: (i32, i32) = (5, 50);
+
+/// How long the way to the next level is shown, and the last screen after that.
+const NEXT_LEVEL_TICS: i32 = 4 * TICRATE;
+const LEAVING_TICS: i32 = 10;
+/// Between two columns of the statistics.
+const PAUSE_TICS: i32 = TICRATE;
+
+/// Where the levels are on the maps of the first three episodes.
+static LEVELS_AT: [[(i32, i32); 9]; 3] = [
+    [
+        (185, 164),
+        (148, 143),
+        (69, 122),
+        (209, 102),
+        (116, 89),
+        (166, 55),
+        (71, 56),
+        (135, 29),
+        (71, 24),
+    ],
+    [
+        (254, 25),
+        (97, 50),
+        (188, 64),
+        (128, 78),
+        (214, 92),
+        (133, 130),
+        (208, 136),
+        (148, 140),
+        (235, 158),
+    ],
+    [
+        (156, 168),
+        (48, 154),
+        (174, 95),
+        (265, 75),
+        (130, 48),
+        (279, 23),
+        (198, 48),
+        (140, 25),
+        (281, 136),
+    ],
+];
+
+/// Something that moves on the map of an episode.
+struct Animation {
+    at: (i32, i32),
+    frames: usize,
+    /// Tics for each frame.
+    period: i32,
+    /// It plays only on the way to this level, once; without a level it always plays, over and over.
+    level: Option<usize>,
 }
-pub fn draw_percent(g: &mut Overlay, x: i32, y: i32, p_0: Option<i32>) {
-    let Some(p_0) = p_0.filter(|&p| p >= 0) else {
-        return;
-    };
-    v_draw_patch(g, x, y, g.ui.intermission.percent);
-    wi_draw_num(g, x, y, p_0, None);
+const fn always(x: i32, y: i32) -> Animation {
+    Animation {
+        at: (x, y),
+        frames: 3,
+        period: TICRATE / 3,
+        level: None,
+    }
 }
-pub fn draw_time(g: &mut Overlay, mut x: i32, y: i32, t: Option<i32>) {
-    let Some(t) = t.filter(|&t| t >= 0) else {
-        return;
-    };
-    if t <= 61 * 59 {
-        let mut div: i32 = 1;
-        loop {
-            let n: i32 = t / div % 60;
-            x = wi_draw_num(g, x, y, n, Some(2)) - g.w_wad.patch_width(g.ui.intermission.colon);
-            div *= 60;
-            if div == 60 || t / div != 0 {
-                v_draw_patch(g, x, y, g.ui.intermission.colon);
+const fn before(level: usize, x: i32, y: i32, frames: usize) -> Animation {
+    Animation {
+        at: (x, y),
+        frames,
+        period: TICRATE / 3,
+        level: Some(level),
+    }
+}
+static ANIMATIONS: [&[Animation]; 3] = [
+    &[
+        always(224, 104),
+        always(184, 160),
+        always(112, 136),
+        always(72, 112),
+        always(88, 96),
+        always(64, 48),
+        always(192, 40),
+        always(136, 16),
+        always(80, 16),
+        always(64, 24),
+    ],
+    &[
+        before(1, 128, 136, 1),
+        before(2, 128, 136, 1),
+        before(3, 128, 136, 1),
+        before(4, 128, 136, 1),
+        before(5, 128, 136, 1),
+        before(6, 128, 136, 1),
+        before(7, 128, 136, 1),
+        before(8, 192, 144, 3),
+        before(8, 128, 136, 1),
+    ],
+    &[
+        always(104, 168),
+        always(40, 136),
+        always(160, 96),
+        always(104, 80),
+        always(120, 32),
+        Animation {
+            at: (40, 0),
+            frames: 3,
+            period: TICRATE / 4,
+            level: None,
+        },
+    ],
+];
+
+/// An [`Animation`] while it plays.
+struct Playing {
+    animation: &'static Animation,
+    patches: Vec<PatchH>,
+    /// None until it starts.
+    frame: Option<usize>,
+    next_tic: i32,
+}
+impl Playing {
+    fn load(wad: &Wad, episode: usize) -> Vec<Self> {
+        let Some(animations) = ANIMATIONS.get(episode) else {
+            return Vec::new();
+        };
+        let load = |(i, animation): (usize, &'static Animation)| {
+            // The last one of the second episode looks like another one.
+            let i = if (episode, i) == (1, 8) { 4 } else { i };
+            Self {
+                animation,
+                patches: (0..animation.frames)
+                    .map(|frame| wad.patch(&format!("WIA{episode}{i:02}{frame:02}")))
+                    .collect(),
+                frame: None,
+                next_tic: 0,
             }
-            if t / div == 0 {
-                break;
-            }
-        }
-    } else {
-        v_draw_patch(
-            g,
-            x - g.w_wad.patch_width(g.ui.intermission.sucks),
-            y,
-            g.ui.intermission.sucks,
-        );
-    };
-}
-pub fn wi_end(g: &mut Overlay) {
-    load_unload_data(g, false);
-}
-pub fn init_no_state(intermission: &mut IntermissionState) {
-    intermission.state = NO_STATE;
-    intermission.acceleratestage = false;
-    intermission.cnt = 10;
-}
-pub fn update_no_state(g: &mut GameState) {
-    update_animated_back(&mut g.overlay());
-    g.ui.intermission.cnt -= 1;
-    if g.ui.intermission.cnt == 0 {
-        world_done(g);
+        };
+        animations.iter().enumerate().map(load).collect()
     }
-}
-pub fn init_show_next_loc(g: &mut Overlay) {
-    g.ui.intermission.state = SHOW_NEXT_LOC;
-    g.ui.intermission.acceleratestage = false;
-    g.ui.intermission.cnt = SHOWNEXTLOCDELAY * TICRATE;
-    init_animated_back(g);
-}
-pub fn update_show_next_loc(g: &mut Overlay) {
-    update_animated_back(g);
-    g.ui.intermission.cnt -= 1;
-    if g.ui.intermission.cnt == 0 || g.ui.intermission.acceleratestage {
-        init_no_state(&mut g.ui.intermission);
-    } else {
-        g.ui.intermission.snl_pointeron = (g.ui.intermission.cnt & 31) < 20;
-    };
-}
-pub fn draw_show_next_loc(g: &mut Overlay) {
-    slam_background(g);
-    draw_animated_back(g);
-    if g.doomstat.gamemode != GameMode::Commercial {
-        if g.world.roster.wminfo.epsd > 2 {
-            draw_el(g);
+
+    fn restart(&mut self, tic: i32, random: &mut RandomState) {
+        self.frame = None;
+        self.next_tic = tic + 1;
+        if self.animation.level.is_none() {
+            self.next_tic += random.random_2() % self.animation.period;
+        }
+    }
+
+    fn tick(&mut self, tic: i32, next_level: usize) {
+        let Animation { frames, level, .. } = *self.animation;
+        if tic != self.next_tic || level.is_some_and(|level| level != next_level) {
             return;
         }
-        let last = if g.world.roster.wminfo.last == 8 {
-            g.world.roster.wminfo.next - 1
-        } else {
-            g.world.roster.wminfo.last
+        let frame = self.frame.map_or(0, |frame| frame + 1);
+        self.frame = Some(match level {
+            None => frame % frames,
+            Some(_) => frame.min(frames - 1),
+        });
+        self.next_tic = tic + self.animation.period;
+    }
+}
+
+/// How a counter moves in each tic.
+#[derive(Copy, Clone)]
+enum Pace {
+    /// Up by so much.
+    Up(i32),
+    /// By one towards the goal, up or down, but not beyond two digits.
+    Frags,
+    /// To the goal at once, or as near as two digits go.
+    Total,
+}
+
+struct Counter {
+    /// None while it is not shown.
+    value: Option<i32>,
+    goal: i32,
+    pace: Pace,
+}
+impl Counter {
+    const TWO_DIGITS: (i32, i32) = (-99, 99);
+
+    /// A counter that shows up when it starts to count.
+    fn hidden(goal: i32, step: i32) -> Self {
+        Self {
+            value: None,
+            goal,
+            pace: Pace::Up(step),
+        }
+    }
+
+    fn at_zero(goal: i32, pace: Pace) -> Self {
+        Self {
+            value: Some(0),
+            goal,
+            pace,
+        }
+    }
+
+    /// One tic; returns whether the counter is done.
+    fn advance(&mut self) -> bool {
+        let value = self.value.unwrap_or(-1);
+        let (low, high) = Self::TWO_DIGITS;
+        let (value, done) = match self.pace {
+            Pace::Up(step) => ((value + step).min(self.goal), value + step >= self.goal),
+            Pace::Frags if value == self.goal => (value, true),
+            Pace::Frags => ((value + self.goal.signum()).clamp(low, high), false),
+            Pace::Total => (self.goal.clamp(low, high), true),
         };
-        for i in 0..=last {
-            let splat = g.ui.intermission.splat;
-            draw_on_lnode(g, i, &splat);
-        }
-        if g.world.roster.wminfo.didsecret {
-            {
-                let value = g.ui.intermission.splat;
-                draw_on_lnode(g, 8, &value);
-            }
-        }
-        if g.ui.intermission.snl_pointeron {
-            {
-                let n = g.world.roster.wminfo.next;
-                let value = g.ui.intermission.yah;
-                draw_on_lnode(g, n, &value);
-            }
-        }
-    }
-    if g.doomstat.gamemode != GameMode::Commercial || g.world.roster.wminfo.next != 30 {
-        draw_el(g);
+        self.value = Some(value);
+        done
     }
 }
-pub fn draw_no_state(g: &mut Overlay) {
-    g.ui.intermission.snl_pointeron = true;
-    draw_show_next_loc(g);
+
+/// Counters that run at the same time.
+struct Column {
+    counters: Vec<Counter>,
+    /// Played when all of them are done.
+    sound: Sfx,
 }
-pub fn frag_sum(roster: &crate::roster::RosterState, playernum: usize) -> i32 {
-    let mut frags_0: i32 = 0;
-    for i in 0..MAXPLAYERS {
-        if roster.playeringame[i] && i != playernum {
-            frags_0 += roster.wminfo.plyr[playernum].frags[i];
-        }
-    }
-    frags_0 -= roster.wminfo.plyr[playernum].frags[playernum];
-    frags_0
+
+enum Step {
+    /// Waits for so many tics.
+    Pause(i32),
+    Count,
+    /// Everything is shown. Waits for a key.
+    Done,
 }
-pub fn init_deathmatch_stats(g: &mut Overlay) {
-    g.ui.intermission.state = STAT_COUNT;
-    g.ui.intermission.acceleratestage = false;
-    g.ui.intermission.dm_state = 1;
-    g.ui.intermission.cnt_pause = TICRATE;
-    for i in 0..MAXPLAYERS {
-        if g.world.roster.playeringame[i] {
-            for j in 0..MAXPLAYERS {
-                if g.world.roster.playeringame[j] {
-                    g.ui.intermission.dm_frags[i][j] = 0;
-                }
-            }
-            g.ui.intermission.dm_totals[i] = 0;
-        }
-    }
-    init_animated_back(g);
+
+/// What the rows and the columns of the statistics are.
+#[derive(Copy, Clone, PartialEq, Eq)]
+enum Layout {
+    /// Kills, items, secrets, and the time together with the par time.
+    Solo,
+    /// Kills, items, secrets and, if there are any, frags. Each has a counter for each player.
+    Coop,
+    /// One column with the frags of the first player and their total, those of the second, ...
+    Deathmatch,
 }
-pub fn update_deathmatch_stats(g: &mut Overlay) {
-    update_animated_back(g);
-    if g.ui.intermission.acceleratestage && g.ui.intermission.dm_state != 4 {
-        g.ui.intermission.acceleratestage = false;
-        for i in 0..MAXPLAYERS {
-            if g.world.roster.playeringame[i] {
-                for j in 0..MAXPLAYERS {
-                    if g.world.roster.playeringame[j] {
-                        g.ui.intermission.dm_frags[i][j] = g.world.roster.wminfo.plyr[i].frags[j];
-                    }
-                }
-                g.ui.intermission.dm_totals[i] = frag_sum(&g.world.roster, i);
-            }
-        }
-        g.cues.start(Sfx::Barexp);
-        g.ui.intermission.dm_state = 4;
-    }
-    if g.ui.intermission.dm_state == 2 {
-        if g.ui.intermission.bcnt & 3 == 0 {
-            g.cues.start(Sfx::Pistol);
-        }
-        let mut stillticking: bool = false;
-        for i in 0..MAXPLAYERS {
-            if g.world.roster.playeringame[i] {
-                for j in 0..MAXPLAYERS {
-                    if g.world.roster.playeringame[j]
-                        && g.ui.intermission.dm_frags[i][j]
-                            != g.world.roster.wminfo.plyr[i].frags[j]
-                    {
-                        if g.world.roster.wminfo.plyr[i].frags[j] < 0 {
-                            g.ui.intermission.dm_frags[i][j] -= 1;
-                        } else {
-                            g.ui.intermission.dm_frags[i][j] += 1;
-                        }
-                        g.ui.intermission.dm_frags[i][j] =
-                            g.ui.intermission.dm_frags[i][j].clamp(-99, 99);
-                        stillticking = true;
-                    }
-                }
-                g.ui.intermission.dm_totals[i] = frag_sum(&g.world.roster, i);
-                g.ui.intermission.dm_totals[i] = g.ui.intermission.dm_totals[i].clamp(-99, 99);
-            }
-        }
-        if !stillticking {
-            g.cues.start(Sfx::Barexp);
-            g.ui.intermission.dm_state += 1;
-        }
-    } else if g.ui.intermission.dm_state == 4 {
-        if g.ui.intermission.acceleratestage {
-            g.cues.start(Sfx::Slop);
-            if g.doomstat.gamemode == GameMode::Commercial {
-                init_no_state(&mut g.ui.intermission);
-            } else {
-                init_show_next_loc(g);
-            }
-        }
-    } else if g.ui.intermission.dm_state & 1 != 0 {
-        g.ui.intermission.cnt_pause -= 1;
-        if g.ui.intermission.cnt_pause == 0 {
-            g.ui.intermission.dm_state += 1;
-            g.ui.intermission.cnt_pause = TICRATE;
-        }
-    }
+
+/// The statistics, which are counted up column by column.
+struct Statistics {
+    layout: Layout,
+    columns: Vec<Column>,
+    /// The next one to be counted.
+    column: usize,
+    step: Step,
 }
-pub fn draw_deathmatch_stats(g: &mut Overlay) {
-    slam_background(g);
-    draw_animated_back(g);
-    draw_lf(g);
-    v_draw_patch(
-        g,
-        DM_TOTALSX - g.w_wad.patch_width(g.ui.intermission.total) / 2,
-        DM_MATRIXY - WI_SPACINGY + 10,
-        g.ui.intermission.total,
-    );
-    v_draw_patch(g, DM_KILLERSX, DM_KILLERSY, g.ui.intermission.killers);
-    v_draw_patch(g, DM_VICTIMSX, DM_VICTIMSY, g.ui.intermission.victims);
-    let mut x: i32 = DM_MATRIXX + DM_SPACINGX;
-    let mut y: i32 = DM_MATRIXY;
-    for i in 0..MAXPLAYERS {
-        if g.world.roster.playeringame[i] {
-            v_draw_patch(
-                g,
-                x - g.w_wad.patch_width(g.ui.intermission.p[i]) / 2,
-                DM_MATRIXY - WI_SPACINGY,
-                g.ui.intermission.p[i],
-            );
-            v_draw_patch(
-                g,
-                DM_MATRIXX - g.w_wad.patch_width(g.ui.intermission.p[i]) / 2,
-                y,
-                g.ui.intermission.p[i],
-            );
-            if i == g.ui.intermission.me {
-                v_draw_patch(
-                    g,
-                    x - g.w_wad.patch_width(g.ui.intermission.p[i]) / 2,
-                    DM_MATRIXY - WI_SPACINGY,
-                    g.ui.intermission.bstar,
-                );
-                v_draw_patch(
-                    g,
-                    DM_MATRIXX - g.w_wad.patch_width(g.ui.intermission.p[i]) / 2,
-                    y,
-                    g.ui.intermission.star,
-                );
-            }
-        }
-        x += DM_SPACINGX;
-        y += WI_SPACINGY;
-    }
-    y = DM_MATRIXY + 10;
-    let w: i32 = g.w_wad.patch_width(g.ui.intermission.num[0_usize]);
-    for i in 0..MAXPLAYERS {
-        x = DM_MATRIXX + DM_SPACINGX;
-        if g.world.roster.playeringame[i] {
-            for j in 0..MAXPLAYERS {
-                if g.world.roster.playeringame[j] {
-                    wi_draw_num(g, x + w, y, g.ui.intermission.dm_frags[i][j], Some(2));
-                }
-                x += DM_SPACINGX;
-            }
-            wi_draw_num(
-                g,
-                DM_TOTALSX + w,
-                y,
-                g.ui.intermission.dm_totals[i],
-                Some(2),
-            );
-        }
-        y += WI_SPACINGY;
-    }
-}
-pub fn init_netgame_stats(g: &mut Overlay) {
-    g.ui.intermission.state = STAT_COUNT;
-    g.ui.intermission.acceleratestage = false;
-    g.ui.intermission.ng_state = 1;
-    g.ui.intermission.cnt_pause = TICRATE;
-    let mut frags = 0;
-    for i in 0..MAXPLAYERS {
-        if !(!g.world.roster.playeringame[i]) {
-            g.ui.intermission.cnt_frags[i] = 0;
-            g.ui.intermission.cnt_secret[i] = g.ui.intermission.cnt_frags[i];
-            g.ui.intermission.cnt_items[i] = g.ui.intermission.cnt_secret[i];
-            g.ui.intermission.cnt_kills[i] = g.ui.intermission.cnt_items[i];
-            frags += frag_sum(&g.world.roster, i);
-        }
-    }
-    g.ui.intermission.dofrags = frags != 0;
-    init_animated_back(g);
-}
-pub fn update_netgame_stats(g: &mut Overlay) {
-    let mut stillticking: bool;
-    update_animated_back(g);
-    if g.ui.intermission.acceleratestage && g.ui.intermission.ng_state != 10 {
-        g.ui.intermission.acceleratestage = false;
-        for i in 0..MAXPLAYERS {
-            if !(!g.world.roster.playeringame[i]) {
-                g.ui.intermission.cnt_kills[i] =
-                    g.world.roster.wminfo.plyr[i].skills * 100 / g.world.roster.wminfo.maxkills;
-                g.ui.intermission.cnt_items[i] =
-                    g.world.roster.wminfo.plyr[i].sitems * 100 / g.world.roster.wminfo.maxitems;
-                g.ui.intermission.cnt_secret[i] =
-                    g.world.roster.wminfo.plyr[i].ssecret * 100 / g.world.roster.wminfo.maxsecret;
-                if g.ui.intermission.dofrags {
-                    g.ui.intermission.cnt_frags[i] = frag_sum(&g.world.roster, i);
-                }
-            }
-        }
-        g.cues.start(Sfx::Barexp);
-        g.ui.intermission.ng_state = 10;
-    }
-    if g.ui.intermission.ng_state == 2 {
-        if g.ui.intermission.bcnt & 3 == 0 {
-            g.cues.start(Sfx::Pistol);
-        }
-        stillticking = false;
-        for i in 0..MAXPLAYERS {
-            if !(!g.world.roster.playeringame[i]) {
-                g.ui.intermission.cnt_kills[i] += 2;
-                if g.ui.intermission.cnt_kills[i]
-                    >= g.world.roster.wminfo.plyr[i].skills * 100 / g.world.roster.wminfo.maxkills
-                {
-                    g.ui.intermission.cnt_kills[i] =
-                        g.world.roster.wminfo.plyr[i].skills * 100 / g.world.roster.wminfo.maxkills;
-                } else {
-                    stillticking = true;
-                }
-            }
-        }
-        if !stillticking {
-            g.cues.start(Sfx::Barexp);
-            g.ui.intermission.ng_state += 1;
-        }
-    } else if g.ui.intermission.ng_state == 4 {
-        if g.ui.intermission.bcnt & 3 == 0 {
-            g.cues.start(Sfx::Pistol);
-        }
-        stillticking = false;
-        for i in 0..MAXPLAYERS {
-            if !(!g.world.roster.playeringame[i]) {
-                g.ui.intermission.cnt_items[i] += 2;
-                if g.ui.intermission.cnt_items[i]
-                    >= g.world.roster.wminfo.plyr[i].sitems * 100 / g.world.roster.wminfo.maxitems
-                {
-                    g.ui.intermission.cnt_items[i] =
-                        g.world.roster.wminfo.plyr[i].sitems * 100 / g.world.roster.wminfo.maxitems;
-                } else {
-                    stillticking = true;
-                }
-            }
-        }
-        if !stillticking {
-            g.cues.start(Sfx::Barexp);
-            g.ui.intermission.ng_state += 1;
-        }
-    } else if g.ui.intermission.ng_state == 6 {
-        if g.ui.intermission.bcnt & 3 == 0 {
-            g.cues.start(Sfx::Pistol);
-        }
-        stillticking = false;
-        for i in 0..MAXPLAYERS {
-            if !(!g.world.roster.playeringame[i]) {
-                g.ui.intermission.cnt_secret[i] += 2;
-                if g.ui.intermission.cnt_secret[i]
-                    >= g.world.roster.wminfo.plyr[i].ssecret * 100 / g.world.roster.wminfo.maxsecret
-                {
-                    g.ui.intermission.cnt_secret[i] = g.world.roster.wminfo.plyr[i].ssecret * 100
-                        / g.world.roster.wminfo.maxsecret;
-                } else {
-                    stillticking = true;
-                }
-            }
-        }
-        if !stillticking {
-            g.cues.start(Sfx::Barexp);
-            g.ui.intermission.ng_state += 1 + if g.ui.intermission.dofrags { 0 } else { 2 };
-        }
-    } else if g.ui.intermission.ng_state == 8 {
-        if g.ui.intermission.bcnt & 3 == 0 {
-            g.cues.start(Sfx::Pistol);
-        }
-        stillticking = false;
-        for i in 0..MAXPLAYERS {
-            if !(!g.world.roster.playeringame[i]) {
-                g.ui.intermission.cnt_frags[i] += 1;
-                let fsum: i32 = frag_sum(&g.world.roster, i);
-                if g.ui.intermission.cnt_frags[i] >= fsum {
-                    g.ui.intermission.cnt_frags[i] = fsum;
-                } else {
-                    stillticking = true;
-                }
-            }
-        }
-        if !stillticking {
-            g.cues.start(Sfx::Pldeth);
-            g.ui.intermission.ng_state += 1;
-        }
-    } else if g.ui.intermission.ng_state == 10 {
-        if g.ui.intermission.acceleratestage {
-            g.cues.start(Sfx::Sgcock);
-            if g.doomstat.gamemode == GameMode::Commercial {
-                init_no_state(&mut g.ui.intermission);
-            } else {
-                init_show_next_loc(g);
-            }
-        }
-    } else if g.ui.intermission.ng_state & 1 != 0 {
-        g.ui.intermission.cnt_pause -= 1;
-        if g.ui.intermission.cnt_pause == 0 {
-            g.ui.intermission.ng_state += 1;
-            g.ui.intermission.cnt_pause = TICRATE;
-        }
-    }
-}
-pub fn draw_netgame_stats(g: &mut Overlay) {
-    let pwidth: i32 = g.w_wad.patch_width(g.ui.intermission.percent);
-    slam_background(g);
-    draw_animated_back(g);
-    draw_lf(g);
-    v_draw_patch(
-        g,
-        32 + g.w_wad.patch_width(g.ui.intermission.star) / 2
-            + if g.ui.intermission.dofrags { 0 } else { 32 }
-            + NG_SPACINGX
-            - g.w_wad.patch_width(g.ui.intermission.kills),
-        NG_STATSY,
-        g.ui.intermission.kills,
-    );
-    v_draw_patch(
-        g,
-        32 + g.w_wad.patch_width(g.ui.intermission.star) / 2
-            + if g.ui.intermission.dofrags { 0 } else { 32 }
-            + 2 * NG_SPACINGX
-            - g.w_wad.patch_width(g.ui.intermission.items),
-        NG_STATSY,
-        g.ui.intermission.items,
-    );
-    v_draw_patch(
-        g,
-        32 + g.w_wad.patch_width(g.ui.intermission.star) / 2
-            + if g.ui.intermission.dofrags { 0 } else { 32 }
-            + 3 * NG_SPACINGX
-            - g.w_wad.patch_width(g.ui.intermission.secret),
-        NG_STATSY,
-        g.ui.intermission.secret,
-    );
-    if g.ui.intermission.dofrags {
-        v_draw_patch(
-            g,
-            32 + g.w_wad.patch_width(g.ui.intermission.star) / 2
-                + if g.ui.intermission.dofrags { 0 } else { 32 }
-                + 4 * NG_SPACINGX
-                - g.w_wad.patch_width(g.ui.intermission.frags),
-            NG_STATSY,
-            g.ui.intermission.frags,
-        );
-    }
-    let mut y: i32 = NG_STATSY + g.w_wad.patch_height(g.ui.intermission.kills);
-    for i in 0..MAXPLAYERS {
-        if !(!g.world.roster.playeringame[i]) {
-            let mut x: i32 = 32
-                + g.w_wad.patch_width(g.ui.intermission.star) / 2
-                + if g.ui.intermission.dofrags { 0 } else { 32 };
-            v_draw_patch(
-                g,
-                x - g.w_wad.patch_width(g.ui.intermission.p[i]),
-                y,
-                g.ui.intermission.p[i],
-            );
-            if i == g.ui.intermission.me {
-                v_draw_patch(
-                    g,
-                    x - g.w_wad.patch_width(g.ui.intermission.p[i]),
-                    y,
-                    g.ui.intermission.star,
-                );
-            }
-            x += NG_SPACINGX;
-            draw_percent(g, x - pwidth, y + 10, Some(g.ui.intermission.cnt_kills[i]));
-            x += NG_SPACINGX;
-            draw_percent(g, x - pwidth, y + 10, Some(g.ui.intermission.cnt_items[i]));
-            x += NG_SPACINGX;
-            draw_percent(g, x - pwidth, y + 10, Some(g.ui.intermission.cnt_secret[i]));
-            x += NG_SPACINGX;
-            if g.ui.intermission.dofrags {
-                wi_draw_num(g, x, y + 10, g.ui.intermission.cnt_frags[i], None);
-            }
-            y += WI_SPACINGY;
-        }
-    }
-}
-/// Advances a counter of the statistics, which counts from -1 once it is shown.
-fn count_up(counter: &mut Option<i32>, step: i32) {
-    *counter = Some(counter.unwrap_or(-1) + step);
-}
-pub fn init_stats(g: &mut Overlay) {
-    g.ui.intermission.state = STAT_COUNT;
-    g.ui.intermission.acceleratestage = false;
-    g.ui.intermission.sp_state = 1;
-    g.ui.intermission.solo_kills = None;
-    g.ui.intermission.solo_items = None;
-    g.ui.intermission.solo_secret = None;
-    g.ui.intermission.solo_time = None;
-    g.ui.intermission.solo_par = None;
-    g.ui.intermission.cnt_pause = TICRATE;
-    init_animated_back(g);
-}
-pub fn update_stats(g: &mut Overlay) {
-    update_animated_back(g);
-    if g.ui.intermission.acceleratestage && g.ui.intermission.sp_state != 10 {
-        g.ui.intermission.acceleratestage = false;
-        g.ui.intermission.solo_kills = Some(
-            g.world.roster.wminfo.plyr[g.ui.intermission.me].skills * 100
-                / g.world.roster.wminfo.maxkills,
-        );
-        g.ui.intermission.solo_items = Some(
-            g.world.roster.wminfo.plyr[g.ui.intermission.me].sitems * 100
-                / g.world.roster.wminfo.maxitems,
-        );
-        g.ui.intermission.solo_secret = Some(
-            g.world.roster.wminfo.plyr[g.ui.intermission.me].ssecret * 100
-                / g.world.roster.wminfo.maxsecret,
-        );
-        g.ui.intermission.solo_time =
-            Some(g.world.roster.wminfo.plyr[g.ui.intermission.me].stime / TICRATE);
-        g.ui.intermission.solo_par = Some(g.world.roster.wminfo.partime / TICRATE);
-        g.cues.start(Sfx::Barexp);
-        g.ui.intermission.sp_state = 10;
-    }
-    if g.ui.intermission.sp_state == 2 {
-        count_up(&mut g.ui.intermission.solo_kills, 2);
-        if g.ui.intermission.bcnt & 3 == 0 {
-            g.cues.start(Sfx::Pistol);
-        }
-        if g.ui.intermission.solo_kills.unwrap_or(-1)
-            >= g.world.roster.wminfo.plyr[g.ui.intermission.me].skills * 100
-                / g.world.roster.wminfo.maxkills
-        {
-            g.ui.intermission.solo_kills = Some(
-                g.world.roster.wminfo.plyr[g.ui.intermission.me].skills * 100
-                    / g.world.roster.wminfo.maxkills,
-            );
-            g.cues.start(Sfx::Barexp);
-            g.ui.intermission.sp_state += 1;
-        }
-    } else if g.ui.intermission.sp_state == 4 {
-        count_up(&mut g.ui.intermission.solo_items, 2);
-        if g.ui.intermission.bcnt & 3 == 0 {
-            g.cues.start(Sfx::Pistol);
-        }
-        if g.ui.intermission.solo_items.unwrap_or(-1)
-            >= g.world.roster.wminfo.plyr[g.ui.intermission.me].sitems * 100
-                / g.world.roster.wminfo.maxitems
-        {
-            g.ui.intermission.solo_items = Some(
-                g.world.roster.wminfo.plyr[g.ui.intermission.me].sitems * 100
-                    / g.world.roster.wminfo.maxitems,
-            );
-            g.cues.start(Sfx::Barexp);
-            g.ui.intermission.sp_state += 1;
-        }
-    } else if g.ui.intermission.sp_state == 6 {
-        count_up(&mut g.ui.intermission.solo_secret, 2);
-        if g.ui.intermission.bcnt & 3 == 0 {
-            g.cues.start(Sfx::Pistol);
-        }
-        if g.ui.intermission.solo_secret.unwrap_or(-1)
-            >= g.world.roster.wminfo.plyr[g.ui.intermission.me].ssecret * 100
-                / g.world.roster.wminfo.maxsecret
-        {
-            g.ui.intermission.solo_secret = Some(
-                g.world.roster.wminfo.plyr[g.ui.intermission.me].ssecret * 100
-                    / g.world.roster.wminfo.maxsecret,
-            );
-            g.cues.start(Sfx::Barexp);
-            g.ui.intermission.sp_state += 1;
-        }
-    } else if g.ui.intermission.sp_state == 8 {
-        if g.ui.intermission.bcnt & 3 == 0 {
-            g.cues.start(Sfx::Pistol);
-        }
-        count_up(&mut g.ui.intermission.solo_time, 3);
-        if g.ui.intermission.solo_time.unwrap_or(-1)
-            >= g.world.roster.wminfo.plyr[g.ui.intermission.me].stime / TICRATE
-        {
-            g.ui.intermission.solo_time =
-                Some(g.world.roster.wminfo.plyr[g.ui.intermission.me].stime / TICRATE);
-        }
-        count_up(&mut g.ui.intermission.solo_par, 3);
-        if g.ui.intermission.solo_par.unwrap_or(-1) >= g.world.roster.wminfo.partime / TICRATE {
-            g.ui.intermission.solo_par = Some(g.world.roster.wminfo.partime / TICRATE);
-            if g.ui.intermission.solo_time.unwrap_or(-1)
-                >= g.world.roster.wminfo.plyr[g.ui.intermission.me].stime / TICRATE
-            {
-                g.cues.start(Sfx::Barexp);
-                g.ui.intermission.sp_state += 1;
-            }
-        }
-    } else if g.ui.intermission.sp_state == 10 {
-        if g.ui.intermission.acceleratestage {
-            g.cues.start(Sfx::Sgcock);
-            if g.doomstat.gamemode == GameMode::Commercial {
-                init_no_state(&mut g.ui.intermission);
-            } else {
-                init_show_next_loc(g);
-            }
-        }
-    } else if g.ui.intermission.sp_state & 1 != 0 {
-        g.ui.intermission.cnt_pause -= 1;
-        if g.ui.intermission.cnt_pause == 0 {
-            g.ui.intermission.sp_state += 1;
-            g.ui.intermission.cnt_pause = TICRATE;
-        }
-    }
-}
-pub fn draw_stats(g: &mut Overlay) {
-    let lh: i32 = 3 * g.w_wad.patch_height(g.ui.intermission.num[0_usize]) / 2;
-    slam_background(g);
-    draw_animated_back(g);
-    draw_lf(g);
-    v_draw_patch(g, SP_STATSX, SP_STATSY, g.ui.intermission.kills);
-    draw_percent(
-        g,
-        SCREENWIDTH - SP_STATSX,
-        SP_STATSY,
-        g.ui.intermission.solo_kills,
-    );
-    v_draw_patch(g, SP_STATSX, SP_STATSY + lh, g.ui.intermission.items);
-    draw_percent(
-        g,
-        SCREENWIDTH - SP_STATSX,
-        SP_STATSY + lh,
-        g.ui.intermission.solo_items,
-    );
-    v_draw_patch(
-        g,
-        SP_STATSX,
-        SP_STATSY + 2 * lh,
-        g.ui.intermission.sp_secret,
-    );
-    draw_percent(
-        g,
-        SCREENWIDTH - SP_STATSX,
-        SP_STATSY + 2 * lh,
-        g.ui.intermission.solo_secret,
-    );
-    v_draw_patch(g, SP_TIMEX, SP_TIMEY, g.ui.intermission.timepatch);
-    draw_time(
-        g,
-        SCREENWIDTH / 2 - SP_TIMEX,
-        SP_TIMEY,
-        g.ui.intermission.solo_time,
-    );
-    if g.world.roster.wminfo.epsd < 3 {
-        v_draw_patch(
-            g,
-            SCREENWIDTH / 2 + SP_TIMEX,
-            SP_TIMEY,
-            g.ui.intermission.par,
-        );
-        draw_time(
-            g,
-            SCREENWIDTH - SP_TIMEX,
-            SP_TIMEY,
-            g.ui.intermission.solo_par,
-        );
-    }
-}
-pub fn check_for_accelerate(g: &mut Overlay) {
-    for i in 0..MAXPLAYERS {
-        if g.world.roster.playeringame[i] {
-            let player = &mut g.world.roster.players[i];
-            if player.cmd.buttons & BT_ATTACK != 0 {
-                if !player.attackdown {
-                    g.ui.intermission.acceleratestage = true;
-                }
-                player.attackdown = true;
-            } else {
-                player.attackdown = false;
-            }
-            if player.cmd.buttons & BT_USE != 0 {
-                if !player.usedown {
-                    g.ui.intermission.acceleratestage = true;
-                }
-                player.usedown = true;
-            } else {
-                player.usedown = false;
-            }
-        }
-    }
-}
-pub fn wi_ticker(g: &mut GameState) {
-    g.ui.intermission.bcnt += 1;
-    if g.ui.intermission.bcnt == 1 {
-        if g.doomstat.gamemode == GameMode::Commercial {
-            g.cues.music(Music::Dm2int, true);
+impl Statistics {
+    fn new(level: &Wbstartstruct, rules: &GameRules) -> Self {
+        let (layout, columns) = if rules.deathmatch != 0 {
+            (Layout::Deathmatch, vec![deathmatch_column(level)])
+        } else if rules.netgame {
+            (Layout::Coop, coop_columns(level))
         } else {
-            g.cues.music(Music::Inter, true);
+            (Layout::Solo, solo_columns(level))
+        };
+        Self {
+            layout,
+            columns,
+            column: 0,
+            step: Step::Pause(PAUSE_TICS),
         }
     }
-    check_for_accelerate(&mut g.overlay());
-    match g.ui.intermission.state {
-        0 => {
-            if g.rules.deathmatch != 0 {
-                update_deathmatch_stats(&mut g.overlay());
-            } else if g.rules.netgame {
-                update_netgame_stats(&mut g.overlay());
-            } else {
-                update_stats(&mut g.overlay());
+
+    /// One tic. `hurry` shows everything at once; when everything is shown, it leaves the statistics:
+    /// then this returns true.
+    fn tick(&mut self, tic: i32, hurry: bool, cues: &mut Cues) -> bool {
+        match &mut self.step {
+            Step::Done => {
+                if hurry {
+                    cues.start(match self.layout {
+                        Layout::Deathmatch => Sfx::Slop,
+                        Layout::Solo | Layout::Coop => Sfx::Sgcock,
+                    });
+                }
+                return hurry;
             }
-        }
-        1 => {
-            update_show_next_loc(&mut g.overlay());
-        }
-        -1 => {
-            update_no_state(g);
-        }
-        _ => {}
-    };
-}
-fn wi_patch(w_wad: &crate::w_wad::Wad, load: bool, name: &str) -> PatchH {
-    if load {
-        w_wad.patch(name)
-    } else {
-        PatchH::NONE
-    }
-}
-/// Loads (`load`) or releases the intermission patches.
-fn load_unload_data(g: &mut Overlay, load: bool) {
-    if g.doomstat.gamemode == GameMode::Commercial {
-        for i in 0..g.ui.intermission.numcmaps {
-            let name_s: String = ::alloc::format!("CWILV{:02}", i);
-            let p = wi_patch(g.w_wad, load, &name_s);
-            g.ui.intermission.lnames[i] = p;
-        }
-    } else {
-        for i in 0..NUMMAPS {
-            let name_s: String = ::alloc::format!("WILV{}{}", g.world.roster.wminfo.epsd, i);
-            let p = wi_patch(g.w_wad, load, &name_s);
-            g.ui.intermission.lnames[i] = p;
-        }
-        g.ui.intermission.yah[0] = wi_patch(g.w_wad, load, "WIURH0");
-        g.ui.intermission.yah[1] = wi_patch(g.w_wad, load, "WIURH1");
-        g.ui.intermission.splat[0] = wi_patch(g.w_wad, load, "WISPLAT");
-        if g.world.roster.wminfo.epsd < 3 {
-            let e = g.world.roster.wminfo.epsd;
-            for j in 0..g.ui.intermission.numanims[e] as usize {
-                for i in 0..g.ui.intermission.anims[e][j].nanims as usize {
-                    if e != 1 || j != 8 {
-                        let name_s: String = ::alloc::format!("WIA{}{:02}{:02}", e, j, i);
-                        let p = wi_patch(g.w_wad, load, &name_s);
-                        g.ui.intermission.anims[e][j].p[i] = p;
+            _ if hurry => {
+                for counter in self.columns.iter_mut().flat_map(|c| &mut c.counters) {
+                    counter.value = Some(counter.goal);
+                }
+                cues.start(Sfx::Barexp);
+                self.step = Step::Done;
+            }
+            Step::Pause(tics) => {
+                *tics -= 1;
+                if *tics == 0 {
+                    self.step = if self.column < self.columns.len() {
+                        Step::Count
                     } else {
-                        g.ui.intermission.anims[e][j].p[i] = g.ui.intermission.anims[1][4].p[i];
-                    }
+                        Step::Done
+                    };
+                }
+            }
+            Step::Count => {
+                if tic & 3 == 0 {
+                    cues.start(Sfx::Pistol);
+                }
+                let column = &mut self.columns[self.column];
+                let mut done = true;
+                for counter in &mut column.counters {
+                    done &= counter.advance();
+                }
+                if done {
+                    cues.start(column.sound);
+                    self.column += 1;
+                    self.step = Step::Pause(PAUSE_TICS);
                 }
             }
         }
+        false
     }
-    g.ui.intermission.wiminus = wi_patch(g.w_wad, load, "WIMINUS");
-    for i in 0..10usize {
-        let name_s: String = ::alloc::format!("WINUM{}", i);
-        g.ui.intermission.num[i] = wi_patch(g.w_wad, load, &name_s);
+
+    fn value(&self, column: usize, row: usize) -> Option<i32> {
+        self.columns[column].counters[row].value
     }
-    g.ui.intermission.percent = wi_patch(g.w_wad, load, "WIPCNT");
-    g.ui.intermission.finished = wi_patch(g.w_wad, load, "WIF");
-    g.ui.intermission.entering = wi_patch(g.w_wad, load, "WIENTER");
-    g.ui.intermission.kills = wi_patch(g.w_wad, load, "WIOSTK");
-    g.ui.intermission.secret = wi_patch(g.w_wad, load, "WIOSTS");
-    g.ui.intermission.sp_secret = wi_patch(g.w_wad, load, "WISCRT2");
-    let items = if g.w_wad.check_num_for_name("WIOBJ").is_some()
-        && g.rules.netgame
-        && g.rules.deathmatch == 0
-    {
-        "WIOBJ"
-    } else {
-        "WIOSTI"
-    };
-    g.ui.intermission.items = wi_patch(g.w_wad, load, items);
-    g.ui.intermission.frags = wi_patch(g.w_wad, load, "WIFRGS");
-    g.ui.intermission.colon = wi_patch(g.w_wad, load, "WICOLON");
-    g.ui.intermission.timepatch = wi_patch(g.w_wad, load, "WITIME");
-    g.ui.intermission.sucks = wi_patch(g.w_wad, load, "WISUCKS");
-    g.ui.intermission.par = wi_patch(g.w_wad, load, "WIPAR");
-    g.ui.intermission.killers = wi_patch(g.w_wad, load, "WIKILRS");
-    g.ui.intermission.victims = wi_patch(g.w_wad, load, "WIVCTMS");
-    g.ui.intermission.total = wi_patch(g.w_wad, load, "WIMSTT");
-    for i in 0..MAXPLAYERS {
-        let name_s: String = ::alloc::format!("STPB{}", i);
-        g.ui.intermission.p[i] = wi_patch(g.w_wad, load, &name_s);
-        let name_s: String = ::alloc::format!("WIBP{}", i + 1);
-        g.ui.intermission.bp[i] = wi_patch(g.w_wad, load, &name_s);
-    }
-    let name_s: String = if g.doomstat.gamemode == GameMode::Commercial
-        || (g.doomstat.gamemode == GameMode::Retail && g.world.roster.wminfo.epsd == 3)
-    {
-        String::from("INTERPIC")
-    } else {
-        ::alloc::format!("WIMAP{}", g.world.roster.wminfo.epsd)
-    };
-    g.ui.intermission.background = wi_patch(g.w_wad, load, &name_s);
-}
-pub fn wi_load_data(g: &mut Overlay) {
-    let n = if g.doomstat.gamemode == GameMode::Commercial {
-        32
-    } else {
-        NUMMAPS
-    };
-    if g.doomstat.gamemode == GameMode::Commercial {
-        g.ui.intermission.numcmaps = 32;
-    }
-    g.ui.intermission.lnames = vec![PatchH::NONE; n];
-    load_unload_data(g, true);
-    g.ui.intermission.star = g.w_wad.patch("STFST01");
-    g.ui.intermission.bstar = g.w_wad.patch("STFDEAD0");
-}
-pub fn wi_drawer(g: &mut Overlay) {
-    match g.ui.intermission.state {
-        0 => {
-            if g.rules.deathmatch != 0 {
-                draw_deathmatch_stats(g);
-            } else if g.rules.netgame {
-                draw_netgame_stats(g);
-            } else {
-                draw_stats(g);
-            }
-        }
-        1 => {
-            draw_show_next_loc(g);
-        }
-        -1 => {
-            draw_no_state(g);
-        }
-        _ => {}
-    };
-}
-pub fn wi_init_variables(
-    intermission: &mut IntermissionState,
-    roster: &mut crate::roster::RosterState,
-    doomstat: &mut crate::doomstat::DoomstatState,
-) {
-    intermission.acceleratestage = false;
-    intermission.bcnt = 0;
-    intermission.cnt = intermission.bcnt;
-    intermission.firstrefresh = true;
-    intermission.me = roster.wminfo.pnum;
-    if roster.wminfo.maxkills == 0 {
-        roster.wminfo.maxkills = 1;
-    }
-    if roster.wminfo.maxitems == 0 {
-        roster.wminfo.maxitems = 1;
-    }
-    if roster.wminfo.maxsecret == 0 {
-        roster.wminfo.maxsecret = 1;
-    }
-    if doomstat.gamemode != GameMode::Retail && roster.wminfo.epsd > 2 {
-        roster.wminfo.epsd -= 3;
-    }
-}
-pub fn wi_start(g: &mut Overlay) {
-    wi_init_variables(&mut g.ui.intermission, &mut g.world.roster, g.doomstat);
-    wi_load_data(g);
-    if g.rules.deathmatch != 0 {
-        init_deathmatch_stats(g);
-    } else if g.rules.netgame {
-        init_netgame_stats(g);
-    } else {
-        init_stats(g);
-    };
-}
-pub fn wi_stuff_static_init(intermission: &mut IntermissionState) {
-    intermission.anims = [
-        EPSD0ANIMINFO.to_vec(),
-        EPSD1ANIMINFO.to_vec(),
-        EPSD2ANIMINFO.to_vec(),
-    ];
-    intermission.numanims = [
-        ::core::mem::size_of::<[Anim; 10]>().wrapping_div(::core::mem::size_of::<Anim>()) as i32,
-        ::core::mem::size_of::<[Anim; 9]>().wrapping_div(::core::mem::size_of::<Anim>()) as i32,
-        ::core::mem::size_of::<[Anim; 6]>().wrapping_div(::core::mem::size_of::<Anim>()) as i32,
-        0,
-    ];
 }
 
-pub struct IntermissionState {
-    anims: [Vec<Anim>; 3],
-    p: [PatchH; 4],
-    state: FinaleStage,
+/// The numbers of the players who were in the level.
+fn players(level: &Wbstartstruct) -> impl Iterator<Item = usize> {
+    (0..MAXPLAYERS).filter(|&i| level.plyr[i].in_0)
+}
 
-    numanims: [i32; 4],
-    acceleratestage: bool,
-    me: usize,
-    cnt: i32,
-    bcnt: i32,
-    firstrefresh: bool,
-    cnt_kills: [i32; 4],
-    cnt_items: [i32; 4],
-    cnt_secret: [i32; 4],
-    /// The single player counters; `None` until they are shown.
-    solo_kills: Option<i32>,
-    solo_items: Option<i32>,
-    solo_secret: Option<i32>,
-    solo_time: Option<i32>,
-    solo_par: Option<i32>,
-    cnt_pause: i32,
-    numcmaps: usize,
-    yah: [PatchH; 3],
-    splat: [PatchH; 2],
-    percent: PatchH,
-    colon: PatchH,
-    num: [PatchH; 10],
-    wiminus: PatchH,
+/// Kills, items and secrets of a player in percent.
+fn percentages(level: &Wbstartstruct, player: usize) -> [i32; 3] {
+    let player = &level.plyr[player];
+    [
+        (player.skills, level.maxkills),
+        (player.sitems, level.maxitems),
+        (player.ssecret, level.maxsecret),
+    ]
+    .map(|(count, max)| count * 100 / if max == 0 { 1 } else { max })
+}
+
+/// The kills of other players less the own deaths by accident.
+fn total_frags(level: &Wbstartstruct, player: usize) -> i32 {
+    let frags = &level.plyr[player].frags;
+    let sum: i32 = players(level)
+        .filter(|&victim| victim != player)
+        .map(|victim| frags[victim])
+        .sum();
+    sum - frags[player]
+}
+
+fn solo_columns(level: &Wbstartstruct) -> Vec<Column> {
+    let percentages = percentages(level, level.pnum).map(|goal| vec![Counter::hidden(goal, 2)]);
+    let times = [level.plyr[level.pnum].stime, level.partime]
+        .map(|tics| Counter::hidden(tics / TICRATE, 3))
+        .into_iter()
+        .collect();
+    percentages
+        .into_iter()
+        .chain([times])
+        .map(|counters| Column {
+            counters,
+            sound: Sfx::Barexp,
+        })
+        .collect()
+}
+
+fn coop_columns(level: &Wbstartstruct) -> Vec<Column> {
+    let mut columns: Vec<Column> = (0..3)
+        .map(|column| Column {
+            counters: players(level)
+                .map(|i| Counter::at_zero(percentages(level, i)[column], Pace::Up(2)))
+                .collect(),
+            sound: Sfx::Barexp,
+        })
+        .collect();
+    let frags: Vec<i32> = players(level).map(|i| total_frags(level, i)).collect();
+    if frags.iter().sum::<i32>() != 0 {
+        columns.push(Column {
+            counters: frags
+                .into_iter()
+                .map(|goal| Counter::at_zero(goal, Pace::Up(1)))
+                .collect(),
+            sound: Sfx::Pldeth,
+        });
+    }
+    columns
+}
+
+fn deathmatch_column(level: &Wbstartstruct) -> Column {
+    let mut counters = Vec::new();
+    for killer in players(level) {
+        let frags = &level.plyr[killer].frags;
+        counters.extend(players(level).map(|i| Counter::at_zero(frags[i], Pace::Frags)));
+        counters.push(Counter::at_zero(total_frags(level, killer), Pace::Total));
+    }
+    Column {
+        counters,
+        sound: Sfx::Barexp,
+    }
+}
+
+struct Pictures {
+    background: PatchH,
+    /// The names of the levels.
+    levels: Vec<PatchH>,
     finished: PatchH,
     entering: PatchH,
-    sp_secret: PatchH,
+    /// Marks the next level; the second one is for levels too near to the edge for the first one.
+    you_are_here: [PatchH; 2],
+    /// Marks a finished level.
+    splat: PatchH,
+
+    digits: [PatchH; 10],
+    minus: PatchH,
+    percent: PatchH,
+    colon: PatchH,
+
     kills: PatchH,
-    secret: PatchH,
     items: PatchH,
+    secret: PatchH,
+    solo_secret: PatchH,
     frags: PatchH,
-    timepatch: PatchH,
+    time: PatchH,
     par: PatchH,
+    /// Instead of a time of more than an hour.
     sucks: PatchH,
+
     killers: PatchH,
     victims: PatchH,
     total: PatchH,
-    star: PatchH,
-    bstar: PatchH,
-    bp: [PatchH; 4],
-    lnames: Vec<PatchH>,
-    background: PatchH,
-    snl_pointeron: bool,
-    dm_state: i32,
-    dm_frags: [[i32; 4]; 4],
-    dm_totals: [i32; 4],
-    cnt_frags: [i32; 4],
-    dofrags: bool,
-    ng_state: i32,
-    sp_state: i32,
+    /// Boxes in the colors of the players.
+    players: [PatchH; MAXPLAYERS],
+    /// Faces that mark the console player.
+    live_face: PatchH,
+    dead_face: PatchH,
 }
-impl IntermissionState {
-    pub const fn new() -> Self {
+impl Pictures {
+    /// `episode` is None in Doom II.
+    fn load(wad: &Wad, episode: Option<usize>, coop: bool) -> Self {
+        let background = match episode {
+            Some(episode) if episode < LEVELS_AT.len() => wad.patch(&format!("WIMAP{episode}")),
+            _ => wad.patch("INTERPIC"),
+        };
+        let levels = match episode {
+            Some(episode) => (0..9)
+                .map(|i| wad.patch(&format!("WILV{episode}{i}")))
+                .collect(),
+            None => (0..32)
+                .map(|i| wad.patch(&format!("CWILV{i:02}")))
+                .collect(),
+        };
+        let you_are_here = match episode {
+            Some(_) => ["WIURH0", "WIURH1"].map(|name| wad.patch(name)),
+            None => [PatchH::NONE; 2],
+        };
+        let splat = match episode {
+            Some(_) => wad.patch("WISPLAT"),
+            None => PatchH::NONE,
+        };
+        // The French WAD has another title for coop games.
+        let items = if coop && wad.check_num_for_name("WIOBJ").is_some() {
+            "WIOBJ"
+        } else {
+            "WIOSTI"
+        };
         Self {
-            anims: [Vec::new(), Vec::new(), Vec::new()],
-            p: [PatchH::NONE; 4],
-            state: STAT_COUNT,
+            background,
+            levels,
+            finished: wad.patch("WIF"),
+            entering: wad.patch("WIENTER"),
+            you_are_here,
+            splat,
+            digits: core::array::from_fn(|i| wad.patch(&format!("WINUM{i}"))),
+            minus: wad.patch("WIMINUS"),
+            percent: wad.patch("WIPCNT"),
+            colon: wad.patch("WICOLON"),
+            kills: wad.patch("WIOSTK"),
+            items: wad.patch(items),
+            secret: wad.patch("WIOSTS"),
+            solo_secret: wad.patch("WISCRT2"),
+            frags: wad.patch("WIFRGS"),
+            time: wad.patch("WITIME"),
+            par: wad.patch("WIPAR"),
+            sucks: wad.patch("WISUCKS"),
+            killers: wad.patch("WIKILRS"),
+            victims: wad.patch("WIVCTMS"),
+            total: wad.patch("WIMSTT"),
+            players: core::array::from_fn(|i| wad.patch(&format!("STPB{i}"))),
+            live_face: wad.patch("STFST01"),
+            dead_face: wad.patch("STFDEAD0"),
+        }
+    }
 
-            numanims: [0; 4],
-            acceleratestage: false,
-            me: 0,
-            cnt: 0,
-            bcnt: 0,
-            firstrefresh: false,
-            cnt_kills: [0; 4],
-            cnt_items: [0; 4],
-            cnt_secret: [0; 4],
-            solo_kills: None,
-            solo_items: None,
-            solo_secret: None,
-            solo_time: None,
-            solo_par: None,
-            cnt_pause: 0,
-            numcmaps: 0,
-            yah: [PatchH::NONE, PatchH::NONE, PatchH::NONE],
-            splat: [PatchH::NONE, PatchH::NONE],
-            percent: PatchH::NONE,
-            colon: PatchH::NONE,
-            num: [PatchH::NONE; 10],
-            wiminus: PatchH::NONE,
-            finished: PatchH::NONE,
-            entering: PatchH::NONE,
-            sp_secret: PatchH::NONE,
-            kills: PatchH::NONE,
-            secret: PatchH::NONE,
-            items: PatchH::NONE,
-            frags: PatchH::NONE,
-            timepatch: PatchH::NONE,
-            par: PatchH::NONE,
-            sucks: PatchH::NONE,
-            killers: PatchH::NONE,
-            victims: PatchH::NONE,
-            total: PatchH::NONE,
-            star: PatchH::NONE,
-            bstar: PatchH::NONE,
-            bp: [PatchH::NONE; 4],
-            lnames: Vec::new(),
-            background: PatchH::NONE,
-            snl_pointeron: false,
-            dm_state: 0,
-            dm_frags: [[0; 4]; 4],
-            dm_totals: [0; 4],
-            cnt_frags: [0; 4],
-            dofrags: false,
-            ng_state: 0,
-            sp_state: 0,
+    /// Draws `number` with its right edge at `x`, with as many digits as it has or with exactly `digits`.
+    /// Returns its left edge.
+    fn draw_number(
+        &self,
+        canvas: &mut Canvas,
+        (mut x, y): (i32, i32),
+        number: i32,
+        digits: Option<u32>,
+    ) -> i32 {
+        /// Vanilla takes this number for one that is not to be shown.
+        const NOTHING: i32 = 1994;
+        let mut rest = number.abs();
+        if rest == NOTHING {
+            return 0;
+        }
+        let digits = digits.unwrap_or(rest.checked_ilog10().unwrap_or(0) + 1);
+        let width = canvas.wad.patch_width(self.digits[0]);
+        for _ in 0..digits {
+            x -= width;
+            canvas.draw(x, y, self.digits[(rest % 10) as usize]);
+            rest /= 10;
+        }
+        if number < 0 {
+            x -= 8;
+            canvas.draw(x, y, self.minus);
+        }
+        x
+    }
+
+    /// Draws a percentage; the sign is right of `x`.
+    fn draw_percent(&self, canvas: &mut Canvas, (x, y): (i32, i32), percent: Option<i32>) {
+        if let Some(percent) = percent {
+            canvas.draw(x, y, self.percent);
+            self.draw_number(canvas, (x, y), percent, None);
+        }
+    }
+
+    /// Draws a time in minutes and seconds, with its right edge at `x`.
+    fn draw_time(&self, canvas: &mut Canvas, (mut x, y): (i32, i32), seconds: Option<i32>) {
+        let Some(seconds) = seconds else {
+            return;
+        };
+        if seconds > 61 * 59 {
+            canvas.draw(x - canvas.wad.patch_width(self.sucks), y, self.sucks);
+            return;
+        }
+        let colon_width = canvas.wad.patch_width(self.colon);
+        x = self.draw_number(canvas, (x, y), seconds % 60, Some(2)) - colon_width;
+        canvas.draw(x, y, self.colon);
+        let minutes = seconds / 60;
+        if minutes != 0 {
+            self.draw_number(canvas, (x, y), minutes % 60, Some(2));
         }
     }
 }
 
-pub static LNODES: [[Point; 9]; 4] = [
-    [
-        Point { x: 185, y: 164 },
-        Point { x: 148, y: 143 },
-        Point { x: 69, y: 122 },
-        Point { x: 209, y: 102 },
-        Point { x: 116, y: 89 },
-        Point { x: 166, y: 55 },
-        Point { x: 71, y: 56 },
-        Point { x: 135, y: 29 },
-        Point { x: 71, y: 24 },
-    ],
-    [
-        Point { x: 254, y: 25 },
-        Point { x: 97, y: 50 },
-        Point { x: 188, y: 64 },
-        Point { x: 128, y: 78 },
-        Point { x: 214, y: 92 },
-        Point { x: 133, y: 130 },
-        Point { x: 208, y: 136 },
-        Point { x: 148, y: 140 },
-        Point { x: 235, y: 158 },
-    ],
-    [
-        Point { x: 156, y: 168 },
-        Point { x: 48, y: 154 },
-        Point { x: 174, y: 95 },
-        Point { x: 265, y: 75 },
-        Point { x: 130, y: 48 },
-        Point { x: 279, y: 23 },
-        Point { x: 198, y: 48 },
-        Point { x: 140, y: 25 },
-        Point { x: 281, y: 136 },
-    ],
-    [Point { x: 0, y: 0 }; 9],
-];
+fn draw_centered(canvas: &mut Canvas, y: i32, patch: PatchH) {
+    let x = (SCREENWIDTH - canvas.wad.patch_width(patch)) / 2;
+    canvas.draw(x, y, patch);
+}
 
-pub type FinaleStage = i32;
-pub const SHOW_NEXT_LOC: FinaleStage = 1;
-pub const STAT_COUNT: FinaleStage = 0;
-pub const NO_STATE: FinaleStage = -1;
-#[derive(Copy, Clone)]
-pub struct Point {
-    pub x: i32,
-    pub y: i32,
+/// Where the second line of a title is, if one of its lines is the name of a level.
+fn second_line(wad: &Wad, name: PatchH) -> i32 {
+    TITLE_Y + 5 * wad.patch_height(name) / 4
 }
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum Animenum {
-    Always = 0,
-    Random = 1,
-    Level = 2,
+
+/// Draws the first of the `marks` that fits on the screen.
+fn mark_level(canvas: &mut Canvas, (x, y): (i32, i32), marks: &[PatchH]) {
+    let wad = canvas.wad;
+    let fits = |&&mark: &&PatchH| {
+        let left = x - wad.patch_leftoffset(mark);
+        let top = y - wad.patch_topoffset(mark);
+        left >= 0
+            && left + wad.patch_width(mark) < SCREENWIDTH
+            && top >= 0
+            && top + wad.patch_height(mark) < SCREENHEIGHT
+    };
+    if let Some(&mark) = marks.iter().find(fits) {
+        canvas.draw(x, y, mark);
+    }
 }
-pub const NUMMAPS: usize = 9;
-pub const WI_TITLEY: i32 = 2;
-pub const WI_SPACINGY: i32 = 33;
-pub const SP_STATSX: i32 = 50;
-pub const SP_STATSY: i32 = 50;
-pub const SP_TIMEX: i32 = 16;
-pub const SP_TIMEY: i32 = SCREENHEIGHT - 32;
-pub const NG_STATSY: i32 = 50;
-pub const NG_SPACINGX: i32 = 64;
-pub const DM_MATRIXX: i32 = 42;
-pub const DM_MATRIXY: i32 = 68;
-pub const DM_SPACINGX: i32 = 40;
-pub const DM_TOTALSX: i32 = 269;
-pub const DM_KILLERSX: i32 = 10;
-pub const DM_KILLERSY: i32 = 100;
-pub const DM_VICTIMSX: i32 = 5;
-pub const DM_VICTIMSY: i32 = 50;
-pub const SHOWNEXTLOCDELAY: i32 = 4;
+
+enum Screen {
+    Statistics(Statistics),
+    /// The way to the next level, for so many tics.
+    NextLevel(i32),
+    /// The same for a moment, while the level is about to start.
+    Leaving(i32),
+}
+
+pub struct Intermission {
+    /// The finished level.
+    level: Wbstartstruct,
+    /// Counted from 0; None in Doom II.
+    episode: Option<usize>,
+    pictures: Pictures,
+    animations: Vec<Playing>,
+    tic: i32,
+    screen: Screen,
+    /// Is the next level marked? The mark blinks.
+    marked: bool,
+}
+
+impl Intermission {
+    /// `marked` is the state that the last intermission left behind: it shows for one tic.
+    fn new(
+        level: &Wbstartstruct,
+        rules: &GameRules,
+        gamemode: GameMode,
+        wad: &Wad,
+        random: &mut RandomState,
+        marked: bool,
+    ) -> Self {
+        let episode = match gamemode {
+            GameMode::Commercial => None,
+            GameMode::Retail => Some(level.epsd),
+            // Only Ultimate Doom has pictures for a fourth episode.
+            _ if level.epsd > 2 => Some(level.epsd - 3),
+            _ => Some(level.epsd),
+        };
+        let coop = rules.netgame && rules.deathmatch == 0;
+        let mut intermission = Self {
+            level: *level,
+            episode,
+            pictures: Pictures::load(wad, episode, coop),
+            animations: episode.map_or(Vec::new(), |episode| Playing::load(wad, episode)),
+            tic: 0,
+            screen: Screen::Statistics(Statistics::new(level, rules)),
+            marked,
+        };
+        intermission.restart_animations(random);
+        intermission
+    }
+
+    fn restart_animations(&mut self, random: &mut RandomState) {
+        for playing in &mut self.animations {
+            playing.restart(self.tic, random);
+        }
+    }
+
+    /// One tic; returns true when the intermission is over.
+    pub fn tick(
+        &mut self,
+        roster: &mut RosterState,
+        cues: &mut Cues,
+        random: &mut RandomState,
+    ) -> bool {
+        self.tic += 1;
+        if self.tic == 1 {
+            let doom2 = self.episode.is_none();
+            cues.music(if doom2 { Music::Dm2int } else { Music::Inter }, true);
+        }
+        let hurry = key_pressed(roster);
+        let counting = matches!(self.screen, Screen::Statistics(_));
+        for (i, playing) in self.animations.iter_mut().enumerate() {
+            // The tower of the second episode is not built before the way to it is shown.
+            if !(counting && i == 7 && playing.animation.level.is_some()) {
+                playing.tick(self.tic, self.level.next);
+            }
+        }
+        match &mut self.screen {
+            Screen::Statistics(statistics) => {
+                if statistics.tick(self.tic, hurry, cues) {
+                    if self.episode.is_none() {
+                        self.leave();
+                    } else {
+                        self.screen = Screen::NextLevel(NEXT_LEVEL_TICS);
+                        self.restart_animations(random);
+                    }
+                }
+            }
+            Screen::NextLevel(tics) => {
+                *tics -= 1;
+                self.marked = *tics & 31 < 20;
+                if *tics == 0 || hurry {
+                    self.leave();
+                }
+            }
+            Screen::Leaving(tics) => {
+                *tics -= 1;
+                return *tics == 0;
+            }
+        }
+        false
+    }
+
+    fn leave(&mut self) {
+        self.screen = Screen::Leaving(LEAVING_TICS);
+        self.marked = true;
+    }
+
+    pub fn draw(&self, canvas: &mut Canvas) {
+        canvas.draw(0, 0, self.pictures.background);
+        for playing in &self.animations {
+            if let Some(frame) = playing.frame {
+                let (x, y) = playing.animation.at;
+                canvas.draw(x, y, playing.patches[frame]);
+            }
+        }
+        match &self.screen {
+            Screen::Statistics(statistics) => {
+                self.draw_finished(canvas);
+                match statistics.layout {
+                    Layout::Solo => self.draw_solo(canvas, statistics),
+                    Layout::Coop => self.draw_coop(canvas, statistics),
+                    Layout::Deathmatch => self.draw_deathmatch(canvas, statistics),
+                }
+            }
+            Screen::NextLevel(_) | Screen::Leaving(_) => self.draw_next_level(canvas),
+        }
+    }
+
+    /// "... finished". Level 33 of Doom II has no picture of its name, and no title.
+    fn draw_finished(&self, canvas: &mut Canvas) {
+        let last = self.level.last;
+        if self.episode.is_none() && last >= self.pictures.levels.len() {
+            return;
+        }
+        let name = self.pictures.levels[last];
+        draw_centered(canvas, TITLE_Y, name);
+        let y = second_line(canvas.wad, name);
+        draw_centered(canvas, y, self.pictures.finished);
+    }
+
+    fn draw_next_level(&self, canvas: &mut Canvas) {
+        let Wbstartstruct { last, next, .. } = self.level;
+        if let Some(at) = self.episode.and_then(|episode| LEVELS_AT.get(episode)) {
+            // After the secret level, only those before the next one are finished for sure.
+            let finished = if last == 8 { next } else { last + 1 };
+            for &at in &at[..finished] {
+                mark_level(canvas, at, &[self.pictures.splat]);
+            }
+            if self.level.didsecret {
+                mark_level(canvas, at[8], &[self.pictures.splat]);
+            }
+            if self.marked {
+                mark_level(canvas, at[next], &self.pictures.you_are_here);
+            }
+        }
+        // The first secret level of Doom II is not announced.
+        if self.episode.is_some() || next != 30 {
+            let name = self.pictures.levels[next];
+            draw_centered(canvas, TITLE_Y, self.pictures.entering);
+            let y = second_line(canvas.wad, name);
+            draw_centered(canvas, y, name);
+        }
+    }
+
+    fn draw_solo(&self, canvas: &mut Canvas, statistics: &Statistics) {
+        let pictures = &self.pictures;
+        let line_height = 3 * canvas.wad.patch_height(pictures.digits[0]) / 2;
+        let (left, mut y) = SOLO_AT;
+        let titles = [pictures.kills, pictures.items, pictures.solo_secret];
+        for (column, title) in titles.into_iter().enumerate() {
+            canvas.draw(left, y, title);
+            let percent = statistics.value(column, 0);
+            pictures.draw_percent(canvas, (SCREENWIDTH - left, y), percent);
+            y += line_height;
+        }
+        let (left, y) = SOLO_TIME_AT;
+        let middle = SCREENWIDTH / 2;
+        canvas.draw(left, y, pictures.time);
+        pictures.draw_time(canvas, (middle - left, y), statistics.value(3, 0));
+        // There are no par times for the fourth episode.
+        if self.episode.is_none_or(|episode| episode < 3) {
+            canvas.draw(middle + left, y, pictures.par);
+            pictures.draw_time(canvas, (SCREENWIDTH - left, y), statistics.value(3, 1));
+        }
+    }
+
+    fn draw_coop(&self, canvas: &mut Canvas, statistics: &Statistics) {
+        let pictures = &self.pictures;
+        let wad = canvas.wad;
+        let titles = [
+            pictures.kills,
+            pictures.items,
+            pictures.secret,
+            pictures.frags,
+        ];
+        let columns = statistics.columns.len();
+        let has_frags = columns == titles.len();
+        let left = 32 + wad.patch_width(pictures.live_face) / 2 + if has_frags { 0 } else { 32 };
+        let right_edge = |column: usize| left + (column as i32 + 1) * COOP_COLUMN_WIDTH;
+        for (column, &title) in titles[..columns].iter().enumerate() {
+            let x = right_edge(column) - wad.patch_width(title);
+            canvas.draw(x, COOP_Y, title);
+        }
+        let mut y = COOP_Y + wad.patch_height(pictures.kills);
+        let percent_width = wad.patch_width(pictures.percent);
+        for (row, player) in players(&self.level).enumerate() {
+            let x = left - wad.patch_width(pictures.players[player]);
+            canvas.draw(x, y, pictures.players[player]);
+            if player == self.level.pnum {
+                canvas.draw(x, y, pictures.live_face);
+            }
+            for column in 0..3 {
+                let at = (right_edge(column) - percent_width, y + 10);
+                pictures.draw_percent(canvas, at, statistics.value(column, row));
+            }
+            if has_frags && let Some(frags) = statistics.value(3, row) {
+                pictures.draw_number(canvas, (right_edge(3), y + 10), frags, None);
+            }
+            y += ROW_HEIGHT;
+        }
+    }
+
+    fn draw_deathmatch(&self, canvas: &mut Canvas, statistics: &Statistics) {
+        let pictures = &self.pictures;
+        let wad = canvas.wad;
+        let (left, top) = DEATHMATCH_AT;
+        let title_y = top - ROW_HEIGHT;
+        let x = TOTALS_X - wad.patch_width(pictures.total) / 2;
+        canvas.draw(x, title_y + 10, pictures.total);
+        canvas.draw(KILLERS_AT.0, KILLERS_AT.1, pictures.killers);
+        canvas.draw(VICTIMS_AT.0, VICTIMS_AT.1, pictures.victims);
+
+        let column_x = |player: usize| left + (player as i32 + 1) * DEATHMATCH_COLUMN_WIDTH;
+        let row_y = |player: usize| top + player as i32 * ROW_HEIGHT;
+        for player in players(&self.level) {
+            let patch = pictures.players[player];
+            let half = wad.patch_width(patch) / 2;
+            let (x, y) = (column_x(player) - half, row_y(player));
+            canvas.draw(x, title_y, patch);
+            canvas.draw(left - half, y, patch);
+            if player == self.level.pnum {
+                canvas.draw(x, title_y, pictures.dead_face);
+                canvas.draw(left - half, y, pictures.live_face);
+            }
+        }
+
+        let digit_width = wad.patch_width(pictures.digits[0]);
+        let mut counters = statistics.columns[0].counters.iter();
+        for killer in players(&self.level) {
+            let xs = players(&self.level).map(column_x).chain([TOTALS_X]);
+            for (x, counter) in xs.zip(&mut counters) {
+                let at = (x + digit_width, row_y(killer) + 10);
+                pictures.draw_number(canvas, at, counter.value.unwrap_or(0), Some(2));
+            }
+        }
+    }
+}
+
+/// Has a player just pressed fire or use?
+fn key_pressed(roster: &mut RosterState) -> bool {
+    let mut pressed = false;
+    for (player, in_game) in roster.players.iter_mut().zip(roster.playeringame) {
+        if in_game {
+            let attack = player.cmd.buttons & BT_ATTACK != 0;
+            let using = player.cmd.buttons & BT_USE != 0;
+            pressed |= attack && !player.attackdown || using && !player.usedown;
+            player.attackdown = attack;
+            player.usedown = using;
+        }
+    }
+    pressed
+}
+
+/// Starts the intermission for the level that is finished.
+pub fn start_intermission(g: &mut Overlay) {
+    let marked = g.ui.intermission.as_ref().is_some_and(|old| old.marked);
+    let level = &g.world.roster.wminfo;
+    let gamemode = g.doomstat.gamemode;
+    let new = Intermission::new(level, g.rules, gamemode, g.w_wad, g.m_random, marked);
+    g.ui.intermission = Some(new);
+}

@@ -30,7 +30,6 @@ use crate::savegame::save_game_file;
 use crate::st_stuff::draw_status_bar;
 use crate::v_video::{Canvas, draw_mouse_speed_box, draw_patch_direct, v_draw_patch};
 use crate::w_wad::{Wad, name8};
-use crate::wi_stuff::wi_drawer;
 pub fn process_events(g: &mut GameState) {
     if g.d_main.storedemo {
         return;
@@ -87,7 +86,13 @@ pub fn d_display(g: &mut GameState) {
             }
         }
         GameStateKind::Intermission => {
-            wi_drawer(&mut g.overlay());
+            if let Some(intermission) = &g.ui.intermission {
+                let mut canvas = Canvas {
+                    pixels: &mut g.i_video.video,
+                    wad: &g.w_wad,
+                };
+                intermission.draw(&mut canvas);
+            }
         }
         GameStateKind::Finale => {
             f_drawer(g);
