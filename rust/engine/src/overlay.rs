@@ -9,7 +9,7 @@ use crate::prelude::Box;
 use crate::r_data::Assets;
 use crate::s_sound::Cues;
 use crate::sim::{AsSim, Sim};
-use crate::v_video::{AsCanvas, Canvas, ScreenState};
+use crate::v_video::{AsCanvas, Canvas};
 use crate::w_wad::Wad;
 
 pub struct Overlay<'a> {
@@ -19,7 +19,6 @@ pub struct Overlay<'a> {
     pub doomstat: &'a mut DoomstatState,
     pub requests: &'a mut crate::requests::Requests,
     pub i_video: &'a mut VideoState,
-    pub v_video: &'a mut ScreenState,
     pub w_wad: &'a mut Wad,
     pub cues: &'a mut Cues,
     pub host: &'a mut Box<dyn crate::host::Host>,
@@ -37,7 +36,6 @@ impl GameState {
             doomstat: &mut self.doomstat,
             requests: &mut self.requests,
             i_video: &mut self.i_video,
-            v_video: &mut self.v_video,
             w_wad: &mut self.w_wad,
             cues: &mut self.cues,
             host: &mut self.host,

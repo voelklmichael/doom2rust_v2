@@ -7,6 +7,7 @@ use crate::game::GameState;
 use crate::hu_stuff::{dequeue_chat_char, hu_responder, hu_ticker};
 use crate::i_system::{i_error, i_quit};
 use crate::i_timer::get_time;
+use crate::m_cheat::type_cheat;
 use crate::m_controls::KEY_WEAPONS;
 use crate::m_misc::{m_write_file, temp_file};
 use crate::m_random::{clear_random, p_random};
@@ -22,7 +23,6 @@ use crate::rules::GameRules;
 use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::savegame::{self, save_game_file, temp_save_game_file};
 use crate::sim::AsSim;
-use crate::st_stuff::{st_responder, st_ticker};
 use crate::types::MobjRef;
 use crate::types::SubsectorRef;
 use crate::types::*;
@@ -434,8 +434,8 @@ pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
         if hu_responder(g, ev) {
             return true;
         }
-        if st_responder(g, ev) {
-            return true;
+        if let Event::KeyDown { typed, .. } = *ev {
+            type_cheat(g, typed);
         }
         if automap_responder(g, ev) {
             return true;
@@ -614,7 +614,8 @@ pub fn g_ticker(g: &mut GameState, commands: &[Ticcmd; MAXPLAYERS]) {
             if core::mem::take(&mut g.requests.stop_automap) && g.ui.automap.is_active() {
                 am_map::close(g);
             }
-            st_ticker(&mut g.overlay());
+            let random = g.m_random.random_2();
+            g.ui.status_bar.tick(&g.world, &g.rules, random);
             g.ui.automap.tick(&g.world);
             hu_ticker(&mut g.overlay());
         }

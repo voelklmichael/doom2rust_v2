@@ -1,11 +1,10 @@
 //! Automap: line/thing drawing, panning, zoom and marks (C: am_map.c).
 use crate::game::GameState;
-use crate::m_cheat::Cheat;
+use crate::m_cheat::{Cheat, type_cheat};
 use crate::m_controls::*;
 use crate::p_setup::Level;
 use crate::prelude::*;
 use crate::rules::GameRules;
-use crate::st_stuff::st_responder;
 use crate::types::*;
 use crate::v_video::Canvas;
 use crate::world::World;
@@ -556,7 +555,7 @@ pub fn close(g: &mut GameState) {
     automap.needs_close = false;
     // Vanilla fills the event that tells the status bar about it in the wrong order. What arrives is a
     // key press, which breaks off half-typed cheats.
-    st_responder(g, &Event::KeyDown { key: 0, typed: 0 });
+    type_cheat(g, 0);
 }
 
 /// On which side of a range a coordinate is.
