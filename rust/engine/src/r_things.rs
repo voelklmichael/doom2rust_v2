@@ -1,8 +1,7 @@
 //! Sprite and player-weapon rendering (C: r_things.c).
 use crate::prelude::*;
-use crate::r_draw::ColumnStyle;
-use crate::r_draw::r_column;
-use crate::r_draw::{CM_NULL, Src, src_bytes};
+use crate::r_data::{rd_i16, rd_i32};
+use crate::r_draw::{Column, ColumnStyle, Light, Src};
 use crate::r_plane::{CLIP_BOT, CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH, CLIP_TOP};
 use crate::r_segs::render_masked_seg_range;
 use crate::renderer::Scene;
@@ -19,90 +18,59 @@ pub fn new_vis_sprite(s: &mut Scene) -> usize {
     s.view.things.vissprite_p += 1;
     s.view.things.vissprite_p - 1
 }
-/// Draws the posts of the patch column starting at `col_ofs` in `src`; bytes outside the
-/// source read as 0xff (end of column).
-pub fn draw_masked_column(s: &mut Scene, src: Src, col_ofs: usize) {
-    let basetexturemid = s.view.draw.dc_texturemid;
-    let mut p = col_ofs;
+/// Draws a column with gaps, a post at a time: `column` starts at the first one, and its rows are
+/// those that can be seen. Bytes outside the source end the column.
+///
+/// A post is: the row it starts at, its length, a padding byte, the pixels, a padding byte.
+pub fn draw_masked_column(s: &mut Scene, column: Column, scale: Fixed) {
+    let screen_top = s.view.main.centeryfrac - column.texture_mid * scale;
+    let mut at = column.start;
     loop {
-        let (topdelta, length) = {
-            let d = src_bytes(s.lumps, &s.assets.textures, src);
-            (
-                d.get(p).copied().unwrap_or(0xff) as i32,
-                d.get(p.wrapping_add(1)).copied().unwrap_or(0) as i32,
-            )
+        let posts = column.source.pixels(s.lumps, &s.assets.textures);
+        let row = match posts.get(at) {
+            None | Some(0xff) => break,
+            Some(&row) => row as i32,
         };
-        if topdelta == 0xff {
-            break;
+        let length = posts.get(at + 1).copied().unwrap_or(0);
+        let top = screen_top + scale * row;
+        let bottom = top + scale * length as i32;
+        let post = Column {
+            top: ((top + FRACUNIT - Fixed(1)) >> FRACBITS).max(column.top),
+            bottom: ((bottom - Fixed(1)) >> FRACBITS).min(column.bottom),
+            start: at + 3,
+            texture_mid: column.texture_mid - Fixed::from_int(row),
+            ..column
+        };
+        if post.top <= post.bottom {
+            s.draw_column(post);
         }
-        let topscreen = s
-            .view
-            .things
-            .sprtopscreen
-            .wrapping_add(s.view.things.spryscale.wrapping_mul(topdelta));
-        let bottomscreen = topscreen.wrapping_add(s.view.things.spryscale.wrapping_mul(length));
-        s.view.draw.dc_yl = (topscreen + FRACUNIT - Fixed(1)) >> FRACBITS;
-        s.view.draw.dc_yh = (bottomscreen - Fixed(1)) >> FRACBITS;
-        let x = s.view.draw.dc_x as isize;
-        if s.view.draw.dc_yh >= s.view.plane.clipmem[(s.view.things.mfloorclip + x) as usize] as i32
-        {
-            s.view.draw.dc_yh =
-                s.view.plane.clipmem[(s.view.things.mfloorclip + x) as usize] as i32 - 1;
-        }
-        if s.view.draw.dc_yl
-            <= s.view.plane.clipmem[(s.view.things.mceilingclip + x) as usize] as i32
-        {
-            s.view.draw.dc_yl =
-                s.view.plane.clipmem[(s.view.things.mceilingclip + x) as usize] as i32 + 1;
-        }
-        if s.view.draw.dc_yl <= s.view.draw.dc_yh {
-            s.view.draw.dc_source = src;
-            s.view.draw.dc_source_ofs = p.wrapping_add(3);
-            s.view.draw.dc_texturemid = basetexturemid - Fixed(topdelta << FRACBITS);
-            r_column(s);
-        }
-        p = p.wrapping_add(length as usize).wrapping_add(4);
+        at += length as usize + 4;
     }
-    s.view.draw.dc_texturemid = basetexturemid;
 }
 pub fn draw_vis_sprite(s: &mut Scene, vis: Vissprite) {
     let lump = vis.patch + s.assets.firstspritelump;
-    s.view.draw.dc_colormap = vis.colormap;
-    if s.view.draw.dc_colormap == CM_NULL {
-        s.view.main.column_style = ColumnStyle::Fuzz;
-    } else if vis.mobjflags.intersects(MobjFlags::TRANSLATION) {
-        s.view.main.column_style = ColumnStyle::Translated;
-        s.view.draw.dc_translation = (((vis.mobjflags.bits() & MobjFlags::TRANSLATION.bits())
-            >> (MF_TRANSSHIFT - 8)) as isize
-            - 256) as usize;
-    }
-    s.view.draw.dc_iscale = Fixed(vis.xiscale.wrapping_abs() >> s.view.main.detailshift);
-    s.view.draw.dc_texturemid = vis.texturemid;
+    let patch = &s.lumps[lump].data;
+    let width = rd_i16(patch, 0) as i32;
     let mut frac = vis.startfrac;
-    s.view.things.spryscale = vis.scale;
-    s.view.things.sprtopscreen =
-        s.view.main.centeryfrac - (s.view.draw.dc_texturemid * s.view.things.spryscale);
-    s.view.draw.dc_x = vis.x1;
-    while s.view.draw.dc_x <= vis.x2 {
+    for x in vis.x1..=vis.x2 {
         let texturecolumn = frac >> FRACBITS;
-        let (width, colofs) = {
-            let d = &s.lumps[lump].data;
-            (
-                crate::r_data::rd_i16(d, 0) as i32,
-                crate::r_data::rd_i32(
-                    d,
-                    8usize.wrapping_add((texturecolumn as isize as usize).wrapping_mul(4)),
-                ) as usize,
-            )
-        };
-        if texturecolumn < Fixed(0).0 || texturecolumn >= Fixed(width).0 {
+        if !(0..width).contains(&texturecolumn) {
             panic!("R_DrawSpriteRange: bad texturecolumn");
         }
-        draw_masked_column(s, Src::Lump(lump), colofs);
-        s.view.draw.dc_x += 1;
+        let clip = |array: isize| s.view.plane.clipmem[(array + x as isize) as usize] as i32;
+        let column = Column {
+            x,
+            top: clip(s.view.things.mceilingclip) + 1,
+            bottom: clip(s.view.things.mfloorclip) - 1,
+            source: Src::Lump(lump),
+            start: rd_i32(patch, 8 + 4 * texturecolumn as usize) as usize,
+            texture_mid: vis.texturemid,
+            step: vis.xiscale.wrapping_abs().sar(s.view.main.detailshift),
+            style: vis.style,
+        };
+        draw_masked_column(s, column, vis.scale);
         frac += vis.xiscale;
     }
-    s.view.main.column_style = ColumnStyle::Normal;
 }
 pub fn project_sprite(s: &mut Scene, thing_ref: MobjRef) {
     let thing = s.thinkers[thing_ref];
@@ -150,7 +118,6 @@ pub fn project_sprite(s: &mut Scene, thing_ref: MobjRef) {
         return;
     }
     let vis: usize = new_vis_sprite(s);
-    s.view.things.vissprites[vis].mobjflags = thing.flags;
     s.view.things.vissprites[vis].scale = xscale << s.view.main.detailshift;
     s.view.things.vissprites[vis].gx = thing.x;
     s.view.things.vissprites[vis].gy = thing.y;
@@ -177,18 +144,20 @@ pub fn project_sprite(s: &mut Scene, thing_ref: MobjRef) {
             s.view.things.vissprites[vis].xiscale * (s.view.things.vissprites[vis].x1 - x1);
     }
     s.view.things.vissprites[vis].patch = lump;
-    if thing.flags.intersects(MobjFlags::SHADOW) {
-        s.view.things.vissprites[vis].colormap = CM_NULL;
-    } else if s.view.main.fixedcolormap != CM_NULL {
-        s.view.things.vissprites[vis].colormap = s.view.main.fixedcolormap;
-    } else if thing.frame & crate::info::BRIGHT != 0 {
-        s.view.things.vissprites[vis].colormap = 0;
+    s.view.things.vissprites[vis].style = if thing.has(MobjFlags::SHADOW) {
+        ColumnStyle::Fuzz
     } else {
-        let mut index: i32 = xscale >> (LIGHTSCALESHIFT - s.view.main.detailshift);
-        if index >= MAXLIGHTSCALE {
-            index = MAXLIGHTSCALE - 1;
+        let light = s.view.main.fixed_light.unwrap_or_else(|| {
+            if thing.frame & crate::info::BRIGHT != 0 {
+                return Light::FULL;
+            }
+            let index = xscale >> (LIGHTSCALESHIFT - s.view.main.detailshift);
+            s.view.things.spritelights[index.min(MAXLIGHTSCALE - 1) as usize]
+        });
+        match (thing.flags & MobjFlags::TRANSLATION).bits() >> MF_TRANSSHIFT {
+            0 => ColumnStyle::Lit(light),
+            player => ColumnStyle::Suit(light, SUIT_COLORS[player as usize - 1]),
         }
-        s.view.things.vissprites[vis].colormap = s.view.things.spritelights[index as usize];
     };
 }
 pub fn add_sprites(s: &mut Scene, sec: SectorRef) {
@@ -218,8 +187,7 @@ pub fn draw_p_sprite(s: &mut Scene, psp: Pspdef, state: &State) {
         xiscale: Fixed(0),
         texturemid: Fixed(0),
         patch: 0,
-        colormap: CM_NULL,
-        mobjflags: MobjFlags::empty(),
+        style: ColumnStyle::Fuzz,
     };
     let sprframe = s.assets.sprite_frame(state.sprite, state.frame);
     let lump = sprframe.lump[0];
@@ -236,7 +204,6 @@ pub fn draw_p_sprite(s: &mut Scene, psp: Pspdef, state: &State) {
     if x2 < 0 {
         return;
     }
-    vis.mobjflags = MobjFlags::empty();
     vis.texturemid = Fixed(BASEYCENTER << FRACBITS) + FRACUNIT / 2 - (psp.sy - picture.top_offset);
     vis.x1 = if x1 < 0 { 0 } else { x1 };
     vis.x2 = if x2 >= s.view.draw.viewwidth {
@@ -256,15 +223,17 @@ pub fn draw_p_sprite(s: &mut Scene, psp: Pspdef, state: &State) {
         vis.startfrac += vis.xiscale * (vis.x1 - x1);
     }
     vis.patch = lump;
-    if s.roster.players[s.view.main.viewplayer].shows_power(PowerType::Invisibility) {
-        vis.colormap = CM_NULL;
-    } else if s.view.main.fixedcolormap != CM_NULL {
-        vis.colormap = s.view.main.fixedcolormap;
-    } else if state.frame & crate::info::BRIGHT != 0 {
-        vis.colormap = 0;
+    let player = &s.roster.players[s.view.main.viewplayer];
+    vis.style = if player.shows_power(PowerType::Invisibility) {
+        ColumnStyle::Fuzz
     } else {
-        vis.colormap = s.view.things.spritelights[(MAXLIGHTSCALE - 1) as usize];
-    }
+        ColumnStyle::Lit(s.view.main.fixed_light.unwrap_or_else(|| {
+            if state.frame & crate::info::BRIGHT != 0 {
+                return Light::FULL;
+            }
+            s.view.things.spritelights[(MAXLIGHTSCALE - 1) as usize]
+        }))
+    };
     draw_vis_sprite(s, vis);
 }
 pub fn draw_player_sprites(s: &mut Scene) {
@@ -421,13 +390,11 @@ pub fn draw_masked(s: &mut Scene) {
 pub struct SpriteState {
     pub pspritescale: Fixed,
     pub pspriteiscale: Fixed,
-    pub spritelights: [usize; 48],
+    pub spritelights: [Light; 48],
     pub vissprites: [Vissprite; 129],
     pub vissprite_p: usize,
     pub mfloorclip: isize,
     pub mceilingclip: isize,
-    pub spryscale: Fixed,
-    pub sprtopscreen: Fixed,
     pub vsprsorted: Vec<usize>,
 }
 impl SpriteState {
@@ -435,7 +402,7 @@ impl SpriteState {
         Self {
             pspritescale: Fixed(0),
             pspriteiscale: Fixed(0),
-            spritelights: [0; 48],
+            spritelights: [Light::FULL; 48],
             vissprites: [Vissprite {
                 x1: 0,
                 x2: 0,
@@ -448,14 +415,11 @@ impl SpriteState {
                 xiscale: Fixed(0),
                 texturemid: Fixed(0),
                 patch: 0,
-                colormap: CM_NULL,
-                mobjflags: MobjFlags::empty(),
+                style: ColumnStyle::Fuzz,
             }; 129],
             vissprite_p: 0,
             mfloorclip: CLIP_NULL,
             mceilingclip: CLIP_NULL,
-            spryscale: Fixed(0),
-            sprtopscreen: Fixed(0),
             vsprsorted: Vec::new(),
         }
     }
@@ -474,9 +438,10 @@ pub struct Vissprite {
     pub xiscale: Fixed,
     pub texturemid: Fixed,
     pub patch: usize,
-    pub colormap: usize,
-    pub mobjflags: MobjFlags,
+    pub style: ColumnStyle,
 }
+/// The first colors of the suits of the second to the fourth player: gray, brown and red.
+const SUIT_COLORS: [u8; 3] = [0x60, 0x40, 0x20];
 pub const MAXVISSPRITES: usize = 128;
 pub const MINZ: Fixed = Fixed::from_int(4);
 pub const BASEYCENTER: i32 = 100;

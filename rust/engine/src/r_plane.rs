@@ -1,7 +1,5 @@
 //! Floor/ceiling visplane rendering (C: r_plane.c).
-use crate::r_draw::CM_NULL;
-use crate::r_draw::r_column;
-use crate::r_draw::r_span;
+use crate::r_draw::{Column, ColumnStyle, Light, Span};
 use crate::renderer::Scene;
 use crate::types::*;
 pub fn map_plane(s: &mut Scene, y: i32, x1: i32, x2: i32) {
@@ -16,13 +14,9 @@ pub fn map_plane(s: &mut Scene, y: i32, x1: i32, x2: i32) {
             s.view.plane.planeheight * s.view.plane.yslope[y as usize];
         distance = s.view.plane.cacheddistance[y as usize];
         s.view.plane.cachedxstep[y as usize] = distance * s.view.plane.basexscale;
-        s.view.draw.ds_xstep = s.view.plane.cachedxstep[y as usize];
         s.view.plane.cachedystep[y as usize] = distance * s.view.plane.baseyscale;
-        s.view.draw.ds_ystep = s.view.plane.cachedystep[y as usize];
     } else {
         distance = s.view.plane.cacheddistance[y as usize];
-        s.view.draw.ds_xstep = s.view.plane.cachedxstep[y as usize];
-        s.view.draw.ds_ystep = s.view.plane.cachedystep[y as usize];
     }
     let length: Fixed = distance * s.view.plane.distscale[x1 as usize];
     let angle: Angle = s
@@ -30,21 +24,25 @@ pub fn map_plane(s: &mut Scene, y: i32, x1: i32, x2: i32) {
         .main
         .viewangle
         .wrapping_add(s.view.main.xtoviewangle[x1 as usize]);
-    s.view.draw.ds_xfrac = s.view.main.viewx + (angle.cos() * length);
-    s.view.draw.ds_yfrac = -s.view.main.viewy - (angle.sin() * length);
-    if s.view.main.fixedcolormap != CM_NULL {
-        s.view.draw.ds_colormap = s.view.main.fixedcolormap;
-    } else {
-        let mut index: u32 = (distance >> LIGHTZSHIFT) as u32;
-        if index >= MAXLIGHTZ as u32 {
-            index = (MAXLIGHTZ - 1) as u32;
-        }
-        s.view.draw.ds_colormap = s.view.plane.planezlight[index as usize];
-    }
-    s.view.draw.ds_y = y;
-    s.view.draw.ds_x1 = x1;
-    s.view.draw.ds_x2 = x2;
-    r_span(s);
+    let light = s.view.main.fixed_light.unwrap_or_else(|| {
+        let index = (distance >> LIGHTZSHIFT) as u32;
+        s.view.plane.planezlight[index.min(MAXLIGHTZ as u32 - 1) as usize]
+    });
+    s.draw_span(&Span {
+        y,
+        x1,
+        x2,
+        flat: s.view.plane.flat,
+        start: (
+            s.view.main.viewx + angle.cos() * length,
+            -s.view.main.viewy - angle.sin() * length,
+        ),
+        step: (
+            s.view.plane.cachedxstep[y as usize],
+            s.view.plane.cachedystep[y as usize],
+        ),
+        light,
+    });
 }
 pub fn clear_planes(s: &mut Scene) {
     for i in 0..s.view.draw.viewwidth {
@@ -175,28 +173,36 @@ pub fn draw_planes(s: &mut Scene) {
             continue;
         }
         if picnum == s.assets.sky_flat {
-            s.view.draw.dc_iscale = Fixed(s.view.things.pspriteiscale >> s.view.main.detailshift);
-            s.view.draw.dc_colormap = 0;
-            s.view.draw.dc_texturemid = Fixed(s.view.sky.skytexturemid);
+            let plane = s.view.plane.visplanes[pli];
             for x in minx..=maxx {
-                s.view.draw.dc_yl = s.view.plane.visplanes[pli].top[(x + 1) as usize] as i32;
-                s.view.draw.dc_yh = s.view.plane.visplanes[pli].bottom[(x + 1) as usize] as i32;
-                if s.view.draw.dc_yl <= s.view.draw.dc_yh {
-                    let angle = (s
-                        .view
-                        .main
-                        .viewangle
-                        .wrapping_add(s.view.main.xtoviewangle[x as usize])
-                        >> ANGLETOSKYSHIFT) as i32;
-                    s.view.draw.dc_x = x;
-                    (s.view.draw.dc_source, s.view.draw.dc_source_ofs) =
-                        s.assets
-                            .texture_column(s.lumps, s.view.sky.skytexture, angle);
-                    r_column(s);
+                let (top, bottom) = (plane.top[(x + 1) as usize], plane.bottom[(x + 1) as usize]);
+                if top > bottom {
+                    continue;
                 }
+                let angle = s
+                    .view
+                    .main
+                    .viewangle
+                    .wrapping_add(s.view.main.xtoviewangle[x as usize]);
+                let (source, start) = s.assets.texture_column(
+                    s.lumps,
+                    s.view.sky.skytexture,
+                    (angle >> ANGLETOSKYSHIFT) as i32,
+                );
+                s.draw_column(Column {
+                    x,
+                    top: top as i32,
+                    bottom: bottom as i32,
+                    source,
+                    start,
+                    texture_mid: Fixed(s.view.sky.skytexturemid),
+                    step: Fixed(s.view.things.pspriteiscale >> s.view.main.detailshift),
+                    // the sky ignores even the light of invulnerability, as in vanilla
+                    style: ColumnStyle::Lit(Light::FULL),
+                });
             }
         } else {
-            s.view.draw.ds_source = s.assets.flat_lump(picnum);
+            s.view.plane.flat = s.assets.flat_lump(picnum);
             s.view.plane.planeheight =
                 (s.view.plane.visplanes[pli].height - s.view.main.viewz).wrapping_abs();
             let mut light =
@@ -276,7 +282,9 @@ pub struct PlaneState {
     pub floorclip: [i16; 320],
     pub ceilingclip: [i16; 320],
     pub spanstart: [i32; 200],
-    pub planezlight: [usize; 128],
+    /// The lump of the flat of the plane being drawn.
+    pub flat: usize,
+    pub planezlight: [Light; 128],
     pub planeheight: Fixed,
     pub yslope: [Fixed; 200],
     pub distscale: [Fixed; 320],
@@ -299,7 +307,8 @@ impl PlaneState {
             floorclip: [0; 320],
             ceilingclip: [0; 320],
             spanstart: [0; 200],
-            planezlight: [0; 128],
+            flat: 0,
+            planezlight: [Light::FULL; 128],
             planeheight: Fixed(0),
             yslope: [Fixed(0); 200],
             distscale: [Fixed(0); 320],

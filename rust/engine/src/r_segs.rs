@@ -1,7 +1,6 @@
 //! Wall segment rendering (C: r_segs.c).
 use crate::p_setup::Side;
-use crate::r_draw::CM_NULL;
-use crate::r_draw::r_column;
+use crate::r_draw::{Column, ColumnStyle, Light};
 use crate::r_main::scale_from_global_angle;
 use crate::r_plane::{CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH, check_plane};
 use crate::r_things::draw_masked_column;
@@ -13,7 +12,10 @@ use crate::types::{
     LIGHTSEGSHIFT, MAXDRAWSEGS, MAXLIGHTSCALE, SIL_BOTTOM, SIL_TOP, SectorRef,
 };
 /// Wall light table for a segment in a sector of this light level.
-fn wall_lights(s: &Scene, curline: SegRef, lightlevel: i32) -> [usize; 48] {
+fn wall_lights(s: &Scene, curline: SegRef, lightlevel: i32) -> [Light; 48] {
+    if let Some(light) = s.view.main.fixed_light {
+        return [light; 48];
+    }
     let mut lightnum = (lightlevel >> LIGHTSEGSHIFT) + s.view.main.extralight;
     let seg = &s.level[curline];
     let (v1, v2) = (&s.level[seg.v1], &s.level[seg.v2]);
@@ -49,40 +51,36 @@ pub fn render_masked_seg_range(s: &mut Scene, ds: usize, x1: i32, x2: i32) {
     let texnum = s.assets.texturetranslation[side.midtexture];
     let lights = wall_lights(s, drawseg.curline, lightlevel);
     let masked_col = drawseg.maskedtexturecol;
-    s.view.things.spryscale = drawseg.scale1 + (x1 - drawseg.x1) * drawseg.scalestep;
-    s.view.things.mfloorclip = drawseg.sprbottomclip;
-    s.view.things.mceilingclip = drawseg.sprtopclip;
+    let mut scale = drawseg.scale1 + (x1 - drawseg.x1) * drawseg.scalestep;
 
     let pegged_bottom = s.level[linedef].flags.intersects(LineFlags::DONTPEGBOTTOM);
-    s.view.draw.dc_texturemid = if pegged_bottom {
+    let texture_mid = if pegged_bottom {
         front_floor.max(back_floor) + s.assets.textures[texnum].height - s.view.main.viewz
     } else {
         front_ceiling.min(back_ceiling) - s.view.main.viewz
     };
-    s.view.draw.dc_texturemid += side.rowoffset;
-    if s.view.main.fixedcolormap != CM_NULL {
-        s.view.draw.dc_colormap = s.view.main.fixedcolormap;
-    }
     for x in x1..=x2 {
-        s.view.draw.dc_x = x;
-        let clip = (masked_col + x as isize) as usize;
-        if s.view.plane.clipmem[clip] as i32 != SHRT_MAX {
-            if s.view.main.fixedcolormap == CM_NULL {
-                let index = (s.view.things.spryscale >> LIGHTSCALESHIFT) as u32;
-                s.view.draw.dc_colormap = lights[index.min(MAXLIGHTSCALE as u32 - 1) as usize];
-            }
-            s.view.things.sprtopscreen =
-                s.view.main.centeryfrac - (s.view.draw.dc_texturemid * s.view.things.spryscale);
-            s.view.draw.dc_iscale =
-                Fixed((0xffffffff_u32.wrapping_div(s.view.things.spryscale.0 as u32)) as i32);
-            let column = s.view.plane.clipmem[clip] as i32;
-            let (csrc, cofs) = s.assets.texture_column(s.lumps, texnum, column);
-            // the column header sits 3 bytes before the data (vanilla: pointer arithmetic)
-            draw_masked_column(s, csrc, cofs.wrapping_sub(3));
-            s.view.plane.clipmem[clip] = SHRT_MAX as i16;
+        let clip = |array: isize| (array + x as isize) as usize;
+        let column = s.view.plane.clipmem[clip(masked_col)] as i32;
+        if column != SHRT_MAX {
+            let index = (scale >> LIGHTSCALESHIFT) as u32;
+            let (source, start) = s.assets.texture_column(s.lumps, texnum, column);
+            let column = Column {
+                x,
+                top: s.view.plane.clipmem[clip(drawseg.sprtopclip)] as i32 + 1,
+                bottom: s.view.plane.clipmem[clip(drawseg.sprbottomclip)] as i32 - 1,
+                source,
+                // the header of the post is in front of the pixels
+                start: start.wrapping_sub(3),
+                texture_mid: texture_mid + side.rowoffset,
+                step: Fixed((0xffffffff_u32.wrapping_div(scale.0 as u32)) as i32),
+                style: ColumnStyle::Lit(lights[index.min(MAXLIGHTSCALE as u32 - 1) as usize]),
+            };
+            draw_masked_column(s, column, scale);
+            s.view.plane.clipmem[clip(masked_col)] = SHRT_MAX as i16;
         }
         // the scale steps even over columns already drawn
-        s.view.things.spryscale += drawseg.scalestep;
+        scale += drawseg.scalestep;
     }
 }
 
@@ -116,23 +114,39 @@ struct Wall {
     top_step: Fixed,
     bottom_frac: Fixed,
     bottom_step: Fixed,
-    lights: [usize; 48],
+    lights: [Light; 48],
+}
+
+/// What the columns of all textures of a wall have in common at one `x`.
+#[derive(Clone, Copy)]
+struct Stripe {
+    x: i32,
+    texture_column: i32,
+    step: Fixed,
+    light: Light,
 }
 
 fn draw_wall_column(
     s: &mut Scene,
+    stripe: Stripe,
     texture: usize,
-    column: i32,
-    yl: i32,
-    yh: i32,
-    texturemid: Fixed,
+    texture_mid: Fixed,
+    top: i32,
+    bottom: i32,
 ) {
-    s.view.draw.dc_yl = yl;
-    s.view.draw.dc_yh = yh;
-    s.view.draw.dc_texturemid = texturemid;
-    (s.view.draw.dc_source, s.view.draw.dc_source_ofs) =
-        s.assets.texture_column(s.lumps, texture, column);
-    r_column(s);
+    let (source, start) = s
+        .assets
+        .texture_column(s.lumps, texture, stripe.texture_column);
+    s.draw_column(Column {
+        x: stripe.x,
+        top,
+        bottom,
+        source,
+        start,
+        texture_mid,
+        step: stripe.step,
+        style: ColumnStyle::Lit(stripe.light),
+    });
 }
 
 fn set_plane_column(s: &mut Scene, plane: usize, x: i32, top: i32, bottom: i32) {
@@ -159,7 +173,12 @@ fn render_seg_loop(s: &mut Scene, wall: &mut Wall) {
             set_plane_column(s, plane, wall.x, (yh + 1).max(ceiling + 1), floor - 1);
         }
 
-        let mut column = 0;
+        let mut stripe = Stripe {
+            x: wall.x,
+            texture_column: 0,
+            step: Fixed(0),
+            light: Light::FULL,
+        };
         if wall.textured {
             let angle = wall
                 .center_angle
@@ -172,16 +191,14 @@ fn render_seg_loop(s: &mut Scene, wall: &mut Wall) {
             } else {
                 crate::tables::FINESINE[angle - crate::tables::FINETANGENT.len()]
             };
-            column = (wall.offset - (Fixed(tan.0) * wall.distance)) >> FRACBITS;
+            stripe.texture_column = (wall.offset - (Fixed(tan.0) * wall.distance)) >> FRACBITS;
             let index = (wall.scale >> LIGHTSCALESHIFT) as u32;
-            s.view.draw.dc_colormap = wall.lights[index.min(MAXLIGHTSCALE as u32 - 1) as usize];
-            s.view.draw.dc_x = wall.x;
-            s.view.draw.dc_iscale =
-                Fixed((0xffffffff_u32.wrapping_div(wall.scale.0 as u32)) as i32);
+            stripe.light = wall.lights[index.min(MAXLIGHTSCALE as u32 - 1) as usize];
+            stripe.step = Fixed((0xffffffff_u32.wrapping_div(wall.scale.0 as u32)) as i32);
         }
 
         if wall.mid_texture != 0 {
-            draw_wall_column(s, wall.mid_texture, column, yl, yh, wall.mid_texturemid);
+            draw_wall_column(s, stripe, wall.mid_texture, wall.mid_texturemid, yl, yh);
             s.view.plane.ceilingclip[x] = s.view.draw.viewheight as i16;
             s.view.plane.floorclip[x] = -1;
         } else {
@@ -189,7 +206,7 @@ fn render_seg_loop(s: &mut Scene, wall: &mut Wall) {
                 let mid = (wall.pix_high >> HEIGHTBITS).min(s.view.plane.floorclip[x] as i32 - 1);
                 wall.pix_high += wall.pix_high_step;
                 if mid >= yl {
-                    draw_wall_column(s, wall.top_texture, column, yl, mid, wall.top_texturemid);
+                    draw_wall_column(s, stripe, wall.top_texture, wall.top_texturemid, yl, mid);
                     s.view.plane.ceilingclip[x] = mid as i16;
                 } else {
                     s.view.plane.ceilingclip[x] = (yl - 1) as i16;
@@ -204,11 +221,11 @@ fn render_seg_loop(s: &mut Scene, wall: &mut Wall) {
                 if mid <= yh {
                     draw_wall_column(
                         s,
+                        stripe,
                         wall.bottom_texture,
-                        column,
+                        wall.bottom_texturemid,
                         mid,
                         yh,
-                        wall.bottom_texturemid,
                     );
                     s.view.plane.floorclip[x] = mid as i16;
                 } else {
@@ -218,7 +235,8 @@ fn render_seg_loop(s: &mut Scene, wall: &mut Wall) {
                 s.view.plane.floorclip[x] = (yh + 1) as i16;
             }
             if let Some(masked_col) = wall.masked_col {
-                s.view.plane.clipmem[(masked_col + wall.x as isize) as usize] = column as i16;
+                s.view.plane.clipmem[(masked_col + wall.x as isize) as usize] =
+                    stripe.texture_column as i16;
             }
         }
         wall.scale += wall.scale_step;
@@ -382,13 +400,11 @@ fn align_texture(
     wall.center_angle = ANG90
         .wrapping_add(s.view.main.viewangle)
         .wrapping_sub(normalangle);
-    if s.view.main.fixedcolormap == CM_NULL {
-        wall.lights = wall_lights(
-            s,
-            s.view.bsp.curline,
-            s.level[s.view.bsp.frontsector].lightlevel,
-        );
-    }
+    wall.lights = wall_lights(
+        s,
+        s.view.bsp.curline,
+        s.level[s.view.bsp.frontsector].lightlevel,
+    );
 }
 
 /// Where the top and bottom of the wall and of its opening are on screen, per column.
@@ -520,7 +536,7 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
         top_step: Fixed(0),
         bottom_frac: Fixed(0),
         bottom_step: Fixed(0),
-        lights: s.view.main.scalelightfixed,
+        lights: [Light::FULL; 48],
     };
 
     let viewz = s.view.main.viewz;
