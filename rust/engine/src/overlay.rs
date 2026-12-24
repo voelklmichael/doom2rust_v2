@@ -1,4 +1,4 @@
-//! What the UI layers (status bar, HUD, automap, intermission, finale, wipe) work on: no
+//! What the UI layers (status bar, HUD, automap, intermission) work on: no
 //! renderer, demo, input or game flow state.
 use crate::doomstat::DoomstatState;
 use crate::game::GameState;
