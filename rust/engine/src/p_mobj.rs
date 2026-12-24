@@ -15,7 +15,7 @@ use crate::types::*;
 
 use crate::game::GameState;
 use crate::p_tick::{add_thinker, new_mobj};
-use crate::r_main::{point_in_subsector, point_to_angle2};
+use crate::r_main::point_to_angle2;
 use crate::s_sound::{s_start_sound, s_stop_sound, SoundOrigin};
 use crate::st_stuff::st_start;
 pub fn set_mobj_state(g: &mut Sim, mobj: MobjRef, mut state: StateId) -> bool {
@@ -287,7 +287,7 @@ pub fn nightmare_respawn(g: &mut Sim, mobj: MobjRef) {
         MobjKind::Tfog,
     );
     s_start_sound(g, SoundOrigin::Mobj(mo), SFX_TELEPT);
-    let ss: SubsectorRef = point_in_subsector(&g.world.level, x, y);
+    let ss: SubsectorRef = g.world.level.point_in_subsector(x, y);
     mo = spawn_mobj(
         g,
         x,
@@ -437,7 +437,7 @@ pub fn respawn_specials(g: &mut Sim) {
     let mthing: Mapthing = g.world.respawn.itemrespawnque[g.world.respawn.iquetail as usize];
     let x: Fixed = Fixed::from_map(mthing.x);
     let y: Fixed = Fixed::from_map(mthing.y);
-    let ss: SubsectorRef = point_in_subsector(&g.world.level, x, y);
+    let ss: SubsectorRef = g.world.level.point_in_subsector(x, y);
     let mut mo: MobjRef = spawn_mobj(
         g,
         x,

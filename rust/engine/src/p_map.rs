@@ -2,8 +2,8 @@
 use crate::m_random::p_random;
 use crate::p_inter::{damage_mobj, touch_special_thing};
 use crate::p_maputl::{
-    aprox_distance, block_lines_iterator, block_things_iterator, box_on_line_side, line_opening,
-    path_traverse, point_on_line_side, set_thing_position, unset_thing_position,
+    aprox_distance, block_lines_iterator, block_things_iterator, path_traverse, set_thing_position,
+    unset_thing_position,
 };
 use crate::p_mobj::{
     remove_mobj, set_mobj_state, spawn_blood, spawn_mobj, spawn_puff, subst_null_mobj,
@@ -17,7 +17,7 @@ use crate::types::*;
 use crate::p_sight::check_sight;
 use crate::p_spec::{cross_special_line, shoot_special_line};
 use crate::p_switch::use_special_line;
-use crate::r_main::{point_in_subsector, point_to_angle2};
+use crate::r_main::point_to_angle2;
 use crate::s_sound::{s_start_sound, SoundOrigin};
 /// A position check: the box tested, and what was found there.
 pub struct Clip {
@@ -46,7 +46,7 @@ impl Clip {
         bbox[BOXBOTTOM] = y - radius;
         bbox[BOXRIGHT] = x + radius;
         bbox[BOXLEFT] = x - radius;
-        let subsector: SubsectorRef = point_in_subsector(&g.world.level, x, y);
+        let subsector: SubsectorRef = g.world.level.point_in_subsector(x, y);
         let sector = subsector.get(&g.world.level).sector.get(&g.world.level);
         let (floorz, ceilingz) = (sector.floorheight, sector.ceilingheight);
         g.world.level.validcount += 1;
@@ -124,7 +124,7 @@ fn check_line(g: &mut Sim, clip: &mut Clip, ld: LineRef) -> bool {
     {
         return true;
     }
-    if box_on_line_side(&g.world.level, &clip.bbox, ld) != -1 {
+    if g.world.level.box_on_line_side(&clip.bbox, ld) != -1 {
         return true;
     }
     if ld.get(&g.world.level).backsector.is_none() {
@@ -140,7 +140,7 @@ fn check_line(g: &mut Sim, clip: &mut Clip, ld: LineRef) -> bool {
             return false;
         }
     }
-    let open = line_opening(&g.world.level, &mut g.world.traversal, ld);
+    let open = g.world.level.line_opening(&mut g.world.traversal, ld);
     if open.top < clip.ceilingz {
         clip.ceilingz = open.top;
         clip.ceilingline = ld;
@@ -353,13 +353,12 @@ pub fn try_move(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> Move {
         while clip.numspechit != 0 && g.world.movement.teleports == teleports {
             clip.numspechit -= 1;
             let ld: LineRef = clip.spechit[clip.numspechit as usize];
-            let side: i32 = point_on_line_side(
-                &g.world.level,
+            let side: i32 = g.world.level.point_on_line_side(
                 g.world.thinkers.mobj(thing).x,
                 g.world.thinkers.mobj(thing).y,
                 ld,
             );
-            let oldside: i32 = point_on_line_side(&g.world.level, oldx, oldy, ld);
+            let oldside: i32 = g.world.level.point_on_line_side(oldx, oldy, ld);
             if side != oldside && ld.get(&g.world.level).special != 0 {
                 cross_special_line(g, ld.0 as i32, oldside, thing);
             }
@@ -410,8 +409,7 @@ impl SlideMove {
             self.move_x = Fixed(0);
             return;
         }
-        let side: i32 = point_on_line_side(
-            &g.world.level,
+        let side: i32 = g.world.level.point_on_line_side(
             g.world.thinkers.mobj(self.mo).x,
             g.world.thinkers.mobj(self.mo).y,
             ld,
@@ -442,8 +440,7 @@ impl SlideMove {
         }
         let li: LineRef = in_0.d.line;
         if li.get(&g.world.level).flags & ML_TWOSIDED == 0 {
-            if point_on_line_side(
-                &g.world.level,
+            if g.world.level.point_on_line_side(
                 g.world.thinkers.mobj(self.mo).x,
                 g.world.thinkers.mobj(self.mo).y,
                 li,
@@ -452,7 +449,7 @@ impl SlideMove {
                 return true;
             }
         } else {
-            let open = line_opening(&g.world.level, &mut g.world.traversal, li);
+            let open = g.world.level.line_opening(&mut g.world.traversal, li);
             if (open.range >= g.world.thinkers.mobj(self.mo).height)
                 && (open.top - g.world.thinkers.mobj(self.mo).z
                     >= g.world.thinkers.mobj(self.mo).height)
@@ -609,7 +606,7 @@ impl Aim {
             if li.get(&g.world.level).flags & ML_TWOSIDED == 0 {
                 return false;
             }
-            let open = line_opening(&g.world.level, &mut g.world.traversal, li);
+            let open = g.world.level.line_opening(&mut g.world.traversal, li);
             if open.bottom >= open.top {
                 return false;
             }
@@ -675,7 +672,7 @@ impl Shot {
 
     /// Whether the shot hits the edge of line `li`, `frac` along it.
     fn blocked_by(&self, g: &mut Sim, li: LineRef, frac: Fixed) -> bool {
-        let open = line_opening(&g.world.level, &mut g.world.traversal, li);
+        let open = g.world.level.line_opening(&mut g.world.traversal, li);
         let dist = self.range * frac;
         let line = li.get(&g.world.level);
         let sectors = (!line.backsector.is_none()).then(|| {
@@ -806,7 +803,10 @@ pub fn line_attack(
 }
 fn use_traverse(g: &mut Sim, usething: MobjRef, in_0: Intercept) -> bool {
     if in_0.d.line.get(&g.world.level).special == 0 {
-        let open = line_opening(&g.world.level, &mut g.world.traversal, in_0.d.line);
+        let open = g
+            .world
+            .level
+            .line_opening(&mut g.world.traversal, in_0.d.line);
         if open.range <= Fixed(0) {
             s_start_sound(g, SoundOrigin::mobj(usething), SFX_NOWAY);
             return false;
@@ -814,8 +814,7 @@ fn use_traverse(g: &mut Sim, usething: MobjRef, in_0: Intercept) -> bool {
         return true;
     }
     let mut side: i32 = 0;
-    if point_on_line_side(
-        &g.world.level,
+    if g.world.level.point_on_line_side(
         g.world.thinkers.mobj(usething).x,
         g.world.thinkers.mobj(usething).y,
         in_0.d.line,

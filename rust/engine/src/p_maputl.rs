@@ -7,7 +7,6 @@ use crate::types::MobjRef;
 use crate::types::SubsectorRef;
 use crate::types::*;
 
-use crate::r_main::point_in_subsector;
 pub fn aprox_distance(mut dx: Fixed, mut dy: Fixed) -> Fixed {
     dx = dx.wrapping_abs();
     dy = dy.wrapping_abs();
@@ -15,62 +14,6 @@ pub fn aprox_distance(mut dx: Fixed, mut dy: Fixed) -> Fixed {
         return dx + dy - Fixed(dx >> 1);
     }
     dx + dy - Fixed(dy >> 1)
-}
-pub fn point_on_line_side(ps: &Level, x: Fixed, y: Fixed, line: LineRef) -> i32 {
-    if line.get(ps).dx == Fixed(0) {
-        if x <= line.get(ps).v1.get(ps).x {
-            return (line.get(ps).dy > Fixed(0)) as i32;
-        }
-        return (line.get(ps).dy < Fixed(0)) as i32;
-    }
-    if line.get(ps).dy == Fixed(0) {
-        if y <= line.get(ps).v1.get(ps).y {
-            return (line.get(ps).dx < Fixed(0)) as i32;
-        }
-        return (line.get(ps).dx > Fixed(0)) as i32;
-    }
-    let dx: Fixed = x - line.get(ps).v1.get(ps).x;
-    let dy: Fixed = y - line.get(ps).v1.get(ps).y;
-    let left: Fixed = Fixed(line.get(ps).dy >> FRACBITS) * dx;
-    let right: Fixed = dy * Fixed(line.get(ps).dx >> FRACBITS);
-    if right < left {
-        return 0;
-    }
-    1
-}
-pub fn box_on_line_side(ps: &Level, tmbox: &[Fixed; 4], ld: LineRef) -> i32 {
-    let mut p1: i32;
-    let mut p2: i32;
-    match ld.get(ps).slopetype {
-        Slopetype::Horizontal => {
-            p1 = (tmbox[BOXTOP] > ld.get(ps).v1.get(ps).y) as i32;
-            p2 = (tmbox[BOXBOTTOM] > ld.get(ps).v1.get(ps).y) as i32;
-            if ld.get(ps).dx < Fixed(0) {
-                p1 ^= 1;
-                p2 ^= 1;
-            }
-        }
-        Slopetype::Vertical => {
-            p1 = (tmbox[BOXRIGHT] < ld.get(ps).v1.get(ps).x) as i32;
-            p2 = (tmbox[BOXLEFT] < ld.get(ps).v1.get(ps).x) as i32;
-            if ld.get(ps).dy < Fixed(0) {
-                p1 ^= 1;
-                p2 ^= 1;
-            }
-        }
-        Slopetype::Positive => {
-            p1 = point_on_line_side(ps, tmbox[BOXLEFT], tmbox[BOXTOP], ld);
-            p2 = point_on_line_side(ps, tmbox[BOXRIGHT], tmbox[BOXBOTTOM], ld);
-        }
-        Slopetype::Negative => {
-            p1 = point_on_line_side(ps, tmbox[BOXRIGHT], tmbox[BOXTOP], ld);
-            p2 = point_on_line_side(ps, tmbox[BOXLEFT], tmbox[BOXBOTTOM], ld);
-        }
-    }
-    if p1 == p2 {
-        return p1;
-    }
-    -1
 }
 pub fn point_on_divline_side(x: Fixed, y: Fixed, line: Divline) -> i32 {
     if line.dx == Fixed(0) {
@@ -100,15 +43,6 @@ pub fn point_on_divline_side(x: Fixed, y: Fixed, line: Divline) -> i32 {
     }
     1
 }
-pub fn make_divline(ps: &Level, li: LineRef) -> Divline {
-    let v1 = li.get(ps).v1.get(ps);
-    Divline {
-        x: v1.x,
-        y: v1.y,
-        dx: li.get(ps).dx,
-        dy: li.get(ps).dy,
-    }
-}
 pub fn p_intercept_vector(v2: Divline, v1: Divline) -> Fixed {
     let den: Fixed = (Fixed(v1.dy >> 8) * v2.dx) - (Fixed(v1.dx >> 8) * v2.dy);
     if den == Fixed(0) {
@@ -126,24 +60,6 @@ pub struct LineOpening {
     pub range: Fixed,
     /// The lower of the two floors.
     pub lowfloor: Fixed,
-}
-/// The opening of `linedef`. A one-sided line only closes the range: like C, the other
-/// values are then those of the line looked at before.
-#[allow(deprecated)]
-pub fn line_opening(level: &Level, mu: &mut Traversal, linedef: LineRef) -> LineOpening {
-    let open = &mut mu.opening;
-    let line = linedef.get(level);
-    if line.sidenum[1].is_none() {
-        open.range = Fixed(0);
-        return *open;
-    }
-    let front = line.frontsector.get(level);
-    let back = line.backsector.get(level);
-    open.top = front.ceilingheight.min(back.ceilingheight);
-    open.bottom = front.floorheight.max(back.floorheight);
-    open.lowfloor = front.floorheight.min(back.floorheight);
-    open.range = open.top - open.bottom;
-    *open
 }
 pub fn unset_thing_position(g: &mut Sim, thing: MobjRef) {
     if g.world.thinkers.mobj(thing).flags & MF_NOSECTOR == 0 {
@@ -196,8 +112,7 @@ pub fn unset_thing_position(g: &mut Sim, thing: MobjRef) {
 }
 pub fn set_thing_position(g: &mut Sim, thing: MobjRef) {
     let _link: *mut *mut Mobj = ::core::ptr::null_mut::<*mut Mobj>();
-    let ss: SubsectorRef = point_in_subsector(
-        &g.world.level,
+    let ss: SubsectorRef = g.world.level.point_in_subsector(
         g.world.thinkers.mobj(thing).x,
         g.world.thinkers.mobj(thing).y,
     );
@@ -306,14 +221,12 @@ pub fn visit_add_line_intercepts(g: &mut Sim, ld: LineRef) -> bool {
             g.world.traversal.trace,
         );
     } else {
-        s1 = point_on_line_side(
-            &g.world.level,
+        s1 = g.world.level.point_on_line_side(
             g.world.traversal.trace.x,
             g.world.traversal.trace.y,
             ld,
         );
-        s2 = point_on_line_side(
-            &g.world.level,
+        s2 = g.world.level.point_on_line_side(
             g.world.traversal.trace.x + g.world.traversal.trace.dx,
             g.world.traversal.trace.y + g.world.traversal.trace.dy,
             ld,
@@ -322,7 +235,7 @@ pub fn visit_add_line_intercepts(g: &mut Sim, ld: LineRef) -> bool {
     if s1 == s2 {
         return true;
     }
-    let dl: Divline = make_divline(&g.world.level, ld);
+    let dl: Divline = g.world.level.make_divline(ld);
     let frac: Fixed = p_intercept_vector(g.world.traversal.trace, dl);
     if frac < Fixed(0) {
         return true;
@@ -648,3 +561,89 @@ pub const MAPBLOCKSIZE: Fixed = Fixed::from_int(MAPBLOCKUNITS);
 pub const MAPBTOFRAC: i32 = MAPBLOCKSHIFT - FRACBITS;
 pub const MAXINTERCEPTS_ORIGINAL: i32 = 128;
 pub const PT_EARLYOUT: i32 = 4;
+
+impl Level {
+    pub fn point_on_line_side(&self, x: Fixed, y: Fixed, line: LineRef) -> i32 {
+        if line.get(self).dx == Fixed(0) {
+            if x <= line.get(self).v1.get(self).x {
+                return (line.get(self).dy > Fixed(0)) as i32;
+            }
+            return (line.get(self).dy < Fixed(0)) as i32;
+        }
+        if line.get(self).dy == Fixed(0) {
+            if y <= line.get(self).v1.get(self).y {
+                return (line.get(self).dx < Fixed(0)) as i32;
+            }
+            return (line.get(self).dx > Fixed(0)) as i32;
+        }
+        let dx: Fixed = x - line.get(self).v1.get(self).x;
+        let dy: Fixed = y - line.get(self).v1.get(self).y;
+        let left: Fixed = Fixed(line.get(self).dy >> FRACBITS) * dx;
+        let right: Fixed = dy * Fixed(line.get(self).dx >> FRACBITS);
+        if right < left {
+            return 0;
+        }
+        1
+    }
+    pub fn box_on_line_side(&self, tmbox: &[Fixed; 4], ld: LineRef) -> i32 {
+        let mut p1: i32;
+        let mut p2: i32;
+        match ld.get(self).slopetype {
+            Slopetype::Horizontal => {
+                p1 = (tmbox[BOXTOP] > ld.get(self).v1.get(self).y) as i32;
+                p2 = (tmbox[BOXBOTTOM] > ld.get(self).v1.get(self).y) as i32;
+                if ld.get(self).dx < Fixed(0) {
+                    p1 ^= 1;
+                    p2 ^= 1;
+                }
+            }
+            Slopetype::Vertical => {
+                p1 = (tmbox[BOXRIGHT] < ld.get(self).v1.get(self).x) as i32;
+                p2 = (tmbox[BOXLEFT] < ld.get(self).v1.get(self).x) as i32;
+                if ld.get(self).dy < Fixed(0) {
+                    p1 ^= 1;
+                    p2 ^= 1;
+                }
+            }
+            Slopetype::Positive => {
+                p1 = self.point_on_line_side(tmbox[BOXLEFT], tmbox[BOXTOP], ld);
+                p2 = self.point_on_line_side(tmbox[BOXRIGHT], tmbox[BOXBOTTOM], ld);
+            }
+            Slopetype::Negative => {
+                p1 = self.point_on_line_side(tmbox[BOXRIGHT], tmbox[BOXTOP], ld);
+                p2 = self.point_on_line_side(tmbox[BOXLEFT], tmbox[BOXBOTTOM], ld);
+            }
+        }
+        if p1 == p2 {
+            return p1;
+        }
+        -1
+    }
+    pub fn make_divline(&self, li: LineRef) -> Divline {
+        let v1 = li.get(self).v1.get(self);
+        Divline {
+            x: v1.x,
+            y: v1.y,
+            dx: li.get(self).dx,
+            dy: li.get(self).dy,
+        }
+    }
+    /// The opening of `linedef`. A one-sided line only closes the range: like C, the other
+    /// values are then those of the line looked at before.
+    #[allow(deprecated)]
+    pub fn line_opening(&self, mu: &mut Traversal, linedef: LineRef) -> LineOpening {
+        let open = &mut mu.opening;
+        let line = linedef.get(self);
+        if line.sidenum[1].is_none() {
+            open.range = Fixed(0);
+            return *open;
+        }
+        let front = line.frontsector.get(self);
+        let back = line.backsector.get(self);
+        open.top = front.ceilingheight.min(back.ceilingheight);
+        open.bottom = front.floorheight.max(back.floorheight);
+        open.lowfloor = front.floorheight.min(back.floorheight);
+        open.range = open.top - open.bottom;
+        *open
+    }
+}

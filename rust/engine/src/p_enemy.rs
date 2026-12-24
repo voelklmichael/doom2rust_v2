@@ -8,7 +8,7 @@ use crate::p_map::{
     aim_line_attack, check_position, line_attack, radius_attack, teleport_move, try_move,
 };
 use crate::p_maputl::{
-    aprox_distance, block_things_iterator, line_opening, set_thing_position, unset_thing_position,
+    aprox_distance, block_things_iterator, set_thing_position, unset_thing_position,
 };
 use crate::p_mobj::{
     remove_mobj, set_mobj_state, spawn_missile, spawn_mobj, spawn_puff, subst_null_mobj,
@@ -22,7 +22,6 @@ use crate::types::VertexRef;
 use crate::types::*;
 use serde::{Deserialize, Serialize};
 
-use crate::p_setup::scratch_line;
 use crate::p_sight::check_sight;
 use crate::p_switch::use_special_line;
 use crate::r_main::point_to_angle2;
@@ -39,7 +38,7 @@ pub fn recursive_sound(g: &mut Sim, target: MobjRef, sec: SectorRef, soundblocks
     for i in 0..sec.get(&g.world.level).linecount {
         let check: LineRef = sec.line(&g.world.level, i);
         if check.get(&g.world.level).flags & ML_TWOSIDED != 0 {
-            let open = line_opening(&g.world.level, &mut g.world.traversal, check);
+            let open = g.world.level.line_opening(&mut g.world.traversal, check);
             if open.range > Fixed(0) {
                 let other: SectorRef =
                     if g.world.level.sides[check.get(&g.world.level).side(0_usize)].sector == sec {
@@ -331,7 +330,7 @@ pub fn action_keen_die(g: &mut Sim, mo: MobjRef) {
     }
     junk.tag = 666;
     {
-        let line = scratch_line(&mut g.world.level, junk);
+        let line = g.world.level.scratch_line(junk);
         ev_do_door(g, line, DoorKind::Open);
     }
 }
@@ -1230,7 +1229,7 @@ pub fn action_boss_death(g: &mut Sim, mo: MobjRef) {
             if g.world.thinkers.mobj(mo).type_0 == MobjKind::Fatso {
                 junk.tag = 666;
                 {
-                    let line = scratch_line(&mut g.world.level, junk);
+                    let line = g.world.level.scratch_line(junk);
                     ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
                 }
                 return;
@@ -1238,7 +1237,7 @@ pub fn action_boss_death(g: &mut Sim, mo: MobjRef) {
             if g.world.thinkers.mobj(mo).type_0 == MobjKind::Baby {
                 junk.tag = 667;
                 {
-                    let line = scratch_line(&mut g.world.level, junk);
+                    let line = g.world.level.scratch_line(junk);
                     ev_do_floor(g, line, FloorKind::RaiseToTexture);
                 }
                 return;
@@ -1249,7 +1248,7 @@ pub fn action_boss_death(g: &mut Sim, mo: MobjRef) {
             1 => {
                 junk.tag = 666;
                 {
-                    let line = scratch_line(&mut g.world.level, junk);
+                    let line = g.world.level.scratch_line(junk);
                     ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
                 }
                 return;
@@ -1258,7 +1257,7 @@ pub fn action_boss_death(g: &mut Sim, mo: MobjRef) {
                 6 => {
                     junk.tag = 666;
                     {
-                        let line = scratch_line(&mut g.world.level, junk);
+                        let line = g.world.level.scratch_line(junk);
                         ev_do_door(g, line, DoorKind::BlazeOpen);
                     }
                     return;
@@ -1266,7 +1265,7 @@ pub fn action_boss_death(g: &mut Sim, mo: MobjRef) {
                 8 => {
                     junk.tag = 666;
                     {
-                        let line = scratch_line(&mut g.world.level, junk);
+                        let line = g.world.level.scratch_line(junk);
                         ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
                     }
                     return;

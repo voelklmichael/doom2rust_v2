@@ -46,38 +46,6 @@ pub fn point_on_side(x: Fixed, y: Fixed, node: &Node) -> i32 {
     }
     1
 }
-pub fn point_on_seg_side(ps: &Level, x: Fixed, y: Fixed, line: SegRef) -> i32 {
-    let lx: Fixed = line.get(ps).v1.get(ps).x;
-    let ly: Fixed = line.get(ps).v1.get(ps).y;
-    let ldx: Fixed = line.get(ps).v2.get(ps).x - lx;
-    let ldy: Fixed = line.get(ps).v2.get(ps).y - ly;
-    if ldx == Fixed(0) {
-        if x <= lx {
-            return (ldy > Fixed(0)) as i32;
-        }
-        return (ldy < Fixed(0)) as i32;
-    }
-    if ldy == Fixed(0) {
-        if y <= ly {
-            return (ldx < Fixed(0)) as i32;
-        }
-        return (ldx > Fixed(0)) as i32;
-    }
-    let dx: Fixed = x - lx;
-    let dy: Fixed = y - ly;
-    if (ldy ^ ldx ^ dx ^ dy).0 as u32 & 0x80000000_u32 != 0 {
-        if (ldy ^ dx).0 as u32 & 0x80000000_u32 != 0 {
-            return 1;
-        }
-        return 0;
-    }
-    let left: Fixed = Fixed(ldy >> FRACBITS) * dx;
-    let right: Fixed = dy * Fixed(ldx >> FRACBITS);
-    if right < left {
-        return 0;
-    }
-    1
-}
 /// Angle from the view point to `(x, y)`.
 pub fn point_to_angle(view: &ViewState, x: Fixed, y: Fixed) -> Angle {
     vector_angle(x - view.viewx, y - view.viewy)
@@ -315,18 +283,6 @@ pub fn r_init(g: &mut GameState) {
     host_print!(g, ".");
     g.renderer.main.framecount = 0;
 }
-pub fn point_in_subsector(level: &Level, x: Fixed, y: Fixed) -> SubsectorRef {
-    if level.numnodes == 0 {
-        return SubsectorRef(0);
-    }
-    let mut nodenum = level.numnodes - 1;
-    while nodenum & NF_SUBSECTOR == 0 {
-        let node = &level.nodes[nodenum];
-        let side = point_on_side(x, y, node);
-        nodenum = node.children[side as usize];
-    }
-    SubsectorRef(nodenum & !NF_SUBSECTOR)
-}
 pub fn setup_frame(s: &mut Scene, player_num: usize) {
     let player = s.roster.players[player_num];
     s.view.main.viewplayer = player_num;
@@ -442,3 +398,50 @@ pub const DBITS: i32 = FRACBITS - SLOPEBITS;
 pub const FIELDOFVIEW: i32 = 2048;
 pub const DISTMAP: i32 = 2;
 pub const NUMCOLORMAPS: i32 = 32;
+
+impl Level {
+    pub fn point_on_seg_side(&self, x: Fixed, y: Fixed, line: SegRef) -> i32 {
+        let lx: Fixed = line.get(self).v1.get(self).x;
+        let ly: Fixed = line.get(self).v1.get(self).y;
+        let ldx: Fixed = line.get(self).v2.get(self).x - lx;
+        let ldy: Fixed = line.get(self).v2.get(self).y - ly;
+        if ldx == Fixed(0) {
+            if x <= lx {
+                return (ldy > Fixed(0)) as i32;
+            }
+            return (ldy < Fixed(0)) as i32;
+        }
+        if ldy == Fixed(0) {
+            if y <= ly {
+                return (ldx < Fixed(0)) as i32;
+            }
+            return (ldx > Fixed(0)) as i32;
+        }
+        let dx: Fixed = x - lx;
+        let dy: Fixed = y - ly;
+        if (ldy ^ ldx ^ dx ^ dy).0 as u32 & 0x80000000_u32 != 0 {
+            if (ldy ^ dx).0 as u32 & 0x80000000_u32 != 0 {
+                return 1;
+            }
+            return 0;
+        }
+        let left: Fixed = Fixed(ldy >> FRACBITS) * dx;
+        let right: Fixed = dy * Fixed(ldx >> FRACBITS);
+        if right < left {
+            return 0;
+        }
+        1
+    }
+    pub fn point_in_subsector(&self, x: Fixed, y: Fixed) -> SubsectorRef {
+        if self.numnodes == 0 {
+            return SubsectorRef(0);
+        }
+        let mut nodenum = self.numnodes - 1;
+        while nodenum & NF_SUBSECTOR == 0 {
+            let node = &self.nodes[nodenum];
+            let side = point_on_side(x, y, node);
+            nodenum = node.children[side as usize];
+        }
+        SubsectorRef(nodenum & !NF_SUBSECTOR)
+    }
+}
