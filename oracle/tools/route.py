@@ -15,11 +15,12 @@ def bot(**x):
 bot(DG_BOT_EVENTS=out + '.ev')
 KEYS = {'BKEY', 'YKEY', 'RKEY', 'BSKU', 'YSKU', 'RSKU'}; LIFT = {10, 21, 53, 54, 62, 87, 88, 89, 95, 120, 121, 122, 123}
 SPR = re.findall(r'SPR_(\w+)', open(ROOT + '/doomgeneric/doomgeneric/info.h').read().split('typedef enum')[1])
-evs = []; seen = set(); cards = 0
+HAND = json.load(open(ROOT + '/oracle/plans/hand.json')).get(m, {}) if os.path.exists(ROOT + '/oracle/plans/hand.json') else {}      # rules made by hand: "add" stops, "need" [a, b]: a needs b, "glue" [a, b]: b directly after a
+evs = []; seen = set(); cards = 0      # lines shot at from far away count only when a hand rule asks for them ("add")
 for l in open(out + '.ev'):
     w = l.split(); t = int(w[0])
     if t < S or t >= X - 5: continue
-    if w[1] == 'line' and float(w[3][2:]) < 130 and w[2] not in seen: seen.add(w[2]); evs.append((t, 'l', int(w[2]), int(w[10]), int(w[11])))
+    if w[1] == 'line' and (float(w[3][2:]) < 130 or 'l' + w[2] in HAND.get('add', [])) and w[2] not in seen: seen.add(w[2]); evs.append((t, 'l', int(w[2]), int(w[10]), int(w[11])))
     elif w[1] == 'card' and int(w[2]) > cards: cards = int(w[2]); evs.append((t, 'c', cards, int(w[4]), int(w[5])))
 ts = sorted({t for e in evs for t in (e[0] - 1, e[0] + 110) if S + 5 < t < X - 80} | {S + 5, X - 75}); ts = [t for i, t in enumerate(ts) if not i or t - ts[i - 1] > 8 or t == X - 75]
 open(out + '.net', 'w').write(f's {S + 2}\n' + ''.join(f'l {e[2]}\n' for e in evs if e[1] == 'l') + ''.join(f't {t}\n' for t in ts))
