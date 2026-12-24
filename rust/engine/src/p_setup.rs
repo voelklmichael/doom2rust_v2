@@ -99,6 +99,18 @@ fn load_nodes(lump: &[u8]) -> Vec<Node> {
         .collect()
 }
 
+impl Node {
+    /// The line that the node divides the map along.
+    pub fn partition(&self) -> Divline {
+        Divline {
+            x: self.x,
+            y: self.y,
+            dx: self.dx,
+            dy: self.dy,
+        }
+    }
+}
+
 /// The sector vanilla Doom read from the (emulated DOS) memory at address 0 when a seg's back side was out of range.
 fn null_sector() -> Sector {
     Sector {

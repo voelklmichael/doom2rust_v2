@@ -121,7 +121,7 @@ impl Level {
             Slopetype::Negative => side(right, top) != side(left, bottom),
         }
     }
-    fn divline(&self, line: LineRef) -> Divline {
+    pub fn divline(&self, line: LineRef) -> Divline {
         let line = &self[line];
         let start = &self[line.v1];
         Divline {
