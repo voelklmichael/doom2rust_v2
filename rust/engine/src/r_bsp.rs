@@ -1,6 +1,6 @@
 //! Walking the map from near to far, and finding where its walls can be seen (C: r_bsp.c).
 use crate::prelude::*;
-use crate::r_plane::find_plane;
+use crate::r_plane::Surface;
 use crate::r_segs::draw_wall;
 use crate::r_things::add_sprites;
 use crate::renderer::{Renderer, Scene};
@@ -165,16 +165,20 @@ impl Scene<'_> {
         let subsector = self.level.subsectors[number];
         let sector = self.level[subsector.sector];
         let eye = self.view.pov.z;
-        let floor = (sector.floorheight < eye)
-            .then(|| find_plane(self, sector.floorheight, sector.floorpic, sector.lightlevel));
+        let floor = (sector.floorheight < eye).then(|| {
+            self.find_plane(Surface {
+                height: sector.floorheight,
+                flat: sector.floorpic,
+                sector_light: sector.lightlevel,
+            })
+        });
         let has_ceiling = sector.ceilingheight > eye || sector.ceilingpic == self.assets.sky_flat;
         let ceiling = has_ceiling.then(|| {
-            find_plane(
-                self,
-                sector.ceilingheight,
-                sector.ceilingpic,
-                sector.lightlevel,
-            )
+            self.find_plane(Surface {
+                height: sector.ceilingheight,
+                flat: sector.ceilingpic,
+                sector_light: sector.lightlevel,
+            })
         });
         let mut front = Front {
             sector: subsector.sector,

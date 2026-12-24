@@ -2,14 +2,14 @@
 use crate::p_setup::Side;
 use crate::r_bsp::Front;
 use crate::r_draw::{Column, ColumnStyle, Light};
-use crate::r_plane::{CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH, check_plane};
+use crate::r_plane::{CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH};
 use crate::r_things::draw_masked_column;
 use crate::renderer::{Renderer, Scene};
 use crate::types::LineFlags;
 use crate::types::SegRef;
 use crate::types::{
-    ANG90, ANG180, Angle, Byte, FRACBITS, FRACUNIT, Fixed, INT_MAX, INT_MIN, MAXDRAWSEGS,
-    SIL_BOTTOM, SIL_TOP, SectorRef,
+    ANG90, ANG180, Angle, FRACBITS, FRACUNIT, Fixed, INT_MAX, INT_MIN, MAXDRAWSEGS, SIL_BOTTOM,
+    SIL_TOP, SectorRef,
 };
 /// The light level of a wall in a sector as bright as this.
 fn wall_light_level(s: &Scene, curline: SegRef, lightlevel: i32) -> i32 {
@@ -155,14 +155,6 @@ fn draw_wall_column(
     });
 }
 
-fn set_plane_column(s: &mut Scene, plane: usize, x: i32, top: i32, bottom: i32) {
-    if top <= bottom {
-        let visplane = &mut s.view.plane.visplanes[plane];
-        visplane.top[(x + 1) as usize] = top as Byte;
-        visplane.bottom[(x + 1) as usize] = bottom as Byte;
-    }
-}
-
 fn render_seg_loop(s: &mut Scene, front: &Front, wall: &mut Wall) {
     while wall.x < wall.stop_x {
         let x = wall.x as usize;
@@ -172,13 +164,17 @@ fn render_seg_loop(s: &mut Scene, front: &Front, wall: &mut Wall) {
         if wall.mark_ceiling
             && let Some(plane) = front.ceiling
         {
-            set_plane_column(s, plane, wall.x, ceiling + 1, (yl - 1).min(floor - 1));
+            s.view
+                .planes
+                .set_rows(plane, x, ceiling + 1, (yl - 1).min(floor - 1));
         }
         let yh = (wall.bottom_frac >> HEIGHTBITS).min(floor - 1);
         if wall.mark_floor
             && let Some(plane) = front.floor
         {
-            set_plane_column(s, plane, wall.x, (yh + 1).max(ceiling + 1), floor - 1);
+            s.view
+                .planes
+                .set_rows(plane, x, (yh + 1).max(ceiling + 1), floor - 1);
         }
 
         let mut stripe = Stripe {
@@ -592,10 +588,12 @@ pub fn draw_wall(
     if wall.mark_ceiling {
         front.ceiling = front
             .ceiling
-            .map(|plane| check_plane(s, plane, start, stop));
+            .map(|plane| s.view.planes.reserve(plane, start, stop));
     }
     if wall.mark_floor {
-        front.floor = front.floor.map(|plane| check_plane(s, plane, start, stop));
+        front.floor = front
+            .floor
+            .map(|plane| s.view.planes.reserve(plane, start, stop));
     }
     render_seg_loop(s, front, &mut wall);
 
