@@ -59,7 +59,7 @@ under 25 s of C time each.
 * **doom2_viles** (`gen.py doom2_viles`): MAP14 and MAP16, Arch-viles raising the monsters just killed.
 
 ## Rust status
-`docs/ORACLE_FINDINGS.md`.
+All scenarios are identical to C. `docs/DEVIATIONS.md` lists what differs outside of them.
 
 ## Fast authoring: `DG_NORENDER=1`
 The C headless build (and the `DG_BOT` autopilot build) skips all drawing and the per-frame screen hash when

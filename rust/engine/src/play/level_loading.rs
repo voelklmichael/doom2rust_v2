@@ -120,7 +120,6 @@ fn null_sector() -> Sector {
     }
 }
 
-/// Orders the two ends of a line on one axis.
 impl Level {
     /// Loads the map whose name is that of lump `map`, without its things.
     fn load(
