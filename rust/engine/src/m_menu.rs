@@ -1261,7 +1261,7 @@ pub fn menu_responder(g: &mut GameState, event: &Event) -> bool {
         start: &g.d_main,
         usergame: g.g_game.usergame,
         in_level: g.g_game.gamestate == GameStateKind::Level,
-        demoplayback: g.demo.demoplayback,
+        demoplayback: g.demo.is_playing(),
         gametic: g.world.gametic,
         size_keys_taken: g.ui.automap.is_active() || g.ui.hud.is_chatting(),
         font: &g.ui.font,

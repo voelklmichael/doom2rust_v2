@@ -4,11 +4,10 @@ use crate::d_event::pop_event;
 use crate::d_iwad::{check_correct_iwad, identify_iwad_by_maps, identify_iwad_by_name};
 use crate::d_loop::{net_update, start_game_loop, try_run_tics};
 use crate::d_net::{check_net_game, connect_net_game};
+use crate::demo::{start_recording, stop_demo};
 use crate::f_finale::draw_finale;
 use crate::f_wipe::Melt;
-use crate::g_game::{
-    begin_recording, check_demo_status, g_responder, init_new, record_demo, time_demo,
-};
+use crate::g_game::{g_responder, init_new};
 use crate::hu_lib::Font;
 use crate::hu_stuff::erase_hud;
 use crate::i_system::{at_exit, i_error, print_banner, print_divider, print_startup_banner};
@@ -41,7 +40,7 @@ pub fn process_events(g: &mut GameState) {
     }
 }
 pub fn d_display(g: &mut GameState) {
-    if g.demo.nodrawers {
+    if g.demo.is_timed && g.config.nodraw {
         return;
     }
     let mut redrawsbar: bool = false;
@@ -65,7 +64,7 @@ pub fn d_display(g: &mut GameState) {
                         wad: &g.w_wad,
                     };
                     let automap = &g.ui.automap;
-                    automap.draw(&mut canvas, &g.world, &g.rules, g.demo.singledemo);
+                    automap.draw(&mut canvas, &g.world, &g.rules, g.demo.is_single);
                 }
                 if wipe || g.renderer.draw.viewheight != 200 && g.d_main.fullscreen {
                     redrawsbar = true;
@@ -186,7 +185,7 @@ pub fn doomgeneric_tick(g: &mut GameState) {
 pub fn doom_loop(g: &mut GameState) {
     play_cues(g);
     if g.d_main.bfgedition
-        && (g.demo.demorecording
+        && (g.config.record.is_some()
             || matches!(g.requests.action, Some(GameAction::PlayDemo(_)))
             || g.rules.netgame)
     {
@@ -195,8 +194,10 @@ pub fn doom_loop(g: &mut GameState) {
             " WARNING: You are playing using one of the Doom Classic\n IWAD files shipped with the Doom 3: BFG Edition. These are\n known to be incompatible with the regular IWAD files and\n may cause demos and network games to get out of sync.\n"
         );
     }
-    if g.demo.demorecording {
-        begin_recording(g);
+    if let Some(name) = g.config.record.clone()
+        && let Err(e) = start_recording(g, &name)
+    {
+        i_error(g, &e.to_string());
     }
     g.d_main.main_loop_started = true;
     try_run_tics(g);
@@ -408,9 +409,6 @@ pub fn print_game_version(g: &mut GameState) {
         }
     }
 }
-fn exit_check_demo_status(g: &mut GameState) {
-    check_demo_status(g);
-}
 fn d_endoom(g: &mut GameState) {
     if SHOW_ENDOOM == 0
         || !g.d_main.main_loop_started
@@ -530,7 +528,7 @@ fn start(g: &mut GameState) -> Result<(), DoomError> {
         g.input.sidemove[1_usize] = g.input.sidemove[1_usize] * scale / 100;
     }
     host_println!(g, "V_Init: allocate screens.");
-    at_exit(&mut g.i_system, exit_check_demo_status, true);
+    at_exit(&mut g.i_system, stop_demo, true);
     load_wads(g)?;
     let demolumpname = load_demo(g)?;
     set_game_description(&g.w_wad, &mut g.doomstat);
@@ -582,23 +580,17 @@ fn start(g: &mut GameState) -> Result<(), DoomError> {
     {
         g.d_main.storedemo = true;
     }
-    if let Some(name) = g.config.record.clone() {
-        record_demo(&mut g.g_game, &mut g.demo, &name);
+    if g.config.record.is_some() {
         g.d_main.autostart = true;
     }
     if let Some(demo) = g.config.demo.clone() {
         if demo.timedemo {
-            time_demo(
-                &mut g.demo,
-                &mut g.config,
-                &mut g.d_loop,
-                &mut g.requests,
-                &demolumpname,
-            );
+            g.demo.is_timed = true;
+            g.d_loop.singletics = true;
         } else {
-            g.demo.singledemo = true;
-            g.requests.play_demo(&demolumpname);
+            g.demo.is_single = true;
         }
+        g.requests.play_demo(&demolumpname);
         return Ok(());
     }
     if let Some(slot) = g.d_main.startloadgame.and_then(|n| usize::try_from(n).ok()) {

@@ -606,16 +606,13 @@ pub enum Skill {
     Nightmare = 4,
 }
 impl Skill {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => Skill::Baby,
-            1 => Skill::Easy,
-            2 => Skill::Medium,
-            3 => Skill::Hard,
-            4 => Skill::Nightmare,
-            _ => panic!("invalid skill_t: {}", v),
-        }
-    }
+    pub const ALL: [Skill; 5] = [
+        Skill::Baby,
+        Skill::Easy,
+        Skill::Medium,
+        Skill::Hard,
+        Skill::Nightmare,
+    ];
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum GameStateKind {

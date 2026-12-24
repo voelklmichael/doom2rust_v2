@@ -2,7 +2,6 @@
 use crate::game::GameState;
 use crate::i_system::i_error;
 use crate::i_video::{MOUSE_ACCELERATION, MOUSE_THRESHOLD, USEMOUSE, get_palette_index};
-use crate::m_misc::m_file_exists;
 use crate::prelude::*;
 use crate::r_data::rd_i32;
 use crate::types::*;
@@ -156,7 +155,7 @@ fn pcx_file(pixels: &[u8], palette: &[u8]) -> Vec<u8> {
 pub fn save_screen_shot(g: &mut GameState) {
     let name = (0..=99)
         .map(|n| format!("DOOM{n:02}.pcx"))
-        .find(|name| !m_file_exists(&mut *g.host, name));
+        .find(|name| !g.host.file_exists(name));
     let Some(name) = name else {
         i_error(g, "V_ScreenShot: Couldn't create a PCX");
     };
