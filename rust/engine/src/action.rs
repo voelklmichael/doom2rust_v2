@@ -1,4 +1,4 @@
-//! Think/action functions of `states[]`: a plain enum instead of C function pointers.
+//! Think/action functions of `states[]`: a plain enum, dispatched by `call_mobj` and `call_weapon`.
 use crate::g_game::PlayerRef;
 use crate::p_enemy::{
     action_baby_metal, action_boss_death, action_brain_awake, action_brain_die,
@@ -102,7 +102,7 @@ pub enum Action {
     XScream,
 }
 impl Action {
-    /// Runs a monster/object action (`state_t::action` of a mobj state).
+    /// Runs a monster/object action (`State::action` of a mobj state).
     pub fn call_mobj(self, g: &mut Sim, mobj: MobjRef) {
         match self {
             Action::BFGSpray => action_bfg_spray(g, mobj),
@@ -160,7 +160,7 @@ impl Action {
             _ => {}
         }
     }
-    /// Runs a weapon action (`state_t::action` of a player sprite state).
+    /// Runs a weapon action (`State::action` of a player sprite state).
     pub fn call_weapon(self, g: &mut Sim, player: PlayerRef, psp: usize) {
         match self {
             Action::BFGsound => action_bf_gsound(g, player, psp),

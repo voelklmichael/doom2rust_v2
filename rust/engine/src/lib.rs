@@ -1,10 +1,6 @@
-//! Doom port: c2rust output of the C sources, hand-converted to safe Rust (`<module>.rs` mirrors `<module>.c`).
+//! Doom, ported to Rust. A module with `(C: x.c)` in its header covers that file of the original sources.
 #![no_std]
 #![forbid(unsafe_code)]
-// c2rust declares every local up front (`let mut x: i32 = 0;`) and assigns later: ~880 dead initial values.
-// Removing them needs per-function late-initialisation rewrites; kept until locals are restructured.
-// Names deliberately match the C identifiers (e.g. `mobj_t`, `p_random`) so the port stays greppable against the C tree.
-
 extern crate alloc;
 
 #[macro_use]

@@ -16,7 +16,7 @@ struct SightTrace {
     /// Target position.
     t2x: Fixed,
     t2y: Fixed,
-    /// Marks lines already checked (`line_t::validcount`).
+    /// Marks lines already checked (`validcount`).
     validcount: i32,
 }
 

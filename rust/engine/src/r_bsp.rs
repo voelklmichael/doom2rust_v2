@@ -359,7 +359,7 @@ pub struct Drawseg {
     pub silhouette: i32,
     pub bsilheight: Fixed,
     pub tsilheight: Fixed,
-    /// offsets into `RPlaneState::clipmem` of column 0 (CLIP_NULL for none)
+    /// offsets into `PlaneState::clipmem` of column 0 (CLIP_NULL for none)
     pub sprtopclip: isize,
     pub sprbottomclip: isize,
     pub maskedtexturecol: isize,

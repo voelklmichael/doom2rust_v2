@@ -1653,7 +1653,7 @@ pub struct Menuitem {
 #[derive(Clone)]
 pub struct Menu {
     pub numitems: usize,
-    /// index into `MMenuState::menus` (`MENU_*`)
+    /// index into `MenuState::menus` (`MENU_*`)
     pub prev_menu: Option<usize>,
     pub items: Vec<Menuitem>,
     pub routine: Option<fn(&mut GameState) -> ()>,

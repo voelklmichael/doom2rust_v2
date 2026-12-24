@@ -24,7 +24,7 @@ pub fn w_add_file(g: &mut GameState, filename: &str, file: &[u8]) {
         extract_file_base(&mut g.sim(), filename, &mut name);
         infos.push((name, 0, file.len() as i32));
     } else {
-        // A short file reads as zeroes in the C code (uninitialised header); report it as a bad id.
+        // A file too short for a header is reported as a bad id.
         if file.len() < 12 || (&file[0..4] != b"IWAD" && &file[0..4] != b"PWAD") {
             i_error(
                 g,
@@ -36,7 +36,7 @@ pub fn w_add_file(g: &mut GameState, filename: &str, file: &[u8]) {
         for n in 0..numlumps.max(0) as usize {
             let at = (infotableofs as usize).wrapping_add(n * 16);
             if infotableofs < 0 || at + 16 > file.len() {
-                // C read whatever followed the table; a truncated table yields empty lumps
+                // Vanilla read whatever followed the table; a truncated table yields empty lumps
                 infos.push(([0; 8], 0, 0));
                 continue;
             }

@@ -4,7 +4,7 @@ use crate::types::*;
 use crate::v_video::{copy_rect, v_draw_patch, Screen};
 use crate::w_wad::PatchH;
 
-/// Which game value a status bar widget displays (vanilla stored a raw `int *`).
+/// Which game value a status bar widget displays.
 #[derive(Clone, Copy)]
 pub enum StVal {
     /// `plyr->ammo[i]`; an index >= NUMAMMO (am_noammo) shows `largeammo` (1994 = nothing drawn)
@@ -25,7 +25,7 @@ pub enum StOn {
     ArmsOn,
     FragsOn,
 }
-/// Which patch array a widget draws from (vanilla `patch_t **`).
+/// Which patch array a widget draws from.
 #[derive(Clone, Copy)]
 pub enum StFont {
     Tall,

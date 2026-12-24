@@ -1,4 +1,4 @@
-//! System services: zone sizing, ticks, error/quit handling (C: i_system.c).
+//! System services: error and quit handling (C: i_system.c).
 use crate::game::GameState;
 use crate::prelude::*;
 use crate::sim::AsSim;
@@ -30,7 +30,7 @@ pub fn console_stdout() -> bool {
     false
 }
 pub fn i_quit(g: &mut GameState) {
-    // most recently registered first, like the C list
+    // most recently registered first
     let funcs = g.i_system.exit_funcs.clone();
     for (func, _) in funcs.iter().rev() {
         func(g);

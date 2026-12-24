@@ -601,7 +601,7 @@ impl Level {
             dy: self[li].dy,
         }
     }
-    /// The opening of `linedef`. A one-sided line only closes the range: like C, the other
+    /// The opening of `linedef`. A one-sided line only closes the range: like vanilla, the other
     /// values are then those of the line looked at before.
     #[allow(deprecated)]
     pub fn line_opening(&self, mu: &mut Traversal, linedef: LineRef) -> LineOpening {
