@@ -766,8 +766,9 @@ static int use_ok(void)
     }
     if (bl < 0) return 1;
     int sp = lines[bl].special; if (sp != 1 && sp != 26 && sp != 27 && sp != 28 && sp != 117) return 1;
-    sector_t *sc = lines[bl].backsector; if (!sc || FI(sc->ceilingheight - sc->floorheight) < 56) return 1;
-    vldoor_t *d = sc->specialdata; return d && d->direction == -1;
+    sector_t *sc = lines[bl].backsector; if (!sc) return 1;
+    vldoor_t *d = sc->specialdata; if (d) return d->direction == -1;      // a second press sends a door that is still opening down again
+    return FI(sc->ceilingheight - sc->floorheight) < 56;
 }
 // DG_BOT_BIAS="x,y,w;x,y,w": things within 450 units of x,y count as w units further away (negative: nearer). Shapes the route
 static int route_bias(int x, int y)
