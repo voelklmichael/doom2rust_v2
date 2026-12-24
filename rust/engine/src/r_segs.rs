@@ -1,129 +1,190 @@
-//! Wall segment rendering (C: r_segs.c).
-use crate::p_setup::Side;
+//! Drawing walls column by column, and keeping what they hide of the sprites behind (C: r_segs.c).
+use crate::p_setup::{Sector, Seg, Side};
+use crate::prelude::*;
 use crate::r_bsp::Front;
 use crate::r_draw::{Column, ColumnStyle, Light};
-use crate::r_plane::{CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH};
+use crate::r_main::ViewWindow;
 use crate::r_things::draw_masked_column;
 use crate::renderer::{Renderer, Scene};
-use crate::types::LineFlags;
-use crate::types::SegRef;
-use crate::types::{
-    ANG90, ANG180, Angle, FRACBITS, FRACUNIT, Fixed, INT_MAX, INT_MIN, MAXDRAWSEGS, SIL_BOTTOM,
-    SIL_TOP, SectorRef,
-};
-/// The light level of a wall in a sector as bright as this.
-fn wall_light_level(s: &Scene, curline: SegRef, lightlevel: i32) -> i32 {
-    let seg = &s.level[curline];
-    let (v1, v2) = (&s.level[seg.v1], &s.level[seg.v2]);
-    // fake contrast: horizontal walls darker, vertical ones brighter
-    let contrast = if v1.y == v2.y {
-        -1
-    } else if v1.x == v2.x {
-        1
-    } else {
-        0
-    };
-    s.view.pov.light_level(lightlevel, contrast)
+use crate::tables::{FINESINE, FINETANGENT};
+use crate::types::*;
+
+/// Vanilla draws no more walls than this in a frame.
+const MAX_DRAWSEGS: usize = 256;
+/// Marks the columns of a see-through texture that are drawn already.
+const DRAWN: i16 = i16::MAX;
+
+/// The walls drawn in a frame, and the rows they leave open.
+#[derive(Default)]
+pub struct Walls {
+    /// The row above and the row below the part of each column that is not filled yet.
+    ceiling_clip: Vec<i16>,
+    floor_clip: Vec<i16>,
+    /// From near to far.
+    pub drawsegs: Vec<Drawseg>,
+    /// What is kept for the columns of the drawsegs.
+    pub openings: Vec<i16>,
 }
 
-/// How large a wall is drawn that is seen at `angle`; `normal` is at a right angle to the wall, and
-/// `distance` that of the line it is part of.
-fn wall_scale(view: &Renderer, angle: Angle, normal: Angle, distance: Fixed) -> Fixed {
-    let size = (view.window.center_x * (ANG90 + angle - normal).sin()) << view.window.detail_shift;
-    let depth = distance * (ANG90 + angle - view.pov.angle).sin();
-    let largest = 64 * FRACUNIT;
-    if depth.0 > size >> FRACBITS {
-        (size / depth).clamp(Fixed(256), largest)
-    } else {
-        largest
+impl Walls {
+    /// How many openings vanilla has room for.
+    pub const MAX_OPENINGS: usize = SCREENWIDTH as usize * 64;
+
+    pub fn clear(&mut self, window: &ViewWindow) {
+        let columns = window.columns as usize;
+        self.ceiling_clip.clear();
+        self.ceiling_clip.resize(columns, -1);
+        self.floor_clip.clear();
+        self.floor_clip.resize(columns, window.height as i16);
+        self.drawsegs.clear();
+        self.openings.clear();
     }
 }
 
-/// Draws the see-through middle texture of drawseg `ds` between columns `x1` and `x2`.
-pub fn render_masked_seg_range(s: &mut Scene, ds: usize, x1: i32, x2: i32) {
-    let drawseg = s.view.bsp.drawsegs[ds];
-    let seg = &s.level[drawseg.curline];
-    let side = s.level[seg.sidedef];
-    let linedef = seg.linedef;
-    let front = &s.level[seg.frontsector];
-    let back = seg
-        .backsector
-        .expect("a see-through wall has a sector behind it");
-    let back = &s.level[back];
-    let (front_floor, front_ceiling) = (front.floorheight, front.ceilingheight);
-    let (back_floor, back_ceiling) = (back.floorheight, back.ceilingheight);
-    let lightlevel = front.lightlevel;
-
-    let texnum = s.assets.texturetranslation[side.midtexture];
-    let light_level = wall_light_level(s, drawseg.curline, lightlevel);
-    let masked_col = drawseg.maskedtexturecol;
-    let mut scale = drawseg.scale1 + (x1 - drawseg.x1) * drawseg.scalestep;
-
-    let pegged_bottom = s.level[linedef].flags.intersects(LineFlags::DONTPEGBOTTOM);
-    let texture_mid = if pegged_bottom {
-        front_floor.max(back_floor) + s.assets.textures[texnum].height - s.view.pov.z
-    } else {
-        front_ceiling.min(back_ceiling) - s.view.pov.z
-    };
-    for x in x1..=x2 {
-        let clip = |array: isize| (array + x as isize) as usize;
-        let column = s.view.plane.clipmem[clip(masked_col)] as i32;
-        if column != SHRT_MAX {
-            let light = s.view.light(light_level, scale);
-            let (source, start) = s.assets.texture_column(s.lumps, texnum, column);
-            let column = Column {
-                x,
-                top: s.view.plane.clipmem[clip(drawseg.sprtopclip)] as i32 + 1,
-                bottom: s.view.plane.clipmem[clip(drawseg.sprbottomclip)] as i32 - 1,
-                source,
-                // the header of the post is in front of the pixels
-                start: start.wrapping_sub(3),
-                texture_mid: texture_mid + side.rowoffset,
-                step: Fixed((0xffffffff_u32.wrapping_div(scale.0 as u32)) as i32),
-                style: ColumnStyle::Lit(light),
-            };
-            draw_masked_column(s, column, scale);
-            s.view.plane.clipmem[clip(masked_col)] = SHRT_MAX as i16;
-        }
-        // the scale steps even over columns already drawn
-        scale += drawseg.scalestep;
-    }
+/// A part of a wall that was drawn, and what it hides of the sprites behind it.
+pub struct Drawseg {
+    pub seg: SegRef,
+    /// The first and the last column.
+    pub first: i32,
+    pub last: i32,
+    pub scale: Ramp,
+    pub last_scale: Fixed,
+    /// What hides sprites from above and from below.
+    pub top: Option<Silhouette>,
+    pub bottom: Option<Silhouette>,
+    /// Where in the openings the texture columns of a see-through texture start.
+    masked: Option<usize>,
 }
 
-/// The wall range being drawn: which parts it has and how they step from column to column.
-/// Texture numbers are 0 for absent parts.
+/// The upper or lower end of what can be seen behind a wall.
 #[derive(Clone, Copy)]
-struct Wall {
-    x: i32,
-    stop_x: i32,
-    mark_floor: bool,
-    mark_ceiling: bool,
-    textured: bool,
-    mid_texture: usize,
-    top_texture: usize,
-    bottom_texture: usize,
-    /// Where in `clipmem` the texture columns of a see-through middle texture are kept, minus `x`.
-    masked_col: Option<isize>,
-    center_angle: Angle,
-    offset: Fixed,
-    distance: Fixed,
-    scale: Fixed,
-    scale_step: Fixed,
-    mid_texturemid: Fixed,
-    top_texturemid: Fixed,
-    bottom_texturemid: Fixed,
-    pix_high: Fixed,
-    pix_high_step: Fixed,
-    pix_low: Fixed,
-    pix_low_step: Fixed,
-    top_frac: Fixed,
-    top_step: Fixed,
-    bottom_frac: Fixed,
-    bottom_step: Fixed,
-    light_level: i32,
+pub struct Silhouette {
+    /// Sprites are not clipped if they do not go beyond this height.
+    pub height: Fixed,
+    pub clip: Clip,
 }
 
-/// What the columns of all textures of a wall have in common at one `x`.
+/// The first row that is hidden in each column of a drawseg.
+#[derive(Clone, Copy)]
+pub enum Clip {
+    /// The same one in all columns.
+    Row(i16),
+    /// Kept in the openings from this index on.
+    Columns(usize),
+}
+
+impl Clip {
+    fn keep(openings: &mut Vec<i16>, rows: &[i16]) -> Self {
+        let start = openings.len();
+        openings.extend_from_slice(rows);
+        Clip::Columns(start)
+    }
+
+    /// The row in a column that is counted from the first one of the drawseg.
+    pub fn row(self, openings: &[i16], column: i32) -> i16 {
+        match self {
+            Clip::Row(row) => row,
+            Clip::Columns(start) => openings[start + column as usize],
+        }
+    }
+}
+
+/// A value that changes evenly from column to column of a wall.
+#[derive(Clone, Copy)]
+pub struct Ramp {
+    pub start: Fixed,
+    step: Fixed,
+}
+
+impl Ramp {
+    /// Where on the screen a height above the eye is, on a wall that is drawn in this scale. The rows
+    /// have only 12 bits after the point, so that they do not overflow.
+    fn of_height(window: &ViewWindow, height: Fixed, scale: Ramp) -> Self {
+        let height = height.sar(4);
+        Self {
+            start: window.center_y.sar(4) - height * scale.start,
+            step: -(scale.step * height),
+        }
+    }
+
+    fn at(self, column: i32) -> Fixed {
+        self.start + self.step * column
+    }
+
+    /// The last row that starts above an edge.
+    fn row_above(self, column: i32) -> i32 {
+        self.at(column) >> 12
+    }
+
+    /// The first row that starts below an edge.
+    fn row_below(self, column: i32) -> i32 {
+        (self.at(column) + Fixed((1 << 12) - 1)) >> 12
+    }
+}
+
+#[derive(Clone, Copy)]
+struct WallTexture {
+    number: usize,
+    /// The row of the texture at the height of the eye.
+    mid: Fixed,
+}
+
+/// What can be seen of a wall. Heights are relative to the eye.
+struct WallParts {
+    /// Of the ceiling in front.
+    top: Fixed,
+    /// The texture of a wall with a single side.
+    middle: Option<WallTexture>,
+    /// The textures above and below an opening, with the heights where they end.
+    upper: Option<(WallTexture, Fixed)>,
+    lower: Option<(WallTexture, Fixed)>,
+    /// Whether the opening holds a see-through texture.
+    is_masked: bool,
+    /// Whether the ceiling and the floor in front end here.
+    ends_ceiling: bool,
+    ends_floor: bool,
+}
+
+/// How the columns of a wall are drawn.
+struct WallColumns {
+    first: i32,
+    last: i32,
+    scale: Ramp,
+    light_level: i32,
+    /// The upper and the lower edge.
+    top: Ramp,
+    bottom: Ramp,
+    middle: Option<WallTexture>,
+    /// The textures above and below an opening, with the edges where they end.
+    upper: Option<(WallTexture, Ramp)>,
+    lower: Option<(WallTexture, Ramp)>,
+    is_masked: bool,
+    /// The planes that get what is seen of the ceiling and the floor in front.
+    ceiling: Option<usize>,
+    floor: Option<usize>,
+    /// The angle between the middle of the view and the line to the nearest point of the wall, plus 90
+    /// degrees.
+    center_angle: Angle,
+    /// The column of the texture at that point, and how far away it is.
+    texture_offset: Fixed,
+    distance: Fixed,
+}
+
+impl WallColumns {
+    /// The column of the textures that is seen at an angle from the middle of the view.
+    fn texture_column(&self, angle: Angle) -> i32 {
+        let angle = (self.center_angle + angle).fine();
+        // Vanilla reads past the end of the tangents for half of the angles, into the table that
+        // follows in memory: the sines (docs/DEVIATIONS.md).
+        let tangent = match FINETANGENT.get(angle) {
+            Some(&tangent) => tangent,
+            None => FINESINE[angle - FINETANGENT.len()],
+        };
+        (self.texture_offset - tangent * self.distance) >> FRACBITS
+    }
+}
+
+/// What the textures of a wall have in common in a column.
 #[derive(Clone, Copy)]
 struct Stripe {
     x: i32,
@@ -132,477 +193,390 @@ struct Stripe {
     light: Light,
 }
 
-fn draw_wall_column(
-    s: &mut Scene,
-    stripe: Stripe,
-    texture: usize,
-    texture_mid: Fixed,
-    top: i32,
-    bottom: i32,
-) {
-    let (source, start) = s
-        .assets
-        .texture_column(s.lumps, texture, stripe.texture_column);
-    s.draw_column(Column {
-        x: stripe.x,
-        top,
-        bottom,
-        source,
-        start,
-        texture_mid,
-        step: stripe.step,
-        style: ColumnStyle::Lit(stripe.light),
-    });
+/// How far to go in a texture for each pixel when it is drawn in this scale.
+fn texture_step(scale: Fixed) -> Fixed {
+    Fixed((u32::MAX / scale.0 as u32) as i32)
 }
 
-fn render_seg_loop(s: &mut Scene, front: &Front, wall: &mut Wall) {
-    while wall.x < wall.stop_x {
-        let x = wall.x as usize;
-        let ceiling = s.view.plane.ceilingclip[x] as i32;
-        let floor = s.view.plane.floorclip[x] as i32;
-        let yl = ((wall.top_frac + Fixed(HEIGHTUNIT) - Fixed(1)) >> HEIGHTBITS).max(ceiling + 1);
-        if wall.mark_ceiling
-            && let Some(plane) = front.ceiling
-        {
-            s.view
-                .planes
-                .set_rows(plane, x, ceiling + 1, (yl - 1).min(floor - 1));
+impl Renderer {
+    /// How large a wall is drawn where it is seen at `angle`. `normal` is the direction from the eye to
+    /// the nearest point of its line, which is `distance` away.
+    fn wall_scale(&self, angle: Angle, normal: Angle, distance: Fixed) -> Fixed {
+        const LARGEST: Fixed = Fixed::from_int(64);
+        let window = &self.window;
+        let size = (window.center_x * (ANG90 + angle - normal).sin()) << window.detail_shift;
+        let depth = distance * (ANG90 + angle - self.pov.angle).sin();
+        if depth.0 > size >> FRACBITS {
+            (size / depth).clamp(Fixed(256), LARGEST)
+        } else {
+            LARGEST
         }
-        let yh = (wall.bottom_frac >> HEIGHTBITS).min(floor - 1);
-        if wall.mark_floor
-            && let Some(plane) = front.floor
-        {
-            s.view
-                .planes
-                .set_rows(plane, x, (yh + 1).max(ceiling + 1), floor - 1);
-        }
+    }
+}
 
-        let mut stripe = Stripe {
-            x: wall.x,
-            texture_column: 0,
-            step: Fixed(0),
-            light: Light::FULL,
+impl Scene<'_> {
+    /// The light level of a wall in front of which there is this sector.
+    fn wall_light_level(&self, seg: &Seg, sector: SectorRef) -> i32 {
+        let (v1, v2) = (&self.level[seg.v1], &self.level[seg.v2]);
+        // walls along the axes differ, so that corners can be seen
+        let contrast = if v1.y == v2.y {
+            -1
+        } else if v1.x == v2.x {
+            1
+        } else {
+            0
         };
-        if wall.textured {
-            let angle = wall
-                .center_angle
-                .wrapping_add(s.view.window.x_to_angle[x])
-                .fine();
-            // Vanilla indexes finetangent[4096] with angle 0..8191; the upper half reads past the table,
-            // into the table that follows it in the C binary (finesine). Reproduce that (docs/DEVIATIONS.md).
-            let tan = if angle < crate::tables::FINETANGENT.len() {
-                crate::tables::FINETANGENT[angle]
+        let light = self.level[sector].lightlevel;
+        self.view.pov.light_level(light, contrast)
+    }
+
+    /// The texture that is shown for `number` at the moment, if any.
+    fn wall_texture(&self, number: usize, side: &Side, mid: Fixed) -> Option<WallTexture> {
+        let number = self.assets.texturetranslation[number];
+        (number != 0).then_some(WallTexture {
+            number,
+            mid: mid + side.rowoffset,
+        })
+    }
+
+    /// A wall with a single side, which closes off everything behind it.
+    fn solid_wall(&self, side: &Side, front: &Sector, flags: LineFlags) -> WallParts {
+        let eye = self.view.pov.z;
+        let top = front.ceilingheight - eye;
+        let mid = if flags.intersects(LineFlags::DONTPEGBOTTOM) {
+            front.floorheight + self.assets.textures[side.midtexture].height - eye
+        } else {
+            top
+        };
+        WallParts {
+            top,
+            middle: self.wall_texture(side.midtexture, side, mid),
+            upper: None,
+            lower: None,
+            is_masked: false,
+            ends_ceiling: true,
+            ends_floor: true,
+        }
+    }
+
+    /// A wall with another sector behind it, which is seen through an opening.
+    fn open_wall(&self, side: &Side, front: &Sector, back: &Sector, flags: LineFlags) -> WallParts {
+        let eye = self.view.pov.z;
+        let sky = self.assets.sky_flat;
+        let (back_top, back_bottom) = (back.ceilingheight - eye, back.floorheight - eye);
+        let bottom = front.floorheight - eye;
+        let top = if front.ceilingpic == sky && back.ceilingpic == sky {
+            // no upper wall between two skies
+            back_top
+        } else {
+            front.ceilingheight - eye
+        };
+        let is_closed =
+            back.ceilingheight <= front.floorheight || back.floorheight >= front.ceilingheight;
+        let other_light = back.lightlevel != front.lightlevel;
+
+        let upper = (back_top < top).then(|| {
+            let mid = if flags.intersects(LineFlags::DONTPEGTOP) {
+                top
             } else {
-                crate::tables::FINESINE[angle - crate::tables::FINETANGENT.len()]
+                back.ceilingheight + self.assets.textures[side.toptexture].height - eye
             };
-            stripe.texture_column = (wall.offset - (Fixed(tan.0) * wall.distance)) >> FRACBITS;
-            stripe.light = s.view.light(wall.light_level, wall.scale);
-            stripe.step = Fixed((0xffffffff_u32.wrapping_div(wall.scale.0 as u32)) as i32);
+            self.wall_texture(side.toptexture, side, mid)
+        });
+        let lower = (back_bottom > bottom).then(|| {
+            let mid = if flags.intersects(LineFlags::DONTPEGBOTTOM) {
+                top
+            } else {
+                back_bottom
+            };
+            self.wall_texture(side.bottomtexture, side, mid)
+        });
+        WallParts {
+            top,
+            middle: None,
+            upper: upper.flatten().map(|texture| (texture, back_top)),
+            lower: lower.flatten().map(|texture| (texture, back_bottom)),
+            is_masked: side.midtexture != 0,
+            ends_ceiling: is_closed
+                || back_top != top
+                || back.ceilingpic != front.ceilingpic
+                || other_light,
+            ends_floor: is_closed
+                || back_bottom != bottom
+                || back.floorpic != front.floorpic
+                || other_light,
         }
+    }
 
-        if wall.mid_texture != 0 {
-            draw_wall_column(s, stripe, wall.mid_texture, wall.mid_texturemid, yl, yh);
-            s.view.plane.ceilingclip[x] = s.view.window.height as i16;
-            s.view.plane.floorclip[x] = -1;
-        } else {
-            if wall.top_texture != 0 {
-                let mid = (wall.pix_high >> HEIGHTBITS).min(s.view.plane.floorclip[x] as i32 - 1);
-                wall.pix_high += wall.pix_high_step;
-                if mid >= yl {
-                    draw_wall_column(s, stripe, wall.top_texture, wall.top_texturemid, yl, mid);
-                    s.view.plane.ceilingclip[x] = mid as i16;
-                } else {
-                    s.view.plane.ceilingclip[x] = (yl - 1) as i16;
-                }
-            } else if wall.mark_ceiling {
-                s.view.plane.ceilingclip[x] = (yl - 1) as i16;
-            }
-            if wall.bottom_texture != 0 {
-                let mid = ((wall.pix_low + Fixed(HEIGHTUNIT) - Fixed(1)) >> HEIGHTBITS)
-                    .max(s.view.plane.ceilingclip[x] as i32 + 1);
-                wall.pix_low += wall.pix_low_step;
-                if mid <= yh {
-                    draw_wall_column(
-                        s,
-                        stripe,
-                        wall.bottom_texture,
-                        wall.bottom_texturemid,
-                        mid,
-                        yh,
-                    );
-                    s.view.plane.floorclip[x] = mid as i16;
-                } else {
-                    s.view.plane.floorclip[x] = (yh + 1) as i16;
-                }
-            } else if wall.mark_floor {
-                s.view.plane.floorclip[x] = (yh + 1) as i16;
-            }
-            if let Some(masked_col) = wall.masked_col {
-                s.view.plane.clipmem[(masked_col + wall.x as isize) as usize] =
-                    stripe.texture_column as i16;
-            }
+    /// Draws the columns from `first` to `last` of a wall, and keeps what sprites need to know of it.
+    /// `start_angle` is the direction of its first vertex.
+    pub fn draw_wall(
+        &mut self,
+        front: &mut Front,
+        line: SegRef,
+        start_angle: Angle,
+        first: i32,
+        last: i32,
+    ) {
+        if self.view.walls.drawsegs.len() == MAX_DRAWSEGS {
+            return;
         }
-        wall.scale += wall.scale_step;
-        wall.top_frac += wall.top_step;
-        wall.bottom_frac += wall.bottom_step;
-        wall.x += 1;
-    }
-}
+        if first >= self.view.window.columns || first > last {
+            panic!("Bad R_RenderWallRange: {first} to {last}");
+        }
+        let seg = self.level[line];
+        let side = self.level[seg.sidedef];
+        let start = self.level[seg.v1];
+        // it is on the automap from now on
+        self.level[seg.linedef].flags |= LineFlags::MAPPED;
+        let flags = self.level[seg.linedef].flags;
 
-/// Saves a column clip array for sprite drawing and returns its `clipmem` offset minus `start`.
-fn save_clip(s: &mut Scene, floor: bool, start: i32, stop_x: i32) -> isize {
-    let dst = s.view.plane.lastopening;
-    let clip = if floor {
-        &s.view.plane.floorclip
-    } else {
-        &s.view.plane.ceilingclip
-    };
-    let n = (stop_x - start) as usize;
-    s.view.plane.clipmem[dst as usize..][..n].copy_from_slice(&clip[start as usize..][..n]);
-    s.view.plane.lastopening += n as isize;
-    dst - start as isize
-}
+        // the nearest point of the wall's line, from the eye and from the first vertex
+        let normal = seg.angle + ANG90;
+        let to_start = normal - start_angle;
+        let from_normal = Angle(to_start.signed().unsigned_abs()).min(ANG90);
+        let start_distance = self.view.pov.distance_to(start.x, start.y);
+        let distance = start_distance * (ANG90 - from_normal).sin();
+        let offset = start_distance * from_normal.sin();
+        let offset = if to_start < ANG180 { -offset } else { offset };
 
-/// A wall with a single side: it closes off everything behind it.
-fn one_sided_wall(
-    s: &mut Scene,
-    front: &Front,
-    wall: &mut Wall,
-    ds: usize,
-    side: &Side,
-    flags: LineFlags,
-) {
-    let viewz = s.view.pov.z;
-    let front = &s.level[front.sector];
-    let (front_floor, world_top) = (front.floorheight, front.ceilingheight - viewz);
-    wall.mid_texture = s.assets.texturetranslation[side.midtexture];
-    wall.mark_floor = true;
-    wall.mark_ceiling = true;
-    wall.mid_texturemid = if flags.intersects(LineFlags::DONTPEGBOTTOM) {
-        front_floor + s.assets.textures[side.midtexture].height - viewz
-    } else {
-        world_top
-    };
-    wall.mid_texturemid += side.rowoffset;
-    let drawseg = &mut s.view.bsp.drawsegs[ds];
-    drawseg.silhouette = SIL_BOTH;
-    drawseg.sprtopclip = CLIP_SCREENH;
-    drawseg.sprbottomclip = CLIP_NEGONE;
-    drawseg.bsilheight = Fixed(INT_MAX);
-    drawseg.tsilheight = Fixed(INT_MIN);
-}
-
-/// A wall with a sector behind it: upper and lower textures around an opening, which may
-/// hold a see-through middle texture. Returns the heights of the ceiling in front and of
-/// the ceiling and floor behind, relative to the eye.
-fn two_sided_wall(
-    s: &mut Scene,
-    front: &Front,
-    wall: &mut Wall,
-    ds: usize,
-    side: &Side,
-    back: SectorRef,
-    flags: LineFlags,
-) -> (Fixed, Fixed, Fixed) {
-    let viewz = s.view.pov.z;
-    let start = wall.x;
-    let front = &s.level[front.sector];
-    let (front_floor, front_ceiling) = (front.floorheight, front.ceilingheight);
-    let (front_floorpic, front_ceilingpic) = (front.floorpic, front.ceilingpic);
-    let front_light = front.lightlevel;
-    let mut world_top = front_ceiling - viewz;
-    let world_bottom = front_floor - viewz;
-    let back = &s.level[back];
-    let (back_floor, back_ceiling) = (back.floorheight, back.ceilingheight);
-    let (back_floorpic, back_ceilingpic) = (back.floorpic, back.ceilingpic);
-    let back_light = back.lightlevel;
-
-    let drawseg = &mut s.view.bsp.drawsegs[ds];
-    drawseg.sprbottomclip = CLIP_NULL;
-    drawseg.sprtopclip = CLIP_NULL;
-    drawseg.silhouette = 0;
-    if front_floor > back_floor {
-        drawseg.silhouette = SIL_BOTTOM;
-        drawseg.bsilheight = front_floor;
-    } else if back_floor > viewz {
-        drawseg.silhouette = SIL_BOTTOM;
-        drawseg.bsilheight = Fixed(INT_MAX);
-    }
-    if front_ceiling < back_ceiling {
-        drawseg.silhouette |= SIL_TOP;
-        drawseg.tsilheight = front_ceiling;
-    } else if back_ceiling < viewz {
-        drawseg.silhouette |= SIL_TOP;
-        drawseg.tsilheight = Fixed(INT_MIN);
-    }
-    if back_ceiling <= front_floor {
-        drawseg.sprbottomclip = CLIP_NEGONE;
-        drawseg.bsilheight = Fixed(INT_MAX);
-        drawseg.silhouette |= SIL_BOTTOM;
-    }
-    if back_floor >= front_ceiling {
-        drawseg.sprtopclip = CLIP_SCREENH;
-        drawseg.tsilheight = Fixed(INT_MIN);
-        drawseg.silhouette |= SIL_TOP;
-    }
-
-    let world_high = back_ceiling - viewz;
-    let world_low = back_floor - viewz;
-    // no upper wall between two skies
-    if front_ceilingpic == s.assets.sky_flat && back_ceilingpic == s.assets.sky_flat {
-        world_top = world_high;
-    }
-    wall.mark_floor =
-        world_low != world_bottom || back_floorpic != front_floorpic || back_light != front_light;
-    wall.mark_ceiling =
-        world_high != world_top || back_ceilingpic != front_ceilingpic || back_light != front_light;
-    if back_ceiling <= front_floor || back_floor >= front_ceiling {
-        // closed door
-        wall.mark_floor = true;
-        wall.mark_ceiling = true;
-    }
-    if world_high < world_top {
-        wall.top_texture = s.assets.texturetranslation[side.toptexture];
-        wall.top_texturemid = if flags.intersects(LineFlags::DONTPEGTOP) {
-            world_top
-        } else {
-            back_ceiling + s.assets.textures[side.toptexture].height - viewz
+        let scale_at = |x: i32| {
+            let angle = self.view.pov.angle + self.view.window.x_to_angle[x as usize];
+            self.view.wall_scale(angle, normal, distance)
         };
-    }
-    if world_low > world_bottom {
-        wall.bottom_texture = s.assets.texturetranslation[side.bottomtexture];
-        wall.bottom_texturemid = if flags.intersects(LineFlags::DONTPEGBOTTOM) {
-            world_top
+        let (first_scale, last_scale) = (scale_at(first), scale_at(last));
+        let step = if last > first {
+            (last_scale - first_scale) / (last - first)
         } else {
-            world_low
+            Fixed(0)
         };
-    }
-    wall.top_texturemid += side.rowoffset;
-    wall.bottom_texturemid += side.rowoffset;
-    if side.midtexture != 0 {
-        let masked_col = s.view.plane.lastopening - start as isize;
-        wall.masked_col = Some(masked_col);
-        s.view.bsp.drawsegs[ds].maskedtexturecol = masked_col;
-        s.view.plane.lastopening += (wall.stop_x - start) as isize;
-    }
-    (world_top, world_high, world_low)
-}
+        let scale = Ramp {
+            start: first_scale,
+            step,
+        };
 
-/// The column of the texture to start with.
-fn align_texture(
-    s: &mut Scene,
-    wall: &mut Wall,
-    angle1: Angle,
-    normalangle: Angle,
-    hyp: Fixed,
-    offset: Fixed,
-) {
-    let mut offsetangle = normalangle.wrapping_sub(angle1);
-    if offsetangle > ANG180 {
-        offsetangle = offsetangle.wrapping_neg();
-    }
-    wall.offset = hyp * offsetangle.min(ANG90).sin();
-    if normalangle.wrapping_sub(angle1) < ANG180 {
-        wall.offset = -wall.offset;
-    }
-    wall.offset += offset;
-    wall.center_angle = ANG90
-        .wrapping_add(s.view.pov.angle)
-        .wrapping_sub(normalangle);
-}
-
-/// Where the top and bottom of the wall and of its opening are on screen, per column.
-fn project_heights(
-    s: &Scene,
-    wall: &mut Wall,
-    mut world_top: Fixed,
-    mut world_bottom: Fixed,
-    world_back: Option<(Fixed, Fixed)>,
-) {
-    let (scale, scale_step) = (wall.scale, wall.scale_step);
-    let center = s.view.window.center_y.sar(4);
-    world_top >>= 4;
-    world_bottom >>= 4;
-    wall.top_step = -(scale_step * Fixed(world_top.0));
-    wall.top_frac = center - (Fixed(world_top.0) * scale);
-    wall.bottom_step = -(scale_step * Fixed(world_bottom.0));
-    wall.bottom_frac = center - (Fixed(world_bottom.0) * scale);
-    if let Some((mut world_high, mut world_low)) = world_back {
-        world_high >>= 4;
-        world_low >>= 4;
-        if world_high < world_top {
-            wall.pix_high = center - (Fixed(world_high.0) * scale);
-            wall.pix_high_step = -(scale_step * Fixed(world_high.0));
+        let sector = &self.level[front.sector];
+        let parts = match seg.backsector {
+            None => self.solid_wall(&side, sector, flags),
+            Some(back) => self.open_wall(&side, sector, &self.level[back], flags),
+        };
+        let edge = |height| Ramp::of_height(&self.view.window, height, scale);
+        let mut columns = WallColumns {
+            first,
+            last,
+            scale,
+            light_level: self.wall_light_level(&seg, front.sector),
+            top: edge(parts.top),
+            bottom: edge(sector.floorheight - self.view.pov.z),
+            middle: parts.middle,
+            upper: parts.upper.map(|(texture, end)| (texture, edge(end))),
+            lower: parts.lower.map(|(texture, end)| (texture, edge(end))),
+            is_masked: parts.is_masked,
+            ceiling: None,
+            floor: None,
+            center_angle: ANG90 + self.view.pov.angle - normal,
+            texture_offset: offset + side.textureoffset + seg.offset,
+            distance,
+        };
+        let planes = &mut self.view.planes;
+        let mut reserve = |plane: &mut Option<usize>| {
+            *plane = plane.map(|plane| planes.reserve(plane, first, last));
+            *plane
+        };
+        if parts.ends_ceiling {
+            columns.ceiling = reserve(&mut front.ceiling);
         }
-        if world_low > world_bottom {
-            wall.pix_low = center - (Fixed(world_low.0) * scale);
-            wall.pix_low_step = -(scale_step * Fixed(world_low.0));
+        if parts.ends_floor {
+            columns.floor = reserve(&mut front.floor);
+        }
+
+        let masked = parts.is_masked.then_some(self.view.walls.openings.len());
+        self.draw_wall_columns(&columns);
+        let (top, bottom) = self.silhouettes(&columns, front.sector, seg.backsector);
+        self.view.walls.drawsegs.push(Drawseg {
+            seg: line,
+            first,
+            last,
+            scale,
+            last_scale,
+            top,
+            bottom,
+            masked,
+        });
+    }
+
+    fn draw_wall_columns(&mut self, wall: &WallColumns) {
+        for x in wall.first..=wall.last {
+            let column = x - wall.first;
+            let at = x as usize;
+            let walls = &self.view.walls;
+            let open_top = walls.ceiling_clip[at] as i32 + 1;
+            let open_bottom = walls.floor_clip[at] as i32 - 1;
+            let top = wall.top.row_below(column).max(open_top);
+            let bottom = wall.bottom.row_above(column).min(open_bottom);
+            if let Some(plane) = wall.ceiling {
+                let end = (top - 1).min(open_bottom);
+                self.view.planes.set_rows(plane, at, open_top, end);
+            }
+            if let Some(plane) = wall.floor {
+                let start = (bottom + 1).max(open_top);
+                self.view.planes.set_rows(plane, at, start, open_bottom);
+            }
+
+            let scale = wall.scale.at(column);
+            let stripe = Stripe {
+                x,
+                texture_column: wall.texture_column(self.view.window.x_to_angle[at]),
+                step: texture_step(scale),
+                light: self.view.light(wall.light_level, scale),
+            };
+            if let Some(texture) = wall.middle {
+                self.draw_wall_texture(texture, stripe, top, bottom);
+                self.view.walls.ceiling_clip[at] = self.view.window.height as i16;
+                self.view.walls.floor_clip[at] = -1;
+                continue;
+            }
+            // vanilla keeps only 16 bits of the rows
+            if let Some((texture, edge)) = wall.upper {
+                let end = edge.row_above(column).min(open_bottom);
+                self.draw_wall_texture(texture, stripe, top, end);
+                self.view.walls.ceiling_clip[at] = end.max(top - 1) as i16;
+            } else if wall.ceiling.is_some() {
+                self.view.walls.ceiling_clip[at] = (top - 1) as i16;
+            }
+            if let Some((texture, edge)) = wall.lower {
+                let open_top = self.view.walls.ceiling_clip[at] as i32 + 1;
+                let start = edge.row_below(column).max(open_top);
+                self.draw_wall_texture(texture, stripe, start, bottom);
+                self.view.walls.floor_clip[at] = start.min(bottom + 1) as i16;
+            } else if wall.floor.is_some() {
+                self.view.walls.floor_clip[at] = (bottom + 1) as i16;
+            }
+            if wall.is_masked {
+                self.view.walls.openings.push(stripe.texture_column as i16);
+            }
+        }
+    }
+
+    fn draw_wall_texture(&mut self, texture: WallTexture, stripe: Stripe, top: i32, bottom: i32) {
+        if top > bottom {
+            return;
+        }
+        let (source, start) =
+            self.assets
+                .texture_column(self.lumps, texture.number, stripe.texture_column);
+        self.draw_column(Column {
+            x: stripe.x,
+            top,
+            bottom,
+            source,
+            start,
+            texture_mid: texture.mid,
+            step: stripe.step,
+            style: ColumnStyle::Lit(stripe.light),
+        });
+    }
+
+    /// What hides the sprites behind a wall that was just drawn, from above and from below.
+    fn silhouettes(
+        &mut self,
+        wall: &WallColumns,
+        front: SectorRef,
+        back: Option<SectorRef>,
+    ) -> (Option<Silhouette>, Option<Silhouette>) {
+        let everything_above = Silhouette {
+            height: Fixed::MIN,
+            clip: Clip::Row(self.view.window.height as i16),
+        };
+        let everything_below = Silhouette {
+            height: Fixed::MAX,
+            clip: Clip::Row(-1),
+        };
+        let Some(back) = back else {
+            return (Some(everything_above), Some(everything_below));
+        };
+        let (front, back) = (&self.level[front], &self.level[back]);
+        let eye = self.view.pov.z;
+        let columns = wall.first as usize..=wall.last as usize;
+        let walls = &mut self.view.walls;
+
+        let top = if back.floorheight >= front.ceilingheight {
+            Some(everything_above)
+        } else {
+            let height = if front.ceilingheight < back.ceilingheight {
+                Some(front.ceilingheight)
+            } else {
+                (back.ceilingheight < eye || wall.is_masked).then_some(Fixed::MIN)
+            };
+            height.map(|height| Silhouette {
+                height,
+                clip: Clip::keep(&mut walls.openings, &walls.ceiling_clip[columns.clone()]),
+            })
+        };
+        let bottom = if back.ceilingheight <= front.floorheight {
+            Some(everything_below)
+        } else {
+            let height = if front.floorheight > back.floorheight {
+                Some(front.floorheight)
+            } else {
+                (back.floorheight > eye || wall.is_masked).then_some(Fixed::MAX)
+            };
+            height.map(|height| Silhouette {
+                height,
+                clip: Clip::keep(&mut walls.openings, &walls.floor_clip[columns]),
+            })
+        };
+        (top, bottom)
+    }
+
+    /// Draws the columns from `first` to `last` of a see-through texture, if the wall has one. Columns
+    /// that are drawn already stay as they are.
+    pub fn draw_masked_wall(&mut self, wall: &Drawseg, first: i32, last: i32) {
+        let (Some(masked), Some(top), Some(bottom)) = (wall.masked, wall.top, wall.bottom) else {
+            return;
+        };
+        let seg = self.level[wall.seg];
+        let side = self.level[seg.sidedef];
+        let front = &self.level[seg.frontsector];
+        let back = seg.backsector.expect("a see-through wall has another side");
+        let back = &self.level[back];
+        let light_level = self.wall_light_level(&seg, seg.frontsector);
+        let texture = self.assets.texturetranslation[side.midtexture];
+        let flags = self.level[seg.linedef].flags;
+        let texture_top = if flags.intersects(LineFlags::DONTPEGBOTTOM) {
+            front.floorheight.max(back.floorheight) + self.assets.textures[texture].height
+        } else {
+            front.ceilingheight.min(back.ceilingheight)
+        };
+        let texture_mid = texture_top - self.view.pov.z + side.rowoffset;
+        for x in first..=last {
+            let column = x - wall.first;
+            let openings = &mut self.view.walls.openings;
+            let texture_column = core::mem::replace(&mut openings[masked + column as usize], DRAWN);
+            if texture_column == DRAWN {
+                continue;
+            }
+            let (top, bottom) = (
+                top.clip.row(openings, column),
+                bottom.clip.row(openings, column),
+            );
+            let (source, start) =
+                self.assets
+                    .texture_column(self.lumps, texture, texture_column as i32);
+            let scale = wall.scale.at(column);
+            let style = ColumnStyle::Lit(self.view.light(light_level, scale));
+            let column = Column {
+                x,
+                top: top as i32 + 1,
+                bottom: bottom as i32 - 1,
+                source,
+                // the header of the post is in front of the pixels
+                start: start.wrapping_sub(3),
+                texture_mid,
+                step: texture_step(scale),
+                style,
+            };
+            draw_masked_column(self, column, scale);
         }
     }
 }
-
-/// Keeps what sprites behind this wall have to be clipped against.
-fn save_sprite_clips(s: &mut Scene, wall: &Wall, ds: usize, start: i32) {
-    let masked = wall.masked_col.is_some();
-    let stop_x = wall.stop_x;
-    if (s.view.bsp.drawsegs[ds].silhouette & SIL_TOP != 0 || masked)
-        && s.view.bsp.drawsegs[ds].sprtopclip == CLIP_NULL
-    {
-        s.view.bsp.drawsegs[ds].sprtopclip = save_clip(s, false, start, stop_x);
-    }
-    if (s.view.bsp.drawsegs[ds].silhouette & SIL_BOTTOM != 0 || masked)
-        && s.view.bsp.drawsegs[ds].sprbottomclip == CLIP_NULL
-    {
-        s.view.bsp.drawsegs[ds].sprbottomclip = save_clip(s, true, start, stop_x);
-    }
-    let drawseg = &mut s.view.bsp.drawsegs[ds];
-    if masked && drawseg.silhouette & SIL_TOP == 0 {
-        drawseg.silhouette |= SIL_TOP;
-        drawseg.tsilheight = Fixed(INT_MIN);
-    }
-    if masked && drawseg.silhouette & SIL_BOTTOM == 0 {
-        drawseg.silhouette |= SIL_BOTTOM;
-        drawseg.bsilheight = Fixed(INT_MAX);
-    }
-}
-
-/// Draws columns `start..=stop` of a seg, seen at `angle1` for its first vertex, and records them for
-/// the sprites behind.
-pub fn draw_wall(
-    s: &mut Scene,
-    front: &mut Front,
-    curline: SegRef,
-    angle1: Angle,
-    start: i32,
-    stop: i32,
-) {
-    if s.view.bsp.ds_p == MAXDRAWSEGS {
-        return;
-    }
-    if start >= s.view.window.columns || start > stop {
-        panic!("Bad R_RenderWallRange: {} to {}", start, stop);
-    }
-    let ds = s.view.bsp.ds_p;
-    let seg = &s.level[curline];
-    let (v1x, v1y) = (s.level[seg.v1].x, s.level[seg.v1].y);
-    let (seg_angle, seg_offset) = (seg.angle, seg.offset);
-    let (side, linedef) = (s.level[seg.sidedef], seg.linedef);
-    let line = &mut s.level[linedef];
-    line.flags |= LineFlags::MAPPED;
-    let flags = line.flags;
-
-    let normalangle = seg_angle.wrapping_add(ANG90);
-    let offsetangle =
-        Angle(normalangle.wrapping_sub(angle1).signed().wrapping_abs() as u32).min(ANG90);
-    let hyp = s.view.pov.distance_to(v1x, v1y);
-    let distance = hyp * ANG90.wrapping_sub(offsetangle).sin();
-
-    let start_angle = s
-        .view
-        .pov
-        .angle
-        .wrapping_add(s.view.window.x_to_angle[start as usize]);
-    let scale = wall_scale(s.view, start_angle, normalangle, distance);
-    s.view.bsp.drawsegs[ds].x1 = start;
-    s.view.bsp.drawsegs[ds].x2 = stop;
-    s.view.bsp.drawsegs[ds].curline = curline;
-    s.view.bsp.drawsegs[ds].scale1 = scale;
-    let mut scale_step = Fixed(0);
-    if stop > start {
-        let stop_angle = s
-            .view
-            .pov
-            .angle
-            .wrapping_add(s.view.window.x_to_angle[stop as usize]);
-        let scale2 = wall_scale(s.view, stop_angle, normalangle, distance);
-        scale_step = (scale2 - scale) / (stop - start);
-        s.view.bsp.drawsegs[ds].scale2 = scale2;
-        s.view.bsp.drawsegs[ds].scalestep = scale_step;
-    } else {
-        s.view.bsp.drawsegs[ds].scale2 = scale;
-    }
-
-    let mut wall = Wall {
-        x: start,
-        stop_x: stop + 1,
-        mark_floor: false,
-        mark_ceiling: false,
-        textured: false,
-        mid_texture: 0,
-        top_texture: 0,
-        bottom_texture: 0,
-        masked_col: None,
-        center_angle: Angle(0),
-        offset: Fixed(0),
-        distance,
-        scale,
-        scale_step,
-        mid_texturemid: Fixed(0),
-        top_texturemid: Fixed(0),
-        bottom_texturemid: Fixed(0),
-        pix_high: Fixed(0),
-        pix_high_step: Fixed(0),
-        pix_low: Fixed(0),
-        pix_low_step: Fixed(0),
-        top_frac: Fixed(0),
-        top_step: Fixed(0),
-        bottom_frac: Fixed(0),
-        bottom_step: Fixed(0),
-        light_level: wall_light_level(s, curline, s.level[front.sector].lightlevel),
-    };
-
-    let viewz = s.view.pov.z;
-    let sector = &s.level[front.sector];
-    let (front_floor, front_ceiling) = (sector.floorheight, sector.ceilingheight);
-    let front_ceilingpic = sector.ceilingpic;
-    let mut world_top = front_ceiling - viewz;
-    let world_bottom = front_floor - viewz;
-    // Heights of the sector behind, if there is one.
-    let mut world_back: Option<(Fixed, Fixed)> = None;
-    s.view.bsp.drawsegs[ds].maskedtexturecol = CLIP_NULL;
-
-    if let Some(back) = s.level[curline].backsector {
-        let (top, high, low) = two_sided_wall(s, front, &mut wall, ds, &side, back, flags);
-        world_top = top;
-        world_back = Some((high, low));
-    } else {
-        one_sided_wall(s, front, &mut wall, ds, &side, flags);
-    }
-
-    wall.textured = (wall.mid_texture | wall.top_texture | wall.bottom_texture) != 0
-        || wall.masked_col.is_some();
-    if wall.textured {
-        let offset = side.textureoffset + seg_offset;
-        align_texture(s, &mut wall, angle1, normalangle, hyp, offset);
-    }
-    // Planes on the wrong side of the view height are invisible.
-    if front_floor >= viewz {
-        wall.mark_floor = false;
-    }
-    if front_ceiling <= viewz && front_ceilingpic != s.assets.sky_flat {
-        wall.mark_ceiling = false;
-    }
-
-    project_heights(s, &mut wall, world_top, world_bottom, world_back);
-
-    if wall.mark_ceiling {
-        front.ceiling = front
-            .ceiling
-            .map(|plane| s.view.planes.reserve(plane, start, stop));
-    }
-    if wall.mark_floor {
-        front.floor = front
-            .floor
-            .map(|plane| s.view.planes.reserve(plane, start, stop));
-    }
-    render_seg_loop(s, front, &mut wall);
-
-    save_sprite_clips(s, &wall, ds, start);
-    s.view.bsp.ds_p += 1;
-}
-
-pub const SHRT_MAX: i32 = __SHRT_MAX__;
-pub const SIL_BOTH: i32 = 3;
-pub const HEIGHTBITS: i32 = 12;
-pub const HEIGHTUNIT: i32 = 1 << HEIGHTBITS;
-pub const __SHRT_MAX__: i32 = 32767;

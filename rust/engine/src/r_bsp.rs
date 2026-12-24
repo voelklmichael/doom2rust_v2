@@ -1,7 +1,6 @@
 //! Walking the map from near to far, and finding where its walls can be seen (C: r_bsp.c).
 use crate::prelude::*;
 use crate::r_plane::Surface;
-use crate::r_segs::draw_wall;
 use crate::r_things::add_sprites;
 use crate::renderer::{Renderer, Scene};
 use crate::types::*;
@@ -228,54 +227,11 @@ impl Scene<'_> {
         };
         let whole = (first, last);
         while let Some((from, to)) = self.view.solid.first_gap(first, last) {
-            draw_wall(self, front, line, start, from, to);
+            self.draw_wall(front, line, start, from, to);
             first = to + 1;
         }
         if is_solid {
             self.view.solid.add(whole.0, whole.1);
-        }
-    }
-}
-
-#[derive(Copy, Clone)]
-pub struct Drawseg {
-    pub curline: SegRef,
-    pub x1: i32,
-    pub x2: i32,
-    pub scale1: Fixed,
-    pub scale2: Fixed,
-    pub scalestep: Fixed,
-    pub silhouette: i32,
-    pub bsilheight: Fixed,
-    pub tsilheight: Fixed,
-    /// offsets into `PlaneState::clipmem` of column 0 (CLIP_NULL for none)
-    pub sprtopclip: isize,
-    pub sprbottomclip: isize,
-    pub maskedtexturecol: isize,
-}
-
-pub struct BspState {
-    pub drawsegs: [Drawseg; 256],
-    pub ds_p: usize,
-}
-impl BspState {
-    pub const fn new() -> Self {
-        Self {
-            drawsegs: [Drawseg {
-                curline: SegRef(0),
-                x1: 0,
-                x2: 0,
-                scale1: Fixed(0),
-                scale2: Fixed(0),
-                scalestep: Fixed(0),
-                silhouette: 0,
-                bsilheight: Fixed(0),
-                tsilheight: Fixed(0),
-                sprtopclip: crate::r_plane::CLIP_NULL,
-                sprbottomclip: crate::r_plane::CLIP_NULL,
-                maskedtexturecol: crate::r_plane::CLIP_NULL,
-            }; 256],
-            ds_p: 0,
         }
     }
 }

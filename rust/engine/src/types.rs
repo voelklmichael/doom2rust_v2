@@ -887,9 +887,6 @@ pub struct Node {
     pub children: [usize; 2],
 }
 pub const NF_SUBSECTOR: usize = 0x8000;
-pub const MAXDRAWSEGS: usize = 256;
-pub const SIL_BOTTOM: i32 = 1;
-pub const SIL_TOP: i32 = 2;
 pub const ST_HEIGHT: i32 = 32;
 pub const ST_Y: i32 = SCREENHEIGHT - ST_HEIGHT;
 

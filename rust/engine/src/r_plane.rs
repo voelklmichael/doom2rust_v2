@@ -1,6 +1,7 @@
 //! Floors and ceilings: collected while the walls are drawn, and then filled (C: r_plane.c).
 use crate::prelude::*;
 use crate::r_draw::{Light, Span};
+use crate::r_segs::Walls;
 use crate::renderer::Scene;
 use crate::types::*;
 
@@ -144,11 +145,9 @@ impl Scene<'_> {
     }
 
     pub fn draw_planes(&mut self) {
-        if self.view.plane.lastopening > (SCREENWIDTH * 64) as isize {
-            panic!(
-                "R_DrawPlanes: opening overflow ({})",
-                self.view.plane.lastopening
-            );
+        let openings = self.view.walls.openings.len();
+        if openings > Walls::MAX_OPENINGS {
+            panic!("R_DrawPlanes: opening overflow ({openings})");
         }
         let planes = core::mem::take(&mut self.view.planes);
         for plane in &planes.0 {
@@ -210,44 +209,5 @@ impl Scene<'_> {
                 .fixed_light
                 .unwrap_or_else(|| Light::at_distance(style.light_level, distance)),
         });
-    }
-}
-
-/// Resets what the walls of the last frame left open.
-pub fn clear_clips(s: &mut Scene) {
-    let height = s.view.window.height as i16;
-    let plane = &mut s.view.plane;
-    plane.floorclip.fill(height);
-    plane.ceilingclip.fill(-1);
-    plane.clipmem[CLIP_NEGONE as usize..CLIP_SCREENH as usize].fill(-1);
-    plane.clipmem[CLIP_SCREENH as usize..CLIP_BOT as usize].fill(height);
-    plane.lastopening = CLIP_OPENINGS;
-}
-
-/// Stands for "no clip array".
-pub const CLIP_NULL: isize = isize::MIN;
-/// Layout of `PlaneState::clipmem`: openings, then the fixed clip arrays of r_things.
-pub const CLIP_OPENINGS: isize = 0;
-pub const CLIP_NEGONE: isize = 20480;
-pub const CLIP_SCREENH: isize = CLIP_NEGONE + 320;
-pub const CLIP_BOT: isize = CLIP_SCREENH + 320;
-pub const CLIP_TOP: isize = CLIP_BOT + 320;
-pub const CLIP_LEN: usize = (CLIP_TOP + 320) as usize;
-
-pub struct PlaneState {
-    /// openings (`CLIP_OPENINGS..`) followed by negonearray, screenheightarray, clipbot, cliptop
-    pub clipmem: [i16; CLIP_LEN],
-    pub lastopening: isize,
-    pub floorclip: [i16; 320],
-    pub ceilingclip: [i16; 320],
-}
-impl PlaneState {
-    pub const fn new() -> Self {
-        Self {
-            clipmem: [0; CLIP_LEN],
-            lastopening: 0,
-            floorclip: [0; 320],
-            ceilingclip: [0; 320],
-        }
     }
 }

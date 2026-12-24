@@ -6,8 +6,7 @@ use crate::p_setup::Level;
 use crate::prelude::*;
 use crate::r_data::Assets;
 use crate::r_draw::Light;
-use crate::r_plane::clear_clips;
-use crate::r_things::{clear_sprites, draw_masked};
+use crate::r_things::draw_masked;
 use crate::renderer::{Renderer, scene};
 use crate::tables::{FINETANGENT, TANTOANGLE, slope_div};
 use crate::types::*;
@@ -322,6 +321,15 @@ impl Renderer {
         self.window = ViewWindow::new(&size);
         true
     }
+
+    /// Forgets what was collected for the last frame.
+    fn start_frame(&mut self, pov: Viewpoint) {
+        self.pov = pov;
+        self.solid.clear(self.window.columns);
+        self.planes.clear();
+        self.walls.clear(&self.window);
+        self.things.vissprite_p = 0;
+    }
 }
 
 pub fn r_init(g: &mut GameState) -> Result<(), DoomError> {
@@ -333,14 +341,8 @@ pub fn r_init(g: &mut GameState) -> Result<(), DoomError> {
 pub fn render_player_view(g: &mut GameState, number: usize) {
     let player = &g.world.roster.players[number];
     let body = &g.world.thinkers[player.mobj()];
-    g.renderer.pov = Viewpoint::new(number, player, body);
+    g.renderer.start_frame(Viewpoint::new(number, player, body));
     g.world.level.validcount += 1;
-    let columns = g.renderer.window.columns;
-    g.renderer.solid.clear(columns);
-    g.renderer.bsp.ds_p = 0;
-    g.renderer.planes.clear();
-    clear_clips(&mut scene(g));
-    clear_sprites(&mut scene(g));
     net_update(g);
     scene(g).draw_map();
     net_update(g);
