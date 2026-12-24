@@ -1,4 +1,5 @@
 //! Wall segment rendering (C: r_segs.c).
+use crate::p_setup::Side;
 use crate::r_data::get_column;
 use crate::r_draw::r_column;
 use crate::r_draw::CM_NULL;
@@ -241,6 +242,207 @@ fn save_clip(s: &mut Scene, floor: bool, start: i32, stop_x: i32) -> isize {
 
 /// Draws columns `start..=stop` of the current seg (`curline`), seen at `angle1` for its first
 /// vertex, and records them as a drawseg.
+/// A wall with a single side: it closes off everything behind it.
+fn one_sided_wall(s: &mut Scene, wall: &mut Wall, ds: usize, side: &Side, flags: LineFlags) {
+    let viewz = s.view.main.viewz;
+    let front = s.view.bsp.frontsector.get(s.level);
+    let (front_floor, world_top) = (front.floorheight, front.ceilingheight - viewz);
+    wall.mid_texture = s.assets.texturetranslation[side.midtexture];
+    wall.mark_floor = true;
+    wall.mark_ceiling = true;
+    wall.mid_texturemid = if flags.intersects(LineFlags::DONTPEGBOTTOM) {
+        front_floor + s.assets.textureheight[side.midtexture] - viewz
+    } else {
+        world_top
+    };
+    wall.mid_texturemid += side.rowoffset;
+    let drawseg = &mut s.view.bsp.drawsegs[ds];
+    drawseg.silhouette = SIL_BOTH;
+    drawseg.sprtopclip = CLIP_SCREENH;
+    drawseg.sprbottomclip = CLIP_NEGONE;
+    drawseg.bsilheight = Fixed(INT_MAX);
+    drawseg.tsilheight = Fixed(INT_MIN);
+}
+
+/// A wall with a sector behind it: upper and lower textures around an opening, which may
+/// hold a see-through middle texture. Returns the heights of the ceiling in front and of
+/// the ceiling and floor behind, relative to the eye.
+fn two_sided_wall(
+    s: &mut Scene,
+    wall: &mut Wall,
+    ds: usize,
+    side: &Side,
+    flags: LineFlags,
+) -> (Fixed, Fixed, Fixed) {
+    let viewz = s.view.main.viewz;
+    let start = wall.x;
+    let front = s.view.bsp.frontsector.get(s.level);
+    let (front_floor, front_ceiling) = (front.floorheight, front.ceilingheight);
+    let (front_floorpic, front_ceilingpic) = (front.floorpic, front.ceilingpic);
+    let front_light = front.lightlevel;
+    let mut world_top = front_ceiling - viewz;
+    let world_bottom = front_floor - viewz;
+    let back = s.view.bsp.backsector.get(s.level);
+    let (back_floor, back_ceiling) = (back.floorheight, back.ceilingheight);
+    let (back_floorpic, back_ceilingpic) = (back.floorpic, back.ceilingpic);
+    let back_light = back.lightlevel;
+
+    let drawseg = &mut s.view.bsp.drawsegs[ds];
+    drawseg.sprbottomclip = CLIP_NULL;
+    drawseg.sprtopclip = CLIP_NULL;
+    drawseg.silhouette = 0;
+    if front_floor > back_floor {
+        drawseg.silhouette = SIL_BOTTOM;
+        drawseg.bsilheight = front_floor;
+    } else if back_floor > viewz {
+        drawseg.silhouette = SIL_BOTTOM;
+        drawseg.bsilheight = Fixed(INT_MAX);
+    }
+    if front_ceiling < back_ceiling {
+        drawseg.silhouette |= SIL_TOP;
+        drawseg.tsilheight = front_ceiling;
+    } else if back_ceiling < viewz {
+        drawseg.silhouette |= SIL_TOP;
+        drawseg.tsilheight = Fixed(INT_MIN);
+    }
+    if back_ceiling <= front_floor {
+        drawseg.sprbottomclip = CLIP_NEGONE;
+        drawseg.bsilheight = Fixed(INT_MAX);
+        drawseg.silhouette |= SIL_BOTTOM;
+    }
+    if back_floor >= front_ceiling {
+        drawseg.sprtopclip = CLIP_SCREENH;
+        drawseg.tsilheight = Fixed(INT_MIN);
+        drawseg.silhouette |= SIL_TOP;
+    }
+
+    let world_high = back_ceiling - viewz;
+    let world_low = back_floor - viewz;
+    // no upper wall between two skies
+    if front_ceilingpic == s.view.sky.skyflatnum && back_ceilingpic == s.view.sky.skyflatnum {
+        world_top = world_high;
+    }
+    wall.mark_floor =
+        world_low != world_bottom || back_floorpic != front_floorpic || back_light != front_light;
+    wall.mark_ceiling =
+        world_high != world_top || back_ceilingpic != front_ceilingpic || back_light != front_light;
+    if back_ceiling <= front_floor || back_floor >= front_ceiling {
+        // closed door
+        wall.mark_floor = true;
+        wall.mark_ceiling = true;
+    }
+    if world_high < world_top {
+        wall.top_texture = s.assets.texturetranslation[side.toptexture];
+        wall.top_texturemid = if flags.intersects(LineFlags::DONTPEGTOP) {
+            world_top
+        } else {
+            back_ceiling + s.assets.textureheight[side.toptexture] - viewz
+        };
+    }
+    if world_low > world_bottom {
+        wall.bottom_texture = s.assets.texturetranslation[side.bottomtexture];
+        wall.bottom_texturemid = if flags.intersects(LineFlags::DONTPEGBOTTOM) {
+            world_top
+        } else {
+            world_low
+        };
+    }
+    wall.top_texturemid += side.rowoffset;
+    wall.bottom_texturemid += side.rowoffset;
+    if side.midtexture != 0 {
+        let masked_col = s.view.plane.lastopening - start as isize;
+        wall.masked_col = Some(masked_col);
+        s.view.bsp.drawsegs[ds].maskedtexturecol = masked_col;
+        s.view.plane.lastopening += (wall.stop_x - start) as isize;
+    }
+    (world_top, world_high, world_low)
+}
+
+/// The column of the texture to start with and the light levels of a textured wall.
+fn align_texture(
+    s: &mut Scene,
+    wall: &mut Wall,
+    angle1: Angle,
+    normalangle: Angle,
+    hyp: Fixed,
+    offset: Fixed,
+) {
+    let mut offsetangle = normalangle.wrapping_sub(angle1);
+    if offsetangle > ANG180 {
+        offsetangle = offsetangle.wrapping_neg();
+    }
+    wall.offset = hyp * offsetangle.min(ANG90).sin();
+    if normalangle.wrapping_sub(angle1) < ANG180 {
+        wall.offset = -wall.offset;
+    }
+    wall.offset += offset;
+    wall.center_angle = ANG90
+        .wrapping_add(s.view.main.viewangle)
+        .wrapping_sub(normalangle);
+    if s.view.main.fixedcolormap == CM_NULL {
+        wall.lights = wall_lights(
+            s,
+            s.view.bsp.curline,
+            s.view.bsp.frontsector.get(s.level).lightlevel,
+        );
+    }
+}
+
+/// Where the top and bottom of the wall and of its opening are on screen, per column.
+fn project_heights(
+    s: &Scene,
+    wall: &mut Wall,
+    mut world_top: Fixed,
+    mut world_bottom: Fixed,
+    world_back: Option<(Fixed, Fixed)>,
+) {
+    let (scale, scale_step) = (wall.scale, wall.scale_step);
+    let center = s.view.main.centeryfrac.sar(4);
+    world_top >>= 4;
+    world_bottom >>= 4;
+    wall.top_step = -(scale_step * Fixed(world_top.0));
+    wall.top_frac = center - (Fixed(world_top.0) * scale);
+    wall.bottom_step = -(scale_step * Fixed(world_bottom.0));
+    wall.bottom_frac = center - (Fixed(world_bottom.0) * scale);
+    if let Some((mut world_high, mut world_low)) = world_back {
+        world_high >>= 4;
+        world_low >>= 4;
+        if world_high < world_top {
+            wall.pix_high = center - (Fixed(world_high.0) * scale);
+            wall.pix_high_step = -(scale_step * Fixed(world_high.0));
+        }
+        if world_low > world_bottom {
+            wall.pix_low = center - (Fixed(world_low.0) * scale);
+            wall.pix_low_step = -(scale_step * Fixed(world_low.0));
+        }
+    }
+}
+
+/// Keeps what sprites behind this wall have to be clipped against.
+fn save_sprite_clips(s: &mut Scene, wall: &Wall, ds: usize, start: i32) {
+    let masked = wall.masked_col.is_some();
+    let stop_x = wall.stop_x;
+    if (s.view.bsp.drawsegs[ds].silhouette & SIL_TOP != 0 || masked)
+        && s.view.bsp.drawsegs[ds].sprtopclip == CLIP_NULL
+    {
+        s.view.bsp.drawsegs[ds].sprtopclip = save_clip(s, false, start, stop_x);
+    }
+    if (s.view.bsp.drawsegs[ds].silhouette & SIL_BOTTOM != 0 || masked)
+        && s.view.bsp.drawsegs[ds].sprbottomclip == CLIP_NULL
+    {
+        s.view.bsp.drawsegs[ds].sprbottomclip = save_clip(s, true, start, stop_x);
+    }
+    let drawseg = &mut s.view.bsp.drawsegs[ds];
+    if masked && drawseg.silhouette & SIL_TOP == 0 {
+        drawseg.silhouette |= SIL_TOP;
+        drawseg.tsilheight = Fixed(INT_MIN);
+    }
+    if masked && drawseg.silhouette & SIL_BOTTOM == 0 {
+        drawseg.silhouette |= SIL_BOTTOM;
+        drawseg.bsilheight = Fixed(INT_MAX);
+    }
+}
+
 pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
     if s.view.bsp.ds_p == MAXDRAWSEGS {
         return;
@@ -323,129 +525,27 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
     let viewz = s.view.main.viewz;
     let front = s.view.bsp.frontsector.get(s.level);
     let (front_floor, front_ceiling) = (front.floorheight, front.ceilingheight);
-    let (front_floorpic, front_ceilingpic) = (front.floorpic, front.ceilingpic);
-    let front_light = front.lightlevel;
+    let front_ceilingpic = front.ceilingpic;
     let mut world_top = front_ceiling - viewz;
-    let mut world_bottom = front_floor - viewz;
+    let world_bottom = front_floor - viewz;
     // Heights of the sector behind, if there is one.
     let mut world_back: Option<(Fixed, Fixed)> = None;
     s.view.bsp.drawsegs[ds].maskedtexturecol = CLIP_NULL;
 
     if s.view.bsp.backsector.is_none() {
-        wall.mid_texture = s.assets.texturetranslation[side.midtexture];
-        wall.mark_floor = true;
-        wall.mark_ceiling = true;
-        wall.mid_texturemid = if flags.intersects(LineFlags::DONTPEGBOTTOM) {
-            front_floor + s.assets.textureheight[side.midtexture] - viewz
-        } else {
-            world_top
-        };
-        wall.mid_texturemid += side.rowoffset;
-        let drawseg = &mut s.view.bsp.drawsegs[ds];
-        drawseg.silhouette = SIL_BOTH;
-        drawseg.sprtopclip = CLIP_SCREENH;
-        drawseg.sprbottomclip = CLIP_NEGONE;
-        drawseg.bsilheight = Fixed(INT_MAX);
-        drawseg.tsilheight = Fixed(INT_MIN);
+        one_sided_wall(s, &mut wall, ds, &side, flags);
     } else {
-        let back = s.view.bsp.backsector.get(s.level);
-        let (back_floor, back_ceiling) = (back.floorheight, back.ceilingheight);
-        let (back_floorpic, back_ceilingpic) = (back.floorpic, back.ceilingpic);
-        let back_light = back.lightlevel;
-
-        let drawseg = &mut s.view.bsp.drawsegs[ds];
-        drawseg.sprbottomclip = CLIP_NULL;
-        drawseg.sprtopclip = CLIP_NULL;
-        drawseg.silhouette = 0;
-        if front_floor > back_floor {
-            drawseg.silhouette = SIL_BOTTOM;
-            drawseg.bsilheight = front_floor;
-        } else if back_floor > viewz {
-            drawseg.silhouette = SIL_BOTTOM;
-            drawseg.bsilheight = Fixed(INT_MAX);
-        }
-        if front_ceiling < back_ceiling {
-            drawseg.silhouette |= SIL_TOP;
-            drawseg.tsilheight = front_ceiling;
-        } else if back_ceiling < viewz {
-            drawseg.silhouette |= SIL_TOP;
-            drawseg.tsilheight = Fixed(INT_MIN);
-        }
-        if back_ceiling <= front_floor {
-            drawseg.sprbottomclip = CLIP_NEGONE;
-            drawseg.bsilheight = Fixed(INT_MAX);
-            drawseg.silhouette |= SIL_BOTTOM;
-        }
-        if back_floor >= front_ceiling {
-            drawseg.sprtopclip = CLIP_SCREENH;
-            drawseg.tsilheight = Fixed(INT_MIN);
-            drawseg.silhouette |= SIL_TOP;
-        }
-
-        let world_high = back_ceiling - viewz;
-        let world_low = back_floor - viewz;
-        world_back = Some((world_high, world_low));
-        // no upper wall between two skies
-        if front_ceilingpic == s.view.sky.skyflatnum && back_ceilingpic == s.view.sky.skyflatnum {
-            world_top = world_high;
-        }
-        wall.mark_floor = world_low != world_bottom
-            || back_floorpic != front_floorpic
-            || back_light != front_light;
-        wall.mark_ceiling = world_high != world_top
-            || back_ceilingpic != front_ceilingpic
-            || back_light != front_light;
-        if back_ceiling <= front_floor || back_floor >= front_ceiling {
-            // closed door
-            wall.mark_floor = true;
-            wall.mark_ceiling = true;
-        }
-        if world_high < world_top {
-            wall.top_texture = s.assets.texturetranslation[side.toptexture];
-            wall.top_texturemid = if flags.intersects(LineFlags::DONTPEGTOP) {
-                world_top
-            } else {
-                back_ceiling + s.assets.textureheight[side.toptexture] - viewz
-            };
-        }
-        if world_low > world_bottom {
-            wall.bottom_texture = s.assets.texturetranslation[side.bottomtexture];
-            wall.bottom_texturemid = if flags.intersects(LineFlags::DONTPEGBOTTOM) {
-                world_top
-            } else {
-                world_low
-            };
-        }
-        wall.top_texturemid += side.rowoffset;
-        wall.bottom_texturemid += side.rowoffset;
-        if side.midtexture != 0 {
-            let masked_col = s.view.plane.lastopening - start as isize;
-            wall.masked_col = Some(masked_col);
-            s.view.bsp.drawsegs[ds].maskedtexturecol = masked_col;
-            s.view.plane.lastopening += (wall.stop_x - start) as isize;
-        }
+        let (top, high, low) = two_sided_wall(s, &mut wall, ds, &side, flags);
+        world_top = top;
+        world_back = Some((high, low));
     }
 
     wall.textured = (wall.mid_texture | wall.top_texture | wall.bottom_texture) != 0
         || wall.masked_col.is_some();
     if wall.textured {
-        let mut offsetangle = normalangle.wrapping_sub(angle1);
-        if offsetangle > ANG180 {
-            offsetangle = offsetangle.wrapping_neg();
-        }
-        wall.offset = hyp * offsetangle.min(ANG90).sin();
-        if normalangle.wrapping_sub(angle1) < ANG180 {
-            wall.offset = -wall.offset;
-        }
-        wall.offset += side.textureoffset + seg_offset;
-        wall.center_angle = ANG90
-            .wrapping_add(s.view.main.viewangle)
-            .wrapping_sub(normalangle);
-        if s.view.main.fixedcolormap == CM_NULL {
-            wall.lights = wall_lights(s, curline, front_light);
-        }
+        let offset = side.textureoffset + seg_offset;
+        align_texture(s, &mut wall, angle1, normalangle, hyp, offset);
     }
-
     // Planes on the wrong side of the view height are invisible.
     if front_floor >= viewz {
         wall.mark_floor = false;
@@ -454,25 +554,7 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
         wall.mark_ceiling = false;
     }
 
-    let center = s.view.main.centeryfrac.sar(4);
-    world_top >>= 4;
-    world_bottom >>= 4;
-    wall.top_step = -(scale_step * Fixed(world_top.0));
-    wall.top_frac = center - (Fixed(world_top.0) * scale);
-    wall.bottom_step = -(scale_step * Fixed(world_bottom.0));
-    wall.bottom_frac = center - (Fixed(world_bottom.0) * scale);
-    if let Some((mut world_high, mut world_low)) = world_back {
-        world_high >>= 4;
-        world_low >>= 4;
-        if world_high < world_top {
-            wall.pix_high = center - (Fixed(world_high.0) * scale);
-            wall.pix_high_step = -(scale_step * Fixed(world_high.0));
-        }
-        if world_low > world_bottom {
-            wall.pix_low = center - (Fixed(world_low.0) * scale);
-            wall.pix_low_step = -(scale_step * Fixed(world_low.0));
-        }
-    }
+    project_heights(s, &mut wall, world_top, world_bottom, world_back);
 
     if wall.mark_ceiling {
         s.view.plane.ceilingplane = check_plane(s, s.view.plane.ceilingplane, start, stop);
@@ -482,27 +564,7 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
     }
     render_seg_loop(s, &mut wall);
 
-    let masked = wall.masked_col.is_some();
-    let stop_x = wall.stop_x;
-    if (s.view.bsp.drawsegs[ds].silhouette & SIL_TOP != 0 || masked)
-        && s.view.bsp.drawsegs[ds].sprtopclip == CLIP_NULL
-    {
-        s.view.bsp.drawsegs[ds].sprtopclip = save_clip(s, false, start, stop_x);
-    }
-    if (s.view.bsp.drawsegs[ds].silhouette & SIL_BOTTOM != 0 || masked)
-        && s.view.bsp.drawsegs[ds].sprbottomclip == CLIP_NULL
-    {
-        s.view.bsp.drawsegs[ds].sprbottomclip = save_clip(s, true, start, stop_x);
-    }
-    let drawseg = &mut s.view.bsp.drawsegs[ds];
-    if masked && drawseg.silhouette & SIL_TOP == 0 {
-        drawseg.silhouette |= SIL_TOP;
-        drawseg.tsilheight = Fixed(INT_MIN);
-    }
-    if masked && drawseg.silhouette & SIL_BOTTOM == 0 {
-        drawseg.silhouette |= SIL_BOTTOM;
-        drawseg.bsilheight = Fixed(INT_MAX);
-    }
+    save_sprite_clips(s, &wall, ds, start);
     s.view.bsp.ds_p += 1;
 }
 
