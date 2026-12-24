@@ -202,53 +202,10 @@ impl Viewpoint {
     }
 }
 
-/// Which side of a line a point is on: 0 in front, 1 behind.
-fn point_side(x: Fixed, y: Fixed, line: Divline) -> usize {
-    let zero = Fixed(0);
-    let is_behind = if line.dx == zero {
-        if x <= line.x {
-            line.dy > zero
-        } else {
-            line.dy < zero
-        }
-    } else if line.dy == zero {
-        if y <= line.y {
-            line.dx < zero
-        } else {
-            line.dx > zero
-        }
-    } else {
-        let dx = x - line.x;
-        let dy = y - line.y;
-        if (line.dy ^ line.dx ^ dx ^ dy) < zero {
-            // the products have different signs
-            (line.dy ^ dx) < zero
-        } else {
-            let left = Fixed(line.dy >> FRACBITS) * dx;
-            let right = dy * Fixed(line.dx >> FRACBITS);
-            right >= left
-        }
-    };
-    is_behind as usize
-}
-
 impl Node {
-    /// The side of the partition line that a point is on, which is the index of the child there.
+    /// The child on the side of the line where a point is.
     pub fn side_of(&self, x: Fixed, y: Fixed) -> usize {
-        let &Node {
-            x: line_x,
-            y: line_y,
-            dx,
-            dy,
-            ..
-        } = self;
-        let line = Divline {
-            x: line_x,
-            y: line_y,
-            dx,
-            dy,
-        };
-        point_side(x, y, line)
+        self.line.is_behind(x, y) as usize
     }
 }
 
@@ -262,7 +219,7 @@ impl Level {
             dx: end.x - start.x,
             dy: end.y - start.y,
         };
-        point_side(x, y, line) == 0
+        !line.is_behind(x, y)
     }
 
     pub fn point_in_subsector(&self, x: Fixed, y: Fixed) -> SubsectorRef {

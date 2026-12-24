@@ -184,10 +184,10 @@ fn switch_action(special: LineSpecial) -> Option<(LineAction, bool)> {
 
 /// Does what the special of `line` is for when `thing` presses it from `side`; false if it
 /// cannot be used that way.
-pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -> bool {
+pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, is_behind: bool) -> bool {
     let special = g.world.level[line].special;
     // vanilla bug, kept: the secret exit that is walked over passes for usable from behind
-    if side != 0 && special != LineSpecial::W1_SECRET_EXIT {
+    if is_behind && special != LineSpecial::W1_SECRET_EXIT {
         return false;
     }
     // monsters only open plain and keyed doors, never secret ones
@@ -206,7 +206,7 @@ pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -
     if is_hand_door(special) {
         ev_vertical_door(g, line, thing);
     } else if let Some((action, again)) = switch_action(special)
-        && perform(g, action, line, 0, thing)
+        && perform(g, action, line, false, thing)
     {
         change_switch_texture(g, line, again);
     }

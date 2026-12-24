@@ -82,7 +82,7 @@ pub fn find_next_highest_floor(level: &Level, sec: SectorRef) -> Fixed {
 pub fn find_lowest_ceiling_surrounding(level: &Level, sec: SectorRef) -> Fixed {
     surrounding(level, sec)
         .map(|other| other.ceilingheight)
-        .fold(Fixed(INT_MAX), Fixed::min)
+        .fold(Fixed::MAX, Fixed::min)
 }
 /// The highest ceiling around `sec`, at least 0.
 pub fn find_highest_ceiling_surrounding(level: &Level, sec: SectorRef) -> Fixed {
@@ -180,7 +180,13 @@ pub enum LineAction {
 
 /// Does `action` for the special of `line`, which `thing` triggered from `side`; false if nothing
 /// came of it.
-pub fn perform(g: &mut Sim, action: LineAction, line: LineRef, side: i32, thing: MobjRef) -> bool {
+pub fn perform(
+    g: &mut Sim,
+    action: LineAction,
+    line: LineRef,
+    from_behind: bool,
+    thing: MobjRef,
+) -> bool {
     let tag = g.world.level[line].tag;
     match action {
         LineAction::Door(kind) => ev_do_door(g, tag, kind),
@@ -212,7 +218,9 @@ pub fn perform(g: &mut Sim, action: LineAction, line: LineRef, side: i32, thing:
             ev_start_light_strobing(g, tag);
             true
         }
-        LineAction::Teleport | LineAction::MonsterTeleport => ev_teleport(g, tag, side, thing),
+        LineAction::Teleport | LineAction::MonsterTeleport => {
+            ev_teleport(g, tag, from_behind, thing)
+        }
         LineAction::Exit => {
             g.requests.exit_level();
             true
@@ -319,8 +327,8 @@ fn walk_action(special: LineSpecial) -> Option<(LineAction, bool)> {
     })
 }
 
-/// `thing` has walked over `line` from `side`.
-pub fn cross_special_line(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) {
+/// `thing` has walked over `line`, perhaps from behind.
+pub fn cross_special_line(g: &mut Sim, line: LineRef, from_behind: bool, thing: MobjRef) {
     let special = g.world.level[line].special;
     if !may_cross(&g.world.thinkers, special, thing) {
         return;
@@ -331,7 +339,7 @@ pub fn cross_special_line(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef)
     if matches!(action, LineAction::MonsterTeleport) && g.world.thinkers[thing].player.is_some() {
         return;
     }
-    perform(g, action, line, side, thing);
+    perform(g, action, line, from_behind, thing);
     if !again {
         g.world.level[line].special = LineSpecial::NONE;
     }
@@ -354,7 +362,7 @@ pub fn shoot_special_line(g: &mut Sim, thing: MobjRef, line: LineRef) {
         _ => return,
     };
     // the switch flips whether or not anything started
-    perform(g, action, line, 0, thing);
+    perform(g, action, line, false, thing);
     change_switch_texture(g, line, again);
 }
 /// Hurts a player standing on a damaging floor, and counts secrets.

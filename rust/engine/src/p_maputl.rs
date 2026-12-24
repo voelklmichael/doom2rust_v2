@@ -21,43 +21,6 @@ pub fn aprox_distance(dx: Fixed, dy: Fixed) -> Fixed {
     dx + dy - dx.min(dy).sar(1)
 }
 
-/// The side of a line that goes along one axis: 1 if `ahead`, seen in the direction of the line, else 0.
-fn side_of_axis(ahead: bool, direction: Fixed) -> i32 {
-    let is_back = if ahead {
-        direction > Fixed(0)
-    } else {
-        direction < Fixed(0)
-    };
-    is_back as i32
-}
-/// The side of `line` the point is on: 0 front, 1 back.
-fn point_on_divline_side(x: Fixed, y: Fixed, line: Divline) -> i32 {
-    if line.dx == Fixed(0) {
-        return side_of_axis(x <= line.x, line.dy);
-    }
-    if line.dy == Fixed(0) {
-        return side_of_axis(y <= line.y, -line.dx);
-    }
-    let dx = x - line.x;
-    let dy = y - line.y;
-    if line.dy ^ line.dx ^ dx ^ dy < Fixed(0) {
-        // the signs are enough to tell
-        return (line.dy ^ dx < Fixed(0)) as i32;
-    }
-    let left = line.dy.sar(8) * dx.sar(8);
-    let right = dy.sar(8) * line.dx.sar(8);
-    (right >= left) as i32
-}
-/// How far along `path` it crosses `line`, as a fraction of its length; 0 if they are parallel.
-pub fn intercept_vector(path: Divline, line: Divline) -> Fixed {
-    let den = line.dy.sar(8) * path.dx - line.dx.sar(8) * path.dy;
-    if den == Fixed(0) {
-        return Fixed(0);
-    }
-    let num = (line.x - path.x).sar(8) * line.dy + (path.y - line.y).sar(8) * line.dx;
-    num / den
-}
-
 /// The vertical gap a two-sided line leaves between its sectors.
 #[derive(Copy, Clone)]
 pub struct LineOpening {
@@ -82,38 +45,37 @@ impl Level {
         let inside = (0..self.bmapwidth).contains(&column) && (0..self.bmapheight).contains(&row);
         inside.then_some((row * self.bmapwidth + column) as usize)
     }
-    /// The columns and rows of the blocks that `bbox` touches if it is made larger by `margin`.
+    /// The columns and rows of the blocks that `bounds` touches if it is made larger by `margin`.
     pub fn blocks_around(
         &self,
-        bbox: &[Fixed; 4],
+        bounds: &Bounds,
         margin: Fixed,
     ) -> (RangeInclusive<i32>, RangeInclusive<i32>) {
         let columns =
-            self.block_column(bbox[BOXLEFT] - margin)..=self.block_column(bbox[BOXRIGHT] + margin);
-        let rows = self.block_row(bbox[BOXBOTTOM] - margin)..=self.block_row(bbox[BOXTOP] + margin);
+            self.block_column(bounds.left - margin)..=self.block_column(bounds.right + margin);
+        let rows = self.block_row(bounds.bottom - margin)..=self.block_row(bounds.top + margin);
         (columns, rows)
     }
 
-    /// The side of `line` the point is on: 0 front, 1 back.
-    pub fn point_on_line_side(&self, x: Fixed, y: Fixed, line: LineRef) -> i32 {
-        let line = &self[line];
-        let start = &self[line.v1];
-        if line.dx == Fixed(0) {
-            return side_of_axis(x <= start.x, line.dy);
-        }
-        if line.dy == Fixed(0) {
-            return side_of_axis(y <= start.y, -line.dx);
-        }
-        let left = Fixed(line.dy >> FRACBITS) * (x - start.x);
-        let right = (y - start.y) * Fixed(line.dx >> FRACBITS);
-        (right >= left) as i32
+    /// Whether the point is behind `line`.
+    pub fn is_behind_line(&self, x: Fixed, y: Fixed, line: LineRef) -> bool {
+        let line = self.divline(line);
+        line.is_behind_axis(x, y).unwrap_or_else(|| {
+            let left = Fixed(line.dy >> FRACBITS) * (x - line.x);
+            let right = (y - line.y) * Fixed(line.dx >> FRACBITS);
+            right >= left
+        })
     }
     /// Whether the box has parts on both sides of the endless line through `line`.
-    pub fn box_crosses_line(&self, bbox: &[Fixed; 4], line: LineRef) -> bool {
+    pub fn box_crosses_line(&self, bounds: &Bounds, line: LineRef) -> bool {
         let start = &self[self[line].v1];
-        let (left, right) = (bbox[BOXLEFT], bbox[BOXRIGHT]);
-        let (top, bottom) = (bbox[BOXTOP], bbox[BOXBOTTOM]);
-        let side = |x, y| self.point_on_line_side(x, y, line);
+        let &Bounds {
+            top,
+            bottom,
+            left,
+            right,
+        } = bounds;
+        let side = |x, y| self.is_behind_line(x, y, line);
         match self[line].slopetype {
             Slopetype::Horizontal => (top > start.y) != (bottom > start.y),
             Slopetype::Vertical => (right < start.x) != (left < start.x),
@@ -271,17 +233,17 @@ fn add_line_intercept(g: &mut Sim, line: LineRef) {
     let (start_side, end_side) = if is_long(trace.dx) || is_long(trace.dy) {
         let (v1, v2) = (level[level[line].v1], level[level[line].v2]);
         (
-            point_on_divline_side(v1.x, v1.y, trace),
-            point_on_divline_side(v2.x, v2.y, trace),
+            trace.is_behind_path(v1.x, v1.y),
+            trace.is_behind_path(v2.x, v2.y),
         )
     } else {
         (
-            level.point_on_line_side(trace.x, trace.y, line),
-            level.point_on_line_side(trace.x + trace.dx, trace.y + trace.dy, line),
+            level.is_behind_line(trace.x, trace.y, line),
+            level.is_behind_line(trace.x + trace.dx, trace.y + trace.dy, line),
         )
     };
     if start_side != end_side {
-        let frac = intercept_vector(trace, level.divline(line));
+        let frac = trace.crossing(level.divline(line));
         add_intercept(g, frac, InterceptTarget::Line(line));
     }
 }
@@ -300,10 +262,10 @@ fn add_thing_intercept(g: &mut Sim, mo: MobjRef) {
         dx: radius * 2,
         dy: rise * 2,
     };
-    let start_side = point_on_divline_side(diagonal.x, diagonal.y, trace);
-    let end_side = point_on_divline_side(x + radius, y + rise, trace);
+    let start_side = trace.is_behind_path(diagonal.x, diagonal.y);
+    let end_side = trace.is_behind_path(x + radius, y + rise);
     if start_side != end_side {
-        let frac = intercept_vector(trace, diagonal);
+        let frac = trace.crossing(diagonal);
         add_intercept(g, frac, InterceptTarget::Thing(mo));
     }
 }

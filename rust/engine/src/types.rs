@@ -1,6 +1,7 @@
 //! Shared types and constants.
 pub use crate::fixed::Angle;
 pub use crate::fixed::{FRACBITS, FRACUNIT, Fixed};
+pub use crate::geometry::{Bounds, Divline};
 use crate::p_enemy::Heading;
 use crate::r_draw::Light;
 use alloc::borrow::Cow;
@@ -301,7 +302,7 @@ pub struct Line {
     pub tag: i32,
     /// Front and back side.
     pub sidenum: [Option<usize>; 2],
-    pub bbox: [Fixed; 4],
+    pub bounds: Bounds,
     pub slopetype: Slopetype,
     pub frontsector: SectorRef,
     /// None for a one-sided line.
@@ -544,13 +545,11 @@ impl Line {
         self.sidenum[i].expect("line has no such side")
     }
 }
-pub const INT_MAX: i32 = __INT_MAX__;
 pub const MAXPLAYERS: usize = 4;
 pub const ANGLETOFINESHIFT: i32 = 19;
 pub const SCREENWIDTH: i32 = 320;
 pub const SCREENHEIGHT: i32 = 200;
 pub const MAPBLOCKUNITS: i32 = 128;
-pub const __INT_MAX__: i32 = 2147483647;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum AmmoType {
     Clip = 0,
@@ -670,11 +669,6 @@ pub const KEY_RCTRL: u8 = 0x80 + 0x1d;
 pub const KEY_RALT: u8 = 0x80 + 0x38;
 pub const MF_TRANSSHIFT: i32 = 26;
 pub const ANG45: Angle = Angle(0x20000000);
-pub const BOXRIGHT: usize = 3;
-pub const BOXLEFT: usize = 2;
-pub const BOXBOTTOM: usize = 1;
-pub const BOXTOP: usize = 0;
-pub const INT_MIN: i32 = -__INT_MAX__ - 1;
 pub const KEY_PAUSE: u8 = 0xff;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum Card {
@@ -869,13 +863,6 @@ pub struct Glow {
     pub direction: Direction,
 }
 #[derive(Copy, Clone)]
-pub struct Divline {
-    pub x: Fixed,
-    pub y: Fixed,
-    pub dx: Fixed,
-    pub dy: Fixed,
-}
-#[derive(Copy, Clone)]
 pub struct Intercept {
     pub frac: Fixed,
     pub target: InterceptTarget,
@@ -891,11 +878,10 @@ pub const FINEANGLES: i32 = 8192;
 pub const FINEMASK: i32 = FINEANGLES - 1;
 #[derive(Copy, Clone, Default)]
 pub struct Node {
-    pub x: Fixed,
-    pub y: Fixed,
-    pub dx: Fixed,
-    pub dy: Fixed,
-    pub bbox: [[Fixed; 4]; 2],
+    /// The line that parts the map.
+    pub line: Divline,
+    /// Around what is in front of the line and behind it.
+    pub bounds: [Bounds; 2],
     pub children: [usize; 2],
 }
 pub const NF_SUBSECTOR: usize = 0x8000;

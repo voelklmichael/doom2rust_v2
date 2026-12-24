@@ -33,7 +33,7 @@ pub struct Clip {
     x: Fixed,
     y: Fixed,
     radius: Fixed,
-    bbox: [Fixed; 4],
+    bounds: Bounds,
     /// Highest floor and lowest ceiling under the box, and the lowest floor touched.
     pub floorz: Fixed,
     pub ceilingz: Fixed,
@@ -47,11 +47,6 @@ impl Clip {
     /// The box of `thing` moved to `(x, y)`, with the heights of the sector there.
     fn new(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> Clip {
         let Mobj { flags, radius, .. } = g.world[thing];
-        let mut bbox = [Fixed(0); 4];
-        bbox[BOXTOP] = y + radius;
-        bbox[BOXBOTTOM] = y - radius;
-        bbox[BOXRIGHT] = x + radius;
-        bbox[BOXLEFT] = x - radius;
         let level = &mut g.world.level;
         level.validcount += 1;
         let sector = level.sector_at(level.point_in_subsector(x, y));
@@ -61,7 +56,7 @@ impl Clip {
             x,
             y,
             radius,
-            bbox,
+            bounds: Bounds::around(x, y, radius),
             floorz: sector.floorheight,
             ceilingz: sector.ceilingheight,
             dropoffz: sector.floorheight,
@@ -75,12 +70,7 @@ impl Clip {
         (thing.x - self.x).wrapping_abs() < distance && (thing.y - self.y).wrapping_abs() < distance
     }
     fn touches_line(&self, level: &Level, line: LineRef) -> bool {
-        let bbox = &level[line].bbox;
-        self.bbox[BOXRIGHT] > bbox[BOXLEFT]
-            && self.bbox[BOXLEFT] < bbox[BOXRIGHT]
-            && self.bbox[BOXTOP] > bbox[BOXBOTTOM]
-            && self.bbox[BOXBOTTOM] < bbox[BOXTOP]
-            && level.box_crosses_line(&self.bbox, line)
+        self.bounds.overlaps(&level[line].bounds) && level.box_crosses_line(&self.bounds, line)
     }
 }
 
@@ -109,7 +99,7 @@ fn stomp_thing(g: &mut Sim, clip: &Clip, other: MobjRef) -> bool {
 pub fn teleport_move(g: &mut Sim, mo: MobjRef, x: Fixed, y: Fixed) -> bool {
     let clip = Clip::new(g, mo, x, y);
     g.world.movement.teleports += 1;
-    let (columns, rows) = g.world.level.blocks_around(&clip.bbox, MAXRADIUS);
+    let (columns, rows) = g.world.level.blocks_around(&clip.bounds, MAXRADIUS);
     for column in columns {
         for row in rows.clone() {
             if !block_things_iterator(g, column, row, |g, other| stomp_thing(g, &clip, other)) {
@@ -237,7 +227,7 @@ pub fn check_position(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> (bool,
     if clip.flags.intersects(MobjFlags::NOCLIP) {
         return (true, clip);
     }
-    let (columns, rows) = g.world.level.blocks_around(&clip.bbox, MAXRADIUS);
+    let (columns, rows) = g.world.level.blocks_around(&clip.bounds, MAXRADIUS);
     for column in columns {
         for row in rows.clone() {
             if !block_things_iterator(g, column, row, |g, other| check_thing(g, &clip, other)) {
@@ -245,7 +235,7 @@ pub fn check_position(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> (bool,
             }
         }
     }
-    let (columns, rows) = g.world.level.blocks_around(&clip.bbox, Fixed(0));
+    let (columns, rows) = g.world.level.blocks_around(&clip.bounds, Fixed(0));
     for column in columns {
         for row in rows.clone() {
             if !block_lines_iterator(g, column, row, |g, line| check_line(g, &mut clip, line)) {
@@ -294,11 +284,11 @@ pub fn try_move(g: &mut Sim, mo: MobjRef, x: Fixed, y: Fixed) -> Move {
     {
         let Mobj { x, y, .. } = g.world[mo];
         let level = &g.world.level;
-        let old_side = level.point_on_line_side(old_x, old_y, line);
-        if level.point_on_line_side(x, y, line) != old_side
+        let from_behind = level.is_behind_line(old_x, old_y, line);
+        if level.is_behind_line(x, y, line) != from_behind
             && level[line].special != LineSpecial::NONE
         {
-            cross_special_line(g, line, old_side, mo);
+            cross_special_line(g, line, from_behind, mo);
         }
     }
     attempt
@@ -339,7 +329,7 @@ impl SlideMove {
                 && open.bottom - thing.z <= MAX_STEP
         } else {
             // walls do not block from behind
-            g.world.level.point_on_line_side(thing.x, thing.y, line) != 0
+            g.world.level.is_behind_line(thing.x, thing.y, line)
         };
         if !is_open && self.wall.is_none_or(|(frac, _)| hit.frac < frac) {
             self.wall = Some((hit.frac, line));
@@ -358,7 +348,7 @@ fn along_wall(g: &Sim, mo: MobjRef, line: LineRef, dx: Fixed, dy: Fixed) -> (Fix
     }
     let thing = &g.world[mo];
     let mut wall_angle = point_to_angle2(Fixed(0), Fixed(0), wall.dx, wall.dy);
-    if level.point_on_line_side(thing.x, thing.y, line) == 1 {
+    if level.is_behind_line(thing.x, thing.y, line) {
         wall_angle = wall_angle.wrapping_add(ANG180);
     }
     let move_angle = point_to_angle2(Fixed(0), Fixed(0), dx, dy);
@@ -664,8 +654,8 @@ pub fn use_lines(g: &mut Sim, player: PlayerRef) {
         let line = hit.line();
         if g.world[line].special != LineSpecial::NONE {
             let Mobj { x, y, .. } = g.world[user];
-            let side = g.world.level.point_on_line_side(x, y, line);
-            use_special_line(g, user, line, side);
+            let is_behind = g.world.level.is_behind_line(x, y, line);
+            use_special_line(g, user, line, is_behind);
             return false;
         }
         let is_open = g.world.line_opening(line).range > Fixed(0);
@@ -752,9 +742,9 @@ fn change_thing(g: &mut Sim, mo: MobjRef) {
 pub fn p_change_sector(g: &mut Sim, sector: SectorRef, crunch: bool) -> bool {
     g.world.movement.nofit = false;
     g.world.movement.crushchange = crunch;
-    let blocks = g.world[sector].blockbox;
-    for column in blocks[BOXLEFT]..=blocks[BOXRIGHT] {
-        for row in blocks[BOXBOTTOM]..=blocks[BOXTOP] {
+    let blocks = g.world[sector].blocks;
+    for column in blocks.left..=blocks.right {
+        for row in blocks.bottom..=blocks.top {
             block_things_iterator(g, column, row, |g, mo| {
                 change_thing(g, mo);
                 true
@@ -770,8 +760,12 @@ fn spechit_overrun(g: &mut Sim, clip: &mut Clip, line: LineRef) {
     const LINES_ADDRESS: u32 = 0x1c09c98;
     const LINE_SIZE: u32 = 0x3e;
     let address = LINES_ADDRESS.wrapping_add(line.0 as u32 * LINE_SIZE);
+    let edge = Fixed(address as i32);
     match clip.spechit.len() {
-        count @ 9..=12 => clip.bbox[count - 9] = Fixed(address as i32),
+        9 => clip.bounds.top = edge,
+        10 => clip.bounds.bottom = edge,
+        11 => clip.bounds.left = edge,
+        12 => clip.bounds.right = edge,
         13 => g.world.movement.crushchange = address != 0,
         14 => g.world.movement.nofit = address != 0,
         count => g.requests.warnings.push(format!(

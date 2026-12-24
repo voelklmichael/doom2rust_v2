@@ -179,7 +179,7 @@ fn walk(g: &mut Sim, mo: MobjRef) -> bool {
     thing.movedir = None;
     let mut opened = false;
     while let Some(line) = attempt.clip.spechit.pop() {
-        opened |= use_special_line(g, mo, line, 0);
+        opened |= use_special_line(g, mo, line, false);
     }
     opened
 }
