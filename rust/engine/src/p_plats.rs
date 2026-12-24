@@ -113,14 +113,14 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -
             break;
         };
         let sec: SectorRef = found;
-        if !g.world.level[sec].specialdata.is_none() {
+        if g.world.level[sec].specialdata.is_some() {
             continue;
         }
         rtn = true;
         let plat: SpecialRef = add_special::<Plat>(g);
         g.world.thinkers.plat_mut(plat).type_0 = type_0;
         g.world.thinkers.plat_mut(plat).sector = sec;
-        g.world.level[g.world.thinkers.plat(plat).sector].specialdata = plat;
+        g.world.level[g.world.thinkers.plat(plat).sector].specialdata = Some(plat);
         g.world.thinkers.plat_mut(plat).crush = false;
         g.world.thinkers.plat_mut(plat).tag = g.world.level[line].tag;
         match type_0 {
@@ -193,70 +193,53 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -
     rtn
 }
 pub fn activate_in_stasis(g: &mut Sim, tag: i32) {
-    for i in 0..MAXPLATS {
-        if !g.world.plats.activeplats[i].is_none()
-            && g.world.thinkers.plat(g.world.plats.activeplats[i]).tag == tag
-            && g.world.thinkers.plat(g.world.plats.activeplats[i]).status == PlatKind::InStasis
-        {
-            g.world
-                .thinkers
-                .plat_mut(g.world.plats.activeplats[i])
-                .status = g
-                .world
-                .thinkers
-                .plat(g.world.plats.activeplats[i])
-                .oldstatus;
-            set_stasis(&mut g.world.thinkers, g.world.plats.activeplats[i], false);
+    for r in g.world.plats.activeplats.into_iter().flatten() {
+        let plat = g.world.thinkers.plat_mut(r);
+        if plat.tag == tag && plat.status == PlatKind::InStasis {
+            plat.status = plat.oldstatus;
+            set_stasis(&mut g.world.thinkers, r, false);
         }
     }
 }
 pub fn ev_stop_plat(g: &mut Sim, line: LineRef) {
-    for j in 0..MAXPLATS {
-        if !g.world.plats.activeplats[j].is_none()
-            && g.world.thinkers.plat(g.world.plats.activeplats[j]).status != PlatKind::InStasis
-            && g.world.thinkers.plat(g.world.plats.activeplats[j]).tag == g.world.level[line].tag
-        {
-            g.world
-                .thinkers
-                .plat_mut(g.world.plats.activeplats[j])
-                .oldstatus = g.world.thinkers.plat(g.world.plats.activeplats[j]).status;
-            g.world
-                .thinkers
-                .plat_mut(g.world.plats.activeplats[j])
-                .status = PlatKind::InStasis;
-            set_stasis(&mut g.world.thinkers, g.world.plats.activeplats[j], true);
+    let tag = g.world.level[line].tag;
+    for r in g.world.plats.activeplats.into_iter().flatten() {
+        let plat = g.world.thinkers.plat_mut(r);
+        if plat.status != PlatKind::InStasis && plat.tag == tag {
+            plat.oldstatus = plat.status;
+            plat.status = PlatKind::InStasis;
+            set_stasis(&mut g.world.thinkers, r, true);
         }
     }
 }
 pub fn add_active_plat(world_plats: &mut crate::p_plats::ActivePlats, plat: SpecialRef) {
     for slot in &mut world_plats.activeplats {
         if slot.is_none() {
-            *slot = plat;
+            *slot = Some(plat);
             return;
         }
     }
     panic!("P_AddActivePlat: no more plats!");
 }
 pub fn remove_active_plat(g: &mut Sim, plat: SpecialRef) {
-    for i in 0..MAXPLATS {
-        if plat == g.world.plats.activeplats[i] {
-            g.world.level[g.world.thinkers.plat(g.world.plats.activeplats[i]).sector].specialdata =
-                SpecialRef::NONE;
-            remove_special(g, plat);
-            g.world.plats.activeplats[i] = SpecialRef::NONE;
-            return;
-        }
+    let mut slots = g.world.plats.activeplats.iter_mut();
+    if let Some(slot) = slots.find(|slot| **slot == Some(plat)) {
+        *slot = None;
+        let sector = g.world.thinkers.plat(plat).sector;
+        g.world.level[sector].specialdata = None;
+        remove_special(g, plat);
+        return;
     }
     panic!("P_RemoveActivePlat: can't find plat!");
 }
 
 pub struct ActivePlats {
-    pub activeplats: [SpecialRef; 30],
+    pub activeplats: [Option<SpecialRef>; MAXPLATS],
 }
 impl ActivePlats {
     pub const fn new() -> Self {
         Self {
-            activeplats: [SpecialRef::NONE; 30],
+            activeplats: [None; MAXPLATS],
         }
     }
 }

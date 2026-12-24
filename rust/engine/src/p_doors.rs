@@ -109,7 +109,7 @@ fn open(g: &mut Sim, r: SpecialRef) {
 /// The door is done: its sector is free for another special.
 fn finish(g: &mut Sim, r: SpecialRef) {
     let sector = g.world.thinkers.door(r).sector;
-    g.world.level[sector].specialdata = SpecialRef::NONE;
+    g.world.level[sector].specialdata = None;
     remove_special(g, r);
 }
 
@@ -166,7 +166,7 @@ fn open_height(level: &Level, sector: SectorRef) -> Fixed {
 /// Adds a door to the thinkers and to its sector.
 fn add_door(g: &mut Sim, door: Door) {
     let sector = door.sector;
-    g.world.level[sector].specialdata = g.world.thinkers.add_special(door);
+    g.world.level[sector].specialdata = Some(g.world.thinkers.add_special(door));
 }
 
 /// Starts a door in every sector with the tag of `line` that has no special running; false if
@@ -176,7 +176,7 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, kind: DoorKind) -> bool {
     let mut after = None;
     while let Some(sector) = find_sector_from_line_tag(g, line, after) {
         after = Some(sector);
-        if !g.world.level[sector].specialdata.is_none() {
+        if g.world.level[sector].specialdata.is_some() {
             continue;
         }
         started = true;
@@ -238,19 +238,18 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
         }
     }
     let sector = g.world.level.sides[g.world.level[line].side(1)].sector;
-    let running = g.world.level[sector].specialdata;
-    if !running.is_none()
-        && matches!(
+    if let Some(running) = g.world.level[sector].specialdata {
+        if matches!(
             special,
             LineSpecial::DR_DOOR
                 | LineSpecial::DR_DOOR_BLUE_KEY
                 | LineSpecial::DR_DOOR_YELLOW_KEY
                 | LineSpecial::DR_DOOR_RED_KEY
                 | LineSpecial::DR_BLAZE_DOOR
-        )
-    {
-        turn_round(g, running, thing);
-        return;
+        ) {
+            turn_round(g, running, thing);
+            return;
+        }
     }
     let (kind, speed, sound) = match special {
         LineSpecial::D1_DOOR_OPEN

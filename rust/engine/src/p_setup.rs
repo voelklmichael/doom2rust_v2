@@ -14,7 +14,6 @@ use crate::s_sound::music_of_level;
 use crate::sim::AsSim;
 use crate::sim::Sim;
 use crate::types::MobjRef;
-use crate::types::SpecialRef;
 use crate::types::*;
 use serde::{Deserialize, Serialize};
 /// Little-endian i16 at byte offset `o` of a lump (0 past the end).
@@ -76,7 +75,7 @@ fn null_sector() -> Sector {
         },
         validcount: 0,
         thinglist: MobjRef::NONE,
-        specialdata: SpecialRef::NONE,
+        specialdata: None,
         linecount: 0,
     };
     s.floorheight = Fixed((memory_value(0, 4)) as i32);
@@ -585,7 +584,8 @@ pub struct Sector {
     pub soundorg: SoundPoint,
     pub validcount: i32,
     pub thinglist: MobjRef,
-    pub specialdata: SpecialRef,
+    /// The mover running in this sector.
+    pub specialdata: Option<SpecialRef>,
     pub linecount: usize,
 }
 #[derive(Copy, Clone)]

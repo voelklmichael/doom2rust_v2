@@ -106,7 +106,7 @@ pub fn ev_start_light_strobing(g: &mut Sim, line: LineRef) {
             break;
         };
         let sec: SectorRef = found;
-        if !g.world.level[sec].specialdata.is_none() {
+        if g.world.level[sec].specialdata.is_some() {
             continue;
         }
         spawn_strobe_flash(g, sec, SLOWDARK, 0);

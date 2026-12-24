@@ -127,12 +127,12 @@ pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> bool {
             break;
         };
         let sec: SectorRef = found;
-        if !g.world.level[sec].specialdata.is_none() {
+        if g.world.level[sec].specialdata.is_some() {
             continue;
         }
         rtn = true;
         let ceiling: SpecialRef = add_special::<Ceiling>(g);
-        g.world.level[sec].specialdata = ceiling;
+        g.world.level[sec].specialdata = Some(ceiling);
         g.world.thinkers.ceiling_mut(ceiling).sector = sec;
         g.world.thinkers.ceiling_mut(ceiling).crush = false;
 
@@ -181,91 +181,39 @@ pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> bool {
 pub fn add_active_ceiling(ceilings: &mut crate::p_ceilng::ActiveCeilings, c: SpecialRef) {
     for slot in &mut ceilings.activeceilings {
         if slot.is_none() {
-            *slot = c;
+            *slot = Some(c);
             return;
         }
     }
 }
 pub fn remove_active_ceiling(g: &mut Sim, c: SpecialRef) {
-    let mut i: usize = 0;
-    while i < MAXCEILINGS {
-        if g.world.ceilings.activeceilings[i] == c {
-            g.world.level[g
-                .world
-                .thinkers
-                .ceiling(g.world.ceilings.activeceilings[i])
-                .sector]
-                .specialdata = SpecialRef::NONE;
-            remove_special(g, c);
-            g.world.ceilings.activeceilings[i] = SpecialRef::NONE;
-            break;
-        } else {
-            i += 1;
-        }
+    let mut slots = g.world.ceilings.activeceilings.iter_mut();
+    if let Some(slot) = slots.find(|slot| **slot == Some(c)) {
+        *slot = None;
+        let sector = g.world.thinkers.ceiling(c).sector;
+        g.world.level[sector].specialdata = None;
+        remove_special(g, c);
     }
 }
 pub fn activate_in_stasis_ceiling(g: &mut Sim, line: LineRef) {
-    for i in 0..MAXCEILINGS {
-        if !g.world.ceilings.activeceilings[i].is_none()
-            && g.world
-                .thinkers
-                .ceiling(g.world.ceilings.activeceilings[i])
-                .tag
-                == g.world.level[line].tag
-            && g.world
-                .thinkers
-                .ceiling(g.world.ceilings.activeceilings[i])
-                .direction
-                == Direction::Still
-        {
-            g.world
-                .thinkers
-                .ceiling_mut(g.world.ceilings.activeceilings[i])
-                .direction = g
-                .world
-                .thinkers
-                .ceiling(g.world.ceilings.activeceilings[i])
-                .olddirection;
-            set_stasis(
-                &mut g.world.thinkers,
-                g.world.ceilings.activeceilings[i],
-                false,
-            );
+    let tag = g.world.level[line].tag;
+    for c in g.world.ceilings.activeceilings.into_iter().flatten() {
+        let ceiling = g.world.thinkers.ceiling_mut(c);
+        if ceiling.tag == tag && ceiling.direction == Direction::Still {
+            ceiling.direction = ceiling.olddirection;
+            set_stasis(&mut g.world.thinkers, c, false);
         }
     }
 }
 pub fn ev_ceiling_crush_stop(g: &mut Sim, line: LineRef) -> bool {
+    let tag = g.world.level[line].tag;
     let mut rtn = false;
-    for i in 0..MAXCEILINGS {
-        if !g.world.ceilings.activeceilings[i].is_none()
-            && g.world
-                .thinkers
-                .ceiling(g.world.ceilings.activeceilings[i])
-                .tag
-                == g.world.level[line].tag
-            && g.world
-                .thinkers
-                .ceiling(g.world.ceilings.activeceilings[i])
-                .direction
-                != Direction::Still
-        {
-            g.world
-                .thinkers
-                .ceiling_mut(g.world.ceilings.activeceilings[i])
-                .olddirection = g
-                .world
-                .thinkers
-                .ceiling(g.world.ceilings.activeceilings[i])
-                .direction;
-            set_stasis(
-                &mut g.world.thinkers,
-                g.world.ceilings.activeceilings[i],
-                true,
-            );
-            g.world
-                .thinkers
-                .ceiling_mut(g.world.ceilings.activeceilings[i])
-                .direction = Direction::Still;
+    for c in g.world.ceilings.activeceilings.into_iter().flatten() {
+        let ceiling = g.world.thinkers.ceiling_mut(c);
+        if ceiling.tag == tag && ceiling.direction != Direction::Still {
+            ceiling.olddirection = ceiling.direction;
+            ceiling.direction = Direction::Still;
+            set_stasis(&mut g.world.thinkers, c, true);
             rtn = true;
         }
     }
@@ -273,12 +221,12 @@ pub fn ev_ceiling_crush_stop(g: &mut Sim, line: LineRef) -> bool {
 }
 
 pub struct ActiveCeilings {
-    pub activeceilings: [SpecialRef; 30],
+    pub activeceilings: [Option<SpecialRef>; MAXCEILINGS],
 }
 impl ActiveCeilings {
     pub const fn new() -> Self {
         Self {
-            activeceilings: [SpecialRef::NONE; 30],
+            activeceilings: [None; MAXCEILINGS],
         }
     }
 }

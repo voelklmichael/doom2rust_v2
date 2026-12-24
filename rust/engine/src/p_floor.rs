@@ -134,7 +134,7 @@ pub fn think_move_floor(g: &mut Sim, floor: SpecialRef) {
         );
     }
     if res == ResultKind::Pastdest {
-        g.world.level[g.world.thinkers.floor(floor).sector].specialdata = SpecialRef::NONE;
+        g.world.level[g.world.thinkers.floor(floor).sector].specialdata = None;
         if g.world.thinkers.floor(floor).direction == Direction::Up {
             if g.world.thinkers.floor(floor).type_0 == FloorKind::DonutRaise {
                 g.world.level[g.world.thinkers.floor(floor).sector].special =
@@ -259,12 +259,12 @@ pub fn ev_do_floor(g: &mut Sim, line: LineRef, floortype: FloorKind) -> bool {
         let Some(sec) = secnum else {
             break;
         };
-        if !g.world.level[sec].specialdata.is_none() {
+        if g.world.level[sec].specialdata.is_some() {
             continue;
         }
         rtn = true;
         let floor: SpecialRef = add_special::<FloorMover>(g);
-        g.world.level[sec].specialdata = floor;
+        g.world.level[sec].specialdata = Some(floor);
 
         let direction = match floortype {
             FloorKind::LowerFloor
@@ -309,12 +309,12 @@ pub fn ev_build_stairs(g: &mut Sim, line: LineRef, type_0: Stair) -> bool {
             break;
         };
         let mut sec: SectorRef = found;
-        if !g.world.level[sec].specialdata.is_none() {
+        if g.world.level[sec].specialdata.is_some() {
             continue;
         }
         rtn = true;
         let mut floor: SpecialRef = add_special::<FloorMover>(g);
-        g.world.level[sec].specialdata = floor;
+        g.world.level[sec].specialdata = Some(floor);
         g.world.thinkers.floor_mut(floor).direction = Direction::Up;
         g.world.thinkers.floor_mut(floor).sector = sec;
         match type_0 {
@@ -348,7 +348,7 @@ pub fn ev_build_stairs(g: &mut Sim, line: LineRef, type_0: Stair) -> bool {
                                 found = tsec;
                                 secnum = Some(found);
                                 floor = add_special::<FloorMover>(g);
-                                g.world.level[sec].specialdata = floor;
+                                g.world.level[sec].specialdata = Some(floor);
                                 g.world.thinkers.floor_mut(floor).direction = Direction::Up;
                                 g.world.thinkers.floor_mut(floor).sector = sec;
                                 g.world.thinkers.floor_mut(floor).speed = speed;
