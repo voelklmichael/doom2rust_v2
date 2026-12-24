@@ -322,7 +322,7 @@ fn two_sided_wall(
     let world_high = back_ceiling - viewz;
     let world_low = back_floor - viewz;
     // no upper wall between two skies
-    if front_ceilingpic == s.view.sky.skyflatnum && back_ceilingpic == s.view.sky.skyflatnum {
+    if front_ceilingpic == s.assets.sky_flat && back_ceilingpic == s.assets.sky_flat {
         world_top = world_high;
     }
     wall.mark_floor =
@@ -551,7 +551,7 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
     if front_floor >= viewz {
         wall.mark_floor = false;
     }
-    if front_ceiling <= viewz && front_ceilingpic != s.view.sky.skyflatnum {
+    if front_ceiling <= viewz && front_ceilingpic != s.assets.sky_flat {
         wall.mark_ceiling = false;
     }
 

@@ -593,7 +593,9 @@ pub fn doom_main(g: &mut GameState) {
     host_print!(g, "R_Init: Init DOOM refresh daemon - ");
     r_init(g);
     host_print!(g, "\nP_Init: Init Playloop state.\n");
-    p_init(g);
+    if let Err(e) = p_init(g) {
+        i_error(g, &e.to_string());
+    }
     host_println!(g, "S_Init: Setting up sound.");
     g.cues.set_sfx_volume(g.ui.menu.sfx_volume * 8);
     g.cues.set_music_volume(g.ui.menu.music_volume * 8);

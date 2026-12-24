@@ -36,7 +36,7 @@ pub fn recursive_sound(g: &mut Sim, target: MobjRef, sec: SectorRef, soundblocks
     g.world.level[sec].validcount = g.world.level.validcount;
     g.world.level[sec].soundtraversed = soundblocks + 1;
     g.world.level[sec].soundtarget = Some(target);
-    for i in 0..g.world.level[sec].linecount {
+    for i in 0..g.world.level.lines_of(sec).len() {
         let check: LineRef = sec.line(&g.world.level, i);
         if g.world.level[check].flags.intersects(LineFlags::TWOSIDED) {
             let open = g.world.level.line_opening(&mut g.world.traversal, check);

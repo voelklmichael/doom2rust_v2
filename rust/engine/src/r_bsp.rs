@@ -233,13 +233,13 @@ pub fn check_b_box(s: &mut Scene, bspcoord: [Fixed; 4]) -> bool {
     !(sx1 >= s.view.bsp.solidsegs[start].first && sx2 <= s.view.bsp.solidsegs[start].last)
 }
 pub fn r_subsector(s: &mut Scene, num: usize) {
-    if num >= s.level.numsubsectors {
+    if num >= s.level.subsectors.len() {
         panic!(
             "{}",
             &::alloc::format!(
                 "R_Subsector: ss {} with numss = {}",
                 num,
-                s.level.numsubsectors
+                s.level.subsectors.len()
             )
         );
     }
@@ -259,7 +259,7 @@ pub fn r_subsector(s: &mut Scene, num: usize) {
         s.view.plane.floorplane = NOPLANE;
     }
     if s.level[s.view.bsp.frontsector].ceilingheight > s.view.main.viewz
-        || s.level[s.view.bsp.frontsector].ceilingpic == s.view.sky.skyflatnum
+        || s.level[s.view.bsp.frontsector].ceilingpic == s.assets.sky_flat
     {
         s.view.plane.ceilingplane = find_plane(
             s,

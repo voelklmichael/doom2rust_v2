@@ -113,6 +113,15 @@ pub struct Mapthing {
     pub kind: i32,
     pub options: i32,
 }
+impl Mapthing {
+    pub const NONE: Mapthing = Mapthing {
+        x: 0,
+        y: 0,
+        angle: 0,
+        kind: 0,
+        options: 0,
+    };
+}
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct Mobj {
     /// Set by `remove_mobj`; `run_thinkers` takes it out of the thinker list.

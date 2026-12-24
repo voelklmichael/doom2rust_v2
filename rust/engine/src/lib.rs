@@ -20,6 +20,7 @@ mod doomgeneric;
 mod doomstat;
 mod dstrings;
 mod engine;
+mod error;
 mod f_finale;
 mod f_wipe;
 mod fixed;
