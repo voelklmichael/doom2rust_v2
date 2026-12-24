@@ -365,7 +365,7 @@ const INTERCEPTS_OVERRUN: [(usize, Overrun); 22] = [
 fn intercepts_overrun(g: &mut Sim, number: usize, intercept: Intercept) {
     let (is_line, target) = match intercept.target {
         InterceptTarget::Line(line) => (1, line.0 as i32),
-        InterceptTarget::Thing(thing) => (0, thing.0.get() as i32),
+        InterceptTarget::Thing(thing) => (0, thing.number()),
     };
     let address = number * 12;
     overwrite(g, address, intercept.frac.0);

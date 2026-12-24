@@ -9,7 +9,7 @@
 use crate::error::DoomError;
 use crate::game::GameState;
 use crate::p_mobj::remove_mobj;
-use crate::p_tick::{Sched, Thinker, add_thinker, init_thinkers, new_mobj};
+use crate::p_tick::{Sched, Thinker};
 use crate::prelude::*;
 use crate::sim::{AsSim, Sim};
 use crate::types::*;
@@ -273,21 +273,19 @@ fn restore_mobjs(g: &mut Sim, mobjs: Vec<Mobj>) {
     for mobj in old {
         remove_mobj(&mut g.sim(), mobj);
     }
-    init_thinkers(&mut g.world.thinkers);
+    g.world.thinkers.clear();
 
     for saved in mobjs {
-        let mobj = new_mobj(g.world, saved);
-        let slot = &mut g.world.thinkers[mobj];
-        if let Some(player) = slot.player {
-            g.world.roster[player].mo = Some(mobj);
+        let mo = g.world.thinkers.add_mobj(saved);
+        if let Some(player) = saved.player {
+            g.world.roster[player].mo = Some(mo);
         }
-        g.world.link_mobj(mobj);
-        let sector = &g.world.level[g.world.level[g.world.thinkers[mobj].subsector].sector];
+        g.world.link_mobj(mo);
+        let sector = g.world.level.sector_at(g.world[mo].subsector);
         let (floorz, ceilingz) = (sector.floorheight, sector.ceilingheight);
-        let slot = &mut g.world.thinkers[mobj];
-        slot.floorz = floorz;
-        slot.ceilingz = ceilingz;
-        add_thinker(&mut g.sim(), mobj);
+        let thing = &mut g.world[mo];
+        thing.floorz = floorz;
+        thing.ceilingz = ceilingz;
     }
 }
 
