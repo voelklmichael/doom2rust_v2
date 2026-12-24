@@ -205,7 +205,7 @@ pub fn p_ticker(g: &mut GameState) {
     }
     if !g.rules.netgame
         && g.ui.menu.is_open()
-        && !g.demo.demoplayback
+        && !g.demo.is_playing()
         && g.world.roster.players[g.rules.consoleplayer].viewz != Fixed(1)
     {
         return;

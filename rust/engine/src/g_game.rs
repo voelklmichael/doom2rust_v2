@@ -1,14 +1,13 @@
 //! Game flow: new game, level transitions, demos, save/load and player input (C: g_game.c).
 use crate::am_map::{self, automap_responder};
-use crate::d_main::{advance_demo, page_ticker};
+use crate::d_main::page_ticker;
+use crate::demo;
 use crate::error::DoomError;
 use crate::f_finale::{self, start_finale};
 use crate::game::GameState;
-use crate::i_system::{i_error, i_quit};
-use crate::i_timer::get_time;
+use crate::i_system::i_error;
 use crate::m_cheat::type_cheat;
 use crate::m_controls::KEY_WEAPONS;
-use crate::m_misc::{m_write_file, temp_file};
 use crate::m_random::{clear_random, p_random};
 use crate::p_map::check_position;
 use crate::p_mobj::{remove_mobj, spawn_mobj, spawn_player};
@@ -17,7 +16,7 @@ use crate::p_tick::p_ticker;
 use crate::prelude::*;
 use crate::r_draw::fill_back_screen;
 use crate::r_main::execute_set_view_size;
-use crate::requests::{GameAction, Requests};
+use crate::requests::GameAction;
 use crate::roster::RosterState;
 use crate::rules::GameRules;
 use crate::s_sound::{SoundOrigin, s_start_sound};
@@ -292,7 +291,7 @@ pub fn build_ticcmd(g: &mut GameState, cmd: &mut Ticcmd, maketic: i32) {
     if let Some(slot) = g.g_game.send_save.take() {
         cmd.buttons = BT_SPECIAL | BTS_SAVEGAME | (slot as u8) << BTS_SAVESHIFT;
     }
-    if g.demo.lowres_turn {
+    if g.demo.turns_in_steps {
         let desired_angleturn = cmd.angleturn.wrapping_add(g.g_game.carry);
         cmd.angleturn = desired_angleturn.wrapping_add(128) & !0xff;
         g.g_game.carry = desired_angleturn.wrapping_sub(cmd.angleturn);
@@ -399,7 +398,7 @@ pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
                 ..
             }
         )
-        && (g.demo.singledemo || g.rules.deathmatch == 0)
+        && (g.demo.is_single || g.rules.deathmatch == 0)
     {
         loop {
             g.g_game.displayplayer += 1;
@@ -415,8 +414,8 @@ pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
         return true;
     }
     if g.requests.action.is_none()
-        && !g.demo.singledemo
-        && (g.demo.demoplayback || g.g_game.gamestate == GameStateKind::Demoscreen)
+        && !g.demo.is_single
+        && (g.demo.is_playing() || g.g_game.gamestate == GameStateKind::Demoscreen)
     {
         let pressed = matches!(*ev, Event::KeyDown { .. })
             || matches!(*ev, Event::Mouse { buttons, .. } | Event::Joystick { buttons, .. } if buttons != 0);
@@ -508,7 +507,7 @@ fn perform(g: &mut GameState, action: GameAction) -> Result<(), DoomError> {
             }
         }
         GameAction::SaveGame { slot } => save_game(g, slot)?,
-        GameAction::PlayDemo(lump) => do_play_demo(g, &lump)?,
+        GameAction::PlayDemo(lump) => demo::play_demo(g, &lump)?,
         GameAction::Completed { secret } => complete_level(g, secret),
         GameAction::Victory => start_finale(g),
         GameAction::NextLevel => {
@@ -540,11 +539,11 @@ pub fn g_ticker(g: &mut GameState, commands: &[Ticcmd; MAXPLAYERS]) {
     for i in 0..MAXPLAYERS {
         if g.world.roster.playeringame[i] {
             g.world.roster.players[i].cmd = commands[i];
-            if g.demo.demoplayback {
-                read_demo_ticcmd(g, i);
+            if g.demo.is_playing() {
+                demo::read_command(g, i);
             }
-            if g.demo.demorecording {
-                write_demo_ticcmd(g, i);
+            if g.demo.is_recording() {
+                demo::record_command(g, i);
             }
             if g.world.roster.players[i].cmd.forwardmove > TURBOTHRESHOLD {
                 g.g_game.turbodetected[i] = true;
@@ -558,7 +557,7 @@ pub fn g_ticker(g: &mut GameState, commands: &[Ticcmd; MAXPLAYERS]) {
                 g.world.roster.players[g.rules.consoleplayer].message = Some(turbomessage.into());
                 g.g_game.turbodetected[i] = false;
             }
-            if g.rules.netgame && !g.demo.netdemo && g.world.gametic % g.d_loop.ticdup == 0 {
+            if g.rules.netgame && !g.demo.is_net_game && g.world.gametic % g.d_loop.ticdup == 0 {
                 if g.world.gametic > BACKUPTICS
                     && g.g_game.consistancy[i][buf] != g.world.roster.players[i].cmd.consistancy
                 {
@@ -940,7 +939,7 @@ fn save_game(g: &mut GameState, slot: usize) -> Result<(), DoomError> {
     let description = g.g_game.savedescription.clone();
     let data = savegame::write(g, &description)?;
     if !g.host.write_file(&temporary, &data) {
-        let recovery = temp_file("recovery.dsg");
+        let recovery = String::from("/tmp/recovery.dsg");
         let recovered = g.host.write_file(&recovery, &data);
         return Err(DoomError::SavegameNotWritten {
             file: temporary,
@@ -957,9 +956,9 @@ fn save_game(g: &mut GameState, slot: usize) -> Result<(), DoomError> {
     Ok(())
 }
 /// Ends what a net game or a demo has set.
-fn back_to_one_player(g: &mut GameState) {
-    g.demo.demoplayback = false;
-    g.demo.netdemo = false;
+pub fn back_to_one_player(g: &mut GameState) {
+    g.demo.stop_playing();
+    g.demo.is_net_game = false;
     g.rules.netgame = false;
     g.rules.deathmatch = 0;
     g.world.roster.playeringame[1..].fill(false);
@@ -1002,7 +1001,7 @@ pub fn init_new(
     }
     g.g_game.usergame = true;
     g.g_game.paused = false;
-    g.demo.demoplayback = false;
+    g.demo.stop_playing();
     g.ui.automap.hide();
     g.rules.gameepisode = episode;
     g.rules.gamemap = map;
@@ -1011,213 +1010,6 @@ pub fn init_new(
     set_sky(g)?;
     load_level(g)
 }
-fn demo_read(demo: &mut crate::demo::DemoState) -> Byte {
-    let b = demo.demobuffer[demo.demo_p];
-    demo.demo_p += 1;
-    b
-}
-fn demo_write(demo: &mut crate::demo::DemoState, b: Byte) {
-    demo.demobuffer[demo.demo_p] = b;
-    demo.demo_p += 1;
-}
-pub fn read_demo_ticcmd(g: &mut GameState, pnum: usize) {
-    let mut cmd = g.world.roster.players[pnum].cmd;
-    let cmd = &mut cmd;
-    if g.demo.demobuffer[g.demo.demo_p] == DEMOMARKER {
-        check_demo_status(g);
-        return;
-    }
-    cmd.forwardmove = i8::from_le_bytes([demo_read(&mut g.demo)]);
-    cmd.sidemove = i8::from_le_bytes([demo_read(&mut g.demo)]);
-    if g.demo.longtics {
-        cmd.angleturn = i16::from_le_bytes([demo_read(&mut g.demo), demo_read(&mut g.demo)]);
-    } else {
-        cmd.angleturn = i16::from_le_bytes([0, demo_read(&mut g.demo)]);
-    }
-    cmd.buttons = demo_read(&mut g.demo);
-    g.world.roster.players[pnum].cmd = *cmd;
-}
-fn increase_demo_buffer(demo: &mut crate::demo::DemoState) {
-    let new_length = demo.demoend * 2;
-    demo.demobuffer.resize(new_length, 0);
-    demo.demoend = new_length;
-}
-pub fn write_demo_ticcmd(g: &mut GameState, pnum: usize) {
-    let cmd = g.world.roster.players[pnum].cmd;
-
-    if g.input.gamekeydown[crate::m_controls::KEY_DEMO_QUIT] {
-        check_demo_status(g);
-    }
-    let demo_start: usize = g.demo.demo_p;
-    demo_write(&mut g.demo, cmd.forwardmove.to_le_bytes()[0]);
-    demo_write(&mut g.demo, cmd.sidemove.to_le_bytes()[0]);
-    if g.demo.longtics {
-        let [low, high] = cmd.angleturn.to_le_bytes();
-        demo_write(&mut g.demo, low);
-        demo_write(&mut g.demo, high);
-    } else {
-        demo_write(&mut g.demo, cmd.angleturn.to_le_bytes()[1]);
-    }
-    demo_write(&mut g.demo, cmd.buttons);
-    g.demo.demo_p = demo_start;
-    if g.demo.demo_p + 16 > g.demo.demoend {
-        if VANILLA_DEMO_LIMIT != 0 {
-            check_demo_status(g);
-            return;
-        }
-        increase_demo_buffer(&mut g.demo);
-    }
-    read_demo_ticcmd(g, pnum);
-}
-pub fn record_demo(g_game: &mut FlowState, demo: &mut crate::demo::DemoState, name: &str) {
-    g_game.usergame = false;
-    demo.demoname = ::alloc::format!("{}.lmp", name);
-    let maxsize = 0x20000;
-    demo.demobuffer = vec![0u8; maxsize];
-    demo.demoend = maxsize;
-    demo.demorecording = true;
-}
-pub fn vanilla_version_code(g: &mut GameState) -> i32 {
-    match g.doomstat.gameversion {
-        GameVersion::Doom1_2 => {
-            i_error(g, "Doom 1.2 does not have a version code!");
-        }
-        GameVersion::Doom1_666 => {}
-        GameVersion::Doom1_7 => return 107,
-        GameVersion::Doom1_8 => return 108,
-        _ => return 109,
-    }
-    106
-}
-pub fn begin_recording(g: &mut GameState) {
-    g.demo.longtics = g.config.longtics;
-    g.demo.lowres_turn = !g.demo.longtics;
-    g.demo.demo_p = 0;
-    if g.demo.longtics {
-        demo_write(&mut g.demo, DOOM_191_VERSION as Byte);
-    } else {
-        let v = vanilla_version_code(g) as Byte;
-        demo_write(&mut g.demo, v);
-    }
-    demo_write(&mut g.demo, g.rules.gameskill as Byte);
-    demo_write(&mut g.demo, g.rules.gameepisode as Byte);
-    demo_write(&mut g.demo, g.rules.gamemap as Byte);
-    demo_write(&mut g.demo, g.rules.deathmatch);
-    demo_write(&mut g.demo, g.rules.respawn_option as Byte);
-    demo_write(&mut g.demo, g.rules.fast_option as Byte);
-    demo_write(&mut g.demo, g.rules.no_monsters as Byte);
-    demo_write(&mut g.demo, g.rules.consoleplayer as Byte);
-    for i in 0..MAXPLAYERS {
-        demo_write(&mut g.demo, g.world.roster.playeringame[i] as Byte);
-    }
-}
-fn demo_version_description(version: i32) -> String {
-    match version {
-        104 => String::from("v1.4"),
-        105 => String::from("v1.5"),
-        106 => String::from("v1.6/v1.666"),
-        107 => String::from("v1.7/v1.7a"),
-        108 => String::from("v1.8"),
-        109 => String::from("v1.9"),
-        _ => {
-            if (0..=4).contains(&version) {
-                String::from("v1.0/v1.1/v1.2")
-            } else {
-                ::alloc::format!("{}.{} (unknown)", version / 100, version % 100)
-            }
-        }
-    }
-}
-fn do_play_demo(g: &mut GameState, lump: &str) -> Result<(), DoomError> {
-    let mut lump = g.w_wad.lump_vec_name(lump);
-    // a demo without end marker would read past the lump in vanilla; stop at an appended marker instead
-    lump.push(DEMOMARKER);
-    g.demo.demobuffer = lump;
-    g.demo.demo_p = 0;
-    let demoversion: i32 = demo_read(&mut g.demo) as i32;
-    if demoversion == vanilla_version_code(g) {
-        g.demo.longtics = false;
-    } else if demoversion == DOOM_191_VERSION {
-        g.demo.longtics = true;
-    } else {
-        host_print!(
-            g,
-            "Demo is from a different game version!\n(read {}, should be {})\n\n*** You may need to upgrade your version of Doom to v1.9. ***\n    See: https://www.doomworld.com/classicdoom/info/patches.php\n    This appears to be {}.",
-            demoversion,
-            vanilla_version_code(g),
-            demo_version_description(demoversion)
-        );
-    }
-    let skill: Skill = Skill::from_i32(demo_read(&mut g.demo) as i32);
-    let episode = demo_read(&mut g.demo) as usize;
-    let map = demo_read(&mut g.demo) as usize;
-    g.rules.deathmatch = demo_read(&mut g.demo) as u8;
-    g.rules.respawn_option = (demo_read(&mut g.demo)) != 0;
-    g.rules.fast_option = (demo_read(&mut g.demo)) != 0;
-    g.rules.no_monsters = (demo_read(&mut g.demo)) != 0;
-    g.rules.consoleplayer = demo_read(&mut g.demo) as usize;
-    for i in 0..MAXPLAYERS {
-        g.world.roster.playeringame[i] = (demo_read(&mut g.demo)) != 0;
-    }
-    if g.world.roster.playeringame[1_usize] {
-        g.rules.netgame = true;
-        g.demo.netdemo = true;
-    }
-    init_new(g, skill, episode, map)?;
-    g.demo.starttime = get_time(&mut *g.host, &mut g.i_timer);
-    g.g_game.usergame = false;
-    g.demo.demoplayback = true;
-    Ok(())
-}
-pub fn time_demo(
-    demo: &mut crate::demo::DemoState,
-    config: &mut crate::config::Config,
-    d_loop: &mut crate::d_loop::LoopState,
-    requests: &mut Requests,
-    lump: &str,
-) {
-    demo.nodrawers = config.nodraw;
-    demo.timingdemo = true;
-    d_loop.singletics = true;
-    requests.play_demo(lump);
-}
-pub fn check_demo_status(g: &mut GameState) -> bool {
-    if g.demo.timingdemo {
-        let endtime: i32 = get_time(&mut *g.host, &mut g.i_timer);
-        let realtics: i32 = endtime - g.demo.starttime;
-        let fps: f32 = g.world.gametic as f32 * TICRATE as f32 / realtics as f32;
-        g.demo.timingdemo = false;
-        g.demo.demoplayback = false;
-        i_error(
-            g,
-            &::alloc::format!(
-                "timed {} gametics in {} realtics ({:.6} fps)",
-                g.world.gametic,
-                realtics,
-                fps as f64
-            ),
-        );
-    }
-    if g.demo.demoplayback {
-        back_to_one_player(g);
-        if g.demo.singledemo {
-            i_quit(g);
-        } else {
-            advance_demo(&mut g.d_main);
-        }
-        return true;
-    }
-    if g.demo.demorecording {
-        demo_write(&mut g.demo, DEMOMARKER);
-        let demo = core::mem::take(&mut g.demo.demobuffer);
-        let name = g.demo.demoname.clone();
-        m_write_file(&mut *g.host, &name, &demo[..g.demo.demo_p]);
-        g.demo.demorecording = false;
-        i_error(g, &::alloc::format!("Demo {} recorded", g.demo.demoname));
-    }
-    false
-}
-
 pub struct FlowState {
     pub carry: i16,
     pub gamestate: GameStateKind,
@@ -1359,7 +1151,6 @@ pub static WEAPON_ORDER_TABLE: [WeaponOrder; 9] = [
         weapon_num: WeaponType::Bfg,
     },
 ];
-pub const VANILLA_DEMO_LIMIT: i32 = 1;
 pub static PARS: [[i32; 10]; 4] = [
     [0; 10],
     [0, 30, 75, 120, 90, 165, 180, 180, 30, 165],
@@ -1386,10 +1177,8 @@ pub const DEH_DEFAULT_INITIAL_HEALTH: i32 = 100;
 pub const DEH_DEFAULT_INITIAL_BULLETS: i32 = 50;
 pub const DEH_INITIAL_HEALTH: i32 = DEH_DEFAULT_INITIAL_HEALTH;
 pub const DEH_INITIAL_BULLETS: i32 = DEH_DEFAULT_INITIAL_BULLETS;
-pub const DOOM_191_VERSION: i32 = 111;
 pub const TURBOTHRESHOLD: i8 = 0x32;
 pub const SLOWTURNTICS: i32 = 6;
 pub const MAX_JOY_BUTTONS: usize = 20;
 pub const BODYQUESIZE: usize = 32;
-pub const DEMOMARKER: Byte = 0x80;
 pub const MAX_MOUSE_BUTTONS: usize = 8;

@@ -2,7 +2,8 @@
 //! settings are always this player's own.
 use crate::d_loop::{TicCommands, start_net_game};
 use crate::d_main::do_advance_demo;
-use crate::g_game::{check_demo_status, g_ticker};
+use crate::demo::stop_demo;
+use crate::g_game::g_ticker;
 use crate::game::GameState;
 use crate::prelude::*;
 use crate::sha1::Sha1Digest;
@@ -120,7 +121,7 @@ fn load_game_settings(g: &mut GameState, settings: &NetGameSettings) {
     g.d_main.startepisode = settings.episode;
     g.d_main.startmap = settings.map;
     g.d_main.startloadgame = settings.loadgame;
-    g.demo.lowres_turn = settings.lowres_turn;
+    g.demo.turns_in_steps = settings.lowres_turn;
     if settings.lowres_turn {
         host_println!(
             g,
@@ -135,7 +136,7 @@ fn load_game_settings(g: &mut GameState, settings: &NetGameSettings) {
 /// Runs one tic of the game with the commands of all players.
 pub fn run_tic(g: &mut GameState, tic: &TicCommands) {
     for player in 0..MAXPLAYERS {
-        if !g.demo.demoplayback && g.world.roster.playeringame[player] && !tic.in_game[player] {
+        if !g.demo.is_playing() && g.world.roster.playeringame[player] && !tic.in_game[player] {
             player_quit_game(g, player);
         }
     }
@@ -148,7 +149,7 @@ fn player_quit_game(g: &mut GameState, player: usize) {
     let message = format!("Player {} left the game", player + 1);
     g.world.roster.playeringame[player] = false;
     g.world.roster.players[g.rules.consoleplayer].message = Some(message.into());
-    if g.demo.demorecording {
-        check_demo_status(g);
+    if g.demo.is_recording() {
+        stop_demo(g);
     }
 }

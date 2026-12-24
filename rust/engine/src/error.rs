@@ -37,6 +37,10 @@ pub enum DoomError {
     BadSavegame(postcard::Error),
     /// The savegame does not fit the map it says it is from.
     SavegameOfOtherMap,
+    /// There are no demos of Doom 1.2.
+    NoDemoVersion,
+    /// The demo starts with something that cannot be played.
+    BadDemo(String),
     /// The savegame could not be written; `recovery` is another place that was tried.
     SavegameNotWritten {
         file: String,
@@ -109,6 +113,8 @@ impl fmt::Display for DoomError {
             Self::SavegameOfOtherMap => {
                 write!(f, "Bad savegame: it was made on a different map")
             }
+            Self::NoDemoVersion => write!(f, "Doom 1.2 does not have a version code!"),
+            Self::BadDemo(lump) => write!(f, "Bad demo {lump}"),
             Self::SavegameNotWritten {
                 file,
                 recovery,

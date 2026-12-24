@@ -88,7 +88,11 @@ pub fn parse(args: &[String]) -> Result<Config, String> {
         c.demo = Some(demo_file(p, true)?);
     }
     c.record = arg("-record").map(String::from);
-    c.skill = arg("-skill").map(|s| Skill::from_i32(first_digit(s) - 1));
+    if let Some(s) = arg("-skill") {
+        let number = level_number(first_digit(s)).wrapping_sub(1);
+        let skill = Skill::ALL.get(number);
+        c.skill = Some(*skill.ok_or_else(|| format!("Unknown skill '{s}' (1 to 5)"))?);
+    }
     c.episode = arg("-episode").map(|s| level_number(first_digit(s)));
     if let Some(i) = find("-warp", 1) {
         let second = args.get(i + 2).map_or(1, |s| first_digit(s));

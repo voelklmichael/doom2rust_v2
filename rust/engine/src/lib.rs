@@ -37,7 +37,6 @@ mod m_bbox;
 mod m_cheat;
 mod m_controls;
 mod m_menu;
-mod m_misc;
 mod m_random;
 mod oracle_state;
 mod p_attack;
