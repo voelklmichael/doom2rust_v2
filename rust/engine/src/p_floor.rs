@@ -283,7 +283,7 @@ pub fn ev_do_floor(g: &mut Sim, line: LineRef, floortype: FloorKind) -> bool {
                 g.world.thinkers.floor_mut(floor).sector = sec;
                 g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED);
                 for i in 0..sec.get(&g.world.level).linecount {
-                    if two_sided(g, found, i) != 0 {
+                    if two_sided(g, found, i) {
                         let mut side: SideRef = get_side(g, found, i, 0);
                         if g.assets.textureheight[side.get(&g.world.level).bottomtexture]
                             < Fixed(minsize)
@@ -314,7 +314,7 @@ pub fn ev_do_floor(g: &mut Sim, line: LineRef, floortype: FloorKind) -> bool {
                     find_lowest_floor_surrounding(g, sec);
                 g.world.thinkers.floor_mut(floor).texture = sec.get(&g.world.level).floorpic;
                 for i in 0..sec.get(&g.world.level).linecount {
-                    if two_sided(g, found, i) != 0 {
+                    if two_sided(g, found, i) {
                         if get_side(g, found, i, 0).get(&g.world.level).sector == found {
                             sec = get_sector(g, found, i, 1);
                             if sec.get(&g.world.level).floorheight
@@ -382,7 +382,12 @@ pub fn ev_build_stairs(g: &mut Sim, line: LineRef, type_0: Stair) -> bool {
         loop {
             let mut ok_0 = false;
             for i in 0..sec.get(&g.world.level).linecount {
-                if sec.line(&g.world.level, i).get(&g.world.level).flags & ML_TWOSIDED != 0 {
+                if sec
+                    .line(&g.world.level, i)
+                    .get(&g.world.level)
+                    .flags
+                    .intersects(LineFlags::TWOSIDED)
+                {
                     let mut tsec: SectorRef =
                         sec.line(&g.world.level, i).get(&g.world.level).frontsector;
                     let mut newsecnum: SectorRef = tsec;

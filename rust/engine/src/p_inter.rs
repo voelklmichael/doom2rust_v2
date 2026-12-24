@@ -147,7 +147,7 @@ pub fn give_power(g: &mut Sim, player: PlayerRef, power: PowerType) -> bool {
         g.world
             .thinkers
             .mobj_mut(player.get(&g.world.roster).mo)
-            .flags |= MF_SHADOW;
+            .flags |= MobjFlags::SHADOW;
         return true;
     }
     if power == PowerType::Infrared {
@@ -355,7 +355,12 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
             sound = SFX_GETPOW;
         }
         SpriteNum::Clip => {
-            if g.world.thinkers.mobj(special).flags & MF_DROPPED != 0 {
+            if g.world
+                .thinkers
+                .mobj(special)
+                .flags
+                .intersects(MobjFlags::DROPPED)
+            {
                 if !give_ammo(g, player, AmmoType::Clip, 0) {
                     return;
                 }
@@ -437,7 +442,11 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
                 g,
                 player,
                 WeaponType::Chaingun,
-                g.world.thinkers.mobj(special).flags & MF_DROPPED != 0,
+                g.world
+                    .thinkers
+                    .mobj(special)
+                    .flags
+                    .intersects(MobjFlags::DROPPED),
             ) {
                 return;
             }
@@ -470,7 +479,11 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
                 g,
                 player,
                 WeaponType::Shotgun,
-                g.world.thinkers.mobj(special).flags & MF_DROPPED != 0,
+                g.world
+                    .thinkers
+                    .mobj(special)
+                    .flags
+                    .intersects(MobjFlags::DROPPED),
             ) {
                 return;
             }
@@ -482,7 +495,11 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
                 g,
                 player,
                 WeaponType::Supershotgun,
-                g.world.thinkers.mobj(special).flags & MF_DROPPED != 0,
+                g.world
+                    .thinkers
+                    .mobj(special)
+                    .flags
+                    .intersects(MobjFlags::DROPPED),
             ) {
                 return;
             }
@@ -493,7 +510,12 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
             panic!("P_SpecialThing: Unknown gettable thing");
         }
     }
-    if g.world.thinkers.mobj(special).flags & MF_COUNTITEM != 0 {
+    if g.world
+        .thinkers
+        .mobj(special)
+        .flags
+        .intersects(MobjFlags::COUNTITEM)
+    {
         player.get_mut(&mut g.world.roster).itemcount += 1;
     }
     remove_mobj(g, special);
@@ -503,14 +525,27 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
     }
 }
 pub fn kill_mobj(g: &mut Sim, source: MobjRef, target: MobjRef) {
-    g.world.thinkers.mobj_mut(target).flags &= !(MF_SHOOTABLE | MF_FLOAT | MF_SKULLFLY);
+    g.world
+        .thinkers
+        .mobj_mut(target)
+        .flags
+        .remove(MobjFlags::SHOOTABLE | MobjFlags::FLOAT | MobjFlags::SKULLFLY);
     if g.world.thinkers.mobj(target).type_0 != MobjKind::Skull {
-        g.world.thinkers.mobj_mut(target).flags &= !(MF_NOGRAVITY);
+        g.world
+            .thinkers
+            .mobj_mut(target)
+            .flags
+            .remove(MobjFlags::NOGRAVITY);
     }
-    g.world.thinkers.mobj_mut(target).flags |= MF_CORPSE | MF_DROPOFF;
+    g.world.thinkers.mobj_mut(target).flags |= MobjFlags::CORPSE | MobjFlags::DROPOFF;
     g.world.thinkers.mobj_mut(target).height >>= 2;
     if !source.is_none() && !g.world.thinkers.mobj(source).player.is_none() {
-        if g.world.thinkers.mobj(target).flags & MF_COUNTKILL != 0 {
+        if g.world
+            .thinkers
+            .mobj(target)
+            .flags
+            .intersects(MobjFlags::COUNTKILL)
+        {
             (g.world.thinkers.mobj(source).player)
                 .get_mut(&mut g.world.roster)
                 .killcount += 1;
@@ -520,7 +555,13 @@ pub fn kill_mobj(g: &mut Sim, source: MobjRef, target: MobjRef) {
                 .get_mut(&mut g.world.roster)
                 .frags[g.world.thinkers.mobj(target).player.index()] += 1;
         }
-    } else if !g.rules.netgame && g.world.thinkers.mobj(target).flags & MF_COUNTKILL != 0 {
+    } else if !g.rules.netgame
+        && g.world
+            .thinkers
+            .mobj(target)
+            .flags
+            .intersects(MobjFlags::COUNTKILL)
+    {
         g.world.roster.players[0_usize].killcount += 1;
     }
     if !g.world.thinkers.mobj(target).player.is_none() {
@@ -529,7 +570,11 @@ pub fn kill_mobj(g: &mut Sim, source: MobjRef, target: MobjRef) {
                 .get_mut(&mut g.world.roster)
                 .frags[g.world.thinkers.mobj(target).player.index()] += 1;
         }
-        g.world.thinkers.mobj_mut(target).flags &= !(MF_SOLID);
+        g.world
+            .thinkers
+            .mobj_mut(target)
+            .flags
+            .remove(MobjFlags::SOLID);
         (g.world.thinkers.mobj(target).player)
             .get_mut(&mut g.world.roster)
             .playerstate = PlayerState::Dead;
@@ -575,7 +620,7 @@ pub fn kill_mobj(g: &mut Sim, source: MobjRef, target: MobjRef) {
         Fixed(ONFLOORZ),
         item,
     );
-    g.world.thinkers.mobj_mut(mo).flags |= MF_DROPPED;
+    g.world.thinkers.mobj_mut(mo).flags |= MobjFlags::DROPPED;
 }
 pub fn damage_mobj(
     g: &mut Sim,
@@ -584,13 +629,24 @@ pub fn damage_mobj(
     source: MobjRef,
     mut damage: i32,
 ) {
-    if g.world.thinkers.mobj(target).flags & MF_SHOOTABLE == 0 {
+    if !g
+        .world
+        .thinkers
+        .mobj(target)
+        .flags
+        .intersects(MobjFlags::SHOOTABLE)
+    {
         return;
     }
     if g.world.thinkers.mobj(target).health <= 0 {
         return;
     }
-    if g.world.thinkers.mobj(target).flags & MF_SKULLFLY != 0 {
+    if g.world
+        .thinkers
+        .mobj(target)
+        .flags
+        .intersects(MobjFlags::SKULLFLY)
+    {
         g.world.thinkers.mobj_mut(target).momz = Fixed(0);
         g.world.thinkers.mobj_mut(target).momy = g.world.thinkers.mobj(target).momz;
         g.world.thinkers.mobj_mut(target).momx = g.world.thinkers.mobj(target).momy;
@@ -600,7 +656,12 @@ pub fn damage_mobj(
         damage >>= 1;
     }
     if !inflictor.is_none()
-        && g.world.thinkers.mobj(target).flags & MF_NOCLIP == 0
+        && !g
+            .world
+            .thinkers
+            .mobj(target)
+            .flags
+            .intersects(MobjFlags::NOCLIP)
         && (source.is_none()
             || g.world.thinkers.mobj(source).player.is_none()
             || (g.world.thinkers.mobj(source).player)
@@ -643,7 +704,10 @@ pub fn damage_mobj(
             damage = g.world.thinkers.mobj(target).health - 1;
         }
         if damage < 1000
-            && (player.get(&g.world.roster).cheats & CF_GODMODE != 0
+            && (player
+                .get(&g.world.roster)
+                .cheats
+                .intersects(CheatFlags::GODMODE)
                 || player.get(&g.world.roster).powers[PowerType::Invulnerability] != 0)
         {
             return;
@@ -678,9 +742,14 @@ pub fn damage_mobj(
         return;
     }
     if p_random(g) < g.world.thinkers.mobj(target).info.get(g.info).painchance
-        && g.world.thinkers.mobj(target).flags & MF_SKULLFLY == 0
+        && !g
+            .world
+            .thinkers
+            .mobj(target)
+            .flags
+            .intersects(MobjFlags::SKULLFLY)
     {
-        g.world.thinkers.mobj_mut(target).flags |= MF_JUSTHIT;
+        g.world.thinkers.mobj_mut(target).flags |= MobjFlags::JUSTHIT;
         set_mobj_state(
             g,
             target,

@@ -348,7 +348,7 @@ pub fn action_saw(g: &mut Sim, player: PlayerRef, _psp: usize) {
     g.world
         .thinkers
         .mobj_mut(player.get(&g.world.roster).mo)
-        .flags |= MF_JUSTATTACKED;
+        .flags |= MobjFlags::JUSTATTACKED;
 }
 fn decrease_ammo(g: &mut Sim, player: PlayerRef, ammonum: AmmoType, amount: i32) {
     if ammonum != AmmoType::Noammo {

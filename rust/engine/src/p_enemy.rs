@@ -37,7 +37,11 @@ pub fn recursive_sound(g: &mut Sim, target: MobjRef, sec: SectorRef, soundblocks
     sec.get_mut(&mut g.world.level).soundtarget = target;
     for i in 0..sec.get(&g.world.level).linecount {
         let check: LineRef = sec.line(&g.world.level, i);
-        if check.get(&g.world.level).flags & ML_TWOSIDED != 0 {
+        if check
+            .get(&g.world.level)
+            .flags
+            .intersects(LineFlags::TWOSIDED)
+        {
             let open = g.world.level.line_opening(&mut g.world.traversal, check);
             if open.range > Fixed(0) {
                 let other: SectorRef =
@@ -46,7 +50,11 @@ pub fn recursive_sound(g: &mut Sim, target: MobjRef, sec: SectorRef, soundblocks
                     } else {
                         g.world.level.sides[check.get(&g.world.level).side(0)].sector
                     };
-                if check.get(&g.world.level).flags & ML_SOUNDBLOCK != 0 {
+                if check
+                    .get(&g.world.level)
+                    .flags
+                    .intersects(LineFlags::SOUNDBLOCK)
+                {
                     if soundblocks == 0 {
                         recursive_sound(g, target, other, 1);
                     }
@@ -92,8 +100,17 @@ pub fn check_missile_range(g: &mut Sim, actor: MobjRef) -> bool {
     if !check_sight(g, actor, g.world.thinkers.mobj(actor).target) {
         return false;
     }
-    if g.world.thinkers.mobj(actor).flags & MF_JUSTHIT != 0 {
-        g.world.thinkers.mobj_mut(actor).flags &= !(MF_JUSTHIT);
+    if g.world
+        .thinkers
+        .mobj(actor)
+        .flags
+        .intersects(MobjFlags::JUSTHIT)
+    {
+        g.world
+            .thinkers
+            .mobj_mut(actor)
+            .flags
+            .remove(MobjFlags::JUSTHIT);
         return true;
     }
     if g.world.thinkers.mobj(actor).reactiontime != 0 {
@@ -144,13 +161,19 @@ pub fn p_move(g: &mut Sim, actor: MobjRef) -> bool {
     let mut attempt = try_move(g, actor, tryx, tryy);
     let try_ok = attempt.moved;
     if !try_ok {
-        if g.world.thinkers.mobj(actor).flags & MF_FLOAT != 0 && attempt.floatok {
+        if g.world
+            .thinkers
+            .mobj(actor)
+            .flags
+            .intersects(MobjFlags::FLOAT)
+            && attempt.floatok
+        {
             if g.world.thinkers.mobj(actor).z < attempt.clip.floorz {
                 g.world.thinkers.mobj_mut(actor).z += FLOATSPEED;
             } else {
                 g.world.thinkers.mobj_mut(actor).z -= FLOATSPEED;
             }
-            g.world.thinkers.mobj_mut(actor).flags |= MF_INFLOAT;
+            g.world.thinkers.mobj_mut(actor).flags |= MobjFlags::INFLOAT;
             return true;
         }
         if attempt.clip.numspechit == 0 {
@@ -167,9 +190,19 @@ pub fn p_move(g: &mut Sim, actor: MobjRef) -> bool {
         }
         return good;
     } else {
-        g.world.thinkers.mobj_mut(actor).flags &= !(MF_INFLOAT);
+        g.world
+            .thinkers
+            .mobj_mut(actor)
+            .flags
+            .remove(MobjFlags::INFLOAT);
     }
-    if g.world.thinkers.mobj(actor).flags & MF_FLOAT == 0 {
+    if !g
+        .world
+        .thinkers
+        .mobj(actor)
+        .flags
+        .intersects(MobjFlags::FLOAT)
+    {
         g.world.thinkers.mobj_mut(actor).z = g.world.thinkers.mobj(actor).floorz;
     }
     true
@@ -300,7 +333,7 @@ pub fn action_keen_die(g: &mut Sim, mo: MobjRef) {
         v2: VertexRef::NONE,
         dx: Fixed(0),
         dy: Fixed(0),
-        flags: 0,
+        flags: LineFlags::empty(),
         special: LineSpecial::NONE,
         tag: 0,
         sidenum: [Some(0); 2],
@@ -347,9 +380,21 @@ pub fn action_look(g: &mut Sim, actor: MobjRef) {
         .soundtarget;
     // a monster waiting in ambush only reacts to a sound if it also sees who made it
     let mut heard = false;
-    if !targ.is_none() && g.world.thinkers.mobj(targ).flags & MF_SHOOTABLE != 0 {
+    if !targ.is_none()
+        && g.world
+            .thinkers
+            .mobj(targ)
+            .flags
+            .intersects(MobjFlags::SHOOTABLE)
+    {
         g.world.thinkers.mobj_mut(actor).target = targ;
-        heard = g.world.thinkers.mobj(actor).flags & MF_AMBUSH == 0 || check_sight(g, actor, targ);
+        heard = !g
+            .world
+            .thinkers
+            .mobj(actor)
+            .flags
+            .intersects(MobjFlags::AMBUSH)
+            || check_sight(g, actor, targ);
     }
     if !heard && !look_for_players(g, actor, false) {
         return;
@@ -410,12 +455,12 @@ pub fn action_chase(g: &mut Sim, actor: MobjRef) {
         }
     }
     if !g.world.thinkers.alive(g.world.thinkers.mobj(actor).target)
-        || g.world
+        || !g
+            .world
             .thinkers
             .mobj(g.world.thinkers.mobj(actor).target)
             .flags
-            & MF_SHOOTABLE
-            == 0
+            .intersects(MobjFlags::SHOOTABLE)
     {
         if look_for_players(g, actor, true) {
             return;
@@ -427,8 +472,17 @@ pub fn action_chase(g: &mut Sim, actor: MobjRef) {
         );
         return;
     }
-    if g.world.thinkers.mobj(actor).flags & MF_JUSTATTACKED != 0 {
-        g.world.thinkers.mobj_mut(actor).flags &= !(MF_JUSTATTACKED);
+    if g.world
+        .thinkers
+        .mobj(actor)
+        .flags
+        .intersects(MobjFlags::JUSTATTACKED)
+    {
+        g.world
+            .thinkers
+            .mobj_mut(actor)
+            .flags
+            .remove(MobjFlags::JUSTATTACKED);
         if g.rules.gameskill != Skill::Nightmare && !g.d_main.fastparm {
             new_chase_dir(g, actor);
         }
@@ -461,7 +515,7 @@ pub fn action_chase(g: &mut Sim, actor: MobjRef) {
             actor,
             g.world.thinkers.mobj(actor).info.get(g.info).missilestate,
         );
-        g.world.thinkers.mobj_mut(actor).flags |= MF_JUSTATTACKED;
+        g.world.thinkers.mobj_mut(actor).flags |= MobjFlags::JUSTATTACKED;
         return;
     }
     if g.rules.netgame
@@ -487,7 +541,11 @@ pub fn action_face_target(g: &mut Sim, actor: MobjRef) {
     if !g.world.thinkers.alive(g.world.thinkers.mobj(actor).target) {
         return;
     }
-    g.world.thinkers.mobj_mut(actor).flags &= !(MF_AMBUSH);
+    g.world
+        .thinkers
+        .mobj_mut(actor)
+        .flags
+        .remove(MobjFlags::AMBUSH);
     g.world.thinkers.mobj_mut(actor).angle = point_to_angle2(
         g.world.thinkers.mobj(actor).x,
         g.world.thinkers.mobj(actor).y,
@@ -498,8 +556,7 @@ pub fn action_face_target(g: &mut Sim, actor: MobjRef) {
         .thinkers
         .mobj(g.world.thinkers.mobj(actor).target)
         .flags
-        & MF_SHADOW
-        != 0
+        .intersects(MobjFlags::SHADOW)
     {
         g.world.thinkers.mobj_mut(actor).angle = g
             .world
@@ -818,7 +875,13 @@ pub fn action_skel_fist(g: &mut Sim, actor: MobjRef) {
 }
 /// Whether an Arch-vile about to step to `(x, y)` can raise the corpse `thing` there.
 fn vile_can_raise(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> bool {
-    if g.world.thinkers.mobj(thing).flags & MF_CORPSE == 0 {
+    if !g
+        .world
+        .thinkers
+        .mobj(thing)
+        .flags
+        .intersects(MobjFlags::CORPSE)
+    {
         return false;
     }
     if g.world.thinkers.mobj(thing).tics != -1 {
@@ -1027,7 +1090,7 @@ pub fn action_skull_attack(g: &mut Sim, actor: MobjRef) {
         return;
     }
     let dest: MobjRef = g.world.thinkers.mobj(actor).target;
-    g.world.thinkers.mobj_mut(actor).flags |= MF_SKULLFLY;
+    g.world.thinkers.mobj_mut(actor).flags |= MobjFlags::SKULLFLY;
     s_start_sound(
         g,
         SoundOrigin::Mobj(actor),
@@ -1147,7 +1210,11 @@ pub fn action_pain(g: &mut Sim, actor: MobjRef) {
     }
 }
 pub fn action_fall(g: &mut Sim, actor: MobjRef) {
-    g.world.thinkers.mobj_mut(actor).flags &= !(MF_SOLID);
+    g.world
+        .thinkers
+        .mobj_mut(actor)
+        .flags
+        .remove(MobjFlags::SOLID);
 }
 pub fn action_explode(g: &mut Sim, thingy: MobjRef) {
     radius_attack(g, thingy, g.world.thinkers.mobj(thingy).target, 128);
@@ -1180,7 +1247,7 @@ pub fn action_boss_death(g: &mut Sim, mo: MobjRef) {
         v2: VertexRef::NONE,
         dx: Fixed(0),
         dy: Fixed(0),
-        flags: 0,
+        flags: LineFlags::empty(),
         special: LineSpecial::NONE,
         tag: 0,
         sidenum: [Some(0); 2],
@@ -1553,6 +1620,5 @@ pub enum Dirtype {
     Southeast = 7,
     Nodir = 8,
 }
-pub const ML_SOUNDBLOCK: i32 = 64;
 pub const FATSPREAD: Angle = Angle(ANG90.0 / 8);
 pub const SKULLSPEED: Fixed = Fixed::from_int(20);

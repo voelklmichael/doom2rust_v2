@@ -68,7 +68,7 @@ struct SavedSector {
 
 #[derive(Serialize, Deserialize)]
 struct SavedLine {
-    flags: i32,
+    flags: LineFlags,
     special: LineSpecial,
     tag: i32,
     sides: [Option<SavedSide>; 2],

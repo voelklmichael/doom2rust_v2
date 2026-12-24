@@ -6,10 +6,11 @@ use crate::r_main::scale_from_global_angle;
 use crate::r_plane::{check_plane, CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH};
 use crate::r_things::draw_masked_column;
 use crate::renderer::Scene;
+use crate::types::LineFlags;
 use crate::types::SegRef;
 use crate::types::{
     Angle, Byte, Fixed, ANG180, ANG90, FRACBITS, INT_MAX, INT_MIN, LIGHTLEVELS, LIGHTSCALESHIFT,
-    LIGHTSEGSHIFT, MAXDRAWSEGS, MAXLIGHTSCALE, ML_MAPPED, SIL_BOTTOM, SIL_TOP,
+    LIGHTSEGSHIFT, MAXDRAWSEGS, MAXLIGHTSCALE, SIL_BOTTOM, SIL_TOP,
 };
 /// Wall light table for a segment in a sector of this light level.
 fn wall_lights(s: &Scene, curline: SegRef, lightlevel: i32) -> [usize; 48] {
@@ -47,7 +48,10 @@ pub fn render_masked_seg_range(s: &mut Scene, ds: usize, x1: i32, x2: i32) {
     s.view.things.mfloorclip = drawseg.sprbottomclip;
     s.view.things.mceilingclip = drawseg.sprtopclip;
 
-    let pegged_bottom = linedef.get(s.level).flags & ML_DONTPEGBOTTOM != 0;
+    let pegged_bottom = linedef
+        .get(s.level)
+        .flags
+        .intersects(LineFlags::DONTPEGBOTTOM);
     s.view.draw.dc_texturemid = if pegged_bottom {
         front_floor.max(back_floor) + s.assets.textureheight[texnum] - s.view.main.viewz
     } else {
@@ -253,7 +257,7 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
     s.view.bsp.linedef = seg.linedef;
     let side = *s.view.bsp.sidedef.get(s.level);
     let line = s.view.bsp.linedef.get_mut(s.level);
-    line.flags |= ML_MAPPED;
+    line.flags |= LineFlags::MAPPED;
     let flags = line.flags;
 
     let normalangle = seg_angle.wrapping_add(ANG90);
@@ -331,7 +335,7 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
         wall.mid_texture = s.assets.texturetranslation[side.midtexture];
         wall.mark_floor = true;
         wall.mark_ceiling = true;
-        wall.mid_texturemid = if flags & ML_DONTPEGBOTTOM != 0 {
+        wall.mid_texturemid = if flags.intersects(LineFlags::DONTPEGBOTTOM) {
             front_floor + s.assets.textureheight[side.midtexture] - viewz
         } else {
             world_top
@@ -398,7 +402,7 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
         }
         if world_high < world_top {
             wall.top_texture = s.assets.texturetranslation[side.toptexture];
-            wall.top_texturemid = if flags & ML_DONTPEGTOP != 0 {
+            wall.top_texturemid = if flags.intersects(LineFlags::DONTPEGTOP) {
                 world_top
             } else {
                 back_ceiling + s.assets.textureheight[side.toptexture] - viewz
@@ -406,7 +410,7 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
         }
         if world_low > world_bottom {
             wall.bottom_texture = s.assets.texturetranslation[side.bottomtexture];
-            wall.bottom_texturemid = if flags & ML_DONTPEGBOTTOM != 0 {
+            wall.bottom_texturemid = if flags.intersects(LineFlags::DONTPEGBOTTOM) {
                 world_top
             } else {
                 world_low
@@ -503,8 +507,6 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
 }
 
 pub const SHRT_MAX: i32 = __SHRT_MAX__;
-pub const ML_DONTPEGTOP: i32 = 8;
-pub const ML_DONTPEGBOTTOM: i32 = 16;
 pub const SIL_BOTH: i32 = 3;
 pub const HEIGHTBITS: i32 = 12;
 pub const HEIGHTUNIT: i32 = 1 << HEIGHTBITS;

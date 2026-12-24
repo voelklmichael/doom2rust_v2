@@ -26,7 +26,12 @@ pub fn calc_height(g: &mut Sim, player: PlayerRef) {
     if player.get(&g.world.roster).bob > Fixed(MAXBOB) {
         player.get_mut(&mut g.world.roster).bob = Fixed(MAXBOB);
     }
-    if player.get(&g.world.roster).cheats & CF_NOMOMENTUM != 0 || !g.world.user.onground {
+    if player
+        .get(&g.world.roster)
+        .cheats
+        .intersects(CheatFlags::NOMOMENTUM)
+        || !g.world.user.onground
+    {
         player.get_mut(&mut g.world.roster).viewz =
             g.world.thinkers.mobj(player.get(&g.world.roster).mo).z + VIEWHEIGHT;
         if player.get(&g.world.roster).viewz
@@ -199,25 +204,36 @@ pub fn death_think(g: &mut Sim, player: PlayerRef) {
     }
 }
 pub fn player_think(g: &mut Sim, player: PlayerRef) {
-    if player.get(&g.world.roster).cheats & CF_NOCLIP != 0 {
+    if player
+        .get(&g.world.roster)
+        .cheats
+        .intersects(CheatFlags::NOCLIP)
+    {
         g.world
             .thinkers
             .mobj_mut(player.get(&g.world.roster).mo)
-            .flags |= MF_NOCLIP;
+            .flags |= MobjFlags::NOCLIP;
     } else {
         g.world
             .thinkers
             .mobj_mut(player.get(&g.world.roster).mo)
-            .flags &= !(MF_NOCLIP);
+            .flags
+            .remove(MobjFlags::NOCLIP);
     }
-    if g.world.thinkers.mobj(player.get(&g.world.roster).mo).flags & MF_JUSTATTACKED != 0 {
+    if g.world
+        .thinkers
+        .mobj(player.get(&g.world.roster).mo)
+        .flags
+        .intersects(MobjFlags::JUSTATTACKED)
+    {
         player.get_mut(&mut g.world.roster).cmd.angleturn = 0_i16;
         player.get_mut(&mut g.world.roster).cmd.forwardmove = (0xc800_i32 / 512) as i8;
         player.get_mut(&mut g.world.roster).cmd.sidemove = 0_i8;
         g.world
             .thinkers
             .mobj_mut(player.get(&g.world.roster).mo)
-            .flags &= !(MF_JUSTATTACKED);
+            .flags
+            .remove(MobjFlags::JUSTATTACKED);
     }
     if player.get(&g.world.roster).playerstate == PlayerState::Dead {
         death_think(g, player);
@@ -299,7 +315,8 @@ pub fn player_think(g: &mut Sim, player: PlayerRef) {
             g.world
                 .thinkers
                 .mobj_mut(player.get(&g.world.roster).mo)
-                .flags &= !(MF_SHADOW);
+                .flags
+                .remove(MobjFlags::SHADOW);
         }
     }
     if player.get(&g.world.roster).powers[PowerType::Infrared] != 0 {

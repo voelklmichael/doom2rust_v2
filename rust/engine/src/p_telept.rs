@@ -7,7 +7,12 @@ use crate::types::MobjRef;
 use crate::types::*;
 use crate::types::{LineRef, SectorRef};
 pub fn ev_teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> bool {
-    if g.world.thinkers.mobj(thing).flags & MF_MISSILE != 0 {
+    if g.world
+        .thinkers
+        .mobj(thing)
+        .flags
+        .intersects(MobjFlags::MISSILE)
+    {
         return false;
     }
     if side == 1 {

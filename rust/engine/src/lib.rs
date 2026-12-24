@@ -3,7 +3,7 @@
 #![forbid(unsafe_code)]
 // c2rust declares every local up front (`let mut x: i32 = 0;`) and assigns later: ~880 dead initial values.
 // Removing them needs per-function late-initialisation rewrites; kept until locals are restructured.
-// Names deliberately match the C identifiers (e.g. `mobj_t`, `p_random`, `MF_SOLID`) so the port stays greppable against the C tree.
+// Names deliberately match the C identifiers (e.g. `mobj_t`, `p_random`) so the port stays greppable against the C tree.
 
 extern crate alloc;
 

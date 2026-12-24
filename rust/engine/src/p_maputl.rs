@@ -62,7 +62,13 @@ pub struct LineOpening {
     pub lowfloor: Fixed,
 }
 pub fn unset_thing_position(g: &mut Sim, thing: MobjRef) {
-    if g.world.thinkers.mobj(thing).flags & MF_NOSECTOR == 0 {
+    if !g
+        .world
+        .thinkers
+        .mobj(thing)
+        .flags
+        .intersects(MobjFlags::NOSECTOR)
+    {
         if !!g.world.thinkers.alive(g.world.thinkers.mobj(thing).snext) {
             g.world
                 .thinkers
@@ -82,7 +88,13 @@ pub fn unset_thing_position(g: &mut Sim, thing: MobjRef) {
                 .thinglist = g.world.thinkers.mobj(thing).snext;
         }
     }
-    if g.world.thinkers.mobj(thing).flags & MF_NOBLOCKMAP == 0 {
+    if !g
+        .world
+        .thinkers
+        .mobj(thing)
+        .flags
+        .intersects(MobjFlags::NOBLOCKMAP)
+    {
         if !!g.world.thinkers.alive(g.world.thinkers.mobj(thing).bnext) {
             g.world
                 .thinkers
@@ -117,7 +129,13 @@ pub fn set_thing_position(g: &mut Sim, thing: MobjRef) {
         g.world.thinkers.mobj(thing).y,
     );
     g.world.thinkers.mobj_mut(thing).subsector = ss;
-    if g.world.thinkers.mobj(thing).flags & MF_NOSECTOR == 0 {
+    if !g
+        .world
+        .thinkers
+        .mobj(thing)
+        .flags
+        .intersects(MobjFlags::NOSECTOR)
+    {
         let sec: SectorRef = ss.get(&g.world.level).sector;
         g.world.thinkers.mobj_mut(thing).sprev = MobjRef::NONE;
         g.world.thinkers.mobj_mut(thing).snext = sec.get(&g.world.level).thinglist;
@@ -129,7 +147,13 @@ pub fn set_thing_position(g: &mut Sim, thing: MobjRef) {
         }
         sec.get_mut(&mut g.world.level).thinglist = thing;
     }
-    if g.world.thinkers.mobj(thing).flags & MF_NOBLOCKMAP == 0 {
+    if !g
+        .world
+        .thinkers
+        .mobj(thing)
+        .flags
+        .intersects(MobjFlags::NOBLOCKMAP)
+    {
         let blockx: i32 =
             (g.world.thinkers.mobj(thing).x - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
         let blocky: i32 =
@@ -441,7 +465,7 @@ pub fn path_traverse(
     mut y1: Fixed,
     mut x2: Fixed,
     mut y2: Fixed,
-    flags: i32,
+    flags: PathFlags,
     trav: impl FnMut(&mut Sim, Intercept) -> bool,
 ) -> bool {
     let xstep: Fixed;
@@ -449,7 +473,7 @@ pub fn path_traverse(
     let mut partial: Fixed;
     let mapxstep: i32;
     let mapystep: i32;
-    g.world.traversal.earlyout = (flags & PT_EARLYOUT) != 0;
+    g.world.traversal.earlyout = flags.intersects(PathFlags::EARLYOUT);
     g.world.level.validcount += 1;
     g.world.traversal.intercepts.clear();
     if (x1 - g.world.level.bmaporgx) & (MAPBLOCKSIZE - Fixed(1)) == Fixed(0) {
@@ -501,12 +525,12 @@ pub fn path_traverse(
     let mut mapx: i32 = xt1.0;
     let mut mapy: i32 = yt1.0;
     for _ in 0..64 {
-        if flags & PT_ADDLINES != 0
+        if flags.intersects(PathFlags::ADDLINES)
             && !block_lines_iterator(g, mapx, mapy, visit_add_line_intercepts)
         {
             return false;
         }
-        if flags & PT_ADDTHINGS != 0
+        if flags.intersects(PathFlags::ADDTHINGS)
             && !block_things_iterator(g, mapx, mapy, visit_add_thing_intercepts)
         {
             return false;
@@ -560,7 +584,6 @@ impl Traversal {
 pub const MAPBLOCKSIZE: Fixed = Fixed::from_int(MAPBLOCKUNITS);
 pub const MAPBTOFRAC: i32 = MAPBLOCKSHIFT - FRACBITS;
 pub const MAXINTERCEPTS_ORIGINAL: i32 = 128;
-pub const PT_EARLYOUT: i32 = 4;
 
 impl Level {
     pub fn point_on_line_side(&self, x: Fixed, y: Fixed, line: LineRef) -> i32 {

@@ -17,7 +17,9 @@ use crate::prelude::*;
 use crate::r_data::{check_texture_num_for_name, flat_num_for_name, texture_num_for_name};
 use crate::s_sound::{s_start_sound, SoundOrigin};
 use crate::sim::Sim;
+use crate::types::CheatFlags;
 use crate::types::Direction;
+use crate::types::LineFlags;
 use crate::types::LineRef;
 use crate::types::LineSpecial;
 use crate::types::MobjKind;
@@ -29,8 +31,7 @@ use crate::types::SideRef;
 use crate::types::SpecialRef;
 use crate::types::{
     Button, CeilingKind, DoorKind, Fixed, FloorKind, FloorMover, PlatAction, PowerType, Stair,
-    CF_GODMODE, FLOORSPEED, FRACUNIT, INT_MAX, MAXBUTTONS, ML_TWOSIDED, SFX_SWTCHN, SLOWDARK,
-    TICRATE,
+    FLOORSPEED, FRACUNIT, INT_MAX, MAXBUTTONS, SFX_SWTCHN, SLOWDARK, TICRATE,
 };
 #[derive(Copy, Clone)]
 pub struct Anim {
@@ -91,12 +92,18 @@ pub fn get_sector(g: &mut Sim, sector: SectorRef, line: usize, side: usize) -> S
     let side = get_side(g, sector, line, side);
     side.get(&g.world.level).sector
 }
-pub fn two_sided(g: &mut Sim, sector: SectorRef, line: usize) -> i32 {
+pub fn two_sided(g: &mut Sim, sector: SectorRef, line: usize) -> bool {
     let line = sector.line(&g.world.level, line);
-    line.get(&g.world.level).flags & ML_TWOSIDED
+    line.get(&g.world.level)
+        .flags
+        .intersects(LineFlags::TWOSIDED)
 }
 pub fn get_next_sector(g: &mut Sim, line: LineRef, sec: SectorRef) -> SectorRef {
-    if line.get(&g.world.level).flags & ML_TWOSIDED == 0 {
+    if !line
+        .get(&g.world.level)
+        .flags
+        .intersects(LineFlags::TWOSIDED)
+    {
         return SectorRef::NONE;
     }
     if line.get(&g.world.level).frontsector == sec {
@@ -577,7 +584,10 @@ pub fn player_in_special_sector(g: &mut Sim, player: PlayerRef) {
             sector.get_mut(&mut g.world.level).special = SectorSpecial::NONE;
         }
         SectorSpecial::DAMAGE_20_AND_EXIT => {
-            player.get_mut(&mut g.world.roster).cheats &= !(CF_GODMODE);
+            player
+                .get_mut(&mut g.world.roster)
+                .cheats
+                .remove(CheatFlags::GODMODE);
             if g.world.thinkers.leveltime & 0x1f_i32 == 0 {
                 damage_mobj(
                     g,
