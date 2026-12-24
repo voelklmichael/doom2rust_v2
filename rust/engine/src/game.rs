@@ -1,13 +1,8 @@
 //! `GameState`: everything the engine knows, one field per part.
-use crate::d_event::EventQueue;
 use crate::d_loop::LoopState;
 use crate::d_main::StartState;
-use crate::doomgeneric::DoomgenericState;
 use crate::doomstat::DoomstatState;
 use crate::g_game::FlowState;
-use crate::i_input::ShiftState;
-use crate::i_system::ExitState;
-use crate::i_timer::TimerState;
 use crate::i_video::VideoState;
 use crate::m_random::RandomState;
 use crate::prelude::*;
@@ -26,10 +21,9 @@ pub struct GameState {
     pub renderer: crate::renderer::Renderer,
     pub ui: crate::ui::Ui,
     pub m_random: RandomState,
-    pub d_event: EventQueue,
-    pub doomgeneric: DoomgenericState,
-    pub i_input: ShiftState,
-    pub i_timer: TimerState,
+    pub is_shift_down: bool,
+    /// What the host's clock said at first.
+    pub clock_start: Option<u32>,
     pub d_loop: LoopState,
     pub d_main: StartState,
     pub i_video: VideoState,
@@ -41,7 +35,8 @@ pub struct GameState {
     pub cues: Cues,
     pub audio: Audio,
     pub w_wad: Wad,
-    pub i_system: ExitState,
+    /// The program ends because of an error.
+    pub is_failing: bool,
 }
 impl GameState {
     pub fn new(host: Box<dyn crate::host::Host>) -> Self {
@@ -55,10 +50,8 @@ impl GameState {
             renderer: crate::renderer::Renderer::new(),
             ui: crate::ui::Ui::new(),
             m_random: RandomState::new(),
-            d_event: EventQueue::new(),
-            doomgeneric: DoomgenericState::new(),
-            i_input: ShiftState::new(),
-            i_timer: TimerState::new(),
+            is_shift_down: false,
+            clock_start: None,
             d_loop: LoopState::new(),
             d_main: StartState::new(),
             i_video: VideoState::new(),
@@ -70,7 +63,7 @@ impl GameState {
             cues: Cues::new(),
             audio: Audio::new(),
             w_wad: Wad::default(),
-            i_system: ExitState::new(),
+            is_failing: false,
         }
     }
 }

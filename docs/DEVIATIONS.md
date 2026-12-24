@@ -55,3 +55,5 @@ One bullet per deviation: file/function, what changed, why. Oracle scenarios sta
 - `idmus` with a number that names no track (such as `idmus00`, or characters that are not digits) says "IMPOSSIBLE SELECTION"; vanilla looked outside the range of tracks for the game.
 - Loading a level (`p_setup.rs`): a map that refers to a vertex, side, sector, line or seg it does not have ends the game with an error message; vanilla read the memory next to the array.
 - `-testcontrols`: the box with the speed of the mouse is gone. It was only drawn with a mouse, and this port has none yet.
+- Quitting with `-testcontrols` ends the program. In doomgeneric only the function that shows ENDOOM ends it, and that one does nothing while the controls are tested.
+- Shift counts as held until it is released, even if the front end reports several presses for it.

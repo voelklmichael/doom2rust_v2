@@ -4,7 +4,6 @@ use crate::error::DoomError;
 use crate::g_game::{back_to_one_player, init_new};
 use crate::game::GameState;
 use crate::i_system::{i_error, i_quit};
-use crate::i_timer::get_time;
 use crate::m_controls::KEY_DEMO_QUIT;
 use crate::prelude::*;
 use crate::types::*;
@@ -221,7 +220,7 @@ pub fn play_demo(g: &mut GameState, lump: &str) -> Result<(), DoomError> {
         g.demo.is_net_game = true;
     }
     init_new(g, skill, episode as usize, map as usize)?;
-    g.demo.start_time = get_time(&mut *g.host, &mut g.i_timer);
+    g.demo.start_time = g.time();
     g.g_game.usergame = false;
     g.demo.playback = Some(Playback {
         data,
@@ -246,7 +245,7 @@ pub fn read_command(g: &mut GameState, player: usize) {
 pub fn stop_demo(g: &mut GameState) {
     if core::mem::take(&mut g.demo.is_timed) {
         let tics = g.world.gametic;
-        let real_tics = get_time(&mut *g.host, &mut g.i_timer) - g.demo.start_time;
+        let real_tics = g.time() - g.demo.start_time;
         let fps = (tics as f32 * TICRATE as f32 / real_tics as f32) as f64;
         g.demo.stop_playing();
         i_error(
@@ -258,9 +257,8 @@ pub fn stop_demo(g: &mut GameState) {
         back_to_one_player(g);
         if g.demo.is_single {
             i_quit(g);
-        } else {
-            advance_demo(&mut g.d_main);
         }
+        advance_demo(&mut g.d_main);
     } else if let Some(mut recording) = g.demo.recording.take() {
         recording.data.push(MARKER);
         g.host.write_file(&recording.file, &recording.data);

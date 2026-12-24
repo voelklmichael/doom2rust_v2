@@ -1,18 +1,17 @@
 //! Game startup, command line / WAD setup and the main display/loop driver (C: d_main.c).
 use crate::config::WadFile;
-use crate::d_event::pop_event;
 use crate::d_iwad::{check_correct_iwad, identify_iwad_by_maps, identify_iwad_by_name};
 use crate::d_loop::{net_update, start_game_loop, try_run_tics};
 use crate::d_net::{check_net_game, connect_net_game};
-use crate::demo::{start_recording, stop_demo};
+use crate::demo::start_recording;
 use crate::f_finale::draw_finale;
 use crate::f_wipe::Melt;
 use crate::g_game::{g_responder, init_new};
 use crate::hu_lib::Font;
 use crate::hu_stuff::erase_hud;
-use crate::i_system::{at_exit, i_error, print_banner, print_divider, print_startup_banner};
-use crate::i_timer::{get_time, i_sleep};
-use crate::i_video::{finish_update, init_graphics, set_window_title};
+use crate::i_input::poll_events;
+use crate::i_system::i_error;
+use crate::i_video::finish_update;
 use crate::m_menu::{draw_menu, menu_responder};
 use crate::prelude::*;
 use crate::requests::GameAction;
@@ -29,10 +28,11 @@ use crate::st_stuff::draw_status_bar;
 use crate::v_video::Canvas;
 use crate::w_wad::{Wad, name8};
 pub fn process_events(g: &mut GameState) {
+    let events = poll_events(g);
     if g.d_main.storedemo {
         return;
     }
-    while let Some(ev) = pop_event(&mut g.d_event) {
+    for ev in events {
         if menu_responder(g, &ev) {
             continue;
         }
@@ -151,14 +151,14 @@ pub fn d_display(g: &mut GameState) {
     };
     let new = core::mem::replace(&mut g.i_video.video, old.clone());
     let mut melt = Melt::new(old, new, &mut g.m_random);
-    let mut wipestart: i32 = get_time(&mut *g.host, &mut g.i_timer) - 1;
+    let mut wipestart: i32 = g.time() - 1;
     loop {
         let mut tics: i32;
         let mut nowtime: i32;
         loop {
-            nowtime = get_time(&mut *g.host, &mut g.i_timer);
+            nowtime = g.time();
             tics = nowtime - wipestart;
-            i_sleep(&mut *g.host, 1);
+            g.host.sleep_ms(1);
             if tics > 0 {
                 break;
             }
@@ -175,9 +175,7 @@ pub fn d_display(g: &mut GameState) {
 pub fn doomgeneric_tick(g: &mut GameState) {
     try_run_tics(g);
     update_sounds(g);
-    if g.i_video.screenvisible {
-        d_display(g);
-    }
+    d_display(g);
 }
 pub fn doom_loop(g: &mut GameState) {
     play_cues(g);
@@ -196,10 +194,19 @@ pub fn doom_loop(g: &mut GameState) {
     {
         i_error(g, &e.to_string());
     }
-    g.d_main.main_loop_started = true;
     try_run_tics(g);
-    set_window_title(&mut *g.host, g.doomstat.gamedescription);
-    init_graphics(g);
+    g.host.set_title(g.doomstat.gamedescription);
+    host_println!(
+        g,
+        "I_InitGraphics: DOOM screen size: w x h: {} x {}",
+        SCREENWIDTH,
+        SCREENHEIGHT
+    );
+    host_println!(
+        g,
+        "I_InitGraphics: Auto-scaling factor: {}",
+        DOOMGENERIC_RESX / SCREENWIDTH
+    );
     execute_set_view_size(g);
     start_game_loop(g);
     if g.g_game.testcontrols {
@@ -293,6 +300,29 @@ pub fn start_title(g: &mut GameState) {
     g.requests.action = None;
     g.d_main.demosequence = -1;
     advance_demo(&mut g.d_main);
+}
+fn print_banner(g: &mut GameState, msg: &str) {
+    let spaces: i32 = 35 - msg.len() as i32 / 2;
+    for _ in 0..spaces {
+        host_print!(g, " ");
+    }
+    host_println!(g, "{}", msg);
+}
+fn print_divider(g: &mut GameState) {
+    for _ in 0..75 {
+        host_print!(g, "=");
+    }
+    host_println!(g);
+}
+fn print_startup_banner(g: &mut GameState, gamedescription: &str) {
+    print_divider(g);
+    print_banner(g, gamedescription);
+    print_divider(g);
+    host_print!(
+        g,
+        " Doom Generic is free software, covered by the GNU General Public\n License. There is NO warranty; not even for MERCHANTABILITY or FITNESS\n FOR A PARTICULAR PURPOSE. You are welcome to change and distribute\n copies under certain conditions. See the source for more information.\n"
+    );
+    print_divider(g);
 }
 /// Works out which game the IWAD is for, and which edition of it.
 fn identify_version(g: &mut GameState) -> Result<(), DoomError> {
@@ -406,16 +436,6 @@ pub fn print_game_version(g: &mut GameState) {
         }
     }
 }
-fn d_endoom(g: &mut GameState) {
-    if SHOW_ENDOOM == 0
-        || !g.d_main.main_loop_started
-        || crate::i_video::SCREENSAVER_MODE
-        || g.config.testcontrols
-    {
-        return;
-    }
-    g.host.quit()
-}
 /// Loads the IWAD and the extra WADs from `g.config` and works out the game mode and version.
 fn load_wads(g: &mut GameState) -> Result<(), DoomError> {
     g.d_main.iwadfile = g.config.iwad.name.clone();
@@ -505,7 +525,6 @@ pub fn doom_main(g: &mut GameState) {
     doom_loop(g);
 }
 fn start(g: &mut GameState) -> Result<(), DoomError> {
-    at_exit(&mut g.i_system, d_endoom, false);
     print_banner(g, PACKAGE_STRING);
     host_println!(g, "Z_Init: Init zone memory allocation daemon. ");
     g.rules.no_monsters = g.config.nomonsters;
@@ -522,7 +541,6 @@ fn start(g: &mut GameState) -> Result<(), DoomError> {
         g.input.scale_pace(scale);
     }
     host_println!(g, "V_Init: allocate screens.");
-    at_exit(&mut g.i_system, stop_demo, true);
     load_wads(g)?;
     let demolumpname = load_demo(g)?;
     set_game_description(&g.w_wad, &mut g.doomstat);
@@ -624,7 +642,6 @@ pub struct StartState {
     pub advancedemo: bool,
     pub storedemo: bool,
     pub bfgedition: bool,
-    pub main_loop_started: bool,
 
     pub wipegamestate: GameStateKind,
     pub demosequence: i32,
@@ -651,7 +668,6 @@ impl StartState {
             advancedemo: false,
             storedemo: false,
             bfgedition: false,
-            main_loop_started: false,
 
             wipegamestate: GameStateKind::Demoscreen,
             demosequence: 0,
@@ -660,8 +676,6 @@ impl StartState {
         }
     }
 }
-
-pub const SHOW_ENDOOM: i32 = 1;
 
 pub const PACKAGE_STRING: &str = "Doom Generic 0.1";
 pub const D_DEVSTR: &str = "Development mode ON.\n";

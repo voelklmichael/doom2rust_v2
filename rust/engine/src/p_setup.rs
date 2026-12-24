@@ -1,7 +1,6 @@
 //! Level loading: vertices, sectors, lines, nodes, blockmap (C: p_setup.c).
 use crate::error::DoomError;
 use crate::game::GameState;
-use crate::i_system::memory_value;
 use crate::m_bbox::{add_to_box, clear_box};
 use crate::p_mobj::spawn_map_thing;
 use crate::p_spec::spawn_specials;
@@ -103,8 +102,8 @@ fn load_nodes(lump: &[u8]) -> Vec<Node> {
 /// The sector vanilla Doom read from the (emulated DOS) memory at address 0 when a seg's back side was out of range.
 fn null_sector() -> Sector {
     Sector {
-        floorheight: Fixed(memory_value(0, 4) as i32),
-        ceilingheight: Fixed(memory_value(4, 4) as i32),
+        floorheight: Fixed(0x0019_9257),
+        ceilingheight: Fixed(0x0070_06f4),
         ..Sector::default()
     }
 }
