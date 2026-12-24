@@ -1,5 +1,5 @@
 [workspace]
 members = ["engine", "cli", "headless", "audio", "sdl", "wasm"]
-# `cargo build` builds only what the oracle needs; the SDL player needs libsdl2-dev, the wasm crate the wasm32 target
-default-members = ["engine", "headless"]
+# `cargo build` builds what works everywhere; the SDL player needs libsdl2-dev, the wasm crate the wasm32 target
+default-members = ["engine", "cli", "headless", "audio"]
 resolver = "2"

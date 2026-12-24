@@ -22,7 +22,7 @@ struct Voice {
 
 pub struct SfxMixer {
     out_rate: u32,
-    cache: BTreeMap<i32, Arc<Sound>>,
+    cache: BTreeMap<usize, Arc<Sound>>,
     voices: [Option<Voice>; MAX_CHANNELS],
 }
 
@@ -61,7 +61,7 @@ impl SfxMixer {
         }
     }
 
-    pub fn start(&mut self, channel: usize, lump: i32, data: &[u8], vol: i32, sep: i32) {
+    pub fn start(&mut self, channel: usize, lump: usize, data: &[u8], vol: i32, sep: i32) {
         if channel >= MAX_CHANNELS {
             return;
         }
