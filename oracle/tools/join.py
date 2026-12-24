@@ -32,9 +32,9 @@ for (m, s0, _), (nm, n0, want) in zip(st, st[1:]):
     if b.endswith('/0') or 'SWEEP' in opt and same: best = (nx, b + '.txt')
     else:
         best = None; seen = set(); f = f'{tmp}/{m}'; key = str(int(want['weapon']) + 1)
-        for walk in (True, False):      # the recorded way to the exit with other shots; if nothing fits the bot walks there itself (slower)
-            t = max(done + 2, nx - 660) if walk else max(done + 2, nx - 400); span = max(5, nx - 60 - t); x = {'DG_BOT_ENDS': f'{t},{TRIES if walk else TRIES // 5},{span},{W}' + (f',4,{key}' if key != '4' else ''), 'DG_BOT_ENDSOUT': f + '.ends'}
-            bot(m, b + '.txt', 10 ** 9 if walk else t - 1, nx + (20 if walk else 300), f, x); fit = []
+        for walk, A, more in (True, '4', 0), (False, '4', 0), (True, '3', 0), (False, '3', 0), (False, '3', 200):      # the recorded way to the exit with other shots; if nothing fits the bot walks there itself (slower)
+            t = max(done + 2, nx - 660) if walk else max(done + 2, nx - 400); span = max(5, nx - 60 - t) + more; x = {'DG_BOT_ENDS': f'{t},{TRIES if walk else TRIES // 5},{span},{W}' + (f',{A},{key}' if key != A else ''), 'DG_BOT_ENDSOUT': f + '.ends'}
+            bot(m, b + '.txt', 10 ** 9 if walk else t - 1, nx + (20 if walk else 300 + 2 * more), f, x); fit = []
             for l in open(f + '.ends') if os.path.exists(f + '.ends') else []:
                 r = dict(q.split('=') for q in l.split()); seen.add(r['sig'])
                 if r['result'] == 'exit' and r['sig'] == want['sig'] and r['rw'] == want['weapon'] and int(r['owed']) <= j['owed'] and all(int(r[a]) >= .5 * int(want[a]) for a in ('bullets', 'shells', 'cells', 'rockets')): fit.append((int(r['next']), -int(r['bullets']), r['shoot']))
