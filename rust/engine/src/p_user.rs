@@ -7,14 +7,13 @@ use crate::r_main::point_to_angle2;
 use crate::sim::Sim;
 use crate::types::*;
 pub fn p_thrust(g: &mut Sim, player: PlayerRef, angle: Angle, move_0: Fixed) {
-    g.world.thinkers[g.world.roster[player].mo].momx += move_0 * angle.cos();
-    g.world.thinkers[g.world.roster[player].mo].momy += move_0 * angle.sin();
+    g.world.player_mobj_mut(player).momx += move_0 * angle.cos();
+    g.world.player_mobj_mut(player).momy += move_0 * angle.sin();
 }
 pub fn calc_height(g: &mut Sim, player: PlayerRef) {
-    g.world.roster[player].bob = (g.world.thinkers[g.world.roster[player].mo].momx
-        * g.world.thinkers[g.world.roster[player].mo].momx)
-        + (g.world.thinkers[g.world.roster[player].mo].momy
-            * g.world.thinkers[g.world.roster[player].mo].momy);
+    g.world.roster[player].bob = (g.world.player_mobj(player).momx
+        * g.world.player_mobj(player).momx)
+        + (g.world.player_mobj(player).momy * g.world.player_mobj(player).momy);
     g.world.roster[player].bob >>= 2;
     if g.world.roster[player].bob > Fixed(MAXBOB) {
         g.world.roster[player].bob = Fixed(MAXBOB);
@@ -24,15 +23,12 @@ pub fn calc_height(g: &mut Sim, player: PlayerRef) {
         .intersects(CheatFlags::NOMOMENTUM)
         || !g.world.user.onground
     {
-        g.world.roster[player].viewz = g.world.thinkers[g.world.roster[player].mo].z + VIEWHEIGHT;
-        if g.world.roster[player].viewz
-            > g.world.thinkers[g.world.roster[player].mo].ceilingz - 4 * FRACUNIT
-        {
-            g.world.roster[player].viewz =
-                g.world.thinkers[g.world.roster[player].mo].ceilingz - 4 * FRACUNIT;
+        g.world.roster[player].viewz = g.world.player_mobj(player).z + VIEWHEIGHT;
+        if g.world.roster[player].viewz > g.world.player_mobj(player).ceilingz - 4 * FRACUNIT {
+            g.world.roster[player].viewz = g.world.player_mobj(player).ceilingz - 4 * FRACUNIT;
         }
         g.world.roster[player].viewz =
-            g.world.thinkers[g.world.roster[player].mo].z + g.world.roster[player].viewheight;
+            g.world.player_mobj(player).z + g.world.roster[player].viewheight;
         return;
     }
     let angle: i32 = (FINEANGLES / 20 * g.world.thinkers.leveltime) & FINEMASK;
@@ -59,27 +55,21 @@ pub fn calc_height(g: &mut Sim, player: PlayerRef) {
         }
     }
     g.world.roster[player].viewz =
-        g.world.thinkers[g.world.roster[player].mo].z + g.world.roster[player].viewheight + bob;
-    if g.world.roster[player].viewz
-        > g.world.thinkers[g.world.roster[player].mo].ceilingz - 4 * FRACUNIT
-    {
-        g.world.roster[player].viewz =
-            g.world.thinkers[g.world.roster[player].mo].ceilingz - 4 * FRACUNIT;
+        g.world.player_mobj(player).z + g.world.roster[player].viewheight + bob;
+    if g.world.roster[player].viewz > g.world.player_mobj(player).ceilingz - 4 * FRACUNIT {
+        g.world.roster[player].viewz = g.world.player_mobj(player).ceilingz - 4 * FRACUNIT;
     }
 }
 pub fn move_player(g: &mut Sim, player: PlayerRef) {
-    g.world.thinkers[g.world.roster[player].mo].angle = g.world.thinkers[g.world.roster[player].mo]
-        .angle
-        .wrapping_add(Angle(
-            ((g.world.roster[player].cmd.angleturn as i32) << 16) as u32,
-        ));
-    g.world.user.onground = g.world.thinkers[g.world.roster[player].mo].z
-        <= g.world.thinkers[g.world.roster[player].mo].floorz;
+    g.world.player_mobj_mut(player).angle = g.world.player_mobj(player).angle.wrapping_add(Angle(
+        ((g.world.roster[player].cmd.angleturn as i32) << 16) as u32,
+    ));
+    g.world.user.onground = g.world.player_mobj(player).z <= g.world.player_mobj(player).floorz;
     if g.world.roster[player].cmd.forwardmove as i32 != 0 && g.world.user.onground {
         p_thrust(
             g,
             player,
-            g.world.thinkers[g.world.roster[player].mo].angle,
+            g.world.player_mobj(player).angle,
             Fixed((g.world.roster[player].cmd.forwardmove) as i32) * 2048,
         );
     }
@@ -87,15 +77,13 @@ pub fn move_player(g: &mut Sim, player: PlayerRef) {
         p_thrust(
             g,
             player,
-            g.world.thinkers[g.world.roster[player].mo]
-                .angle
-                .wrapping_sub(ANG90),
+            g.world.player_mobj(player).angle.wrapping_sub(ANG90),
             Fixed((g.world.roster[player].cmd.sidemove) as i32) * 2048,
         );
     }
     if (g.world.roster[player].cmd.forwardmove as i32 != 0
         || g.world.roster[player].cmd.sidemove as i32 != 0)
-        && g.world.thinkers[g.world.roster[player].mo].state == StateRef::from_index(S_PLAY)
+        && g.world.player_mobj(player).state == StateRef::from_index(S_PLAY)
     {
         set_mobj_state(g, g.world.roster[player].mo, S_PLAY_RUN1);
     }
@@ -109,35 +97,30 @@ pub fn death_think(g: &mut Sim, player: PlayerRef) {
         g.world.roster[player].viewheight = 6 * FRACUNIT;
     }
     g.world.roster[player].deltaviewheight = Fixed(0);
-    g.world.user.onground = g.world.thinkers[g.world.roster[player].mo].z
-        <= g.world.thinkers[g.world.roster[player].mo].floorz;
+    g.world.user.onground = g.world.player_mobj(player).z <= g.world.player_mobj(player).floorz;
     calc_height(g, player);
     if !!g.world.thinkers.alive(g.world.roster[player].attacker)
         && g.world.roster[player].attacker.ptr(&g.world.thinkers)
             != g.world.roster[player].mo.ptr(&g.world.thinkers)
     {
         let angle: Angle = point_to_angle2(
-            g.world.thinkers[g.world.roster[player].mo].x,
-            g.world.thinkers[g.world.roster[player].mo].y,
+            g.world.player_mobj(player).x,
+            g.world.player_mobj(player).y,
             g.world.thinkers[g.world.roster[player].attacker].x,
             g.world.thinkers[g.world.roster[player].attacker].y,
         );
-        let delta: Angle = angle.wrapping_sub(g.world.thinkers[g.world.roster[player].mo].angle);
+        let delta: Angle = angle.wrapping_sub(g.world.player_mobj(player).angle);
         if delta < ANG5 || delta > -ANG5 {
-            g.world.thinkers[g.world.roster[player].mo].angle = angle;
+            g.world.player_mobj_mut(player).angle = angle;
             if g.world.roster[player].damagecount != 0 {
                 g.world.roster[player].damagecount -= 1;
             }
         } else if delta < ANG180 {
-            g.world.thinkers[g.world.roster[player].mo].angle = g.world.thinkers
-                [g.world.roster[player].mo]
-                .angle
-                .wrapping_add(ANG5);
+            g.world.player_mobj_mut(player).angle =
+                g.world.player_mobj(player).angle.wrapping_add(ANG5);
         } else {
-            g.world.thinkers[g.world.roster[player].mo].angle = g.world.thinkers
-                [g.world.roster[player].mo]
-                .angle
-                .wrapping_sub(ANG5);
+            g.world.player_mobj_mut(player).angle =
+                g.world.player_mobj(player).angle.wrapping_sub(ANG5);
         }
     } else if g.world.roster[player].damagecount != 0 {
         g.world.roster[player].damagecount -= 1;
@@ -148,20 +131,23 @@ pub fn death_think(g: &mut Sim, player: PlayerRef) {
 }
 pub fn player_think(g: &mut Sim, player: PlayerRef) {
     if g.world.roster[player].cheats.intersects(CheatFlags::NOCLIP) {
-        g.world.thinkers[g.world.roster[player].mo].flags |= MobjFlags::NOCLIP;
+        g.world.player_mobj_mut(player).flags |= MobjFlags::NOCLIP;
     } else {
-        g.world.thinkers[g.world.roster[player].mo]
+        g.world
+            .player_mobj_mut(player)
             .flags
             .remove(MobjFlags::NOCLIP);
     }
-    if g.world.thinkers[g.world.roster[player].mo]
+    if g.world
+        .player_mobj(player)
         .flags
         .intersects(MobjFlags::JUSTATTACKED)
     {
         g.world.roster[player].cmd.angleturn = 0_i16;
         g.world.roster[player].cmd.forwardmove = (0xc800_i32 / 512) as i8;
         g.world.roster[player].cmd.sidemove = 0_i8;
-        g.world.thinkers[g.world.roster[player].mo]
+        g.world
+            .player_mobj_mut(player)
             .flags
             .remove(MobjFlags::JUSTATTACKED);
     }
@@ -169,14 +155,13 @@ pub fn player_think(g: &mut Sim, player: PlayerRef) {
         death_think(g, player);
         return;
     }
-    if g.world.thinkers[g.world.roster[player].mo].reactiontime != 0 {
-        g.world.thinkers[g.world.roster[player].mo].reactiontime -= 1;
+    if g.world.player_mobj(player).reactiontime != 0 {
+        g.world.player_mobj_mut(player).reactiontime -= 1;
     } else {
         move_player(g, player);
     }
     calc_height(g, player);
-    if g.world.level[g.world.level[g.world.thinkers[g.world.roster[player].mo].subsector].sector]
-        .special
+    if g.world.level[g.world.level[g.world.player_mobj(player).subsector].sector].special
         != SectorSpecial::NONE
     {
         player_in_special_sector(g, player);
@@ -228,7 +213,8 @@ pub fn player_think(g: &mut Sim, player: PlayerRef) {
     if g.world.roster[player].powers[PowerType::Invisibility] != 0 {
         g.world.roster[player].powers[PowerType::Invisibility] -= 1;
         if g.world.roster[player].powers[PowerType::Invisibility] == 0 {
-            g.world.thinkers[g.world.roster[player].mo]
+            g.world
+                .player_mobj_mut(player)
                 .flags
                 .remove(MobjFlags::SHADOW);
         }

@@ -158,7 +158,9 @@ pub fn xy_movement(g: &mut Sim, mo: MobjRef) {
                 && g.world.roster[player].cmd.sidemove as i32 == 0)
     {
         if !player.is_none()
-            && (g.world.thinkers[g.world.roster[player].mo]
+            && (g
+                .world
+                .player_mobj(player)
                 .state
                 .index()
                 .wrapping_sub(S_PLAY_RUN1))

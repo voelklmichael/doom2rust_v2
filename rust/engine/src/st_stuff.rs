@@ -34,34 +34,30 @@ pub fn refresh_background(g: &mut Overlay) {
         );
     }
 }
-fn toggle_god_mode(
-    roster: &mut crate::roster::RosterState,
-    status_bar: &mut crate::st_stuff::StatusBarState,
-    thinkers: &mut crate::p_tick::Thinkers,
-) {
-    roster.players[status_bar.plyr].cheats ^= CheatFlags::GODMODE;
-    if roster.players[status_bar.plyr]
-        .cheats
-        .intersects(CheatFlags::GODMODE)
-    {
-        if !roster.players[status_bar.plyr].mo.ptr(thinkers).is_null() {
-            thinkers[roster.players[status_bar.plyr].mo].health = 100;
+/// The player the status bar shows, who the cheats act on.
+fn status_player(g: &mut GameState) -> &mut Player {
+    &mut g.world.roster.players[g.ui.status_bar.plyr]
+}
+
+fn toggle_god_mode(g: &mut GameState) {
+    let player = status_player(g);
+    player.cheats ^= CheatFlags::GODMODE;
+    let god = player.cheats.intersects(CheatFlags::GODMODE);
+    let mo = player.mo;
+    if god {
+        if !mo.ptr(&g.world.thinkers).is_null() {
+            g.world.thinkers[mo].health = 100;
         }
-        roster.players[status_bar.plyr].health = DEH_GOD_MODE_HEALTH;
-        roster.players[status_bar.plyr].message = Some("Degreelessness Mode On");
+        let player = status_player(g);
+        player.health = DEH_GOD_MODE_HEALTH;
+        player.message = Some("Degreelessness Mode On");
     } else {
-        roster.players[status_bar.plyr].message = Some("Degreelessness Mode Off");
+        player.message = Some("Degreelessness Mode Off");
     }
 }
 
 /// IDFA and IDKFA: all weapons and ammo, and armor.
-fn give_arsenal(
-    roster: &mut crate::roster::RosterState,
-    status_bar: &mut crate::st_stuff::StatusBarState,
-    armorpoints: i32,
-    armortype: i32,
-) {
-    let player = &mut roster.players[status_bar.plyr];
+fn give_arsenal(player: &mut Player, armorpoints: i32, armortype: i32) {
     player.armorpoints = armorpoints;
     player.armortype = armortype;
     player.weaponowned.fill(true);
@@ -94,19 +90,13 @@ fn change_music_cheat(g: &mut GameState) {
     }
 }
 
-fn toggle_noclip(
-    roster: &mut crate::roster::RosterState,
-    status_bar: &mut crate::st_stuff::StatusBarState,
-) {
-    roster.players[status_bar.plyr].cheats ^= CheatFlags::NOCLIP;
-    if roster.players[status_bar.plyr]
-        .cheats
-        .intersects(CheatFlags::NOCLIP)
-    {
-        roster.players[status_bar.plyr].message = Some("No Clipping Mode ON");
+fn toggle_noclip(player: &mut Player) {
+    player.cheats ^= CheatFlags::NOCLIP;
+    player.message = Some(if player.cheats.intersects(CheatFlags::NOCLIP) {
+        "No Clipping Mode ON"
     } else {
-        roster.players[status_bar.plyr].message = Some("No Clipping Mode OFF");
-    }
+        "No Clipping Mode OFF"
+    });
 }
 
 fn power_cheats(g: &mut GameState, typed: u8) {
@@ -120,15 +110,15 @@ fn power_cheats(g: &mut GameState, typed: u8) {
     ];
     for (i, &power) in POWERS.iter().enumerate() {
         if g.ui.status_bar.cheat_powerup[i].check(typed) {
-            if g.world.roster.players[g.ui.status_bar.plyr].powers[power] == 0 {
+            if status_player(g).powers[power] == 0 {
                 let player = PlayerRef::from_index(g.ui.status_bar.plyr);
                 give_power(&mut g.sim(), player, power);
             } else if power != PowerType::Strength {
-                g.world.roster.players[g.ui.status_bar.plyr].powers[power] = 1;
+                status_player(g).powers[power] = 1;
             } else {
-                g.world.roster.players[g.ui.status_bar.plyr].powers[power] = 0;
+                status_player(g).powers[power] = 0;
             }
-            g.world.roster.players[g.ui.status_bar.plyr].message = Some("Power-up Toggled");
+            status_player(g).message = Some("Power-up Toggled");
         }
     }
 }
@@ -142,27 +132,13 @@ fn cheat_codes(g: &mut GameState, typed: u8) {
     };
     let doom = mission == GameMission::Doom;
     if g.ui.status_bar.cheat_god.check(typed) {
-        toggle_god_mode(
-            &mut g.world.roster,
-            &mut g.ui.status_bar,
-            &mut g.world.thinkers,
-        );
+        toggle_god_mode(g);
     } else if g.ui.status_bar.cheat_ammonokey.check(typed) {
-        give_arsenal(
-            &mut g.world.roster,
-            &mut g.ui.status_bar,
-            DEH_IDFA_ARMOR,
-            DEH_IDFA_ARMOR_CLASS,
-        );
-        g.world.roster.players[g.ui.status_bar.plyr].message = Some("Ammo (no keys) Added");
+        give_arsenal(status_player(g), DEH_IDFA_ARMOR, DEH_IDFA_ARMOR_CLASS);
+        status_player(g).message = Some("Ammo (no keys) Added");
     } else if g.ui.status_bar.cheat_ammo.check(typed) {
-        give_arsenal(
-            &mut g.world.roster,
-            &mut g.ui.status_bar,
-            DEH_IDKFA_ARMOR,
-            DEH_IDKFA_ARMOR_CLASS,
-        );
-        let player = &mut g.world.roster.players[g.ui.status_bar.plyr];
+        give_arsenal(status_player(g), DEH_IDKFA_ARMOR, DEH_IDKFA_ARMOR_CLASS);
+        let player = status_player(g);
         player.cards.fill(true);
         player.message = Some("Very Happy Ammo Added");
     } else if g.ui.status_bar.cheat_mus.check(typed) {
@@ -170,26 +146,20 @@ fn cheat_codes(g: &mut GameState, typed: u8) {
     } else if doom && g.ui.status_bar.cheat_noclip.check(typed)
         || !doom && g.ui.status_bar.cheat_commercial_noclip.check(typed)
     {
-        toggle_noclip(&mut g.world.roster, &mut g.ui.status_bar);
+        toggle_noclip(status_player(g));
     }
     power_cheats(g, typed);
     if g.ui.status_bar.cheat_powerup[6_usize].check(typed) {
-        g.world.roster.players[g.ui.status_bar.plyr].message =
-            Some("inVuln, Str, Inviso, Rad, Allmap, or Lite-amp");
+        status_player(g).message = Some("inVuln, Str, Inviso, Rad, Allmap, or Lite-amp");
     } else if g.ui.status_bar.cheat_choppers.check(typed) {
-        g.world.roster.players[g.ui.status_bar.plyr].weaponowned[WeaponType::Chainsaw] = true;
-        g.world.roster.players[g.ui.status_bar.plyr].powers[PowerType::Invulnerability] = 1;
-        g.world.roster.players[g.ui.status_bar.plyr].message = Some("... doesn't suck - GM");
+        status_player(g).weaponowned[WeaponType::Chainsaw] = true;
+        status_player(g).powers[PowerType::Invulnerability] = 1;
+        status_player(g).message = Some("... doesn't suck - GM");
     } else if g.ui.status_bar.cheat_mypos.check(typed) {
-        let buf_0 = ::alloc::format!(
-            "ang=0x{:x};x,y=(0x{:x},0x{:x})",
-            g.world.thinkers[g.world.roster.players[g.rules.consoleplayer].mo]
-                .angle
-                .0,
-            g.world.thinkers[g.world.roster.players[g.rules.consoleplayer].mo].x,
-            g.world.thinkers[g.world.roster.players[g.rules.consoleplayer].mo].y
-        );
-        g.world.roster.players[g.ui.status_bar.plyr].message = Some(crate::cstr::intern(g, &buf_0));
+        let console = PlayerRef::from_index(g.rules.consoleplayer);
+        let mo = g.world.player_mobj(console);
+        let buf_0 = ::alloc::format!("ang=0x{:x};x,y=(0x{:x},0x{:x})", mo.angle.0, mo.x, mo.y);
+        status_player(g).message = Some(crate::cstr::intern(g, &buf_0));
     }
 }
 

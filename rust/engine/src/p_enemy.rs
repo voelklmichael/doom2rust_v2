@@ -270,7 +270,7 @@ pub fn look_for_players(g: &mut Sim, actor: MobjRef, allaround: bool) -> bool {
                 let mut unnoticed = false;
                 if !allaround {
                     let looker = &g.world.thinkers[actor];
-                    let target = &g.world.thinkers[g.world.roster[player].mo];
+                    let target = g.world.player_mobj(player);
                     let an = point_to_angle2(looker.x, looker.y, target.x, target.y)
                         .wrapping_sub(looker.angle);
                     unnoticed = an > ANG90

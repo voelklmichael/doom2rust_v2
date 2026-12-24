@@ -1,4 +1,5 @@
 //! The state of the game simulation: the level, everything in it and what moves it.
+use crate::g_game::PlayerRef;
 use crate::p_ceilng::ActiveCeilings;
 use crate::p_enemy::Monsters;
 use crate::p_map::Movement;
@@ -11,6 +12,7 @@ use crate::p_spec::Specials;
 use crate::p_switch::Switches;
 use crate::p_tick::Thinkers;
 use crate::p_user::UserMovement;
+use crate::types::Mobj;
 
 pub struct World {
     pub roster: crate::roster::RosterState,
@@ -44,5 +46,15 @@ impl World {
             weapons: Weapons::new(),
             user: UserMovement::new(),
         }
+    }
+}
+
+impl World {
+    /// The thing the player is in the world as.
+    pub fn player_mobj(&self, player: PlayerRef) -> &Mobj {
+        &self.thinkers[self.roster[player].mo]
+    }
+    pub fn player_mobj_mut(&mut self, player: PlayerRef) -> &mut Mobj {
+        &mut self.thinkers[self.roster[player].mo]
     }
 }

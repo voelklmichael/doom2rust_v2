@@ -845,9 +845,9 @@ fn use_traverse(g: &mut Sim, usething: MobjRef, in_0: Intercept) -> bool {
 }
 pub fn use_lines(g: &mut Sim, player: PlayerRef) {
     let usething = g.world.roster[player].mo;
-    let angle: Angle = g.world.thinkers[g.world.roster[player].mo].angle;
-    let x1: Fixed = g.world.thinkers[g.world.roster[player].mo].x;
-    let y1: Fixed = g.world.thinkers[g.world.roster[player].mo].y;
+    let angle: Angle = g.world.player_mobj(player).angle;
+    let x1: Fixed = g.world.player_mobj(player).x;
+    let y1: Fixed = g.world.player_mobj(player).y;
     let x2: Fixed = x1 + (USERANGE >> FRACBITS) * angle.cos();
     let y2: Fixed = y1 + (USERANGE >> FRACBITS) * angle.sin();
     path_traverse(g, x1, y1, x2, y2, PathFlags::ADDLINES, |g, ic| {
