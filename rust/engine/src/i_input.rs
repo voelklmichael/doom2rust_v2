@@ -1,6 +1,5 @@
 //! Platform input stub, feeds scripted events (C: i_input.c).
 use crate::d_event::post_event;
-use crate::d_loop::get_make_tic;
 use crate::game::GameState;
 use crate::types::*;
 /// The character `key` types.
@@ -19,7 +18,7 @@ fn update_shift_status(i_input: &mut ShiftState, pressed: bool, key: u8) {
 }
 pub fn get_event(g: &mut GameState) {
     loop {
-        let make_tic = get_make_tic(&g.d_loop);
+        let make_tic = g.d_loop.maketic();
         let Some((pressed, key)) = g.host.poll_key(make_tic) else {
             break;
         };
