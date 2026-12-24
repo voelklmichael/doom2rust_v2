@@ -1356,6 +1356,16 @@ static int cell_sees(int c, mobj_t *m)
     eye.x = (gx0 + (c % gw) * CS) << 16; eye.y = (gy0 + (c / gw) * CS) << 16; eye.z = flr[c] << 16; eye.subsector = R_PointInSubsector(eye.x, eye.y);
     return P_CheckSight(&eye, m);
 }
+// the nearest reachable cell within r of the monster that has a clear view of it (not one behind the wall beside it)
+static int cell_facing(mobj_t *m, int r)
+{
+    int x = FI(m->x), y = FI(m->y), best = -1, bd = 1 << 30;
+    for (int cy = (int)((y - r - gy0) / CS); cy <= (int)((y + r - gy0) / CS); cy++) for (int cx = (int)((x - r - gx0) / CS); cx <= (int)((x + r - gx0) / CS); cx++) {
+        if (cx < 0 || cy < 0 || cx >= gw || cy >= gh) continue;
+        int c = IDX(cx, cy); if (okc[c] && dist[c] < bd && hypot(gx0 + cx * CS - x, gy0 + cy * CS - y) <= r && cell_sees(c, m)) { bd = dist[c]; best = c; }
+    }
+    return best;
+}
 // E2M8, E3M8: the level ends when the boss dies, so everything else comes first
 static int boss_later(mobj_t *m)
 {
@@ -1379,16 +1389,21 @@ static int nearest_reachable_kill(int *cost)
     *cost = bd; goal_kind = G_KILL; goal_idx = bi; goal_cell = bc; goal_fx = FI(mons[bi].mo->x); goal_fy = FI(mons[bi].mo->y); return 1;
 }
 // the first stop of the route that can be reached; what is close by (P_NEARI items, P_NEARK monsters) comes first
+static int (*trail)[2]; static int ntrail;      // where the player has been in this level
 static int route_pick(int start)
 {
     static long rskip[400]; static int cur = -1, near; static long since;
+    static unsigned char late[400]; static int seen;       // the player stood on this item and could not take it (armour full): no way back across the map for it, the end is soon enough
+    if (ntrail < seen) { seen = 0; memset(late, 0, sizeof late); }
+    for (; seen < ntrail; seen++) for (int r = 0; r < nroute; r++) if (route[r].kind == 'i' && abs(trail[seen][0] - route[r].a) < 26 && abs(trail[seen][1] - route[r].b) < 26) late[r] = 1;
     if (!plan_loaded) plan_pick(start, 0);
     if (!nroute || forced_item >= 0 || forced_line >= 0) return 0;
     int kind = 0, idx = 0, cell = -1, drop = 0, best = nroute; double fx = 0, fy = 0;
+    for (int lt = 0; lt < 2 && cell < 0; lt++)
     for (int dr = 0; dr < 2 && best > 0; dr++) {        // the earlier stop counts, even when it takes a drop
         pass_mode = 1; allow_drop = dr; dijkstra(start);
         for (int r = 0; r < best; r++) {
-            if (cur_tic < rskip[r]) continue;
+            if (cur_tic < rskip[r] || late[r] != lt) continue;
             int was = cell; cell = -1; int a = route[r].a, b = route[r].b;
             if (route[r].kind == 'i') {
                 for (int i = 0; i < nitems; i++) if (!items[i].done && !items[i].extra && !tried[i] && abs(items[i].x - a) < 8 && abs(items[i].y - b) < 8 && item_wanted(i)) { int c = best_cell_item(items[i].x, items[i].y, items[i].z); if (c >= 0 && dist[c] < (1 << 30)) { kind = G_ITEM; idx = i; cell = c; fx = items[i].x; fy = items[i].y; } }
@@ -1396,7 +1411,7 @@ static int route_pick(int start)
                 double x, y; int c = stand_cell_for_line(&lines[a], &x, &y); if (c >= 0 && dist[c] < (1 << 30)) { kind = use_spec(lines[a].special) || manual_door(lines[a].special) ? G_USE : G_WALK; idx = a; cell = c; fx = x; fy = y; }
             } else if (route[r].kind == 'm' && kill_mode()) {
                 for (int i = 0; i < nmons && cell < 0; i++) { mobj_t *m = mons[i].mo; if (!mon_alive(m) || m->spawnpoint.x != a || m->spawnpoint.y != b || cur_tic < mons[i].skip_until || mons[i].fails > 4 || boss_later(m)) continue;
-                    int c = best_cell_near(FI(m->x), FI(m->y), 56); if (c >= 0 && dist[c] < (1 << 30) && cell_sees(c, m)) { kind = G_KILL; idx = i; cell = c; fx = FI(m->x); fy = FI(m->y); } }
+                    int c = cell_facing(m, 56); if (c >= 0 && dist[c] < (1 << 30)) { kind = G_KILL; idx = i; cell = c; fx = FI(m->x); fy = FI(m->y); } }
             } else if (route[r].kind == 'k' && a < nsteps && !steps[a].done) { int c = best_cell_near(steps[a].x, steps[a].y, 16); if (c >= 0 && dist[c] < (1 << 30)) { kind = G_STEP; idx = a; cell = c; fx = steps[a].x; fy = steps[a].y; } }
             if (cell >= 0) { best = r; drop = dr; } else cell = was;
         }
@@ -2042,7 +2057,7 @@ static void log_events(long tic)
     #undef f
 }
 // what a replayed recording has done in this level: levers that moved something and the way walked; the bot goes on from there
-static unsigned char rep_line[8192]; static int (*trail)[2]; static int ntrail;
+static unsigned char rep_line[8192];
 static void watch_replay(void)
 {
     static int lm; static unsigned char mv[4096]; if (gamestate != GS_LEVEL || !players[consoleplayer].mo) return;
