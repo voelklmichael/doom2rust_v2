@@ -349,7 +349,7 @@ pub fn update_specials(g: &mut Sim) {
 /// Starts a donut around every sector with `tag` that has no special running: the ring around it
 /// rises to the floor outside and takes its flat, and the hole in the middle lowers to the same
 /// height. False if there was no such sector.
-pub fn start_donuts(g: &mut Sim, tag: i32) -> bool {
+fn start_donuts(g: &mut Sim, tag: i32) -> bool {
     let mut tagged = TaggedSectors::new(tag);
     let mut started = false;
     while let Some(hole) = tagged.next_idle(&g.world.level) {

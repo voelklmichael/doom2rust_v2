@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 #[derive(
     Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
 )]
-pub enum PlatKind {
+enum PlatKind {
     #[default]
     Up,
     Down,
@@ -41,8 +41,8 @@ pub struct Plat {
     pub high: Fixed,
     pub wait: i32,
     pub count: i32,
-    pub status: PlatKind,
-    pub old_status: PlatKind,
+    status: PlatKind,
+    old_status: PlatKind,
     pub crush: bool,
     pub tag: i32,
     pub kind: PlatAction,

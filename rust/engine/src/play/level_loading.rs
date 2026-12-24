@@ -373,13 +373,13 @@ pub fn init_play(g: &mut GameState) -> Result<(), DoomError> {
     Ok(())
 }
 
-pub const ML_BLOCKMAP: usize = 10;
-pub const ML_REJECT: usize = 9;
-pub const ML_SECTORS: usize = 8;
-pub const ML_NODES: usize = 7;
-pub const ML_SSECTORS: usize = 6;
-pub const ML_SEGS: usize = 5;
-pub const ML_VERTEXES: usize = 4;
-pub const ML_SIDEDEFS: usize = 3;
-pub const ML_LINEDEFS: usize = 2;
-pub const ML_THINGS: usize = 1;
+const ML_BLOCKMAP: usize = 10;
+const ML_REJECT: usize = 9;
+const ML_SECTORS: usize = 8;
+const ML_NODES: usize = 7;
+const ML_SSECTORS: usize = 6;
+const ML_SEGS: usize = 5;
+const ML_VERTEXES: usize = 4;
+const ML_SIDEDEFS: usize = 3;
+const ML_LINEDEFS: usize = 2;
+const ML_THINGS: usize = 1;

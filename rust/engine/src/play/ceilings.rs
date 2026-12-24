@@ -24,13 +24,13 @@ pub enum CeilingKind {
 pub struct Ceiling {
     pub kind: CeilingKind,
     pub sector: SectorRef,
-    pub bottom_height: Fixed,
+    bottom_height: Fixed,
     pub top_height: Fixed,
     pub speed: Fixed,
     pub crush: bool,
     pub direction: Direction,
     pub tag: i32,
-    pub old_direction: Direction,
+    old_direction: Direction,
 }
 
 const CEIL_SPEED: Fixed = FRACUNIT;

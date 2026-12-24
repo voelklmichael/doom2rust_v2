@@ -11,13 +11,13 @@ use crate::ui::title::change_part;
 
 /// What a player tells a server when joining.
 #[expect(dead_code, reason = "there is no network yet")]
-pub struct ConnectData {
+struct ConnectData {
     pub gamemode: GameMode,
-    pub gamemission: GameMission,
-    pub lowres_turn: bool,
-    pub max_players: usize,
+    gamemission: GameMission,
+    lowres_turn: bool,
+    max_players: usize,
     pub is_freedoom: bool,
-    pub wad_checksum: Sha1Digest,
+    wad_checksum: Sha1Digest,
 }
 
 /// The rules of a net game, the same for all players.
@@ -35,9 +35,9 @@ pub struct NetGameSettings {
     pub no_monsters: bool,
     pub fast_monsters: bool,
     pub respawn_monsters: bool,
-    pub lowres_turn: bool,
+    lowres_turn: bool,
     pub time_limit: i32,
-    pub num_players: usize,
+    num_players: usize,
     pub console_player: usize,
 }
 

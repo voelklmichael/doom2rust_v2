@@ -40,7 +40,7 @@ pub struct Surface {
 
 /// The visible parts of a floor or ceiling, at most one in each column.
 pub struct Visplane {
-    pub surface: Surface,
+    surface: Surface,
     /// The range of columns that has parts.
     first: i32,
     last: i32,

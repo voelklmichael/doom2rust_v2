@@ -270,7 +270,7 @@ fn count_down(world: &mut World, player: PlayerRef) {
 
 pub struct UserMovement {
     /// Whether the player who moved last stands on the ground.
-    pub on_ground: bool,
+    on_ground: bool,
 }
 impl UserMovement {
     pub const fn new() -> Self {

@@ -21,7 +21,7 @@ impl Cheat {
         Self::with_parameters(code, 0)
     }
 
-    pub const fn with_parameters(code: &'static str, parameters: usize) -> Self {
+    const fn with_parameters(code: &'static str, parameters: usize) -> Self {
         Self {
             code: code.as_bytes(),
             parameters,

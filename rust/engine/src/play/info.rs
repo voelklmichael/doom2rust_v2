@@ -22,7 +22,7 @@ pub const BRIGHT: i32 = 0x8000;
 /// What all things of a kind have in common.
 pub struct MobjInfo {
     /// Number of the kind in maps, -1 if maps cannot contain it.
-    pub editor_number: i32,
+    editor_number: i32,
     pub spawn_state: Option<StateId>,
     pub spawn_health: i32,
     pub see_state: Option<StateId>,
