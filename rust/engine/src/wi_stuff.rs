@@ -1,6 +1,6 @@
 //! Intermission: the statistics of the finished level and the way to the next one (C: wi_stuff.c).
+use crate::game::GameState;
 use crate::m_random::RandomState;
-use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::roster::{RosterState, Wbstartstruct};
 use crate::rules::GameRules;
@@ -866,10 +866,11 @@ fn key_pressed(roster: &mut RosterState) -> bool {
 }
 
 /// Starts the intermission for the level that is finished.
-pub fn start_intermission(g: &mut Overlay) {
+pub fn start_intermission(g: &mut GameState) {
     let marked = g.ui.intermission.as_ref().is_some_and(|old| old.marked);
     let level = &g.world.roster.wminfo;
     let gamemode = g.doomstat.gamemode;
-    let new = Intermission::new(level, g.rules, gamemode, g.w_wad, g.m_random, marked);
+    let random = &mut g.m_random;
+    let new = Intermission::new(level, &g.rules, gamemode, &g.w_wad, random, marked);
     g.ui.intermission = Some(new);
 }

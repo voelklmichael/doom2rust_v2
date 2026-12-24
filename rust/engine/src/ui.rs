@@ -2,11 +2,11 @@
 //! intermission and finale.
 use crate::am_map::Automap;
 use crate::f_finale::Finale;
+use crate::game::GameState;
 use crate::hu_lib::Font;
 use crate::hu_stuff::{Hud, start_hud};
 use crate::m_cheat::Cheats;
 use crate::m_menu::MenuState;
-use crate::overlay::Overlay;
 use crate::st_stuff::StatusBar;
 use crate::wi_stuff::Intermission;
 
@@ -37,7 +37,7 @@ impl Ui {
 }
 
 /// Sets up the status bar and the HUD for the console player, who was just spawned.
-pub fn start_level(g: &mut Overlay) {
+pub fn start_level(g: &mut GameState) {
     let player = &g.world.roster.players[g.rules.consoleplayer];
     g.ui.status_bar.start(player);
     start_hud(g);

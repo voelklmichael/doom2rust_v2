@@ -75,7 +75,7 @@ pub fn d_display(g: &mut GameState) {
                 }
                 {
                     let fullscreen = g.renderer.draw.viewheight == 200;
-                    draw_status_bar(&mut g.overlay(), fullscreen, redrawsbar);
+                    draw_status_bar(g, fullscreen, redrawsbar);
                 }
                 g.d_main.fullscreen = g.renderer.draw.viewheight == 200;
             }
@@ -201,7 +201,7 @@ pub fn doom_loop(g: &mut GameState) {
     g.d_main.main_loop_started = true;
     try_run_tics(g);
     set_window_title(&mut *g.host, g.doomstat.gamedescription);
-    init_graphics(&mut g.overlay());
+    init_graphics(g);
     execute_set_view_size(g);
     start_game_loop(g);
     if g.g_game.testcontrols {
