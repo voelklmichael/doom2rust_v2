@@ -1,19 +1,9 @@
 //! Think/action functions of `states[]`: a plain enum, dispatched by `call_mobj` and `call_weapon`.
-use crate::g_game::PlayerRef;
 use crate::g_game::exit_level;
-use crate::p_attack::*;
-use crate::p_boss::*;
-use crate::p_enemy::*;
-use crate::p_pspr::{
-    action_bf_gsound, action_bfg_spray, action_check_reload, action_close_shotgun2,
-    action_fire_bfg, action_fire_c_gun, action_fire_missile, action_fire_pistol,
-    action_fire_plasma, action_fire_shotgun, action_fire_shotgun2, action_gun_flash, action_light0,
-    action_light1, action_light2, action_load_shotgun2, action_lower, action_open_shotgun2,
-    action_punch, action_raise, action_re_fire, action_saw, action_weapon_ready,
-};
 use crate::s_sound::mobj_sound;
 use crate::sim::Sim;
 use crate::types::*;
+use crate::{p_attack, p_boss, p_enemy, p_pspr};
 
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub enum Action {
@@ -97,86 +87,91 @@ impl Action {
     /// Runs a monster/object action (`State::action` of a mobj state).
     pub fn call_mobj(self, g: &mut Sim, mobj: MobjRef) {
         match self {
-            Action::BFGSpray => action_bfg_spray(g, mobj),
-            Action::BabyMetal => stomp(g, mobj, Sfx::Bspwlk),
-            Action::BossDeath => boss_death(g, mobj),
-            Action::BrainAwake => brain_awake(g),
+            Action::BFGSpray => p_pspr::bfg_spray(g, mobj),
+            Action::BabyMetal => p_enemy::stomp(g, mobj, Sfx::Bspwlk),
+            Action::BossDeath => p_boss::boss_death(g, mobj),
+            Action::BrainAwake => p_boss::brain_awake(g),
             Action::BrainDie => exit_level(g.requests),
-            Action::BrainExplode => brain_explode(g, mobj),
-            Action::BrainPain => brain_pain(g),
-            Action::BrainScream => brain_scream(g, mobj),
-            Action::BrainSpit => brain_spit(g, mobj),
-            Action::BruisAttack => bruis_attack(g, mobj),
-            Action::BspiAttack => fire_missile(g, mobj, MobjKind::Arachplaz),
-            Action::CPosAttack => shotgun_attack(g, mobj, 1),
-            Action::CPosRefire => refire(g, mobj, 40),
-            Action::Chase => chase(g, mobj),
-            Action::CyberAttack => fire_missile(g, mobj, MobjKind::Rocket),
-            Action::Explode => explode(g, mobj),
-            Action::FaceTarget => face_target(g, mobj),
-            Action::Fall => fall(g, mobj),
-            Action::FatAttack1 => fat_attack1(g, mobj),
-            Action::FatAttack2 => fat_attack2(g, mobj),
-            Action::FatAttack3 => fat_attack3(g, mobj),
-            Action::FatRaise => fat_raise(g, mobj),
-            Action::Fire => fire(g, mobj),
-            Action::FireCrackle => burn(g, mobj, Sfx::Flame),
-            Action::HeadAttack => head_attack(g, mobj),
-            Action::Hoof => stomp(g, mobj, Sfx::Hoof),
-            Action::KeenDie => keen_die(g, mobj),
-            Action::Look => look(g, mobj),
-            Action::Metal => stomp(g, mobj, Sfx::Metal),
-            Action::Pain => pain(g, mobj),
-            Action::PainAttack => pain_attack(g, mobj),
-            Action::PainDie => pain_die(g, mobj),
-            Action::PlayerScream => player_scream(g, mobj),
-            Action::PosAttack => pos_attack(g, mobj),
-            Action::SPosAttack => shotgun_attack(g, mobj, 3),
-            Action::SargAttack => sarg_attack(g, mobj),
-            Action::Scream => scream(g, mobj),
-            Action::SkelFist => skel_fist(g, mobj),
-            Action::SkelMissile => skel_missile(g, mobj),
-            Action::SkelWhoosh => skel_whoosh(g, mobj),
-            Action::SkullAttack => skull_attack(g, mobj),
-            Action::SpawnFly => spawn_fly(g, mobj),
-            Action::SpawnSound => spawn_sound(g, mobj),
-            Action::SpidRefire => refire(g, mobj, 10),
-            Action::StartFire => burn(g, mobj, Sfx::Flamst),
-            Action::Tracer => trace(g, mobj),
-            Action::TroopAttack => troop_attack(g, mobj),
-            Action::VileAttack => vile_attack(g, mobj),
-            Action::VileChase => vile_chase(g, mobj),
+            Action::BrainExplode => p_boss::brain_explode(g, mobj),
+            Action::BrainPain => p_boss::brain_pain(g),
+            Action::BrainScream => p_boss::brain_scream(g, mobj),
+            Action::BrainSpit => p_boss::brain_spit(g, mobj),
+            Action::BruisAttack => p_attack::bruis_attack(g, mobj),
+            Action::BspiAttack => p_attack::fire_missile(g, mobj, MobjKind::Arachplaz),
+            Action::CPosAttack => p_attack::shotgun_attack(g, mobj, 1),
+            Action::CPosRefire => p_attack::refire(g, mobj, 40),
+            Action::Chase => p_enemy::chase(g, mobj),
+            Action::CyberAttack => p_attack::fire_missile(g, mobj, MobjKind::Rocket),
+            Action::Explode => p_attack::explode(g, mobj),
+            Action::FaceTarget => p_enemy::face_target(g, mobj),
+            Action::Fall => p_enemy::fall(g, mobj),
+            Action::FatAttack1 => p_attack::fat_attack1(g, mobj),
+            Action::FatAttack2 => p_attack::fat_attack2(g, mobj),
+            Action::FatAttack3 => p_attack::fat_attack3(g, mobj),
+            Action::FatRaise => p_attack::fat_raise(g, mobj),
+            Action::Fire => p_attack::fire(g, mobj),
+            Action::FireCrackle => p_attack::burn(g, mobj, Sfx::Flame),
+            Action::HeadAttack => p_attack::head_attack(g, mobj),
+            Action::Hoof => p_enemy::stomp(g, mobj, Sfx::Hoof),
+            Action::KeenDie => p_boss::keen_die(g, mobj),
+            Action::Look => p_enemy::look(g, mobj),
+            Action::Metal => p_enemy::stomp(g, mobj, Sfx::Metal),
+            Action::Pain => p_enemy::pain(g, mobj),
+            Action::PainAttack => p_attack::pain_attack(g, mobj),
+            Action::PainDie => p_attack::pain_die(g, mobj),
+            Action::PlayerScream => p_enemy::player_scream(g, mobj),
+            Action::PosAttack => p_attack::pos_attack(g, mobj),
+            Action::SPosAttack => p_attack::shotgun_attack(g, mobj, 3),
+            Action::SargAttack => p_attack::sarg_attack(g, mobj),
+            Action::Scream => p_enemy::scream(g, mobj),
+            Action::SkelFist => p_attack::skel_fist(g, mobj),
+            Action::SkelMissile => p_attack::skel_missile(g, mobj),
+            Action::SkelWhoosh => p_attack::skel_whoosh(g, mobj),
+            Action::SkullAttack => p_attack::skull_attack(g, mobj),
+            Action::SpawnFly => p_boss::spawn_fly(g, mobj),
+            Action::SpawnSound => p_boss::spawn_sound(g, mobj),
+            Action::SpidRefire => p_attack::refire(g, mobj, 10),
+            Action::StartFire => p_attack::burn(g, mobj, Sfx::Flamst),
+            Action::Tracer => p_attack::trace(g, mobj),
+            Action::TroopAttack => p_attack::troop_attack(g, mobj),
+            Action::VileAttack => p_attack::vile_attack(g, mobj),
+            Action::VileChase => p_attack::vile_chase(g, mobj),
             Action::VileStart => mobj_sound(g, mobj, Sfx::Vilatk),
-            Action::VileTarget => vile_target(g, mobj),
+            Action::VileTarget => p_attack::vile_target(g, mobj),
             Action::XScream => mobj_sound(g, mobj, Sfx::Slop),
             _ => {}
         }
     }
     /// Runs a weapon action (`State::action` of a player sprite state).
-    pub fn call_weapon(self, g: &mut Sim, player: PlayerRef, psp: usize) {
+    pub fn call_weapon(self, g: &mut Sim, player: PlayerRef) {
         match self {
-            Action::BFGsound => action_bf_gsound(g, player, psp),
-            Action::CheckReload => action_check_reload(g, player, psp),
-            Action::CloseShotgun2 => action_close_shotgun2(g, player, psp),
-            Action::FireBFG => action_fire_bfg(g, player, psp),
-            Action::FireCGun => action_fire_c_gun(g, player, psp),
-            Action::FireMissile => action_fire_missile(g, player, psp),
-            Action::FirePistol => action_fire_pistol(g, player, psp),
-            Action::FirePlasma => action_fire_plasma(g, player, psp),
-            Action::FireShotgun => action_fire_shotgun(g, player, psp),
-            Action::FireShotgun2 => action_fire_shotgun2(g, player, psp),
-            Action::GunFlash => action_gun_flash(g, player, psp),
-            Action::Light0 => action_light0(&mut g.world.roster, player, psp),
-            Action::Light1 => action_light1(&mut g.world.roster, player, psp),
-            Action::Light2 => action_light2(&mut g.world.roster, player, psp),
-            Action::LoadShotgun2 => action_load_shotgun2(g, player, psp),
-            Action::Lower => action_lower(g, player, psp),
-            Action::OpenShotgun2 => action_open_shotgun2(g, player, psp),
-            Action::Punch => action_punch(g, player, psp),
-            Action::Raise => action_raise(g, player, psp),
-            Action::ReFire => action_re_fire(g, player, psp),
-            Action::Saw => action_saw(g, player, psp),
-            Action::WeaponReady => action_weapon_ready(g, player, psp),
+            Action::BFGsound => p_pspr::sound(g, player, Sfx::Bfg),
+            Action::CheckReload => {
+                p_pspr::check_ammo(g, player);
+            }
+            Action::CloseShotgun2 => {
+                p_pspr::sound(g, player, Sfx::Dbcls);
+                p_pspr::refire(g, player);
+            }
+            Action::FireBFG => p_pspr::fire_bfg(g, player),
+            Action::FireCGun => p_pspr::fire_chaingun(g, player),
+            Action::FireMissile => p_pspr::fire_missile(g, player),
+            Action::FirePistol => p_pspr::fire_pistol(g, player),
+            Action::FirePlasma => p_pspr::fire_plasma(g, player),
+            Action::FireShotgun => p_pspr::fire_shotgun(g, player),
+            Action::FireShotgun2 => p_pspr::fire_shotgun2(g, player),
+            Action::GunFlash => p_pspr::gun_flash(g, player),
+            Action::Light0 => g.world[player].extralight = 0,
+            Action::Light1 => g.world[player].extralight = 1,
+            Action::Light2 => g.world[player].extralight = 2,
+            Action::LoadShotgun2 => p_pspr::sound(g, player, Sfx::Dbload),
+            Action::Lower => p_pspr::lower(g, player),
+            Action::OpenShotgun2 => p_pspr::sound(g, player, Sfx::Dbopn),
+            Action::Punch => p_pspr::punch(g, player),
+            Action::Raise => p_pspr::raise(g, player),
+            Action::ReFire => p_pspr::refire(g, player),
+            Action::Saw => p_pspr::saw(g, player),
+            Action::WeaponReady => p_pspr::weapon_ready(g, player),
             _ => {}
         }
     }

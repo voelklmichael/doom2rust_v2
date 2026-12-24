@@ -359,10 +359,12 @@ pub fn update_face_widget(g: &mut Overlay) {
     g.ui.status_bar.st_facecount -= 1;
 }
 pub fn update_widgets(g: &mut Overlay) {
-    let ready_ammo = crate::d_items::WEAPONINFO
-        [g.world.roster.players[g.ui.status_bar.plyr].readyweapon as usize]
-        .ammo as usize;
-    // am_noammo (>= NUMAMMO) shows `largeammo`, see `st_val`
+    let ready_ammo = g.world.roster.players[g.ui.status_bar.plyr]
+        .readyweapon
+        .info()
+        .ammo
+        .map_or(AMMO_COUNT, |ammo| ammo as usize);
+    // AMMO_COUNT shows `largeammo`, see `st_val`
     g.ui.status_bar.w_ready.num = StVal::Ammo(ready_ammo);
     g.ui.status_bar.w_ready.data = g.world.roster.players[g.ui.status_bar.plyr].readyweapon as i32;
     for i in 0..3 {
@@ -573,7 +575,11 @@ pub fn st_init_data(g: &mut Overlay) {
 }
 pub fn create_widgets(roster: &mut crate::roster::RosterState, status_bar: &mut StatusBarState) {
     let plr = &roster.players[status_bar.plyr];
-    let ready_ammo = crate::d_items::WEAPONINFO[plr.readyweapon].ammo as usize;
+    let ready_ammo = plr
+        .readyweapon
+        .info()
+        .ammo
+        .map_or(AMMO_COUNT, |ammo| ammo as usize);
     status_bar.w_ready.init(
         ST_AMMOX,
         ST_AMMOY,

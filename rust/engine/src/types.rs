@@ -17,26 +17,6 @@ pub enum WeaponType {
     Bfg = 6,
     Chainsaw = 7,
     Supershotgun = 8,
-    Count = 9,
-    Nochange = 10,
-}
-impl WeaponType {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => WeaponType::Fist,
-            1 => WeaponType::Pistol,
-            2 => WeaponType::Shotgun,
-            3 => WeaponType::Chaingun,
-            4 => WeaponType::Missile,
-            5 => WeaponType::Plasma,
-            6 => WeaponType::Bfg,
-            7 => WeaponType::Chainsaw,
-            8 => WeaponType::Supershotgun,
-            9 => WeaponType::Count,
-            10 => WeaponType::Nochange,
-            _ => panic!("invalid weapontype_t: {}", v),
-        }
-    }
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum PowerType {
@@ -46,21 +26,6 @@ pub enum PowerType {
     Ironfeet = 3,
     Allmap = 4,
     Infrared = 5,
-    Count = 6,
-}
-impl PowerType {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => PowerType::Invulnerability,
-            1 => PowerType::Strength,
-            2 => PowerType::Invisibility,
-            3 => PowerType::Ironfeet,
-            4 => PowerType::Allmap,
-            5 => PowerType::Infrared,
-            6 => PowerType::Count,
-            _ => panic!("invalid powertype_t: {}", v),
-        }
-    }
 }
 /// An input event. Keys are Doom key codes (`KEY_*`, or the ASCII code of a letter or digit).
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
@@ -190,7 +155,8 @@ pub struct Player {
     pub backpack: bool,
     pub frags: [i32; 4],
     pub readyweapon: WeaponType,
-    pub pendingweapon: WeaponType,
+    /// The weapon the player changes to.
+    pub pendingweapon: Option<WeaponType>,
     pub weaponowned: [bool; 9],
     pub ammo: [i32; 4],
     pub maxammo: [i32; 4],
@@ -252,7 +218,7 @@ impl Player {
             backpack: false,
             frags: [0; 4],
             readyweapon: WeaponType::Fist,
-            pendingweapon: WeaponType::Fist,
+            pendingweapon: Some(WeaponType::Fist),
             weaponowned: [false; 9],
             ammo: [0; 4],
             maxammo: [0; 4],
@@ -279,6 +245,12 @@ impl Player {
             didsecret: false,
         }
     }
+}
+/// What is drawn in front of the view: the weapon, and the flash when it fires.
+#[derive(Copy, Clone)]
+pub enum PspriteSlot {
+    Weapon,
+    Flash,
 }
 #[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct Pspdef {
@@ -582,21 +554,14 @@ pub enum AmmoType {
     Shell = 1,
     Cell = 2,
     Misl = 3,
-    Count = 4,
-    Noammo = 5,
 }
 impl AmmoType {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => AmmoType::Clip,
-            1 => AmmoType::Shell,
-            2 => AmmoType::Cell,
-            3 => AmmoType::Misl,
-            4 => AmmoType::Count,
-            5 => AmmoType::Noammo,
-            _ => panic!("invalid ammotype_t: {}", v),
-        }
-    }
+    pub const ALL: [AmmoType; 4] = [
+        AmmoType::Clip,
+        AmmoType::Shell,
+        AmmoType::Cell,
+        AmmoType::Misl,
+    ];
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum GameMission {
@@ -818,27 +783,12 @@ pub enum Card {
     Blueskull = 3,
     Yellowskull = 4,
     Redskull = 5,
-    Count = 6,
 }
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub enum KeyColor {
     Blue,
     Yellow,
     Red,
-}
-impl Card {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => Card::Bluecard,
-            1 => Card::Yellowcard,
-            2 => Card::Redcard,
-            3 => Card::Blueskull,
-            4 => Card::Yellowskull,
-            5 => Card::Redskull,
-            6 => Card::Count,
-            _ => panic!("invalid card_t: {}", v),
-        }
-    }
 }
 #[derive(
     Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
@@ -1051,7 +1001,6 @@ pub enum InterceptTarget {
 }
 pub const VIEWHEIGHT: Fixed = Fixed::from_int(41);
 pub const MAXPLATS: usize = 30;
-pub const NUMPSPRITES: usize = 2;
 pub const FINEANGLES: i32 = 8192;
 pub const FINEMASK: i32 = FINEANGLES - 1;
 #[derive(Copy, Clone, Default)]
@@ -1122,6 +1071,7 @@ index_by_enum!(WeaponType, 9);
 index_by_enum!(PowerType, 6);
 index_by_enum!(Card, 6);
 index_by_enum!(AmmoType, 4);
+index_by_enum!(PspriteSlot, 2);
 pub const AMMO_COUNT: usize = 4;
 pub const WEAPON_COUNT: usize = 9;
 pub const CARD_COUNT: usize = 6;
