@@ -24,7 +24,9 @@
 #
 # WAD: $DG_WAD, default the shareware Doom1.WAD from ~/Downloads.
 # "doom2_*" scenarios use $DG_WAD2 (default ~/Downloads/DOOM2.WAD) and are skipped without it.
-# "full" runs at most once per hour (stamp .oracle-full-stamp); FORCE=1 skips.
+# "full" runs at most once per hour (stamp .oracle-full-stamp); FORCE=1 skips. A few scenarios picked with
+# SCEN are not a full run: they neither need nor set the stamp.
+# Scenarios run in parallel, $JOBS at a time (default 4).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
@@ -40,7 +42,7 @@ wad_for() { case $1 in e2m*|e3m*|episode2|episode3) echo "$fullwad";; doom2_*) e
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 
-if [ "$set_" = full ] && [ "$mode" != update ] && [ -z "${FORCE:-}" ] && [ -f .oracle-full-stamp ]; then
+if [ "$set_" = full ] && [ -z "${SCEN:-}" ] && [ "$mode" != update ] && [ -z "${FORCE:-}" ] && [ -f .oracle-full-stamp ]; then
   age=$(( $(date +%s) - $(stat -c %Y .oracle-full-stamp) ))
   if [ "$age" -lt 3600 ]; then echo "full oracle ran ${age}s ago; use FORCE=1" >&2; exit 2; fi
 fi
@@ -63,25 +65,34 @@ run() {
      "$bin" -iwad "$(wad_for "$2")" >/dev/null 2>&1)
 }
 
-rc=0
-for s in $scenarios; do
-  case $s in doom2_*) [ -f "$wad2" ] || { echo "SKIP $s (no DOOM2.WAD)"; continue; };; esac
-  [ -f "$(wad_for "$s")" ] || { echo "SKIP $s (no $(wad_for "$s"))"; continue; }
+# check <scenario>: one scenario in the current mode; false if it diverges from the C reference
+check() {
+  local s=$1
+  case $s in doom2_*) [ -f "$wad2" ] || { echo "SKIP $s (no DOOM2.WAD)"; return 0; };; esac
+  [ -f "$(wad_for "$s")" ] || { echo "SKIP $s (no $(wad_for "$s"))"; return 0; }
   if [ "$mode" = update ]; then
     run c "$s" "$out/$s.c"; sha256sum < "$out/$s.c" | cut -d' ' -f1 > "oracle/$s.sha256"
-    echo "updated oracle/$s.sha256"; continue
+    echo "updated oracle/$s.sha256"; return 0
   fi
   run "$mode" "$s" "$out/$s.t"
   if [ "$(sha256sum < "$out/$s.t" | cut -d' ' -f1)" = "$(cat oracle/$s.sha256)" ]; then
-    echo "PASS $s ($mode)"
-  else
-    echo "FAIL $s ($mode)"; rc=1
-    if [ "$mode" = rust ]; then
-      run c "$s" "$out/$s.c"
-      diff "$out/$s.c" "$out/$s.t" | head -4 | sed 's/^/  /'
-      echo "  first differing frame line: $(cmp "$out/$s.c" "$out/$s.t" 2>&1 | grep -o 'line [0-9]*')"
-    fi
+    echo "PASS $s ($mode)"; return 0
   fi
+  echo "FAIL $s ($mode)"
+  if [ "$mode" = rust ]; then
+    run c "$s" "$out/$s.c"
+    diff "$out/$s.c" "$out/$s.t" | head -4 | sed 's/^/  /'
+    echo "  first differing frame line: $(cmp "$out/$s.c" "$out/$s.t" 2>&1 | grep -o 'line [0-9]*')"
+  fi
+  return 1
+}
+
+rc=0
+for s in $scenarios; do
+  while [ "$(jobs -rp | wc -l)" -ge "${JOBS:-4}" ]; do wait -n; done
+  { check "$s" || touch "$out/failed"; } &
 done
-[ "$rc" = 0 ] && [ "$set_" = full ] && [ "$mode" != update ] && touch .oracle-full-stamp
+wait
+[ ! -e "$out/failed" ] || rc=1
+[ "$rc" = 0 ] && [ "$set_" = full ] && [ -z "${SCEN:-}" ] && [ "$mode" != update ] && touch .oracle-full-stamp
 exit $rc
