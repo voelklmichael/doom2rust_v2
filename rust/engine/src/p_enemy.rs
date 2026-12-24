@@ -827,7 +827,7 @@ pub fn action_fire(g: &mut Sim, actor: MobjRef) {
         return;
     }
     let an: Angle = g.world.thinkers[dest].angle;
-    unset_thing_position(g, actor);
+    unset_thing_position(&mut g.world.thinkers, &mut g.world.level, actor);
     g.world.thinkers[actor].x = g.world.thinkers[dest].x + ((Fixed(24) * FRACUNIT.0) * an.cos());
     g.world.thinkers[actor].y = g.world.thinkers[dest].y + ((Fixed(24) * FRACUNIT.0) * an.sin());
     g.world.thinkers[actor].z = g.world.thinkers[dest].z;

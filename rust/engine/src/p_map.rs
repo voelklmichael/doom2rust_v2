@@ -110,7 +110,7 @@ pub fn teleport_move(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> bool {
             }
         }
     }
-    unset_thing_position(g, thing);
+    unset_thing_position(&mut g.world.thinkers, &mut g.world.level, thing);
     g.world.thinkers[thing].floorz = clip.floorz;
     g.world.thinkers[thing].ceilingz = clip.ceilingz;
     g.world.thinkers[thing].x = x;
@@ -342,7 +342,7 @@ pub fn try_move(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> Move {
             stop!(false);
         }
     }
-    unset_thing_position(g, thing);
+    unset_thing_position(&mut g.world.thinkers, &mut g.world.level, thing);
     let oldx: Fixed = g.world.thinkers[thing].x;
     let oldy: Fixed = g.world.thinkers[thing].y;
     g.world.thinkers[thing].floorz = clip.floorz;

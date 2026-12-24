@@ -1,5 +1,4 @@
 //! Main menu, load/save menus, options and message dialogs (C: m_menu.c).
-use crate::overlay::Overlay;
 use crate::d_main::start_title;
 use crate::g_game::{defered_init_new, g_load_game, g_save_game, g_screen_shot};
 use crate::i_system::{i_error, i_quit};
@@ -12,6 +11,7 @@ use crate::m_controls::{
     KEY_MENU_QLOAD, KEY_MENU_QSAVE, KEY_MENU_QUIT, KEY_MENU_RIGHT, KEY_MENU_SAVE, KEY_MENU_UP,
     KEY_MENU_VOLUME,
 };
+use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::sim::AsSim;
 use crate::types::*;

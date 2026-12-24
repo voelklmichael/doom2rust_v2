@@ -1,8 +1,8 @@
 //! System services: zone sizing, ticks, error/quit handling (C: i_system.c).
-use crate::sim::Sim;
-use crate::sim::AsSim;
 use crate::game::GameState;
 use crate::prelude::*;
+use crate::sim::AsSim;
+use crate::sim::Sim;
 pub fn at_exit(i_system: &mut crate::i_system::ExitState, func: AtexitFunc, run_on_error: bool) {
     i_system.exit_funcs.push((func, run_on_error));
 }

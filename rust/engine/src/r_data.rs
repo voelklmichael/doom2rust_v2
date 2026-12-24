@@ -1,10 +1,10 @@
 //! Texture, flat and sprite data loading and lookup (C: r_data.c).
-use crate::sim::AsSim;
 use crate::game::GameState;
 use crate::i_system::{console_stdout, i_error};
 use crate::prelude::*;
 use crate::r_draw::Src;
 use crate::renderer::Scene;
+use crate::sim::AsSim;
 use crate::sim::Sim;
 use crate::types::*;
 use crate::w_wad::{lumpname_matches, name_key};

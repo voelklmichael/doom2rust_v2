@@ -454,14 +454,14 @@ pub fn action_fire_c_gun(g: &mut Sim, player: PlayerRef, psp: usize) {
         g.world.roster[player].refire == 0,
     );
 }
-pub fn action_light0(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    g.world.roster[player].extralight = 0;
+pub fn action_light0(roster: &mut crate::roster::RosterState, player: PlayerRef, _psp: usize) {
+    roster[player].extralight = 0;
 }
-pub fn action_light1(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    g.world.roster[player].extralight = 1;
+pub fn action_light1(roster: &mut crate::roster::RosterState, player: PlayerRef, _psp: usize) {
+    roster[player].extralight = 1;
 }
-pub fn action_light2(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    g.world.roster[player].extralight = 2;
+pub fn action_light2(roster: &mut crate::roster::RosterState, player: PlayerRef, _psp: usize) {
+    roster[player].extralight = 2;
 }
 pub fn action_bfg_spray(g: &mut Sim, mo: MobjRef) {
     for i in 0..40 {

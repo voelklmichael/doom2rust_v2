@@ -389,7 +389,7 @@ pub fn remove_mobj(g: &mut Sim, mobj: MobjRef) {
             g.world.respawn.iquetail = (g.world.respawn.iquetail + 1) & (ITEMQUESIZE - 1);
         }
     }
-    unset_thing_position(g, mobj);
+    unset_thing_position(&mut g.world.thinkers, &mut g.world.level, mobj);
     s_stop_sound(g, SoundOrigin::Mobj(mobj));
     g.world.thinkers[mobj].thinker.removed = true;
 }
