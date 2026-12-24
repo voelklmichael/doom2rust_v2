@@ -14,7 +14,7 @@ const TITLE_Y: i32 = 2;
 const ROW_HEIGHT: i32 = 33;
 
 const SOLO_AT: (i32, i32) = (50, 50);
-const SOLO_TIME_AT: (i32, i32) = (16, SCREENHEIGHT - 32);
+const SOLO_TIME_AT: (i32, i32) = (16, SCREEN_HEIGHT - 32);
 
 const COOP_Y: i32 = 50;
 const COOP_COLUMN_WIDTH: i32 = 64;
@@ -341,7 +341,7 @@ impl Statistics {
 
 /// The numbers of the players who were in the level.
 fn players(level: &FinishedLevel) -> impl Iterator<Item = usize> {
-    (0..MAXPLAYERS).filter(|&i| level.players[i].in_game)
+    (0..MAX_PLAYERS).filter(|&i| level.players[i].in_game)
 }
 
 /// Kills, items and secrets of a player in percent.
@@ -446,7 +446,7 @@ struct Pictures {
     victims: Patch,
     total: Patch,
     /// Boxes in the colors of the players.
-    players: [Patch; MAXPLAYERS],
+    players: [Patch; MAX_PLAYERS],
     /// Faces that mark the console player.
     live_face: Patch,
     dead_face: Patch,
@@ -562,7 +562,7 @@ impl Pictures {
 }
 
 fn draw_centered(canvas: &mut Canvas, y: i32, patch: Patch) {
-    let x = (SCREENWIDTH - canvas.wad.patch_width(patch)) / 2;
+    let x = (SCREEN_WIDTH - canvas.wad.patch_width(patch)) / 2;
     canvas.draw(x, y, patch);
 }
 
@@ -575,12 +575,12 @@ fn second_line(wad: &Wad, name: Patch) -> i32 {
 fn mark_level(canvas: &mut Canvas, (x, y): (i32, i32), marks: &[Patch]) {
     let wad = canvas.wad;
     let fits = |&&mark: &&Patch| {
-        let left = x - wad.patch_leftoffset(mark);
-        let top = y - wad.patch_topoffset(mark);
+        let left = x - wad.patch_left_offset(mark);
+        let top = y - wad.patch_top_offset(mark);
         left >= 0
-            && left + wad.patch_width(mark) < SCREENWIDTH
+            && left + wad.patch_width(mark) < SCREEN_WIDTH
             && top >= 0
-            && top + wad.patch_height(mark) < SCREENHEIGHT
+            && top + wad.patch_height(mark) < SCREEN_HEIGHT
     };
     if let Some(&mark) = marks.iter().find(fits) {
         canvas.draw(x, y, mark);
@@ -613,12 +613,12 @@ impl Intermission {
     fn new(
         level: &FinishedLevel,
         rules: &GameRules,
-        gamemode: GameMode,
+        mode: GameMode,
         wad: &Wad,
         random: &mut RandomState,
         marked: bool,
     ) -> Self {
-        let episode = match gamemode {
+        let episode = match mode {
             GameMode::Commercial => None,
             GameMode::Retail => Some(level.episode - 1),
             // Only Ultimate Doom has pictures for a fourth episode.
@@ -761,17 +761,17 @@ impl Intermission {
         for (column, title) in titles.into_iter().enumerate() {
             canvas.draw(left, y, title);
             let percent = statistics.value(column, 0);
-            pictures.draw_percent(canvas, (SCREENWIDTH - left, y), percent);
+            pictures.draw_percent(canvas, (SCREEN_WIDTH - left, y), percent);
             y += line_height;
         }
         let (left, y) = SOLO_TIME_AT;
-        let middle = SCREENWIDTH / 2;
+        let middle = SCREEN_WIDTH / 2;
         canvas.draw(left, y, pictures.time);
         pictures.draw_time(canvas, (middle - left, y), statistics.value(3, 0));
         // There are no par times for the fourth episode.
         if self.episode.is_none_or(|episode| episode < 3) {
             canvas.draw(middle + left, y, pictures.par);
-            pictures.draw_time(canvas, (SCREENWIDTH - left, y), statistics.value(3, 1));
+            pictures.draw_time(canvas, (SCREEN_WIDTH - left, y), statistics.value(3, 1));
         }
     }
 
@@ -866,8 +866,8 @@ fn key_pressed(roster: &mut RosterState) -> bool {
 pub fn start_intermission(g: &mut GameState) {
     let marked = g.ui.intermission.as_ref().is_some_and(|old| old.marked);
     let level = &g.flow.finished;
-    let gamemode = g.edition.mode;
+    let mode = g.edition.mode;
     let random = &mut g.random;
-    let new = Intermission::new(level, &g.rules, gamemode, &g.wad, random, marked);
+    let new = Intermission::new(level, &g.rules, mode, &g.wad, random, marked);
     g.ui.intermission = Some(new);
 }

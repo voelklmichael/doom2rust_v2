@@ -8,26 +8,26 @@ use crate::prelude::*;
 use crate::sound::channels::{SoundOrigin, start_sound};
 
 /// The ammo in a clip, and what a player can carry without a backpack.
-const CLIPAMMO: [i32; 4] = [10, 4, 20, 1];
+const CLIP_AMMO: [i32; 4] = [10, 4, 20, 1];
 
-pub const MAXAMMO: [i32; 4] = [200, 50, 300, 50];
+pub const MAX_AMMO: [i32; 4] = [200, 50, 300, 50];
 
 /// How long powers last.
-const INVULNTICS: i32 = 30 * TICRATE;
+const INVULNERABILITY_TICS: i32 = 30 * TICRATE;
 
-const INVISTICS: i32 = 60 * TICRATE;
-const INFRATICS: i32 = 120 * TICRATE;
-const IRONTICS: i32 = 60 * TICRATE;
+const INVISIBILITY_TICS: i32 = 60 * TICRATE;
+const INFRARED_TICS: i32 = 120 * TICRATE;
+const SUIT_TICS: i32 = 60 * TICRATE;
 
 /// What medikits heal up to, and what bonuses can add.
-const MAXHEALTH: i32 = 100;
+const MAX_HEALTH: i32 = 100;
 
 const MAX_WITH_BONUS: i32 = 200;
 const SOULSPHERE_HEALTH: i32 = 100;
 const MEGASPHERE_HEALTH: i32 = 200;
 
 /// How long the screen flashes for something picked up.
-const BONUSADD: i32 = 6;
+const BONUS_ADD: i32 = 6;
 
 impl Player {
     /// Adds ammo: so many clips, or half of one for 0. False if there is no room for more.
@@ -37,9 +37,9 @@ impl Player {
             return false;
         }
         let mut amount = if clips == 0 {
-            CLIPAMMO[ammo] / 2
+            CLIP_AMMO[ammo] / 2
         } else {
-            clips * CLIPAMMO[ammo]
+            clips * CLIP_AMMO[ammo]
         };
         if matches!(rules.skill, Skill::Baby | Skill::Nightmare) {
             amount *= 2;
@@ -108,9 +108,9 @@ fn set_health(world: &mut World, player: PlayerRef, health: i32) {
 /// Heals a player; false if there is nothing to heal.
 fn give_body(world: &mut World, player: PlayerRef, amount: i32) -> bool {
     let health = world[player].health;
-    let is_hurt = health < MAXHEALTH;
+    let is_hurt = health < MAX_HEALTH;
     if is_hurt {
-        set_health(world, player, (health + amount).min(MAXHEALTH));
+        set_health(world, player, (health + amount).min(MAX_HEALTH));
     }
     is_hurt
 }
@@ -118,13 +118,13 @@ fn give_body(world: &mut World, player: PlayerRef, amount: i32) -> bool {
 /// False if the player has the power already, and it does not run out.
 pub fn give_power(g: &mut Sim, player: PlayerRef, power: PowerType) -> bool {
     let tics = match power {
-        PowerType::Invulnerability => INVULNTICS,
+        PowerType::Invulnerability => INVULNERABILITY_TICS,
         PowerType::Invisibility => {
             g.world.player_mobj_mut(player).flags |= MobjFlags::SHADOW;
-            INVISTICS
+            INVISIBILITY_TICS
         }
-        PowerType::Infrared => INFRATICS,
-        PowerType::Ironfeet => IRONTICS,
+        PowerType::Infrared => INFRARED_TICS,
+        PowerType::Ironfeet => SUIT_TICS,
         PowerType::Strength => {
             give_body(g.world, player, 100);
             1
@@ -196,7 +196,7 @@ fn pick_up_key(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) -> PickedUp {
     let is_new = !p.cards[card];
     if is_new {
         p.message = Some(message.into());
-        p.bonus_count = BONUSADD;
+        p.bonus_count = BONUS_ADD;
         p.cards[card] = true;
     }
     if g.rules.netgame {
@@ -279,7 +279,7 @@ fn pick_up_weapon(g: &mut Sim, player: PlayerRef, sprite: SpriteNum, dropped: bo
     if rules.netgame && rules.deathmatch != 2 && !dropped {
         // the weapon stays for the others
         if is_new {
-            p.bonus_count += BONUSADD;
+            p.bonus_count += BONUS_ADD;
             if let Some(ammo) = ammo {
                 p.give_ammo(rules, ammo, if rules.deathmatch != 0 { 5 } else { 2 });
             }
@@ -308,7 +308,7 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
     let player = body.player.expect("only players pick things up");
     let sprite = thing.sprite;
     let dropped = thing.has(MobjFlags::DROPPED);
-    let counts = thing.has(MobjFlags::COUNTITEM);
+    let counts = thing.has(MobjFlags::COUNT_ITEM);
     use SpriteNum::*;
     let picked = match sprite {
         Arm1 | Arm2 | Bon1 | Bon2 | Soul | Mega | Stim | Medi => {
@@ -335,7 +335,7 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
     if counts {
         p.item_count += 1;
     }
-    p.bonus_count += BONUSADD;
+    p.bonus_count += BONUS_ADD;
     remove_mobj(g, special);
     if player.0 == g.rules.console_player {
         start_sound(g, SoundOrigin::None, sound);

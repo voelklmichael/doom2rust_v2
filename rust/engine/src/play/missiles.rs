@@ -1,6 +1,6 @@
 //! Launching missiles (C: p_mobj.c).
 use crate::game::random::{play_random, random_difference};
-use crate::play::blockmap::aprox_distance;
+use crate::play::blockmap::approximate_distance;
 use crate::play::mobj::{Mobj, MobjFlags, explode_missile};
 use crate::play::movement::try_move;
 use crate::play::shooting::aim_line_attack;
@@ -32,7 +32,7 @@ fn check_missile_spawn(g: &mut Sim, mo: MobjRef) {
 
 /// A mobj to stand in for a missing target (position 0/0/0, no flags), like vanilla's static `dummy_mobj`.
 #[allow(deprecated)]
-pub fn subst_null_mobj(g: &mut Sim, mo: Option<MobjRef>) -> MobjRef {
+pub fn or_dummy_mobj(g: &mut Sim, mo: Option<MobjRef>) -> MobjRef {
     if let Some(mo) = g.world.thinkers.current(mo) {
         return mo;
     }
@@ -68,7 +68,7 @@ pub fn spawn_missile(g: &mut Sim, source: MobjRef, dest: MobjRef, kind: MobjKind
         angle += Angle((random_difference(g) << 20) as u32);
     }
     let speed = kind.missile_speed(g.rules.fast_monsters);
-    let distance = aprox_distance(to.x - from.x, to.y - from.y);
+    let distance = approximate_distance(to.x - from.x, to.y - from.y);
     let tics = (distance.0 / speed.0).max(1);
     let missile = &mut g.world[mo];
     missile.angle = angle;

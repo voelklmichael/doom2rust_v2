@@ -114,13 +114,13 @@ impl Host for WebHost {
 
 fn doom_key(code: &str) -> Option<u8> {
     Some(match code {
-        "ArrowUp" => KEY_UPARROW,
-        "ArrowDown" => KEY_DOWNARROW,
-        "ArrowLeft" => KEY_LEFTARROW,
-        "ArrowRight" => KEY_RIGHTARROW,
-        "ControlLeft" | "ControlRight" => KEY_RCTRL,
-        "ShiftLeft" | "ShiftRight" => KEY_RSHIFT,
-        "AltLeft" | "AltRight" => KEY_RALT,
+        "ArrowUp" => KEY_UP_ARROW,
+        "ArrowDown" => KEY_DOWN_ARROW,
+        "ArrowLeft" => KEY_LEFT_ARROW,
+        "ArrowRight" => KEY_RIGHT_ARROW,
+        "ControlLeft" | "ControlRight" => KEY_CTRL,
+        "ShiftLeft" | "ShiftRight" => KEY_SHIFT,
+        "AltLeft" | "AltRight" => KEY_ALT,
         "Space" => b' ',
         "Enter" | "NumpadEnter" => 13,
         "Escape" => KEY_ESCAPE,

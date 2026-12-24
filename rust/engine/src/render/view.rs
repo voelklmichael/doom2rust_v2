@@ -2,7 +2,7 @@
 use crate::error::DoomError;
 use crate::game::GameState;
 use crate::game::main_loop::net_update;
-use crate::math::fixed::ANGLETOFINESHIFT;
+use crate::math::fixed::ANGLE_TO_FINE_SHIFT;
 use crate::math::tables::{FINETANGENT, TANTOANGLE, slope_div};
 use crate::play::level::Level;
 use crate::play::level::Node;
@@ -54,7 +54,7 @@ pub struct ViewWindow {
 impl ViewWindow {
     fn new(size: &ViewSize) -> Self {
         let (width, height) = if size.blocks == 11 {
-            (SCREENWIDTH, SCREENHEIGHT)
+            (SCREEN_WIDTH, SCREEN_HEIGHT)
         } else {
             (size.blocks * 32, (size.blocks * 168 / 10) & !7)
         };
@@ -78,7 +78,7 @@ impl ViewWindow {
         let first_angle = |x| {
             let angle = angle_to_x.iter().position(|&at| at <= x);
             let angle = angle.expect("the last angle is left of the view");
-            Angle((angle as u32) << ANGLETOFINESHIFT) - ANG90
+            Angle((angle as u32) << ANGLE_TO_FINE_SHIFT) - ANG90
         };
         let x_to_angle: Vec<Angle> = (0..=columns).map(first_angle).collect();
         for x in &mut angle_to_x {
@@ -86,11 +86,11 @@ impl ViewWindow {
         }
 
         Self {
-            left: (SCREENWIDTH - width) / 2,
-            top: if width == SCREENWIDTH {
+            left: (SCREEN_WIDTH - width) / 2,
+            top: if width == SCREEN_WIDTH {
                 0
             } else {
-                (SCREENHEIGHT - ST_HEIGHT - height) / 2
+                (SCREEN_HEIGHT - ST_HEIGHT - height) / 2
             },
             width,
             height,
@@ -117,23 +117,23 @@ impl ViewWindow {
     /// Where in the frame a pixel of the view is.
     pub fn offset(&self, column: i32, y: i32) -> usize {
         let x = self.left + (column << self.detail_shift);
-        ((self.top + y) * SCREENWIDTH + x) as usize
+        ((self.top + y) * SCREEN_WIDTH + x) as usize
     }
 
     /// How large the weapon is drawn, compared to the full screen.
     pub fn weapon_scale(&self) -> Fixed {
-        FRACUNIT * self.columns / SCREENWIDTH
+        FRACUNIT * self.columns / SCREEN_WIDTH
     }
 
     /// How far to go in a picture that is drawn in this size, for each column.
     pub fn weapon_step(&self) -> Fixed {
-        FRACUNIT * SCREENWIDTH / self.columns
+        FRACUNIT * SCREEN_WIDTH / self.columns
     }
 
     /// The light of something drawn in this size in a sector of this light level.
     pub fn light_at_scale(&self, level: i32, scale: Fixed) -> Light {
         let scale = ((scale >> 12) as u32).min(47) as i32;
-        Light::of_level(level, scale * (SCREENWIDTH / 2) / self.width)
+        Light::of_level(level, scale * (SCREEN_WIDTH / 2) / self.width)
     }
 }
 
@@ -141,7 +141,7 @@ impl Light {
     /// The light at this distance in a sector of this light level.
     pub fn at_distance(level: i32, distance: Fixed) -> Self {
         let distance = ((distance >> 20) as u32).min(127) as i32;
-        Self::of_level(level, SCREENWIDTH / 4 / (distance + 1))
+        Self::of_level(level, SCREEN_WIDTH / 4 / (distance + 1))
     }
 
     /// The light of a sector, brighter by as many colormaps as `nearness` says.

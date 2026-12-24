@@ -1,7 +1,7 @@
 //! Whether things can be where they want to go, and moving them there (C: p_map.c).
 use crate::game::random::{play_random, random_difference};
 use crate::play::blockmap::{
-    Intercept, PathTargets, aprox_distance, block_lines_iterator, block_things_iterator,
+    Intercept, PathTargets, approximate_distance, block_lines_iterator, block_things_iterator,
     path_traverse,
 };
 use crate::play::damage::damage_mobj;
@@ -16,13 +16,13 @@ use crate::prelude::*;
 use crate::render::view::point_to_angle2;
 
 /// The largest radius of a thing. Things in a neighbouring block may reach this far.
-pub const MAXRADIUS: Fixed = Fixed::from_int(32);
+pub const MAX_RADIUS: Fixed = Fixed::from_int(32);
 
 /// The highest step that things walk up, and that monsters walk down.
 const MAX_STEP: Fixed = Fixed::from_int(24);
 
 /// How many special lines fit into vanilla's array.
-const MAXSPECIALCROSS_ORIGINAL: usize = 8;
+const MAX_SPECIAL_CROSS_ORIGINAL: usize = 8;
 
 /// A position check: the box tested, and what was found there.
 pub struct Clip {
@@ -99,7 +99,7 @@ fn stomp_thing(g: &mut Sim, clip: &Clip, other: MobjRef) -> bool {
 pub fn teleport_move(g: &mut Sim, mo: MobjRef, x: Fixed, y: Fixed) -> bool {
     let clip = Clip::new(g, mo, x, y);
     g.world.movement.teleports += 1;
-    let (columns, rows) = g.world.level.blocks_around(&clip.bounds, MAXRADIUS);
+    let (columns, rows) = g.world.level.blocks_around(&clip.bounds, MAX_RADIUS);
     for column in columns {
         for row in rows.clone() {
             if !block_things_iterator(g, column, row, |g, other| stomp_thing(g, &clip, other)) {
@@ -135,7 +135,7 @@ fn check_line(g: &mut Sim, clip: &mut Clip, ld: LineRef) -> bool {
     if !thing.has(MobjFlags::MISSILE) {
         let mut blocking = LineFlags::BLOCKING;
         if thing.player.is_none() {
-            blocking |= LineFlags::BLOCKMONSTERS;
+            blocking |= LineFlags::BLOCK_MONSTERS;
         }
         if line.flags.intersects(blocking) {
             return false;
@@ -151,8 +151,8 @@ fn check_line(g: &mut Sim, clip: &mut Clip, ld: LineRef) -> bool {
     clip.dropoff_z = clip.dropoff_z.min(open.low_floor);
     if is_special {
         clip.special_lines.push(ld);
-        if clip.special_lines.len() > MAXSPECIALCROSS_ORIGINAL {
-            spechit_overrun(g, clip, ld);
+        if clip.special_lines.len() > MAX_SPECIAL_CROSS_ORIGINAL {
+            special_hit_overrun(g, clip, ld);
         }
     }
     true
@@ -183,11 +183,11 @@ fn check_thing(g: &mut Sim, clip: &Clip, other: MobjRef) -> bool {
         return true;
     }
     let solid = obstacle.has(MobjFlags::SOLID);
-    if thing.has(MobjFlags::SKULLFLY) {
+    if thing.has(MobjFlags::SKULL_FLY) {
         let damage = impact_damage(g, mo);
         damage_mobj(g, other, Some(mo), Some(mo), damage);
         let skull = &mut g.world[mo];
-        skull.flags.remove(MobjFlags::SKULLFLY);
+        skull.flags.remove(MobjFlags::SKULL_FLY);
         skull.stop();
         let state = skull.info().spawn_state;
         set_mobj_state(g, mo, state);
@@ -227,10 +227,10 @@ fn check_thing(g: &mut Sim, clip: &Clip, other: MobjRef) -> bool {
 /// Whether `thing` fits at `(x, y)`, and what it would stand on and touch there.
 pub fn check_position(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> (bool, Clip) {
     let mut clip = Clip::new(g, thing, x, y);
-    if clip.flags.intersects(MobjFlags::NOCLIP) {
+    if clip.flags.intersects(MobjFlags::NO_CLIP) {
         return (true, clip);
     }
-    let (columns, rows) = g.world.level.blocks_around(&clip.bounds, MAXRADIUS);
+    let (columns, rows) = g.world.level.blocks_around(&clip.bounds, MAX_RADIUS);
     for column in columns {
         for row in rows.clone() {
             if !block_things_iterator(g, column, row, |g, other| check_thing(g, &clip, other)) {
@@ -262,14 +262,14 @@ pub fn try_move(g: &mut Sim, mo: MobjRef, x: Fixed, y: Fixed) -> Move {
     }
     let clip = &mut attempt.clip;
     let thing = &g.world[mo];
-    if !thing.has(MobjFlags::NOCLIP) {
+    if !thing.has(MobjFlags::NO_CLIP) {
         if clip.ceiling_z - clip.floor_z < thing.height {
             return attempt;
         }
         attempt.can_float = true;
         let hits_step = !thing.has(MobjFlags::TELEPORT)
             && (clip.ceiling_z - thing.z < thing.height || clip.floor_z - thing.z > MAX_STEP);
-        let hangs_over = !thing.has(MobjFlags::DROPOFF | MobjFlags::FLOAT)
+        let hangs_over = !thing.has(MobjFlags::DROP_OFF | MobjFlags::FLOAT)
             && clip.floor_z - clip.dropoff_z > MAX_STEP;
         if hits_step || hangs_over {
             return attempt;
@@ -278,7 +278,7 @@ pub fn try_move(g: &mut Sim, mo: MobjRef, x: Fixed, y: Fixed) -> Move {
     let (old_x, old_y) = (thing.x, thing.y);
     place(g.world, mo, clip);
     attempt.moved = true;
-    if g.world[mo].has(MobjFlags::TELEPORT | MobjFlags::NOCLIP) {
+    if g.world[mo].has(MobjFlags::TELEPORT | MobjFlags::NO_CLIP) {
         return attempt;
     }
     let teleports = g.world.movement.teleports;
@@ -328,7 +328,7 @@ impl SlideMove {
     fn traverse(&mut self, g: &mut Sim, hit: Intercept) -> bool {
         let line = hit.line();
         let thing = g.world[self.mo];
-        let is_open = if g.world[line].flags.intersects(LineFlags::TWOSIDED) {
+        let is_open = if g.world[line].flags.intersects(LineFlags::TWO_SIDED) {
             let open = g.world.line_opening(line);
             open.range >= thing.height
                 && open.top - thing.z >= thing.height
@@ -363,7 +363,7 @@ fn along_wall(g: &Sim, mo: MobjRef, line: LineRef, dx: Fixed, dy: Fixed) -> (Fix
     if delta > ANG180 {
         delta += ANG180;
     }
-    let length = aprox_distance(dx, dy) * delta.cos();
+    let length = approximate_distance(dx, dy) * delta.cos();
     (length * wall_angle.cos(), length * wall_angle.sin())
 }
 
@@ -447,7 +447,7 @@ fn change_thing(g: &mut Sim, mo: MobjRef) {
     if !thing.has(MobjFlags::SHOOTABLE) {
         return;
     }
-    g.world.movement.nofit = true;
+    g.world.movement.no_fit = true;
     if g.world.movement.crushes && g.world.thinkers.level_time & 3 == 0 {
         damage_mobj(g, mo, None, None, 10);
         let thing = g.world[mo];
@@ -464,7 +464,7 @@ fn change_thing(g: &mut Sim, mo: MobjRef) {
 /// Fits the things in and around a sector into its new height, and hurts them if `crunch` is set.
 /// Returns whether something does not fit.
 pub fn change_sector(g: &mut Sim, sector: SectorRef, crunch: bool) -> bool {
-    g.world.movement.nofit = false;
+    g.world.movement.no_fit = false;
     g.world.movement.crushes = crunch;
     let blocks = g.world[sector].blocks;
     for column in blocks.left..=blocks.right {
@@ -475,11 +475,11 @@ pub fn change_sector(g: &mut Sim, sector: SectorRef, crunch: bool) -> bool {
             });
         }
     }
-    g.world.movement.nofit
+    g.world.movement.no_fit
 }
 
 /// Does what vanilla does when it writes a special line behind the end of its array.
-fn spechit_overrun(g: &mut Sim, clip: &mut Clip, line: LineRef) {
+fn special_hit_overrun(g: &mut Sim, clip: &mut Clip, line: LineRef) {
     /// Where the lines are in vanilla's memory, and the size of one.
     const LINES_ADDRESS: u32 = 0x1c09c98;
     const LINE_SIZE: u32 = 0x3e;
@@ -491,7 +491,7 @@ fn spechit_overrun(g: &mut Sim, clip: &mut Clip, line: LineRef) {
         11 => clip.bounds.left = edge,
         12 => clip.bounds.right = edge,
         13 => g.world.movement.crushes = address != 0,
-        14 => g.world.movement.nofit = address != 0,
+        14 => g.world.movement.no_fit = address != 0,
         count => g.requests.warnings.push(format!(
             "SpechitOverrun: Warning: unable to emulatean overrun where numspechit={count}"
         )),
@@ -508,7 +508,7 @@ pub struct Movement {
     teleports: u32,
     /// Whether the sector that moves hurts what does not fit, and whether there was something.
     crushes: bool,
-    nofit: bool,
+    no_fit: bool,
 }
 
 impl Movement {
@@ -518,7 +518,7 @@ impl Movement {
             attack_range: Fixed(0),
             teleports: 0,
             crushes: false,
-            nofit: false,
+            no_fit: false,
         }
     }
 }

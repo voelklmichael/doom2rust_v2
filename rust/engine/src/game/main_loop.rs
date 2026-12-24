@@ -3,26 +3,26 @@
 use crate::game::GameState;
 use crate::game::events::poll_events;
 use crate::game::flow::respond;
-use crate::game::input::build_ticcmd;
+use crate::game::input::build_command;
 use crate::game::net::{NetGameSettings, run_tic};
 use crate::prelude::*;
 use crate::sound::channels::play_cues;
-use crate::ui::menu::menu_responder;
+use crate::ui::menu::respond_menu;
 
-pub const BACKUPTICS: i32 = 128;
+pub const BACKUP_TICS: i32 = 128;
 
 /// What all players do in one tic.
 #[derive(Copy, Clone)]
 pub struct TicCommands {
-    pub commands: [Ticcmd; MAXPLAYERS],
-    pub in_game: [bool; MAXPLAYERS],
+    pub commands: [TicCommand; MAX_PLAYERS],
+    pub in_game: [bool; MAX_PLAYERS],
 }
 
 /// How far the building and the running of tics have come. Tics here are counted in steps of
 /// `ticdup` tics of the game.
 pub struct LoopState {
-    /// Tics whose commands are built, by number modulo `BACKUPTICS`.
-    tics: [TicCommands; BACKUPTICS as usize],
+    /// Tics whose commands are built, by number modulo `BACKUP_TICS`.
+    tics: [TicCommands; BACKUP_TICS as usize],
     /// The next tic to build commands for.
     make_tic: i32,
     /// Runs one tic for each frame, however long it takes; to measure the speed.
@@ -40,9 +40,9 @@ impl LoopState {
     pub const fn new() -> Self {
         Self {
             tics: [TicCommands {
-                commands: [Ticcmd::zeroed(); MAXPLAYERS],
-                in_game: [false; MAXPLAYERS],
-            }; BACKUPTICS as usize],
+                commands: [TicCommand::zeroed(); MAX_PLAYERS],
+                in_game: [false; MAX_PLAYERS],
+            }; BACKUP_TICS as usize],
             make_tic: 0,
             single_tics: false,
             local_player: 0,
@@ -86,7 +86,7 @@ fn process_events(g: &mut GameState) {
         return;
     }
     for event in events {
-        if !menu_responder(g, &event) {
+        if !respond_menu(g, &event) {
             respond(g, &event);
         }
     }
@@ -103,9 +103,9 @@ fn build_new_tic(g: &mut GameState) -> bool {
     if make_tic - tics_run(g) >= limit {
         return false;
     }
-    let command = build_ticcmd(g, make_tic);
+    let command = build_command(g, make_tic);
     let player = g.main_loop.local_player;
-    let tic = &mut g.main_loop.tics[(make_tic % BACKUPTICS) as usize];
+    let tic = &mut g.main_loop.tics[(make_tic % BACKUP_TICS) as usize];
     tic.commands[player] = command;
     tic.in_game[player] = true;
     g.main_loop.make_tic += 1;
@@ -156,7 +156,7 @@ pub fn try_run_tics(g: &mut GameState) {
         g.host.sleep_ms(1);
     }
     for _ in 0..due {
-        let number = (tics_run(g) % BACKUPTICS) as usize;
+        let number = (tics_run(g) % BACKUP_TICS) as usize;
         let mut tic = g.main_loop.tics[number];
         for (player, in_game) in tic.in_game.iter_mut().enumerate() {
             // without a network, nobody else is there

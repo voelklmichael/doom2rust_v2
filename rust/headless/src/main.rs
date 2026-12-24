@@ -26,10 +26,10 @@ struct Headless {
 
 fn parse_key(name: &str) -> Option<u8> {
     const NAMES: [(&str, u8); 28] = [
-        ("up", KEY_UPARROW),
-        ("down", KEY_DOWNARROW),
-        ("left", KEY_LEFTARROW),
-        ("right", KEY_RIGHTARROW),
+        ("up", KEY_UP_ARROW),
+        ("down", KEY_DOWN_ARROW),
+        ("left", KEY_LEFT_ARROW),
+        ("right", KEY_RIGHT_ARROW),
         ("fire", KEY_FIRE),
         ("use", KEY_USE),
         ("strafel", KEY_STRAFE_L),
@@ -39,9 +39,9 @@ fn parse_key(name: &str) -> Option<u8> {
         ("tab", KEY_TAB),
         ("space", b' '),
         ("backspace", KEY_BACKSPACE),
-        ("shift", KEY_RSHIFT),
-        ("ctrl", KEY_RCTRL),
-        ("alt", KEY_RALT),
+        ("shift", KEY_SHIFT),
+        ("ctrl", KEY_CTRL),
+        ("alt", KEY_ALT),
         ("f1", KEY_F1),
         ("f2", KEY_F2),
         ("f3", KEY_F3),

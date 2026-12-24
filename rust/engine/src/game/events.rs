@@ -54,7 +54,7 @@ pub fn poll_events(g: &mut GameState) -> Vec<Event> {
     let mut events = Vec::new();
     let make_tic = g.main_loop.make_tic();
     while let Some((is_pressed, key)) = g.host.poll_key(make_tic) {
-        if key == KEY_RSHIFT {
+        if key == KEY_SHIFT {
             g.is_shift_down = is_pressed;
         }
         // key 0 is one that the game does not know

@@ -10,13 +10,13 @@ use crate::render::view::point_to_angle2;
 
 /// The two kinds of armor.
 /// How long a monster stays angry at who hurt it.
-const BASETHRESHOLD: i32 = 100;
+const BASE_THRESHOLD: i32 = 100;
 
 /// Counts a kill for the player who did it. Alone, a player gets the credit for all monsters.
 fn count_kill(g: &mut Sim, source: Option<MobjRef>, victim: &Mobj) {
     let killer = source.and_then(|source| g.world[source].player);
     let roster = &mut g.world.roster;
-    let is_monster = victim.has(MobjFlags::COUNTKILL);
+    let is_monster = victim.has(MobjFlags::COUNT_KILL);
     if let Some(killer) = killer {
         let killer = &mut roster[killer];
         killer.kill_count += is_monster as i32;
@@ -38,11 +38,11 @@ fn kill_mobj(g: &mut Sim, source: Option<MobjRef>, target: MobjRef) {
     let info = thing.info();
     thing
         .flags
-        .remove(MobjFlags::SHOOTABLE | MobjFlags::FLOAT | MobjFlags::SKULLFLY);
+        .remove(MobjFlags::SHOOTABLE | MobjFlags::FLOAT | MobjFlags::SKULL_FLY);
     if thing.kind != MobjKind::Skull {
-        thing.flags.remove(MobjFlags::NOGRAVITY);
+        thing.flags.remove(MobjFlags::NO_GRAVITY);
     }
-    thing.flags |= MobjFlags::CORPSE | MobjFlags::DROPOFF;
+    thing.flags |= MobjFlags::CORPSE | MobjFlags::DROP_OFF;
     thing.height >>= 2;
     let victim = *thing;
     count_kill(g, source, &victim);
@@ -110,7 +110,7 @@ fn hurt_player(
     }
     let p = &mut world[player];
     let is_protected =
-        p.cheats.intersects(CheatFlags::GODMODE) || p.powers[PowerType::Invulnerability] != 0;
+        p.cheats.intersects(CheatFlags::GOD_MODE) || p.powers[PowerType::Invulnerability] != 0;
     if is_protected && damage < 1000 {
         return None;
     }
@@ -134,11 +134,11 @@ pub fn damage_mobj(
     if !thing.has(MobjFlags::SHOOTABLE) || thing.health <= 0 {
         return;
     }
-    if thing.has(MobjFlags::SKULLFLY) {
+    if thing.has(MobjFlags::SKULL_FLY) {
         thing.stop();
     }
     let player = thing.player;
-    let is_pushed = !thing.has(MobjFlags::NOCLIP);
+    let is_pushed = !thing.has(MobjFlags::NO_CLIP);
     if player.is_some() && g.rules.skill == Skill::Baby {
         damage >>= 1;
     }
@@ -164,8 +164,8 @@ pub fn damage_mobj(
         kill_mobj(g, source, target);
         return;
     }
-    if play_random(g) < info.pain_chance && !g.world[target].has(MobjFlags::SKULLFLY) {
-        g.world[target].flags |= MobjFlags::JUSTHIT;
+    if play_random(g) < info.pain_chance && !g.world[target].has(MobjFlags::SKULL_FLY) {
+        g.world[target].flags |= MobjFlags::JUST_HIT;
         set_mobj_state(g, target, info.pain_state);
     }
     g.world[target].reaction_time = 0;
@@ -180,7 +180,7 @@ pub fn damage_mobj(
         return;
     }
     thing.target = Some(source);
-    thing.threshold = BASETHRESHOLD;
+    thing.threshold = BASE_THRESHOLD;
     if thing.state == info.spawn_state && info.see_state.is_some() {
         set_mobj_state(g, target, info.see_state);
     }

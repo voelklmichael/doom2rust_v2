@@ -8,7 +8,7 @@ use crate::render::scene::{Renderer, Scene};
 use crate::render::view::ViewWindow;
 
 /// Vanilla draws no more walls than this in a frame.
-const MAX_DRAWSEGS: usize = 256;
+const MAX_WALL_SEGMENTS: usize = 256;
 /// Marks the columns of a see-through texture that are drawn already.
 const DRAWN: i16 = i16::MAX;
 
@@ -19,14 +19,14 @@ pub struct Walls {
     ceiling_clip: Vec<i16>,
     floor_clip: Vec<i16>,
     /// From near to far.
-    pub drawsegs: Vec<Drawseg>,
+    pub wall_segments: Vec<WallSegment>,
     /// What is kept for the columns of the drawsegs.
     pub openings: Vec<i16>,
 }
 
 impl Walls {
     /// How many openings vanilla has room for.
-    pub const MAX_OPENINGS: usize = SCREENWIDTH as usize * 64;
+    pub const MAX_OPENINGS: usize = SCREEN_WIDTH as usize * 64;
 
     pub fn clear(&mut self, window: &ViewWindow) {
         let columns = window.columns as usize;
@@ -34,13 +34,13 @@ impl Walls {
         self.ceiling_clip.resize(columns, -1);
         self.floor_clip.clear();
         self.floor_clip.resize(columns, window.height as i16);
-        self.drawsegs.clear();
+        self.wall_segments.clear();
         self.openings.clear();
     }
 }
 
 /// A part of a wall that was drawn, and what it hides of the sprites behind it.
-pub struct Drawseg {
+pub struct WallSegment {
     pub seg: SegRef,
     /// The first and the last column.
     pub first: i32,
@@ -241,7 +241,7 @@ impl Scene<'_> {
     fn solid_wall(&self, side: &Side, front: &Sector, flags: LineFlags) -> WallParts {
         let eye = self.view.pov.z;
         let top = front.ceiling_height - eye;
-        let mid = if flags.intersects(LineFlags::DONTPEGBOTTOM) {
+        let mid = if flags.intersects(LineFlags::DONT_PEG_BOTTOM) {
             front.floor_height + self.assets.textures[side.middle_texture].height - eye
         } else {
             top
@@ -274,7 +274,7 @@ impl Scene<'_> {
         let other_light = back.light_level != front.light_level;
 
         let upper = (back_top < top).then(|| {
-            let mid = if flags.intersects(LineFlags::DONTPEGTOP) {
+            let mid = if flags.intersects(LineFlags::DONT_PEG_TOP) {
                 top
             } else {
                 back.ceiling_height + self.assets.textures[side.top_texture].height - eye
@@ -282,7 +282,7 @@ impl Scene<'_> {
             self.wall_texture(side.top_texture, side, mid)
         });
         let lower = (back_bottom > bottom).then(|| {
-            let mid = if flags.intersects(LineFlags::DONTPEGBOTTOM) {
+            let mid = if flags.intersects(LineFlags::DONT_PEG_BOTTOM) {
                 top
             } else {
                 back_bottom
@@ -316,7 +316,7 @@ impl Scene<'_> {
         first: i32,
         last: i32,
     ) {
-        if self.view.walls.drawsegs.len() == MAX_DRAWSEGS {
+        if self.view.walls.wall_segments.len() == MAX_WALL_SEGMENTS {
             return;
         }
         if first >= self.view.window.columns || first > last {
@@ -391,7 +391,7 @@ impl Scene<'_> {
         let masked = parts.is_masked.then_some(self.view.walls.openings.len());
         self.draw_wall_columns(&columns);
         let (top, bottom) = self.silhouettes(&columns, front.sector, seg.back_sector);
-        self.view.walls.drawsegs.push(Drawseg {
+        self.view.walls.wall_segments.push(WallSegment {
             seg: line,
             first,
             last,
@@ -529,7 +529,7 @@ impl Scene<'_> {
 
     /// Draws the columns from `first` to `last` of a see-through texture, if the wall has one. Columns
     /// that are drawn already stay as they are.
-    pub fn draw_masked_wall(&mut self, wall: &Drawseg, first: i32, last: i32) {
+    pub fn draw_masked_wall(&mut self, wall: &WallSegment, first: i32, last: i32) {
         let (Some(masked), Some(top), Some(bottom)) = (wall.masked, wall.top, wall.bottom) else {
             return;
         };
@@ -543,7 +543,7 @@ impl Scene<'_> {
         let light_level = self.wall_light_level(&seg, seg.front_sector);
         let texture = self.assets.texture_translation[side.middle_texture];
         let flags = self.level[seg.linedef].flags;
-        let texture_top = if flags.intersects(LineFlags::DONTPEGBOTTOM) {
+        let texture_top = if flags.intersects(LineFlags::DONT_PEG_BOTTOM) {
             front.floor_height.max(back.floor_height) + self.assets.textures[texture].height
         } else {
             front.ceiling_height.min(back.ceiling_height)

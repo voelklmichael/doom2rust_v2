@@ -12,8 +12,8 @@ pub const DOOMGENERIC_RESY: i32 = 400;
 /// How often each pixel of the picture is repeated in both directions.
 const SCALE: usize = 2;
 const _: () = assert!(
-    DOOMGENERIC_RESX == SCREENWIDTH * SCALE as i32
-        && DOOMGENERIC_RESY == SCREENHEIGHT * SCALE as i32
+    DOOMGENERIC_RESX == SCREEN_WIDTH * SCALE as i32
+        && DOOMGENERIC_RESY == SCREEN_HEIGHT * SCALE as i32
 );
 
 pub struct VideoState {
@@ -30,7 +30,7 @@ pub struct VideoState {
 impl VideoState {
     pub fn new() -> Self {
         Self {
-            pixels: vec![0; (SCREENWIDTH * SCREENHEIGHT) as usize],
+            pixels: vec![0; (SCREEN_WIDTH * SCREEN_HEIGHT) as usize],
             colors: [0; 256],
             frame: vec![0; (DOOMGENERIC_RESX * DOOMGENERIC_RESY) as usize],
             gamma: 0,
@@ -48,7 +48,7 @@ impl VideoState {
 
     fn scale_up(&mut self) {
         const WIDTH: usize = DOOMGENERIC_RESX as usize;
-        let rows = self.pixels.chunks(SCREENWIDTH as usize);
+        let rows = self.pixels.chunks(SCREEN_WIDTH as usize);
         for (row, scaled) in rows.zip(self.frame.chunks_mut(WIDTH * SCALE)) {
             let (first, others) = scaled.split_at_mut(WIDTH);
             for (pixels, &color) in first.chunks_mut(SCALE).zip(row) {

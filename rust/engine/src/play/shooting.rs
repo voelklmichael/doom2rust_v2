@@ -13,11 +13,11 @@ use crate::play::world::World;
 use crate::prelude::*;
 use crate::sound::channels::{SoundOrigin, start_sound};
 
-pub const MELEERANGE: Fixed = Fixed::from_int(64);
-pub const MISSILERANGE: Fixed = Fixed::from_int(32 * 64);
+pub const MELEE_RANGE: Fixed = Fixed::from_int(64);
+pub const MISSILE_RANGE: Fixed = Fixed::from_int(32 * 64);
 
 /// How far a player reaches to use something.
-const USERANGE: Fixed = Fixed::from_int(64);
+const USE_RANGE: Fixed = Fixed::from_int(64);
 
 /// What an autoaim found: the thing and the slope to it (0 if nothing is in reach).
 #[derive(Copy, Clone)]
@@ -68,7 +68,7 @@ impl Aim {
         let mo = match hit.target {
             InterceptTarget::Thing(mo) => mo,
             InterceptTarget::Line(line) => {
-                if !g.world[line].flags.intersects(LineFlags::TWOSIDED) {
+                if !g.world[line].flags.intersects(LineFlags::TWO_SIDED) {
                     return false;
                 }
                 let open = g.world.line_opening(line);
@@ -145,7 +145,7 @@ impl Shot {
         if g.world[line].special != LineSpecial::NONE {
             shoot_special_line(g, self.shooter, line);
         }
-        if g.world[line].flags.intersects(LineFlags::TWOSIDED) && !self.blocked_by(g, line, frac) {
+        if g.world[line].flags.intersects(LineFlags::TWO_SIDED) && !self.blocked_by(g, line, frac) {
             return true;
         }
         let (x, y, z) = self.point_before(g, frac, 4);
@@ -171,7 +171,7 @@ impl Shot {
         {
             return true;
         }
-        let bleeds = !thing.has(MobjFlags::NOBLOOD);
+        let bleeds = !thing.has(MobjFlags::NO_BLOOD);
         let (x, y, z) = self.point_before(g, frac, 10);
         if bleeds {
             spawn_blood(g, x, y, z, self.damage);
@@ -257,7 +257,7 @@ pub fn line_attack(
 pub fn use_lines(g: &mut Sim, player: PlayerRef) {
     let user = g.world[player].mobj();
     let angle = g.world[user].angle;
-    traverse_ahead(g, user, angle, USERANGE, PathTargets::Lines, |g, hit| {
+    traverse_ahead(g, user, angle, USE_RANGE, PathTargets::Lines, |g, hit| {
         let line = hit.line();
         if g.world[line].special != LineSpecial::NONE {
             let Mobj { x, y, .. } = g.world[user];

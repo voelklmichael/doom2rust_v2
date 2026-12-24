@@ -1,10 +1,10 @@
 //! What is held down on the keyboard, the mouse and the joystick, and the commands made from it.
 use crate::game::GameState;
 use crate::game::command::BT_CHANGE;
-use crate::game::command::BT_WEAPONSHIFT;
+use crate::game::command::BT_WEAPON_SHIFT;
 use crate::game::controls::*;
 use crate::game::edition::Edition;
-use crate::game::main_loop::BACKUPTICS;
+use crate::game::main_loop::BACKUP_TICS;
 use crate::play::roster::RosterState;
 use crate::play::rules::GameRules;
 use crate::prelude::*;
@@ -192,9 +192,9 @@ impl InputState {
 
     pub fn press_key(&mut self, key: u8) {
         self.keys[key as usize] = true;
-        if Some(key) == KEY_PREVWEAPON {
+        if Some(key) == KEY_PREVIOUS_WEAPON {
             self.weapon_change = Some(WeaponChange::Previous);
-        } else if Some(key) == KEY_NEXTWEAPON {
+        } else if Some(key) == KEY_NEXT_WEAPON {
             self.weapon_change = Some(WeaponChange::Next);
         }
     }
@@ -205,8 +205,8 @@ impl InputState {
         let change = update_buttons(
             &mut self.mouse_buttons,
             buttons,
-            MOUSEBPREVWEAPON,
-            MOUSEBNEXTWEAPON,
+            MOUSE_PREVIOUS_WEAPON,
+            MOUSE_NEXT_WEAPON,
         );
         self.weapon_change = change.or(self.weapon_change);
         self.mouse = (dx, dy);
@@ -215,8 +215,8 @@ impl InputState {
         let change = update_buttons(
             &mut self.joystick_buttons,
             buttons,
-            JOYBPREVWEAPON,
-            JOYBNEXTWEAPON,
+            JOY_PREVIOUS_WEAPON,
+            JOY_NEXT_WEAPON,
         );
         self.weapon_change = change.or(self.weapon_change);
         self.joystick = Joystick { x, y, strafe };
@@ -224,17 +224,17 @@ impl InputState {
 
     fn is_strafing(&self) -> bool {
         self.is_down(KEY_STRAFE)
-            || self.is_mouse_down(MOUSEBSTRAFE)
-            || self.is_joystick_down(JOYBSTRAFE)
+            || self.is_mouse_down(MOUSE_STRAFE)
+            || self.is_joystick_down(JOY_STRAFE)
     }
 
     /// Sets how a command moves and turns, for a step of this many tics.
-    fn add_movement(&mut self, command: &mut Ticcmd, tics: i32) {
+    fn add_movement(&mut self, command: &mut TicCommand, tics: i32) {
         /// -1, 0 or 1 for each of two opposite directions that is held.
         fn direction(negative: bool, positive: bool) -> i32 {
             positive as i32 - negative as i32
         }
-        let is_running = self.is_down(KEY_SPEED) || self.is_joystick_down(JOYBSPEED);
+        let is_running = self.is_down(KEY_SPEED) || self.is_joystick_down(JOY_SPEED);
         let pace = if is_running { self.run } else { self.walk };
         let Joystick { x, y, strafe } = self.joystick;
 
@@ -254,19 +254,19 @@ impl InputState {
             TURN
         };
 
-        let is_left = self.is_down(KEY_STRAFELEFT)
-            || self.is_joystick_down(JOYBSTRAFELEFT)
-            || self.is_mouse_down(MOUSEBSTRAFELEFT)
+        let is_left = self.is_down(KEY_STRAFE_LEFT)
+            || self.is_joystick_down(JOY_STRAFE_LEFT)
+            || self.is_mouse_down(MOUSE_STRAFE_LEFT)
             || strafe < 0;
-        let is_right = self.is_down(KEY_STRAFERIGHT)
-            || self.is_joystick_down(JOYBSTRAFERIGHT)
-            || self.is_mouse_down(MOUSEBSTRAFERIGHT)
+        let is_right = self.is_down(KEY_STRAFE_RIGHT)
+            || self.is_joystick_down(JOY_STRAFE_RIGHT)
+            || self.is_mouse_down(MOUSE_STRAFE_RIGHT)
             || strafe > 0;
         let ahead = direction(self.is_down(KEY_DOWN), self.is_down(KEY_UP))
             + direction(y > 0, y < 0)
             + direction(
-                self.is_mouse_down(MOUSEBBACKWARD),
-                self.is_mouse_down(MOUSEBFORWARD),
+                self.is_mouse_down(MOUSE_BACKWARD),
+                self.is_mouse_down(MOUSE_FORWARD),
             );
         let (mouse_x, mouse_y) = core::mem::take(&mut self.mouse);
         let forward = ahead * pace.forward + mouse_y;
@@ -285,20 +285,20 @@ impl InputState {
     }
 
     /// Fire, use, and what the number keys stand for.
-    fn add_buttons(&mut self, command: &mut Ticcmd, tics: i32) {
+    fn add_buttons(&mut self, command: &mut TicCommand, tics: i32) {
         if self.is_down(KEY_FIRE)
-            || self.is_mouse_down(MOUSEBFIRE)
-            || self.is_joystick_down(JOYBFIRE)
+            || self.is_mouse_down(MOUSE_FIRE)
+            || self.is_joystick_down(JOY_FIRE)
         {
             command.buttons |= BT_ATTACK;
         }
-        if self.is_down(KEY_USE) || self.is_joystick_down(JOYBUSE) || self.is_mouse_down(MOUSEBUSE)
+        if self.is_down(KEY_USE) || self.is_joystick_down(JOY_USE) || self.is_mouse_down(MOUSE_USE)
         {
             command.buttons |= BT_USE;
             self.forward_clicks.clicks = 0;
         }
-        let forward = self.is_mouse_down(MOUSEBFORWARD);
-        let strafe = self.is_mouse_down(MOUSEBSTRAFE) || self.is_joystick_down(JOYBSTRAFE);
+        let forward = self.is_mouse_down(MOUSE_FORWARD);
+        let strafe = self.is_mouse_down(MOUSE_STRAFE) || self.is_joystick_down(JOY_STRAFE);
         if self.forward_clicks.update(forward, tics) {
             command.buttons |= BT_USE;
         }
@@ -314,7 +314,7 @@ impl InputState {
     }
 
     /// Lets a command turn only as far as a demo can store, and keeps the rest for the next one.
-    fn turn_in_steps(&mut self, command: &mut Ticcmd) {
+    fn turn_in_steps(&mut self, command: &mut TicCommand) {
         let wanted = command.angle_turn.wrapping_add(self.turn_remainder);
         command.angle_turn = wanted.wrapping_add(128) & !0xff;
         self.turn_remainder = wanted.wrapping_sub(command.angle_turn);
@@ -361,25 +361,25 @@ fn changed_weapon(
 }
 
 /// The command of this player for the tic with number `make_tic`.
-pub fn build_ticcmd(g: &mut GameState, make_tic: i32) -> Ticcmd {
+pub fn build_command(g: &mut GameState, make_tic: i32) -> TicCommand {
     let tics = g.main_loop.ticdup;
-    let mut command = Ticcmd {
-        consistency: g.flow.consistency[g.rules.console_player][(make_tic % BACKUPTICS) as usize],
+    let mut command = TicCommand {
+        consistency: g.flow.consistency[g.rules.console_player][(make_tic % BACKUP_TICS) as usize],
         chat_char: g.ui.hud.next_chat_character(),
-        ..Ticcmd::zeroed()
+        ..TicCommand::zeroed()
     };
     g.input.add_movement(&mut command, tics);
     g.input.add_buttons(&mut command, tics);
 
     let change = g.input.weapon_change.take();
     let weapon = match change {
-        Some(change) if g.flow.state == GameStateKind::Level => {
+        Some(change) if g.flow.state == Showing::Level => {
             Some(changed_weapon(&g.world.roster, &g.rules, &g.edition, change) as u8)
         }
         _ => g.input.weapon_key(),
     };
     if let Some(weapon) = weapon {
-        command.buttons |= BT_CHANGE | weapon << BT_WEAPONSHIFT;
+        command.buttons |= BT_CHANGE | weapon << BT_WEAPON_SHIFT;
     }
 
     if let Some(buttons) = g.flow.take_special_buttons() {

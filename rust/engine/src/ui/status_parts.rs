@@ -14,7 +14,7 @@ impl Background {
 
     /// Lets `draw` draw the background; the top of the status bar is at 0.
     pub fn paint(&mut self, wad: &Wad, draw: impl FnOnce(&mut Canvas)) {
-        self.0.resize((SCREENWIDTH * ST_HEIGHT) as usize, 0);
+        self.0.resize((SCREEN_WIDTH * ST_HEIGHT) as usize, 0);
         draw(&mut Canvas {
             pixels: &mut self.0,
             wad,
@@ -109,8 +109,8 @@ impl Icon {
         if let Some(old) = self.shown {
             let wad = canvas.wad;
             let corner = (
-                self.x - wad.patch_leftoffset(old),
-                self.y - wad.patch_topoffset(old),
+                self.x - wad.patch_left_offset(old),
+                self.y - wad.patch_top_offset(old),
             );
             let size = (wad.patch_width(old), wad.patch_height(old));
             background.restore(canvas, corner, size);

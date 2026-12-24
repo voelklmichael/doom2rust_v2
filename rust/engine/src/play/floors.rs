@@ -44,7 +44,7 @@ pub enum FloorKind {
     RaiseToTexture,
     LowerAndChange,
     RaiseFloor24,
-    RaiseFloor24andChange,
+    RaiseFloor24AndChange,
     RaiseFloorCrush,
     RaiseFloorTurbo,
     DonutRaise,
@@ -178,7 +178,7 @@ fn shortest_lower_texture(level: &Level, assets: &Assets, sector: SectorRef) -> 
         .lines_of(sector)
         .iter()
         .map(|&line| &level[line])
-        .filter(|line| line.flags.intersects(LineFlags::TWOSIDED))
+        .filter(|line| line.flags.intersects(LineFlags::TWO_SIDED))
         .flat_map(|line| [line.side(0), line.side(1)])
         .map(|side| assets.textures[level.sides[side].bottom_texture].height)
         .fold(Fixed::MAX, Fixed::min)
@@ -212,7 +212,7 @@ fn floor_destination(level: &Level, assets: &Assets, sector: SectorRef, kind: Fl
         FloorKind::RaiseFloorTurbo | FloorKind::RaiseFloorToNearest => {
             find_next_highest_floor(level, sector)
         }
-        FloorKind::RaiseFloor24 | FloorKind::RaiseFloor24andChange => height + 24 * FRACUNIT,
+        FloorKind::RaiseFloor24 | FloorKind::RaiseFloor24AndChange => height + 24 * FRACUNIT,
         FloorKind::RaiseFloor512 => height + 512 * FRACUNIT,
         FloorKind::RaiseToTexture => height + shortest_lower_texture(level, assets, sector),
         FloorKind::DonutRaise => unreachable!("made by start_donuts"),
@@ -221,12 +221,12 @@ fn floor_destination(level: &Level, assets: &Assets, sector: SectorRef, kind: Fl
 
 /// The flat and special that a floor which lowers and changes ends up with: those of the first
 /// neighbour already at the height it is headed for, or else its own flat and no special.
-fn neighbour_model(level: &Level, sector: SectorRef, height: Fixed) -> (usize, SectorSpecial) {
+fn neighbor_model(level: &Level, sector: SectorRef, height: Fixed) -> (usize, SectorSpecial) {
     let model = level
         .lines_of(sector)
         .iter()
         .map(|&line| &level[line])
-        .filter(|line| line.flags.intersects(LineFlags::TWOSIDED))
+        .filter(|line| line.flags.intersects(LineFlags::TWO_SIDED))
         .map(|line| {
             // the side of the line that faces away from this sector
             let front = level.sides[line.side(0)].sector;
@@ -283,7 +283,7 @@ fn start_all(g: &mut Sim, tag: i32, kind: FloorKind, front: Option<SectorRef>) -
         let level = &g.world.level;
         let target_height = floor_destination(level, g.assets, sector, kind);
         let (texture, new_special) = if kind == FloorKind::LowerAndChange {
-            neighbour_model(level, sector, target_height)
+            neighbor_model(level, sector, target_height)
         } else {
             (0, SectorSpecial::NONE)
         };
@@ -300,7 +300,7 @@ fn start_all(g: &mut Sim, tag: i32, kind: FloorKind, front: Option<SectorRef>) -
                 speed,
             },
         );
-        if kind == FloorKind::RaiseFloor24andChange {
+        if kind == FloorKind::RaiseFloor24AndChange {
             let front = &g.world.level[front.expect("only a line starts this kind")];
             let (floor_flat, special) = (front.floor_flat, front.special);
             let sector = &mut g.world.level[sector];
@@ -318,11 +318,11 @@ fn next_step(
     from: SectorRef,
     flat: usize,
     height: &mut Fixed,
-    stairsize: Fixed,
+    step_height: Fixed,
 ) -> Option<SectorRef> {
     for &line in level.lines_of(from) {
         let line = &level[line];
-        if !line.flags.intersects(LineFlags::TWOSIDED) || line.front_sector != from {
+        if !line.flags.intersects(LineFlags::TWO_SIDED) || line.front_sector != from {
             continue;
         }
         let next = line
@@ -332,7 +332,7 @@ fn next_step(
             continue;
         }
         // vanilla bug, kept: a busy sector raises the following steps too
-        *height += stairsize;
+        *height += step_height;
         if level[next].special_data.is_none() {
             return Some(next);
         }
@@ -343,7 +343,7 @@ fn next_step(
 /// Starts stairs from every sector with `tag` that has no special running; false if there was
 /// none.
 pub fn build_stairs(g: &mut Sim, tag: i32, kind: Stair) -> bool {
-    let (speed, stairsize) = match kind {
+    let (speed, step_height) = match kind {
         Stair::Build8 => (FLOOR_SPEED / 4, 8 * FRACUNIT),
         Stair::Turbo16 => (Fixed(FLOOR_SPEED.0 * 4), 16 * FRACUNIT),
     };
@@ -362,9 +362,9 @@ pub fn build_stairs(g: &mut Sim, tag: i32, kind: Stair) -> bool {
     while let Some(mut sector) = tagged.next_idle(&g.world.level) {
         started = true;
         let flat = g.world.level[sector].floor_flat;
-        let mut height = g.world.level[sector].floor_height + stairsize;
+        let mut height = g.world.level[sector].floor_height + step_height;
         add_floor(g, step(sector, height));
-        while let Some(next) = next_step(&g.world.level, sector, flat, &mut height, stairsize) {
+        while let Some(next) = next_step(&g.world.level, sector, flat, &mut height, step_height) {
             sector = next;
             add_floor(g, step(sector, height));
             // vanilla bug, kept: the search for tagged sectors goes on from the last step

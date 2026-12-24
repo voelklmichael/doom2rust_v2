@@ -105,13 +105,13 @@ pub fn start(g: &mut GameState) {
     host_println!(
         g,
         "I_InitGraphics: DOOM screen size: w x h: {} x {}",
-        SCREENWIDTH,
-        SCREENHEIGHT
+        SCREEN_WIDTH,
+        SCREEN_HEIGHT
     );
     host_println!(
         g,
         "I_InitGraphics: Auto-scaling factor: {}",
-        DOOMGENERIC_RESX / SCREENWIDTH
+        DOOMGENERIC_RESX / SCREEN_WIDTH
     );
     g.renderer.apply_new_size();
     start_game_loop(g);

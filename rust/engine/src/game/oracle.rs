@@ -18,13 +18,13 @@ pub extern "C" fn oracle_state_hash(g: &mut GameState) -> u64 {
     mix(&mut h, g.world.thinkers.level_time as u32);
     mix(&mut h, g.random.play as u32);
     mix(&mut h, g.random.show as u32);
-    if g.flow.state != GameStateKind::Level {
+    if g.flow.state != Showing::Level {
         return h;
     }
     // Number of live mobjs only (not the walk over them).
-    let nmobj = g.world.thinkers.live_mobjs().count();
-    mix(&mut h, nmobj as u32);
-    for i in 0..MAXPLAYERS {
+    let mobj_count = g.world.thinkers.live_mobjs().count();
+    mix(&mut h, mobj_count as u32);
+    for i in 0..MAX_PLAYERS {
         if !g.world.roster.in_game[i] {
             continue;
         }

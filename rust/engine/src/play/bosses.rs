@@ -3,7 +3,7 @@ use crate::game::edition::Edition;
 use crate::game::random::{play_random, random_difference};
 use crate::play::doors::start_doors;
 use crate::play::floors::start_tagged_floors;
-use crate::play::missiles::{spawn_missile, subst_null_mobj};
+use crate::play::missiles::{or_dummy_mobj, spawn_missile};
 use crate::play::mobj::set_mobj_state;
 use crate::play::monsters::{fall, look_for_players};
 use crate::play::movement::teleport_move;
@@ -155,7 +155,7 @@ pub fn spawn_fly(g: &mut Sim, mo: MobjRef) {
         return;
     }
     let target = cube.target;
-    let target = subst_null_mobj(g, target);
+    let target = or_dummy_mobj(g, target);
     let Mobj { x, y, z, .. } = g.world[target];
     let fog = spawn_mobj(g, x, y, z, MobjKind::Spawnfire);
     mobj_sound(g, fog, Sfx::Telept);

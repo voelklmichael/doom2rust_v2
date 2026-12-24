@@ -1,8 +1,8 @@
 //! What monsters notice, where they walk and when they attack (C: p_enemy.c).
 //! The attacks themselves are in `play/attacks.rs` and `play/bosses.rs`.
 use crate::game::random::{play_random, random_difference};
-use crate::play::blockmap::aprox_distance;
-use crate::play::mobj::{FLOATSPEED, set_mobj_state};
+use crate::play::blockmap::approximate_distance;
+use crate::play::mobj::{FLOAT_SPEED, set_mobj_state};
 use crate::play::movement::try_move;
 use crate::play::sight::check_sight;
 use crate::play::sim::Sim;
@@ -79,10 +79,10 @@ fn spread_sound(g: &mut Sim, target: MobjRef, sector: SectorRef, blocks: i32) {
     for i in 0..g.world.level.lines_of(sector).len() {
         let r = g.world.level.lines_of(sector)[i];
         let line = &g.world[r];
-        if !line.flags.intersects(LineFlags::TWOSIDED) {
+        if !line.flags.intersects(LineFlags::TWO_SIDED) {
             continue;
         }
-        let blocks_sound = line.flags.intersects(LineFlags::SOUNDBLOCK);
+        let blocks_sound = line.flags.intersects(LineFlags::SOUND_BLOCK);
         let other = if line.front_sector == sector {
             line.back_sector
         } else {
@@ -112,8 +112,8 @@ pub fn is_in_melee_range(g: &mut Sim, mo: MobjRef) -> bool {
         return false;
     };
     let (thing, other) = (&g.world[mo], &g.world[target]);
-    let distance = aprox_distance(other.x - thing.x, other.y - thing.y);
-    distance < MELEERANGE - Fixed::from_int(20) + other.info().radius && check_sight(g, mo, target)
+    let distance = approximate_distance(other.x - thing.x, other.y - thing.y);
+    distance < MELEE_RANGE - Fixed::from_int(20) + other.info().radius && check_sight(g, mo, target)
 }
 /// Whether a monster decides to shoot now: more likely if it is near, or was just hit.
 fn wants_to_shoot(g: &mut Sim, mo: MobjRef, target: MobjRef) -> bool {
@@ -121,15 +121,16 @@ fn wants_to_shoot(g: &mut Sim, mo: MobjRef, target: MobjRef) -> bool {
         return false;
     }
     let thing = &mut g.world[mo];
-    if thing.has(MobjFlags::JUSTHIT) {
-        thing.flags.remove(MobjFlags::JUSTHIT);
+    if thing.has(MobjFlags::JUST_HIT) {
+        thing.flags.remove(MobjFlags::JUST_HIT);
         return true;
     }
     if thing.reaction_time != 0 {
         return false;
     }
     let (thing, other) = (&g.world[mo], &g.world[target]);
-    let mut distance = aprox_distance(thing.x - other.x, thing.y - other.y) - Fixed::from_int(64);
+    let mut distance =
+        approximate_distance(thing.x - other.x, thing.y - other.y) - Fixed::from_int(64);
     if thing.info().melee_state.is_none() {
         // shoots more if it can do nothing else
         distance -= Fixed::from_int(128);
@@ -157,7 +158,7 @@ fn walk(g: &mut Sim, mo: MobjRef) -> bool {
     let mut attempt = try_move(g, mo, x, y);
     let thing = &mut g.world[mo];
     if attempt.moved {
-        thing.flags.remove(MobjFlags::INFLOAT);
+        thing.flags.remove(MobjFlags::IN_FLOAT);
         if !thing.has(MobjFlags::FLOAT) {
             thing.z = thing.floor_z;
         }
@@ -166,11 +167,11 @@ fn walk(g: &mut Sim, mo: MobjRef) -> bool {
     if thing.has(MobjFlags::FLOAT) && attempt.can_float {
         // fits there at another height
         if thing.z < attempt.clip.floor_z {
-            thing.z += FLOATSPEED;
+            thing.z += FLOAT_SPEED;
         } else {
-            thing.z -= FLOATSPEED;
+            thing.z -= FLOAT_SPEED;
         }
-        thing.flags |= MobjFlags::INFLOAT;
+        thing.flags |= MobjFlags::IN_FLOAT;
         return true;
     }
     if attempt.clip.special_lines.is_empty() {
@@ -248,7 +249,7 @@ fn new_chase_dir(g: &mut Sim, mo: MobjRef) {
 /// Makes a player that the monster sees its target. Unless it looks `all_around`, it notices players
 /// behind it only when they are very close.
 pub fn look_for_players(g: &mut Sim, mo: MobjRef, all_around: bool) -> bool {
-    let stop = (g.world[mo].last_look + MAXPLAYERS - 1) % MAXPLAYERS;
+    let stop = (g.world[mo].last_look + MAX_PLAYERS - 1) % MAX_PLAYERS;
     let mut checked = 0;
     loop {
         let number = g.world[mo].last_look;
@@ -267,7 +268,7 @@ pub fn look_for_players(g: &mut Sim, mo: MobjRef, all_around: bool) -> bool {
                 }
             }
         }
-        g.world[mo].last_look = (number + 1) % MAXPLAYERS;
+        g.world[mo].last_look = (number + 1) % MAX_PLAYERS;
     }
 }
 /// Whether `other` is behind the monster, and not very close.
@@ -276,7 +277,7 @@ fn is_behind(g: &Sim, mo: MobjRef, other: MobjRef) -> bool {
     let angle = point_to_angle2(thing.x, thing.y, other.x, other.y) - thing.angle;
     angle > ANG90
         && angle < ANG270
-        && aprox_distance(other.x - thing.x, other.y - thing.y) > MELEERANGE
+        && approximate_distance(other.x - thing.x, other.y - thing.y) > MELEE_RANGE
 }
 
 /// The voice of a monster: one of several sounds for some kinds, and heard everywhere for the last bosses.
@@ -351,9 +352,9 @@ pub fn chase(g: &mut Sim, mo: MobjRef) {
         return;
     };
     let thing = &mut g.world[mo];
-    if thing.has(MobjFlags::JUSTATTACKED) {
+    if thing.has(MobjFlags::JUST_ATTACKED) {
         // no two attacks in a row
-        thing.flags.remove(MobjFlags::JUSTATTACKED);
+        thing.flags.remove(MobjFlags::JUST_ATTACKED);
         if !g.rules.fast_monsters {
             new_chase_dir(g, mo);
         }
@@ -371,7 +372,7 @@ pub fn chase(g: &mut Sim, mo: MobjRef) {
         && wants_to_shoot(g, mo, target)
     {
         set_mobj_state(g, mo, info.missile_state);
-        g.world[mo].flags |= MobjFlags::JUSTATTACKED;
+        g.world[mo].flags |= MobjFlags::JUST_ATTACKED;
         return;
     }
     if g.rules.netgame

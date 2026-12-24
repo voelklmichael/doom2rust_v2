@@ -29,11 +29,11 @@ pub struct Ceiling {
     pub tag: i32,
 }
 
-const CEIL_SPEED: Fixed = FRACUNIT;
+const CEILING_SPEED: Fixed = FRACUNIT;
 /// How far above the floor a crusher turns round.
 const CRUSH_GAP: Fixed = Fixed(FRACUNIT.0 * 8);
 /// Vanilla limit of ceilings that can be stopped at once.
-const MAXCEILINGS: usize = 30;
+const MAX_CEILINGS: usize = 30;
 
 impl CeilingKind {
     /// Whether it goes up and down until it is stopped.
@@ -76,7 +76,7 @@ pub fn think_ceiling(g: &mut Sim, r: SpecialRef) {
             } else {
                 ceiling.direction = Direction::Up;
                 if kind != CeilingKind::FastCrushAndRaise {
-                    ceiling.speed = CEIL_SPEED;
+                    ceiling.speed = CEILING_SPEED;
                 }
             }
         }
@@ -95,7 +95,7 @@ pub fn think_ceiling(g: &mut Sim, r: SpecialRef) {
                     | CeilingKind::LowerAndCrush
             ) =>
         {
-            g.world.thinkers.ceiling_mut(r).speed = CEIL_SPEED / 8;
+            g.world.thinkers.ceiling_mut(r).speed = CEILING_SPEED / 8;
         }
         _ => {}
     }
@@ -115,29 +115,35 @@ fn new_ceiling(level: &Level, sector: SectorRef, kind: CeilingKind) -> Ceiling {
             ceiling_height,
             floor_height + CRUSH_GAP,
             Direction::Down,
-            Fixed(CEIL_SPEED.0 * 2),
+            Fixed(CEILING_SPEED.0 * 2),
         ),
         CeilingKind::SilentCrushAndRaise | CeilingKind::CrushAndRaise => (
             true,
             ceiling_height,
             floor_height + CRUSH_GAP,
             Direction::Down,
-            CEIL_SPEED,
+            CEILING_SPEED,
         ),
         CeilingKind::LowerAndCrush => (
             false,
             Fixed(0),
             floor_height + CRUSH_GAP,
             Direction::Down,
-            CEIL_SPEED,
+            CEILING_SPEED,
         ),
-        CeilingKind::LowerToFloor => (false, Fixed(0), floor_height, Direction::Down, CEIL_SPEED),
+        CeilingKind::LowerToFloor => (
+            false,
+            Fixed(0),
+            floor_height,
+            Direction::Down,
+            CEILING_SPEED,
+        ),
         CeilingKind::RaiseToHighest => (
             false,
             find_highest_ceiling_surrounding(level, sector),
             Fixed(0),
             Direction::Up,
-            CEIL_SPEED,
+            CEILING_SPEED,
         ),
     };
     Ceiling {
@@ -204,12 +210,12 @@ pub fn stop_crushers(g: &mut Sim, tag: i32) -> bool {
 
 /// The ceilings that can be stopped and resumed.
 pub struct ActiveCeilings {
-    slots: [Option<SpecialRef>; MAXCEILINGS],
+    slots: [Option<SpecialRef>; MAX_CEILINGS],
 }
 impl ActiveCeilings {
     pub const fn new() -> Self {
         Self {
-            slots: [None; MAXCEILINGS],
+            slots: [None; MAX_CEILINGS],
         }
     }
     /// Takes `ceiling` into the first free slot, if there is one.

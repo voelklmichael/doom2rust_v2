@@ -16,9 +16,9 @@ pub const ANG180: Angle = Angle(0x80000000);
 pub const ANG270: Angle = Angle(0xc0000000);
 
 /// Fine angles in a full turn, as the sine table counts them.
-pub const FINEANGLES: i32 = 8192;
-pub const FINEMASK: i32 = FINEANGLES - 1;
-pub const ANGLETOFINESHIFT: i32 = 19;
+pub const FINE_ANGLES: i32 = 8192;
+pub const FINE_MASK: i32 = FINE_ANGLES - 1;
+pub const ANGLE_TO_FINE_SHIFT: i32 = 19;
 
 /// A number with 16 bits before and 16 after the binary point.
 #[derive(Copy, Clone, Default, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
@@ -175,7 +175,7 @@ pub struct Angle(pub u32);
 impl Angle {
     /// Its place in the fine sine table.
     pub const fn fine(self) -> usize {
-        (self.0 >> ANGLETOFINESHIFT) as usize
+        (self.0 >> ANGLE_TO_FINE_SHIFT) as usize
     }
     /// The same angle as an offset to the left (positive) or right (negative).
     pub const fn signed(self) -> i32 {

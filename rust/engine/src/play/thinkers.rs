@@ -4,10 +4,9 @@ use crate::play::ceilings::think_ceiling;
 use crate::play::doors::think_door;
 use crate::play::floors::think_floor;
 use crate::play::lights::{
-    Fireflicker, Glow, LightFlash, think_fire_flicker, think_glow, think_light_flash,
-    think_strobe_flash,
+    FireFlicker, Glow, LightFlash, think_fire_flicker, think_glow, think_light_flash, think_strobe,
 };
-use crate::play::mobj::mobj_thinker;
+use crate::play::mobj::think_mobj;
 use crate::play::platforms::think_platform;
 use crate::play::player_think::player_think;
 use crate::play::sim::{AsSim, Sim};
@@ -36,16 +35,16 @@ pub enum Thinker {
     Door(Box<Door>),
     Floor(Box<FloorMover>),
     Ceiling(Box<Ceiling>),
-    Plat(Box<Plat>),
-    FireFlicker(Box<Fireflicker>),
+    Platform(Box<Platform>),
+    FireFlicker(Box<FireFlicker>),
     LightFlash(Box<LightFlash>),
     Strobe(Box<Strobe>),
     Glow(Box<Glow>),
 }
 #[derive(Copy, Clone, PartialEq, Eq)]
-pub enum Sched {
+pub enum ThinkerState {
     Active,
-    /// In the list but not run (paused ceilings and plats).
+    /// In the list but not run (paused ceilings and platforms).
     Paused,
     /// Marked by `remove_special`; freed when `run_thinkers` reaches it.
     Removed,
@@ -58,7 +57,7 @@ pub struct ThinkerSlot {
     /// The number in the `SpecialRef` of a special, 0 for a mobj.
     serial: u64,
     pub kind: Thinker,
-    pub sched: Sched,
+    pub state: ThinkerState,
 }
 /// Special types that live in the thinker list.
 pub trait Special: Sized {
@@ -76,8 +75,8 @@ macro_rules! special {
 special!(Door, Door);
 special!(FloorMover, Floor);
 special!(Ceiling, Ceiling);
-special!(Plat, Plat);
-special!(Fireflicker, FireFlicker);
+special!(Platform, Platform);
+special!(FireFlicker, FireFlicker);
 special!(LightFlash, LightFlash);
 special!(Strobe, Strobe);
 special!(Glow, Glow);
@@ -107,8 +106,8 @@ macro_rules! special_access {
 special_access!(Door, Door, door_mut, door);
 special_access!(FloorMover, Floor, floor_mut, floor);
 special_access!(Ceiling, Ceiling, ceiling_mut, ceiling);
-special_access!(Plat, Plat, plat_mut, plat);
-special_access!(Fireflicker, FireFlicker, flicker_mut);
+special_access!(Platform, Platform, platform_mut, platform);
+special_access!(FireFlicker, FireFlicker, flicker_mut);
 special_access!(LightFlash, LightFlash, flash_mut);
 special_access!(Strobe, Strobe, strobe_mut);
 special_access!(Glow, Glow, glow_mut);
@@ -132,7 +131,7 @@ impl Thinkers {
         self.thinkers.push(ThinkerSlot {
             serial: 0,
             kind: Thinker::Mobj(mobj),
-            sched: Sched::Active,
+            state: ThinkerState::Active,
         });
         mobj
     }
@@ -142,26 +141,26 @@ impl Thinkers {
         self.thinkers.push(ThinkerSlot {
             serial: self.next_serial,
             kind: T::wrap(Box::new(special)),
-            sched: Sched::Active,
+            state: ThinkerState::Active,
         });
         SpecialRef(self.next_serial)
     }
     /// Marks a special for removal: it is freed when `run_thinkers` reaches it, never run again.
     pub fn remove_special(&mut self, r: SpecialRef) {
         if let Some(slot) = self.special(r) {
-            slot.sched = Sched::Removed;
+            slot.state = ThinkerState::Removed;
         }
     }
     /// Pauses a special or lets it go on; false if there is nothing to change.
     pub fn set_paused(&mut self, r: SpecialRef, pause: bool) -> bool {
         let (from, to) = if pause {
-            (Sched::Active, Sched::Paused)
+            (ThinkerState::Active, ThinkerState::Paused)
         } else {
-            (Sched::Paused, Sched::Active)
+            (ThinkerState::Paused, ThinkerState::Active)
         };
         match self.special(r) {
-            Some(slot) if slot.sched == from => {
-                slot.sched = to;
+            Some(slot) if slot.state == from => {
+                slot.state = to;
                 true
             }
             _ => false,
@@ -179,14 +178,14 @@ fn run_thinkers(g: &mut Sim) {
             if g.world[mobj].removed {
                 g.world.thinkers.thinkers[i - 1].kind = Thinker::None;
             } else {
-                mobj_thinker(g, mobj);
+                think_mobj(g, mobj);
             }
             continue;
         }
-        match slot.sched {
-            Sched::Active => {}
-            Sched::Paused => continue,
-            Sched::Removed => {
+        match slot.state {
+            ThinkerState::Active => {}
+            ThinkerState::Paused => continue,
+            ThinkerState::Removed => {
                 slot.kind = Thinker::None;
                 continue;
             }
@@ -197,10 +196,10 @@ fn run_thinkers(g: &mut Sim) {
             Thinker::Door(_) => think_door,
             Thinker::Floor(_) => think_floor,
             Thinker::Ceiling(_) => think_ceiling,
-            Thinker::Plat(_) => think_platform,
+            Thinker::Platform(_) => think_platform,
             Thinker::FireFlicker(_) => think_fire_flicker,
             Thinker::LightFlash(_) => think_light_flash,
-            Thinker::Strobe(_) => think_strobe_flash,
+            Thinker::Strobe(_) => think_strobe,
             Thinker::Glow(_) => think_glow,
         };
         think(g, special);
@@ -221,7 +220,7 @@ pub fn tick_play(g: &mut GameState) {
         return;
     }
     let mut g = g.sim();
-    for i in 0..MAXPLAYERS {
+    for i in 0..MAX_PLAYERS {
         if g.world.roster.in_game[i] {
             player_think(&mut g, PlayerRef(i));
         }

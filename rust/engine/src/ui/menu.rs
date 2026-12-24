@@ -1,14 +1,14 @@
 //! Main menu, load/save menus, options and message dialogs (C: m_menu.c).
 //!
 //! The menus are constant tables. [`MenuState`] has what changes; it returns a [`Request`] for what the rest
-//! of the game has to do, and [`menu_responder`] does it.
+//! of the game has to do, and [`respond_menu`] does it.
 use crate::game::GameState;
 use crate::game::controls::{
-    JOYBMENU, KEY_MENU_ABORT, KEY_MENU_ACTIVATE, KEY_MENU_BACK, KEY_MENU_CONFIRM,
-    KEY_MENU_DECSCREEN, KEY_MENU_DETAIL, KEY_MENU_DOWN, KEY_MENU_ENDGAME, KEY_MENU_FORWARD,
-    KEY_MENU_GAMMA, KEY_MENU_HELP, KEY_MENU_INCSCREEN, KEY_MENU_LEFT, KEY_MENU_LOAD,
-    KEY_MENU_MESSAGES, KEY_MENU_QLOAD, KEY_MENU_QSAVE, KEY_MENU_QUIT, KEY_MENU_RIGHT,
-    KEY_MENU_SAVE, KEY_MENU_SCREENSHOT, KEY_MENU_UP, KEY_MENU_VOLUME,
+    JOY_MENU, KEY_MENU_ABORT, KEY_MENU_ACTIVATE, KEY_MENU_BACK, KEY_MENU_CONFIRM, KEY_MENU_DETAIL,
+    KEY_MENU_DOWN, KEY_MENU_END_GAME, KEY_MENU_FORWARD, KEY_MENU_GAMMA, KEY_MENU_HELP,
+    KEY_MENU_LARGER_VIEW, KEY_MENU_LEFT, KEY_MENU_LOAD, KEY_MENU_MESSAGES, KEY_MENU_QUICK_LOAD,
+    KEY_MENU_QUICK_SAVE, KEY_MENU_QUIT, KEY_MENU_RIGHT, KEY_MENU_SAVE, KEY_MENU_SCREENSHOT,
+    KEY_MENU_SMALLER_VIEW, KEY_MENU_UP, KEY_MENU_VOLUME,
 };
 use crate::game::edition::Edition;
 use crate::game::exit::quit;
@@ -23,7 +23,7 @@ use crate::ui::canvas::Canvas;
 use crate::ui::menu_items::{
     Action, DEFAULT_SKILL_ITEM, ItemKind, LINE_HEIGHT, Menu, MenuId, Setting,
 };
-use crate::ui::quit_messages::{DOOM1_ENDMSG, DOOM2_ENDMSG};
+use crate::ui::quit_messages::{DOOM1_MESSAGES, DOOM2_MESSAGES};
 use crate::ui::text::Font;
 use crate::ui::title::start_title;
 use crate::wad::Wad;
@@ -127,7 +127,7 @@ struct Surroundings<'a> {
     /// A game is being played, not a demo.
     is_user_game: bool,
     in_level: bool,
-    demoplayback: bool,
+    is_demo: bool,
     gametic: i32,
     /// The keys for the size of the view zoom the automap or are typed into a message.
     size_keys_taken: bool,
@@ -431,7 +431,7 @@ impl MenuState {
     fn press(&mut self, action: Action, around: &mut Surroundings) -> Option<Request> {
         match action {
             Action::NewGame => {
-                if around.rules.netgame && !around.demoplayback {
+                if around.rules.netgame && !around.is_demo {
                     self.tell(
                         "you can't start a new game\nwhile in a network game.\n\npress a key.",
                     );
@@ -480,15 +480,15 @@ impl MenuState {
     }
 
     fn choose_episode(&mut self, episode: usize, around: &mut Surroundings) {
-        let gamemode = around.edition.mode;
-        if gamemode == GameMode::Shareware && episode != 1 {
+        let mode = around.edition.mode;
+        if mode == GameMode::Shareware && episode != 1 {
             self.tell(
                 "this is the shareware version of doom.\n\nyou need to order the entire trilogy.\n\npress a key.",
             );
             self.switch_to(MenuId::Help1);
             return;
         }
-        if gamemode == GameMode::Registered && episode > 3 {
+        if mode == GameMode::Registered && episode > 3 {
             around
                 .host
                 .eprint("M_Episode: 4th episode requires UltimateDOOM\n");
@@ -520,9 +520,9 @@ impl MenuState {
 
     fn ask_quit(&mut self, around: &Surroundings) {
         let goodbyes = if around.edition.mission.base() == GameMission::Doom {
-            &DOOM1_ENDMSG
+            &DOOM1_MESSAGES
         } else {
-            &DOOM2_ENDMSG
+            &DOOM2_MESSAGES
         };
         let goodbye = goodbyes[around.gametic as usize % goodbyes.len()];
         self.ask(
@@ -603,7 +603,7 @@ impl MenuState {
         if self.joystick_wait >= now {
             return None;
         }
-        let (key, wait) = if JOYBMENU.is_some_and(|button| buttons & 1 << button != 0) {
+        let (key, wait) = if JOY_MENU.is_some_and(|button| buttons & 1 << button != 0) {
             (KEY_MENU_ACTIVATE, 5)
         } else if buttons & 2 != 0 {
             (KEY_MENU_BACK, 5)
@@ -697,11 +697,15 @@ impl MenuState {
     fn shortcut(&mut self, key: u8, around: &mut Surroundings) -> Reaction {
         let mut request = None;
         match key {
-            KEY_MENU_DECSCREEN | KEY_MENU_INCSCREEN => {
+            KEY_MENU_SMALLER_VIEW | KEY_MENU_LARGER_VIEW => {
                 if around.size_keys_taken {
                     return Reaction::Ignored;
                 }
-                request = self.slide(Setting::ScreenSize, key == KEY_MENU_INCSCREEN, around.cues);
+                request = self.slide(
+                    Setting::ScreenSize,
+                    key == KEY_MENU_LARGER_VIEW,
+                    around.cues,
+                );
                 around.cues.start(Sfx::Stnmov);
             }
             KEY_MENU_HELP => {
@@ -734,11 +738,11 @@ impl MenuState {
                 request = Some(self.toggle_detail());
                 around.cues.start(Sfx::Swtchn);
             }
-            KEY_MENU_QSAVE => {
+            KEY_MENU_QUICK_SAVE => {
                 around.cues.start(Sfx::Swtchn);
                 self.quick_save(around);
             }
-            KEY_MENU_ENDGAME => {
+            KEY_MENU_END_GAME => {
                 around.cues.start(Sfx::Swtchn);
                 self.ask_end_game(around);
             }
@@ -746,7 +750,7 @@ impl MenuState {
                 request = Some(self.toggle_messages());
                 around.cues.start(Sfx::Swtchn);
             }
-            KEY_MENU_QLOAD => {
+            KEY_MENU_QUICK_LOAD => {
                 around.cues.start(Sfx::Swtchn);
                 self.quick_load(around);
             }
@@ -844,7 +848,10 @@ impl MenuState {
 
 /// Is it a key that can be on without being typed?
 fn is_lock_key(key: u8) -> bool {
-    matches!(key, KEY_PAUSE | KEY_CAPSLOCK | KEY_SCROLLLOCK | KEY_NUMLOCK)
+    matches!(
+        key,
+        KEY_PAUSE | KEY_CAPS_LOCK | KEY_SCROLL_LOCK | KEY_NUM_LOCK
+    )
 }
 
 /// Drawing.
@@ -926,10 +933,10 @@ impl MenuState {
 
 impl Message {
     fn draw(&self, canvas: &mut Canvas, font: &Font) {
-        let mut y = SCREENHEIGHT / 2 - font.text_height(canvas.wad, &self.text) / 2;
+        let mut y = SCREEN_HEIGHT / 2 - font.text_height(canvas.wad, &self.text) / 2;
         for line in self.text.split_terminator('\n') {
             let line = &line[..line.floor_char_boundary(MESSAGE_LENGTH)];
-            let x = SCREENWIDTH / 2 - font.text_width(canvas.wad, line) / 2;
+            let x = SCREEN_WIDTH / 2 - font.text_width(canvas.wad, line) / 2;
             font.draw(canvas, (x, y), TEXT_LINE_HEIGHT, line.bytes());
             y += font.line_height(canvas.wad);
         }
@@ -948,7 +955,7 @@ fn draw_slider(canvas: &mut Canvas, x: i32, y: i32, max: i32, value: i32) {
 }
 
 /// Lets the menu react to an event; false if it has no use for it.
-pub fn menu_responder(g: &mut GameState, event: &Event) -> bool {
+pub fn respond_menu(g: &mut GameState, event: &Event) -> bool {
     if g.config.test_controls {
         let quits = matches!(
             *event,
@@ -970,8 +977,8 @@ pub fn menu_responder(g: &mut GameState, event: &Event) -> bool {
         edition: &g.edition,
         is_devparm: g.config.is_devparm,
         is_user_game: g.flow.is_user_game,
-        in_level: g.flow.state == GameStateKind::Level,
-        demoplayback: g.demo.is_playing(),
+        in_level: g.flow.state == Showing::Level,
+        is_demo: g.demo.is_playing(),
         gametic: g.world.gametic,
         size_keys_taken: g.ui.automap.is_active() || g.ui.hud.is_chatting(),
         font: &g.ui.font,
@@ -1088,6 +1095,6 @@ const QUIT_SOUNDS_COMMERCIAL: [Sfx; 8] = [
     Sfx::Sgtatk,
 ];
 
-const KEY_CAPSLOCK: u8 = 0x80 + 0x3a;
-const KEY_NUMLOCK: u8 = 0x80 + 0x45;
-const KEY_SCROLLLOCK: u8 = 0x80 + 0x46;
+const KEY_CAPS_LOCK: u8 = 0x80 + 0x3a;
+const KEY_NUM_LOCK: u8 = 0x80 + 0x45;
+const KEY_SCROLL_LOCK: u8 = 0x80 + 0x46;

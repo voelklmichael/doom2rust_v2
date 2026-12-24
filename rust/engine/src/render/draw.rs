@@ -1,7 +1,7 @@
 //! Drawing columns and spans of pixels into the view, and the border around it (C: r_draw.c).
 use crate::game::GameState;
 use crate::prelude::*;
-use crate::prelude::{FRACBITS, Fixed, GameMode, SCREENHEIGHT, SCREENWIDTH};
+use crate::prelude::{FRACBITS, Fixed, GameMode, SCREEN_HEIGHT, SCREEN_WIDTH};
 use crate::render::assets::Texture;
 use crate::render::scene::Scene;
 use crate::ui::canvas::Canvas;
@@ -111,7 +111,7 @@ impl Scene<'_> {
             return;
         }
         let x = column.x << self.view.window.detail_shift;
-        if x < 0 || x + low_detail as i32 >= SCREENWIDTH || top < 0 || bottom >= SCREENHEIGHT {
+        if x < 0 || x + low_detail as i32 >= SCREEN_WIDTH || top < 0 || bottom >= SCREEN_HEIGHT {
             let kind = if is_fuzz { "Fuzz" } else { "" };
             panic!("R_Draw{kind}Column: {top} to {bottom} at {x}");
         }
@@ -127,7 +127,7 @@ impl Scene<'_> {
             row as usize
         };
         let rows = self.video[first..]
-            .chunks_mut(SCREENWIDTH as usize)
+            .chunks_mut(SCREEN_WIDTH as usize)
             .take(count);
         match column.style {
             ColumnStyle::Lit(light) => {
@@ -159,9 +159,9 @@ impl Scene<'_> {
         let colormap = Light::FUZZ.colormap(&self.assets.colormaps);
         let next = &mut self.view.fuzz;
         for row in 0..rows {
-            let left = first + row * SCREENWIDTH as usize;
+            let left = first + row * SCREEN_WIDTH as usize;
             for at in left..left + width {
-                let behind = at.wrapping_add_signed(FUZZ_ROWS[*next] * SCREENWIDTH as isize);
+                let behind = at.wrapping_add_signed(FUZZ_ROWS[*next] * SCREEN_WIDTH as isize);
                 self.video[at] = colormap[self.video[behind] as usize];
             }
             *next = (*next + 1) % FUZZ_ROWS.len();
@@ -230,7 +230,7 @@ pub fn fill_back_screen(g: &mut GameState) {
     let window = &g.renderer.window;
     let border = &mut g.renderer.border.0;
     border.clear();
-    if window.width == SCREENWIDTH {
+    if window.width == SCREEN_WIDTH {
         return;
     }
     let name = if g.edition.mode == GameMode::Commercial {
@@ -240,7 +240,7 @@ pub fn fill_back_screen(g: &mut GameState) {
     };
     let flat = &g.wad.lumps[g.wad.expect(name)].data;
     for y in 0..ST_Y {
-        for x in 0..SCREENWIDTH {
+        for x in 0..SCREEN_WIDTH {
             let at = (y % 64 * 64 + x % 64) as usize;
             border.push(flat.get(at).copied().unwrap_or(0));
         }
@@ -268,7 +268,7 @@ pub fn fill_back_screen(g: &mut GameState) {
 /// Shows the border on the screen, everywhere around the view.
 pub fn draw_view_border(g: &mut GameState) {
     let window = &g.renderer.window;
-    if window.width == SCREENWIDTH {
+    if window.width == SCREEN_WIDTH {
         return;
     }
     let mut shown = 0;
@@ -277,7 +277,7 @@ pub fn draw_view_border(g: &mut GameState) {
         g.renderer.border.show(&mut g.video.pixels, shown..left);
         shown = left + window.width as usize;
     }
-    let end = (ST_Y * SCREENWIDTH) as usize;
+    let end = (ST_Y * SCREEN_WIDTH) as usize;
     g.renderer.border.show(&mut g.video.pixels, shown..end);
 }
 
