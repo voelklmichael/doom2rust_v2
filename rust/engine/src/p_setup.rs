@@ -325,7 +325,7 @@ fn load_things(g: &mut GameState, map: usize) -> Result<(), DoomError> {
             options: r.int(8),
         };
         // Doom 1 (non-commercial): Doom 2 only monsters are not spawned, and loading stops there.
-        if g.doomstat.gamemode != GameMode::Commercial
+        if g.edition.mode != GameMode::Commercial
             && matches!(thing.kind, 64..=69 | 71 | 84 | 88 | 89)
         {
             break;
@@ -347,13 +347,12 @@ pub fn setup_level(g: &mut GameState) -> Result<(), DoomError> {
         player.secretcount = 0;
     }
     roster.players[g.rules.consoleplayer].viewz = Fixed(1);
-    g.cues
-        .level_music(music_of_level(&g.rules, g.doomstat.gamemode));
+    g.cues.level_music(music_of_level(&g.rules, g.edition.mode));
     g.world.thinkers.clear();
     g.world.thinkers.leveltime = 0;
 
     let (episode, map) = (g.rules.gameepisode, g.rules.gamemap);
-    let name = if g.doomstat.gamemode == GameMode::Commercial {
+    let name = if g.edition.mode == GameMode::Commercial {
         ::alloc::format!("map{map:02}")
     } else {
         ::alloc::format!("E{episode}M{map}")
@@ -380,7 +379,7 @@ pub fn setup_level(g: &mut GameState) -> Result<(), DoomError> {
 }
 
 pub fn p_init(g: &mut GameState) -> Result<(), DoomError> {
-    g.world.switches.load(&g.assets, g.doomstat.gamemode)?;
+    g.world.switches.load(&g.assets, g.edition.mode)?;
     g.world.specials.load_anims(&g.assets, &g.w_wad)?;
     Ok(())
 }

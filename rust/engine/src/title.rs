@@ -73,18 +73,18 @@ pub fn change_part(g: &mut GameState) {
     g.requests.action = None;
 
     let has_fourth_demo = matches!(
-        g.doomstat.gameversion,
+        g.edition.version,
         GameVersion::Ultimate | GameVersion::Final
     );
     let count = if has_fourth_demo { 7 } else { 6 };
     let number = g.title.part.map_or(0, |last| (last + 1) % count);
     g.title.part = Some(number);
-    let (picture, tics) = match part(number, g.doomstat.gamemode) {
+    let (picture, tics) = match part(number, g.edition.mode) {
         Part::Demo(lump) => return g.requests.play_demo(lump),
         Part::Picture(picture, tics) => (picture, tics),
     };
     if picture == "TITLEPIC" {
-        let is_doom2 = g.doomstat.gamemode == GameMode::Commercial;
+        let is_doom2 = g.edition.mode == GameMode::Commercial;
         let music = if is_doom2 {
             Music::Dm2ttl
         } else {
@@ -94,7 +94,7 @@ pub fn change_part(g: &mut GameState) {
     }
     g.title.tics = tics;
     g.g_game.gamestate = GameStateKind::Demoscreen;
-    let is_missing = g.d_main.bfgedition && g.w_wad.check_num_for_name(picture).is_none();
+    let is_missing = g.edition.is_bfg && g.w_wad.check_num_for_name(picture).is_none();
     g.title.picture = if is_missing { "INTERPIC" } else { picture };
 }
 

@@ -49,8 +49,8 @@ fn turns_in_steps(g: &GameState) -> bool {
 /// Joins a net game, if there is one.
 pub fn connect_net_game(g: &mut GameState) {
     let data = ConnectData {
-        gamemode: g.doomstat.gamemode,
-        gamemission: g.doomstat.gamemission,
+        gamemode: g.edition.mode,
+        gamemission: g.edition.mission,
         lowres_turn: turns_in_steps(g),
         max_players: MAXPLAYERS,
         is_freedoom: g.w_wad.check_num_for_name("FREEDOOM").is_some(),
@@ -75,7 +75,7 @@ pub fn check_net_game(g: &mut GameState) {
         episode: g.d_main.startepisode,
         map: g.d_main.startmap,
         loadgame: g.d_main.startloadgame,
-        gameversion: g.doomstat.gameversion,
+        gameversion: g.edition.version,
         no_monsters: g.rules.no_monsters,
         fast_monsters: g.rules.fast_option,
         respawn_monsters: g.rules.respawn_option,

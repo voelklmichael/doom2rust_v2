@@ -1,5 +1,5 @@
 //! What is held down on the keyboard, the mouse and the joystick, and the commands made from it.
-use crate::doomstat::DoomstatState;
+use crate::edition::Edition;
 use crate::game::GameState;
 use crate::m_controls::*;
 use crate::roster::RosterState;
@@ -318,11 +318,11 @@ impl InputState {
     }
 }
 
-fn is_selectable(player: &Player, doomstat: &DoomstatState, weapon: WeaponType) -> bool {
+fn is_selectable(player: &Player, edition: &Edition, weapon: WeaponType) -> bool {
     let is_in_game = match weapon {
-        WeaponType::Supershotgun => doomstat.gamemission.base() != GameMission::Doom,
+        WeaponType::Supershotgun => edition.mission.base() != GameMission::Doom,
         WeaponType::Plasma | WeaponType::Bfg => {
-            doomstat.gamemission != GameMission::Doom || doomstat.gamemode != GameMode::Shareware
+            edition.mission != GameMission::Doom || edition.mode != GameMode::Shareware
         }
         // The key for the fist selects the chainsaw, except for a berserk player.
         WeaponType::Fist => {
@@ -337,7 +337,7 @@ fn is_selectable(player: &Player, doomstat: &DoomstatState, weapon: WeaponType) 
 fn changed_weapon(
     roster: &RosterState,
     rules: &GameRules,
-    doomstat: &DoomstatState,
+    edition: &Edition,
     change: WeaponChange,
 ) -> WeaponType {
     let player = &roster.players[rules.consoleplayer];
@@ -352,7 +352,7 @@ fn changed_weapon(
             WeaponChange::Next => WEAPON_ORDER[(start + distance) % count],
             WeaponChange::Previous => WEAPON_ORDER[(start + count - distance) % count],
         })
-        .find(|&(weapon, _)| is_selectable(player, doomstat, weapon))
+        .find(|&(weapon, _)| is_selectable(player, edition, weapon))
         .unwrap_or(WEAPON_ORDER[start]);
     key
 }
@@ -371,7 +371,7 @@ pub fn build_ticcmd(g: &mut GameState, maketic: i32) -> Ticcmd {
     let change = g.input.weapon_change.take();
     let weapon = match change {
         Some(change) if g.g_game.gamestate == GameStateKind::Level => {
-            Some(changed_weapon(&g.world.roster, &g.rules, &g.doomstat, change) as u8)
+            Some(changed_weapon(&g.world.roster, &g.rules, &g.edition, change) as u8)
         }
         _ => g.input.weapon_key(),
     };

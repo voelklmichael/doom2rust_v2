@@ -576,7 +576,6 @@ pub enum GameMode {
     Registered = 1,
     Commercial = 2,
     Retail = 3,
-    Indetermined = 4,
 }
 pub const BT_WEAPONSHIFT: u8 = 3;
 pub const BT_CHANGE: u8 = 4;
@@ -587,7 +586,6 @@ pub const BACKUPTICS: i32 = 128;
 pub const TICRATE: i32 = 35;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum GameVersion {
-    Doom1_2 = 0,
     Doom1_666 = 1,
     Doom1_7 = 2,
     Doom1_8 = 3,

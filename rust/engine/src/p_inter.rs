@@ -163,7 +163,7 @@ fn pick_up_health_or_armor(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) ->
             set_health(world, player, health);
             ("Supercharge!", Sfx::Getpow)
         }
-        SpriteNum::Mega if g.doomstat.gamemode == GameMode::Commercial => {
+        SpriteNum::Mega if g.edition.mode == GameMode::Commercial => {
             p.give_armor(BLUE_ARMOR);
             set_health(world, player, MEGASPHERE_HEALTH);
             ("MegaSphere!", Sfx::Getpow)
@@ -399,7 +399,7 @@ fn kill_mobj(g: &mut Sim, source: Option<MobjRef>, target: MobjRef) {
     let (x, y) = (thing.x, thing.y);
 
     let item = match victim.kind {
-        _ if g.doomstat.gameversion == GameVersion::Chex => return,
+        _ if g.edition.version == GameVersion::Chex => return,
         MobjKind::Wolfss | MobjKind::Possessed => MobjKind::Clip,
         MobjKind::Shotguy => MobjKind::Shotgun,
         MobjKind::Chainguy => MobjKind::Chaingun,

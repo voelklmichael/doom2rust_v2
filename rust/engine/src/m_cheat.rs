@@ -1,5 +1,5 @@
 //! Cheat codes (C: m_cheat.c, st_stuff.c).
-use crate::doomstat::DoomstatState;
+use crate::edition::Edition;
 use crate::game::GameState;
 use crate::p_inter::give_power;
 use crate::prelude::*;
@@ -144,7 +144,7 @@ pub fn type_cheat(g: &mut GameState, typed: u8) {
         return;
     }
     let nightmare = g.rules.gameskill == Skill::Nightmare;
-    let doom2 = g.doomstat.gamemission.base() != GameMission::Doom;
+    let doom2 = g.edition.mission.base() != GameMission::Doom;
     let Some((effect, parameter)) = g.ui.cheats.check(typed, nightmare, doom2) else {
         return;
     };
@@ -172,7 +172,7 @@ pub fn type_cheat(g: &mut GameState, typed: u8) {
             player.cards.fill(true);
             "Very Happy Ammo Added"
         }
-        Effect::Music => match chosen_music(parameter, &g.doomstat) {
+        Effect::Music => match chosen_music(parameter, &g.edition) {
             Some(music) => {
                 g.cues.music(music, true);
                 "Music Change"
@@ -211,7 +211,7 @@ pub fn type_cheat(g: &mut GameState, typed: u8) {
             return;
         }
         Effect::Level => {
-            let Some((episode, map)) = chosen_level(parameter, &g.doomstat) else {
+            let Some((episode, map)) = chosen_level(parameter, &g.edition) else {
                 return;
             };
             let skill = g.rules.gameskill;
@@ -234,10 +234,10 @@ fn give_weapons(player: &mut Player) {
 ///
 /// They count from 0 in Doom II, and are an episode and a map in Doom; but versions before Ultimate Doom
 /// take them for a number in Doom II as well.
-fn chosen_music([tens, ones]: [u8; 2], doomstat: &DoomstatState) -> Option<Music> {
+fn chosen_music([tens, ones]: [u8; 2], edition: &Edition) -> Option<Music> {
     let digit = |character: u8, first: u8| character as i32 - first as i32;
-    let doom2 = doomstat.gamemode == GameMode::Commercial;
-    let (first, number, last) = if doom2 || doomstat.gameversion < GameVersion::Ultimate {
+    let doom2 = edition.mode == GameMode::Commercial;
+    let (first, number, last) = if doom2 || edition.version < GameVersion::Ultimate {
         let number = digit(tens, b'0') * 10 + digit(ones, b'0') - 1;
         (Music::Runnin, number, 34)
     } else {
@@ -252,22 +252,21 @@ fn chosen_music([tens, ones]: [u8; 2], doomstat: &DoomstatState) -> Option<Music
 }
 
 /// The episode and the map for the two digits of "idclev", if the game has them.
-fn chosen_level([tens, ones]: [u8; 2], doomstat: &DoomstatState) -> Option<(usize, usize)> {
+fn chosen_level([tens, ones]: [u8; 2], edition: &Edition) -> Option<(usize, usize)> {
     let digit = |character: u8| character as i32 - b'0' as i32;
-    let (mut episode, map) = if doomstat.gamemode == GameMode::Commercial {
+    let (mut episode, map) = if edition.mode == GameMode::Commercial {
         (1, digit(tens) * 10 + digit(ones))
     } else {
         (digit(tens), digit(ones))
     };
-    if doomstat.gameversion == GameVersion::Chex {
+    if edition.version == GameVersion::Chex {
         episode = 1;
     }
-    let (last_episode, last_map) = match doomstat.gamemode {
+    let (last_episode, last_map) = match edition.mode {
         GameMode::Shareware => (1, 9),
         GameMode::Registered => (3, 9),
         GameMode::Retail => (4, 9),
         GameMode::Commercial => (1, 40),
-        GameMode::Indetermined => (i32::MAX, i32::MAX),
     };
     let exists = (1..=last_episode).contains(&episode) && (1..=last_map).contains(&map);
     exists.then_some((episode as usize, map as usize))

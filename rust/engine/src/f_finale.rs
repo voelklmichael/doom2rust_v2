@@ -316,7 +316,7 @@ pub fn start_finale(g: &mut GameState) {
     g.g_game.gamestate = GameStateKind::Finale;
     g.g_game.viewactive = false;
     g.ui.automap.hide();
-    let mission = g.doomstat.gamemission.base();
+    let mission = g.edition.mission.base();
     let doom = mission == GameMission::Doom;
     g.cues
         .music(if doom { Music::Victor } else { Music::ReadM }, true);
@@ -325,7 +325,7 @@ pub fn start_finale(g: &mut GameState) {
     g.ui.finale = Some(Finale {
         episode,
         map,
-        gamemode: g.doomstat.gamemode,
+        gamemode: g.edition.mode,
         text,
         flat,
         stage: Stage::Text,

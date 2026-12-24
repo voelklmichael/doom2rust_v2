@@ -1,5 +1,5 @@
 //! Status bar: numbers, icons, the face and the palette (C: st_stuff.c).
-use crate::doomstat::DoomstatState;
+use crate::edition::Edition;
 use crate::game::GameState;
 use crate::i_video::VideoState;
 use crate::prelude::*;
@@ -371,11 +371,11 @@ impl StatusBar {
     fn update_palette(
         &mut self,
         player: &Player,
-        doomstat: &DoomstatState,
+        edition: &Edition,
         wad: &Wad,
         video: &mut VideoState,
     ) {
-        let palette = palette_for(player, doomstat.gameversion == GameVersion::Chex);
+        let palette = palette_for(player, edition.version == GameVersion::Chex);
         if self.palette != Some(palette) {
             self.palette = Some(palette);
             let palettes = wad.lump_data(wad.get_num_for_name("PLAYPAL"));
@@ -427,7 +427,7 @@ fn palette_for(player: &Player, chex: bool) -> usize {
 pub fn draw_status_bar(g: &mut GameState, fullscreen: bool, refresh: bool) {
     let bar = &mut g.ui.status_bar;
     let player = &g.world.roster.players[g.rules.consoleplayer];
-    bar.update_palette(player, &g.doomstat, &g.w_wad, &mut g.i_video);
+    bar.update_palette(player, &g.edition, &g.w_wad, &mut g.i_video);
     let refresh = core::mem::take(&mut bar.needs_redraw) || refresh;
     if fullscreen && !g.ui.automap.is_active() {
         return;

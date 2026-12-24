@@ -256,7 +256,7 @@ fn z_movement(g: &mut Sim, mo: MobjRef) {
     let thing = &mut g.world[mo];
     if thing.z <= thing.floorz {
         // older versions turn a skull around only after the floor has stopped it
-        let bounces_first = g.doomstat.gameversion >= GameVersion::Ultimate;
+        let bounces_first = g.edition.version >= GameVersion::Ultimate;
         if bounces_first && thing.has(MobjFlags::SKULLFLY) {
             thing.bounce();
         }

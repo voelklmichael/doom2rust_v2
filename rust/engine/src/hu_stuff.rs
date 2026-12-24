@@ -1,5 +1,5 @@
 //! Heads-up display: messages, chat and level title (C: hu_stuff.c).
-use crate::doomstat::DoomstatState;
+use crate::edition::Edition;
 use crate::game::GameState;
 use crate::hu_lib::{Font, TextLine, ToggledLine, erase_rows};
 use crate::m_controls::{KEY_MESSAGE_REFRESH, KEY_MULTI_MSG};
@@ -310,16 +310,16 @@ pub fn erase_hud(g: &mut GameState) {
 
 pub fn start_hud(g: &mut GameState) {
     let line_height = g.ui.font.line_height(&g.w_wad);
-    let title = level_title(&g.rules, &g.doomstat);
+    let title = level_title(&g.rules, &g.edition);
     g.ui.hud.start(title, line_height);
 }
 
-fn level_title(rules: &GameRules, doomstat: &DoomstatState) -> &'static str {
+fn level_title(rules: &GameRules, edition: &Edition) -> &'static str {
     let map = rules.gamemap - 1;
-    if doomstat.gameversion == GameVersion::Chex {
+    if edition.version == GameVersion::Chex {
         return TITLES[map];
     }
-    match doomstat.gamemission.base() {
+    match edition.mission.base() {
         GameMission::Doom => TITLES[(rules.gameepisode - 1) * 9 + map],
         GameMission::Doom2 => COMMERCIAL_TITLES[map],
         GameMission::PackPlut => COMMERCIAL_TITLES[32 + map],
