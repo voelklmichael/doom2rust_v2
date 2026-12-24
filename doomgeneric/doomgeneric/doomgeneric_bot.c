@@ -640,6 +640,15 @@ static int use_blocked(line_t *l, double x0, double y0, double x1, double y1)
     }
     return 0;
 }
+// a shut door that only a switch elsewhere opens (or a wall that moves) lies between the point and the line
+static int shut_between(double x, double y, double nx, double ny, double off)
+{
+    for (double d = 2; d < off; d += 4) {
+        sector_t *s = R_PointInSubsector((fixed_t)((x - nx * d) * FRACUNIT), (fixed_t)((y - ny * d) * FRACUNIT))->sector;
+        if (FI(s->ceilingheight - s->floorheight) < 56 && door_key[s - sectors] < 0) return 1;
+    }
+    return 0;
+}
 static int stand_cell_for_line(line_t *l, double *fx, double *fy)
 {
     double ax = FI(l->v1->x), ay = FI(l->v1->y), bx = FI(l->v2->x), by = FI(l->v2->y);
@@ -656,7 +665,7 @@ static int stand_cell_for_line(line_t *l, double *fx, double *fy)
                 int cx = (int)((px - gx0 + CS / 2) / CS), cy = (int)((py - gy0 + CS / 2) / CS);
                 if (cx < 0 || cy < 0 || cx >= gw || cy >= gh) continue;
                 int c = IDX(cx, cy);
-                if (okc[c] && dist[c] < bd && !(fast_mode() && !walk_line(l->special) && use_blocked(l, gx0 + cx * CS, gy0 + cy * CS, mx, my))) { bd = dist[c]; best = c; }
+                if (okc[c] && dist[c] < bd && !(nocheat() && walk_line(l->special) && shut_between(gx0 + cx * CS, gy0 + cy * CS, sx, sy, off)) && !(fast_mode() && !walk_line(l->special) && use_blocked(l, gx0 + cx * CS, gy0 + cy * CS, mx, my))) { bd = dist[c]; best = c; }
             }
     }
     *fx = mx; *fy = my;
