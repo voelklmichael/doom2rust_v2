@@ -34,197 +34,202 @@ pub fn refresh_background(g: &mut Overlay) {
         );
     }
 }
+fn toggle_god_mode(g: &mut GameState) {
+    g.world.roster.players[g.ui.status_bar.plyr].cheats ^= CheatFlags::GODMODE;
+    if g.world.roster.players[g.ui.status_bar.plyr]
+        .cheats
+        .intersects(CheatFlags::GODMODE)
+    {
+        if !g.world.roster.players[g.ui.status_bar.plyr]
+            .mo
+            .ptr(&g.world.thinkers)
+            .is_null()
+        {
+            g.world
+                .thinkers
+                .mobj_mut(g.world.roster.players[g.ui.status_bar.plyr].mo)
+                .health = 100;
+        }
+        g.world.roster.players[g.ui.status_bar.plyr].health = DEH_GOD_MODE_HEALTH;
+        g.world.roster.players[g.ui.status_bar.plyr].message = Some("Degreelessness Mode On");
+    } else {
+        g.world.roster.players[g.ui.status_bar.plyr].message = Some("Degreelessness Mode Off");
+    }
+}
+
+/// IDFA and IDKFA: all weapons and ammo, and armor.
+fn give_arsenal(g: &mut GameState, armorpoints: i32, armortype: i32) {
+    let player = &mut g.world.roster.players[g.ui.status_bar.plyr];
+    player.armorpoints = armorpoints;
+    player.armortype = armortype;
+    player.weaponowned.fill(true);
+    player.ammo = player.maxammo;
+}
+
+fn change_music_cheat(g: &mut GameState) {
+    let mut buf: [u8; 3] = [0; 3];
+    let musnum: usize;
+    g.world.roster.players[g.ui.status_bar.plyr].message = Some("Music Change");
+    g.ui.status_bar.cheat_mus.get_param(&mut buf);
+    if g.doomstat.gamemode == GameMode::Commercial || g.doomstat.gameversion < GameVersion::Ultimate
+    {
+        let number = (buf[0] as i32 - '0' as i32) * 10 + buf[1] as i32 - '0' as i32;
+        // other characters give numbers that wrap to an invalid track
+        musnum = MUS_RUNNIN.wrapping_add((number - 1) as usize);
+        if number > 35 {
+            g.world.roster.players[g.ui.status_bar.plyr].message = Some("IMPOSSIBLE SELECTION");
+        } else {
+            change_music(g, musnum, true);
+        }
+    } else {
+        let number = (buf[0] as i32 - '1' as i32) * 9 + buf[1] as i32 - '1' as i32;
+        musnum = MUS_E1M1.wrapping_add(number as usize);
+        if number > 31 {
+            g.world.roster.players[g.ui.status_bar.plyr].message = Some("IMPOSSIBLE SELECTION");
+        } else {
+            change_music(g, musnum, true);
+        }
+    }
+}
+
+fn toggle_noclip(g: &mut GameState) {
+    g.world.roster.players[g.ui.status_bar.plyr].cheats ^= CheatFlags::NOCLIP;
+    if g.world.roster.players[g.ui.status_bar.plyr]
+        .cheats
+        .intersects(CheatFlags::NOCLIP)
+    {
+        g.world.roster.players[g.ui.status_bar.plyr].message = Some("No Clipping Mode ON");
+    } else {
+        g.world.roster.players[g.ui.status_bar.plyr].message = Some("No Clipping Mode OFF");
+    }
+}
+
+fn power_cheats(g: &mut GameState, typed: u8) {
+    const POWERS: [PowerType; 6] = [
+        PowerType::Invulnerability,
+        PowerType::Strength,
+        PowerType::Invisibility,
+        PowerType::Ironfeet,
+        PowerType::Allmap,
+        PowerType::Infrared,
+    ];
+    for (i, &power) in POWERS.iter().enumerate() {
+        if g.ui.status_bar.cheat_powerup[i].check(typed) {
+            if g.world.roster.players[g.ui.status_bar.plyr].powers[power] == 0 {
+                let player = PlayerRef::from_index(g.ui.status_bar.plyr);
+                give_power(&mut g.sim(), player, power);
+            } else if power != PowerType::Strength {
+                g.world.roster.players[g.ui.status_bar.plyr].powers[power] = 1;
+            } else {
+                g.world.roster.players[g.ui.status_bar.plyr].powers[power] = 0;
+            }
+            g.world.roster.players[g.ui.status_bar.plyr].message = Some("Power-up Toggled");
+        }
+    }
+}
+
+/// The cheats that are off in net games and on nightmare.
+fn cheat_codes(g: &mut GameState, typed: u8) {
+    let mission = match g.doomstat.gamemission {
+        GameMission::PackChex => GameMission::Doom,
+        GameMission::PackHacx => GameMission::Doom2,
+        mission => mission,
+    };
+    let doom = mission == GameMission::Doom;
+    if g.ui.status_bar.cheat_god.check(typed) {
+        toggle_god_mode(g);
+    } else if g.ui.status_bar.cheat_ammonokey.check(typed) {
+        give_arsenal(g, DEH_IDFA_ARMOR, DEH_IDFA_ARMOR_CLASS);
+        g.world.roster.players[g.ui.status_bar.plyr].message = Some("Ammo (no keys) Added");
+    } else if g.ui.status_bar.cheat_ammo.check(typed) {
+        give_arsenal(g, DEH_IDKFA_ARMOR, DEH_IDKFA_ARMOR_CLASS);
+        let player = &mut g.world.roster.players[g.ui.status_bar.plyr];
+        player.cards.fill(true);
+        player.message = Some("Very Happy Ammo Added");
+    } else if g.ui.status_bar.cheat_mus.check(typed) {
+        change_music_cheat(g);
+    } else if doom && g.ui.status_bar.cheat_noclip.check(typed)
+        || !doom && g.ui.status_bar.cheat_commercial_noclip.check(typed)
+    {
+        toggle_noclip(g);
+    }
+    power_cheats(g, typed);
+    if g.ui.status_bar.cheat_powerup[6_usize].check(typed) {
+        g.world.roster.players[g.ui.status_bar.plyr].message =
+            Some("inVuln, Str, Inviso, Rad, Allmap, or Lite-amp");
+    } else if g.ui.status_bar.cheat_choppers.check(typed) {
+        g.world.roster.players[g.ui.status_bar.plyr].weaponowned[WeaponType::Chainsaw] = true;
+        g.world.roster.players[g.ui.status_bar.plyr].powers[PowerType::Invulnerability] = 1;
+        g.world.roster.players[g.ui.status_bar.plyr].message = Some("... doesn't suck - GM");
+    } else if g.ui.status_bar.cheat_mypos.check(typed) {
+        let buf_0 = ::alloc::format!(
+            "ang=0x{:x};x,y=(0x{:x},0x{:x})",
+            g.world
+                .thinkers
+                .mobj(g.world.roster.players[g.rules.consoleplayer].mo)
+                .angle
+                .0,
+            g.world
+                .thinkers
+                .mobj(g.world.roster.players[g.rules.consoleplayer].mo)
+                .x,
+            g.world
+                .thinkers
+                .mobj(g.world.roster.players[g.rules.consoleplayer].mo)
+                .y
+        );
+        g.world.roster.players[g.ui.status_bar.plyr].message = Some(crate::cstr::intern(g, &buf_0));
+    }
+}
+
+/// IDCLEV.
+fn warp_cheat(g: &mut GameState) {
+    let mut buf_1: [u8; 3] = [0; 3];
+    let mut epsd: i32;
+    let map: i32;
+    g.ui.status_bar.cheat_clev.get_param(&mut buf_1);
+    if g.doomstat.gamemode == GameMode::Commercial {
+        epsd = 1;
+        map = (buf_1[0_usize] as i32 - '0' as i32) * 10 + buf_1[1_usize] as i32 - '0' as i32;
+    } else {
+        epsd = buf_1[0_usize] as i32 - '0' as i32;
+        map = buf_1[1_usize] as i32 - '0' as i32;
+    }
+    if g.doomstat.gameversion == GameVersion::Chex {
+        epsd = 1;
+    }
+    if epsd < 1 {
+        return;
+    }
+    if map < 1 {
+        return;
+    }
+    if g.doomstat.gamemode == GameMode::Retail && (epsd > 4 || map > 9) {
+        return;
+    }
+    if g.doomstat.gamemode == GameMode::Registered && (epsd > 3 || map > 9) {
+        return;
+    }
+    if g.doomstat.gamemode == GameMode::Shareware && (epsd > 1 || map > 9) {
+        return;
+    }
+    if g.doomstat.gamemode == GameMode::Commercial && (epsd > 1 || map > 40) {
+        return;
+    }
+    g.world.roster.players[g.ui.status_bar.plyr].message = Some("Changing Level...");
+    defered_init_new(g, g.rules.gameskill, epsd as usize, map as usize);
+}
+
 pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
-    let _i: i32;
     if *ev == Event::AutomapEntered {
         g.ui.status_bar.st_gamestate = StStateenum::AutomapState;
         g.ui.status_bar.st_firsttime = true;
     } else if let Event::KeyDown { typed, .. } = *ev {
         if !g.rules.netgame && g.rules.gameskill != Skill::Nightmare {
-            if g.ui.status_bar.cheat_god.check(typed) {
-                g.world.roster.players[g.ui.status_bar.plyr].cheats ^= CheatFlags::GODMODE;
-                if g.world.roster.players[g.ui.status_bar.plyr]
-                    .cheats
-                    .intersects(CheatFlags::GODMODE)
-                {
-                    if !g.world.roster.players[g.ui.status_bar.plyr]
-                        .mo
-                        .ptr(&g.world.thinkers)
-                        .is_null()
-                    {
-                        g.world
-                            .thinkers
-                            .mobj_mut(g.world.roster.players[g.ui.status_bar.plyr].mo)
-                            .health = 100;
-                    }
-                    g.world.roster.players[g.ui.status_bar.plyr].health = DEH_GOD_MODE_HEALTH;
-                    g.world.roster.players[g.ui.status_bar.plyr].message =
-                        Some("Degreelessness Mode On");
-                } else {
-                    g.world.roster.players[g.ui.status_bar.plyr].message =
-                        Some("Degreelessness Mode Off");
-                }
-            } else if g.ui.status_bar.cheat_ammonokey.check(typed) {
-                g.world.roster.players[g.ui.status_bar.plyr].armorpoints = DEH_IDFA_ARMOR;
-                g.world.roster.players[g.ui.status_bar.plyr].armortype = DEH_IDFA_ARMOR_CLASS;
-                let player = &mut g.world.roster.players[g.ui.status_bar.plyr];
-                player.weaponowned.fill(true);
-                player.ammo = player.maxammo;
-                g.world.roster.players[g.ui.status_bar.plyr].message = Some("Ammo (no keys) Added");
-            } else if g.ui.status_bar.cheat_ammo.check(typed) {
-                g.world.roster.players[g.ui.status_bar.plyr].armorpoints = DEH_IDKFA_ARMOR;
-                g.world.roster.players[g.ui.status_bar.plyr].armortype = DEH_IDKFA_ARMOR_CLASS;
-                let player = &mut g.world.roster.players[g.ui.status_bar.plyr];
-                player.weaponowned.fill(true);
-                player.ammo = player.maxammo;
-                g.world.roster.players[g.ui.status_bar.plyr]
-                    .cards
-                    .fill(true);
-                g.world.roster.players[g.ui.status_bar.plyr].message =
-                    Some("Very Happy Ammo Added");
-            } else if g.ui.status_bar.cheat_mus.check(typed) {
-                let mut buf: [u8; 3] = [0; 3];
-                let musnum: usize;
-                g.world.roster.players[g.ui.status_bar.plyr].message = Some("Music Change");
-                g.ui.status_bar.cheat_mus.get_param(&mut buf);
-                if g.doomstat.gamemode == GameMode::Commercial
-                    || g.doomstat.gameversion < GameVersion::Ultimate
-                {
-                    let number = (buf[0] as i32 - '0' as i32) * 10 + buf[1] as i32 - '0' as i32;
-                    // other characters give numbers that wrap to an invalid track
-                    musnum = MUS_RUNNIN.wrapping_add((number - 1) as usize);
-                    if number > 35 {
-                        g.world.roster.players[g.ui.status_bar.plyr].message =
-                            Some("IMPOSSIBLE SELECTION");
-                    } else {
-                        change_music(g, musnum, true);
-                    }
-                } else {
-                    let number = (buf[0] as i32 - '1' as i32) * 9 + buf[1] as i32 - '1' as i32;
-                    musnum = MUS_E1M1.wrapping_add(number as usize);
-                    if number > 31 {
-                        g.world.roster.players[g.ui.status_bar.plyr].message =
-                            Some("IMPOSSIBLE SELECTION");
-                    } else {
-                        change_music(g, musnum, true);
-                    }
-                }
-            } else if (if g.doomstat.gamemission == GameMission::PackChex {
-                GameMission::Doom
-            } else if g.doomstat.gamemission == GameMission::PackHacx {
-                GameMission::Doom2
-            } else {
-                g.doomstat.gamemission
-            }) == GameMission::Doom
-                && g.ui.status_bar.cheat_noclip.check(typed)
-                || (if g.doomstat.gamemission == GameMission::PackChex {
-                    GameMission::Doom
-                } else if g.doomstat.gamemission == GameMission::PackHacx {
-                    GameMission::Doom2
-                } else {
-                    g.doomstat.gamemission
-                }) != GameMission::Doom
-                    && g.ui.status_bar.cheat_commercial_noclip.check(typed)
-            {
-                g.world.roster.players[g.ui.status_bar.plyr].cheats ^= CheatFlags::NOCLIP;
-                if g.world.roster.players[g.ui.status_bar.plyr]
-                    .cheats
-                    .intersects(CheatFlags::NOCLIP)
-                {
-                    g.world.roster.players[g.ui.status_bar.plyr].message =
-                        Some("No Clipping Mode ON");
-                } else {
-                    g.world.roster.players[g.ui.status_bar.plyr].message =
-                        Some("No Clipping Mode OFF");
-                }
-            }
-            const POWERS: [PowerType; 6] = [
-                PowerType::Invulnerability,
-                PowerType::Strength,
-                PowerType::Invisibility,
-                PowerType::Ironfeet,
-                PowerType::Allmap,
-                PowerType::Infrared,
-            ];
-            for (i, &power) in POWERS.iter().enumerate() {
-                if g.ui.status_bar.cheat_powerup[i].check(typed) {
-                    if g.world.roster.players[g.ui.status_bar.plyr].powers[power] == 0 {
-                        let player = PlayerRef::from_index(g.ui.status_bar.plyr);
-                        give_power(&mut g.sim(), player, power);
-                    } else if power != PowerType::Strength {
-                        g.world.roster.players[g.ui.status_bar.plyr].powers[power] = 1;
-                    } else {
-                        g.world.roster.players[g.ui.status_bar.plyr].powers[power] = 0;
-                    }
-                    g.world.roster.players[g.ui.status_bar.plyr].message = Some("Power-up Toggled");
-                }
-            }
-            if g.ui.status_bar.cheat_powerup[6_usize].check(typed) {
-                g.world.roster.players[g.ui.status_bar.plyr].message =
-                    Some("inVuln, Str, Inviso, Rad, Allmap, or Lite-amp");
-            } else if g.ui.status_bar.cheat_choppers.check(typed) {
-                g.world.roster.players[g.ui.status_bar.plyr].weaponowned[WeaponType::Chainsaw] =
-                    true;
-                g.world.roster.players[g.ui.status_bar.plyr].powers[PowerType::Invulnerability] = 1;
-                g.world.roster.players[g.ui.status_bar.plyr].message =
-                    Some("... doesn't suck - GM");
-            } else if g.ui.status_bar.cheat_mypos.check(typed) {
-                let buf_0 = ::alloc::format!(
-                    "ang=0x{:x};x,y=(0x{:x},0x{:x})",
-                    g.world
-                        .thinkers
-                        .mobj(g.world.roster.players[g.rules.consoleplayer].mo)
-                        .angle
-                        .0,
-                    g.world
-                        .thinkers
-                        .mobj(g.world.roster.players[g.rules.consoleplayer].mo)
-                        .x,
-                    g.world
-                        .thinkers
-                        .mobj(g.world.roster.players[g.rules.consoleplayer].mo)
-                        .y
-                );
-                g.world.roster.players[g.ui.status_bar.plyr].message =
-                    Some(crate::cstr::intern(g, &buf_0));
-            }
+            cheat_codes(g, typed);
         }
         if !g.rules.netgame && g.ui.status_bar.cheat_clev.check(typed) {
-            let mut buf_1: [u8; 3] = [0; 3];
-            let mut epsd: i32;
-            let map: i32;
-            g.ui.status_bar.cheat_clev.get_param(&mut buf_1);
-            if g.doomstat.gamemode == GameMode::Commercial {
-                epsd = 1;
-                map =
-                    (buf_1[0_usize] as i32 - '0' as i32) * 10 + buf_1[1_usize] as i32 - '0' as i32;
-            } else {
-                epsd = buf_1[0_usize] as i32 - '0' as i32;
-                map = buf_1[1_usize] as i32 - '0' as i32;
-            }
-            if g.doomstat.gameversion == GameVersion::Chex {
-                epsd = 1;
-            }
-            if epsd < 1 {
-                return false;
-            }
-            if map < 1 {
-                return false;
-            }
-            if g.doomstat.gamemode == GameMode::Retail && (epsd > 4 || map > 9) {
-                return false;
-            }
-            if g.doomstat.gamemode == GameMode::Registered && (epsd > 3 || map > 9) {
-                return false;
-            }
-            if g.doomstat.gamemode == GameMode::Shareware && (epsd > 1 || map > 9) {
-                return false;
-            }
-            if g.doomstat.gamemode == GameMode::Commercial && (epsd > 1 || map > 40) {
-                return false;
-            }
-            g.world.roster.players[g.ui.status_bar.plyr].message = Some("Changing Level...");
-            defered_init_new(g, g.rules.gameskill, epsd as usize, map as usize);
+            warp_cheat(g);
         }
     }
     false

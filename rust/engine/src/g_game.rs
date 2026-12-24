@@ -80,18 +80,11 @@ fn g_next_weapon(g: &mut GameState, direction: i32) -> WeaponType {
         }
     }
 }
-pub fn build_ticcmd(g: &mut GameState, cmd: &mut Ticcmd, maketic: i32) {
-    *cmd = Ticcmd::zeroed();
-    cmd.consistancy = g.g_game.consistancy[g.rules.consoleplayer][(maketic % BACKUPTICS) as usize];
-    let strafe: bool = g.input.gamekeydown[crate::m_controls::KEY_STRAFE]
-        || g.input.mouse_down(crate::m_controls::MOUSEBSTRAFE)
-        || g.input.joy_down(crate::m_controls::JOYBSTRAFE);
-    let fast = crate::m_controls::JOYBSPEED.is_some_and(|b| b >= MAX_JOY_BUTTONS)
-        || g.input.gamekeydown[crate::m_controls::KEY_SPEED]
-        || g.input.joy_down(crate::m_controls::JOYBSPEED);
-    let speed: usize = if fast { 1 } else { 0 };
+/// Adds turning, or sideways movement while strafing, and walking from keys and joystick.
+/// Returns the forward and side movement.
+fn key_movement(g: &mut GameState, cmd: &mut Ticcmd, strafe: bool, speed: usize) -> (i32, i32) {
     let mut side: i32 = 0;
-    let mut forward: i32 = side;
+    let mut forward: i32 = 0;
     if g.input.joyxmove != 0
         || g.input.gamekeydown[crate::m_controls::KEY_RIGHT]
         || g.input.gamekeydown[crate::m_controls::KEY_LEFT]
@@ -158,7 +151,11 @@ pub fn build_ticcmd(g: &mut GameState, cmd: &mut Ticcmd, maketic: i32) {
     {
         side += g.input.sidemove[speed];
     }
-    cmd.chatchar = dequeue_chat_char(&mut g.overlay());
+    (forward, side)
+}
+
+/// Fire, use and weapon change.
+fn action_buttons(g: &mut GameState, cmd: &mut Ticcmd) {
     if g.input.gamekeydown[crate::types::KEY_FIRE]
         || g.input.mouse_down(crate::m_controls::MOUSEBFIRE)
         || g.input.joy_down(crate::m_controls::JOYBFIRE)
@@ -186,6 +183,76 @@ pub fn build_ticcmd(g: &mut GameState, cmd: &mut Ticcmd, maketic: i32) {
         }
     }
     g.input.next_weapon = 0;
+}
+
+/// Counts presses of a button; true on the second one of a double click.
+fn double_click(
+    pressed: bool,
+    state: &mut bool,
+    time: &mut i32,
+    clicks: &mut i32,
+    ticdup: i32,
+) -> bool {
+    if pressed != *state && *time > 1 {
+        *state = pressed;
+        if pressed {
+            *clicks += 1;
+        }
+        if *clicks == 2 {
+            *clicks = 0;
+            return true;
+        }
+        *time = 0;
+    } else {
+        *time += ticdup;
+        if *time > 20 {
+            *clicks = 0;
+            *state = false;
+        }
+    }
+    false
+}
+
+/// Double clicking the forward or the strafe button uses.
+fn double_click_use(g: &mut GameState, cmd: &mut Ticcmd) {
+    let forward = g.input.mouse_down(crate::m_controls::MOUSEBFORWARD);
+    let strafe = g.input.mouse_down(crate::m_controls::MOUSEBSTRAFE)
+        || g.input.joy_down(crate::m_controls::JOYBSTRAFE);
+    let ticdup = g.d_loop.ticdup;
+    let input = &mut g.input;
+    if double_click(
+        forward,
+        &mut input.dclickstate,
+        &mut input.dclicktime,
+        &mut input.dclicks,
+        ticdup,
+    ) {
+        cmd.buttons |= BT_USE;
+    }
+    if double_click(
+        strafe,
+        &mut input.dclickstate2,
+        &mut input.dclicktime2,
+        &mut input.dclicks2,
+        ticdup,
+    ) {
+        cmd.buttons |= BT_USE;
+    }
+}
+
+pub fn build_ticcmd(g: &mut GameState, cmd: &mut Ticcmd, maketic: i32) {
+    *cmd = Ticcmd::zeroed();
+    cmd.consistancy = g.g_game.consistancy[g.rules.consoleplayer][(maketic % BACKUPTICS) as usize];
+    let strafe: bool = g.input.gamekeydown[crate::m_controls::KEY_STRAFE]
+        || g.input.mouse_down(crate::m_controls::MOUSEBSTRAFE)
+        || g.input.joy_down(crate::m_controls::JOYBSTRAFE);
+    let fast = crate::m_controls::JOYBSPEED.is_some_and(|b| b >= MAX_JOY_BUTTONS)
+        || g.input.gamekeydown[crate::m_controls::KEY_SPEED]
+        || g.input.joy_down(crate::m_controls::JOYBSPEED);
+    let speed: usize = if fast { 1 } else { 0 };
+    let (mut forward, mut side) = key_movement(g, cmd, strafe, speed);
+    cmd.chatchar = dequeue_chat_char(&mut g.overlay());
+    action_buttons(g, cmd);
     if g.input.mouse_down(crate::m_controls::MOUSEBFORWARD) {
         forward += g.input.forwardmove[speed];
     }
@@ -193,46 +260,7 @@ pub fn build_ticcmd(g: &mut GameState, cmd: &mut Ticcmd, maketic: i32) {
         forward -= g.input.forwardmove[speed];
     }
     if crate::m_controls::DCLICK_USE != 0 {
-        if g.input.mouse_down(crate::m_controls::MOUSEBFORWARD) != g.input.dclickstate
-            && g.input.dclicktime > 1
-        {
-            g.input.dclickstate = g.input.mouse_down(crate::m_controls::MOUSEBFORWARD);
-            if g.input.dclickstate {
-                g.input.dclicks += 1;
-            }
-            if g.input.dclicks == 2 {
-                cmd.buttons |= BT_USE;
-                g.input.dclicks = 0;
-            } else {
-                g.input.dclicktime = 0;
-            }
-        } else {
-            g.input.dclicktime += g.d_loop.ticdup;
-            if g.input.dclicktime > 20 {
-                g.input.dclicks = 0;
-                g.input.dclickstate = false;
-            }
-        }
-        let bstrafe: bool = g.input.mouse_down(crate::m_controls::MOUSEBSTRAFE)
-            || g.input.joy_down(crate::m_controls::JOYBSTRAFE);
-        if bstrafe != g.input.dclickstate2 && g.input.dclicktime2 > 1 {
-            g.input.dclickstate2 = bstrafe;
-            if g.input.dclickstate2 {
-                g.input.dclicks2 += 1;
-            }
-            if g.input.dclicks2 == 2 {
-                cmd.buttons |= BT_USE;
-                g.input.dclicks2 = 0;
-            } else {
-                g.input.dclicktime2 = 0;
-            }
-        } else {
-            g.input.dclicktime2 += g.d_loop.ticdup;
-            if g.input.dclicktime2 > 20 {
-                g.input.dclicks2 = 0;
-                g.input.dclickstate2 = false;
-            }
-        }
+        double_click_use(g, cmd);
     }
     forward += g.input.mousey;
     if strafe {
@@ -245,16 +273,9 @@ pub fn build_ticcmd(g: &mut GameState, cmd: &mut Ticcmd, maketic: i32) {
     }
     g.input.mousey = 0;
     g.input.mousex = g.input.mousey;
-    if forward > g.input.forwardmove[1_usize] {
-        forward = g.input.forwardmove[1_usize];
-    } else if forward < -g.input.forwardmove[1_usize] {
-        forward = -g.input.forwardmove[1_usize];
-    }
-    if side > g.input.forwardmove[1_usize] {
-        side = g.input.forwardmove[1_usize];
-    } else if side < -g.input.forwardmove[1_usize] {
-        side = -g.input.forwardmove[1_usize];
-    }
+    let limit = g.input.forwardmove[1];
+    forward = forward.min(limit).max(-limit);
+    side = side.min(limit).max(-limit);
     cmd.forwardmove = cmd.forwardmove.wrapping_add(forward as i8);
     cmd.sidemove = cmd.sidemove.wrapping_add(side as i8);
     if g.g_game.sendpause {
