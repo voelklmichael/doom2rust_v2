@@ -292,7 +292,6 @@ pub fn traverse_intercepts(
     mut func: impl FnMut(&mut Sim, Intercept) -> bool,
     maxfrac: Fixed,
 ) -> bool {
-    let _count: i32 = 0;
     let mut in_0: usize = 0;
     let mut count = g.world.traversal.intercepts.len() as i32;
     while count != 0 {

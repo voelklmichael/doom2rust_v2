@@ -39,7 +39,6 @@ pub fn wipe_do_color_x_form(g: &mut Overlay, width: i32, height: i32, ticks: i32
     }
     !changed
 }
-pub fn wipe_exit_color_x_form(_g: &mut Overlay, _width: i32, _height: i32, _ticks: i32) {}
 pub fn wipe_init_melt(g: &mut Overlay, width: i32, height: i32, _ticks: i32) {
     let n = (width * height) as usize;
     g.i_video.video[..n].copy_from_slice(&g.ui.wipe.wipe_scr_start[..n]);
@@ -122,7 +121,6 @@ pub fn wipe_end_screen(g: &mut Overlay, x: i32, y: i32, width: i32, height: i32)
 pub fn wipe_screen_wipe(g: &mut Overlay, wipeno: i32, width: i32, height: i32, ticks: i32) -> bool {
     let init = [wipe_init_color_x_form, wipe_init_melt];
     let doit = [wipe_do_color_x_form, wipe_do_melt];
-    let exit = [wipe_exit_color_x_form, wipe_exit_melt];
     let w = wipeno as usize;
     if !g.ui.wipe.go {
         g.ui.wipe.go = true;
@@ -131,7 +129,9 @@ pub fn wipe_screen_wipe(g: &mut Overlay, wipeno: i32, width: i32, height: i32, t
     let rc = doit[w](g, width, height, ticks);
     if rc {
         g.ui.wipe.go = false;
-        exit[w](g, width, height, ticks);
+        if w == 1 {
+            wipe_exit_melt(g, width, height, ticks);
+        }
     }
     !g.ui.wipe.go
 }

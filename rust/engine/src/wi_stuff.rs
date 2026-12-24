@@ -1537,7 +1537,6 @@ pub enum Animenum {
     Random = 1,
     Level = 2,
 }
-impl Animenum {}
 pub const NUMMAPS: usize = 9;
 pub const WI_TITLEY: i32 = 2;
 pub const WI_SPACINGY: i32 = 33;

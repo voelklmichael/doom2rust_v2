@@ -12,7 +12,6 @@ pub const FRACUNIT: Fixed = Fixed(1 << FRACBITS);
 pub struct Fixed(pub i32);
 
 impl Fixed {
-    pub const ZERO: Fixed = Fixed(0);
     pub const MIN: Fixed = Fixed(i32::MIN);
     pub const MAX: Fixed = Fixed(i32::MAX);
     /// Whole-unit value `n * FRACUNIT`.
@@ -22,13 +21,6 @@ impl Fixed {
     /// A coordinate or height as the map stores it, in whole units.
     pub const fn from_map(n: i16) -> Fixed {
         Fixed((n as i32) << FRACBITS)
-    }
-    /// Integer part (rounded towards minus infinity).
-    pub const fn to_int(self) -> i32 {
-        self.0 >> FRACBITS
-    }
-    pub const fn abs(self) -> Fixed {
-        Fixed(self.0.wrapping_abs())
     }
 }
 impl Add for Fixed {
@@ -138,26 +130,10 @@ impl Neg for Angle {
         Angle(self.0.wrapping_neg())
     }
 }
-impl AddAssign for Angle {
-    fn add_assign(&mut self, o: Angle) {
-        *self = *self + o
-    }
-}
-impl SubAssign for Angle {
-    fn sub_assign(&mut self, o: Angle) {
-        *self = *self - o
-    }
-}
 impl Shr<i32> for Angle {
     type Output = u32;
     fn shr(self, n: i32) -> u32 {
         self.0 >> n
-    }
-}
-impl core::ops::BitAnd<u32> for Angle {
-    type Output = Angle;
-    fn bitand(self, m: u32) -> Angle {
-        Angle(self.0 & m)
     }
 }
 impl core::ops::BitAndAssign<u32> for Angle {
@@ -241,9 +217,6 @@ impl Fixed {
     pub const fn wrapping_add(self, o: Fixed) -> Fixed {
         Fixed(self.0.wrapping_add(o.0))
     }
-    pub const fn wrapping_sub(self, o: Fixed) -> Fixed {
-        Fixed(self.0.wrapping_sub(o.0))
-    }
     pub const fn wrapping_mul(self, n: i32) -> Fixed {
         Fixed(self.0.wrapping_mul(n))
     }
@@ -252,12 +225,6 @@ impl core::ops::Rem<i32> for Fixed {
     type Output = Fixed;
     fn rem(self, n: i32) -> Fixed {
         Fixed(self.0 % n)
-    }
-}
-impl core::ops::BitAnd<i32> for Fixed {
-    type Output = Fixed;
-    fn bitand(self, m: i32) -> Fixed {
-        Fixed(self.0 & m)
     }
 }
 impl core::ops::BitAnd for Fixed {

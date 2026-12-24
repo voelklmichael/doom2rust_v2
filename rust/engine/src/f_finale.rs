@@ -105,8 +105,6 @@ pub fn f_ticker(g: &mut Overlay) {
     }
 }
 pub fn text_write(g: &mut Overlay) {
-    let _x: i32 = 0;
-    let _y: i32 = 0;
     let mut ch = g.ui.finale.finaletext.bytes();
     let src = g.w_wad.lump_vec_name(g.ui.finale.finaleflat);
     for y in 0..SCREENHEIGHT as usize {
@@ -680,7 +678,6 @@ pub enum Finalestage {
     Artscreen = 1,
     Cast = 2,
 }
-impl Finalestage {}
 #[derive(Copy, Clone)]
 pub struct Textscreen {
     pub mission: GameMission,

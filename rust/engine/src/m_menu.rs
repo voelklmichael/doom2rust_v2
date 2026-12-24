@@ -1407,7 +1407,6 @@ pub fn m_drawer(g: &mut GameState) {
     let mut x: i32;
     let mut y: i32;
 
-    let _start: i32 = 0;
     g.ui.menu.inhelpscreens = false;
     if g.ui.menu.message_to_print {
         let message = g.ui.menu.message_string.clone();

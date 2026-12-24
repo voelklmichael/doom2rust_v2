@@ -55,7 +55,6 @@ pub struct ThinkerSlot {
     pub kind: Thinker,
     pub sched: Sched,
 }
-impl Thinker {}
 /// Special types that live in the thinker list.
 pub trait Special: Sized + Default {
     fn wrap(b: Box<Self>) -> Thinker;
