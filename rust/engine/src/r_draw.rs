@@ -23,7 +23,7 @@ pub fn src_bytes<'a>(lumps: &'a [Lump], composites: &'a [Vec<u8>], s: Src) -> &'
         Src::Composite(t) => &composites[t],
     }
 }
-/// Colormap offset meaning "no colormap" (vanilla NULL pointer).
+/// Colormap offset meaning "no colormap".
 pub const CM_NULL: usize = usize::MAX;
 
 fn column_error(s: &mut Scene, name: &str, x: i32) -> ! {

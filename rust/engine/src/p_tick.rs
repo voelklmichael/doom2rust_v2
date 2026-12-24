@@ -23,7 +23,7 @@ pub struct MobjRef(pub NonZeroU32);
 pub struct MobjEntry {
     pub mobj: Box<Mobj>,
 }
-/// One entry of the thinker list. Specials own their data; mobjs are still zone memory.
+/// One entry of the thinker list. Specials own their data; mobjs are kept in the arena.
 pub enum Thinker {
     /// Slot freed during `run_thinkers` (compacted away at the end of the run).
     None,
@@ -40,9 +40,9 @@ pub enum Thinker {
 #[derive(Copy, Clone, PartialEq, Eq)]
 pub enum Sched {
     Active,
-    /// In the list but not run (paused ceilings/plats; C: `function == NULL`).
+    /// In the list but not run (paused ceilings and plats).
     Stasis,
-    /// Marked by `remove_special`; freed when `run_thinkers` reaches it (C: `function == -1`).
+    /// Marked by `remove_special`; freed when `run_thinkers` reaches it.
     Removed,
 }
 /// Handle of a special (door, floor, ...) in the thinker list: its serial number, counted from 1. The special
@@ -129,8 +129,7 @@ pub fn add_thinker(g: &mut Sim, mobj: MobjRef) {
     });
 }
 /// Adds a zero-initialised special (the caller fills in the fields) at the end of the thinker list and
-/// returns a pointer to its heap data, which stays valid until `run_thinkers` frees it after
-/// `remove_special`.
+/// returns its handle, which resolves until `run_thinkers` frees it after `remove_special`.
 pub fn add_special<T: Special>(g: &mut Sim) -> SpecialRef {
     g.world.thinkers.add_special(T::default())
 }
@@ -166,7 +165,7 @@ pub enum SpecialKind {
     Plat,
     Other,
 }
-/// Kind and schedule state of the special `p` points to (C: the thinker's function pointer).
+/// Kind and schedule state of the special `p`; a freed one is `Other` and `Removed`.
 pub fn special_kind(thinkers: &mut crate::p_tick::Thinkers, p: SpecialRef) -> (SpecialKind, Sched) {
     match thinkers.special_slot(p) {
         Some(s) => (
@@ -333,6 +332,7 @@ impl Thinkers {
     }
 }
 
+/// The mobj a reference stands for; panics for none or stale references.
 impl core::ops::Index<MobjRef> for Thinkers {
     type Output = Mobj;
     fn index(&self, r: MobjRef) -> &Mobj {

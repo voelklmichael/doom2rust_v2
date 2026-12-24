@@ -1,4 +1,4 @@
-//! Shared type definitions and Doom domain aliases (Fixed, Angle, byte, ...).
+//! Shared types and constants.
 pub use crate::fixed::Angle;
 pub use crate::fixed::{Fixed, FRACBITS, FRACUNIT};
 use crate::game::GameState;
@@ -328,7 +328,7 @@ pub struct Line {
     pub validcount: i32,
 }
 bitflags::bitflags! {
-    /// What a thing is and does (C: mobjflag_t).
+    /// What a thing is and does.
     #[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
     pub struct MobjFlags: i32 {
         const SPECIAL = 1;

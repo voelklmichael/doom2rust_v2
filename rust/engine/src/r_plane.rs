@@ -255,9 +255,9 @@ impl Visplane {
     }
 }
 
-/// Null clip pointer (vanilla NULL `short *`).
+/// Stands for "no clip array".
 pub const CLIP_NULL: isize = isize::MIN;
-/// Layout of `RPlaneState::clipmem`: openings, then the fixed clip arrays of r_things.
+/// Layout of `PlaneState::clipmem`: openings, then the fixed clip arrays of r_things.
 pub const CLIP_OPENINGS: isize = 0;
 pub const CLIP_NEGONE: isize = 20480;
 pub const CLIP_SCREENH: isize = CLIP_NEGONE + 320;

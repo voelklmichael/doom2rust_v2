@@ -310,7 +310,7 @@ fn decrease_ammo(g: &mut Sim, player: PlayerRef, ammonum: AmmoType, amount: i32)
     if ammonum != AmmoType::Noammo {
         g.world.roster[player].ammo[ammonum] -= amount;
     } else {
-        // C indexes maxammo[am_noammo - NUMAMMO], which is the shell slot.
+        // Vanilla indexes maxammo[am_noammo - NUMAMMO], which is the shell slot.
         g.world.roster[player].maxammo[AmmoType::Shell] -= amount;
     };
 }

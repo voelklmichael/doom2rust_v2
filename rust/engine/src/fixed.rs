@@ -1,5 +1,5 @@
-//! `Fixed` (16.16 fixed point, C `Fixed`) and `Angle` (binary angle, C `Angle`) newtypes.
-//! Arithmetic wraps like the C code does on 32-bit ints.
+//! `Fixed` (16.16 fixed point) and `Angle` (binary angle) newtypes.
+//! Arithmetic wraps on 32 bits, which the game relies on.
 use core::ops::{Add, AddAssign, Div, Mul, Neg, Shl, Shr, Sub, SubAssign};
 use serde::{Deserialize, Serialize};
 
@@ -51,14 +51,14 @@ impl SubAssign for Fixed {
         *self = *self - o
     }
 }
-/// `FixedMul`: 16.16 times 16.16.
+/// 16.16 times 16.16.
 impl Mul for Fixed {
     type Output = Fixed;
     fn mul(self, o: Fixed) -> Fixed {
         Fixed(((self.0 as i64 * o.0 as i64) >> FRACBITS) as i32)
     }
 }
-/// `FixedDiv`: 16.16 over 16.16, saturating on overflow.
+/// 16.16 over 16.16, saturating on overflow.
 impl Div for Fixed {
     type Output = Fixed;
     fn div(self, o: Fixed) -> Fixed {
@@ -93,7 +93,7 @@ impl Shl<i32> for Fixed {
         Fixed(self.0 << n)
     }
 }
-/// `x >> n` as in C: the result is a plain integer (`>> FRACBITS` is the integer part). Use `sar` to stay fixed-point.
+/// `x >> n` gives a plain integer (`>> FRACBITS` is the integer part). Use `sar` to stay fixed-point.
 impl Shr<i32> for Fixed {
     type Output = i32;
     fn shr(self, n: i32) -> i32 {
@@ -152,7 +152,7 @@ impl Angle {
     pub const fn fine(self) -> usize {
         (self.0 >> 19) as usize
     }
-    /// Raw bits reinterpreted as a signed offset (C: `(int)angle`).
+    /// Raw bits reinterpreted as a signed offset.
     pub const fn signed(self) -> i32 {
         self.0 as i32
     }
@@ -180,11 +180,11 @@ impl Angle {
     }
 }
 impl Angle {
-    /// `finesine[angle >> ANGLETOFINESHIFT]`.
+    /// The sine, from the fine sine table.
     pub fn sin(self) -> Fixed {
         crate::tables::FINESINE[self.fine()]
     }
-    /// `finecosine[angle >> ANGLETOFINESHIFT]` (C's `finecosine` is `&finesine[FINEANGLES / 4]`).
+    /// The cosine, read from the sine table a quarter turn ahead.
     pub fn cos(self) -> Fixed {
         crate::tables::FINESINE[2048 + self.fine()]
     }

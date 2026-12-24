@@ -378,7 +378,7 @@ pub fn clear_fb(g: &mut Overlay, color: i32) {
     let n = (g.ui.automap.f_w * g.ui.automap.f_h) as usize;
     g.i_video.video[..n].fill(color as u8);
 }
-/// One side of the clipping rectangle (C: `LEFT`/`RIGHT`/`BOTTOM`/`TOP` outcode bits).
+/// One side of the clipping rectangle.
 #[derive(Copy, Clone, PartialEq, Eq)]
 pub enum Edge {
     Left,
@@ -387,7 +387,7 @@ pub enum Edge {
     Top,
 }
 /// Cohen-Sutherland region code of a point relative to the clipping rectangle: inside, beyond one edge, or beyond a
-/// corner (the C code's bitmask; opposite edges cannot combine).
+/// corner (opposite edges cannot combine).
 #[derive(Copy, Clone, PartialEq, Eq)]
 pub enum Outcode {
     Inside,
@@ -429,7 +429,7 @@ impl Outcode {
             _ => None,
         }
     }
-    /// The edge clipped against first (C order: top, bottom, right, left), if outside.
+    /// The edge clipped against first (in the order top, bottom, right, left), if outside.
     pub fn first_edge(self) -> Option<Edge> {
         self.vertical().or(self.horizontal())
     }
