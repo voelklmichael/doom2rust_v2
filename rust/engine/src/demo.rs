@@ -158,7 +158,7 @@ pub fn start_recording(g: &mut GameState, name: &str) -> Result<(), DoomError> {
 
 /// Records the command of a player, and changes it to what the demo has stored.
 pub fn record_command(g: &mut GameState, player: usize) {
-    if g.input.gamekeydown[KEY_DEMO_QUIT] {
+    if g.input.is_down(KEY_DEMO_QUIT) {
         stop_demo(g);
     }
     let Some(recording) = &mut g.demo.recording else {

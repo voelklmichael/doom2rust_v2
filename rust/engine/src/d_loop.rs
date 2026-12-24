@@ -2,10 +2,10 @@
 //! due (C: d_loop.c).
 use crate::d_main::process_events;
 use crate::d_net::{NetGameSettings, run_tic};
-use crate::g_game::build_ticcmd;
 use crate::game::GameState;
 use crate::i_timer::{get_time, get_time_ms, i_sleep};
 use crate::i_video::start_tic;
+use crate::input::build_ticcmd;
 use crate::s_sound::play_cues;
 use crate::types::*;
 
@@ -89,8 +89,7 @@ fn build_new_tic(g: &mut GameState) -> bool {
     if maketic - tics_run(g) >= limit {
         return false;
     }
-    let mut command = Ticcmd::zeroed();
-    build_ticcmd(g, &mut command, maketic);
+    let command = build_ticcmd(g, maketic);
     let player = g.d_loop.localplayer;
     let tic = &mut g.d_loop.tics[(maketic % BACKUPTICS) as usize];
     tic.commands[player] = command;
