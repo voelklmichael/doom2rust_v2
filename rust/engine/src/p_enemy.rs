@@ -20,6 +20,7 @@ use crate::types::MobjRef;
 use crate::types::SectorRef;
 use crate::types::VertexRef;
 use crate::types::*;
+use serde::{Deserialize, Serialize};
 
 use crate::p_setup::scratch_line;
 use crate::p_sight::check_sight;
@@ -133,18 +134,14 @@ pub fn check_missile_range(g: &mut Sim, actor: MobjRef) -> bool {
     p_random(g) >= dist.0
 }
 pub fn p_move(g: &mut Sim, actor: MobjRef) -> bool {
-    if g.world.thinkers.mobj(actor).movedir == Dirtype::Nodir as i32 {
+    let movedir = g.world.thinkers.mobj(actor).movedir;
+    if movedir == Dirtype::Nodir {
         return false;
     }
-    if g.world.thinkers.mobj(actor).movedir as u32 >= 8_u32 {
-        panic!("Weird actor->movedir!");
-    }
     let tryx: Fixed = g.world.thinkers.mobj(actor).x
-        + (g.world.thinkers.mobj(actor).info.get(g.info).speed)
-            * XSPEED[g.world.thinkers.mobj(actor).movedir as usize];
+        + (g.world.thinkers.mobj(actor).info.get(g.info).speed) * XSPEED[movedir as usize];
     let tryy: Fixed = g.world.thinkers.mobj(actor).y
-        + (g.world.thinkers.mobj(actor).info.get(g.info).speed)
-            * YSPEED[g.world.thinkers.mobj(actor).movedir as usize];
+        + (g.world.thinkers.mobj(actor).info.get(g.info).speed) * YSPEED[movedir as usize];
     let mut attempt = try_move(g, actor, tryx, tryy);
     let try_ok = attempt.moved;
     if !try_ok {
@@ -160,7 +157,7 @@ pub fn p_move(g: &mut Sim, actor: MobjRef) -> bool {
         if attempt.clip.numspechit == 0 {
             return false;
         }
-        g.world.thinkers.mobj_mut(actor).movedir = Dirtype::Nodir as i32;
+        g.world.thinkers.mobj_mut(actor).movedir = Dirtype::Nodir;
         let mut good: bool = false;
         while attempt.clip.numspechit != 0 {
             attempt.clip.numspechit -= 1;
@@ -187,12 +184,10 @@ pub fn try_walk(g: &mut Sim, actor: MobjRef) -> bool {
 }
 pub fn new_chase_dir(g: &mut Sim, actor: MobjRef) {
     let mut d: [Dirtype; 3] = [Dirtype::East; 3];
-    let mut tdir: i32;
-
     if !g.world.thinkers.alive(g.world.thinkers.mobj(actor).target) {
         panic!("P_NewChaseDir: called with no target");
     }
-    let olddir: Dirtype = Dirtype::from_i32(g.world.thinkers.mobj(actor).movedir);
+    let olddir: Dirtype = g.world.thinkers.mobj(actor).movedir;
     let turnaround: Dirtype = OPPOSITE[olddir as usize];
     let deltax: Fixed = g.world.thinkers.mobj(g.world.thinkers.mobj(actor).target).x
         - g.world.thinkers.mobj(actor).x;
@@ -213,17 +208,15 @@ pub fn new_chase_dir(g: &mut Sim, actor: MobjRef) {
         d[2_usize] = Dirtype::Nodir;
     }
     if d[1_usize] != Dirtype::Nodir && d[2_usize] != Dirtype::Nodir {
-        g.world.thinkers.mobj_mut(actor).movedir = DIAGS
-            [((((deltay < Fixed(0)) as i32) << 1) + (deltax > Fixed(0)) as i32) as usize]
-            as i32;
-        if g.world.thinkers.mobj(actor).movedir != turnaround as i32 && try_walk(g, actor) {
+        let south = usize::from(deltay < Fixed(0));
+        let east = usize::from(deltax > Fixed(0));
+        g.world.thinkers.mobj_mut(actor).movedir = DIAGS[(south << 1) + east];
+        if g.world.thinkers.mobj(actor).movedir != turnaround && try_walk(g, actor) {
             return;
         }
     }
     if p_random(g) > 200 || deltay.0.wrapping_abs() > deltax.0.wrapping_abs() {
-        tdir = d[1_usize] as i32;
-        d[1_usize] = d[2_usize];
-        d[2_usize] = Dirtype::from_i32(tdir);
+        d.swap(1, 2);
     }
     if d[1_usize] == turnaround {
         d[1_usize] = Dirtype::Nodir;
@@ -232,53 +225,42 @@ pub fn new_chase_dir(g: &mut Sim, actor: MobjRef) {
         d[2_usize] = Dirtype::Nodir;
     }
     if d[1_usize] != Dirtype::Nodir {
-        g.world.thinkers.mobj_mut(actor).movedir = d[1_usize] as i32;
+        g.world.thinkers.mobj_mut(actor).movedir = d[1_usize];
         if try_walk(g, actor) {
             return;
         }
     }
     if d[2_usize] != Dirtype::Nodir {
-        g.world.thinkers.mobj_mut(actor).movedir = d[2_usize] as i32;
+        g.world.thinkers.mobj_mut(actor).movedir = d[2_usize];
         if try_walk(g, actor) {
             return;
         }
     }
     if olddir != Dirtype::Nodir {
-        g.world.thinkers.mobj_mut(actor).movedir = olddir as i32;
+        g.world.thinkers.mobj_mut(actor).movedir = olddir;
         if try_walk(g, actor) {
             return;
         }
     }
-    if p_random(g) & 1 != 0 {
-        tdir = Dirtype::East as i32;
-        while tdir <= Dirtype::Southeast as i32 {
-            if tdir != turnaround as i32 {
-                g.world.thinkers.mobj_mut(actor).movedir = tdir;
-                if try_walk(g, actor) {
-                    return;
-                }
+    let mut order = COMPASS;
+    if p_random(g) & 1 == 0 {
+        order.reverse();
+    }
+    for tdir in order {
+        if tdir != turnaround {
+            g.world.thinkers.mobj_mut(actor).movedir = tdir;
+            if try_walk(g, actor) {
+                return;
             }
-            tdir += 1;
-        }
-    } else {
-        tdir = Dirtype::Southeast as i32;
-        while tdir != Dirtype::East as i32 - 1 {
-            if tdir != turnaround as i32 {
-                g.world.thinkers.mobj_mut(actor).movedir = tdir;
-                if try_walk(g, actor) {
-                    return;
-                }
-            }
-            tdir -= 1;
         }
     }
     if turnaround != Dirtype::Nodir {
-        g.world.thinkers.mobj_mut(actor).movedir = turnaround as i32;
+        g.world.thinkers.mobj_mut(actor).movedir = turnaround;
         if try_walk(g, actor) {
             return;
         }
     }
-    g.world.thinkers.mobj_mut(actor).movedir = Dirtype::Nodir as i32;
+    g.world.thinkers.mobj_mut(actor).movedir = Dirtype::Nodir;
 }
 pub fn look_for_players(g: &mut Sim, actor: MobjRef, allaround: bool) -> bool {
     let mut c: i32 = 0;
@@ -410,14 +392,15 @@ pub fn action_chase(g: &mut Sim, actor: MobjRef) {
             g.world.thinkers.mobj_mut(actor).threshold -= 1;
         }
     }
-    if g.world.thinkers.mobj(actor).movedir < 8 {
+    let movedir = g.world.thinkers.mobj(actor).movedir;
+    if movedir != Dirtype::Nodir {
         g.world.thinkers.mobj_mut(actor).angle &= 7 << 29;
         let delta: i32 = g
             .world
             .thinkers
             .mobj(actor)
             .angle
-            .wrapping_sub(Angle((g.world.thinkers.mobj(actor).movedir << 29) as u32))
+            .wrapping_sub(Angle((movedir as u32) << 29))
             .signed();
         if delta > 0 {
             g.world.thinkers.mobj_mut(actor).angle =
@@ -867,7 +850,7 @@ fn vile_can_raise(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> bool {
     check
 }
 pub fn action_vile_chase(g: &mut Sim, actor: MobjRef) {
-    if g.world.thinkers.mobj(actor).movedir != Dirtype::Nodir as i32 {
+    if g.world.thinkers.mobj(actor).movedir != Dirtype::Nodir {
         let try_x = g.world.thinkers.mobj(actor).x
             + (g.world.thinkers.mobj(actor).info.get(g.info).speed)
                 * XSPEED[g.world.thinkers.mobj(actor).movedir as usize];
@@ -1500,6 +1483,17 @@ pub static OPPOSITE: [Dirtype; 9] = [
     Dirtype::Northwest,
     Dirtype::Nodir,
 ];
+/// The eight directions, counterclockwise from east.
+pub const COMPASS: [Dirtype; 8] = [
+    Dirtype::East,
+    Dirtype::Northeast,
+    Dirtype::North,
+    Dirtype::Northwest,
+    Dirtype::West,
+    Dirtype::Southwest,
+    Dirtype::South,
+    Dirtype::Southeast,
+];
 pub static DIAGS: [Dirtype; 4] = [
     Dirtype::Northwest,
     Dirtype::Northeast,
@@ -1544,8 +1538,12 @@ pub const SFX_BGSIT2: SfxId = 40;
 pub const SFX_DBLOAD: SfxId = 7;
 pub const SFX_DBCLS: SfxId = 6;
 pub const SFX_DBOPN: SfxId = 5;
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+/// Where a walking monster is heading; the numbers count eighths of a turn.
+#[derive(
+    Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
+)]
 pub enum Dirtype {
+    #[default]
     East = 0,
     Northeast = 1,
     North = 2,
@@ -1555,22 +1553,6 @@ pub enum Dirtype {
     South = 6,
     Southeast = 7,
     Nodir = 8,
-}
-impl Dirtype {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => Dirtype::East,
-            1 => Dirtype::Northeast,
-            2 => Dirtype::North,
-            3 => Dirtype::Northwest,
-            4 => Dirtype::West,
-            5 => Dirtype::Southwest,
-            6 => Dirtype::South,
-            7 => Dirtype::Southeast,
-            8 => Dirtype::Nodir,
-            _ => panic!("invalid dirtype_t: {}", v),
-        }
-    }
 }
 pub const ML_SOUNDBLOCK: i32 = 64;
 pub const FATSPREAD: Angle = Angle(ANG90.0 / 8);
