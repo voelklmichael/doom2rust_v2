@@ -693,29 +693,36 @@ impl MenuState {
         Reaction::Used(request)
     }
 
+    /// Opens the menu at `menu`, with its first item chosen.
+    fn open_at(&mut self, menu: MenuId) {
+        self.open();
+        self.current = menu;
+        self.item = 0;
+    }
+
+    /// Makes the view larger or smaller, unless something else uses the keys for it.
+    fn resize_view(&mut self, larger: bool, around: &mut Surroundings) -> Reaction {
+        if around.size_keys_taken {
+            return Reaction::Ignored;
+        }
+        let request = self.slide(Setting::ScreenSize, larger, around.cues);
+        around.cues.start(Sfx::Stnmov);
+        Reaction::Used(request)
+    }
+
     /// The function keys and the like, while no menu is open.
     fn shortcut(&mut self, key: u8, around: &mut Surroundings) -> Reaction {
         let mut request = None;
         match key {
             KEY_MENU_SMALLER_VIEW | KEY_MENU_LARGER_VIEW => {
-                if around.size_keys_taken {
-                    return Reaction::Ignored;
-                }
-                request = self.slide(
-                    Setting::ScreenSize,
-                    key == KEY_MENU_LARGER_VIEW,
-                    around.cues,
-                );
-                around.cues.start(Sfx::Stnmov);
+                return self.resize_view(key == KEY_MENU_LARGER_VIEW, around);
             }
             KEY_MENU_HELP => {
-                self.open();
-                self.current = if around.edition.mode == GameMode::Retail {
+                self.open_at(if around.edition.mode == GameMode::Retail {
                     MenuId::Help2
                 } else {
                     MenuId::Help1
-                };
-                self.item = 0;
+                });
                 around.cues.start(Sfx::Swtchn);
             }
             KEY_MENU_SAVE => {
@@ -729,9 +736,7 @@ impl MenuState {
                 self.open_load_menu(around);
             }
             KEY_MENU_VOLUME => {
-                self.open();
-                self.current = MenuId::Sound;
-                self.item = 0;
+                self.open_at(MenuId::Sound);
                 around.cues.start(Sfx::Swtchn);
             }
             KEY_MENU_DETAIL => {

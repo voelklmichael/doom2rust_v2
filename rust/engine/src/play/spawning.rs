@@ -6,6 +6,7 @@ use crate::play::level::MapThing;
 use crate::play::mobj::{Mobj, MobjFlags, TRANSLATION_SHIFT, set_mobj_state};
 use crate::play::monsters::Heading;
 use crate::play::player::VIEW_HEIGHT;
+use crate::play::rules::GameRules;
 use crate::play::sim::{AsSim, Sim};
 use crate::play::weapons::set_up_weapon_sprites;
 use crate::prelude::*;
@@ -182,6 +183,24 @@ pub fn spawn_player(g: &mut GameState, start: MapThing) {
     }
 }
 
+/// Whether a thing with these options of the map is there at this skill and number of players.
+fn has_options_for(rules: &GameRules, options: i32) -> bool {
+    let skill_option = match rules.skill {
+        Skill::Baby => 1,
+        Skill::Nightmare => 4,
+        skill => 1 << (skill as i32 - 1),
+    };
+    options & skill_option != 0 && (rules.netgame || options & MTF_MULTIPLAYER == 0)
+}
+
+/// Whether the kind of game has things of this kind.
+fn is_kind_wanted(rules: &GameRules, kind: MobjKind) -> bool {
+    let flags = kind.info().flags;
+    let is_monster = kind == MobjKind::Skull || flags.intersects(MobjFlags::COUNT_KILL);
+    !(rules.deathmatch != 0 && flags.intersects(MobjFlags::NOT_DEATHMATCH)
+        || rules.no_monsters && is_monster)
+}
+
 /// Adds a thing of the map to the level, if it belongs into this kind of game.
 pub fn spawn_map_thing(g: &mut GameState, start: MapThing) -> Result<(), DoomError> {
     let level = &mut g.world.level;
@@ -202,13 +221,7 @@ pub fn spawn_map_thing(g: &mut GameState, start: MapThing) -> Result<(), DoomErr
         }
         _ => {}
     }
-    let skill_option = match g.rules.skill {
-        Skill::Baby => 1,
-        Skill::Nightmare => 4,
-        skill => 1 << (skill as i32 - 1),
-    };
-    if start.options & skill_option == 0 || !g.rules.netgame && start.options & MTF_MULTIPLAYER != 0
-    {
+    if !has_options_for(&g.rules, start.options) {
         return Ok(());
     }
     let kind = MobjKind::from_doomednum(start.kind).ok_or(DoomError::UnknownThing {
@@ -216,11 +229,7 @@ pub fn spawn_map_thing(g: &mut GameState, start: MapThing) -> Result<(), DoomErr
         x: start.x,
         y: start.y,
     })?;
-    let flags = kind.info().flags;
-    if g.rules.deathmatch != 0 && flags.intersects(MobjFlags::NOT_DEATHMATCH) {
-        return Ok(());
-    }
-    if g.rules.no_monsters && (kind == MobjKind::Skull || flags.intersects(MobjFlags::COUNT_KILL)) {
+    if !is_kind_wanted(&g.rules, kind) {
         return Ok(());
     }
 
@@ -238,6 +247,7 @@ pub fn spawn_map_thing(g: &mut GameState, start: MapThing) -> Result<(), DoomErr
     if start.options & MTF_AMBUSH != 0 {
         thing.flags |= MobjFlags::AMBUSH;
     }
+    let flags = kind.info().flags;
     let roster = &mut g.world.roster;
     if flags.intersects(MobjFlags::COUNT_KILL) {
         roster.total_kills += 1;

@@ -323,6 +323,41 @@ pub fn look(g: &mut Sim, mo: MobjRef) {
     }
     set_mobj_state(g, mo, info.see_state);
 }
+/// Turns a monster by an eighth towards where it walks.
+fn turn_to_heading(thing: &mut Mobj) {
+    let Some(direction) = thing.move_dir else {
+        return;
+    };
+    thing.angle &= 7 << 29;
+    let delta = (thing.angle - direction.angle()).signed();
+    if delta > 0 {
+        thing.angle = thing.angle - ANG45;
+    } else if delta < 0 {
+        thing.angle += ANG45;
+    }
+}
+
+/// Starts to hit or to shoot `target`; false if the monster cannot or does not want to.
+fn attack(g: &mut Sim, mo: MobjRef, target: MobjRef) -> bool {
+    let info = g.world[mo].info();
+    if info.melee_state.is_some() && is_in_melee_range(g, mo) {
+        if let Some(sound) = info.attack_sound {
+            mobj_sound(g, mo, sound);
+        }
+        set_mobj_state(g, mo, info.melee_state);
+        return true;
+    }
+    if info.missile_state.is_some()
+        && (g.rules.fast_monsters || g.world[mo].move_count == 0)
+        && wants_to_shoot(g, mo, target)
+    {
+        set_mobj_state(g, mo, info.missile_state);
+        g.world[mo].flags |= MobjFlags::JUST_ATTACKED;
+        return true;
+    }
+    false
+}
+
 /// Walks towards its target, and attacks if it can.
 pub fn chase(g: &mut Sim, mo: MobjRef) {
     let target = g.world.thinkers.target_of(mo);
@@ -335,16 +370,7 @@ pub fn chase(g: &mut Sim, mo: MobjRef) {
     if thing.threshold != 0 {
         thing.threshold = if target_lives { thing.threshold - 1 } else { 0 };
     }
-    if let Some(direction) = thing.move_dir {
-        // turns in steps of an eighth
-        thing.angle &= 7 << 29;
-        let delta = (thing.angle - direction.angle()).signed();
-        if delta > 0 {
-            thing.angle = thing.angle - ANG45;
-        } else if delta < 0 {
-            thing.angle += ANG45;
-        }
-    }
+    turn_to_heading(thing);
     let Some(target) = target.filter(|&target| g.world[target].has(MobjFlags::SHOOTABLE)) else {
         if !look_for_players(g, mo, true) {
             set_mobj_state(g, mo, info.spawn_state);
@@ -360,19 +386,7 @@ pub fn chase(g: &mut Sim, mo: MobjRef) {
         }
         return;
     }
-    if info.melee_state.is_some() && is_in_melee_range(g, mo) {
-        if let Some(sound) = info.attack_sound {
-            mobj_sound(g, mo, sound);
-        }
-        set_mobj_state(g, mo, info.melee_state);
-        return;
-    }
-    if info.missile_state.is_some()
-        && (g.rules.fast_monsters || g.world[mo].move_count == 0)
-        && wants_to_shoot(g, mo, target)
-    {
-        set_mobj_state(g, mo, info.missile_state);
-        g.world[mo].flags |= MobjFlags::JUST_ATTACKED;
+    if attack(g, mo, target) {
         return;
     }
     if g.rules.netgame

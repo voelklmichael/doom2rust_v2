@@ -169,19 +169,23 @@ pub fn damage_mobj(
         set_mobj_state(g, target, info.pain_state);
     }
     g.world[target].reaction_time = 0;
-    let Some(source) = source else {
-        return;
-    };
-    // turns against the attacker, unless it is still angry at someone else
-    let is_vile = g.world[source].kind == MobjKind::Vile;
-    let thing = &mut g.world[target];
+    if let Some(source) = source {
+        turn_against(g, target, source);
+    }
+}
+
+/// Makes a thing go after who hurt it, unless it is still angry at someone else.
+fn turn_against(g: &mut Sim, mo: MobjRef, attacker: MobjRef) {
+    let is_vile = g.world[attacker].kind == MobjKind::Vile;
+    let thing = &mut g.world[mo];
     let is_free = thing.threshold == 0 || thing.kind == MobjKind::Vile;
-    if !is_free || source == target || is_vile {
+    if !is_free || attacker == mo || is_vile {
         return;
     }
-    thing.target = Some(source);
+    thing.target = Some(attacker);
     thing.threshold = BASE_THRESHOLD;
+    let info = thing.info();
     if thing.state == info.spawn_state && info.see_state.is_some() {
-        set_mobj_state(g, target, info.see_state);
+        set_mobj_state(g, mo, info.see_state);
     }
 }

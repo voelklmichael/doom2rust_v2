@@ -8,10 +8,11 @@
 //! The encoding has no field names, so bump `FORMAT` whenever a stored type changes.
 use crate::error::DoomError;
 use crate::game::GameState;
+use crate::play::level::Level;
 use crate::play::lights::{Glow, LightFlash};
 use crate::play::sim::{AsSim, Sim};
 use crate::play::spawning::remove_mobj;
-use crate::play::thinkers::{Thinker, ThinkerState};
+use crate::play::thinkers::{Thinker, ThinkerState, Thinkers};
 use crate::prelude::*;
 use crate::prelude::{LineSpecial, SectorSpecial};
 use serde::{Deserialize, Serialize};
@@ -138,10 +139,8 @@ pub fn write(g: &mut GameState, description: &str) -> Result<Vec<u8>, DoomError>
     postcard::to_extend(&body, data).map_err(DoomError::BadSavegame)
 }
 
-fn snapshot(g: &Sim) -> SaveBody {
-    let level = &g.world.level;
-    let roster = &g.world.roster;
-    let sectors = level.sectors[..level.sector_count]
+fn saved_sectors(level: &Level) -> Vec<SavedSector> {
+    level.sectors[..level.sector_count]
         .iter()
         .map(|sector| SavedSector {
             floor: whole(sector.floor_height),
@@ -152,8 +151,11 @@ fn snapshot(g: &Sim) -> SaveBody {
             special: sector.special,
             tag: sector.tag,
         })
-        .collect();
-    let lines = level
+        .collect()
+}
+
+fn saved_lines(level: &Level) -> Vec<SavedLine> {
+    level
         .lines
         .iter()
         .map(|line| SavedLine {
@@ -173,11 +175,12 @@ fn snapshot(g: &Sim) -> SaveBody {
                 })
             }),
         })
-        .collect();
+        .collect()
+}
 
-    let thinkers = &g.world.thinkers;
-    let mobjs = thinkers.live_mobjs().map(|(_, mobj)| *mobj).collect();
-    let specials = thinkers
+/// The specials that a savegame keeps: those that run, and paused ceilings.
+fn saved_specials(thinkers: &Thinkers) -> Vec<SavedSpecial> {
+    thinkers
         .thinkers
         .iter()
         .filter_map(|slot| {
@@ -199,14 +202,18 @@ fn snapshot(g: &Sim) -> SaveBody {
                 _ => return None,
             })
         })
-        .collect();
+        .collect()
+}
 
+fn snapshot(g: &Sim) -> SaveBody {
+    let roster = &g.world.roster;
+    let thinkers = &g.world.thinkers;
     SaveBody {
         players: core::array::from_fn(|i| roster.in_game[i].then(|| roster.players[i].clone())),
-        sectors,
-        lines,
-        mobjs,
-        specials,
+        sectors: saved_sectors(&g.world.level),
+        lines: saved_lines(&g.world.level),
+        mobjs: thinkers.live_mobjs().map(|(_, mobj)| *mobj).collect(),
+        specials: saved_specials(thinkers),
     }
 }
 
@@ -233,11 +240,7 @@ fn restore_players(roster: &mut crate::play::roster::RosterState, players: [Opti
     }
 }
 
-fn restore_level(
-    world_level: &mut crate::play::level::Level,
-    sectors: Vec<SavedSector>,
-    lines: Vec<SavedLine>,
-) {
+fn restore_level(world_level: &mut Level, sectors: Vec<SavedSector>, lines: Vec<SavedLine>) {
     let level = world_level;
     for (sector, saved) in level.sectors.iter_mut().zip(sectors) {
         sector.floor_height = Fixed::from_map(saved.floor);
