@@ -103,7 +103,7 @@ pub struct Cheatseq {
 pub struct ThinkerHeader {
     /// `degenmobj_t`/`mobj_t` prefix layout stay identical.
     /// Set by `remove_mobj`: the mobj is freed when `run_thinkers` reaches it (C: function == -1).
-    pub removed: u32,
+    pub removed: bool,
     /// Index of this mobj in the arena `g.world.thinkers.mobjs` (see `MobjRef`).
     pub id: u32,
 }
@@ -1140,7 +1140,7 @@ pub type Sha1Digest = [Byte; 20];
 pub struct NetConnectData {
     pub gamemode: i32,
     pub gamemission: i32,
-    pub lowres_turn: i32,
+    pub lowres_turn: bool,
     pub drone: bool,
     pub max_players: i32,
     pub is_freedoom: bool,
@@ -1153,14 +1153,14 @@ pub struct NetGamesettings {
     pub extratics: i32,
     pub deathmatch: Byte,
     pub episode: usize,
-    pub nomonsters: i32,
+    pub nomonsters: bool,
     pub fast_monsters: bool,
     pub respawn_monsters: bool,
     pub map: usize,
     pub skill: i32,
     pub gameversion: i32,
-    pub lowres_turn: i32,
-    pub new_sync: i32,
+    pub lowres_turn: bool,
+    pub new_sync: bool,
     pub timelimit: i32,
     pub loadgame: Option<i32>,
     pub num_players: u32,

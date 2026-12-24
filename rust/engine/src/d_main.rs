@@ -168,7 +168,7 @@ pub fn d_display(g: &mut GameState) {
         }
         wipestart = nowtime;
         let done: bool =
-            (wipe_screen_wipe(&mut g.overlay(), WIPE_MELT, SCREENWIDTH, SCREENHEIGHT, tics)) != 0;
+            wipe_screen_wipe(&mut g.overlay(), WIPE_MELT, SCREENWIDTH, SCREENHEIGHT, tics);
         update_no_blit();
         m_drawer(g);
         finish_update(g);

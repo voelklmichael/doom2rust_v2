@@ -777,7 +777,8 @@ pub fn draw_options(g: &mut GameState) {
         g,
         g.ui.menu.menus[MENU_OPTIONS].x + 120,
         g.ui.menu.menus[MENU_OPTIONS].row_y(MESSAGES),
-        g.w_wad.patch(MSGNAMES[g.ui.menu.show_messages]),
+        g.w_wad
+            .patch(MSGNAMES[if g.ui.menu.show_messages { 1 } else { 0 }]),
     );
     draw_thermo(
         g,
@@ -798,8 +799,8 @@ pub fn m_options(g: &mut GameState, _choice: usize) {
     setup_next_menu(&mut g.ui.menu, MENU_OPTIONS);
 }
 pub fn change_messages(g: &mut GameState, _choice: usize) {
-    g.ui.menu.show_messages = 1 - g.ui.menu.show_messages;
-    if g.ui.menu.show_messages == 0 {
+    g.ui.menu.show_messages = !g.ui.menu.show_messages;
+    if !g.ui.menu.show_messages {
         g.world.roster.players[g.rules.consoleplayer].message = Some("Messages OFF");
     } else {
         g.world.roster.players[g.rules.consoleplayer].message = Some("Messages ON");
@@ -1506,7 +1507,7 @@ pub struct MenuState {
     mousewait: i32,
     joywait: i32,
     pub mouse_sensitivity: i32,
-    pub show_messages: usize,
+    pub show_messages: bool,
     pub detail_level: i32,
     pub screenblocks: i32,
     screen_size: i32,
@@ -1542,7 +1543,7 @@ impl MenuState {
             mousewait: 0,
             joywait: 0,
             mouse_sensitivity: 5,
-            show_messages: 1,
+            show_messages: true,
             detail_level: 0,
             screenblocks: 10,
             screen_size: 0,

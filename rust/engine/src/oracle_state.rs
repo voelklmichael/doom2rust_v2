@@ -26,7 +26,7 @@ pub extern "C" fn oracle_state_hash(g: &mut GameState) -> u64 {
         .thinkers
         .iter()
         .filter(|slot| match slot.kind {
-            Thinker::Mobj(id) => g.world.thinkers.mobjs[id.0 as usize].mobj.thinker.removed == 0,
+            Thinker::Mobj(id) => !g.world.thinkers.mobjs[id.0 as usize].mobj.thinker.removed,
             _ => false,
         })
         .count();

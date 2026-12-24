@@ -241,7 +241,7 @@ pub fn run_thinkers(g: &mut Sim) {
             }
             Run::Mobj(id) => {
                 let th = g.world.thinkers.mobjs[id.0 as usize].mobj.thinker;
-                if th.removed != 0 {
+                if th.removed {
                     g.world.thinkers.thinkers[i].kind = Thinker::None;
                 } else {
                     mobj_thinker(g, MobjRef(th.id as u64 + 1));
@@ -328,7 +328,7 @@ impl Thinkers {
         match self.thinkers[i].kind {
             Thinker::Mobj(id) => {
                 let m = &*self.mobjs[id.0 as usize].mobj;
-                if m.thinker.removed != 0 {
+                if m.thinker.removed {
                     MobjRef::NONE
                 } else {
                     MobjRef(m.thinker.id as u64 + 1)

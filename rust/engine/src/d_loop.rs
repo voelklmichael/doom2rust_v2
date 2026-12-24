@@ -85,11 +85,11 @@ pub fn start_net_game(
     settings.consoleplayer = 0;
     settings.num_players = 1;
     settings.player_classes[0_usize] = d_loop.player_class;
-    settings.new_sync = 0;
+    settings.new_sync = false;
     settings.extratics = 1;
     settings.ticdup = 1;
     d_loop.ticdup = settings.ticdup;
-    d_loop.new_sync = (settings.new_sync) != 0;
+    d_loop.new_sync = settings.new_sync;
 }
 pub fn init_net_game(g: &mut GameState, connect_data: &mut NetConnectData) -> bool {
     let result: bool = false;
