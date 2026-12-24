@@ -127,18 +127,23 @@ impl SpriteBuilder {
 }
 
 /// Collects the frames of the sprite `name` from all sprite lumps.
-fn build_sprite(g: &mut GameState, name: &'static str) -> Result<Spritedef, String> {
+fn build_sprite(
+    assets: &crate::r_data::Assets,
+    w_wad: &crate::w_wad::Wad,
+    doomstat: &crate::doomstat::DoomstatState,
+    name: &'static str,
+) -> Result<Spritedef, String> {
     let mut sprite = SpriteBuilder::new(name);
-    let first = g.assets.firstspritelump;
-    for l in first..=g.assets.lastspritelump {
-        let lump_name = g.w_wad.lumps[l].name;
+    let first = assets.firstspritelump;
+    for l in first..=assets.lastspritelump {
+        let lump_name = w_wad.lumps[l].name;
         if !lump_name[..4].eq_ignore_ascii_case(&name.as_bytes()[..4]) {
             continue;
         }
         // frame letter and rotation digit; characters before 'A' or '0' wrap to a bad value
         let part = |at: usize, zero: u8| lump_name[at].wrapping_sub(zero) as usize;
-        let patched = if g.doomstat.modifiedgame {
-            g.w_wad.get_num_for_name(&crate::cstr::name8(&lump_name))
+        let patched = if doomstat.modifiedgame {
+            w_wad.get_num_for_name(&crate::cstr::name8(&lump_name))
         } else {
             l
         };
@@ -153,7 +158,7 @@ fn build_sprite(g: &mut GameState, name: &'static str) -> Result<Spritedef, Stri
 pub fn init_sprite_defs(g: &mut GameState, namelist: &[&'static str]) {
     let mut sprites = Vec::new();
     for &name in namelist.iter().take_while(|name| !name.is_empty()) {
-        match build_sprite(g, name) {
+        match build_sprite(&g.assets, &g.w_wad, &g.doomstat, name) {
             Ok(sprite) => sprites.push(sprite),
             Err(message) => i_error(g, &message),
         }

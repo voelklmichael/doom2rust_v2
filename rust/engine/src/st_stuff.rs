@@ -34,26 +34,23 @@ pub fn refresh_background(g: &mut Overlay) {
         );
     }
 }
-fn toggle_god_mode(g: &mut GameState) {
-    g.world.roster.players[g.ui.status_bar.plyr].cheats ^= CheatFlags::GODMODE;
-    if g.world.roster.players[g.ui.status_bar.plyr]
+fn toggle_god_mode(
+    roster: &mut crate::roster::RosterState,
+    status_bar: &mut crate::st_stuff::StatusBarState,
+    thinkers: &mut crate::p_tick::Thinkers,
+) {
+    roster.players[status_bar.plyr].cheats ^= CheatFlags::GODMODE;
+    if roster.players[status_bar.plyr]
         .cheats
         .intersects(CheatFlags::GODMODE)
     {
-        if !g.world.roster.players[g.ui.status_bar.plyr]
-            .mo
-            .ptr(&g.world.thinkers)
-            .is_null()
-        {
-            g.world
-                .thinkers
-                .mobj_mut(g.world.roster.players[g.ui.status_bar.plyr].mo)
-                .health = 100;
+        if !roster.players[status_bar.plyr].mo.ptr(thinkers).is_null() {
+            thinkers.mobj_mut(roster.players[status_bar.plyr].mo).health = 100;
         }
-        g.world.roster.players[g.ui.status_bar.plyr].health = DEH_GOD_MODE_HEALTH;
-        g.world.roster.players[g.ui.status_bar.plyr].message = Some("Degreelessness Mode On");
+        roster.players[status_bar.plyr].health = DEH_GOD_MODE_HEALTH;
+        roster.players[status_bar.plyr].message = Some("Degreelessness Mode On");
     } else {
-        g.world.roster.players[g.ui.status_bar.plyr].message = Some("Degreelessness Mode Off");
+        roster.players[status_bar.plyr].message = Some("Degreelessness Mode Off");
     }
 }
 
@@ -145,7 +142,11 @@ fn cheat_codes(g: &mut GameState, typed: u8) {
     };
     let doom = mission == GameMission::Doom;
     if g.ui.status_bar.cheat_god.check(typed) {
-        toggle_god_mode(g);
+        toggle_god_mode(
+            &mut g.world.roster,
+            &mut g.ui.status_bar,
+            &mut g.world.thinkers,
+        );
     } else if g.ui.status_bar.cheat_ammonokey.check(typed) {
         give_arsenal(
             &mut g.world.roster,
@@ -558,56 +559,60 @@ pub fn st_drawer(g: &mut Overlay, fullscreen: bool, refresh: bool) {
         diff_draw(g);
     };
 }
-fn load_unload_graphics(g: &mut Overlay) {
+fn load_unload_graphics(
+    status_bar: &mut crate::st_stuff::StatusBarState,
+    w_wad: &mut crate::w_wad::Wad,
+    rules: &mut crate::rules::GameRules,
+) {
     for i in 0..10 {
         let namebuf_s: String = ::alloc::format!("STTNUM{}", i);
-        g.ui.status_bar.tallnum[i as usize] = g.w_wad.patch(&namebuf_s);
+        status_bar.tallnum[i as usize] = w_wad.patch(&namebuf_s);
         let namebuf_s: String = ::alloc::format!("STYSNUM{}", i);
-        g.ui.status_bar.shortnum[i as usize] = g.w_wad.patch(&namebuf_s);
+        status_bar.shortnum[i as usize] = w_wad.patch(&namebuf_s);
     }
-    g.ui.status_bar.tallpercent = g.w_wad.patch("STTPRCNT");
-    for i in 0..CARD_COUNT {
+    status_bar.tallpercent = w_wad.patch("STTPRCNT");
+    for (i, key) in status_bar.keys.iter_mut().enumerate() {
         let namebuf_s: String = ::alloc::format!("STKEYS{}", i);
-        g.ui.status_bar.keys[i] = g.w_wad.patch(&namebuf_s);
+        *key = w_wad.patch(&namebuf_s);
     }
-    g.ui.status_bar.armsbg = g.w_wad.patch("STARMS");
+    status_bar.armsbg = w_wad.patch("STARMS");
     for i in 0..6 {
         let namebuf_s: String = ::alloc::format!("STGNUM{}", i + 2);
-        g.ui.status_bar.arms[i as usize][0] = g.w_wad.patch(&namebuf_s);
-        g.ui.status_bar.arms[i as usize][1_usize] = g.ui.status_bar.shortnum[(i + 2) as usize];
+        status_bar.arms[i as usize][0] = w_wad.patch(&namebuf_s);
+        status_bar.arms[i as usize][1_usize] = status_bar.shortnum[(i + 2) as usize];
     }
-    let namebuf_s: String = ::alloc::format!("STFB{}", g.rules.consoleplayer);
-    g.ui.status_bar.faceback = g.w_wad.patch(&namebuf_s);
-    g.ui.status_bar.sbar = g.w_wad.patch("STBAR");
+    let namebuf_s: String = ::alloc::format!("STFB{}", rules.consoleplayer);
+    status_bar.faceback = w_wad.patch(&namebuf_s);
+    status_bar.sbar = w_wad.patch("STBAR");
     let mut facenum: usize = 0;
     for i in 0..ST_NUMPAINFACES {
         for j in 0..ST_NUMSTRAIGHTFACES {
             let namebuf_s: String = ::alloc::format!("STFST{}{}", i, j);
-            g.ui.status_bar.faces[facenum] = g.w_wad.patch(&namebuf_s);
+            status_bar.faces[facenum] = w_wad.patch(&namebuf_s);
             facenum += 1;
         }
         let namebuf_s: String = ::alloc::format!("STFTR{}0", i);
-        g.ui.status_bar.faces[facenum] = g.w_wad.patch(&namebuf_s);
+        status_bar.faces[facenum] = w_wad.patch(&namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::alloc::format!("STFTL{}0", i);
-        g.ui.status_bar.faces[facenum] = g.w_wad.patch(&namebuf_s);
+        status_bar.faces[facenum] = w_wad.patch(&namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::alloc::format!("STFOUCH{}", i);
-        g.ui.status_bar.faces[facenum] = g.w_wad.patch(&namebuf_s);
+        status_bar.faces[facenum] = w_wad.patch(&namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::alloc::format!("STFEVL{}", i);
-        g.ui.status_bar.faces[facenum] = g.w_wad.patch(&namebuf_s);
+        status_bar.faces[facenum] = w_wad.patch(&namebuf_s);
         facenum += 1;
         let namebuf_s: String = ::alloc::format!("STFKILL{}", i);
-        g.ui.status_bar.faces[facenum] = g.w_wad.patch(&namebuf_s);
+        status_bar.faces[facenum] = w_wad.patch(&namebuf_s);
         facenum += 1;
     }
-    g.ui.status_bar.faces[facenum] = g.w_wad.patch("STFGOD0");
+    status_bar.faces[facenum] = w_wad.patch("STFGOD0");
     facenum += 1;
-    g.ui.status_bar.faces[facenum] = g.w_wad.patch("STFDEAD0");
+    status_bar.faces[facenum] = w_wad.patch("STFDEAD0");
 }
 pub fn load_graphics(g: &mut Overlay) {
-    load_unload_graphics(g);
+    load_unload_graphics(&mut g.ui.status_bar, g.w_wad, g.rules);
 }
 pub fn st_load_data(g: &mut Overlay) {
     g.ui.status_bar.lu_palette = g.w_wad.get_num_for_name("PLAYPAL");
@@ -736,22 +741,26 @@ pub fn create_widgets(
 }
 pub fn st_start(g: &mut Overlay) {
     if !g.ui.status_bar.st_stopped {
-        st_stop(g);
+        st_stop(&mut g.ui.status_bar, g.w_wad, g.i_video);
     }
     st_init_data(g);
     create_widgets(&mut g.world.roster, &mut g.ui.status_bar);
     g.ui.status_bar.st_stopped = false;
 }
-pub fn st_stop(g: &mut Overlay) {
-    if g.ui.status_bar.st_stopped {
+pub fn st_stop(
+    status_bar: &mut crate::st_stuff::StatusBarState,
+    w_wad: &mut crate::w_wad::Wad,
+    i_video: &mut crate::i_video::VideoState,
+) {
+    if status_bar.st_stopped {
         return;
     }
     {
-        let lump = g.ui.status_bar.lu_palette;
-        let palette = g.w_wad.lump_vec(lump);
-        g.i_video.set_palette(&palette);
+        let lump = status_bar.lu_palette;
+        let palette = w_wad.lump_vec(lump);
+        i_video.set_palette(&palette);
     };
-    g.ui.status_bar.st_stopped = true;
+    status_bar.st_stopped = true;
 }
 pub fn st_init(g: &mut Overlay) {
     st_load_data(g);

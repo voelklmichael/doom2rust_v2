@@ -360,7 +360,7 @@ fn cross_once(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing
             ev_do_plat(g, line, PlatAction::BlazeDwus, 0);
         }
         LineSpecial::W1_SECRET_EXIT => {
-            secret_exit_level(g);
+            secret_exit_level(g.requests, g.doomstat, g.w_wad);
             return false;
         }
         LineSpecial::W1_MONSTER_TELEPORT => {
