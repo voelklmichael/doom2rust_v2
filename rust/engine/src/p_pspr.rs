@@ -127,8 +127,8 @@ pub fn drop_weapon(g: &mut Sim, player: PlayerRef) {
     );
 }
 pub fn action_weapon_ready(g: &mut Sim, player: PlayerRef, psp: usize) {
-    if g.world.thinkers[g.world.roster[player].mo].state == StateRef::from_index(S_PLAY_ATK1)
-        || g.world.thinkers[g.world.roster[player].mo].state == StateRef::from_index(S_PLAY_ATK2)
+    if g.world.player_mobj(player).state == StateRef::from_index(S_PLAY_ATK1)
+        || g.world.player_mobj(player).state == StateRef::from_index(S_PLAY_ATK2)
     {
         set_mobj_state(g, g.world.roster[player].mo, S_PLAY);
     }
@@ -219,7 +219,7 @@ pub fn action_punch(g: &mut Sim, player: PlayerRef, _psp: usize) {
     if g.world.roster[player].powers[PowerType::Strength] != 0 {
         damage *= 10;
     }
-    let mut angle: Angle = g.world.thinkers[g.world.roster[player].mo].angle;
+    let mut angle: Angle = g.world.player_mobj(player).angle;
     angle = angle.wrapping_add(Angle(((p_random(g) - p_random(g)) << 18) as u32));
     let aim = aim_line_attack(g, g.world.roster[player].mo, angle, MELEERANGE);
     line_attack(
@@ -233,18 +233,18 @@ pub fn action_punch(g: &mut Sim, player: PlayerRef, _psp: usize) {
     if !!g.world.thinkers.alive(aim.target) {
         s_start_sound(g, SoundOrigin::mobj(g.world.roster[player].mo), SFX_PUNCH);
         let (x1, y1, x2, y2) = (
-            g.world.thinkers[g.world.roster[player].mo].x,
-            g.world.thinkers[g.world.roster[player].mo].y,
+            g.world.player_mobj(player).x,
+            g.world.player_mobj(player).y,
             g.world.thinkers[aim.target].x,
             g.world.thinkers[aim.target].y,
         );
         let angle_to_target = point_to_angle2(x1, y1, x2, y2);
-        g.world.thinkers[g.world.roster[player].mo].angle = angle_to_target;
+        g.world.player_mobj_mut(player).angle = angle_to_target;
     }
 }
 pub fn action_saw(g: &mut Sim, player: PlayerRef, _psp: usize) {
     let damage: i32 = 2 * (p_random(g) % 10 + 1);
-    let mut angle: Angle = g.world.thinkers[g.world.roster[player].mo].angle;
+    let mut angle: Angle = g.world.player_mobj(player).angle;
     angle = angle.wrapping_add(Angle(((p_random(g) - p_random(g)) << 18) as u32));
     let aim = aim_line_attack(g, g.world.roster[player].mo, angle, MELEERANGE + Fixed(1));
     line_attack(
@@ -261,33 +261,29 @@ pub fn action_saw(g: &mut Sim, player: PlayerRef, _psp: usize) {
     }
     s_start_sound(g, SoundOrigin::mobj(g.world.roster[player].mo), SFX_SAWHIT);
     angle = point_to_angle2(
-        g.world.thinkers[g.world.roster[player].mo].x,
-        g.world.thinkers[g.world.roster[player].mo].y,
+        g.world.player_mobj(player).x,
+        g.world.player_mobj(player).y,
         g.world.thinkers[aim.target].x,
         g.world.thinkers[aim.target].y,
     );
-    if angle.wrapping_sub(g.world.thinkers[g.world.roster[player].mo].angle) > ANG180 {
+    if angle.wrapping_sub(g.world.player_mobj(player).angle) > ANG180 {
         if angle
-            .wrapping_sub(g.world.thinkers[g.world.roster[player].mo].angle)
+            .wrapping_sub(g.world.player_mobj(player).angle)
             .signed()
             < -ANG90.signed() / 20
         {
-            g.world.thinkers[g.world.roster[player].mo].angle = angle.wrapping_add(ANG90 / 21);
+            g.world.player_mobj_mut(player).angle = angle.wrapping_add(ANG90 / 21);
         } else {
-            g.world.thinkers[g.world.roster[player].mo].angle = g.world.thinkers
-                [g.world.roster[player].mo]
-                .angle
-                .wrapping_sub(ANG90 / 20);
+            g.world.player_mobj_mut(player).angle =
+                g.world.player_mobj(player).angle.wrapping_sub(ANG90 / 20);
         }
-    } else if angle.wrapping_sub(g.world.thinkers[g.world.roster[player].mo].angle) > (ANG90 / 20) {
-        g.world.thinkers[g.world.roster[player].mo].angle = angle.wrapping_sub(ANG90 / 21);
+    } else if angle.wrapping_sub(g.world.player_mobj(player).angle) > (ANG90 / 20) {
+        g.world.player_mobj_mut(player).angle = angle.wrapping_sub(ANG90 / 21);
     } else {
-        g.world.thinkers[g.world.roster[player].mo].angle = g.world.thinkers
-            [g.world.roster[player].mo]
-            .angle
-            .wrapping_add(ANG90 / 20);
+        g.world.player_mobj_mut(player).angle =
+            g.world.player_mobj(player).angle.wrapping_add(ANG90 / 20);
     }
-    g.world.thinkers[g.world.roster[player].mo].flags |= MobjFlags::JUSTATTACKED;
+    g.world.player_mobj_mut(player).flags |= MobjFlags::JUSTATTACKED;
 }
 fn decrease_ammo(g: &mut Sim, player: PlayerRef, ammonum: AmmoType, amount: i32) {
     if ammonum != AmmoType::Noammo {
@@ -419,7 +415,7 @@ pub fn action_fire_shotgun2(g: &mut Sim, player: PlayerRef, _psp: usize) {
     bullet_slope(g, g.world.roster[player].mo);
     for _ in 0..20 {
         let damage: i32 = 5 * (p_random(g) % 3 + 1);
-        let mut angle: Angle = g.world.thinkers[g.world.roster[player].mo].angle;
+        let mut angle: Angle = g.world.player_mobj(player).angle;
         angle = angle.wrapping_add(Angle(((p_random(g) - p_random(g)) << 19) as u32));
         {
             let t1 = g.world.roster[player].mo;

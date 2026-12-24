@@ -115,7 +115,7 @@ pub fn give_body(g: &mut Sim, player: PlayerRef, num: i32) -> bool {
     if g.world.roster[player].health > MAXHEALTH {
         g.world.roster[player].health = MAXHEALTH;
     }
-    g.world.thinkers[g.world.roster[player].mo].health = g.world.roster[player].health;
+    g.world.player_mobj_mut(player).health = g.world.roster[player].health;
     true
 }
 pub fn give_armor(g: &mut Sim, player: PlayerRef, armortype: i32) -> bool {
@@ -141,7 +141,7 @@ pub fn give_power(g: &mut Sim, player: PlayerRef, power: PowerType) -> bool {
     }
     if power == PowerType::Invisibility {
         g.world.roster[player].powers[power] = INVISTICS;
-        g.world.thinkers[g.world.roster[player].mo].flags |= MobjFlags::SHADOW;
+        g.world.player_mobj_mut(player).flags |= MobjFlags::SHADOW;
         return true;
     }
     if power == PowerType::Infrared {

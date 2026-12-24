@@ -522,9 +522,8 @@ pub fn shoot_special_line(g: &mut Sim, thing: MobjRef, line: LineRef) {
     };
 }
 pub fn player_in_special_sector(g: &mut Sim, player: PlayerRef) {
-    let sector: SectorRef =
-        g.world.level[g.world.thinkers[g.world.roster[player].mo].subsector].sector;
-    if g.world.thinkers[g.world.roster[player].mo].z != g.world.level[sector].floorheight {
+    let sector: SectorRef = g.world.level[g.world.player_mobj(player).subsector].sector;
+    if g.world.player_mobj(player).z != g.world.level[sector].floorheight {
         return;
     }
     match g.world.level[sector].special {
