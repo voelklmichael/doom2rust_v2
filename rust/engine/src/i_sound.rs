@@ -3,13 +3,12 @@ use crate::game::GameState;
 use crate::host::SoundCmd;
 use crate::prelude::*;
 use crate::sim::Sim;
+use crate::sounds::SFX;
 use crate::types::*;
 /// Lump number of the `DS*` lump of sound `sfxinfo` (following its link), -1 if the WAD has none.
 pub fn get_sfx_lump_num(g: &mut Sim, sfxinfo: usize) -> Option<usize> {
-    let src = g.sounds.s_sfx[sfxinfo].link.unwrap_or(sfxinfo);
-    let name = g.sounds.s_sfx[src].name;
-    let len = name.iter().position(|&c| c == 0).unwrap_or(name.len());
-    let lump = format!("ds{}", String::from_utf8_lossy(&name[..len]));
+    let src = SFX[sfxinfo].link.unwrap_or(sfxinfo);
+    let lump = format!("ds{}", SFX[src].name);
     g.w_wad.check_num_for_name(&lump)
 }
 pub fn update_sound_params(g: &mut GameState, channel: usize, vol: i32, sep: i32) {
@@ -17,7 +16,7 @@ pub fn update_sound_params(g: &mut GameState, channel: usize, vol: i32, sep: i32
 }
 /// Starts the sound on `channel`; the handle is the channel number.
 pub fn i_start_sound(g: &mut Sim, sfxinfo: usize, channel: usize, vol: i32, sep: i32) -> usize {
-    let lump = g.sounds.s_sfx[sfxinfo].lumpnum;
+    let lump = g.sounds.sfx_lumps[sfxinfo];
     if let Some(lump) = lump {
         let data = g.w_wad.lump_vec(lump);
         g.host.sound(SoundCmd::StartSfx {
