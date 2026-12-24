@@ -26,7 +26,7 @@ use crate::r_main::{execute_set_view_size, r_init, render_player_view};
 use crate::s_sound::{init_music, play_cues, update_sounds};
 use crate::savegame::save_game_file;
 use crate::st_stuff::draw_status_bar;
-use crate::v_video::{Canvas, draw_mouse_speed_box};
+use crate::v_video::Canvas;
 use crate::w_wad::{Wad, name8};
 pub fn process_events(g: &mut GameState) {
     if g.d_main.storedemo {
@@ -128,9 +128,6 @@ pub fn d_display(g: &mut GameState) {
             draw_view_border(g);
             g.d_main.borderdrawcount -= 1;
         }
-    }
-    if g.g_game.testcontrols {
-        draw_mouse_speed_box(g, g.g_game.testcontrols_mousespeed);
     }
     g.d_main.menuactivestate = g.ui.menu.is_open();
     g.d_main.viewactivestate = g.g_game.viewactive;

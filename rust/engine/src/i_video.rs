@@ -105,28 +105,6 @@ pub fn finish_update(g: &mut GameState) {
         state_hash,
     });
 }
-pub fn get_palette_index(g: &mut GameState, r: i32, gl: i32, b: i32) -> i32 {
-    let mut color: Col = Col { r: 0, g: 0, b: 0 };
-    host_println!(g, "I_GetPaletteIndex");
-    let mut best: i32 = 0;
-    let mut best_diff: i32 = INT_MAX;
-    for i in 0..256 {
-        color.r = ((0xf800_i32 & RGB565_PALETTE[i as usize] as i32) >> 11) as Byte;
-        color.g = ((0x7e0_i32 & RGB565_PALETTE[i as usize] as i32) >> 5) as Byte;
-        color.b = (0x1f_i32 & RGB565_PALETTE[i as usize] as i32) as Byte;
-        let diff: i32 = (r - color.r as i32) * (r - color.r as i32)
-            + (gl - color.g as i32) * (gl - color.g as i32)
-            + (b - color.b as i32) * (b - color.b as i32);
-        if diff < best_diff {
-            best = i;
-            best_diff = diff;
-        }
-        if diff == 0 {
-            break;
-        }
-    }
-    best
-}
 pub fn set_window_title(host: &mut dyn crate::host::Host, title: &str) {
     host.set_title(title);
 }
@@ -152,22 +130,12 @@ impl VideoState {
     }
 }
 
-pub const USEMOUSE: i32 = 0;
 pub const SCREENSAVER_MODE: bool = false;
-pub const MOUSE_ACCELERATION: f32 = 2.0f32;
-pub const MOUSE_THRESHOLD: i32 = 10;
-pub static RGB565_PALETTE: [u16; 256] = [0; 256];
 
 #[derive(Copy, Clone)]
 pub struct Bgra {
     // bytes in memory order: b, g, r, a
     pub b_g_r_a: [u8; 4],
-}
-#[derive(Copy, Clone)]
-pub struct Col {
-    pub r: Byte,
-    pub g: Byte,
-    pub b: Byte,
 }
 
 impl VideoState {

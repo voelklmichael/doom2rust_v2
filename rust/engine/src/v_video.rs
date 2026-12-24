@@ -1,7 +1,6 @@
 //! Drawing of patches on the frame, and screenshots (C: v_video.c).
 use crate::game::GameState;
 use crate::i_system::i_error;
-use crate::i_video::{MOUSE_ACCELERATION, MOUSE_THRESHOLD, USEMOUSE, get_palette_index};
 use crate::prelude::*;
 use crate::r_data::rd_i32;
 use crate::types::*;
@@ -109,20 +108,6 @@ impl Canvas<'_> {
             }
         }
     }
-
-    fn fill_box(&mut self, x: i32, y: i32, width: i32, height: i32, color: u8) {
-        for row in 0..height {
-            let from = offset(x, y + row);
-            self.pixels[from..from + width as usize].fill(color);
-        }
-    }
-
-    fn outline_box(&mut self, x: i32, y: i32, width: i32, height: i32, color: u8) {
-        self.fill_box(x, y, width, 1, color);
-        self.fill_box(x, y + height - 1, width, 1, color);
-        self.fill_box(x, y, 1, height, color);
-        self.fill_box(x + width - 1, y, 1, height, color);
-    }
 }
 
 /// `pixels` as a PCX file.
@@ -162,45 +147,6 @@ pub fn save_screen_shot(g: &mut GameState) {
     let palette = g.w_wad.lump_data(g.w_wad.get_num_for_name("PLAYPAL"));
     let file = pcx_file(&g.i_video.video, palette);
     g.host.write_file(&name, &file);
-}
-
-/// Shows the speed of the mouse while the controls are tested: white up to the threshold of the
-/// acceleration, yellow above it.
-pub fn draw_mouse_speed_box(g: &mut GameState, speed: i32) {
-    const WIDTH: i32 = 120;
-    const HEIGHT: i32 = 9;
-    const LEFT: i32 = SCREENWIDTH - WIDTH - 10;
-    const TOP: i32 = 15;
-    /// Where the threshold is.
-    const RED_LINE: i32 = WIDTH / 3;
-
-    let mut color = |r, green, b| get_palette_index(g, r, green, b) as u8;
-    let background = color(0x77, 0x77, 0x77);
-    let border = color(0x55, 0x55, 0x55);
-    let red = color(0xff, 0, 0);
-    let black = color(0, 0, 0);
-    let yellow = color(0xff, 0xff, 0);
-    let white = color(0xff, 0xff, 0xff);
-    if USEMOUSE == 0 || (MOUSE_ACCELERATION - 1.0).abs() < 0.01 {
-        return;
-    }
-    let mut canvas = g.canvas();
-    canvas.fill_box(LEFT, TOP, WIDTH, HEIGHT, background);
-    canvas.outline_box(LEFT, TOP, WIDTH, HEIGHT, border);
-    // `speed` without the acceleration
-    let speed = if speed < MOUSE_THRESHOLD {
-        speed
-    } else {
-        ((speed - MOUSE_THRESHOLD) as f32 / MOUSE_ACCELERATION) as i32 + MOUSE_THRESHOLD
-    };
-    let length = (speed * RED_LINE / MOUSE_THRESHOLD).min(WIDTH - 1);
-    let middle = TOP + HEIGHT / 2;
-    canvas.fill_box(LEFT + 1, TOP + 4, WIDTH - 2, 1, black);
-    canvas.fill_box(LEFT + 1, middle, length.min(RED_LINE), 1, white);
-    if length > RED_LINE {
-        canvas.fill_box(LEFT + RED_LINE, middle, length - RED_LINE, 1, yellow);
-    }
-    canvas.fill_box(LEFT + RED_LINE, TOP + 1, 1, HEIGHT - 2, red);
 }
 
 pub struct ScreenState {
