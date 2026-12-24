@@ -63,7 +63,7 @@ pub struct LineOpening {
 }
 pub fn unset_thing_position(
     thinkers: &mut crate::p_tick::Thinkers,
-    level: &mut crate::p_setup::Level,
+    level: &mut Level,
     thing: MobjRef,
 ) {
     if !thinkers[thing].flags.intersects(MobjFlags::NOSECTOR) {
@@ -390,10 +390,9 @@ fn intercepts_memory_overrun(g: &mut Sim, location: i32, value: i32) {
                 }
             }
             break;
-        } else {
-            offset += len;
-            i += 1;
         }
+        offset += len;
+        i += 1;
     }
 }
 fn intercepts_overrun(g: &mut Sim, num_intercepts: i32, intercept: Intercept) {

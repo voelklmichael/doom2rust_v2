@@ -219,7 +219,7 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
 }
 pub fn calc_pain_offset(
     roster: &mut crate::roster::RosterState,
-    status_bar: &mut crate::st_stuff::StatusBarState,
+    status_bar: &mut StatusBarState,
 ) -> i32 {
     let health: i32 = if roster.players[status_bar.plyr].health > 100 {
         100
@@ -491,7 +491,7 @@ pub fn st_drawer(g: &mut Overlay, fullscreen: bool, refresh: bool) {
     };
 }
 fn load_unload_graphics(
-    status_bar: &mut crate::st_stuff::StatusBarState,
+    status_bar: &mut StatusBarState,
     w_wad: &mut crate::w_wad::Wad,
     rules: &mut crate::rules::GameRules,
 ) {
@@ -571,10 +571,7 @@ pub fn st_init_data(g: &mut Overlay) {
     }
     stlib_init(&mut g.ui.widgets, g.w_wad);
 }
-pub fn create_widgets(
-    roster: &mut crate::roster::RosterState,
-    status_bar: &mut crate::st_stuff::StatusBarState,
-) {
+pub fn create_widgets(roster: &mut crate::roster::RosterState, status_bar: &mut StatusBarState) {
     let plr = &roster.players[status_bar.plyr];
     let ready_ammo = crate::d_items::WEAPONINFO[plr.readyweapon].ammo as usize;
     status_bar.w_ready.init(
@@ -679,7 +676,7 @@ pub fn st_start(g: &mut Overlay) {
     g.ui.status_bar.st_stopped = false;
 }
 pub fn st_stop(
-    status_bar: &mut crate::st_stuff::StatusBarState,
+    status_bar: &mut StatusBarState,
     w_wad: &mut crate::w_wad::Wad,
     i_video: &mut crate::i_video::VideoState,
 ) {
@@ -697,7 +694,7 @@ pub fn st_init(g: &mut Overlay) {
     st_load_data(g);
     g.v_video.status_bar_backing = vec![0u8; (ST_WIDTH * ST_HEIGHT) as usize];
 }
-pub fn st_stuff_static_init(status_bar: &mut crate::st_stuff::StatusBarState) {
+pub fn st_stuff_static_init(status_bar: &mut StatusBarState) {
     status_bar.cheat_clev = Cheatseq {
         sequence: *b"idclev\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 7]>().wrapping_sub(1_usize),

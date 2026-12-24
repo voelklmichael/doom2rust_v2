@@ -30,7 +30,7 @@ use crate::v_video::v_screen_shot;
 use crate::wi_stuff::{wi_end, wi_start, wi_ticker};
 fn weapon_selectable(
     doomstat: &crate::doomstat::DoomstatState,
-    roster: &crate::roster::RosterState,
+    roster: &RosterState,
     rules: &crate::rules::GameRules,
     weapon: WeaponType,
 ) -> bool {
@@ -64,7 +64,7 @@ fn weapon_selectable(
 }
 /// The number key weapon that comes after (`direction` 1) or before (-1) the current one.
 fn g_next_weapon(
-    roster: &crate::roster::RosterState,
+    roster: &RosterState,
     rules: &crate::rules::GameRules,
     doomstat: &crate::doomstat::DoomstatState,
     direction: i32,
@@ -171,13 +171,13 @@ fn key_movement(
 
 /// Fire, use and weapon change.
 fn action_buttons(g: &mut GameState, cmd: &mut Ticcmd) {
-    if g.input.gamekeydown[crate::types::KEY_FIRE]
+    if g.input.gamekeydown[KEY_FIRE]
         || g.input.mouse_down(crate::m_controls::MOUSEBFIRE)
         || g.input.joy_down(crate::m_controls::JOYBFIRE)
     {
         cmd.buttons |= BT_ATTACK;
     }
-    if g.input.gamekeydown[crate::types::KEY_USE]
+    if g.input.gamekeydown[KEY_USE]
         || g.input.joy_down(crate::m_controls::JOYBUSE)
         || g.input.mouse_down(crate::m_controls::MOUSEBUSE)
     {
@@ -442,16 +442,16 @@ pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
     }
     match *ev {
         Event::KeyDown { key, .. } if key == crate::m_controls::KEY_PREVWEAPON => {
-            g.input.next_weapon = -1
+            g.input.next_weapon = -1;
         }
         Event::KeyDown { key, .. } if key == crate::m_controls::KEY_NEXTWEAPON => {
-            g.input.next_weapon = 1
+            g.input.next_weapon = 1;
         }
         _ => {}
     }
     match *ev {
         Event::KeyDown { key, .. } => {
-            if key == crate::types::KEY_PAUSE {
+            if key == KEY_PAUSE {
                 g.g_game.sendpause = true;
             } else {
                 g.input.gamekeydown[key] = true;
@@ -619,7 +619,7 @@ pub fn g_ticker(g: &mut GameState) {
     };
 }
 pub fn player_finish_level(
-    roster: &mut crate::roster::RosterState,
+    roster: &mut RosterState,
     thinkers: &mut crate::p_tick::Thinkers,
     player: usize,
 ) {
@@ -632,7 +632,7 @@ pub fn player_finish_level(
     p.damagecount = 0;
     p.bonuscount = 0;
 }
-pub fn player_reborn(roster: &mut crate::roster::RosterState, player: usize) {
+pub fn player_reborn(roster: &mut RosterState, player: usize) {
     let old = roster.players[player].clone();
     let mut maxammo = [0; 4];
     maxammo.copy_from_slice(&crate::p_inter::MAXAMMO[..AMMO_COUNT]);
@@ -669,10 +669,10 @@ pub fn check_spot(g: &mut GameState, playernum: usize, mthing: Mapthing) -> bool
     if !check_position(&mut g.sim(), mo, x, y).0 {
         return false;
     }
-    if g.world.roster.bodyque.len() >= BODYQUESIZE {
-        if let Some(oldest) = g.world.roster.bodyque.pop_front() {
-            remove_mobj(&mut g.sim(), oldest);
-        }
+    if g.world.roster.bodyque.len() >= BODYQUESIZE
+        && let Some(oldest) = g.world.roster.bodyque.pop_front()
+    {
+        remove_mobj(&mut g.sim(), oldest);
     }
     g.world.roster.bodyque.push_back(mo);
     let ss: SubsectorRef = g.world.level.point_in_subsector(x, y);
@@ -913,11 +913,7 @@ pub fn do_world_done(g: &mut GameState) {
     g.requests.gameaction = GameAction::Nothing;
     g.g_game.viewactive = true;
 }
-pub fn g_load_game(
-    g_game: &mut crate::g_game::FlowState,
-    requests: &mut crate::requests::Requests,
-    name: &str,
-) {
+pub fn g_load_game(g_game: &mut FlowState, requests: &mut crate::requests::Requests, name: &str) {
     g_game.savename = name.to_string();
     requests.gameaction = GameAction::Loadgame;
 }
@@ -945,7 +941,7 @@ pub fn do_load_game(g: &mut GameState) {
     }
     fill_back_screen(g);
 }
-pub fn g_save_game(g_game: &mut crate::g_game::FlowState, slot: usize, description: &str) {
+pub fn g_save_game(g_game: &mut FlowState, slot: usize, description: &str) {
     g_game.savegameslot = slot;
     // vanilla copied into a 32 byte buffer
     g_game.savedescription =
@@ -987,7 +983,7 @@ pub fn do_save_game(g: &mut GameState) {
     fill_back_screen(g);
 }
 pub fn defered_init_new(
-    g_game: &mut crate::g_game::FlowState,
+    g_game: &mut FlowState,
     requests: &mut crate::requests::Requests,
     skill: Skill,
     episode: usize,
@@ -1133,17 +1129,12 @@ pub fn write_demo_ticcmd(g: &mut GameState, pnum: usize) {
         if VANILLA_DEMO_LIMIT != 0 {
             check_demo_status(g);
             return;
-        } else {
-            increase_demo_buffer(&mut g.demo);
         }
+        increase_demo_buffer(&mut g.demo);
     }
     read_demo_ticcmd(g, pnum);
 }
-pub fn record_demo(
-    g_game: &mut crate::g_game::FlowState,
-    demo: &mut crate::demo::DemoState,
-    name: &str,
-) {
+pub fn record_demo(g_game: &mut FlowState, demo: &mut crate::demo::DemoState, name: &str) {
     g_game.usergame = false;
     demo.demoname = ::alloc::format!("{}.lmp", name);
     let maxsize = 0x20000;

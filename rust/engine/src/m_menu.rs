@@ -533,7 +533,7 @@ pub fn m_save_game(g: &mut GameState, _choice: usize) {
     read_save_strings(&mut g.overlay());
 }
 pub fn quick_save_response(g: &mut GameState, key: u8) {
-    if key == crate::m_controls::KEY_MENU_CONFIRM {
+    if key == KEY_MENU_CONFIRM {
         if let QuickSlot::Slot(slot) = g.ui.menu.quick_save_slot {
             do_save(g, slot);
         }
@@ -565,7 +565,7 @@ pub fn quick_save(g: &mut GameState) {
     };
 }
 pub fn quick_load_response(g: &mut GameState, key: u8) {
-    if key == crate::m_controls::KEY_MENU_CONFIRM {
+    if key == KEY_MENU_CONFIRM {
         if let QuickSlot::Slot(slot) = g.ui.menu.quick_save_slot {
             load_select(g, slot);
         }
@@ -722,7 +722,7 @@ const MENU_SKILLS: [Skill; 5] = [
     Skill::Nightmare,
 ];
 pub fn verify_nightmare(g: &mut GameState, key: u8) {
-    if key != crate::m_controls::KEY_MENU_CONFIRM {
+    if key != KEY_MENU_CONFIRM {
         return;
     }
     defered_init_new(
@@ -813,7 +813,7 @@ pub fn change_messages(g: &mut GameState, _choice: usize) {
     g.ui.hud.message_dontfuckwithme = true;
 }
 pub fn end_game_response(g: &mut GameState, key: u8) {
-    if key != crate::m_controls::KEY_MENU_CONFIRM {
+    if key != KEY_MENU_CONFIRM {
         return;
     }
     g.ui.menu.menus[g.ui.menu.current_menu].last_on = g.ui.menu.item_on;
@@ -856,7 +856,7 @@ pub fn finish_read_this(g: &mut GameState, _choice: usize) {
     setup_next_menu(&mut g.ui.menu, MENU_MAIN);
 }
 pub fn quit_response(g: &mut GameState, key: u8) {
-    if key != crate::m_controls::KEY_MENU_CONFIRM {
+    if key != KEY_MENU_CONFIRM {
         return;
     }
     if !g.rules.netgame {
@@ -955,7 +955,7 @@ pub fn draw_thermo(g: &mut GameState, x: i32, y: i32, therm_width: i32, therm_do
     draw_patch_direct(g, x + 8 + therm_dot * 8, y, g.w_wad.patch("M_THERMO"));
 }
 pub fn start_message(
-    menu: &mut crate::m_menu::MenuState,
+    menu: &mut MenuState,
     string: &str,
     routine: Option<fn(&mut GameState, u8)>,
     input: bool,
@@ -1338,7 +1338,7 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
             *ev,
             Event::Quit
                 | Event::KeyDown {
-                    key: crate::m_controls::KEY_MENU_ACTIVATE | crate::m_controls::KEY_MENU_QUIT,
+                    key: KEY_MENU_ACTIVATE | KEY_MENU_QUIT,
                     ..
                 }
         ) {
@@ -1354,7 +1354,7 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
                 ::core::ptr::fn_addr_eq(f, quit_response as fn(&mut GameState, u8))
             })
         {
-            quit_response(g, crate::m_controls::KEY_MENU_CONFIRM);
+            quit_response(g, KEY_MENU_CONFIRM);
         } else {
             g.cues.start(Sfx::Swtchn);
             quit_doom(g, 0);
@@ -1389,7 +1389,7 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
     if g.ui.menu.message_to_print {
         return answer_message(g, key);
     }
-    if g.d_main.devparm && key == crate::m_controls::KEY_MENU_HELP
+    if g.d_main.devparm && key == KEY_MENU_HELP
         || key != 0 && key == crate::m_controls::KEY_MENU_SCREENSHOT
     {
         g_screen_shot(&mut g.requests);
@@ -1400,7 +1400,7 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
     }
     navigate_menu(g, key, ch)
 }
-pub fn start_control_panel(menu: &mut crate::m_menu::MenuState) {
+pub fn start_control_panel(menu: &mut MenuState) {
     if menu.menuactive {
         return;
     }
@@ -1455,10 +1455,10 @@ pub fn m_drawer(g: &mut GameState) {
         g.w_wad.patch(SKULLNAME[g.ui.menu.which_skull]),
     );
 }
-pub fn clear_menus(menu: &mut crate::m_menu::MenuState) {
+pub fn clear_menus(menu: &mut MenuState) {
     menu.menuactive = false;
 }
-pub fn setup_next_menu(menu: &mut crate::m_menu::MenuState, menudef: usize) {
+pub fn setup_next_menu(menu: &mut MenuState, menudef: usize) {
     menu.current_menu = menudef;
     menu.item_on = menu.menus[menu.current_menu].last_on;
 }
@@ -1469,7 +1469,7 @@ pub fn m_ticker(g: &mut GameState) {
         g.ui.menu.skull_anim_counter = 8;
     }
 }
-pub fn m_init(menu: &mut crate::m_menu::MenuState, doomstat: &mut crate::doomstat::DoomstatState) {
+pub fn m_init(menu: &mut MenuState, doomstat: &mut crate::doomstat::DoomstatState) {
     menu.current_menu = MENU_MAIN;
     menu.menuactive = false;
     menu.item_on = menu.menus[menu.current_menu].last_on;
@@ -1595,7 +1595,7 @@ impl MenuState {
     }
 }
 
-pub fn m_menu_static_init(menu: &mut crate::m_menu::MenuState) {
+pub fn m_menu_static_init(menu: &mut MenuState) {
     menu.menus = vec![
         main_def(),
         epi_def(),

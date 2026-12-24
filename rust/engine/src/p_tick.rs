@@ -106,7 +106,7 @@ special_access!(strobe, strobe_mut, Strobe, Strobe);
 special_access!(glow, glow_mut, Glow, Glow);
 
 #[allow(deprecated)]
-pub fn init_thinkers(thinkers: &mut crate::p_tick::Thinkers) {
+pub fn init_thinkers(thinkers: &mut Thinkers) {
     thinkers.thinkers.clear();
     thinkers.prev_mobjs = ::core::mem::take(&mut thinkers.mobjs);
     thinkers.mobj_gen = (thinkers.mobj_gen + 1) & 0xff;
@@ -152,7 +152,7 @@ pub fn remove_special(g: &mut Sim, p: SpecialRef) {
     }
 }
 /// Pauses (`true`) or resumes (`false`) a special without removing it.
-pub fn set_stasis(thinkers: &mut crate::p_tick::Thinkers, p: SpecialRef, stasis: bool) {
+pub fn set_stasis(thinkers: &mut Thinkers, p: SpecialRef, stasis: bool) {
     if let Some(slot) = thinkers.special_slot(p) {
         slot.sched = if stasis { Sched::Stasis } else { Sched::Active };
     }
@@ -166,7 +166,7 @@ pub enum SpecialKind {
     Other,
 }
 /// Kind and schedule state of the special `p`; a freed one is `Other` and `Removed`.
-pub fn special_kind(thinkers: &mut crate::p_tick::Thinkers, p: SpecialRef) -> (SpecialKind, Sched) {
+pub fn special_kind(thinkers: &mut Thinkers, p: SpecialRef) -> (SpecialKind, Sched) {
     match thinkers.special_slot(p) {
         Some(s) => (
             match s.kind {

@@ -102,12 +102,12 @@ impl SfxMixer {
     }
 
     pub fn playing(&self, channel: usize) -> bool {
-        self.voices.get(channel).is_some_and(|v| v.is_some())
+        self.voices.get(channel).is_some_and(Option::is_some)
     }
 
     pub fn next_frame(&mut self) -> (i32, i32) {
         let (mut l, mut r) = (0i32, 0i32);
-        for slot in self.voices.iter_mut() {
+        for slot in &mut self.voices {
             let Some(v) = slot else { continue };
             let i = (v.pos >> 16) as usize;
             let Some(&s0) = v.sound.samples.get(i) else {

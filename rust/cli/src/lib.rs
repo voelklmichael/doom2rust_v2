@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Command line to engine [`Config`]: reads the WAD and demo files named on the command line.
 use doom_engine::*;
 use doom_engine::{Config, DemoFile, WadFile};

@@ -173,16 +173,15 @@ pub fn z_movement(g: &mut Sim, mo: MobjRef) {
         && !g.world.thinkers[mo]
             .flags
             .intersects(MobjFlags::SKULLFLY | MobjFlags::INFLOAT)
+        && let Some(target) = g.world.thinkers.get(g.world.thinkers[mo].target)
     {
-        if let Some(target) = g.world.thinkers.get(g.world.thinkers[mo].target) {
-            let mobj = &g.world.thinkers[mo];
-            let dist: Fixed = aprox_distance(mobj.x - target.x, mobj.y - target.y);
-            let delta: Fixed = target.z + Fixed(mobj.height >> 1) - mobj.z;
-            if delta < Fixed(0) && dist < -(delta * 3) {
-                g.world.thinkers[mo].z -= FLOATSPEED;
-            } else if delta > Fixed(0) && dist < delta * 3 {
-                g.world.thinkers[mo].z += FLOATSPEED;
-            }
+        let mobj = &g.world.thinkers[mo];
+        let dist: Fixed = aprox_distance(mobj.x - target.x, mobj.y - target.y);
+        let delta: Fixed = target.z + Fixed(mobj.height >> 1) - mobj.z;
+        if delta < Fixed(0) && dist < -(delta * 3) {
+            g.world.thinkers[mo].z -= FLOATSPEED;
+        } else if delta > Fixed(0) && dist < delta * 3 {
+            g.world.thinkers[mo].z += FLOATSPEED;
         }
     }
     if g.world.thinkers[mo].z <= g.world.thinkers[mo].floorz {

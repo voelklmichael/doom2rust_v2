@@ -15,7 +15,7 @@ pub fn hu_init(g: &mut Overlay) {
         *font = g.w_wad.patch(&buffer_s);
     }
 }
-pub fn hu_stop(hud: &mut crate::hu_stuff::HudState) {
+pub fn hu_stop(hud: &mut HudState) {
     hud.headsupactive = false;
 }
 pub fn hu_start(g: &mut Overlay) {
@@ -168,7 +168,7 @@ pub fn queue_chat_char(g: &mut Overlay, c: u8) {
         g.ui.hud.head = (g.ui.hud.head + 1) & (QUEUESIZE - 1);
     };
 }
-pub fn dequeue_chat_char(hud: &mut crate::hu_stuff::HudState) -> u8 {
+pub fn dequeue_chat_char(hud: &mut HudState) -> u8 {
     let c: u8;
     if hud.head != hud.tail {
         c = hud.chatchars[hud.tail as usize];

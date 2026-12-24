@@ -1,6 +1,6 @@
 //! Sky texture setup (C: r_sky.c).
 use crate::types::*;
-pub fn init_sky_map(sky: &mut crate::r_sky::SkyState) {
+pub fn init_sky_map(sky: &mut SkyState) {
     sky.skytexturemid = (100 * FRACUNIT).0;
 }
 

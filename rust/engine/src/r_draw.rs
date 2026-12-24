@@ -156,7 +156,7 @@ pub fn r_column(s: &mut Scene) {
         ColumnStyle::Fuzz => draw_fuzz_column(s, xs, n),
     }
 }
-pub fn init_translation_tables(draw: &mut crate::r_draw::DrawState) {
+pub fn init_translation_tables(draw: &mut DrawState) {
     let mut t = vec![0u8; 256 * 3];
     for i in 0..256usize {
         if (0x70..=0x7f).contains(&i) {

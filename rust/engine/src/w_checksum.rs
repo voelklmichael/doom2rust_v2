@@ -3,7 +3,7 @@ use crate::sha1::sha1_init;
 use crate::types::*;
 pub fn checksum_2(w_wad: &crate::w_wad::Wad) -> Sha1Digest {
     let mut sha1_context = sha1_init();
-    for lump in w_wad.lumps.iter() {
+    for lump in &w_wad.lumps {
         sha1_context.add_lump(lump);
     }
     sha1_context.finish()

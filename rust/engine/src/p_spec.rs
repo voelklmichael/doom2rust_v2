@@ -559,7 +559,7 @@ pub fn update_specials(g: &mut Sim) {
     }
 }
 #[allow(deprecated)]
-fn donut_overrun(specials: &mut crate::p_spec::Specials) -> (Fixed, usize) {
+fn donut_overrun(specials: &mut Specials) -> (Fixed, usize) {
     if specials.first != 0 {
         specials.first = 0;
         specials.tmp_s3_floorheight = DONUT_FLOORHEIGHT_DEFAULT;

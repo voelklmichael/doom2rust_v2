@@ -128,14 +128,13 @@ fn draw_patch<G: Canvas>(cv: &mut G, mut x: i32, mut y: i32, patch: PatchH, flip
     }
     let data = &wad.lumps[lump].data;
     let dp = screens.dest_screen;
-    let dest = match dest_at(
+    let Some(dest) = dest_at(
         &mut *video,
         &mut screens.background,
         &mut screens.status_bar_backing,
         dp,
-    ) {
-        Some(d) => d,
-        None => return,
+    ) else {
+        return;
     };
     for col in 0..w {
         let src_col = if flipped { w - 1 - col } else { col };

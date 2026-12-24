@@ -92,7 +92,7 @@ pub fn think_move_ceiling(g: &mut Sim, ceiling: SpecialRef) {
                         ceiling.direction = Direction::Up;
                     }
                     CeilingKind::LowerAndCrush | CeilingKind::LowerToFloor => {
-                        remove_active_ceiling(g, ceiling)
+                        remove_active_ceiling(g, ceiling);
                     }
                     _ => {}
                 }
@@ -178,7 +178,7 @@ pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, kind: CeilingKind) -> bool {
     }
     rtn
 }
-pub fn add_active_ceiling(ceilings: &mut crate::p_ceilng::ActiveCeilings, c: SpecialRef) {
+pub fn add_active_ceiling(ceilings: &mut ActiveCeilings, c: SpecialRef) {
     for slot in &mut ceilings.activeceilings {
         if slot.is_none() {
             *slot = Some(c);

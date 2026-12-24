@@ -13,3 +13,6 @@ path = "src/lib.rs"
 bitflags = { version = "2", features = ["serde"] }
 postcard = { version = "1", default-features = false, features = ["alloc"] }
 serde = { version = "1", default-features = false, features = ["alloc", "derive"] }
+
+[lints]
+workspace = true

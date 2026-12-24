@@ -1,6 +1,5 @@
 //! Doom, ported to Rust. A module with `(C: x.c)` in its header covers that file of the original sources.
 #![no_std]
-#![forbid(unsafe_code)]
 extern crate alloc;
 
 #[macro_use]

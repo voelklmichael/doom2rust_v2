@@ -219,7 +219,7 @@ pub fn page_ticker(g: &mut Sim) {
 pub fn page_drawer(g: &mut Overlay) {
     v_draw_patch(g, 0, 0, g.w_wad.patch(g.d_main.pagename));
 }
-pub fn advance_demo(d_main: &mut crate::d_main::StartState) {
+pub fn advance_demo(d_main: &mut StartState) {
     d_main.advancedemo = true;
 }
 pub fn do_advance_demo(g: &mut GameState) {
@@ -306,9 +306,8 @@ pub fn identify_version(g: &mut GameState) {
             } else if crate::w_wad::lumpname_matches(&g.w_wad.lumps[i].name, b"E1M1") {
                 g.doomstat.gamemission = GameMission::Doom;
                 break;
-            } else {
-                i += 1;
             }
+            i += 1;
         }
         if g.doomstat.gamemission == GameMission::None_ {
             i_error(g, "Unknown or invalid IWAD file.");

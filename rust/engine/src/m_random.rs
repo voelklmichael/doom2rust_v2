@@ -4,7 +4,7 @@ pub fn p_random(g: &mut Sim) -> i32 {
     g.m_random.prndindex = (g.m_random.prndindex + 1) & 0xff;
     RNDTABLE[g.m_random.prndindex] as i32
 }
-pub fn clear_random(m_random: &mut crate::m_random::RandomState) {
+pub fn clear_random(m_random: &mut RandomState) {
     m_random.prndindex = 0;
     m_random.rndindex = m_random.prndindex;
 }

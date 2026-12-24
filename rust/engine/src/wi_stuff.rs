@@ -534,7 +534,7 @@ pub fn draw_time(g: &mut Overlay, mut x: i32, y: i32, t: Option<i32>) {
 pub fn wi_end(g: &mut Overlay) {
     load_unload_data(g, false);
 }
-pub fn init_no_state(intermission: &mut crate::wi_stuff::IntermissionState) {
+pub fn init_no_state(intermission: &mut IntermissionState) {
     intermission.state = NO_STATE;
     intermission.acceleratestage = false;
     intermission.cnt = 10;
@@ -1324,7 +1324,7 @@ pub fn wi_drawer(g: &mut Overlay) {
     };
 }
 pub fn wi_init_variables(
-    intermission: &mut crate::wi_stuff::IntermissionState,
+    intermission: &mut IntermissionState,
     roster: &mut crate::roster::RosterState,
     doomstat: &mut crate::doomstat::DoomstatState,
 ) {
@@ -1357,7 +1357,7 @@ pub fn wi_start(g: &mut Overlay) {
         init_stats(g);
     };
 }
-pub fn wi_stuff_static_init(intermission: &mut crate::wi_stuff::IntermissionState) {
+pub fn wi_stuff_static_init(intermission: &mut IntermissionState) {
     intermission.anims = [
         EPSD0ANIMINFO.to_vec(),
         EPSD1ANIMINFO.to_vec(),
