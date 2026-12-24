@@ -7,10 +7,7 @@ use crate::w_wad::PatchH;
 
 use crate::game::GameState;
 
-use crate::types::{
-    GameMode, BT_ATTACK, BT_USE, MAXPLAYERS, SCREENHEIGHT, SCREENWIDTH, SFX_BAREXP, SFX_PISTOL,
-    SFX_PLDETH, SFX_SLOP, TICRATE,
-};
+use crate::types::{GameMode, BT_ATTACK, BT_USE, MAXPLAYERS, SCREENHEIGHT, SCREENWIDTH, TICRATE};
 use crate::v_video::v_draw_patch;
 #[derive(Copy, Clone)]
 pub struct Anim {
@@ -644,12 +641,12 @@ pub fn update_deathmatch_stats(g: &mut Overlay) {
                 g.ui.intermission.dm_totals[i] = frag_sum(&g.world.roster, i);
             }
         }
-        g.cues.start(SFX_BAREXP);
+        g.cues.start(Sfx::Barexp);
         g.ui.intermission.dm_state = 4;
     }
     if g.ui.intermission.dm_state == 2 {
         if g.ui.intermission.bcnt & 3 == 0 {
-            g.cues.start(SFX_PISTOL);
+            g.cues.start(Sfx::Pistol);
         }
         let mut stillticking: bool = false;
         for i in 0..MAXPLAYERS {
@@ -674,12 +671,12 @@ pub fn update_deathmatch_stats(g: &mut Overlay) {
             }
         }
         if !stillticking {
-            g.cues.start(SFX_BAREXP);
+            g.cues.start(Sfx::Barexp);
             g.ui.intermission.dm_state += 1;
         }
     } else if g.ui.intermission.dm_state == 4 {
         if g.ui.intermission.acceleratestage {
-            g.cues.start(SFX_SLOP);
+            g.cues.start(Sfx::Slop);
             if g.doomstat.gamemode == GameMode::Commercial {
                 init_no_state(&mut g.ui.intermission);
             } else {
@@ -798,12 +795,12 @@ pub fn update_netgame_stats(g: &mut Overlay) {
                 }
             }
         }
-        g.cues.start(SFX_BAREXP);
+        g.cues.start(Sfx::Barexp);
         g.ui.intermission.ng_state = 10;
     }
     if g.ui.intermission.ng_state == 2 {
         if g.ui.intermission.bcnt & 3 == 0 {
-            g.cues.start(SFX_PISTOL);
+            g.cues.start(Sfx::Pistol);
         }
         stillticking = false;
         for i in 0..MAXPLAYERS {
@@ -820,12 +817,12 @@ pub fn update_netgame_stats(g: &mut Overlay) {
             }
         }
         if !stillticking {
-            g.cues.start(SFX_BAREXP);
+            g.cues.start(Sfx::Barexp);
             g.ui.intermission.ng_state += 1;
         }
     } else if g.ui.intermission.ng_state == 4 {
         if g.ui.intermission.bcnt & 3 == 0 {
-            g.cues.start(SFX_PISTOL);
+            g.cues.start(Sfx::Pistol);
         }
         stillticking = false;
         for i in 0..MAXPLAYERS {
@@ -842,12 +839,12 @@ pub fn update_netgame_stats(g: &mut Overlay) {
             }
         }
         if !stillticking {
-            g.cues.start(SFX_BAREXP);
+            g.cues.start(Sfx::Barexp);
             g.ui.intermission.ng_state += 1;
         }
     } else if g.ui.intermission.ng_state == 6 {
         if g.ui.intermission.bcnt & 3 == 0 {
-            g.cues.start(SFX_PISTOL);
+            g.cues.start(Sfx::Pistol);
         }
         stillticking = false;
         for i in 0..MAXPLAYERS {
@@ -864,12 +861,12 @@ pub fn update_netgame_stats(g: &mut Overlay) {
             }
         }
         if !stillticking {
-            g.cues.start(SFX_BAREXP);
+            g.cues.start(Sfx::Barexp);
             g.ui.intermission.ng_state += 1 + if g.ui.intermission.dofrags { 0 } else { 2 };
         }
     } else if g.ui.intermission.ng_state == 8 {
         if g.ui.intermission.bcnt & 3 == 0 {
-            g.cues.start(SFX_PISTOL);
+            g.cues.start(Sfx::Pistol);
         }
         stillticking = false;
         for i in 0..MAXPLAYERS {
@@ -884,12 +881,12 @@ pub fn update_netgame_stats(g: &mut Overlay) {
             }
         }
         if !stillticking {
-            g.cues.start(SFX_PLDETH);
+            g.cues.start(Sfx::Pldeth);
             g.ui.intermission.ng_state += 1;
         }
     } else if g.ui.intermission.ng_state == 10 {
         if g.ui.intermission.acceleratestage {
-            g.cues.start(SFX_SGCOCK);
+            g.cues.start(Sfx::Sgcock);
             if g.doomstat.gamemode == GameMode::Commercial {
                 init_no_state(&mut g.ui.intermission);
             } else {
@@ -1016,13 +1013,13 @@ pub fn update_stats(g: &mut Overlay) {
         g.ui.intermission.solo_time =
             Some(g.world.roster.wminfo.plyr[g.ui.intermission.me].stime / TICRATE);
         g.ui.intermission.solo_par = Some(g.world.roster.wminfo.partime / TICRATE);
-        g.cues.start(SFX_BAREXP);
+        g.cues.start(Sfx::Barexp);
         g.ui.intermission.sp_state = 10;
     }
     if g.ui.intermission.sp_state == 2 {
         count_up(&mut g.ui.intermission.solo_kills, 2);
         if g.ui.intermission.bcnt & 3 == 0 {
-            g.cues.start(SFX_PISTOL);
+            g.cues.start(Sfx::Pistol);
         }
         if g.ui.intermission.solo_kills.unwrap_or(-1)
             >= g.world.roster.wminfo.plyr[g.ui.intermission.me].skills * 100
@@ -1032,13 +1029,13 @@ pub fn update_stats(g: &mut Overlay) {
                 g.world.roster.wminfo.plyr[g.ui.intermission.me].skills * 100
                     / g.world.roster.wminfo.maxkills,
             );
-            g.cues.start(SFX_BAREXP);
+            g.cues.start(Sfx::Barexp);
             g.ui.intermission.sp_state += 1;
         }
     } else if g.ui.intermission.sp_state == 4 {
         count_up(&mut g.ui.intermission.solo_items, 2);
         if g.ui.intermission.bcnt & 3 == 0 {
-            g.cues.start(SFX_PISTOL);
+            g.cues.start(Sfx::Pistol);
         }
         if g.ui.intermission.solo_items.unwrap_or(-1)
             >= g.world.roster.wminfo.plyr[g.ui.intermission.me].sitems * 100
@@ -1048,13 +1045,13 @@ pub fn update_stats(g: &mut Overlay) {
                 g.world.roster.wminfo.plyr[g.ui.intermission.me].sitems * 100
                     / g.world.roster.wminfo.maxitems,
             );
-            g.cues.start(SFX_BAREXP);
+            g.cues.start(Sfx::Barexp);
             g.ui.intermission.sp_state += 1;
         }
     } else if g.ui.intermission.sp_state == 6 {
         count_up(&mut g.ui.intermission.solo_secret, 2);
         if g.ui.intermission.bcnt & 3 == 0 {
-            g.cues.start(SFX_PISTOL);
+            g.cues.start(Sfx::Pistol);
         }
         if g.ui.intermission.solo_secret.unwrap_or(-1)
             >= g.world.roster.wminfo.plyr[g.ui.intermission.me].ssecret * 100
@@ -1064,12 +1061,12 @@ pub fn update_stats(g: &mut Overlay) {
                 g.world.roster.wminfo.plyr[g.ui.intermission.me].ssecret * 100
                     / g.world.roster.wminfo.maxsecret,
             );
-            g.cues.start(SFX_BAREXP);
+            g.cues.start(Sfx::Barexp);
             g.ui.intermission.sp_state += 1;
         }
     } else if g.ui.intermission.sp_state == 8 {
         if g.ui.intermission.bcnt & 3 == 0 {
-            g.cues.start(SFX_PISTOL);
+            g.cues.start(Sfx::Pistol);
         }
         count_up(&mut g.ui.intermission.solo_time, 3);
         if g.ui.intermission.solo_time.unwrap_or(-1)
@@ -1084,13 +1081,13 @@ pub fn update_stats(g: &mut Overlay) {
             if g.ui.intermission.solo_time.unwrap_or(-1)
                 >= g.world.roster.wminfo.plyr[g.ui.intermission.me].stime / TICRATE
             {
-                g.cues.start(SFX_BAREXP);
+                g.cues.start(Sfx::Barexp);
                 g.ui.intermission.sp_state += 1;
             }
         }
     } else if g.ui.intermission.sp_state == 10 {
         if g.ui.intermission.acceleratestage {
-            g.cues.start(SFX_SGCOCK);
+            g.cues.start(Sfx::Sgcock);
             if g.doomstat.gamemode == GameMode::Commercial {
                 init_no_state(&mut g.ui.intermission);
             } else {
@@ -1185,9 +1182,9 @@ pub fn wi_ticker(g: &mut GameState) {
     g.ui.intermission.bcnt += 1;
     if g.ui.intermission.bcnt == 1 {
         if g.doomstat.gamemode == GameMode::Commercial {
-            g.cues.music(MUS_DM2INT, true);
+            g.cues.music(Music::Dm2int, true);
         } else {
-            g.cues.music(MUS_INTER, true);
+            g.cues.music(Music::Inter, true);
         }
     }
     check_for_accelerate(&mut g.overlay());
@@ -1525,9 +1522,6 @@ pub static LNODES: [[Point; 9]; 4] = [
     [Point { x: 0, y: 0 }; 9],
 ];
 
-pub const MUS_DM2INT: usize = 67;
-pub const MUS_INTER: usize = 28;
-pub const SFX_SGCOCK: SfxId = 3;
 pub type FinaleStage = i32;
 pub const SHOW_NEXT_LOC: FinaleStage = 1;
 pub const STAT_COUNT: FinaleStage = 0;

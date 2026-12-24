@@ -351,7 +351,7 @@ pub fn project_sprite(s: &mut Scene, thing_ref: MobjRef) {
         s.view.things.vissprites[vis].colormap = CM_NULL;
     } else if s.view.main.fixedcolormap != CM_NULL {
         s.view.things.vissprites[vis].colormap = s.view.main.fixedcolormap;
-    } else if thing.frame & FF_FULLBRIGHT != 0 {
+    } else if thing.frame & crate::info::BRIGHT != 0 {
         s.view.things.vissprites[vis].colormap = 0;
     } else {
         let mut index: i32 = xscale >> (LIGHTSCALESHIFT - s.view.main.detailshift);
@@ -375,7 +375,7 @@ pub fn add_sprites(s: &mut Scene, sec: SectorRef) {
         next = s.thinkers[thing].snext;
     }
 }
-pub fn draw_p_sprite(s: &mut Scene, psp: Pspdef, state: State) {
+pub fn draw_p_sprite(s: &mut Scene, psp: Pspdef, state: &State) {
     let mut vis: Vissprite = Vissprite {
         x1: 0,
         x2: 0,
@@ -440,7 +440,7 @@ pub fn draw_p_sprite(s: &mut Scene, psp: Pspdef, state: State) {
         vis.colormap = CM_NULL;
     } else if s.view.main.fixedcolormap != CM_NULL {
         vis.colormap = s.view.main.fixedcolormap;
-    } else if state.frame & FF_FULLBRIGHT != 0 {
+    } else if state.frame & crate::info::BRIGHT != 0 {
         vis.colormap = 0;
     } else {
         vis.colormap = s.view.things.spritelights[(MAXLIGHTSCALE - 1) as usize];
@@ -459,7 +459,7 @@ pub fn draw_player_sprites(s: &mut Scene) {
     for i in 0..NUMPSPRITES {
         let psp = s.roster.players[s.view.main.viewplayer].psprites[i];
         if let Some(state) = psp.state {
-            draw_p_sprite(s, psp, s.info[state]);
+            draw_p_sprite(s, psp, state.info());
         }
     }
 }
@@ -672,7 +672,6 @@ pub struct Vissprite {
     pub colormap: usize,
     pub mobjflags: MobjFlags,
 }
-pub const FF_FULLBRIGHT: i32 = 0x8000_i32;
 pub const MAXVISSPRITES: usize = 128;
 pub const MINZ: Fixed = Fixed::from_int(4);
 pub const BASEYCENTER: i32 = 100;

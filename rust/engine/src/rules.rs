@@ -4,6 +4,8 @@ use crate::types::*;
 pub struct GameRules {
     pub gameskill: Skill,
     pub respawnmonsters: bool,
+    /// Demons, some missiles and the decision to attack are faster (nightmare, or `-fast`).
+    pub fast_monsters: bool,
     pub gameepisode: usize,
     pub gamemap: usize,
     pub netgame: bool,
@@ -16,6 +18,7 @@ impl GameRules {
         Self {
             gameskill: Skill::Baby,
             respawnmonsters: false,
+            fast_monsters: false,
             gameepisode: 0,
             gamemap: 0,
             netgame: false,

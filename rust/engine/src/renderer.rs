@@ -1,6 +1,5 @@
 //! Everything the 3D view keeps between calls.
 use crate::game::GameState;
-use crate::info::InfoState;
 use crate::p_setup::Level;
 use crate::p_tick::Thinkers;
 use crate::r_bsp::BspState;
@@ -24,7 +23,6 @@ pub struct Scene<'a> {
     pub video: &'a mut [u8],
     pub thinkers: &'a Thinkers,
     pub roster: &'a RosterState,
-    pub info: &'a InfoState,
 }
 
 /// The parts of the game state the 3D view works on.
@@ -37,7 +35,6 @@ pub fn scene(g: &mut GameState) -> Scene<'_> {
         video: &mut g.i_video.video,
         thinkers: &g.world.thinkers,
         roster: &g.world.roster,
-        info: &g.info,
     }
 }
 

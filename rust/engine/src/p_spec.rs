@@ -554,7 +554,7 @@ pub fn update_specials(g: &mut Sim) {
             Bwhere::Middle => side.midtexture = button.btexture,
             Bwhere::Lower => side.bottomtexture = button.btexture,
         }
-        s_start_sound(g, button.soundorg, SFX_SWTCHN);
+        s_start_sound(g, button.soundorg, Sfx::Swtchn);
         g.world.switches.buttonlist[i] = None;
     }
 }

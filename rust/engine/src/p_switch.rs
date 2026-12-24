@@ -56,9 +56,9 @@ pub fn change_switch_texture(g: &mut Sim, line: LineRef, use_again: bool) {
     let tex_bot = g.world.level.sides[g.world.level[line].side(0)].bottomtexture;
     // vanilla bug, kept: the sound comes from the first button that is waiting to pop out
     let origin = g.world.switches.buttonlist[0].map_or(SoundOrigin::None, |b| b.soundorg);
-    let mut sound: SfxId = SFX_SWTCHN;
+    let mut sound: Sfx = Sfx::Swtchn;
     if g.world.level[line].special == LineSpecial::S1_EXIT {
-        sound = SFX_SWTCHX;
+        sound = Sfx::Swtchx;
     }
     for i in 0..g.world.switches.switchlist.len() {
         if g.world.switches.switchlist[i] == tex_top {

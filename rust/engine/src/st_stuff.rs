@@ -65,27 +65,24 @@ fn give_arsenal(player: &mut Player, armorpoints: i32, armortype: i32) {
 
 fn change_music_cheat(g: &mut Overlay) {
     let mut buf: [u8; 3] = [0; 3];
-    let musnum: usize;
     g.world.roster.players[g.ui.status_bar.plyr].message = Some("Music Change");
     g.ui.status_bar.cheat_mus.get_param(&mut buf);
-    if g.doomstat.gamemode == GameMode::Commercial || g.doomstat.gameversion < GameVersion::Ultimate
+    // the digits count from 0 in Doom II, and from episode 1, map 1 in Doom
+    let digit = |i: usize, first: u8| buf[i] as i32 - first as i32;
+    let (first, number, last) = if g.doomstat.gamemode == GameMode::Commercial
+        || g.doomstat.gameversion < GameVersion::Ultimate
     {
-        let number = (buf[0] as i32 - '0' as i32) * 10 + buf[1] as i32 - '0' as i32;
-        // other characters give numbers that wrap to an invalid track
-        musnum = MUS_RUNNIN.wrapping_add((number - 1) as usize);
-        if number > 35 {
-            g.world.roster.players[g.ui.status_bar.plyr].message = Some("IMPOSSIBLE SELECTION");
-        } else {
-            g.cues.music(musnum, true);
-        }
+        (Music::Runnin, digit(0, b'0') * 10 + digit(1, b'0') - 1, 34)
     } else {
-        let number = (buf[0] as i32 - '1' as i32) * 9 + buf[1] as i32 - '1' as i32;
-        musnum = MUS_E1M1.wrapping_add(number as usize);
-        if number > 31 {
-            g.world.roster.players[g.ui.status_bar.plyr].message = Some("IMPOSSIBLE SELECTION");
-        } else {
-            g.cues.music(musnum, true);
-        }
+        (Music::E1m1, digit(0, b'1') * 9 + digit(1, b'1'), 31)
+    };
+    let music = (0..=last)
+        .contains(&number)
+        .then(|| first.plus(number as usize));
+    if let Some(music) = music.flatten() {
+        g.cues.music(music, true);
+    } else {
+        g.world.roster.players[g.ui.status_bar.plyr].message = Some("IMPOSSIBLE SELECTION");
     }
 }
 

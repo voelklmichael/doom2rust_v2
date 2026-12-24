@@ -20,9 +20,9 @@ pub fn start_finale(g: &mut GameState) {
         g.doomstat.gamemission
     }) == GameMission::Doom
     {
-        g.cues.music(MUS_VICTOR, true);
+        g.cues.music(Music::Victor, true);
     } else {
-        g.cues.music(MUS_READ_M, true);
+        g.cues.music(Music::ReadM, true);
     }
     for i in 0_usize
         ..::core::mem::size_of::<[Textscreen; 22]>()
@@ -100,7 +100,7 @@ pub fn f_ticker(g: &mut Overlay) {
         g.ui.finale.finalestage = Finalestage::Artscreen;
         g.d_main.wipegamestate = GameStateKind::ForceWipe;
         if g.rules.gameepisode == 3 {
-            g.cues.music(MUS_BUNNY, false);
+            g.cues.music(Music::Bunny, false);
         }
     }
 }
@@ -147,14 +147,52 @@ pub fn text_write(g: &mut Overlay) {
 pub fn start_cast(g: &mut Overlay) {
     g.d_main.wipegamestate = GameStateKind::ForceWipe;
     g.ui.finale.castnum = 0;
-    g.ui.finale.caststate = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seestate;
-    g.ui.finale.casttics = g.info.states[g.ui.finale.caststate].tics;
+    g.ui.finale.caststate = cast_walk(g.ui.finale.castnum);
+    g.ui.finale.casttics = g.ui.finale.caststate.tics(g.rules.fast_monsters);
     g.ui.finale.castdeath = false;
     g.ui.finale.finalestage = Finalestage::Cast;
     g.ui.finale.castframes = 0;
     g.ui.finale.castonmelee = false;
     g.ui.finale.castattacking = false;
-    g.cues.music(MUS_EVIL, true);
+    g.cues.music(Music::Evil, true);
+}
+/// The sound a cast member makes when it gets into this state.
+fn cast_sound(state: StateId) -> Option<Sfx> {
+    Some(match state {
+        StateId::PlayAtk1 => Sfx::Dshtgn,
+        StateId::PossAtk2 => Sfx::Pistol,
+        StateId::SposAtk2 => Sfx::Shotgn,
+        StateId::VileAtk2 => Sfx::Vilatk,
+        StateId::SkelFist2 => Sfx::Skeswg,
+        StateId::SkelFist4 => Sfx::Skepch,
+        StateId::SkelMiss2 => Sfx::Skeatk,
+        StateId::FattAtk8 | StateId::FattAtk5 | StateId::FattAtk2 => Sfx::Firsht,
+        StateId::CposAtk2 | StateId::CposAtk3 | StateId::CposAtk4 => Sfx::Shotgn,
+        StateId::TrooAtk3 => Sfx::Claw,
+        StateId::SargAtk2 => Sfx::Sgtatk,
+        StateId::BossAtk2 | StateId::Bos2Atk2 | StateId::HeadAtk2 => Sfx::Firsht,
+        StateId::SkullAtk2 => Sfx::Sklatk,
+        StateId::SpidAtk2 | StateId::SpidAtk3 => Sfx::Shotgn,
+        StateId::BspiAtk2 => Sfx::Plasma,
+        StateId::CyberAtk2 | StateId::CyberAtk4 | StateId::CyberAtk6 => Sfx::Rlaunc,
+        StateId::PainAtk3 => Sfx::Sklatk,
+        _ => return None,
+    })
+}
+/// The state a cast member walks in.
+fn cast_walk(castnum: usize) -> StateId {
+    let kind = CASTORDER[castnum].type_0;
+    kind.info().seestate.expect("all of the cast can walk")
+}
+/// The state a cast member attacks in, with its fists if it can and `melee` is set.
+fn cast_attack(castnum: usize, melee: bool) -> StateId {
+    let info = CASTORDER[castnum].type_0.info();
+    let state = if melee {
+        info.meleestate.or(info.missilestate)
+    } else {
+        info.missilestate.or(info.meleestate)
+    };
+    state.expect("all of the cast can attack")
 }
 pub fn cast_ticker(g: &mut Overlay) {
     g.ui.finale.casttics -= 1;
@@ -163,82 +201,45 @@ pub fn cast_ticker(g: &mut Overlay) {
     }
     // whether the cast member goes back to walking
     let mut stop_attack = false;
-    if g.info.states[g.ui.finale.caststate].tics == -1
-        || g.info.states[g.ui.finale.caststate].nextstate == S_NULL
+    if g.ui.finale.caststate.tics(g.rules.fast_monsters) == -1
+        || g.ui.finale.caststate.info().next.is_none()
     {
         g.ui.finale.castnum += 1;
         g.ui.finale.castdeath = false;
         if CASTORDER[g.ui.finale.castnum].name.is_empty() {
             g.ui.finale.castnum = 0;
         }
-        if g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seesound != 0 {
-            g.cues
-                .start(g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seesound);
+        if let Some(sound) = CASTORDER[g.ui.finale.castnum].type_0.info().seesound {
+            g.cues.start(sound);
         }
-        g.ui.finale.caststate = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seestate;
+        g.ui.finale.caststate = cast_walk(g.ui.finale.castnum);
         g.ui.finale.castframes = 0;
-    } else if g.ui.finale.caststate == S_PLAY_ATK1 {
+    } else if g.ui.finale.caststate == StateId::PlayAtk1 {
         stop_attack = true;
     } else {
-        let st = g.info.states[g.ui.finale.caststate].nextstate;
+        let st = g.ui.finale.caststate.info().next.expect("checked above");
         g.ui.finale.caststate = st;
         g.ui.finale.castframes += 1;
-        let sfx: SfxId = match st {
-            154 => SFX_DSHTGN,
-            185 => SFX_PISTOL,
-            218 => SFX_SHOTGN,
-            256 => SFX_VILATK,
-            336 => SFX_SKESWG,
-            338 => SFX_SKEPCH,
-            340 => SFX_SKEATK,
-            383 | 380 | 377 => SFX_FIRSHT,
-            417..=419 => SFX_SHOTGN,
-            454 => SFX_CLAW,
-            486 => SFX_SGTATK,
-            538 | 567 | 505 => SFX_FIRSHT,
-            590 => SFX_SKLATK,
-            616 | 617 => SFX_SHOTGN,
-            648 => SFX_PLASMA,
-            685 | 687 | 689 => SFX_RLAUNC,
-            710 => SFX_SKLATK,
-            _ => 0,
-        };
-        if sfx != 0 {
+        if let Some(sfx) = cast_sound(st) {
             g.cues.start(sfx);
         }
     }
     if !stop_attack {
         if g.ui.finale.castframes == 12 {
             g.ui.finale.castattacking = true;
-            if g.ui.finale.castonmelee {
-                g.ui.finale.caststate =
-                    g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].meleestate;
-            } else {
-                g.ui.finale.caststate =
-                    g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].missilestate;
-            }
+            g.ui.finale.caststate = cast_attack(g.ui.finale.castnum, g.ui.finale.castonmelee);
             g.ui.finale.castonmelee = !g.ui.finale.castonmelee;
-            if g.ui.finale.caststate == S_NULL {
-                if g.ui.finale.castonmelee {
-                    g.ui.finale.caststate =
-                        g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].meleestate;
-                } else {
-                    g.ui.finale.caststate =
-                        g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].missilestate;
-                }
-            }
         }
         stop_attack = g.ui.finale.castattacking
             && (g.ui.finale.castframes == 24
-                || g.ui.finale.caststate
-                    == g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seestate);
+                || g.ui.finale.caststate == cast_walk(g.ui.finale.castnum));
     }
     if stop_attack {
         g.ui.finale.castattacking = false;
         g.ui.finale.castframes = 0;
-        g.ui.finale.caststate = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seestate;
+        g.ui.finale.caststate = cast_walk(g.ui.finale.castnum);
     }
-    g.ui.finale.casttics = g.info.states[g.ui.finale.caststate].tics;
+    g.ui.finale.casttics = g.ui.finale.caststate.tics(g.rules.fast_monsters);
     if g.ui.finale.casttics == -1 {
         g.ui.finale.casttics = 15;
     }
@@ -251,13 +252,16 @@ pub fn cast_responder(g: &mut Overlay, ev: &Event) -> bool {
         return true;
     }
     g.ui.finale.castdeath = true;
-    g.ui.finale.caststate = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].deathstate;
-    g.ui.finale.casttics = g.info.states[g.ui.finale.caststate].tics;
+    g.ui.finale.caststate = CASTORDER[g.ui.finale.castnum]
+        .type_0
+        .info()
+        .deathstate
+        .expect("all of the cast can die");
+    g.ui.finale.casttics = g.ui.finale.caststate.tics(g.rules.fast_monsters);
     g.ui.finale.castframes = 0;
     g.ui.finale.castattacking = false;
-    if g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].deathsound != 0 {
-        g.cues
-            .start(g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].deathsound);
+    if let Some(sound) = CASTORDER[g.ui.finale.castnum].type_0.info().deathsound {
+        g.cues.start(sound);
     }
     true
 }
@@ -289,8 +293,8 @@ pub fn cast_drawer(g: &mut GameState) {
         let text = CASTORDER[g.ui.finale.castnum].name;
         cast_print(&mut g.overlay(), text);
     }
-    let sprframe = g.renderer.things.sprites[g.info.states[g.ui.finale.caststate].sprite as usize]
-        .spriteframes[(g.info.states[g.ui.finale.caststate].frame & FF_FRAMEMASK) as usize];
+    let sprframe = g.renderer.things.sprites[g.ui.finale.caststate.info().sprite as usize]
+        .spriteframes[(g.ui.finale.caststate.info().frame & FF_FRAMEMASK) as usize];
     let lump = sprframe.lump[0];
     let flip = sprframe.flip[0];
     let patch: PatchH = g.w_wad.patch_num(lump + g.assets.firstspritelump);
@@ -354,7 +358,7 @@ pub fn bunny_scroll(g: &mut Overlay) {
         stage = 6;
     }
     if stage > g.ui.finale.laststage {
-        g.cues.start(SFX_PISTOL);
+        g.cues.start(Sfx::Pistol);
         g.ui.finale.laststage = stage;
     }
     let name_s: String = ::alloc::format!("END{}", stage);
@@ -586,7 +590,7 @@ impl FinaleState {
 
             castnum: 0,
             casttics: 0,
-            caststate: 0,
+            caststate: StateId::PossRun1,
             castdeath: false,
             castframes: 0,
             castonmelee: false,
@@ -670,10 +674,6 @@ pub static CASTORDER: [Castinfo; 18] = [
     },
 ];
 
-pub const MUS_READ_M: usize = 65;
-pub const MUS_EVIL: usize = 63;
-pub const MUS_VICTOR: usize = 31;
-pub const MUS_BUNNY: usize = 30;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum Finalestage {
     Text = 0,

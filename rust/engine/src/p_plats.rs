@@ -31,7 +31,7 @@ pub fn think_plat_raise(g: &mut Sim, plat: SpecialRef) {
                 s_start_sound(
                     g,
                     SoundOrigin::sector(g.world.thinkers.plat(plat).sector),
-                    SFX_STNMOV,
+                    Sfx::Stnmov,
                 );
             }
             if res == ResultKind::Crushed && !g.world.thinkers.plat(plat).crush {
@@ -40,7 +40,7 @@ pub fn think_plat_raise(g: &mut Sim, plat: SpecialRef) {
                 s_start_sound(
                     g,
                     SoundOrigin::sector(g.world.thinkers.plat(plat).sector),
-                    SFX_PSTART,
+                    Sfx::Pstart,
                 );
             } else if res == ResultKind::Pastdest {
                 g.world.thinkers.plat_mut(plat).count = g.world.thinkers.plat(plat).wait;
@@ -48,7 +48,7 @@ pub fn think_plat_raise(g: &mut Sim, plat: SpecialRef) {
                 s_start_sound(
                     g,
                     SoundOrigin::sector(g.world.thinkers.plat(plat).sector),
-                    SFX_PSTOP,
+                    Sfx::Pstop,
                 );
                 match g.world.thinkers.plat(plat).type_0 {
                     PlatAction::BlazeDwus | PlatAction::DownWaitUpStay => {
@@ -77,7 +77,7 @@ pub fn think_plat_raise(g: &mut Sim, plat: SpecialRef) {
                 s_start_sound(
                     g,
                     SoundOrigin::sector(g.world.thinkers.plat(plat).sector),
-                    SFX_PSTOP,
+                    Sfx::Pstop,
                 );
             }
         }
@@ -94,7 +94,7 @@ pub fn think_plat_raise(g: &mut Sim, plat: SpecialRef) {
                 s_start_sound(
                     g,
                     SoundOrigin::sector(g.world.thinkers.plat(plat).sector),
-                    SFX_PSTART,
+                    Sfx::Pstart,
                 );
             }
         }
@@ -134,7 +134,7 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -
                 g.world.thinkers.plat_mut(plat).wait = 0;
                 g.world.thinkers.plat_mut(plat).status = PlatKind::Up;
                 g.world.level[sec].special = SectorSpecial::NONE;
-                s_start_sound(g, SoundOrigin::sector(sec), SFX_STNMOV);
+                s_start_sound(g, SoundOrigin::sector(sec), Sfx::Stnmov);
             }
             PlatAction::RaiseAndChange => {
                 g.world.thinkers.plat_mut(plat).speed = Fixed(PLATSPEED / 2);
@@ -145,7 +145,7 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -
                     g.world.level[sec].floorheight + amount * FRACUNIT;
                 g.world.thinkers.plat_mut(plat).wait = 0;
                 g.world.thinkers.plat_mut(plat).status = PlatKind::Up;
-                s_start_sound(g, SoundOrigin::sector(sec), SFX_STNMOV);
+                s_start_sound(g, SoundOrigin::sector(sec), Sfx::Stnmov);
             }
             PlatAction::DownWaitUpStay => {
                 g.world.thinkers.plat_mut(plat).speed = Fixed(PLATSPEED * 4);
@@ -157,7 +157,7 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -
                 g.world.thinkers.plat_mut(plat).high = g.world.level[sec].floorheight;
                 g.world.thinkers.plat_mut(plat).wait = TICRATE * PLATWAIT;
                 g.world.thinkers.plat_mut(plat).status = PlatKind::Down;
-                s_start_sound(g, SoundOrigin::sector(sec), SFX_PSTART);
+                s_start_sound(g, SoundOrigin::sector(sec), Sfx::Pstart);
             }
             PlatAction::BlazeDwus => {
                 g.world.thinkers.plat_mut(plat).speed = Fixed(PLATSPEED * 8);
@@ -169,7 +169,7 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -
                 g.world.thinkers.plat_mut(plat).high = g.world.level[sec].floorheight;
                 g.world.thinkers.plat_mut(plat).wait = TICRATE * PLATWAIT;
                 g.world.thinkers.plat_mut(plat).status = PlatKind::Down;
-                s_start_sound(g, SoundOrigin::sector(sec), SFX_PSTART);
+                s_start_sound(g, SoundOrigin::sector(sec), Sfx::Pstart);
             }
             PlatAction::PerpetualRaise => {
                 g.world.thinkers.plat_mut(plat).speed = Fixed(PLATSPEED);
@@ -185,7 +185,7 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -
                 }
                 g.world.thinkers.plat_mut(plat).wait = TICRATE * PLATWAIT;
                 g.world.thinkers.plat_mut(plat).status = PlatKind::from_i32(p_random(g) & 1);
-                s_start_sound(g, SoundOrigin::sector(sec), SFX_PSTART);
+                s_start_sound(g, SoundOrigin::sector(sec), Sfx::Pstart);
             }
         }
         add_active_plat(&mut g.world.plats, plat);
@@ -244,6 +244,5 @@ impl ActivePlats {
     }
 }
 
-pub const SFX_PSTART: SfxId = 18;
 pub const PLATWAIT: i32 = 3;
 pub const PLATSPEED: i32 = FRACUNIT.0;

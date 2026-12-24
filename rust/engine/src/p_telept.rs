@@ -33,7 +33,7 @@ pub fn ev_teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> boo
                     player.viewz = g.world.thinkers[thing].z + player.viewheight;
                 }
                 let mut fog: MobjRef = spawn_mobj(g, oldx, oldy, oldz, MobjKind::Tfog);
-                s_start_sound(g, SoundOrigin::Mobj(fog), SFX_TELEPT);
+                s_start_sound(g, SoundOrigin::Mobj(fog), Sfx::Telept);
                 let an: Angle = g.world.thinkers[m].angle;
                 fog = spawn_mobj(
                     g,
@@ -42,7 +42,7 @@ pub fn ev_teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> boo
                     g.world.thinkers[thing].z,
                     MobjKind::Tfog,
                 );
-                s_start_sound(g, SoundOrigin::Mobj(fog), SFX_TELEPT);
+                s_start_sound(g, SoundOrigin::Mobj(fog), Sfx::Telept);
                 if g.world.thinkers[thing].player.is_some() {
                     g.world.thinkers[thing].reactiontime = 18;
                 }

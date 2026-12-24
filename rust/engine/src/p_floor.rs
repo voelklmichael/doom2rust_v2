@@ -130,7 +130,7 @@ pub fn think_move_floor(g: &mut Sim, floor: SpecialRef) {
         s_start_sound(
             g,
             SoundOrigin::sector(g.world.thinkers.floor(floor).sector),
-            SFX_STNMOV,
+            Sfx::Stnmov,
         );
     }
     if res == ResultKind::Pastdest {
@@ -154,7 +154,7 @@ pub fn think_move_floor(g: &mut Sim, floor: SpecialRef) {
         s_start_sound(
             g,
             SoundOrigin::sector(g.world.thinkers.floor(floor).sector),
-            SFX_PSTOP,
+            Sfx::Pstop,
         );
     }
 }

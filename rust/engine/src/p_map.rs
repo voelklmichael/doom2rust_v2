@@ -182,7 +182,7 @@ fn check_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
         .flags
         .intersects(MobjFlags::SKULLFLY)
     {
-        damage = (p_random(g) % 8 + 1) * g.info[g.world.thinkers[clip.thing].info].damage;
+        damage = (p_random(g) % 8 + 1) * g.world.thinkers[clip.thing].info().damage;
         damage_mobj(g, thing, Some(clip.thing), Some(clip.thing), damage);
         g.world.thinkers[clip.thing]
             .flags
@@ -193,7 +193,7 @@ fn check_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
         set_mobj_state(
             g,
             clip.thing,
-            g.info[g.world.thinkers[clip.thing].info].spawnstate,
+            g.world.thinkers[clip.thing].info().spawnstate,
         );
         return false;
     }
@@ -232,7 +232,7 @@ fn check_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
         {
             return !g.world.thinkers[thing].flags.intersects(MobjFlags::SOLID);
         }
-        damage = (p_random(g) % 8 + 1) * g.info[g.world.thinkers[clip.thing].info].damage;
+        damage = (p_random(g) % 8 + 1) * g.world.thinkers[clip.thing].info().damage;
         damage_mobj(
             g,
             thing,
@@ -813,7 +813,7 @@ fn use_traverse(g: &mut Sim, usething: MobjRef, in_0: Intercept) -> bool {
     if g.world.level[line].special == LineSpecial::NONE {
         let open = g.world.level.line_opening(&mut g.world.traversal, line);
         if open.range <= Fixed(0) {
-            s_start_sound(g, SoundOrigin::Mobj(usething), SFX_NOWAY);
+            s_start_sound(g, SoundOrigin::Mobj(usething), Sfx::Noway);
             return false;
         }
         return true;
@@ -894,7 +894,7 @@ pub fn visit_change_sector(g: &mut Sim, thing: MobjRef) -> bool {
         return true;
     }
     if g.world.thinkers[thing].health <= 0 {
-        set_mobj_state(g, thing, S_GIBS);
+        set_mobj_state(g, thing, Some(StateId::Gibs));
         g.world.thinkers[thing].flags.remove(MobjFlags::SOLID);
         g.world.thinkers[thing].height = Fixed(0);
         g.world.thinkers[thing].radius = Fixed(0);
@@ -990,7 +990,6 @@ impl Movement {
     }
 }
 
-pub const SFX_NOWAY: SfxId = 81;
 pub const DEH_DEFAULT_SPECIES_INFIGHTING: i32 = 0;
 pub const DEH_SPECIES_INFIGHTING: i32 = DEH_DEFAULT_SPECIES_INFIGHTING;
 pub const USERANGE: Fixed = Fixed::from_int(64);

@@ -717,7 +717,7 @@ pub fn check_spot(g: &mut GameState, playernum: usize, mthing: Mapthing) -> bool
         MobjKind::Tfog,
     );
     if g.world.roster.players[g.rules.consoleplayer].viewz != Fixed(1) {
-        s_start_sound(&mut g.sim(), SoundOrigin::Mobj(mo), SFX_TELEPT);
+        s_start_sound(&mut g.sim(), SoundOrigin::Mobj(mo), Sfx::Telept);
     }
     true
 }
@@ -1033,21 +1033,7 @@ pub fn init_new(g: &mut GameState, mut skill: Skill, mut episode: usize, mut map
     }
     clear_random(&mut g.m_random);
     g.rules.respawnmonsters = skill == Skill::Nightmare || g.d_main.respawnparm;
-    if g.d_main.fastparm || skill == Skill::Nightmare && g.rules.gameskill != Skill::Nightmare {
-        for state in &mut g.info.states[S_SARG_RUN1..=S_SARG_PAIN2] {
-            state.tics >>= 1;
-        }
-        g.info.mobjinfo[MobjKind::Bruisershot].speed = (20 * FRACUNIT).0;
-        g.info.mobjinfo[MobjKind::Headshot].speed = (20 * FRACUNIT).0;
-        g.info.mobjinfo[MobjKind::Troopshot].speed = (20 * FRACUNIT).0;
-    } else if skill != Skill::Nightmare && g.rules.gameskill == Skill::Nightmare {
-        for state in &mut g.info.states[S_SARG_RUN1..=S_SARG_PAIN2] {
-            state.tics <<= 1;
-        }
-        g.info.mobjinfo[MobjKind::Bruisershot].speed = (15 * FRACUNIT).0;
-        g.info.mobjinfo[MobjKind::Headshot].speed = (10 * FRACUNIT).0;
-        g.info.mobjinfo[MobjKind::Troopshot].speed = (10 * FRACUNIT).0;
-    }
+    g.rules.fast_monsters = skill == Skill::Nightmare || g.d_main.fastparm;
     for player in &mut g.world.roster.players {
         player.playerstate = PlayerState::Reborn;
     }

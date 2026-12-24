@@ -27,7 +27,7 @@ pub fn think_move_ceiling(g: &mut Sim, ceiling: SpecialRef) {
                         s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.ceiling(ceiling).sector),
-                            SFX_STNMOV,
+                            Sfx::Stnmov,
                         );
                     }
                 }
@@ -39,7 +39,7 @@ pub fn think_move_ceiling(g: &mut Sim, ceiling: SpecialRef) {
                         s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.ceiling(ceiling).sector),
-                            SFX_PSTOP,
+                            Sfx::Pstop,
                         );
                         g.world.thinkers.ceiling_mut(ceiling).direction = Direction::Down;
                     }
@@ -67,7 +67,7 @@ pub fn think_move_ceiling(g: &mut Sim, ceiling: SpecialRef) {
                         s_start_sound(
                             g,
                             SoundOrigin::sector(g.world.thinkers.ceiling(ceiling).sector),
-                            SFX_STNMOV,
+                            Sfx::Stnmov,
                         );
                     }
                 }
@@ -78,7 +78,7 @@ pub fn think_move_ceiling(g: &mut Sim, ceiling: SpecialRef) {
                     s_start_sound(
                         g,
                         SoundOrigin::sector(g.world.thinkers.ceiling(ceiling).sector),
-                        SFX_PSTOP,
+                        Sfx::Pstop,
                     );
                 }
                 match kind {

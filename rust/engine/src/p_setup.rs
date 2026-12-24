@@ -418,10 +418,7 @@ pub fn setup_level(g: &mut GameState, episode: usize, map: usize, _playermask: i
 pub fn p_init(g: &mut GameState) {
     init_switch_list(&mut g.sim());
     init_pic_anims(&mut g.sim());
-    {
-        let names = crate::info::SPRNAMES;
-        init_sprites(g, &names);
-    }
+    init_sprites(g, SpriteNum::NAMES);
 }
 
 pub struct Level {
