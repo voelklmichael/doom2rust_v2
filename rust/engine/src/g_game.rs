@@ -8,7 +8,6 @@ use crate::hu_stuff::{dequeue_chat_char, hu_responder, hu_ticker};
 use crate::i_system::{i_error, i_quit};
 use crate::i_timer::get_time;
 use crate::m_controls::KEY_WEAPONS;
-use crate::m_menu::start_control_panel;
 use crate::m_misc::{m_write_file, temp_file};
 use crate::m_random::{clear_random, p_random};
 use crate::p_map::check_position;
@@ -426,7 +425,7 @@ pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
         let pressed = matches!(*ev, Event::KeyDown { .. })
             || matches!(*ev, Event::Mouse { buttons, .. } | Event::Joystick { buttons, .. } if buttons != 0);
         if pressed {
-            start_control_panel(&mut g.ui.menu);
+            g.ui.menu.open();
             return true;
         }
         return false;
@@ -474,8 +473,8 @@ pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
         }
         Event::Mouse { buttons, dx, dy } => {
             set_mouse_buttons(&mut g.input, buttons);
-            g.input.mousex = dx * (g.ui.menu.mouse_sensitivity + 5) / 10;
-            g.input.mousey = dy * (g.ui.menu.mouse_sensitivity + 5) / 10;
+            g.input.mousex = g.ui.menu.scale_mouse(dx);
+            g.input.mousey = g.ui.menu.scale_mouse(dy);
             true
         }
         Event::Joystick {

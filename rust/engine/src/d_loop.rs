@@ -6,7 +6,6 @@ use crate::g_game::build_ticcmd;
 use crate::game::GameState;
 use crate::i_timer::{get_time, get_time_ms, i_sleep};
 use crate::i_video::start_tic;
-use crate::m_menu::m_ticker;
 use crate::s_sound::play_cues;
 use crate::types::*;
 
@@ -82,7 +81,7 @@ pub fn start_game_loop(g: &mut GameState) {
 fn build_new_tic(g: &mut GameState) -> bool {
     start_tic(g);
     process_events(g);
-    m_ticker(g);
+    g.ui.menu.tick();
     play_cues(g);
     // with the new sync, build at most two tics ahead
     let limit = if g.d_loop.new_sync { 3 } else { 5 };
