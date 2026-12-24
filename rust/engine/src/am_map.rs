@@ -649,7 +649,7 @@ pub fn draw_walls(g: &mut Overlay) {
             y: Fixed(0),
         },
     };
-    for i in 0..g.world.level.numlines {
+    for i in 0..g.world.level.lines.len() {
         l.a.x = g.world.level[g.world.level.lines[i].v1].x;
         l.a.y = g.world.level[g.world.level.lines[i].v1].y;
         l.b.x = g.world.level[g.world.level.lines[i].v2].x;

@@ -110,7 +110,7 @@ fn new_plat(
         PlatAction::RaiseToNearestAndChange => (
             PLAT_SPEED / 2,
             Fixed(0),
-            find_next_highest_floor(level, sector, floor.0),
+            find_next_highest_floor(level, sector),
             0,
             PlatKind::Up,
             Sfx::Stnmov,

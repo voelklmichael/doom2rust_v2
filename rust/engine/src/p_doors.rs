@@ -1,7 +1,7 @@
 //! Door thinkers and door specials (C: p_doors.c).
 use crate::p_floor::think_move_plane;
 use crate::p_setup::Level;
-use crate::p_spec::{find_lowest_ceiling_surrounding, find_sector_from_line_tag};
+use crate::p_spec::{TaggedSectors, find_lowest_ceiling_surrounding};
 use crate::p_tick::{Sched, SpecialKind, remove_special, special_kind};
 use crate::prelude::*;
 use crate::s_sound::{SoundOrigin, s_start_sound};
@@ -155,7 +155,7 @@ pub fn ev_do_locked_door(g: &mut Sim, line: LineRef, kind: DoorKind, thing: Mobj
         refuse(g, player, message);
         return false;
     }
-    ev_do_door(g, line, kind)
+    ev_do_door(g, g.world.level[line].tag, kind)
 }
 
 /// The height an open door stops at: a bit below the lowest ceiling around it.
@@ -169,16 +169,12 @@ fn add_door(g: &mut Sim, door: Door) {
     g.world.level[sector].specialdata = Some(g.world.thinkers.add_special(door));
 }
 
-/// Starts a door in every sector with the tag of `line` that has no special running; false if
-/// there was none.
-pub fn ev_do_door(g: &mut Sim, line: LineRef, kind: DoorKind) -> bool {
+/// Starts a door in every sector with `tag` that has no special running; false if there was
+/// none.
+pub fn ev_do_door(g: &mut Sim, tag: i32, kind: DoorKind) -> bool {
+    let mut tagged = TaggedSectors::new(tag);
     let mut started = false;
-    let mut after = None;
-    while let Some(sector) = find_sector_from_line_tag(g, line, after) {
-        after = Some(sector);
-        if g.world.level[sector].specialdata.is_some() {
-            continue;
-        }
+    while let Some(sector) = tagged.next_idle(&g.world.level) {
         started = true;
         let ceiling = g.world.level[sector].ceilingheight;
         let open_height = open_height(&g.world.level, sector);

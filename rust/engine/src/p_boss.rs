@@ -4,7 +4,7 @@ use crate::g_game::exit_level;
 use crate::m_random::{p_random, random_difference};
 use crate::p_doors::ev_do_door;
 use crate::p_enemy::{fall, look_for_players};
-use crate::p_floor::ev_do_floor;
+use crate::p_floor::ev_do_floor_tagged;
 use crate::p_map::teleport_move;
 use crate::p_mobj::{remove_mobj, set_mobj_state, spawn_missile, spawn_mobj, subst_null_mobj};
 use crate::p_tick::Thinkers;
@@ -25,8 +25,7 @@ fn others_alive(thinkers: &Thinkers, mo: MobjRef) -> bool {
 pub fn keen_die(g: &mut Sim, mo: MobjRef) {
     fall(g, mo);
     if !others_alive(&g.world.thinkers, mo) {
-        let line = g.world.level.scratch_line(666);
-        ev_do_door(g, line, DoorKind::Open);
+        ev_do_door(g, 666, DoorKind::Open);
     }
 }
 
@@ -78,16 +77,13 @@ pub fn boss_death(g: &mut Sim, mo: MobjRef) {
     }
     match reward {
         Reward::LowerFloor => {
-            let line = g.world.level.scratch_line(666);
-            ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
+            ev_do_floor_tagged(g, 666, FloorKind::LowerFloorToLowest);
         }
         Reward::RaiseFloor => {
-            let line = g.world.level.scratch_line(667);
-            ev_do_floor(g, line, FloorKind::RaiseToTexture);
+            ev_do_floor_tagged(g, 667, FloorKind::RaiseToTexture);
         }
         Reward::OpenDoor => {
-            let line = g.world.level.scratch_line(666);
-            ev_do_door(g, line, DoorKind::BlazeOpen);
+            ev_do_door(g, 666, DoorKind::BlazeOpen);
         }
         Reward::ExitLevel => exit_level(g.requests),
     }

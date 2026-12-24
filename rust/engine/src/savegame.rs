@@ -152,7 +152,8 @@ fn snapshot(g: &Sim) -> SaveBody {
             tag: sector.tag,
         })
         .collect();
-    let lines = level.lines[..level.numlines]
+    let lines = level
+        .lines
         .iter()
         .map(|line| SavedLine {
             flags: line.flags,
@@ -212,7 +213,8 @@ fn snapshot(g: &Sim) -> SaveBody {
 
 /// Puts a saved state onto the freshly loaded level it was taken from.
 pub fn restore(g: &mut GameState, save: SaveBody) -> Result<(), DoomError> {
-    if save.sectors.len() != g.world.level.numsectors || save.lines.len() != g.world.level.numlines
+    if save.sectors.len() != g.world.level.numsectors
+        || save.lines.len() != g.world.level.lines.len()
     {
         return Err(DoomError::SavegameOfOtherMap);
     }
