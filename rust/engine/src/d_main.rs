@@ -11,7 +11,7 @@ use crate::g_game::{
     record_demo, time_demo,
 };
 use crate::hu_lib::Font;
-use crate::hu_stuff::{hu_drawer, hu_erase};
+use crate::hu_stuff::erase_hud;
 use crate::i_system::{at_exit, i_error, print_banner, print_divider, print_startup_banner};
 use crate::i_timer::{get_time, i_sleep};
 use crate::i_video::{finish_update, init_graphics, set_window_title};
@@ -60,7 +60,7 @@ pub fn d_display(g: &mut GameState) {
         wipe = false;
     }
     if g.g_game.gamestate == GameStateKind::Level && g.world.gametic != 0 {
-        hu_erase(g);
+        erase_hud(g);
     }
     match g.g_game.gamestate {
         GameStateKind::Level => {
@@ -104,7 +104,12 @@ pub fn d_display(g: &mut GameState) {
         render_player_view(g, g.g_game.displayplayer);
     }
     if g.g_game.gamestate == GameStateKind::Level && g.world.gametic != 0 {
-        hu_drawer(&mut g.overlay());
+        let mut canvas = Canvas {
+            pixels: &mut g.i_video.video,
+            wad: &g.w_wad,
+        };
+        let automap = g.ui.automap.is_active();
+        g.ui.hud.draw(&mut canvas, &g.ui.font, automap);
     }
     if g.g_game.gamestate != g.d_main.oldgamestate && g.g_game.gamestate != GameStateKind::Level {
         g.i_video.set_palette(&(g.w_wad.lump_vec_name("PLAYPAL")));
@@ -174,12 +179,6 @@ pub fn d_display(g: &mut GameState) {
             break;
         }
     }
-}
-pub fn bind_variables(m_controls: &mut crate::m_controls::ControlsState) {
-    m_controls.key_multi_msgplayer[0_usize] = HUSTR_KEYGREEN;
-    m_controls.key_multi_msgplayer[1_usize] = HUSTR_KEYINDIGO;
-    m_controls.key_multi_msgplayer[2_usize] = HUSTR_KEYBROWN;
-    m_controls.key_multi_msgplayer[3_usize] = HUSTR_KEYRED;
 }
 pub fn doomgeneric_tick(g: &mut GameState) {
     try_run_tics(g);
@@ -534,7 +533,6 @@ fn start(g: &mut GameState) -> Result<(), DoomError> {
         g.input.sidemove[1_usize] = g.input.sidemove[1_usize] * scale / 100;
     }
     host_println!(g, "V_Init: allocate screens.");
-    bind_variables(&mut g.m_controls);
     at_exit(&mut g.i_system, exit_check_demo_status, true);
     load_wads(g)?;
     let demolumpname = load_demo(g)?;
@@ -685,7 +683,3 @@ pub const SHOW_ENDOOM: i32 = 1;
 pub const WIPE_MELT: i32 = 1;
 pub const PACKAGE_STRING: &str = "Doom Generic 0.1";
 pub const D_DEVSTR: &str = "Development mode ON.\n";
-pub const HUSTR_KEYGREEN: u8 = b'g';
-pub const HUSTR_KEYINDIGO: u8 = b'i';
-pub const HUSTR_KEYBROWN: u8 = b'b';
-pub const HUSTR_KEYRED: u8 = b'r';

@@ -1,9 +1,9 @@
-//! Heads-up display widget library: text lines and input lines (C: hu_lib.c).
-use crate::game::GameState;
+//! The font, and lines of text on the HUD (C: hu_lib.c).
+use crate::i_video::VideoState;
 use crate::prelude::*;
-use crate::r_draw::video_erase;
+use crate::r_draw::{DrawState, video_erase};
 use crate::types::*;
-use crate::v_video::Canvas;
+use crate::v_video::{Canvas, ScreenState};
 use crate::w_wad::{PatchH, Wad};
 
 /// The small font of the menus, the messages and the finale: one patch for each character from `!` to `_`.
@@ -83,203 +83,148 @@ impl Font {
     }
 }
 
-/// One line of HUD text (owned bytes; vanilla used an 81 byte buffer, `HU_MAXLINELENGTH` = 80).
-#[derive(Clone, Default)]
-pub struct HuTextline {
-    pub x: i32,
-    pub y: i32,
-    pub l: Vec<u8>,
-    pub needsupdate: i32,
+/// A line of text on the screen.
+///
+/// The view does not draw over its border, so the text there has to be erased when it changes. That is
+/// done for a few frames after the change.
+pub struct TextLine {
+    x: i32,
+    y: i32,
+    text: String,
+    /// Frames in which the line still has to be erased.
+    stale: u32,
 }
-impl HuTextline {
+impl TextLine {
+    pub const MAX_LENGTH: usize = 80;
+    /// How many frames a line is erased after a change.
+    const STALE: u32 = 4;
+
     pub const fn new() -> Self {
         Self {
             x: 0,
             y: 0,
-            l: Vec::new(),
-            needsupdate: 0,
+            text: String::new(),
+            stale: 0,
         }
     }
-}
-/// Scrolling text. Whether it is shown (`on`) is passed by the caller.
-#[derive(Clone, Default)]
-pub struct HuStext {
-    pub l: [HuTextline; 4],
-    pub h: i32,
-    pub cl: i32,
-    pub laston: bool,
-}
-const HU_EMPTY_LINE: HuTextline = HuTextline::new();
-impl HuStext {
-    pub const fn new() -> Self {
-        Self {
-            l: [HU_EMPTY_LINE; 4],
-            h: 0,
-            cl: 0,
-            laston: false,
-        }
-    }
-}
-/// Input text.
-#[derive(Clone, Default)]
-pub struct HuItext {
-    pub l: HuTextline,
-    pub lm: i32,
-    pub laston: bool,
-}
-impl HuItext {
-    pub const fn new() -> Self {
-        Self {
-            l: HuTextline::new(),
-            lm: 0,
-            laston: false,
-        }
-    }
-}
 
-pub fn draw_text_line(canvas: &mut Canvas, font: &Font, l: &HuTextline, drawcursor: bool) {
-    let cursor = drawcursor.then_some(b'_');
-    font.draw(canvas, (l.x, l.y), 0, l.l.iter().copied().chain(cursor));
-}
-pub fn erase_text_line(g: &mut GameState, l: &mut HuTextline) {
-    if !g.ui.automap.is_active() && g.renderer.draw.viewwindowx != 0 && l.needsupdate != 0 {
-        let lh = g.ui.font.line_height(&g.w_wad) + 1;
-        let mut y = l.y;
-        let mut yoffset = y * SCREENWIDTH;
-        while y < l.y + lh {
-            if y < g.renderer.draw.viewwindowy
-                || y >= g.renderer.draw.viewwindowy + g.renderer.draw.viewheight
-            {
-                video_erase(&mut g.v_video, &mut g.i_video, yoffset as u32, SCREENWIDTH);
-            } else {
-                let vx = g.renderer.draw.viewwindowx;
-                video_erase(&mut g.v_video, &mut g.i_video, yoffset as u32, vx);
-                let off = (yoffset + vx + g.renderer.draw.viewwidth) as u32;
-                video_erase(&mut g.v_video, &mut g.i_video, off, vx);
-            }
-            y += 1;
-            yoffset += SCREENWIDTH;
-        }
-    }
-    if l.needsupdate != 0 {
-        l.needsupdate -= 1;
-    }
-}
-pub fn draw_s_text(canvas: &mut Canvas, font: &Font, s: &HuStext, on: bool) {
-    if !on {
-        return;
-    }
-    for i in 0..s.h {
-        let mut idx = s.cl - i;
-        if idx < 0 {
-            idx += s.h;
-        }
-        draw_text_line(canvas, font, &s.l[idx as usize], false);
-    }
-}
-pub fn erase_s_text(g: &mut GameState, s: &mut HuStext, on: bool) {
-    for i in 0..s.h {
-        if s.laston && !on {
-            s.l[i as usize].needsupdate = 4;
-        }
-        erase_text_line(g, &mut s.l[i as usize]);
-    }
-    s.laston = on;
-}
-pub fn draw_i_text(canvas: &mut Canvas, font: &Font, it: &HuItext, on: bool) {
-    if !on {
-        return;
-    }
-    draw_text_line(canvas, font, &it.l, true);
-}
-pub fn erase_i_text(g: &mut GameState, it: &mut HuItext, on: bool) {
-    if it.laston && !on {
-        it.l.needsupdate = 4;
-    }
-    erase_text_line(g, &mut it.l);
-    it.laston = on;
-}
-
-pub const HU_MAXLINELENGTH: i32 = 80;
-
-impl HuTextline {
-    pub fn clear(&mut self) {
-        self.l.clear();
-        self.needsupdate = 1;
-    }
-    pub fn init(&mut self, x: i32, y: i32) {
+    /// An empty line at a new place.
+    pub fn start(&mut self, (x, y): (i32, i32)) {
         self.x = x;
         self.y = y;
         self.clear();
     }
-    pub fn add_char(&mut self, ch: u8) -> bool {
-        if self.l.len() as i32 == HU_MAXLINELENGTH {
-            return false;
-        }
-        self.l.push(ch);
-        self.needsupdate = 4;
-        true
+
+    pub fn top(&self) -> i32 {
+        self.y
     }
-    pub fn del_char(&mut self) -> bool {
-        if self.l.pop().is_none() {
-            return false;
+
+    pub fn text(&self) -> &str {
+        &self.text
+    }
+
+    pub fn clear(&mut self) {
+        self.text.clear();
+        self.stale = 1;
+    }
+
+    pub fn set_text(&mut self, prefix: &str, text: &str) {
+        self.edit(|line| {
+            line.clear();
+            line.push_str(prefix);
+            line.push_str(text);
+            line.truncate(line.floor_char_boundary(Self::MAX_LENGTH));
+        });
+    }
+
+    /// Changes the text, and returns what `change` returns.
+    pub fn edit<R>(&mut self, change: impl FnOnce(&mut String) -> R) -> R {
+        self.stale = Self::STALE;
+        change(&mut self.text)
+    }
+
+    /// Draws the text with `end` behind it.
+    pub fn draw(&self, canvas: &mut Canvas, font: &Font, end: &str) {
+        let text = self.text.bytes().chain(end.bytes());
+        font.draw(canvas, (self.x, self.y), 0, text);
+    }
+
+    /// Calls `erase` if the text on the screen is old.
+    pub fn fade(&mut self, erase: impl FnOnce(&Self)) {
+        if self.stale != 0 {
+            erase(self);
+            self.stale -= 1;
         }
-        self.needsupdate = 4;
-        true
     }
 }
 
-impl HuStext {
-    pub fn init(&mut self, x: i32, y: i32, h: i32, font_height: i32) {
-        self.h = h;
-        self.laston = true;
-        self.cl = 0;
-        for i in 0..h {
-            self.l[i as usize].init(x, y - i * (font_height + 1));
+/// A line that is only shown at times.
+pub struct ToggledLine {
+    pub line: TextLine,
+    shown: bool,
+    was_shown: bool,
+}
+impl ToggledLine {
+    pub const fn new() -> Self {
+        Self {
+            line: TextLine::new(),
+            shown: false,
+            was_shown: false,
         }
     }
-    pub fn add_line(&mut self) {
-        self.cl += 1;
-        if self.cl == self.h {
-            self.cl = 0;
-        }
-        self.l[self.cl as usize].clear();
-        for i in 0..self.h {
-            self.l[i as usize].needsupdate = 4;
+
+    /// A hidden, empty line. What the last level showed there has to be erased.
+    pub fn start(&mut self, at: (i32, i32)) {
+        self.line.start(at);
+        self.shown = false;
+        self.was_shown = true;
+    }
+
+    pub fn is_shown(&self) -> bool {
+        self.shown
+    }
+
+    pub fn show(&mut self) {
+        self.shown = true;
+    }
+
+    pub fn hide(&mut self) {
+        self.shown = false;
+    }
+
+    pub fn draw(&self, canvas: &mut Canvas, font: &Font, end: &str) {
+        if self.shown {
+            self.line.draw(canvas, font, end);
         }
     }
-    pub fn add_message(&mut self, prefix: Option<&str>, msg: &str) {
-        self.add_line();
-        for b in prefix.unwrap_or("").bytes().chain(msg.bytes()) {
-            self.l[self.cl as usize].add_char(b);
+
+    pub fn fade(&mut self, erase: impl FnOnce(&TextLine)) {
+        if self.was_shown && !self.shown {
+            self.line.stale = TextLine::STALE;
         }
+        self.was_shown = self.shown;
+        self.line.fade(erase);
     }
 }
 
-impl HuItext {
-    pub fn init(&mut self, x: i32, y: i32) {
-        self.lm = 0;
-        self.laston = true;
-        self.l.init(x, y);
-    }
-    pub fn del_char(&mut self) {
-        if self.l.l.len() as i32 != self.lm {
-            self.l.del_char();
+/// Shows the border again in `height` rows from `top` on, on both sides of the view or, above and below
+/// it, in the whole row.
+pub fn erase_rows(
+    view: &DrawState,
+    border: &ScreenState,
+    video: &mut VideoState,
+    top: i32,
+    height: i32,
+) {
+    let view_rows = view.viewwindowy..view.viewwindowy + view.viewheight;
+    for y in top..top + height {
+        let row = y * SCREENWIDTH;
+        if view_rows.contains(&y) {
+            let side = view.viewwindowx;
+            video_erase(border, video, row as u32, side);
+            video_erase(border, video, (row + side + view.viewwidth) as u32, side);
+        } else {
+            video_erase(border, video, row as u32, SCREENWIDTH);
         }
-    }
-    pub fn reset(&mut self) {
-        self.lm = 0;
-        self.l.clear();
-    }
-    pub fn key_in(&mut self, ch: u8) -> bool {
-        let ch = ch.to_ascii_uppercase();
-        if (b' '..=b'_').contains(&ch) {
-            self.l.add_char(ch);
-        } else if ch == KEY_BACKSPACE {
-            self.del_char();
-        } else if ch != KEY_ENTER {
-            return false;
-        }
-        true
     }
 }

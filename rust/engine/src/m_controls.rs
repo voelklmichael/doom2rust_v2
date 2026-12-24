@@ -4,17 +4,6 @@ use crate::types::*;
 /// Number keys 1-8 select weapons (not configurable in this port).
 pub const KEY_WEAPONS: [u8; 8] = [49, 50, 51, 52, 53, 54, 55, 56];
 
-pub struct ControlsState {
-    pub key_multi_msgplayer: [u8; 8],
-}
-impl ControlsState {
-    pub const fn new() -> Self {
-        Self {
-            key_multi_msgplayer: [0; 8],
-        }
-    }
-}
-
 pub const KEY_RIGHT: u8 = KEY_RIGHTARROW;
 pub const KEY_LEFT: u8 = KEY_LEFTARROW;
 pub const KEY_UP: u8 = KEY_UPARROW;

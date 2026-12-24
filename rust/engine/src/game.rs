@@ -9,7 +9,6 @@ use crate::i_input::ShiftState;
 use crate::i_system::ExitState;
 use crate::i_timer::TimerState;
 use crate::i_video::VideoState;
-use crate::m_controls::ControlsState;
 use crate::m_random::RandomState;
 use crate::prelude::*;
 use crate::r_data::Assets;
@@ -31,7 +30,6 @@ pub struct GameState {
     pub doomgeneric: DoomgenericState,
     pub i_input: ShiftState,
     pub i_timer: TimerState,
-    pub m_controls: ControlsState,
     pub d_loop: LoopState,
     pub d_main: StartState,
     pub i_video: VideoState,
@@ -61,7 +59,6 @@ impl GameState {
             doomgeneric: DoomgenericState::new(),
             i_input: ShiftState::new(),
             i_timer: TimerState::new(),
-            m_controls: ControlsState::new(),
             d_loop: LoopState::new(),
             d_main: StartState::new(),
             i_video: VideoState::new(),
