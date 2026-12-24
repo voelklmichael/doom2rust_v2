@@ -1,6 +1,6 @@
 //! Drawing walls column by column, and keeping what they hide of the sprites behind (C: r_segs.c).
 use crate::math::tables::{FINESINE, FINETANGENT};
-use crate::play::level::{Sector, Seg, Side};
+use crate::play::level::{Sector, Seg, Side, Vertex};
 use crate::prelude::*;
 use crate::render::bsp::Front;
 use crate::render::draw::{Column, ColumnStyle, Light};
@@ -306,6 +306,38 @@ impl Scene<'_> {
         }
     }
 
+    /// The distance of the wall's line from the eye, and that of its nearest point from the vertex `start`, which is
+    /// in the direction `start_angle`.
+    fn nearest_point(&self, start: Vertex, normal: Angle, start_angle: Angle) -> (Fixed, Fixed) {
+        let to_start = normal - start_angle;
+        let from_normal = Angle(to_start.signed().unsigned_abs()).min(ANG90);
+        let start_distance = self.view.pov.distance_to(start.x, start.y);
+        let distance = start_distance * (ANG90 - from_normal).sin();
+        let offset = start_distance * from_normal.sin();
+        (distance, if to_start < ANG180 { -offset } else { offset })
+    }
+
+    /// How the scale of a wall goes from column `first` to `last`, and the scale at `last`.
+    fn wall_ramp(&self, normal: Angle, distance: Fixed, first: i32, last: i32) -> (Ramp, Fixed) {
+        let scale_at = |x: i32| {
+            let angle = self.view.pov.angle + self.view.window.x_to_angle[x as usize];
+            self.view.wall_scale(angle, normal, distance)
+        };
+        let (start, end) = (scale_at(first), scale_at(last));
+        let step = if last > first {
+            (end - start) / (last - first)
+        } else {
+            Fixed(0)
+        };
+        (Ramp { start, step }, end)
+    }
+
+    /// Makes room in a plane, if there is one, for the columns from `first` to `last`; this may take another plane.
+    fn reserve_plane(&mut self, plane: &mut Option<usize>, first: i32, last: i32) -> Option<usize> {
+        *plane = plane.map(|plane| self.view.planes.reserve(plane, first, last));
+        *plane
+    }
+
     /// Draws the columns from `first` to `last` of a wall, and keeps what sprites need to know of it.
     /// `start_angle` is the direction of its first vertex.
     pub fn draw_wall(
@@ -329,29 +361,9 @@ impl Scene<'_> {
         self.level[seg.linedef].flags |= LineFlags::MAPPED;
         let flags = self.level[seg.linedef].flags;
 
-        // the nearest point of the wall's line, from the eye and from the first vertex
         let normal = seg.angle + ANG90;
-        let to_start = normal - start_angle;
-        let from_normal = Angle(to_start.signed().unsigned_abs()).min(ANG90);
-        let start_distance = self.view.pov.distance_to(start.x, start.y);
-        let distance = start_distance * (ANG90 - from_normal).sin();
-        let offset = start_distance * from_normal.sin();
-        let offset = if to_start < ANG180 { -offset } else { offset };
-
-        let scale_at = |x: i32| {
-            let angle = self.view.pov.angle + self.view.window.x_to_angle[x as usize];
-            self.view.wall_scale(angle, normal, distance)
-        };
-        let (first_scale, last_scale) = (scale_at(first), scale_at(last));
-        let step = if last > first {
-            (last_scale - first_scale) / (last - first)
-        } else {
-            Fixed(0)
-        };
-        let scale = Ramp {
-            start: first_scale,
-            step,
-        };
+        let (distance, offset) = self.nearest_point(start, normal, start_angle);
+        let (scale, last_scale) = self.wall_ramp(normal, distance, first, last);
 
         let sector = &self.level[front.sector];
         let parts = match seg.back_sector {
@@ -376,16 +388,11 @@ impl Scene<'_> {
             texture_offset: offset + side.column_offset + seg.offset,
             distance,
         };
-        let planes = &mut self.view.planes;
-        let mut reserve = |plane: &mut Option<usize>| {
-            *plane = plane.map(|plane| planes.reserve(plane, first, last));
-            *plane
-        };
         if parts.ends_ceiling {
-            columns.ceiling = reserve(&mut front.ceiling);
+            columns.ceiling = self.reserve_plane(&mut front.ceiling, first, last);
         }
         if parts.ends_floor {
-            columns.floor = reserve(&mut front.floor);
+            columns.floor = self.reserve_plane(&mut front.floor, first, last);
         }
 
         let masked = parts.is_masked.then_some(self.view.walls.openings.len());

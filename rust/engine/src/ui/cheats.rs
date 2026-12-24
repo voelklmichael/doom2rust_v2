@@ -3,7 +3,8 @@ use crate::game::GameState;
 use crate::game::edition::Edition;
 use crate::play::pickups::give_power;
 use crate::play::player::Armor;
-use crate::play::sim::AsSim;
+use crate::play::sim::{AsSim, Sim};
+use crate::play::world::World;
 use crate::prelude::*;
 
 /// A cheat code and how much of it has been typed.
@@ -152,12 +153,8 @@ pub fn type_cheat(g: &mut GameState, typed: u8) {
     let player = &mut g.world.roster[console];
     let message = match effect {
         Effect::God => {
-            player.cheats ^= CheatFlags::GOD_MODE;
-            if player.cheats.intersects(CheatFlags::GOD_MODE) {
-                player.health = 100;
-                if let Some(mobj) = g.world.thinkers.get_mut(player.mo) {
-                    mobj.health = 100;
-                }
+            if toggle(player, CheatFlags::GOD_MODE) {
+                heal(&mut g.world, console);
                 "Degreelessness Mode On"
             } else {
                 "Degreelessness Mode Off"
@@ -180,22 +177,14 @@ pub fn type_cheat(g: &mut GameState, typed: u8) {
             None => "IMPOSSIBLE SELECTION",
         },
         Effect::NoClip | Effect::NoClip2 => {
-            player.cheats ^= CheatFlags::NO_CLIP;
-            if player.cheats.intersects(CheatFlags::NO_CLIP) {
+            if toggle(player, CheatFlags::NO_CLIP) {
                 "No Clipping Mode ON"
             } else {
                 "No Clipping Mode OFF"
             }
         }
         Effect::Power(power) => {
-            if player.powers[power] == 0 {
-                give_power(&mut g.sim(), console, power);
-            } else if power == PowerType::Strength {
-                player.powers[power] = 0;
-            } else {
-                // It runs out in the next tic.
-                player.powers[power] = 1;
-            }
+            toggle_power(&mut g.sim(), console, power);
             "Power-up Toggled"
         }
         Effect::ListPowers => "inVuln, Str, Inviso, Rad, Allmap, or Lite-amp",
@@ -205,8 +194,7 @@ pub fn type_cheat(g: &mut GameState, typed: u8) {
             "... doesn't suck - GM"
         }
         Effect::Position => {
-            let Mobj { angle, x, y, .. } = g.world.player_mobj(console);
-            let position = format!("ang=0x{:x};x,y=(0x{x:x},0x{y:x})", angle.0);
+            let position = position_of(g.world.player_mobj(console));
             g.world.roster[console].message = Some(position.into());
             return;
         }
@@ -220,6 +208,38 @@ pub fn type_cheat(g: &mut GameState, typed: u8) {
         }
     };
     g.world.roster[console].message = Some(message.into());
+}
+
+/// Full health for the player and their body.
+fn heal(world: &mut World, player: PlayerRef) {
+    let player = &mut world.roster[player];
+    player.health = 100;
+    if let Some(mobj) = world.thinkers.get_mut(player.mo) {
+        mobj.health = 100;
+    }
+}
+
+/// Where a thing is and looks, as "idmypos" tells it.
+fn position_of(Mobj { angle, x, y, .. }: &Mobj) -> String {
+    format!("ang=0x{:x};x,y=(0x{x:x},0x{y:x})", angle.0)
+}
+
+/// Turns a cheat on or off; true if it is on now.
+fn toggle(player: &mut Player, cheat: CheatFlags) -> bool {
+    player.cheats ^= cheat;
+    player.cheats.intersects(cheat)
+}
+
+/// Gives a power, or takes it away.
+fn toggle_power(g: &mut Sim, player: PlayerRef, power: PowerType) {
+    match &mut g.world[player].powers[power] {
+        0 => {
+            give_power(g, player, power);
+        }
+        left if power == PowerType::Strength => *left = 0,
+        // It runs out in the next tic.
+        left => *left = 1,
+    }
 }
 
 /// All weapons, full ammo and blue armor.

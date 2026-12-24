@@ -95,6 +95,15 @@ fn spy_on_next_player(g: &mut GameState) {
     g.flow.shown_player = player;
 }
 
+/// Whether a key or button is down in this event.
+fn is_press(ev: &Event) -> bool {
+    match *ev {
+        Event::KeyDown { .. } => true,
+        Event::Mouse { buttons, .. } | Event::Joystick { buttons, .. } => buttons != 0,
+        _ => false,
+    }
+}
+
 /// Handles an event that the menu has no use for; returns whether it was used.
 pub fn respond(g: &mut GameState, ev: &Event) -> bool {
     let state = g.flow.state;
@@ -109,16 +118,11 @@ pub fn respond(g: &mut GameState, ev: &Event) -> bool {
         && !g.demo.is_single
         && (g.demo.is_playing() || state == Showing::Demoscreen)
     {
-        let pressed = match *ev {
-            Event::KeyDown { .. } => true,
-            Event::Mouse { buttons, .. } | Event::Joystick { buttons, .. } => buttons != 0,
-            _ => false,
-        };
+        let pressed = is_press(ev);
         if pressed {
             g.ui.menu.open();
-            return true;
         }
-        return false;
+        return pressed;
     }
     if state == Showing::Level {
         if g.ui.hud.respond(ev, &mut g.world.roster, &g.rules) {
@@ -137,6 +141,11 @@ pub fn respond(g: &mut GameState, ev: &Event) -> bool {
     {
         return true;
     }
+    take_input(g, ev)
+}
+
+/// Keeps what an event says about the controls for the next command of the player.
+fn take_input(g: &mut GameState, ev: &Event) -> bool {
     match *ev {
         Event::KeyDown { key: KEY_PAUSE, .. } => g.flow.send_pause = true,
         Event::KeyDown { key, .. } => g.input.press_key(key),
