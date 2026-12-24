@@ -26,7 +26,7 @@ use crate::types::MobjRef;
 use crate::types::SubsectorRef;
 use crate::types::*;
 use crate::v_video::save_screen_shot;
-use crate::wi_stuff::{wi_end, wi_start, wi_ticker};
+use crate::wi_stuff::start_intermission;
 fn weapon_selectable(
     doomstat: &crate::doomstat::DoomstatState,
     roster: &RosterState,
@@ -598,12 +598,6 @@ pub fn g_ticker(g: &mut GameState, commands: &[Ticcmd; MAXPLAYERS]) {
             }
         }
     }
-    if g.g_game.oldgamestate == GameStateKind::Intermission
-        && g.g_game.gamestate != GameStateKind::Intermission
-    {
-        wi_end(&mut g.overlay());
-    }
-    g.g_game.oldgamestate = g.g_game.gamestate;
     match g.g_game.gamestate {
         GameStateKind::Level => {
             p_ticker(g);
@@ -625,7 +619,11 @@ pub fn g_ticker(g: &mut GameState, commands: &[Ticcmd; MAXPLAYERS]) {
             );
         }
         GameStateKind::Intermission => {
-            wi_ticker(g);
+            if let Some(intermission) = &mut g.ui.intermission
+                && intermission.tick(&mut g.world.roster, &mut g.cues, &mut g.m_random)
+            {
+                world_done(g);
+            }
         }
         GameStateKind::Finale => {
             f_ticker(&mut g.overlay());
@@ -905,7 +903,7 @@ pub fn do_completed(g: &mut GameState) {
     g.g_game.gamestate = GameStateKind::Intermission;
     g.g_game.viewactive = false;
     g.ui.automap.hide();
-    wi_start(&mut g.overlay());
+    start_intermission(&mut g.overlay());
 }
 pub fn world_done(g: &mut GameState) {
     g.requests.gameaction = GameAction::Worlddone;
@@ -1305,7 +1303,6 @@ pub fn check_demo_status(g: &mut GameState) -> bool {
 
 pub struct FlowState {
     pub carry: i16,
-    pub oldgamestate: GameStateKind,
     pub gamestate: GameStateKind,
     pub paused: bool,
     pub sendpause: bool,
@@ -1330,7 +1327,6 @@ impl FlowState {
     pub const fn new() -> Self {
         Self {
             carry: 0_i16,
-            oldgamestate: GameStateKind::Level,
             gamestate: GameStateKind::Level,
             paused: false,
             sendpause: false,
