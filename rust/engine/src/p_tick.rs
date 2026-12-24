@@ -60,18 +60,13 @@ pub enum Sched {
     /// Marked by `remove_special`; freed when `run_thinkers` reaches it (C: `function == -1`).
     Removed,
 }
-/// Handle of a special (door, floor, ...) in the thinker list (its serial number, 0 = none); a
-/// handle of a freed special resolves to null. Used for `sector.specialdata`.
-#[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct SpecialRef(pub u64);
-impl SpecialRef {
-    pub const NONE: SpecialRef = SpecialRef(0);
-    pub fn is_none(self) -> bool {
-        self.0 == 0
-    }
-}
+/// Handle of a special (door, floor, ...) in the thinker list: its serial number, counted from 1. The special
+/// it refers to may be freed already.
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+pub struct SpecialRef(u64);
 pub struct ThinkerSlot {
-    pub serial: u64,
+    /// The number in the `SpecialRef` of a special, 0 for a mobj.
+    serial: u64,
     pub kind: Thinker,
     pub sched: Sched,
 }
@@ -346,16 +341,13 @@ impl Thinkers {
         }
     }
     fn special_slot(&mut self, r: SpecialRef) -> Option<&mut ThinkerSlot> {
-        if r.is_none() {
-            return None;
-        }
         self.thinkers.iter_mut().rev().find(|s| s.serial == r.0)
     }
     fn special_idx(&self, r: SpecialRef) -> usize {
         self.thinkers
             .iter()
-            .rposition(|s| s.serial == r.0 && r.0 != 0)
-            .expect("null or freed special reference")
+            .rposition(|s| s.serial == r.0)
+            .expect("freed special reference")
     }
     #[allow(deprecated)]
     pub const fn new() -> Self {

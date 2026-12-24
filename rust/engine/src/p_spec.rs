@@ -600,7 +600,7 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
             break;
         };
         let s1: SectorRef = found;
-        if !g.world.level[s1].specialdata.is_none() {
+        if g.world.level[s1].specialdata.is_some() {
             continue;
         }
         rtn = true;
@@ -625,7 +625,7 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
                     (s3_floorheight, s3_floorpic) = donut_overrun(&mut g.world.specials);
                 }
                 let mut floor: SpecialRef = add_special::<FloorMover>(g);
-                g.world.level[s2].specialdata = floor;
+                g.world.level[s2].specialdata = Some(floor);
                 g.world.thinkers.floor_mut(floor).type_0 = FloorKind::DonutRaise;
                 g.world.thinkers.floor_mut(floor).crush = false;
                 g.world.thinkers.floor_mut(floor).direction = Direction::Up;
@@ -635,7 +635,7 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
                 g.world.thinkers.floor_mut(floor).newspecial = SectorSpecial::NONE;
                 g.world.thinkers.floor_mut(floor).floordestheight = s3_floorheight;
                 floor = add_special::<FloorMover>(g);
-                g.world.level[s1].specialdata = floor;
+                g.world.level[s1].specialdata = Some(floor);
                 g.world.thinkers.floor_mut(floor).type_0 = FloorKind::LowerFloor;
                 g.world.thinkers.floor_mut(floor).crush = false;
                 g.world.thinkers.floor_mut(floor).direction = Direction::Down;
@@ -709,8 +709,8 @@ pub fn spawn_specials(g: &mut Sim) {
             g.world.specials.linespeciallist.push(LineRef(i));
         }
     }
-    g.world.ceilings.activeceilings.fill(SpecialRef::NONE);
-    g.world.plats.activeplats.fill(SpecialRef::NONE);
+    g.world.ceilings.activeceilings.fill(None);
+    g.world.plats.activeplats.fill(None);
     g.world.switches.buttonlist.fill(None);
 }
 

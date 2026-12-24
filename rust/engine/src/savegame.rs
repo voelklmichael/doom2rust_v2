@@ -252,7 +252,7 @@ fn restore_level(
         sector.lightlevel = saved.lightlevel;
         sector.special = saved.special;
         sector.tag = saved.tag;
-        sector.specialdata = SpecialRef::NONE;
+        sector.specialdata = None;
         sector.soundtarget = MobjRef::NONE;
     }
     for (line, saved) in level.lines.iter_mut().zip(lines) {
@@ -310,7 +310,7 @@ fn restore_specials(g: &mut Sim, specials: Vec<SavedSpecial>) {
             SavedSpecial::Ceiling { ceiling, running } => {
                 let handle = add_special::<Ceiling>(g);
                 *g.world.thinkers.ceiling_mut(handle) = ceiling;
-                g.world.level[ceiling.sector].specialdata = handle;
+                g.world.level[ceiling.sector].specialdata = Some(handle);
                 if !running {
                     set_stasis(&mut g.world.thinkers, handle, true);
                 }
@@ -319,17 +319,17 @@ fn restore_specials(g: &mut Sim, specials: Vec<SavedSpecial>) {
             SavedSpecial::Door(door) => {
                 let handle = add_special::<Door>(g);
                 *g.world.thinkers.door_mut(handle) = door;
-                g.world.level[door.sector].specialdata = handle;
+                g.world.level[door.sector].specialdata = Some(handle);
             }
             SavedSpecial::Floor(floor) => {
                 let handle = add_special::<FloorMover>(g);
                 *g.world.thinkers.floor_mut(handle) = floor;
-                g.world.level[floor.sector].specialdata = handle;
+                g.world.level[floor.sector].specialdata = Some(handle);
             }
             SavedSpecial::Plat(plat) => {
                 let handle = add_special::<Plat>(g);
                 *g.world.thinkers.plat_mut(handle) = plat;
-                g.world.level[plat.sector].specialdata = handle;
+                g.world.level[plat.sector].specialdata = Some(handle);
                 add_active_plat(&mut g.world.plats, handle);
             }
             SavedSpecial::LightFlash(flash) => {
