@@ -9,7 +9,6 @@
 use crate::game::GameState;
 use crate::i_system::i_error;
 use crate::p_ceilng::add_active_ceiling;
-use crate::p_maputl::set_thing_position;
 use crate::p_mobj::remove_mobj;
 use crate::p_plats::add_active_plat;
 use crate::p_tick::{
@@ -285,7 +284,7 @@ fn restore_mobjs(g: &mut Sim, mobjs: Vec<Mobj>) {
         if let Some(player) = slot.player {
             g.world.roster[player].mo = Some(mobj);
         }
-        set_thing_position(&mut g.sim(), mobj);
+        g.world.link_mobj(mobj);
         let sector = &g.world.level[g.world.level[g.world.thinkers[mobj].subsector].sector];
         let (floorz, ceilingz) = (sector.floorheight, sector.ceilingheight);
         let slot = &mut g.world.thinkers[mobj];

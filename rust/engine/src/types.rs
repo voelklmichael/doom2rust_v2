@@ -387,15 +387,6 @@ bitflags::bitflags! {
         const NOMOMENTUM = 4;
     }
 }
-bitflags::bitflags! {
-    /// What a path traversal looks for.
-    #[derive(Copy, Clone, PartialEq, Eq, Debug)]
-    pub struct PathFlags: i32 {
-        const ADDLINES = 1;
-        const ADDTHINGS = 2;
-        const EARLYOUT = 4;
-    }
-}
 /// What a line does: W walk over, S switch, G shoot, D door; 1 once, R repeatable. Maps may hold other numbers, which do nothing or are rejected where used.
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct LineSpecial(pub i32);

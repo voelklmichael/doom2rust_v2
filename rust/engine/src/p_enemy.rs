@@ -7,9 +7,7 @@ use crate::p_inter::damage_mobj;
 use crate::p_map::{
     aim_line_attack, check_position, line_attack, radius_attack, teleport_move, try_move,
 };
-use crate::p_maputl::{
-    aprox_distance, block_things_iterator, set_thing_position, unset_thing_position,
-};
+use crate::p_maputl::{aprox_distance, block_things_iterator};
 use crate::p_mobj::{
     remove_mobj, set_mobj_state, spawn_missile, spawn_mobj, spawn_puff, subst_null_mobj,
 };
@@ -39,7 +37,7 @@ pub fn recursive_sound(g: &mut Sim, target: MobjRef, sec: SectorRef, soundblocks
     for i in 0..g.world.level.lines_of(sec).len() {
         let check: LineRef = sec.line(&g.world.level, i);
         if g.world.level[check].flags.intersects(LineFlags::TWOSIDED) {
-            let open = g.world.level.line_opening(&mut g.world.traversal, check);
+            let open = g.world.line_opening(check);
             if open.range > Fixed(0) {
                 let other: SectorRef =
                     if g.world.level.sides[g.world.level[check].side(0_usize)].sector == sec {
@@ -772,11 +770,11 @@ pub fn action_fire(g: &mut Sim, actor: MobjRef) {
         return;
     }
     let an: Angle = g.world.thinkers[dest].angle;
-    unset_thing_position(&mut g.world.thinkers, &mut g.world.level, actor);
+    g.world.unlink_mobj(actor);
     g.world.thinkers[actor].x = g.world.thinkers[dest].x + ((Fixed(24) * FRACUNIT.0) * an.cos());
     g.world.thinkers[actor].y = g.world.thinkers[dest].y + ((Fixed(24) * FRACUNIT.0) * an.sin());
     g.world.thinkers[actor].z = g.world.thinkers[dest].z;
-    set_thing_position(g, actor);
+    g.world.link_mobj(actor);
 }
 pub fn action_vile_target(g: &mut Sim, actor: MobjRef) {
     let Some(target) = g.world.thinkers.target_of(actor) else {
