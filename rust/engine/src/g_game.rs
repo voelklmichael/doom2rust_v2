@@ -274,9 +274,6 @@ pub fn build_ticcmd(g: &mut GameState, cmd: &mut Ticcmd, maketic: i32) {
     } else {
         cmd.angleturn = cmd.angleturn.wrapping_sub((g.input.mousex * 0x8) as i16);
     }
-    if g.input.mousex == 0 {
-        g.g_game.testcontrols_mousespeed = 0;
-    }
     g.input.mousey = 0;
     g.input.mousex = g.input.mousey;
     let limit = g.input.forwardmove[1];
@@ -441,11 +438,6 @@ pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
         && finale.respond(ev, g.rules.fast_monsters, &mut g.cues)
     {
         return true;
-    }
-    if let Event::Mouse { dx, .. } = *ev
-        && g.g_game.testcontrols
-    {
-        g.g_game.testcontrols_mousespeed = dx.wrapping_abs();
     }
     match *ev {
         Event::KeyDown { key, .. } if key == crate::m_controls::KEY_PREVWEAPON => {
@@ -1022,7 +1014,6 @@ pub struct FlowState {
     pub turbodetected: [bool; 4],
     pub displayplayer: usize,
     pub testcontrols: bool,
-    pub testcontrols_mousespeed: i32,
     savedescription: String,
     /// The level before this one, or the one whose intermission is shown.
     pub finished: FinishedLevel,
@@ -1041,7 +1032,6 @@ impl FlowState {
             turbodetected: [false; 4],
             displayplayer: 0,
             testcontrols: false,
-            testcontrols_mousespeed: 0,
             savedescription: String::new(),
             finished: FinishedLevel::new(),
             consistancy: [[0; 128]; 4],

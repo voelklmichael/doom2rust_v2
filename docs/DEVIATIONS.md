@@ -54,3 +54,4 @@ One bullet per deviation: file/function, what changed, why. Oracle scenarios sta
 - Fast monsters (`info.rs`, `rules.fast_monsters`): vanilla edited the state and thing tables when a game started, and with `-fast` halved the demon's durations again at every new game. The tables are now constant and the speed follows from the rule, so it is the same in every game.
 - `idmus` with a number that names no track (such as `idmus00`, or characters that are not digits) says "IMPOSSIBLE SELECTION"; vanilla looked outside the range of tracks for the game.
 - Loading a level (`p_setup.rs`): a map that refers to a vertex, side, sector, line or seg it does not have ends the game with an error message; vanilla read the memory next to the array.
+- `-testcontrols`: the box with the speed of the mouse is gone. It was only drawn with a mouse, and this port has none yet.
