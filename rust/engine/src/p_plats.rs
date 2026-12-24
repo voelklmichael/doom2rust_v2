@@ -188,7 +188,7 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -
                 s_start_sound(g, SoundOrigin::sector(sec), SFX_PSTART);
             }
         }
-        add_active_plat(g, plat);
+        add_active_plat(&mut g.world.plats, plat);
     }
     rtn
 }
@@ -228,8 +228,8 @@ pub fn ev_stop_plat(g: &mut Sim, line: LineRef) {
         }
     }
 }
-pub fn add_active_plat(g: &mut Sim, plat: SpecialRef) {
-    for slot in &mut g.world.plats.activeplats {
+pub fn add_active_plat(world_plats: &mut crate::p_plats::ActivePlats, plat: SpecialRef) {
+    for slot in &mut world_plats.activeplats {
         if slot.is_none() {
             *slot = plat;
             return;

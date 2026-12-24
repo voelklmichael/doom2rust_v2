@@ -61,44 +61,38 @@ pub struct LineOpening {
     /// The lower of the two floors.
     pub lowfloor: Fixed,
 }
-pub fn unset_thing_position(g: &mut Sim, thing: MobjRef) {
-    if !g.world.thinkers[thing]
-        .flags
-        .intersects(MobjFlags::NOSECTOR)
-    {
-        let mobj = &g.world.thinkers[thing];
+pub fn unset_thing_position(
+    thinkers: &mut crate::p_tick::Thinkers,
+    level: &mut crate::p_setup::Level,
+    thing: MobjRef,
+) {
+    if !thinkers[thing].flags.intersects(MobjFlags::NOSECTOR) {
+        let mobj = &thinkers[thing];
         let (snext, sprev, subsector) = (mobj.snext, mobj.sprev, mobj.subsector);
-        if g.world.thinkers.alive(snext) {
-            g.world.thinkers[snext].sprev = sprev;
+        if thinkers.alive(snext) {
+            thinkers[snext].sprev = sprev;
         }
-        if g.world.thinkers.alive(sprev) {
-            g.world.thinkers[sprev].snext = snext;
+        if thinkers.alive(sprev) {
+            thinkers[sprev].snext = snext;
         } else {
-            let sector = g.world.level[subsector].sector;
-            g.world.level[sector].thinglist = snext;
+            let sector = level[subsector].sector;
+            level[sector].thinglist = snext;
         }
     }
-    if !g.world.thinkers[thing]
-        .flags
-        .intersects(MobjFlags::NOBLOCKMAP)
-    {
-        let bnext = g.world.thinkers[thing].bnext;
-        if g.world.thinkers.alive(bnext) {
-            g.world.thinkers[bnext].bprev = g.world.thinkers[thing].bprev;
+    if !thinkers[thing].flags.intersects(MobjFlags::NOBLOCKMAP) {
+        let bnext = thinkers[thing].bnext;
+        if thinkers.alive(bnext) {
+            thinkers[bnext].bprev = thinkers[thing].bprev;
         }
-        let bprev = g.world.thinkers[thing].bprev;
-        if g.world.thinkers.alive(bprev) {
-            g.world.thinkers[bprev].bnext = g.world.thinkers[thing].bnext;
+        let bprev = thinkers[thing].bprev;
+        if thinkers.alive(bprev) {
+            thinkers[bprev].bnext = thinkers[thing].bnext;
         } else {
-            let blockx: i32 = (g.world.thinkers[thing].x - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
-            let blocky: i32 = (g.world.thinkers[thing].y - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
-            if blockx >= 0
-                && blockx < g.world.level.bmapwidth
-                && blocky >= 0
-                && blocky < g.world.level.bmapheight
-            {
-                g.world.level.blocklinks[(blocky * g.world.level.bmapwidth + blockx) as usize] =
-                    g.world.thinkers[thing].bnext;
+            let blockx: i32 = (thinkers[thing].x - level.bmaporgx) >> MAPBLOCKSHIFT;
+            let blocky: i32 = (thinkers[thing].y - level.bmaporgy) >> MAPBLOCKSHIFT;
+            if blockx >= 0 && blockx < level.bmapwidth && blocky >= 0 && blocky < level.bmapheight {
+                level.blocklinks[(blocky * level.bmapwidth + blockx) as usize] =
+                    thinkers[thing].bnext;
             }
         }
     }

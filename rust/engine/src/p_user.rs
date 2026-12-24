@@ -10,54 +10,52 @@ pub fn p_thrust(g: &mut Sim, player: PlayerRef, angle: Angle, move_0: Fixed) {
     g.world.player_mobj_mut(player).momx += move_0 * angle.cos();
     g.world.player_mobj_mut(player).momy += move_0 * angle.sin();
 }
-pub fn calc_height(g: &mut Sim, player: PlayerRef) {
-    g.world.roster[player].bob = (g.world.player_mobj(player).momx
-        * g.world.player_mobj(player).momx)
-        + (g.world.player_mobj(player).momy * g.world.player_mobj(player).momy);
-    g.world.roster[player].bob >>= 2;
-    if g.world.roster[player].bob > Fixed(MAXBOB) {
-        g.world.roster[player].bob = Fixed(MAXBOB);
+pub fn calc_height(world: &mut crate::world::World, player: PlayerRef) {
+    world.roster[player].bob = (world.player_mobj(player).momx * world.player_mobj(player).momx)
+        + (world.player_mobj(player).momy * world.player_mobj(player).momy);
+    world.roster[player].bob >>= 2;
+    if world.roster[player].bob > Fixed(MAXBOB) {
+        world.roster[player].bob = Fixed(MAXBOB);
     }
-    if g.world.roster[player]
+    if world.roster[player]
         .cheats
         .intersects(CheatFlags::NOMOMENTUM)
-        || !g.world.user.onground
+        || !world.user.onground
     {
-        g.world.roster[player].viewz = g.world.player_mobj(player).z + VIEWHEIGHT;
-        if g.world.roster[player].viewz > g.world.player_mobj(player).ceilingz - 4 * FRACUNIT {
-            g.world.roster[player].viewz = g.world.player_mobj(player).ceilingz - 4 * FRACUNIT;
+        world.roster[player].viewz = world.player_mobj(player).z + VIEWHEIGHT;
+        if world.roster[player].viewz > world.player_mobj(player).ceilingz - 4 * FRACUNIT {
+            world.roster[player].viewz = world.player_mobj(player).ceilingz - 4 * FRACUNIT;
         }
-        g.world.roster[player].viewz =
-            g.world.player_mobj(player).z + g.world.roster[player].viewheight;
+        world.roster[player].viewz = world.player_mobj(player).z + world.roster[player].viewheight;
         return;
     }
-    let angle: i32 = (FINEANGLES / 20 * g.world.thinkers.leveltime) & FINEMASK;
+    let angle: i32 = (FINEANGLES / 20 * world.thinkers.leveltime) & FINEMASK;
     let bob: Fixed =
-        (g.world.roster[player].bob / Fixed(2).0) * crate::tables::FINESINE[angle as usize];
-    if g.world.roster[player].playerstate == PlayerState::Live {
-        let delta = g.world.roster[player].deltaviewheight;
-        g.world.roster[player].viewheight += delta;
-        if g.world.roster[player].viewheight > VIEWHEIGHT {
-            g.world.roster[player].viewheight = VIEWHEIGHT;
-            g.world.roster[player].deltaviewheight = Fixed(0);
+        (world.roster[player].bob / Fixed(2).0) * crate::tables::FINESINE[angle as usize];
+    if world.roster[player].playerstate == PlayerState::Live {
+        let delta = world.roster[player].deltaviewheight;
+        world.roster[player].viewheight += delta;
+        if world.roster[player].viewheight > VIEWHEIGHT {
+            world.roster[player].viewheight = VIEWHEIGHT;
+            world.roster[player].deltaviewheight = Fixed(0);
         }
-        if g.world.roster[player].viewheight < Fixed((VIEWHEIGHT / 2).0) {
-            g.world.roster[player].viewheight = Fixed((VIEWHEIGHT / 2).0);
-            if g.world.roster[player].deltaviewheight <= Fixed(0) {
-                g.world.roster[player].deltaviewheight = Fixed(1);
+        if world.roster[player].viewheight < Fixed((VIEWHEIGHT / 2).0) {
+            world.roster[player].viewheight = Fixed((VIEWHEIGHT / 2).0);
+            if world.roster[player].deltaviewheight <= Fixed(0) {
+                world.roster[player].deltaviewheight = Fixed(1);
             }
         }
-        if g.world.roster[player].deltaviewheight != Fixed(0) {
-            g.world.roster[player].deltaviewheight += FRACUNIT / 4;
-            if g.world.roster[player].deltaviewheight == Fixed(0) {
-                g.world.roster[player].deltaviewheight = Fixed(1);
+        if world.roster[player].deltaviewheight != Fixed(0) {
+            world.roster[player].deltaviewheight += FRACUNIT / 4;
+            if world.roster[player].deltaviewheight == Fixed(0) {
+                world.roster[player].deltaviewheight = Fixed(1);
             }
         }
     }
-    g.world.roster[player].viewz =
-        g.world.player_mobj(player).z + g.world.roster[player].viewheight + bob;
-    if g.world.roster[player].viewz > g.world.player_mobj(player).ceilingz - 4 * FRACUNIT {
-        g.world.roster[player].viewz = g.world.player_mobj(player).ceilingz - 4 * FRACUNIT;
+    world.roster[player].viewz =
+        world.player_mobj(player).z + world.roster[player].viewheight + bob;
+    if world.roster[player].viewz > world.player_mobj(player).ceilingz - 4 * FRACUNIT {
+        world.roster[player].viewz = world.player_mobj(player).ceilingz - 4 * FRACUNIT;
     }
 }
 pub fn move_player(g: &mut Sim, player: PlayerRef) {
@@ -98,7 +96,7 @@ pub fn death_think(g: &mut Sim, player: PlayerRef) {
     }
     g.world.roster[player].deltaviewheight = Fixed(0);
     g.world.user.onground = g.world.player_mobj(player).z <= g.world.player_mobj(player).floorz;
-    calc_height(g, player);
+    calc_height(g.world, player);
     if !!g.world.thinkers.alive(g.world.roster[player].attacker)
         && g.world.roster[player].attacker.ptr(&g.world.thinkers)
             != g.world.roster[player].mo.ptr(&g.world.thinkers)
@@ -160,7 +158,7 @@ pub fn player_think(g: &mut Sim, player: PlayerRef) {
     } else {
         move_player(g, player);
     }
-    calc_height(g, player);
+    calc_height(g.world, player);
     if g.world.level[g.world.level[g.world.player_mobj(player).subsector].sector].special
         != SectorSpecial::NONE
     {

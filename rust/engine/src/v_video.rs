@@ -1,11 +1,11 @@
 //! Video helpers: patch drawing, blocks, screen buffers (C: v_video.c).
-use crate::sim::AsSim;
 use crate::game::GameState;
 use crate::i_system::i_error;
 use crate::i_video::get_palette_index;
 use crate::m_misc::m_file_exists;
 use crate::prelude::*;
 use crate::r_data::{rd_i16, rd_i32};
+use crate::sim::AsSim;
 use crate::types::*;
 use crate::w_wad::{PatchH, Wad};
 

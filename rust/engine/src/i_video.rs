@@ -1,10 +1,10 @@
 //! Video backend stub: palette and framebuffer blit (C: i_video.c).
-use crate::overlay::Overlay;
-use crate::sim::Sim;
 use crate::game::GameState;
 use crate::i_input::get_event;
 use crate::i_system::i_error;
+use crate::overlay::Overlay;
 use crate::prelude::*;
+use crate::sim::Sim;
 use crate::types::*;
 impl Bgra {
     pub fn b(&self) -> u32 {

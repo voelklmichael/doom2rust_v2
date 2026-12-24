@@ -1,6 +1,4 @@
 //! Game startup, command line / WAD setup and the main display/loop driver (C: d_main.c).
-use crate::overlay::Overlay;
-use crate::sim::Sim;
 use crate::am_map::am_drawer;
 use crate::d_event::pop_event;
 use crate::d_iwad::identify_iwad_by_name;
@@ -22,8 +20,10 @@ use crate::i_video::{
     init_graphics, set_window_title, start_frame, update_no_blit,
 };
 use crate::m_menu::{m_drawer, m_init, m_responder};
+use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::sim::AsSim;
+use crate::sim::Sim;
 use crate::types::*;
 
 use crate::game::GameState;
@@ -221,7 +221,7 @@ pub fn doom_loop(g: &mut GameState) {
 pub fn page_ticker(g: &mut Sim) {
     g.d_main.pagetic -= 1;
     if g.d_main.pagetic < 0 {
-        advance_demo(&mut g.d_main);
+        advance_demo(g.d_main);
     }
 }
 pub fn page_drawer(g: &mut Overlay) {
@@ -302,7 +302,7 @@ pub fn do_advance_demo(g: &mut GameState) {
 pub fn start_title(g: &mut Sim) {
     g.requests.gameaction = GameAction::Nothing;
     g.d_main.demosequence = -1;
-    advance_demo(&mut g.d_main);
+    advance_demo(g.d_main);
 }
 pub fn identify_version(g: &mut GameState) {
     if g.doomstat.gamemission == GameMission::None_ {

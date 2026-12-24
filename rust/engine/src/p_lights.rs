@@ -63,21 +63,21 @@ pub fn spawn_light_flash(g: &mut Sim, sector: SectorRef) {
     g.world.thinkers.flash_mut(flash).count =
         (p_random(g) & g.world.thinkers.flash(flash).maxtime) + 1;
 }
-pub fn think_strobe_flash(g: &mut Sim, flash: SpecialRef) {
-    g.world.thinkers.strobe_mut(flash).count -= 1;
-    if g.world.thinkers.strobe(flash).count != 0 {
+pub fn think_strobe_flash(
+    thinkers: &mut crate::p_tick::Thinkers,
+    level: &mut crate::p_setup::Level,
+    flash: SpecialRef,
+) {
+    thinkers.strobe_mut(flash).count -= 1;
+    if thinkers.strobe(flash).count != 0 {
         return;
     }
-    if g.world.level[g.world.thinkers.strobe(flash).sector].lightlevel
-        == g.world.thinkers.strobe(flash).minlight
-    {
-        g.world.level[g.world.thinkers.strobe(flash).sector].lightlevel =
-            g.world.thinkers.strobe(flash).maxlight;
-        g.world.thinkers.strobe_mut(flash).count = g.world.thinkers.strobe(flash).brighttime;
+    if level[thinkers.strobe(flash).sector].lightlevel == thinkers.strobe(flash).minlight {
+        level[thinkers.strobe(flash).sector].lightlevel = thinkers.strobe(flash).maxlight;
+        thinkers.strobe_mut(flash).count = thinkers.strobe(flash).brighttime;
     } else {
-        g.world.level[g.world.thinkers.strobe(flash).sector].lightlevel =
-            g.world.thinkers.strobe(flash).minlight;
-        g.world.thinkers.strobe_mut(flash).count = g.world.thinkers.strobe(flash).darktime;
+        level[thinkers.strobe(flash).sector].lightlevel = thinkers.strobe(flash).minlight;
+        thinkers.strobe_mut(flash).count = thinkers.strobe(flash).darktime;
     };
 }
 pub fn spawn_strobe_flash(g: &mut Sim, sector: SectorRef, fast_or_slow: i32, in_sync: i32) {
@@ -151,28 +151,28 @@ pub fn ev_light_turn_on(g: &mut Sim, line: LineRef, mut bright: i32) {
         sector = SectorRef(sector.0 + 1);
     }
 }
-pub fn think_glow(g: &mut Sim, gl: SpecialRef) {
-    match g.world.thinkers.glow(gl).direction {
+pub fn think_glow(
+    thinkers: &mut crate::p_tick::Thinkers,
+    level: &mut crate::p_setup::Level,
+    gl: SpecialRef,
+) {
+    match thinkers.glow(gl).direction {
         Direction::Down => {
-            g.world.level[g.world.thinkers.glow(gl).sector].lightlevel =
-                g.world.level[g.world.thinkers.glow(gl).sector].lightlevel - GLOWSPEED;
-            if g.world.level[g.world.thinkers.glow(gl).sector].lightlevel
-                <= g.world.thinkers.glow(gl).minlight
-            {
-                g.world.level[g.world.thinkers.glow(gl).sector].lightlevel =
-                    g.world.level[g.world.thinkers.glow(gl).sector].lightlevel + GLOWSPEED;
-                g.world.thinkers.glow_mut(gl).direction = Direction::Up;
+            level[thinkers.glow(gl).sector].lightlevel =
+                level[thinkers.glow(gl).sector].lightlevel - GLOWSPEED;
+            if level[thinkers.glow(gl).sector].lightlevel <= thinkers.glow(gl).minlight {
+                level[thinkers.glow(gl).sector].lightlevel =
+                    level[thinkers.glow(gl).sector].lightlevel + GLOWSPEED;
+                thinkers.glow_mut(gl).direction = Direction::Up;
             }
         }
         Direction::Up => {
-            g.world.level[g.world.thinkers.glow(gl).sector].lightlevel =
-                g.world.level[g.world.thinkers.glow(gl).sector].lightlevel + GLOWSPEED;
-            if g.world.level[g.world.thinkers.glow(gl).sector].lightlevel
-                >= g.world.thinkers.glow(gl).maxlight
-            {
-                g.world.level[g.world.thinkers.glow(gl).sector].lightlevel =
-                    g.world.level[g.world.thinkers.glow(gl).sector].lightlevel - GLOWSPEED;
-                g.world.thinkers.glow_mut(gl).direction = Direction::Down;
+            level[thinkers.glow(gl).sector].lightlevel =
+                level[thinkers.glow(gl).sector].lightlevel + GLOWSPEED;
+            if level[thinkers.glow(gl).sector].lightlevel >= thinkers.glow(gl).maxlight {
+                level[thinkers.glow(gl).sector].lightlevel =
+                    level[thinkers.glow(gl).sector].lightlevel - GLOWSPEED;
+                thinkers.glow_mut(gl).direction = Direction::Down;
             }
         }
         _ => {}

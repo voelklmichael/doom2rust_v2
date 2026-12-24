@@ -134,7 +134,7 @@ pub fn write(g: &mut GameState, description: &str) -> Vec<u8> {
         playeringame: g.world.roster.playeringame,
         leveltime: g.world.thinkers.leveltime,
     };
-    let body = snapshot(&mut g.sim());
+    let body = snapshot(&g.sim());
     let data = postcard::to_allocvec(&header).and_then(|mut data| {
         data.extend(postcard::to_allocvec(&body)?);
         Ok(data)
@@ -326,7 +326,7 @@ fn restore_specials(g: &mut Sim, specials: Vec<SavedSpecial>) {
                 let handle = add_special::<Plat>(g);
                 *g.world.thinkers.plat_mut(handle) = plat;
                 g.world.level[plat.sector].specialdata = handle;
-                add_active_plat(g, handle);
+                add_active_plat(&mut g.world.plats, handle);
             }
             SavedSpecial::LightFlash(flash) => {
                 let handle = add_special::<LightFlash>(g);

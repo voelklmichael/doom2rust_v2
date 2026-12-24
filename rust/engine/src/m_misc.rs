@@ -1,7 +1,6 @@
 //! Miscellaneous file helpers: read/write, directories, string utils (C: m_misc.c).
-use crate::sim::Sim;
-use crate::game::GameState;
 use crate::prelude::*;
+use crate::sim::Sim;
 pub fn m_file_exists(host: &mut dyn crate::host::Host, filename: &str) -> bool {
     host.file_exists(filename)
 }

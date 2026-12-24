@@ -253,8 +253,8 @@ pub fn run_thinkers(g: &mut Sim) {
             Run::Plat(p) => think_plat_raise(g, p),
             Run::FireFlicker(p) => think_fire_flicker(g, p),
             Run::LightFlash(p) => think_light_flash(g, p),
-            Run::Strobe(p) => think_strobe_flash(g, p),
-            Run::Glow(p) => think_glow(g, p),
+            Run::Strobe(p) => think_strobe_flash(&mut g.world.thinkers, &mut g.world.level, p),
+            Run::Glow(p) => think_glow(&mut g.world.thinkers, &mut g.world.level, p),
         }
         i += 1;
     }

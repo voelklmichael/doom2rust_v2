@@ -107,32 +107,36 @@ pub fn give_weapon(g: &mut Sim, player: PlayerRef, weapon: WeaponType, dropped: 
     }
     gaveweapon || gaveammo
 }
-pub fn give_body(g: &mut Sim, player: PlayerRef, num: i32) -> bool {
-    if g.world.roster[player].health >= MAXHEALTH {
+pub fn give_body(world: &mut crate::world::World, player: PlayerRef, num: i32) -> bool {
+    if world.roster[player].health >= MAXHEALTH {
         return false;
     }
-    g.world.roster[player].health += num;
-    if g.world.roster[player].health > MAXHEALTH {
-        g.world.roster[player].health = MAXHEALTH;
+    world.roster[player].health += num;
+    if world.roster[player].health > MAXHEALTH {
+        world.roster[player].health = MAXHEALTH;
     }
-    g.world.player_mobj_mut(player).health = g.world.roster[player].health;
+    world.player_mobj_mut(player).health = world.roster[player].health;
     true
 }
-pub fn give_armor(g: &mut Sim, player: PlayerRef, armortype: i32) -> bool {
+pub fn give_armor(
+    roster: &mut crate::roster::RosterState,
+    player: PlayerRef,
+    armortype: i32,
+) -> bool {
     let hits: i32 = armortype * 100;
-    if g.world.roster[player].armorpoints >= hits {
+    if roster[player].armorpoints >= hits {
         return false;
     }
-    g.world.roster[player].armortype = armortype;
-    g.world.roster[player].armorpoints = hits;
+    roster[player].armortype = armortype;
+    roster[player].armorpoints = hits;
     true
 }
-pub fn give_card(g: &mut Sim, player: PlayerRef, card: Card) {
-    if g.world.roster[player].cards[card] {
+pub fn give_card(roster: &mut crate::roster::RosterState, player: PlayerRef, card: Card) {
+    if roster[player].cards[card] {
         return;
     }
-    g.world.roster[player].bonuscount = BONUSADD;
-    g.world.roster[player].cards[card] = true;
+    roster[player].bonuscount = BONUSADD;
+    roster[player].cards[card] = true;
 }
 pub fn give_power(g: &mut Sim, player: PlayerRef, power: PowerType) -> bool {
     if power == PowerType::Invulnerability {
@@ -153,7 +157,7 @@ pub fn give_power(g: &mut Sim, player: PlayerRef, power: PowerType) -> bool {
         return true;
     }
     if power == PowerType::Strength {
-        give_body(g, player, 100);
+        give_body(g.world, player, 100);
         g.world.roster[player].powers[power] = 1;
         return true;
     }
@@ -163,8 +167,8 @@ pub fn give_power(g: &mut Sim, player: PlayerRef, power: PowerType) -> bool {
     g.world.roster[player].powers[power] = 1;
     true
 }
-fn set_message(g: &mut Sim, player: PlayerRef, message: &'static str) {
-    g.world.roster[player].message = Some(message);
+fn set_message(roster: &mut crate::roster::RosterState, player: PlayerRef, message: &'static str) {
+    roster[player].message = Some(message);
 }
 
 fn health_of_thing_follows_player(
@@ -180,13 +184,13 @@ fn health_of_thing_follows_player(
 fn pick_up_health_or_armor(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) -> Option<SfxId> {
     let (message, sound) = match sprite {
         SpriteNum::Arm1 => {
-            if !give_armor(g, player, DEH_GREEN_ARMOR_CLASS) {
+            if !give_armor(&mut g.world.roster, player, DEH_GREEN_ARMOR_CLASS) {
                 return None;
             }
             ("Picked up the armor.", SFX_ITEMUP)
         }
         SpriteNum::Arm2 => {
-            if !give_armor(g, player, DEH_BLUE_ARMOR_CLASS) {
+            if !give_armor(&mut g.world.roster, player, DEH_BLUE_ARMOR_CLASS) {
                 return None;
             }
             ("Picked up the MegaArmor!", SFX_ITEMUP)
@@ -217,17 +221,17 @@ fn pick_up_health_or_armor(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) ->
             }
             g.world.roster[player].health = DEH_MEGASPHERE_HEALTH;
             health_of_thing_follows_player(&mut g.world.roster, &mut g.world.thinkers, player);
-            give_armor(g, player, 2);
+            give_armor(&mut g.world.roster, player, 2);
             ("MegaSphere!", SFX_GETPOW)
         }
         SpriteNum::Stim => {
-            if !give_body(g, player, 10) {
+            if !give_body(g.world, player, 10) {
                 return None;
             }
             ("Picked up a stimpack.", SFX_ITEMUP)
         }
         SpriteNum::Medi => {
-            if !give_body(g, player, 25) {
+            if !give_body(g.world, player, 25) {
                 return None;
             }
             // Tests the health after the medikit, as vanilla does.
@@ -239,7 +243,7 @@ fn pick_up_health_or_armor(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) ->
         }
         _ => unreachable!("not health or armor: {sprite:?}"),
     };
-    set_message(g, player, message);
+    set_message(&mut g.world.roster, player, message);
     Some(sound)
 }
 
@@ -255,9 +259,9 @@ fn pick_up_key(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) -> Option<SfxI
         _ => unreachable!("not a key: {sprite:?}"),
     };
     if !g.world.roster[player].cards[card] {
-        set_message(g, player, message);
+        set_message(&mut g.world.roster, player, message);
     }
-    give_card(g, player, card);
+    give_card(&mut g.world.roster, player, card);
     (!g.rules.netgame).then_some(SFX_ITEMUP)
 }
 
@@ -280,7 +284,7 @@ fn pick_up_power(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) -> Option<Sf
             p.pendingweapon = WeaponType::Fist;
         }
     }
-    set_message(g, player, message);
+    set_message(&mut g.world.roster, player, message);
     Some(SFX_GETPOW)
 }
 
@@ -300,7 +304,7 @@ fn pick_up_ammo(g: &mut Sim, player: PlayerRef, sprite: SpriteNum, dropped: bool
     if !give_ammo(g, player, ammo, clips) {
         return None;
     }
-    set_message(g, player, message);
+    set_message(&mut g.world.roster, player, message);
     Some(SFX_ITEMUP)
 }
 
@@ -321,7 +325,11 @@ fn pick_up_backpack(g: &mut Sim, player: PlayerRef) -> Option<SfxId> {
     ] {
         give_ammo(g, player, ammo, 1);
     }
-    set_message(g, player, "Picked up a backpack full of ammo!");
+    set_message(
+        &mut g.world.roster,
+        player,
+        "Picked up a backpack full of ammo!",
+    );
     Some(SFX_ITEMUP)
 }
 
@@ -349,7 +357,7 @@ fn pick_up_weapon(
     if !give_weapon(g, player, weapon, dropped) {
         return None;
     }
-    set_message(g, player, message);
+    set_message(&mut g.world.roster, player, message);
     Some(SFX_WPNUP)
 }
 

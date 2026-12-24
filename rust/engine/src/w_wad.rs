@@ -1,11 +1,11 @@
 //! WAD file directory and lump access (C: w_wad.c).
-use crate::sim::AsSim;
 use crate::d_iwad::suggest_game_name;
 use crate::d_mode::game_mission_string;
 use crate::game::GameState;
 use crate::i_system::i_error;
 use crate::m_misc::extract_file_base;
 use crate::prelude::*;
+use crate::sim::AsSim;
 use crate::types::*;
 fn le_i32(b: &[u8], at: usize) -> i32 {
     i32::from_le_bytes([b[at], b[at + 1], b[at + 2], b[at + 3]])
