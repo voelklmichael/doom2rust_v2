@@ -148,15 +148,3 @@ pub fn save_screen_shot(g: &mut GameState) {
     let file = pcx_file(&g.i_video.video, palette);
     g.host.write_file(&name, &file);
 }
-
-pub struct ScreenState {
-    /// The border around a shrunken view.
-    pub background: Vec<u8>,
-}
-impl ScreenState {
-    pub const fn new() -> Self {
-        Self {
-            background: Vec::new(),
-        }
-    }
-}

@@ -1,10 +1,9 @@
 //! The font, and lines of text on the HUD (C: hu_lib.c).
-use crate::i_video::VideoState;
 use crate::prelude::*;
-use crate::r_draw::video_erase;
+use crate::r_draw::Border;
 use crate::r_main::ViewWindow;
 use crate::types::*;
-use crate::v_video::{Canvas, ScreenState};
+use crate::v_video::Canvas;
 use crate::w_wad::{PatchH, Wad};
 
 /// The small font of the menus, the messages and the finale: one patch for each character from `!` to `_`.
@@ -210,23 +209,18 @@ impl ToggledLine {
 
 /// Shows the border again in `height` rows from `top` on, on both sides of the view or, above and below
 /// it, in the whole row.
-pub fn erase_rows(
-    view: &ViewWindow,
-    border: &ScreenState,
-    video: &mut VideoState,
-    top: i32,
-    height: i32,
-) {
+pub fn erase_rows(view: &ViewWindow, border: &Border, video: &mut [u8], top: i32, height: i32) {
     let view_rows = view.top..view.top + view.height;
     for y in top..top + height {
-        let row = y * SCREENWIDTH;
+        let row = (y * SCREENWIDTH) as usize;
         if view_rows.contains(&y) {
-            let side = view.left;
-            video_erase(border, video, row as u32, side);
+            let side = view.left as usize;
+            border.show(video, row..row + side);
             // in low detail this is too far to the left, as in vanilla
-            video_erase(border, video, (row + side + view.columns) as u32, side);
+            let right = row + side + view.columns as usize;
+            border.show(video, right..right + side);
         } else {
-            video_erase(border, video, row as u32, SCREENWIDTH);
+            border.show(video, row..row + SCREENWIDTH as usize);
         }
     }
 }

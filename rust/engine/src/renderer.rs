@@ -5,7 +5,7 @@ use crate::p_tick::Thinkers;
 use crate::prelude::*;
 use crate::r_bsp::SolidColumns;
 use crate::r_data::Assets;
-use crate::r_draw::Light;
+use crate::r_draw::{Border, Light};
 use crate::r_main::{ViewSize, ViewWindow, Viewpoint};
 use crate::r_plane::Planes;
 use crate::r_segs::Walls;
@@ -46,6 +46,7 @@ pub struct Renderer {
     /// The size chosen in the menu, until it is applied to the window.
     pub new_size: Option<ViewSize>,
     pub window: ViewWindow,
+    pub border: Border,
     pub sky_texture: usize,
     /// The next row of the pattern of the fuzz. It goes on from column to column and frame to frame.
     pub fuzz: usize,

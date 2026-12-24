@@ -3,9 +3,10 @@ use crate::game::GameState;
 use crate::prelude::*;
 use crate::r_data::Texture;
 use crate::renderer::Scene;
-use crate::types::{FRACBITS, Fixed, GameMode, SCREENHEIGHT, SCREENWIDTH};
+use crate::types::{FRACBITS, Fixed, GameMode, SCREENHEIGHT, SCREENWIDTH, ST_Y};
 use crate::v_video::Canvas;
 use crate::w_wad::Lump;
+use core::ops::Range;
 
 /// The number of a colormap, which darkens all colors: 0 is full brightness and 31 almost black.
 /// The one after these inverts the colors, for invulnerability.
@@ -205,90 +206,73 @@ fn fill_rows<'a>(
     }
 }
 
-pub fn fill_back_screen(g: &mut GameState) {
-    let name1: &str = "FLOOR7_2";
-    let name2: &str = "GRNROCK";
-    if g.renderer.window.width == SCREENWIDTH {
-        g.v_video.background = Vec::new();
-        return;
+/// The picture around a view that is smaller than the screen; empty if there is none.
+#[derive(Default)]
+pub struct Border(Vec<u8>);
+
+impl Border {
+    /// Shows a part of the border on the screen.
+    pub fn show(&self, video: &mut [u8], pixels: Range<usize>) {
+        if !self.0.is_empty() {
+            video[pixels.clone()].copy_from_slice(&self.0[pixels]);
+        }
     }
-    if g.v_video.background.is_empty() {
-        g.v_video.background = vec![0u8; (SCREENWIDTH * (SCREENHEIGHT - SBARHEIGHT)) as usize];
+}
+
+/// Draws the border for the size of the view, to be shown later.
+pub fn fill_back_screen(g: &mut GameState) {
+    let window = &g.renderer.window;
+    let border = &mut g.renderer.border.0;
+    border.clear();
+    if window.width == SCREENWIDTH {
+        return;
     }
     let name = if g.doomstat.gamemode == GameMode::Commercial {
-        name2
+        "GRNROCK"
     } else {
-        name1
+        "FLOOR7_2"
     };
-    let lump = g.w_wad.get_num_for_name(name);
-    let flat = &g.w_wad.lumps[lump].data;
-    let bg = &mut g.v_video.background;
-    let mut dest = 0usize;
-    for y in 0..(SCREENHEIGHT - SBARHEIGHT) {
-        let row = ((y & 63) << 6) as usize;
-        for _ in 0..SCREENWIDTH / 64 {
-            for k in 0..64 {
-                bg[dest + k] = flat.get(row + k).copied().unwrap_or(0);
-            }
-            dest += 64;
+    let flat = &g.w_wad.lumps[g.w_wad.get_num_for_name(name)].data;
+    for y in 0..ST_Y {
+        for x in 0..SCREENWIDTH {
+            let at = (y % 64 * 64 + x % 64) as usize;
+            border.push(flat.get(at).copied().unwrap_or(0));
         }
-        let rem = (SCREENWIDTH & 63) as usize;
-        for k in 0..rem {
-            bg[dest + k] = flat.get(row + k).copied().unwrap_or(0);
-        }
-        dest += rem;
     }
-    let view = &g.renderer.window;
-    let (left, top) = (view.left, view.top);
-    let (width, height) = (view.width, view.height);
     let mut canvas = Canvas {
-        pixels: &mut g.v_video.background,
+        pixels: border,
         wad: &g.w_wad,
     };
-    for x in (left..left + width).step_by(8) {
+    let (left, top) = (window.left, window.top);
+    let (right, bottom) = (left + window.width, top + window.height);
+    for x in (left..right).step_by(8) {
         canvas.draw_named(x, top - 8, "brdr_t");
-        canvas.draw_named(x, top + height, "brdr_b");
+        canvas.draw_named(x, bottom, "brdr_b");
     }
-    for y in (top..top + height).step_by(8) {
+    for y in (top..bottom).step_by(8) {
         canvas.draw_named(left - 8, y, "brdr_l");
-        canvas.draw_named(left + width, y, "brdr_r");
+        canvas.draw_named(right, y, "brdr_r");
     }
     canvas.draw_named(left - 8, top - 8, "brdr_tl");
-    canvas.draw_named(left + width, top - 8, "brdr_tr");
-    canvas.draw_named(left - 8, top + height, "brdr_bl");
-    canvas.draw_named(left + width, top + height, "brdr_br");
+    canvas.draw_named(right, top - 8, "brdr_tr");
+    canvas.draw_named(left - 8, bottom, "brdr_bl");
+    canvas.draw_named(right, bottom, "brdr_br");
 }
-pub fn video_erase(
-    v_video: &crate::v_video::ScreenState,
-    i_video: &mut crate::i_video::VideoState,
-    ofs: u32,
-    count: i32,
-) {
-    if !v_video.background.is_empty() {
-        let (o, c) = (ofs as usize, count as usize);
-        i_video.video[o..o + c].copy_from_slice(&v_video.background[o..o + c]);
-    }
-}
+
+/// Shows the border on the screen, everywhere around the view.
 pub fn draw_view_border(g: &mut GameState) {
-    if g.renderer.window.width == SCREENWIDTH {
+    let window = &g.renderer.window;
+    if window.width == SCREENWIDTH {
         return;
     }
-    let top: i32 = (SCREENHEIGHT - SBARHEIGHT - g.renderer.window.height) / 2;
-    let mut side: i32 = (SCREENWIDTH - g.renderer.window.width) / 2;
-    video_erase(&g.v_video, &mut g.i_video, 0_u32, top * SCREENWIDTH + side);
-    let mut ofs: i32 = (g.renderer.window.height + top) * SCREENWIDTH - side;
-    video_erase(
-        &g.v_video,
-        &mut g.i_video,
-        ofs as u32,
-        top * SCREENWIDTH + side,
-    );
-    ofs = top * SCREENWIDTH + SCREENWIDTH - side;
-    side <<= 1;
-    for _ in 1..g.renderer.window.height {
-        video_erase(&g.v_video, &mut g.i_video, ofs as u32, side);
-        ofs += SCREENWIDTH;
+    let mut shown = 0;
+    for y in 0..window.height {
+        let left = window.offset(0, y);
+        g.renderer.border.show(&mut g.i_video.video, shown..left);
+        shown = left + window.width as usize;
     }
+    let end = (ST_Y * SCREENWIDTH) as usize;
+    g.renderer.border.show(&mut g.i_video.video, shown..end);
 }
 
 /// The row that each pixel of the fuzz is taken from: the one below or the one above.
@@ -296,5 +280,3 @@ static FUZZ_ROWS: [isize; 50] = [
     1, -1, 1, -1, 1, 1, -1, 1, 1, -1, 1, 1, 1, -1, 1, 1, 1, -1, -1, -1, -1, 1, -1, -1, 1, 1, 1, 1,
     -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, -1, -1, -1, 1, 1, 1, 1, -1, 1, 1, -1, 1,
 ];
-
-pub const SBARHEIGHT: i32 = 32;
