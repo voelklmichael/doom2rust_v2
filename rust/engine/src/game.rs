@@ -9,7 +9,6 @@ use crate::prelude::*;
 use crate::r_data::Assets;
 use crate::s_sound::{Audio, Cues};
 use crate::title::Title;
-use crate::v_video::ScreenState;
 use crate::w_wad::Wad;
 
 pub struct GameState {
@@ -30,7 +29,6 @@ pub struct GameState {
     pub title: Title,
     pub i_video: VideoState,
     pub assets: Assets,
-    pub v_video: ScreenState,
     pub config: crate::config::Config,
     pub doomstat: DoomstatState,
     pub g_game: FlowState,
@@ -59,7 +57,6 @@ impl GameState {
             title: Title::new(),
             i_video: VideoState::new(),
             assets: Assets::default(),
-            v_video: ScreenState::new(),
             config: crate::config::Config::new(crate::config::WadFile::default()),
             doomstat: DoomstatState::new(),
             g_game: FlowState::new(),
