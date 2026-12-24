@@ -1,225 +1,204 @@
 //! Ceiling movers: crushers and raising/lowering ceilings (C: p_ceilng.c).
 use crate::p_floor::think_move_plane;
-use crate::p_spec::{find_highest_ceiling_surrounding, find_sector_from_line_tag};
-use crate::p_tick::{add_special, remove_special, set_stasis};
+use crate::p_setup::{Level, Sector};
+use crate::p_spec::{TaggedSectors, find_highest_ceiling_surrounding};
+use crate::p_tick::{remove_special, set_stasis};
 use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::sim::Sim;
-use crate::types::SectorRef;
-use crate::types::SpecialRef;
 use crate::types::*;
-pub fn think_move_ceiling(g: &mut Sim, ceiling: SpecialRef) {
-    let res: ResultKind;
-    match g.world.thinkers.ceiling(ceiling).direction {
-        Direction::Up => {
-            res = think_move_plane(
-                g,
-                g.world.thinkers.ceiling(ceiling).sector,
-                g.world.thinkers.ceiling(ceiling).speed,
-                g.world.thinkers.ceiling(ceiling).topheight,
-                false,
-                Plane::Ceiling,
-                g.world.thinkers.ceiling(ceiling).direction,
-            );
-            if g.world.thinkers.leveltime & 7 == 0 {
-                match g.world.thinkers.ceiling(ceiling).kind {
-                    CeilingKind::SilentCrushAndRaise => {}
-                    _ => {
-                        s_start_sound(
-                            g,
-                            SoundOrigin::sector(g.world.thinkers.ceiling(ceiling).sector),
-                            Sfx::Stnmov,
-                        );
-                    }
-                }
-            }
-            if res == ResultKind::Pastdest {
-                match g.world.thinkers.ceiling(ceiling).kind {
-                    CeilingKind::RaiseToHighest => remove_active_ceiling(g, ceiling),
-                    CeilingKind::SilentCrushAndRaise => {
-                        s_start_sound(
-                            g,
-                            SoundOrigin::sector(g.world.thinkers.ceiling(ceiling).sector),
-                            Sfx::Pstop,
-                        );
-                        g.world.thinkers.ceiling_mut(ceiling).direction = Direction::Down;
-                    }
-                    CeilingKind::FastCrushAndRaise | CeilingKind::CrushAndRaise => {
-                        g.world.thinkers.ceiling_mut(ceiling).direction = Direction::Down;
-                    }
-                    _ => {}
-                }
-            }
-        }
-        Direction::Down => {
-            res = think_move_plane(
-                g,
-                g.world.thinkers.ceiling(ceiling).sector,
-                g.world.thinkers.ceiling(ceiling).speed,
-                g.world.thinkers.ceiling(ceiling).bottomheight,
-                g.world.thinkers.ceiling(ceiling).crush,
-                Plane::Ceiling,
-                g.world.thinkers.ceiling(ceiling).direction,
-            );
-            if g.world.thinkers.leveltime & 7 == 0 {
-                match g.world.thinkers.ceiling(ceiling).kind {
-                    CeilingKind::SilentCrushAndRaise => {}
-                    _ => {
-                        s_start_sound(
-                            g,
-                            SoundOrigin::sector(g.world.thinkers.ceiling(ceiling).sector),
-                            Sfx::Stnmov,
-                        );
-                    }
-                }
-            }
-            if res == ResultKind::Pastdest {
-                let kind = g.world.thinkers.ceiling(ceiling).kind;
-                if kind == CeilingKind::SilentCrushAndRaise {
-                    s_start_sound(
-                        g,
-                        SoundOrigin::sector(g.world.thinkers.ceiling(ceiling).sector),
-                        Sfx::Pstop,
-                    );
-                }
-                match kind {
-                    CeilingKind::SilentCrushAndRaise
-                    | CeilingKind::CrushAndRaise
-                    | CeilingKind::FastCrushAndRaise => {
-                        let ceiling = g.world.thinkers.ceiling_mut(ceiling);
-                        if kind != CeilingKind::FastCrushAndRaise {
-                            ceiling.speed = Fixed(CEILSPEED);
-                        }
-                        ceiling.direction = Direction::Up;
-                    }
-                    CeilingKind::LowerAndCrush | CeilingKind::LowerToFloor => {
-                        remove_active_ceiling(g, ceiling);
-                    }
-                    _ => {}
-                }
-            } else if res == ResultKind::Crushed {
-                match g.world.thinkers.ceiling(ceiling).kind {
-                    CeilingKind::SilentCrushAndRaise
-                    | CeilingKind::CrushAndRaise
-                    | CeilingKind::LowerAndCrush => {
-                        g.world.thinkers.ceiling_mut(ceiling).speed = Fixed(CEILSPEED / 8);
-                    }
-                    _ => {}
-                }
-            }
-        }
-        _ => {}
+
+const CEIL_SPEED: Fixed = FRACUNIT;
+/// How far above the floor a crusher turns round.
+const CRUSH_GAP: Fixed = Fixed(FRACUNIT.0 * 8);
+/// Vanilla limit of ceilings that can be stopped at once.
+const MAXCEILINGS: usize = 30;
+
+/// Runs a ceiling for one tic.
+pub fn think_move_ceiling(g: &mut Sim, r: SpecialRef) {
+    let ceiling = *g.world.thinkers.ceiling(r);
+    let (dest, crush) = match ceiling.direction {
+        Direction::Up => (ceiling.topheight, false),
+        Direction::Down => (ceiling.bottomheight, ceiling.crush),
+        Direction::Still | Direction::InitialWait => return,
     };
+    let moved = think_move_plane(
+        g,
+        ceiling.sector,
+        ceiling.speed,
+        dest,
+        crush,
+        Plane::Ceiling,
+        ceiling.direction,
+    );
+    let origin = SoundOrigin::sector(ceiling.sector);
+    let silent = ceiling.kind == CeilingKind::SilentCrushAndRaise;
+    if g.world.thinkers.leveltime & 7 == 0 && !silent {
+        s_start_sound(g, origin, Sfx::Stnmov);
+    }
+    match (ceiling.direction, moved, ceiling.kind) {
+        (Direction::Up, ResultKind::Pastdest, CeilingKind::RaiseToHighest) => {
+            remove_active_ceiling(g, r);
+        }
+        (
+            Direction::Up,
+            ResultKind::Pastdest,
+            CeilingKind::SilentCrushAndRaise
+            | CeilingKind::FastCrushAndRaise
+            | CeilingKind::CrushAndRaise,
+        ) => {
+            if silent {
+                s_start_sound(g, origin, Sfx::Pstop);
+            }
+            g.world.thinkers.ceiling_mut(r).direction = Direction::Down;
+        }
+        (
+            Direction::Down,
+            ResultKind::Pastdest,
+            CeilingKind::SilentCrushAndRaise
+            | CeilingKind::CrushAndRaise
+            | CeilingKind::FastCrushAndRaise,
+        ) => {
+            if silent {
+                s_start_sound(g, origin, Sfx::Pstop);
+            }
+            let kind = ceiling.kind;
+            let ceiling = g.world.thinkers.ceiling_mut(r);
+            if kind != CeilingKind::FastCrushAndRaise {
+                ceiling.speed = CEIL_SPEED;
+            }
+            ceiling.direction = Direction::Up;
+        }
+        (
+            Direction::Down,
+            ResultKind::Pastdest,
+            CeilingKind::LowerAndCrush | CeilingKind::LowerToFloor,
+        ) => remove_active_ceiling(g, r),
+        // these slow down on what they crush
+        (
+            Direction::Down,
+            ResultKind::Crushed,
+            CeilingKind::SilentCrushAndRaise
+            | CeilingKind::CrushAndRaise
+            | CeilingKind::LowerAndCrush,
+        ) => g.world.thinkers.ceiling_mut(r).speed = CEIL_SPEED / 8,
+        _ => {}
+    }
 }
-pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, kind: CeilingKind) -> bool {
-    let mut secnum: Option<SectorRef> = None;
-    let mut rtn = false;
+
+/// A ceiling mover of this kind for `sector`.
+fn new_ceiling(level: &Level, sector: SectorRef, kind: CeilingKind) -> Ceiling {
+    let Sector {
+        floorheight,
+        ceilingheight,
+        tag,
+        ..
+    } = level[sector];
+    let (crush, topheight, bottomheight, direction, speed) = match kind {
+        CeilingKind::FastCrushAndRaise => (
+            true,
+            ceilingheight,
+            floorheight + CRUSH_GAP,
+            Direction::Down,
+            Fixed(CEIL_SPEED.0 * 2),
+        ),
+        CeilingKind::SilentCrushAndRaise | CeilingKind::CrushAndRaise => (
+            true,
+            ceilingheight,
+            floorheight + CRUSH_GAP,
+            Direction::Down,
+            CEIL_SPEED,
+        ),
+        CeilingKind::LowerAndCrush => (
+            false,
+            Fixed(0),
+            floorheight + CRUSH_GAP,
+            Direction::Down,
+            CEIL_SPEED,
+        ),
+        CeilingKind::LowerToFloor => (false, Fixed(0), floorheight, Direction::Down, CEIL_SPEED),
+        CeilingKind::RaiseToHighest => (
+            false,
+            find_highest_ceiling_surrounding(level, sector),
+            Fixed(0),
+            Direction::Up,
+            CEIL_SPEED,
+        ),
+    };
+    Ceiling {
+        kind,
+        sector,
+        bottomheight,
+        topheight,
+        speed,
+        crush,
+        direction,
+        tag,
+        olddirection: Direction::Still,
+    }
+}
+
+/// Starts a ceiling in every sector with `tag` that has no special running; false if there was
+/// none.
+pub fn ev_do_ceiling(g: &mut Sim, tag: i32, kind: CeilingKind) -> bool {
     if matches!(
         kind,
         CeilingKind::CrushAndRaise
             | CeilingKind::FastCrushAndRaise
             | CeilingKind::SilentCrushAndRaise
     ) {
-        activate_in_stasis_ceiling(g, line);
+        resume_ceilings(g, tag);
     }
-    loop {
-        secnum = find_sector_from_line_tag(g, line, secnum);
-        let Some(found) = secnum else {
-            break;
-        };
-        let sec: SectorRef = found;
-        if g.world.level[sec].specialdata.is_some() {
-            continue;
-        }
-        rtn = true;
-        let ceiling: SpecialRef = add_special::<Ceiling>(g);
-        g.world.level[sec].specialdata = Some(ceiling);
-        g.world.thinkers.ceiling_mut(ceiling).sector = sec;
-        g.world.thinkers.ceiling_mut(ceiling).crush = false;
-
-        match kind {
-            CeilingKind::FastCrushAndRaise => {
-                g.world.thinkers.ceiling_mut(ceiling).crush = true;
-                g.world.thinkers.ceiling_mut(ceiling).topheight = g.world.level[sec].ceilingheight;
-                g.world.thinkers.ceiling_mut(ceiling).bottomheight =
-                    g.world.level[sec].floorheight + 8 * FRACUNIT;
-                g.world.thinkers.ceiling_mut(ceiling).direction = Direction::Down;
-                g.world.thinkers.ceiling_mut(ceiling).speed = Fixed(CEILSPEED * 2);
-            }
-            CeilingKind::SilentCrushAndRaise
-            | CeilingKind::CrushAndRaise
-            | CeilingKind::LowerAndCrush
-            | CeilingKind::LowerToFloor => {
-                if matches!(
-                    kind,
-                    CeilingKind::SilentCrushAndRaise | CeilingKind::CrushAndRaise
-                ) {
-                    g.world.thinkers.ceiling_mut(ceiling).crush = true;
-                    g.world.thinkers.ceiling_mut(ceiling).topheight =
-                        g.world.level[sec].ceilingheight;
-                }
-                g.world.thinkers.ceiling_mut(ceiling).bottomheight = g.world.level[sec].floorheight;
-                if kind != CeilingKind::LowerToFloor {
-                    g.world.thinkers.ceiling_mut(ceiling).bottomheight += 8 * FRACUNIT;
-                }
-                g.world.thinkers.ceiling_mut(ceiling).direction = Direction::Down;
-                g.world.thinkers.ceiling_mut(ceiling).speed = Fixed(CEILSPEED);
-            }
-            CeilingKind::RaiseToHighest => {
-                g.world.thinkers.ceiling_mut(ceiling).topheight =
-                    find_highest_ceiling_surrounding(&g.world.level, sec);
-                g.world.thinkers.ceiling_mut(ceiling).direction = Direction::Up;
-                g.world.thinkers.ceiling_mut(ceiling).speed = Fixed(CEILSPEED);
-            }
-        };
-
-        g.world.thinkers.ceiling_mut(ceiling).tag = g.world.level[sec].tag;
-        g.world.thinkers.ceiling_mut(ceiling).kind = kind;
-        add_active_ceiling(&mut g.world.ceilings, ceiling);
+    let mut tagged = TaggedSectors::new(tag);
+    let mut started = false;
+    while let Some(sector) = tagged.next_idle(&g.world.level) {
+        started = true;
+        let ceiling = new_ceiling(&g.world.level, sector, kind);
+        let ceiling = g.world.thinkers.add_special(ceiling);
+        g.world.level[sector].specialdata = Some(ceiling);
+        g.world.ceilings.add(ceiling);
     }
-    rtn
+    started
 }
-pub fn add_active_ceiling(ceilings: &mut ActiveCeilings, c: SpecialRef) {
-    for slot in &mut ceilings.activeceilings {
-        if slot.is_none() {
-            *slot = Some(c);
-            return;
-        }
-    }
-}
-pub fn remove_active_ceiling(g: &mut Sim, c: SpecialRef) {
+
+/// The ceiling is done: its sector is free for another special. Ceilings that did not get a slot
+/// stay (vanilla bug, kept).
+fn remove_active_ceiling(g: &mut Sim, r: SpecialRef) {
     let mut slots = g.world.ceilings.activeceilings.iter_mut();
-    if let Some(slot) = slots.find(|slot| **slot == Some(c)) {
+    if let Some(slot) = slots.find(|slot| **slot == Some(r)) {
         *slot = None;
-        let sector = g.world.thinkers.ceiling(c).sector;
+        let sector = g.world.thinkers.ceiling(r).sector;
         g.world.level[sector].specialdata = None;
-        remove_special(g, c);
+        remove_special(g, r);
     }
 }
-pub fn activate_in_stasis_ceiling(g: &mut Sim, line: LineRef) {
-    let tag = g.world.level[line].tag;
-    for c in g.world.ceilings.activeceilings.into_iter().flatten() {
-        let ceiling = g.world.thinkers.ceiling_mut(c);
+
+/// Lets the stopped crushers with `tag` go on.
+fn resume_ceilings(g: &mut Sim, tag: i32) {
+    for r in g.world.ceilings.activeceilings.into_iter().flatten() {
+        let ceiling = g.world.thinkers.ceiling_mut(r);
         if ceiling.tag == tag && ceiling.direction == Direction::Still {
             ceiling.direction = ceiling.olddirection;
-            set_stasis(&mut g.world.thinkers, c, false);
+            set_stasis(&mut g.world.thinkers, r, false);
         }
     }
 }
-pub fn ev_ceiling_crush_stop(g: &mut Sim, line: LineRef) -> bool {
-    let tag = g.world.level[line].tag;
-    let mut rtn = false;
-    for c in g.world.ceilings.activeceilings.into_iter().flatten() {
-        let ceiling = g.world.thinkers.ceiling_mut(c);
+
+/// Stops the crushers with `tag` where they are; false if none was moving.
+pub fn ev_ceiling_crush_stop(g: &mut Sim, tag: i32) -> bool {
+    let mut stopped = false;
+    for r in g.world.ceilings.activeceilings.into_iter().flatten() {
+        let ceiling = g.world.thinkers.ceiling_mut(r);
         if ceiling.tag == tag && ceiling.direction != Direction::Still {
             ceiling.olddirection = ceiling.direction;
             ceiling.direction = Direction::Still;
-            set_stasis(&mut g.world.thinkers, c, true);
-            rtn = true;
+            set_stasis(&mut g.world.thinkers, r, true);
+            stopped = true;
         }
     }
-    rtn
+    stopped
 }
 
+/// The ceilings that can be stopped and resumed.
 pub struct ActiveCeilings {
     pub activeceilings: [Option<SpecialRef>; MAXCEILINGS],
 }
@@ -229,6 +208,10 @@ impl ActiveCeilings {
             activeceilings: [None; MAXCEILINGS],
         }
     }
+    /// Takes `ceiling` into the first free slot, if there is one.
+    pub fn add(&mut self, ceiling: SpecialRef) {
+        if let Some(slot) = self.activeceilings.iter_mut().find(|slot| slot.is_none()) {
+            *slot = Some(ceiling);
+        }
+    }
 }
-
-pub const CEILSPEED: i32 = FRACUNIT.0;

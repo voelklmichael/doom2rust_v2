@@ -8,7 +8,6 @@
 //! The encoding has no field names, so bump `FORMAT` whenever a stored type changes.
 use crate::error::DoomError;
 use crate::game::GameState;
-use crate::p_ceilng::add_active_ceiling;
 use crate::p_mobj::remove_mobj;
 use crate::p_tick::{
     Sched, Thinker, add_special, add_thinker, init_thinkers, new_mobj, set_stasis,
@@ -302,7 +301,7 @@ fn restore_specials(g: &mut Sim, specials: Vec<SavedSpecial>) {
                 if !running {
                     set_stasis(&mut g.world.thinkers, handle, true);
                 }
-                add_active_ceiling(&mut g.world.ceilings, handle);
+                g.world.ceilings.add(handle);
             }
             SavedSpecial::Door(door) => {
                 let handle = add_special::<Door>(g);

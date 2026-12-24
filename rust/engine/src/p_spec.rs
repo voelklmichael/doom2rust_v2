@@ -189,7 +189,7 @@ fn cross_once(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing
             ev_do_floor(g, line, FloorKind::RaiseFloor);
         }
         LineSpecial::W1_CEILING_FAST_CRUSH_AND_RAISE => {
-            ev_do_ceiling(g, line, CeilingKind::FastCrushAndRaise);
+            ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::FastCrushAndRaise);
         }
         LineSpecial::W1_STAIRS_BUILD_8 => {
             ev_build_stairs(g, line, Stair::Build8);
@@ -216,7 +216,7 @@ fn cross_once(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing
             ev_do_plat(g, line, PlatAction::RaiseToNearestAndChange, 0);
         }
         LineSpecial::W1_CEILING_CRUSH_AND_RAISE => {
-            ev_do_ceiling(g, line, CeilingKind::CrushAndRaise);
+            ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::CrushAndRaise);
         }
         LineSpecial::W1_FLOOR_RAISE_TO_TEXTURE => {
             ev_do_floor(g, line, FloorKind::RaiseToTexture);
@@ -237,11 +237,11 @@ fn cross_once(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing
             ev_teleport(g, line, side, thing);
         }
         LineSpecial::W1_CEILING_RAISE_FLOOR_LOWER => {
-            ev_do_ceiling(g, line, CeilingKind::RaiseToHighest);
+            ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::RaiseToHighest);
             ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
         }
         LineSpecial::W1_CEILING_LOWER_AND_CRUSH => {
-            ev_do_ceiling(g, line, CeilingKind::LowerAndCrush);
+            ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::LowerAndCrush);
         }
         LineSpecial::W1_EXIT => {
             exit_level(g.requests);
@@ -257,7 +257,7 @@ fn cross_once(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing
             ev_do_floor(g, line, FloorKind::RaiseFloorCrush);
         }
         LineSpecial::W1_CRUSHER_STOP => {
-            ev_ceiling_crush_stop(g, line);
+            ev_ceiling_crush_stop(g, g.world.level[line].tag);
         }
         LineSpecial::W1_FLOOR_RAISE_24 => {
             ev_do_floor(g, line, FloorKind::RaiseFloor24);
@@ -301,7 +301,7 @@ fn cross_once(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing
             ev_do_floor(g, line, FloorKind::RaiseFloorTurbo);
         }
         LineSpecial::W1_CEILING_SILENT_CRUSH_AND_RAISE => {
-            ev_do_ceiling(g, line, CeilingKind::SilentCrushAndRaise);
+            ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::SilentCrushAndRaise);
         }
         _ => return false,
     }
@@ -312,13 +312,13 @@ fn cross_once(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing
 fn cross_repeatable(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing: MobjRef) {
     match special {
         LineSpecial::WR_CEILING_LOWER_AND_CRUSH => {
-            ev_do_ceiling(g, line, CeilingKind::LowerAndCrush);
+            ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::LowerAndCrush);
         }
         LineSpecial::WR_CEILING_CRUSH_AND_RAISE => {
-            ev_do_ceiling(g, line, CeilingKind::CrushAndRaise);
+            ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::CrushAndRaise);
         }
         LineSpecial::WR_CRUSHER_STOP => {
-            ev_ceiling_crush_stop(g, line);
+            ev_ceiling_crush_stop(g, g.world.level[line].tag);
         }
         LineSpecial::WR_DOOR_CLOSE => {
             ev_do_door(g, line, DoorKind::Close);
@@ -327,7 +327,7 @@ fn cross_repeatable(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32,
             ev_do_door(g, line, DoorKind::Close30thenOpen);
         }
         LineSpecial::WR_CEILING_FAST_CRUSH_AND_RAISE => {
-            ev_do_ceiling(g, line, CeilingKind::FastCrushAndRaise);
+            ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::FastCrushAndRaise);
         }
         LineSpecial::WR_LIGHTS_TO_35 => {
             ev_light_turn_on(g, line, 35);
