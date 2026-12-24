@@ -208,197 +208,170 @@ pub fn find_min_surrounding_light(g: &mut Sim, sector: SectorRef, max: i32) -> i
     }
     min
 }
-pub fn cross_special_line(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) {
-    let line: LineRef = LineRef(linenum as usize);
-    if g.world.thinkers.mobj(thing).player.is_none() {
-        match g.world.thinkers.mobj(thing).type_0 {
-            MobjKind::Rocket
+/// Projectiles trigger nothing and other monsters only teleports, lifts and doors.
+fn may_cross(g: &Sim, special: LineSpecial, thing: MobjRef) -> bool {
+    let mobj = g.world.thinkers.mobj(thing);
+    if !mobj.player.is_none() {
+        return true;
+    }
+    !matches!(
+        mobj.type_0,
+        MobjKind::Rocket
             | MobjKind::Plasma
             | MobjKind::Bfg
             | MobjKind::Troopshot
             | MobjKind::Headshot
-            | MobjKind::Bruisershot => return,
-            _ => {}
-        }
-        let mut ok: i32 = 0;
-        match line.get(&g.world.level).special {
-            LineSpecial::W1_TELEPORT
+            | MobjKind::Bruisershot
+    ) && matches!(
+        special,
+        LineSpecial::W1_TELEPORT
             | LineSpecial::WR_TELEPORT
             | LineSpecial::W1_MONSTER_TELEPORT
             | LineSpecial::WR_MONSTER_TELEPORT
             | LineSpecial::W1_DOOR_NORMAL
             | LineSpecial::W1_PLAT_DOWN_WAIT_UP_STAY
-            | LineSpecial::WR_PLAT_DOWN_WAIT_UP_STAY => {
-                ok = 1;
-            }
-            _ => {}
-        }
-        if ok == 0 {
-            return;
-        }
-    }
-    match line.get(&g.world.level).special {
+            | LineSpecial::WR_PLAT_DOWN_WAIT_UP_STAY
+    )
+}
+
+/// The lines that work once; true if it is now used up.
+fn cross_once(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing: MobjRef) -> bool {
+    match special {
         LineSpecial::W1_DOOR_OPEN => {
             ev_do_door(g, line, DoorKind::Open);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_DOOR_CLOSE => {
             ev_do_door(g, line, DoorKind::Close);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_DOOR_NORMAL => {
             ev_do_door(g, line, DoorKind::Normal);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_FLOOR_RAISE => {
             ev_do_floor(g, line, FloorKind::RaiseFloor);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_CEILING_FAST_CRUSH_AND_RAISE => {
             ev_do_ceiling(g, line, CeilingKind::FastCrushAndRaise);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_STAIRS_BUILD_8 => {
             ev_build_stairs(g, line, Stair::Build8);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_PLAT_DOWN_WAIT_UP_STAY => {
             ev_do_plat(g, line, PlatAction::DownWaitUpStay, 0);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_LIGHTS_ON => {
             ev_light_turn_on(g, line, 0);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_LIGHTS_TO_255 => {
             ev_light_turn_on(g, line, 255);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_DOOR_CLOSE_30_THEN_OPEN => {
             ev_do_door(g, line, DoorKind::Close30thenOpen);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_LIGHTS_STROBE => {
             ev_start_light_strobing(g, line);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_FLOOR_LOWER => {
             ev_do_floor(g, line, FloorKind::LowerFloor);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_PLAT_RAISE_TO_NEAREST_AND_CHANGE => {
             ev_do_plat(g, line, PlatAction::RaiseToNearestAndChange, 0);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_CEILING_CRUSH_AND_RAISE => {
             ev_do_ceiling(g, line, CeilingKind::CrushAndRaise);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_FLOOR_RAISE_TO_TEXTURE => {
             ev_do_floor(g, line, FloorKind::RaiseToTexture);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_LIGHTS_TO_35 => {
             ev_light_turn_on(g, line, 35);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_FLOOR_TURBO_LOWER => {
             ev_do_floor(g, line, FloorKind::TurboLower);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_FLOOR_LOWER_AND_CHANGE => {
             ev_do_floor(g, line, FloorKind::LowerAndChange);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_FLOOR_LOWER_TO_LOWEST => {
             ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_TELEPORT => {
             ev_teleport(g, line, side, thing);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_CEILING_RAISE_FLOOR_LOWER => {
             ev_do_ceiling(g, line, CeilingKind::RaiseToHighest);
             ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_CEILING_LOWER_AND_CRUSH => {
             ev_do_ceiling(g, line, CeilingKind::LowerAndCrush);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_EXIT => {
             exit_level(g);
+            return false;
         }
         LineSpecial::W1_PLAT_PERPETUAL_RAISE => {
             ev_do_plat(g, line, PlatAction::PerpetualRaise, 0);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_PLAT_STOP => {
             ev_stop_plat(g, line);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_FLOOR_RAISE_CRUSH => {
             ev_do_floor(g, line, FloorKind::RaiseFloorCrush);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_CRUSHER_STOP => {
             ev_ceiling_crush_stop(g, line);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_FLOOR_RAISE_24 => {
             ev_do_floor(g, line, FloorKind::RaiseFloor24);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_FLOOR_RAISE_24_AND_CHANGE => {
             ev_do_floor(g, line, FloorKind::RaiseFloor24andChange);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_LIGHTS_OFF => {
             ev_turn_tag_lights_off(g, line);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_DOOR_BLAZE_RAISE => {
             ev_do_door(g, line, DoorKind::BlazeRaise);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_DOOR_BLAZE_OPEN => {
             ev_do_door(g, line, DoorKind::BlazeOpen);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_STAIRS_TURBO_16 => {
             ev_build_stairs(g, line, Stair::Turbo16);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_DOOR_BLAZE_CLOSE => {
             ev_do_door(g, line, DoorKind::BlazeClose);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_FLOOR_RAISE_TO_NEAREST => {
             ev_do_floor(g, line, FloorKind::RaiseFloorToNearest);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_PLAT_BLAZE_DWUS => {
             ev_do_plat(g, line, PlatAction::BlazeDwus, 0);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_SECRET_EXIT => {
             secret_exit_level(g);
+            return false;
         }
         LineSpecial::W1_MONSTER_TELEPORT => {
-            if g.world.thinkers.mobj(thing).player.is_none() {
+            let monster = g.world.thinkers.mobj(thing).player.is_none();
+            if monster {
                 ev_teleport(g, line, side, thing);
-                line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
             }
+            return monster;
         }
         LineSpecial::W1_FLOOR_RAISE_TURBO => {
             ev_do_floor(g, line, FloorKind::RaiseFloorTurbo);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
         LineSpecial::W1_CEILING_SILENT_CRUSH_AND_RAISE => {
             ev_do_ceiling(g, line, CeilingKind::SilentCrushAndRaise);
-            line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
         }
+        _ => return false,
+    }
+    true
+}
+
+/// The lines that work every time.
+fn cross_repeatable(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing: MobjRef) {
+    match special {
         LineSpecial::WR_CEILING_LOWER_AND_CRUSH => {
             ev_do_ceiling(g, line, CeilingKind::LowerAndCrush);
         }
@@ -498,7 +471,20 @@ pub fn cross_special_line(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) 
             ev_do_floor(g, line, FloorKind::RaiseFloorTurbo);
         }
         _ => {}
-    };
+    }
+}
+
+pub fn cross_special_line(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) {
+    let line: LineRef = LineRef(linenum as usize);
+    let special = line.get(&g.world.level).special;
+    if !may_cross(g, special, thing) {
+        return;
+    }
+    if cross_once(g, line, special, side, thing) {
+        line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
+    } else {
+        cross_repeatable(g, line, special, side, thing);
+    }
 }
 pub fn shoot_special_line(g: &mut Sim, thing: MobjRef, line: LineRef) {
     if g.world.thinkers.mobj(thing).player.is_none() {
