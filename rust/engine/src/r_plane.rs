@@ -60,7 +60,7 @@ pub fn clear_planes(s: &mut Scene) {
     s.view.plane.baseyscale = -(angle.sin() / s.view.main.centerxfrac);
 }
 pub fn find_plane(s: &mut Scene, mut height: Fixed, picnum: usize, mut lightlevel: i32) -> usize {
-    if picnum == s.view.sky.skyflatnum {
+    if picnum == s.assets.sky_flat {
         height = Fixed(0);
         lightlevel = 0;
     }
@@ -175,7 +175,7 @@ pub fn draw_planes(s: &mut Scene) {
         if minx > maxx {
             continue;
         }
-        if picnum == s.view.sky.skyflatnum {
+        if picnum == s.assets.sky_flat {
             s.view.draw.dc_iscale = Fixed(s.view.things.pspriteiscale >> s.view.main.detailshift);
             s.view.draw.dc_colormap = 0;
             s.view.draw.dc_texturemid = Fixed(s.view.sky.skytexturemid);

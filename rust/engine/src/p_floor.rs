@@ -161,7 +161,7 @@ fn shortest_lower_texture(
     sec: SectorRef,
 ) -> Fixed {
     let mut minsize: i32 = INT_MAX;
-    for i in 0..level[sec].linecount {
+    for i in 0..level.lines_of(sec).len() {
         if two_sided(level, sec, i) {
             let mut side: SideRef = get_side(level, sec, i, 0);
             if assets.textureheight[level[side].bottomtexture] < Fixed(minsize) {
@@ -226,7 +226,7 @@ fn take_neighbour_model(
     let mover = thinkers.floor_mut(floor);
     mover.texture = level[found].floorpic;
     let height = mover.floordestheight;
-    for i in 0..level[found].linecount {
+    for i in 0..level.lines_of(found).len() {
         if !two_sided(level, found, i) {
             continue;
         }
@@ -329,7 +329,7 @@ pub fn ev_build_stairs(g: &mut Sim, line: LineRef, kind: Stair) -> bool {
         let texture = g.world.level[sec].floorpic;
         loop {
             let mut ok_0 = false;
-            for i in 0..g.world.level[sec].linecount {
+            for i in 0..g.world.level.lines_of(sec).len() {
                 if g.world.level[sec.line(&g.world.level, i)]
                     .flags
                     .intersects(LineFlags::TWOSIDED)

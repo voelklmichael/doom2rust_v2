@@ -7,7 +7,6 @@ use crate::game::GameState;
 use crate::m_random::RandomState;
 use crate::prelude::Box;
 use crate::r_data::Assets;
-use crate::r_sky::SkyState;
 use crate::requests::Requests;
 use crate::rules::GameRules;
 use crate::s_sound::Cues;
@@ -25,7 +24,6 @@ pub struct Sim<'a> {
     pub w_wad: &'a mut Wad,
     pub d_main: &'a mut StartState,
     pub d_loop: &'a mut LoopState,
-    pub sky: &'a SkyState,
 }
 
 impl AsSim for GameState {
@@ -42,7 +40,6 @@ impl AsSim for GameState {
             w_wad: &mut self.w_wad,
             d_main: &mut self.d_main,
             d_loop: &mut self.d_loop,
-            sky: &self.renderer.sky,
         }
     }
 }
@@ -65,7 +62,6 @@ impl AsSim for Sim<'_> {
             w_wad: self.w_wad,
             d_main: self.d_main,
             d_loop: self.d_loop,
-            sky: self.sky,
         }
     }
 }

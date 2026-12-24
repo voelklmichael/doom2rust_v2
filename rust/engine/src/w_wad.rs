@@ -1,6 +1,7 @@
 //! WAD file directory and lump access (C: w_wad.c).
 use crate::d_iwad::suggest_game_name;
 use crate::d_mode::game_mission_string;
+use crate::error::DoomError;
 use crate::game::GameState;
 use crate::i_system::i_error;
 use crate::m_misc::extract_file_base;
@@ -193,26 +194,30 @@ impl Wad {
             .rev()
             .find(|&i| lumpname_matches(&self.lumps[i].name, nb))
     }
-    pub fn get_num_for_name(&self, name: &str) -> usize {
+    /// The number of the lump with this name.
+    pub fn find(&self, name: &str) -> Result<usize, DoomError> {
         self.check_num_for_name(name)
-            .unwrap_or_else(|| panic!("W_GetNumForName: {} not found!", name))
+            .ok_or_else(|| DoomError::MissingLump(name.to_string()))
     }
-    /// The bytes of a lump (shared, immutable).
+    /// The bytes of a lump, or an error if the file ends before it does.
+    pub fn read(&self, lump: usize) -> Result<&[u8], DoomError> {
+        let Lump { data, size, .. } = &self.lumps[lump];
+        if (data.len() as i64) < *size as i64 {
+            return Err(DoomError::TruncatedLump {
+                lump,
+                size: *size,
+                read: data.len(),
+            });
+        }
+        Ok(data)
+    }
+    /// The number of a lump that the game cannot do without.
+    pub fn get_num_for_name(&self, name: &str) -> usize {
+        self.find(name).unwrap_or_else(|e| panic!("{e}"))
+    }
+    /// The bytes of a lump that the game cannot do without.
     pub fn lump_data(&self, lump: usize) -> &[u8] {
-        if lump >= self.lumps.len() {
-            panic!("W_LumpData: {} >= numlumps", lump);
-        }
-        let l = &self.lumps[lump];
-        if (l.data.len() as i64) < l.size as i64 {
-            let msg = ::alloc::format!(
-                "W_ReadLump: only read {} of {} on lump {}",
-                l.data.len(),
-                l.size,
-                lump
-            );
-            panic!("{}", &msg);
-        }
-        &self.lumps[lump].data
+        self.read(lump).unwrap_or_else(|e| panic!("{e}"))
     }
     /// A copy of a lump's bytes (for callers that keep mutating the game state while reading).
     pub fn lump_vec(&self, lump: usize) -> Vec<u8> {

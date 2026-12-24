@@ -84,7 +84,7 @@ pub fn find_min_max_boundaries(g: &mut Overlay) {
     g.ui.automap.min_x = g.ui.automap.min_y;
     g.ui.automap.max_y = Fixed(-INT_MAX);
     g.ui.automap.max_x = g.ui.automap.max_y;
-    for i in 0..g.world.level.numvertexes {
+    for i in 0..g.world.level.vertexes.len() {
         if g.world.level.vertexes[i].x < g.ui.automap.min_x {
             g.ui.automap.min_x = g.world.level.vertexes[i].x;
         } else if g.world.level.vertexes[i].x > g.ui.automap.max_x {

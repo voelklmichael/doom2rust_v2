@@ -698,14 +698,14 @@ impl Shot {
                 let (x, y, z) = self.point(g, frac);
                 let line = &g.world.level[li];
                 let front = &g.world.level[line.frontsector];
-                if front.ceilingpic == g.sky.skyflatnum {
+                if front.ceilingpic == g.assets.sky_flat {
                     // no puffs on the sky
                     if z > front.ceilingheight {
                         return false;
                     }
                     if line
                         .backsector
-                        .is_some_and(|back| g.world.level[back].ceilingpic == g.sky.skyflatnum)
+                        .is_some_and(|back| g.world.level[back].ceilingpic == g.assets.sky_flat)
                     {
                         return false;
                     }

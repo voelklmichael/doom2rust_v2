@@ -1,7 +1,7 @@
 //! Map object spawning, removal, state changes and movement (C: p_mobj.c).
+use crate::error::DoomError;
 use crate::g_game::player_reborn;
 use crate::hu_stuff::hu_start;
-use crate::i_system::i_error;
 use crate::m_random::p_random;
 use crate::p_enemy::Dirtype;
 use crate::p_map::{AimTarget, aim_line_attack, check_position, slide_move, try_move};
@@ -100,7 +100,7 @@ pub fn xy_movement(g: &mut Sim, mo: MobjRef) {
                     .clip
                     .ceilingline
                     .and_then(|line| level[line].backsector);
-                if behind.is_some_and(|sector| level[sector].ceilingpic == g.sky.skyflatnum) {
+                if behind.is_some_and(|sector| level[sector].ceilingpic == g.assets.sky_flat) {
                     remove_mobj(g, mo);
                     return;
                 }
@@ -455,26 +455,26 @@ pub fn spawn_player(g: &mut GameState, mthing: Mapthing) {
         hu_start(&mut g.overlay());
     }
 }
-pub fn spawn_map_thing(g: &mut GameState, mthing: Mapthing) {
+pub fn spawn_map_thing(g: &mut GameState, mthing: Mapthing) -> Result<(), DoomError> {
     if mthing.kind == 11 {
         if g.world.level.deathmatch_n < 10 {
             g.world.level.deathmatchstarts[g.world.level.deathmatch_n] = mthing;
             g.world.level.deathmatch_n += 1;
         }
-        return;
+        return Ok(());
     }
     if mthing.kind <= 0 {
-        return;
+        return Ok(());
     }
     if mthing.kind <= 4 {
         g.world.level.playerstarts[(mthing.kind - 1) as usize] = mthing;
         if g.rules.deathmatch == 0 {
             spawn_player(g, mthing);
         }
-        return;
+        return Ok(());
     }
     if !g.rules.netgame && mthing.options & 16 != 0 {
-        return;
+        return Ok(());
     }
     let bit: i32 = if g.rules.gameskill == Skill::Baby {
         1
@@ -484,26 +484,20 @@ pub fn spawn_map_thing(g: &mut GameState, mthing: Mapthing) {
         1 << (g.rules.gameskill as i32 - 1)
     };
     if mthing.options & bit == 0 {
-        return;
+        return Ok(());
     }
-    let Some(kind) = MobjKind::from_doomednum(mthing.kind) else {
-        i_error(
-            g,
-            &::alloc::format!(
-                "P_SpawnMapThing: Unknown type {} at ({}, {})",
-                mthing.kind,
-                mthing.x,
-                mthing.y
-            ),
-        );
-    };
+    let kind = MobjKind::from_doomednum(mthing.kind).ok_or(DoomError::UnknownThing {
+        number: mthing.kind,
+        x: mthing.x,
+        y: mthing.y,
+    })?;
     if g.rules.deathmatch != 0 && kind.info().flags.intersects(MobjFlags::NOTDMATCH) {
-        return;
+        return Ok(());
     }
     if g.d_main.nomonsters
         && (kind == MobjKind::Skull || kind.info().flags.intersects(MobjFlags::COUNTKILL))
     {
-        return;
+        return Ok(());
     }
     let x: Fixed = Fixed::from_map(mthing.x);
     let y: Fixed = Fixed::from_map(mthing.y);
@@ -533,6 +527,7 @@ pub fn spawn_map_thing(g: &mut GameState, mthing: Mapthing) {
     if mthing.options & MTF_AMBUSH != 0 {
         g.world.thinkers[mobj].flags |= MobjFlags::AMBUSH;
     }
+    Ok(())
 }
 #[allow(deprecated)]
 pub fn spawn_puff(g: &mut Sim, x: Fixed, y: Fixed, mut z: Fixed) {
@@ -613,13 +608,7 @@ pub fn mobj_zero() -> Mobj {
         threshold: 0,
         player: None,
         lastlook: 0,
-        spawnpoint: Mapthing {
-            x: 0,
-            y: 0,
-            angle: 0,
-            kind: 0,
-            options: 0,
-        },
+        spawnpoint: Mapthing::NONE,
         tracer: None,
     }
 }
@@ -717,13 +706,7 @@ pub struct Respawn {
 impl Respawn {
     pub const fn new() -> Self {
         Self {
-            itemrespawnque: [Mapthing {
-                x: 0,
-                y: 0,
-                angle: 0,
-                kind: 0,
-                options: 0,
-            }; 128],
+            itemrespawnque: [Mapthing::NONE; 128],
             itemrespawntime: [0; 128],
             iquehead: 0,
             iquetail: 0,

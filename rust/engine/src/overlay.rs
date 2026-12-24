@@ -8,7 +8,6 @@ use crate::i_video::VideoState;
 use crate::m_random::RandomState;
 use crate::prelude::Box;
 use crate::r_data::Assets;
-use crate::r_sky::SkyState;
 use crate::s_sound::Cues;
 use crate::sim::{AsSim, Sim};
 use crate::v_video::{Canvas, ScreenState};
@@ -29,8 +28,6 @@ pub struct Overlay<'a> {
     pub assets: &'a mut Assets,
     pub d_main: &'a mut StartState,
     pub d_loop: &'a mut LoopState,
-    /// Only lent on to the simulation's view.
-    sky: &'a SkyState,
 }
 
 impl GameState {
@@ -50,7 +47,6 @@ impl GameState {
             assets: &mut self.assets,
             d_main: &mut self.d_main,
             d_loop: &mut self.d_loop,
-            sky: &self.renderer.sky,
         }
     }
 }
@@ -69,7 +65,6 @@ impl AsSim for Overlay<'_> {
             w_wad: self.w_wad,
             d_main: self.d_main,
             d_loop: self.d_loop,
-            sky: self.sky,
         }
     }
 }

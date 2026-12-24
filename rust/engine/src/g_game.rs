@@ -15,10 +15,10 @@ use crate::p_mobj::{remove_mobj, spawn_mobj, spawn_player};
 use crate::p_setup::setup_level;
 use crate::p_tick::p_ticker;
 use crate::prelude::*;
-use crate::r_data::{flat_num_for_name, texture_num_for_name};
 use crate::r_draw::fill_back_screen;
 use crate::r_main::execute_set_view_size;
 use crate::roster::RosterState;
+use crate::rules::GameRules;
 use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::savegame::{self, save_game_file, temp_save_game_file};
 use crate::sim::AsSim;
@@ -31,7 +31,7 @@ use crate::wi_stuff::{wi_end, wi_start, wi_ticker};
 fn weapon_selectable(
     doomstat: &crate::doomstat::DoomstatState,
     roster: &RosterState,
-    rules: &crate::rules::GameRules,
+    rules: &GameRules,
     weapon: WeaponType,
 ) -> bool {
     if weapon == WeaponType::Supershotgun
@@ -65,7 +65,7 @@ fn weapon_selectable(
 /// The number key weapon that comes after (`direction` 1) or before (-1) the current one.
 fn g_next_weapon(
     roster: &RosterState,
-    rules: &crate::rules::GameRules,
+    rules: &GameRules,
     doomstat: &crate::doomstat::DoomstatState,
     direction: i32,
 ) -> WeaponType {
@@ -311,20 +311,39 @@ pub fn build_ticcmd(g: &mut GameState, cmd: &mut Ticcmd, maketic: i32) {
         g.g_game.carry = desired_angleturn.wrapping_sub(cmd.angleturn);
     }
 }
-pub fn do_load_level(g: &mut GameState) {
-    g.renderer.sky.skyflatnum = flat_num_for_name(&mut g.sim(), "F_SKY1");
-    if g.doomstat.gamemode == GameMode::Commercial
-        && (g.doomstat.gameversion == GameVersion::Final2
-            || g.doomstat.gameversion == GameVersion::Chex)
-    {
-        let skytexturename: &str = if g.rules.gamemap < 12 {
-            "SKY1"
-        } else if g.rules.gamemap < 21 {
-            "SKY2"
-        } else {
-            "SKY3"
+/// The name of the texture that is the sky of the current level.
+fn sky_name(rules: &GameRules, gamemode: GameMode) -> &'static str {
+    if gamemode == GameMode::Commercial {
+        return match rules.gamemap {
+            ..12 => "SKY1",
+            12..21 => "SKY2",
+            _ => "SKY3",
         };
-        g.renderer.sky.skytexture = texture_num_for_name(g.sim().assets, skytexturename);
+    }
+    match rules.gameepisode {
+        2 => "SKY2",
+        3 => "SKY3",
+        4 => "SKY4",
+        _ => "SKY1",
+    }
+}
+/// Vanilla picks the sky when a game starts and keeps it for all levels; only the last version of
+/// Final Doom also does this for each level.
+fn set_sky(g: &mut GameState) {
+    let name = sky_name(&g.rules, g.doomstat.gamemode);
+    match g.assets.texture(name) {
+        Ok(texture) => g.renderer.sky.skytexture = texture,
+        Err(e) => i_error(g, &e.to_string()),
+    }
+}
+pub fn do_load_level(g: &mut GameState) {
+    if g.doomstat.gamemode == GameMode::Commercial
+        && matches!(
+            g.doomstat.gameversion,
+            GameVersion::Final2 | GameVersion::Chex
+        )
+    {
+        set_sky(g);
     }
     g.g_game.levelstarttic = g.d_loop.gametic;
     if g.d_main.wipegamestate == GameStateKind::Level {
@@ -340,7 +359,9 @@ pub fn do_load_level(g: &mut GameState) {
         }
         g.world.roster.players[i].frags.fill(0);
     }
-    setup_level(g, g.rules.gameepisode, g.rules.gamemap, 0);
+    if let Err(e) = setup_level(g) {
+        i_error(g, &e.to_string());
+    }
     g.g_game.displayplayer = g.rules.consoleplayer;
     g.requests.gameaction = GameAction::Nothing;
     g.input.gamekeydown.release_all();
@@ -1010,7 +1031,6 @@ pub fn do_new_game(g: &mut GameState) {
     g.requests.gameaction = GameAction::Nothing;
 }
 pub fn init_new(g: &mut GameState, mut skill: Skill, mut episode: usize, mut map: usize) {
-    let skytexturename: &str;
     if g.g_game.paused {
         g.g_game.paused = false;
         g.cues.resume();
@@ -1049,31 +1069,7 @@ pub fn init_new(g: &mut GameState, mut skill: Skill, mut episode: usize, mut map
     g.rules.gamemap = map;
     g.rules.gameskill = skill;
     g.g_game.viewactive = true;
-    if g.doomstat.gamemode == GameMode::Commercial {
-        if g.rules.gamemap < 12 {
-            skytexturename = "SKY1";
-        } else if g.rules.gamemap < 21 {
-            skytexturename = "SKY2";
-        } else {
-            skytexturename = "SKY3";
-        }
-    } else {
-        match g.rules.gameepisode {
-            2 => {
-                skytexturename = "SKY2";
-            }
-            3 => {
-                skytexturename = "SKY3";
-            }
-            4 => {
-                skytexturename = "SKY4";
-            }
-            _ => {
-                skytexturename = "SKY1";
-            }
-        }
-    }
-    g.renderer.sky.skytexture = texture_num_for_name(g.sim().assets, skytexturename);
+    set_sky(g);
     do_load_level(g);
 }
 fn demo_read(demo: &mut crate::demo::DemoState) -> Byte {

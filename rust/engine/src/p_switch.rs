@@ -1,4 +1,5 @@
 //! Wall switch textures and button handling (C: p_switch.c).
+use crate::error::DoomError;
 use crate::g_game::{exit_level, secret_exit_level};
 use crate::p_ceilng::ev_do_ceiling;
 use crate::p_doors::{ev_do_door, ev_do_locked_door, ev_vertical_door};
@@ -7,28 +8,10 @@ use crate::p_lights::ev_light_turn_on;
 use crate::p_plats::ev_do_plat;
 use crate::p_spec::ev_do_donut;
 use crate::prelude::*;
-use crate::r_data::texture_num_for_name;
+use crate::r_data::Assets;
 use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::sim::Sim;
 use crate::types::*;
-pub fn init_switch_list(g: &mut Sim) {
-    let mut episode: i16 = 1;
-    if g.doomstat.gamemode == GameMode::Registered || g.doomstat.gamemode == GameMode::Retail {
-        episode = 2;
-    } else if g.doomstat.gamemode == GameMode::Commercial {
-        episode = 3;
-    }
-    g.world.switches.switchlist.clear();
-    let used = ALPHSWITCHLIST
-        .iter()
-        .filter(|switch| switch.episode <= episode);
-    for switch in used {
-        for name in [switch.name1, switch.name2] {
-            let texture = texture_num_for_name(g.assets, name);
-            g.world.switches.switchlist.push(texture);
-        }
-    }
-}
 pub fn start_button(g: &mut Sim, line: LineRef, w: Bwhere, texture: usize, time: i32) {
     let soundorg = SoundOrigin::sector(g.world.level[line].frontsector);
     let buttons = &mut g.world.switches.buttonlist;
@@ -288,217 +271,65 @@ impl Switches {
             buttonlist: [None; MAXBUTTONS],
         }
     }
+    /// Looks up the textures of the switches that this version of the game has.
+    pub fn load(&mut self, assets: &Assets, gamemode: GameMode) -> Result<(), DoomError> {
+        let used = match gamemode {
+            GameMode::Commercial => SWITCHES.len(),
+            GameMode::Registered | GameMode::Retail => REGISTERED_SWITCHES,
+            _ => SHAREWARE_SWITCHES,
+        };
+        self.switchlist.clear();
+        for name in SWITCHES[..used].as_flattened() {
+            self.switchlist.push(assets.texture(name)?);
+        }
+        Ok(())
+    }
 }
 
-pub static ALPHSWITCHLIST: [Switchlist; 40] = {
-    [
-        Switchlist {
-            name1: "SW1BRCOM",
-            name2: "SW2BRCOM",
-            episode: 1,
-        },
-        Switchlist {
-            name1: "SW1BRN1",
-            name2: "SW2BRN1",
-            episode: 1,
-        },
-        Switchlist {
-            name1: "SW1BRN2",
-            name2: "SW2BRN2",
-            episode: 1,
-        },
-        Switchlist {
-            name1: "SW1BRNGN",
-            name2: "SW2BRNGN",
-            episode: 1,
-        },
-        Switchlist {
-            name1: "SW1BROWN",
-            name2: "SW2BROWN",
-            episode: 1,
-        },
-        Switchlist {
-            name1: "SW1COMM",
-            name2: "SW2COMM",
-            episode: 1,
-        },
-        Switchlist {
-            name1: "SW1COMP",
-            name2: "SW2COMP",
-            episode: 1,
-        },
-        Switchlist {
-            name1: "SW1DIRT",
-            name2: "SW2DIRT",
-            episode: 1,
-        },
-        Switchlist {
-            name1: "SW1EXIT",
-            name2: "SW2EXIT",
-            episode: 1,
-        },
-        Switchlist {
-            name1: "SW1GRAY",
-            name2: "SW2GRAY",
-            episode: 1,
-        },
-        Switchlist {
-            name1: "SW1GRAY1",
-            name2: "SW2GRAY1",
-            episode: 1,
-        },
-        Switchlist {
-            name1: "SW1METAL",
-            name2: "SW2METAL",
-            episode: 1,
-        },
-        Switchlist {
-            name1: "SW1PIPE",
-            name2: "SW2PIPE",
-            episode: 1,
-        },
-        Switchlist {
-            name1: "SW1SLAD",
-            name2: "SW2SLAD",
-            episode: 1,
-        },
-        Switchlist {
-            name1: "SW1STARG",
-            name2: "SW2STARG",
-            episode: 1,
-        },
-        Switchlist {
-            name1: "SW1STON1",
-            name2: "SW2STON1",
-            episode: 1,
-        },
-        Switchlist {
-            name1: "SW1STON2",
-            name2: "SW2STON2",
-            episode: 1,
-        },
-        Switchlist {
-            name1: "SW1STONE",
-            name2: "SW2STONE",
-            episode: 1,
-        },
-        Switchlist {
-            name1: "SW1STRTN",
-            name2: "SW2STRTN",
-            episode: 1,
-        },
-        Switchlist {
-            name1: "SW1BLUE",
-            name2: "SW2BLUE",
-            episode: 2,
-        },
-        Switchlist {
-            name1: "SW1CMT",
-            name2: "SW2CMT",
-            episode: 2,
-        },
-        Switchlist {
-            name1: "SW1GARG",
-            name2: "SW2GARG",
-            episode: 2,
-        },
-        Switchlist {
-            name1: "SW1GSTON",
-            name2: "SW2GSTON",
-            episode: 2,
-        },
-        Switchlist {
-            name1: "SW1HOT",
-            name2: "SW2HOT",
-            episode: 2,
-        },
-        Switchlist {
-            name1: "SW1LION",
-            name2: "SW2LION",
-            episode: 2,
-        },
-        Switchlist {
-            name1: "SW1SATYR",
-            name2: "SW2SATYR",
-            episode: 2,
-        },
-        Switchlist {
-            name1: "SW1SKIN",
-            name2: "SW2SKIN",
-            episode: 2,
-        },
-        Switchlist {
-            name1: "SW1VINE",
-            name2: "SW2VINE",
-            episode: 2,
-        },
-        Switchlist {
-            name1: "SW1WOOD",
-            name2: "SW2WOOD",
-            episode: 2,
-        },
-        Switchlist {
-            name1: "SW1PANEL",
-            name2: "SW2PANEL",
-            episode: 3,
-        },
-        Switchlist {
-            name1: "SW1ROCK",
-            name2: "SW2ROCK",
-            episode: 3,
-        },
-        Switchlist {
-            name1: "SW1MET2",
-            name2: "SW2MET2",
-            episode: 3,
-        },
-        Switchlist {
-            name1: "SW1WDMET",
-            name2: "SW2WDMET",
-            episode: 3,
-        },
-        Switchlist {
-            name1: "SW1BRIK",
-            name2: "SW2BRIK",
-            episode: 3,
-        },
-        Switchlist {
-            name1: "SW1MOD1",
-            name2: "SW2MOD1",
-            episode: 3,
-        },
-        Switchlist {
-            name1: "SW1ZIM",
-            name2: "SW2ZIM",
-            episode: 3,
-        },
-        Switchlist {
-            name1: "SW1STON6",
-            name2: "SW2STON6",
-            episode: 3,
-        },
-        Switchlist {
-            name1: "SW1TEK",
-            name2: "SW2TEK",
-            episode: 3,
-        },
-        Switchlist {
-            name1: "SW1MARB",
-            name2: "SW2MARB",
-            episode: 3,
-        },
-        Switchlist {
-            name1: "SW1SKULL",
-            name2: "SW2SKULL",
-            episode: 3,
-        },
-    ]
-};
+/// The textures of the switches, off and on. The shareware game has the first of them.
+static SWITCHES: [[&str; 2]; 40] = [
+    ["SW1BRCOM", "SW2BRCOM"],
+    ["SW1BRN1", "SW2BRN1"],
+    ["SW1BRN2", "SW2BRN2"],
+    ["SW1BRNGN", "SW2BRNGN"],
+    ["SW1BROWN", "SW2BROWN"],
+    ["SW1COMM", "SW2COMM"],
+    ["SW1COMP", "SW2COMP"],
+    ["SW1DIRT", "SW2DIRT"],
+    ["SW1EXIT", "SW2EXIT"],
+    ["SW1GRAY", "SW2GRAY"],
+    ["SW1GRAY1", "SW2GRAY1"],
+    ["SW1METAL", "SW2METAL"],
+    ["SW1PIPE", "SW2PIPE"],
+    ["SW1SLAD", "SW2SLAD"],
+    ["SW1STARG", "SW2STARG"],
+    ["SW1STON1", "SW2STON1"],
+    ["SW1STON2", "SW2STON2"],
+    ["SW1STONE", "SW2STONE"],
+    ["SW1STRTN", "SW2STRTN"],
+    ["SW1BLUE", "SW2BLUE"],
+    ["SW1CMT", "SW2CMT"],
+    ["SW1GARG", "SW2GARG"],
+    ["SW1GSTON", "SW2GSTON"],
+    ["SW1HOT", "SW2HOT"],
+    ["SW1LION", "SW2LION"],
+    ["SW1SATYR", "SW2SATYR"],
+    ["SW1SKIN", "SW2SKIN"],
+    ["SW1VINE", "SW2VINE"],
+    ["SW1WOOD", "SW2WOOD"],
+    ["SW1PANEL", "SW2PANEL"],
+    ["SW1ROCK", "SW2ROCK"],
+    ["SW1MET2", "SW2MET2"],
+    ["SW1WDMET", "SW2WDMET"],
+    ["SW1BRIK", "SW2BRIK"],
+    ["SW1MOD1", "SW2MOD1"],
+    ["SW1ZIM", "SW2ZIM"],
+    ["SW1STON6", "SW2STON6"],
+    ["SW1TEK", "SW2TEK"],
+    ["SW1MARB", "SW2MARB"],
+    ["SW1SKULL", "SW2SKULL"],
+];
+const SHAREWARE_SWITCHES: usize = 19;
+const REGISTERED_SWITCHES: usize = 29;
 
-#[derive(Copy, Clone)]
-pub struct Switchlist {
-    pub name1: &'static str,
-    pub name2: &'static str,
-    pub episode: i16,
-}
 pub const BUTTONTIME: i32 = 35;

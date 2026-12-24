@@ -1,4 +1,5 @@
 //! Sector/line specials, animated textures, scrollers (C: p_spec.c).
+use crate::error::DoomError;
 use crate::g_game::{exit_level, secret_exit_level};
 use crate::m_random::p_random;
 use crate::p_ceilng::{ev_ceiling_crush_stop, ev_do_ceiling};
@@ -15,60 +16,16 @@ use crate::p_switch::change_switch_texture;
 use crate::p_telept::ev_teleport;
 use crate::p_tick::add_special;
 use crate::prelude::*;
-use crate::r_data::{check_texture_num_for_name, flat_num_for_name, texture_num_for_name};
+use crate::r_data::Assets;
 use crate::s_sound::s_start_sound;
 use crate::sim::Sim;
 use crate::types::*;
+use crate::w_wad::Wad;
 #[derive(Copy, Clone)]
 pub struct Anim {
     pub istexture: bool,
     pub basepic: usize,
     pub numpics: usize,
-    pub speed: i32,
-}
-/// NUL-terminated byte name -> String.
-fn name_u8(n: &[u8]) -> String {
-    let e = n.iter().position(|&c| c == 0).unwrap_or(n.len());
-    String::from_utf8_lossy(&n[..e]).into_owned()
-}
-pub fn init_pic_anims(g: &mut Sim) {
-    g.world.specials.anims.clear();
-    let mut i = 0usize;
-    while ANIMDEFS[i].istexture.is_some() {
-        let d = ANIMDEFS[i];
-        let startname = name_u8(&d.startname);
-        let endname = name_u8(&d.endname);
-        let (picnum, basepic);
-        if d.istexture == Some(true) {
-            if check_texture_num_for_name(g.assets, &startname).is_none() {
-                i += 1;
-                continue;
-            }
-            picnum = texture_num_for_name(g.assets, &endname);
-            basepic = texture_num_for_name(g.assets, &startname);
-        } else {
-            if g.w_wad.check_num_for_name(&startname).is_none() {
-                i += 1;
-                continue;
-            }
-            picnum = flat_num_for_name(g, &endname);
-            basepic = flat_num_for_name(g, &startname);
-        }
-        if picnum <= basepic {
-            panic!(
-                "P_InitPicAnims: bad cycle from {} to {}",
-                startname, endname
-            );
-        }
-        let numpics = picnum - basepic + 1;
-        g.world.specials.anims.push(Anim {
-            istexture: d.istexture == Some(true),
-            basepic,
-            numpics,
-            speed: d.speed,
-        });
-        i += 1;
-    }
 }
 pub fn get_side(level: &Level, sector: SectorRef, line: usize, side: usize) -> SideRef {
     let line = sector.line(level, line);
@@ -523,7 +480,7 @@ pub fn update_specials(g: &mut Sim) {
     for k in 0..g.world.specials.anims.len() {
         let anim = g.world.specials.anims[k];
         for i in anim.basepic..anim.basepic + anim.numpics {
-            let frame = (g.world.thinkers.leveltime / anim.speed) as usize;
+            let frame = (g.world.thinkers.leveltime / ANIM_SPEED) as usize;
             let pic = anim.basepic + (frame + i) % anim.numpics;
             if anim.istexture {
                 g.assets.texturetranslation[i] = pic;
@@ -589,7 +546,7 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
             break;
         };
         let mut i: usize = 0;
-        while i < g.world.level[s2].linecount {
+        while i < g.world.level.lines_of(s2).len() {
             let s3 = g.world.level[s2.line(&g.world.level, i)].backsector;
             if s3 == Some(s1) {
                 i += 1;
@@ -710,6 +667,39 @@ pub struct Specials {
     pub linespeciallist: Vec<LineRef>,
 }
 impl Specials {
+    /// Looks up the animated floors and walls that this version of the game has.
+    pub fn load_anims(&mut self, assets: &Assets, wad: &Wad) -> Result<(), DoomError> {
+        self.anims.clear();
+        for [first, last] in ANIMATED_FLATS {
+            if wad.check_num_for_name(first).is_some() {
+                let pictures = (assets.flat(wad, first)?, assets.flat(wad, last)?);
+                self.add_anim(false, [first, last], pictures)?;
+            }
+        }
+        for [first, last] in ANIMATED_TEXTURES {
+            if assets.check_texture(first).is_some() {
+                let pictures = (assets.texture(first)?, assets.texture(last)?);
+                self.add_anim(true, [first, last], pictures)?;
+            }
+        }
+        Ok(())
+    }
+    fn add_anim(
+        &mut self,
+        istexture: bool,
+        [first, last]: [&'static str; 2],
+        pictures: (usize, usize),
+    ) -> Result<(), DoomError> {
+        if pictures.1 <= pictures.0 {
+            return Err(DoomError::BadAnimation { first, last });
+        }
+        self.anims.push(Anim {
+            istexture,
+            basepic: pictures.0,
+            numpics: pictures.1 - pictures.0 + 1,
+        });
+        Ok(())
+    }
     #[allow(deprecated)]
     pub const fn new() -> Self {
         Self {
@@ -725,156 +715,36 @@ impl Specials {
     }
 }
 
-pub static ANIMDEFS: [Animdef; 23] = {
-    [
-        Animdef {
-            istexture: Some(false),
-            endname: *b"NUKAGE3\0\0",
-            startname: *b"NUKAGE1\0\0",
-            speed: 8,
-        },
-        Animdef {
-            istexture: Some(false),
-            endname: *b"FWATER4\0\0",
-            startname: *b"FWATER1\0\0",
-            speed: 8,
-        },
-        Animdef {
-            istexture: Some(false),
-            endname: *b"SWATER4\0\0",
-            startname: *b"SWATER1\0\0",
-            speed: 8,
-        },
-        Animdef {
-            istexture: Some(false),
-            endname: *b"LAVA4\0\0\0\0",
-            startname: *b"LAVA1\0\0\0\0",
-            speed: 8,
-        },
-        Animdef {
-            istexture: Some(false),
-            endname: *b"BLOOD3\0\0\0",
-            startname: *b"BLOOD1\0\0\0",
-            speed: 8,
-        },
-        Animdef {
-            istexture: Some(false),
-            endname: *b"RROCK08\0\0",
-            startname: *b"RROCK05\0\0",
-            speed: 8,
-        },
-        Animdef {
-            istexture: Some(false),
-            endname: *b"SLIME04\0\0",
-            startname: *b"SLIME01\0\0",
-            speed: 8,
-        },
-        Animdef {
-            istexture: Some(false),
-            endname: *b"SLIME08\0\0",
-            startname: *b"SLIME05\0\0",
-            speed: 8,
-        },
-        Animdef {
-            istexture: Some(false),
-            endname: *b"SLIME12\0\0",
-            startname: *b"SLIME09\0\0",
-            speed: 8,
-        },
-        Animdef {
-            istexture: Some(true),
-            endname: *b"BLODGR4\0\0",
-            startname: *b"BLODGR1\0\0",
-            speed: 8,
-        },
-        Animdef {
-            istexture: Some(true),
-            endname: *b"SLADRIP3\0",
-            startname: *b"SLADRIP1\0",
-            speed: 8,
-        },
-        Animdef {
-            istexture: Some(true),
-            endname: *b"BLODRIP4\0",
-            startname: *b"BLODRIP1\0",
-            speed: 8,
-        },
-        Animdef {
-            istexture: Some(true),
-            endname: *b"FIREWALL\0",
-            startname: *b"FIREWALA\0",
-            speed: 8,
-        },
-        Animdef {
-            istexture: Some(true),
-            endname: *b"GSTFONT3\0",
-            startname: *b"GSTFONT1\0",
-            speed: 8,
-        },
-        Animdef {
-            istexture: Some(true),
-            endname: *b"FIRELAVA\0",
-            startname: *b"FIRELAV3\0",
-            speed: 8,
-        },
-        Animdef {
-            istexture: Some(true),
-            endname: *b"FIREMAG3\0",
-            startname: *b"FIREMAG1\0",
-            speed: 8,
-        },
-        Animdef {
-            istexture: Some(true),
-            endname: *b"FIREBLU2\0",
-            startname: *b"FIREBLU1\0",
-            speed: 8,
-        },
-        Animdef {
-            istexture: Some(true),
-            endname: *b"ROCKRED3\0",
-            startname: *b"ROCKRED1\0",
-            speed: 8,
-        },
-        Animdef {
-            istexture: Some(true),
-            endname: *b"BFALL4\0\0\0",
-            startname: *b"BFALL1\0\0\0",
-            speed: 8,
-        },
-        Animdef {
-            istexture: Some(true),
-            endname: *b"SFALL4\0\0\0",
-            startname: *b"SFALL1\0\0\0",
-            speed: 8,
-        },
-        Animdef {
-            istexture: Some(true),
-            endname: *b"WFALL4\0\0\0",
-            startname: *b"WFALL1\0\0\0",
-            speed: 8,
-        },
-        Animdef {
-            istexture: Some(true),
-            endname: *b"DBRAIN4\0\0",
-            startname: *b"DBRAIN1\0\0",
-            speed: 8,
-        },
-        Animdef {
-            istexture: None,
-            endname: *b"\0\0\0\0\0\0\0\0\0",
-            startname: *b"\0\0\0\0\0\0\0\0\0",
-            speed: 0,
-        },
-    ]
-};
+/// How long each picture of an animated floor or wall is shown.
+const ANIM_SPEED: i32 = 8;
+/// The first and last picture of the animated floors and walls.
+static ANIMATED_FLATS: [[&str; 2]; 9] = [
+    ["NUKAGE1", "NUKAGE3"],
+    ["FWATER1", "FWATER4"],
+    ["SWATER1", "SWATER4"],
+    ["LAVA1", "LAVA4"],
+    ["BLOOD1", "BLOOD3"],
+    ["RROCK05", "RROCK08"],
+    ["SLIME01", "SLIME04"],
+    ["SLIME05", "SLIME08"],
+    ["SLIME09", "SLIME12"],
+];
+static ANIMATED_TEXTURES: [[&str; 2]; 13] = [
+    ["BLODGR1", "BLODGR4"],
+    ["SLADRIP1", "SLADRIP3"],
+    ["BLODRIP1", "BLODRIP4"],
+    ["FIREWALA", "FIREWALL"],
+    ["GSTFONT1", "GSTFONT3"],
+    ["FIRELAV3", "FIRELAVA"],
+    ["FIREMAG1", "FIREMAG3"],
+    ["FIREBLU1", "FIREBLU2"],
+    ["ROCKRED1", "ROCKRED3"],
+    ["BFALL1", "BFALL4"],
+    ["SFALL1", "SFALL4"],
+    ["WFALL1", "WFALL4"],
+    ["DBRAIN1", "DBRAIN4"],
+];
 
-#[derive(Copy, Clone)]
-pub struct Animdef {
-    pub istexture: Option<bool>,
-    pub endname: [u8; 9],
-    pub startname: [u8; 9],
-    pub speed: i32,
-}
 pub const FASTDARK: i32 = 15;
 pub const MAXLINEANIMS: usize = 64;
 pub const MAX_ADJOINING_SECTORS: i32 = 20;

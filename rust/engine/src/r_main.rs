@@ -297,7 +297,7 @@ pub fn render_player_view(g: &mut GameState, player: usize) {
     clear_sprites(&mut scene(g));
     net_update(g);
     {
-        let bspnum = g.world.level.numnodes.wrapping_sub(1);
+        let bspnum = g.world.level.nodes.len().wrapping_sub(1);
         render_bsp_node(&mut scene(g), bspnum);
     }
     net_update(g);
@@ -413,10 +413,10 @@ impl Level {
         1
     }
     pub fn point_in_subsector(&self, x: Fixed, y: Fixed) -> SubsectorRef {
-        if self.numnodes == 0 {
+        if self.nodes.is_empty() {
             return SubsectorRef(0);
         }
-        let mut nodenum = self.numnodes - 1;
+        let mut nodenum = self.nodes.len() - 1;
         while nodenum & NF_SUBSECTOR == 0 {
             let node = &self.nodes[nodenum];
             let side = point_on_side(x, y, node);

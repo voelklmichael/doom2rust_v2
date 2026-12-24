@@ -1,4 +1,5 @@
 //! Texture, flat and sprite data loading and lookup (C: r_data.c).
+use crate::error::DoomError;
 use crate::game::GameState;
 use crate::i_system::{console_stdout, i_error};
 use crate::prelude::*;
@@ -7,7 +8,7 @@ use crate::renderer::Scene;
 use crate::sim::AsSim;
 use crate::sim::Sim;
 use crate::types::*;
-use crate::w_wad::{lumpname_matches, name_key};
+use crate::w_wad::{Wad, name_key};
 
 /// Little-endian reads from a lump; bytes past the end read as 0 (vanilla read past the lump).
 fn rd_u8(b: &[u8], at: usize) -> u8 {
@@ -293,8 +294,9 @@ pub fn init_textures(g: &mut GameState) {
     g.assets.textures_hash = h;
 }
 
-pub fn init_flats(assets: &mut Assets, w_wad: &mut crate::w_wad::Wad) {
+pub fn init_flats(assets: &mut Assets, w_wad: &Wad) {
     assets.firstflat = w_wad.get_num_for_name("F_START") + 1;
+    assets.sky_flat = w_wad.get_num_for_name("F_SKY1") - assets.firstflat;
     assets.lastflat = w_wad.get_num_for_name("F_END") - 1;
     assets.numflats = assets.lastflat - assets.firstflat + 1;
     assets.flattranslation = (0..=assets.numflats).collect();
@@ -319,7 +321,7 @@ pub fn init_sprite_lumps(g: &mut Sim) {
     }
 }
 
-pub fn init_colormaps(w_wad: &mut crate::w_wad::Wad, assets: &mut Assets) {
+pub fn init_colormaps(w_wad: &Wad, assets: &mut Assets) {
     let lump = w_wad.get_num_for_name("COLORMAP");
     assets.colormaps = w_wad.lump_data(lump).to_vec();
 }
@@ -327,39 +329,38 @@ pub fn init_colormaps(w_wad: &mut crate::w_wad::Wad, assets: &mut Assets) {
 pub fn r_init_data(g: &mut GameState) {
     init_textures(g);
     host_print!(g, ".");
-    init_flats(&mut g.assets, &mut g.w_wad);
+    init_flats(&mut g.assets, &g.w_wad);
     host_print!(g, ".");
     init_sprite_lumps(&mut g.sim());
     host_print!(g, ".");
-    init_colormaps(&mut g.w_wad, &mut g.assets);
+    init_colormaps(&g.w_wad, &mut g.assets);
 }
 
-pub fn flat_num_for_name(g: &mut Sim, name: &str) -> usize {
-    let Some(i) = g.w_wad.check_num_for_name(name) else {
-        let shown = &name.as_bytes()[..name.len().min(8)];
-        panic!(
-            "R_FlatNumForName: {} not found",
-            String::from_utf8_lossy(shown)
-        );
-    };
-    i - g.assets.firstflat
-}
-
-pub fn check_texture_num_for_name(assets: &Assets, name: &str) -> Option<usize> {
-    if name.as_bytes().first() == Some(&b'-') {
-        return Some(0);
+impl Assets {
+    /// The number of a flat, counted from the first one.
+    pub fn flat(&self, wad: &Wad, name: &str) -> Result<usize, DoomError> {
+        let shown = || String::from_utf8_lossy(&name.as_bytes()[..name.len().min(8)]).into_owned();
+        let lump = wad
+            .check_num_for_name(name)
+            .ok_or_else(|| DoomError::MissingFlat(shown()))?;
+        Ok(lump - self.firstflat)
     }
-    let &i = assets.textures_hash.get(&name_key(name.as_bytes()))?;
-    debug_assert!(lumpname_matches(&assets.textures[i].name, name.as_bytes()));
-    Some(i)
-}
-
-pub fn texture_num_for_name(assets: &Assets, name: &str) -> usize {
-    check_texture_num_for_name(assets, name)
-        .unwrap_or_else(|| panic!("R_TextureNumForName: {} not found", name))
+    /// The number of a texture; names that start with "-" stand for no texture.
+    pub fn check_texture(&self, name: &str) -> Option<usize> {
+        if name.starts_with('-') {
+            return Some(0);
+        }
+        self.textures_hash.get(&name_key(name.as_bytes())).copied()
+    }
+    pub fn texture(&self, name: &str) -> Result<usize, DoomError> {
+        self.check_texture(name)
+            .ok_or_else(|| DoomError::MissingTexture(name.to_string()))
+    }
 }
 
 pub struct Assets {
+    /// The flat that stands for the open sky.
+    pub sky_flat: usize,
     pub firstflat: usize,
     pub lastflat: usize,
     pub numflats: usize,
@@ -386,6 +387,7 @@ pub struct Assets {
 impl Assets {
     pub const fn new() -> Self {
         Self {
+            sky_flat: 0,
             firstflat: 0,
             lastflat: 0,
             numflats: 0,

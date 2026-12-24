@@ -68,9 +68,9 @@ impl SightTrace {
     /// False if a line of subsector `num` blocks the sight.
     fn cross_subsector(&mut self, level: &mut Level, num: usize) -> bool {
         assert!(
-            num < level.numsubsectors,
+            num < level.subsectors.len(),
             "P_CrossSubsector: ss {num} with numss = {}",
-            level.numsubsectors
+            level.subsectors.len()
         );
         let sub = SubsectorRef(num);
         let first = level[sub].firstline as usize;
@@ -191,6 +191,6 @@ pub fn check_sight(g: &mut Sim, t1: MobjRef, t2: MobjRef) -> bool {
         t2y: target.y,
         validcount: g.world.level.validcount,
     };
-    let root = g.world.level.numnodes.wrapping_sub(1);
+    let root = g.world.level.nodes.len().wrapping_sub(1);
     trace.cross_bsp_node(&mut g.world.level, root)
 }
