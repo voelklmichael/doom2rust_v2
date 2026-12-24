@@ -5,9 +5,11 @@ use crate::game::events::poll_events;
 use crate::game::flow::respond;
 use crate::game::input::build_ticcmd;
 use crate::game::net::{NetGameSettings, run_tic};
+use crate::prelude::*;
 use crate::sound::channels::play_cues;
-use crate::types::*;
 use crate::ui::menu::menu_responder;
+
+pub const BACKUPTICS: i32 = 128;
 
 /// What all players do in one tic.
 #[derive(Copy, Clone)]

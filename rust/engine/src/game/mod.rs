@@ -1,5 +1,6 @@
 //! The program around the levels: start, main loop, input, demos and savegames.
 pub mod clock;
+pub mod command;
 pub mod controls;
 pub mod demo;
 pub mod edition;
@@ -7,6 +8,7 @@ pub mod events;
 pub mod exit;
 pub mod flow;
 pub mod input;
+pub mod keys;
 pub mod main_loop;
 pub mod net;
 pub mod oracle;

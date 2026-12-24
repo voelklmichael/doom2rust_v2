@@ -1,13 +1,15 @@
 //! Wall switch textures and button handling (C: p_switch.c).
 use crate::error::DoomError;
+use crate::play::ceilings::CeilingKind;
 use crate::play::doors::use_door;
+use crate::play::floors::Stair;
 use crate::play::level::Side;
+use crate::play::platforms::PlatAction;
 use crate::play::sim::Sim;
 use crate::play::specials::{LineAction, perform};
 use crate::prelude::*;
 use crate::render::assets::Assets;
 use crate::sound::channels::{SoundOrigin, start_sound};
-use crate::types::*;
 
 /// Tics until a button pops out again.
 const BUTTONTIME: i32 = 35;

@@ -2,9 +2,9 @@
 use crate::game::GameState;
 use crate::game::edition::Edition;
 use crate::play::interaction::give_power;
+use crate::play::player::Armor;
 use crate::play::sim::AsSim;
 use crate::prelude::*;
-use crate::types::*;
 
 /// A cheat code and how much of it has been typed.
 pub struct Cheat {

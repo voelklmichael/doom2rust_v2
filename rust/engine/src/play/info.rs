@@ -1,8 +1,8 @@
 //! What things look like and how they behave: the states of things and weapons, and the kinds of things
 //! (C: info.c).
 use crate::play::action::Action;
+use crate::prelude::*;
 use crate::sound::list::Sfx;
-use crate::types::*;
 use serde::{Deserialize, Serialize};
 
 /// One step of an animation, and what happens when it starts.

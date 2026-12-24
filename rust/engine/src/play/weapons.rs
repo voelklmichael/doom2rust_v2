@@ -1,16 +1,21 @@
 //! Player weapon sprites and weapon actions (C: p_pspr.c).
 use crate::game::random::{play_random, random_difference};
+use crate::math::fixed::FINEANGLES;
+use crate::math::fixed::FINEMASK;
 use crate::math::tables::FINESINE;
 use crate::play::interaction::damage_mobj;
 use crate::play::mobj::{
     AIM_RANGE, aim_angles, set_mobj_state, spawn_mobj, spawn_player_missile, subst_null_mobj,
 };
 use crate::play::monsters::noise_alert;
+use crate::play::movement::MISSILERANGE;
 use crate::play::movement::{aim_line_attack, line_attack};
+use crate::play::player::PlayerSprite;
+use crate::play::player::PlayerSpriteSlot;
 use crate::play::sim::Sim;
+use crate::prelude::*;
 use crate::render::view::point_to_angle2;
 use crate::sound::channels::mobj_sound;
-use crate::types::*;
 
 /// The height of a weapon that is up, and of one that is out of sight.
 const WEAPONTOP: Fixed = Fixed::from_int(32);

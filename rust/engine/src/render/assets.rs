@@ -4,7 +4,6 @@ use crate::host::Host;
 use crate::prelude::*;
 use crate::render::draw::Src;
 use crate::render::sprites::{Spritedef, Spriteframe, load_sprites};
-use crate::types::*;
 use crate::wad::{Lump, Wad, name_key, name8};
 
 /// The bits of a frame without the "full brightness" one.

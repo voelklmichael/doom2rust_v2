@@ -4,6 +4,7 @@ use crate::game::GameState;
 use crate::game::controls::KEY_SPY;
 use crate::game::demo;
 use crate::game::exit::fail;
+use crate::game::main_loop::BACKUPTICS;
 use crate::game::random::RandomState;
 use crate::game::savegame::{self, save_game_file, temp_save_game_file};
 use crate::play::level::setup_level;
@@ -13,12 +14,20 @@ use crate::play::rules::GameRules;
 use crate::play::thinkers::{Thinkers, tick_play};
 use crate::prelude::*;
 use crate::render::draw::fill_back_screen;
-use crate::types::*;
 use crate::ui::automap::{self, automap_responder};
 use crate::ui::canvas::save_screen_shot;
 use crate::ui::cheats::type_cheat;
 use crate::ui::finale::{self, start_finale};
 use crate::ui::intermission::start_intermission;
+
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+/// What the game is showing. The oracle hashes the numbers.
+pub enum GameStateKind {
+    Level = 0,
+    Intermission = 1,
+    Finale = 2,
+    Demoscreen = 3,
+}
 /// The name of the texture that is the sky of the current level.
 fn sky_name(rules: &GameRules, gamemode: GameMode) -> &'static str {
     if gamemode == GameMode::Commercial {

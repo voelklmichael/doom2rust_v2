@@ -6,8 +6,47 @@ use crate::play::specials::{
     TaggedSectors, find_highest_floor_surrounding, find_lowest_floor_surrounding,
     find_next_highest_floor,
 };
+use crate::prelude::*;
 use crate::sound::channels::{SoundOrigin, start_sound};
-use crate::types::*;
+use serde::{Deserialize, Serialize};
+
+#[derive(
+    Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
+)]
+pub enum PlatKind {
+    #[default]
+    Up,
+    Down,
+    Waiting,
+    InStasis,
+}
+
+#[derive(
+    Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
+)]
+pub enum PlatAction {
+    #[default]
+    PerpetualRaise,
+    DownWaitUpStay,
+    RaiseAndChange,
+    RaiseToNearestAndChange,
+    BlazeDwus,
+}
+
+#[derive(Copy, Clone, Serialize, Deserialize)]
+pub struct Plat {
+    pub sector: SectorRef,
+    pub speed: Fixed,
+    pub low: Fixed,
+    pub high: Fixed,
+    pub wait: i32,
+    pub count: i32,
+    pub status: PlatKind,
+    pub old_status: PlatKind,
+    pub crush: bool,
+    pub tag: i32,
+    pub kind: PlatAction,
+}
 
 const PLAT_SPEED: Fixed = FRACUNIT;
 /// Tics a lift stays where it arrived.

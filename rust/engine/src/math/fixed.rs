@@ -3,6 +3,14 @@
 use core::ops::{Add, AddAssign, Div, Mul, Neg, Shl, Shr, Sub, SubAssign};
 use serde::{Deserialize, Serialize};
 
+pub const ANGLETOFINESHIFT: i32 = 19;
+pub const ANG90: Angle = Angle(0x40000000);
+pub const ANG270: Angle = Angle(0xc0000000);
+pub const ANG45: Angle = Angle(0x20000000);
+pub const ANG180: Angle = Angle(0x80000000);
+pub const FINEANGLES: i32 = 8192;
+pub const FINEMASK: i32 = FINEANGLES - 1;
+
 pub const FRACBITS: i32 = 16;
 pub const FRACUNIT: Fixed = Fixed(1 << FRACBITS);
 

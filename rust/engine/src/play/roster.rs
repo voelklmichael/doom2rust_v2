@@ -1,6 +1,6 @@
 //! The players, who is in the game, and the level's totals.
 use crate::prelude::VecDeque;
-use crate::types::{MobjRef, Player};
+use crate::prelude::{MobjRef, Player};
 
 pub struct RosterState {
     pub in_game: [bool; 4],

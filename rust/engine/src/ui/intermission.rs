@@ -6,7 +6,6 @@ use crate::play::roster::RosterState;
 use crate::play::rules::GameRules;
 use crate::prelude::*;
 use crate::sound::channels::Cues;
-use crate::types::*;
 use crate::ui::canvas::Canvas;
 use crate::wad::{Patch, Wad};
 

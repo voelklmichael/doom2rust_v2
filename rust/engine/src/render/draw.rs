@@ -1,10 +1,11 @@
 //! Drawing columns and spans of pixels into the view, and the border around it (C: r_draw.c).
 use crate::game::GameState;
 use crate::prelude::*;
+use crate::prelude::{FRACBITS, Fixed, GameMode, SCREENHEIGHT, SCREENWIDTH};
 use crate::render::assets::Texture;
 use crate::render::scene::Scene;
-use crate::types::{FRACBITS, Fixed, GameMode, SCREENHEIGHT, SCREENWIDTH, ST_Y};
 use crate::ui::canvas::Canvas;
+use crate::ui::status_bar::ST_Y;
 use crate::wad::Lump;
 use core::ops::Range;
 use serde::{Deserialize, Serialize};

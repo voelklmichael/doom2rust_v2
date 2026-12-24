@@ -3,7 +3,11 @@ use crate::game::GameState;
 use crate::host::Frame;
 use crate::math::tables::GAMMATABLE;
 use crate::prelude::*;
-use crate::types::*;
+
+pub type Pixel = u32;
+
+pub const DOOMGENERIC_RESX: i32 = 640;
+pub const DOOMGENERIC_RESY: i32 = 400;
 
 /// How often each pixel of the picture is repeated in both directions.
 const SCALE: usize = 2;

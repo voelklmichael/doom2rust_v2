@@ -1,5 +1,5 @@
 //! Default key/mouse/joystick bindings (C: m_controls.c).
-use crate::types::*;
+use crate::prelude::*;
 
 /// Number keys 1-8 select weapons (not configurable in this port).
 pub const KEY_WEAPONS: [u8; 8] = [49, 50, 51, 52, 53, 54, 55, 56];

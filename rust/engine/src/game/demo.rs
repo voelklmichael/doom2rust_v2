@@ -5,7 +5,6 @@ use crate::game::controls::KEY_DEMO_QUIT;
 use crate::game::exit::{fail, quit};
 use crate::game::flow::{back_to_one_player, init_new};
 use crate::prelude::*;
-use crate::types::*;
 
 /// Follows on the last command.
 const MARKER: u8 = 0x80;

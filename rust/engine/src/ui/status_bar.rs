@@ -1,15 +1,18 @@
 //! Status bar: numbers, icons, the face and the palette (C: st_stuff.c).
 use crate::game::GameState;
 use crate::game::edition::Edition;
+use crate::play::player::WEAPON_COUNT;
 use crate::play::rules::GameRules;
 use crate::play::world::World;
 use crate::prelude::*;
 use crate::render::view::point_to_angle2;
-use crate::types::*;
 use crate::ui::canvas::Canvas;
 use crate::ui::status_parts::{Background, Digits, Icon};
 use crate::ui::video::VideoState;
 use crate::wad::{Patch, Wad};
+
+pub const ST_HEIGHT: i32 = 32;
+pub const ST_Y: i32 = SCREENHEIGHT - ST_HEIGHT;
 
 /// Where the parts of the status bar are. The numbers end there.
 const AMMO_AT: (i32, i32) = (44, 171);

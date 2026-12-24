@@ -1,11 +1,12 @@
 //! Drawing things, and the weapon in front of the view (C: r_things.c).
 use crate::play::info::BRIGHT;
+use crate::play::mobj::MF_TRANSSHIFT;
+use crate::prelude::*;
 use crate::render::assets::{SpriteLump, rd_i16, rd_i32};
 use crate::render::draw::{Column, ColumnStyle, Light, Src};
 use crate::render::scene::Scene;
 use crate::render::view::ViewWindow;
 use crate::render::walls::{Clip, Drawseg};
-use crate::types::*;
 
 /// Vanilla draws no more things than this in a frame.
 const MAX_SPRITES: usize = 128;

@@ -1,11 +1,11 @@
 //! Automap: line/thing drawing, panning, zoom and marks (C: am_map.c).
 use crate::game::GameState;
 use crate::game::controls::*;
+use crate::play::blockmap::MAPBLOCKUNITS;
 use crate::play::level::Level;
 use crate::play::rules::GameRules;
 use crate::play::world::World;
 use crate::prelude::*;
-use crate::types::*;
 use crate::ui::canvas::Canvas;
 use crate::ui::cheats::{Cheat, type_cheat};
 use alloc::borrow::Cow;
@@ -765,7 +765,7 @@ impl Automap {
     /// The color of a line of the level; None if it is not on the map.
     fn wall_color(
         &self,
-        wall: &crate::types::Line,
+        wall: &crate::prelude::Line,
         level: &Level,
         computer_map: bool,
     ) -> Option<u8> {

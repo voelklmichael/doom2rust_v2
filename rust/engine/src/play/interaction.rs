@@ -1,13 +1,15 @@
 //! Object interaction: pickups, damage, kills (C: p_inter.c).
 use crate::game::random::play_random;
 use crate::play::mobj::{remove_mobj, set_mobj_state, spawn_on_floor};
+use crate::play::player::Armor;
+use crate::play::player::Card;
 use crate::play::rules::GameRules;
 use crate::play::sim::Sim;
 use crate::play::weapons::drop_weapon;
 use crate::play::world::World;
+use crate::prelude::*;
 use crate::render::view::point_to_angle2;
 use crate::sound::channels::{SoundOrigin, start_sound};
-use crate::types::*;
 
 /// The ammo in a clip, and what a player can carry without a backpack.
 const CLIPAMMO: [i32; 4] = [10, 4, 20, 1];

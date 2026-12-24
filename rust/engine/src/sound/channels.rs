@@ -8,7 +8,6 @@ use crate::play::sim::Sim;
 use crate::play::world::World;
 use crate::prelude::*;
 use crate::render::view::point_to_angle2;
-use crate::types::*;
 use crate::wad::Wad;
 
 /// Where a sound comes from: nowhere (full volume, centred), a mobj, or a sector's sound origin.

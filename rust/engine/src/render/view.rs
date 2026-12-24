@@ -2,13 +2,15 @@
 use crate::error::DoomError;
 use crate::game::GameState;
 use crate::game::main_loop::net_update;
+use crate::math::fixed::ANGLETOFINESHIFT;
 use crate::math::tables::{FINETANGENT, TANTOANGLE, slope_div};
 use crate::play::level::Level;
+use crate::play::level::Node;
 use crate::prelude::*;
 use crate::render::assets::Assets;
 use crate::render::draw::Light;
 use crate::render::scene::{Renderer, scene};
-use crate::types::*;
+use crate::ui::status_bar::ST_HEIGHT;
 
 /// The brightness of sectors has this many steps for the 3D view.
 const LIGHT_LEVELS: i32 = 16;

@@ -4,14 +4,15 @@ use crate::play::blockmap::{aprox_distance, block_things_iterator};
 use crate::play::interaction::damage_mobj;
 use crate::play::mobj::{set_mobj_state, spawn_missile, spawn_mobj, spawn_puff, subst_null_mobj};
 use crate::play::monsters::{chase, face, face_target, fall, is_in_melee_range};
+use crate::play::movement::MISSILERANGE;
 use crate::play::movement::{
     MAXRADIUS, aim_line_attack, check_position, line_attack, radius_attack, try_move,
 };
 use crate::play::sight::check_sight;
 use crate::play::sim::Sim;
+use crate::prelude::*;
 use crate::render::view::point_to_angle2;
 use crate::sound::channels::mobj_sound;
-use crate::types::*;
 
 /// How far the missile of a Revenant turns in a step.
 const TRACEANGLE: Angle = Angle(0xc000000);

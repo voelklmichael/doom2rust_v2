@@ -1,10 +1,13 @@
 //! What is held down on the keyboard, the mouse and the joystick, and the commands made from it.
 use crate::game::GameState;
+use crate::game::command::BT_CHANGE;
+use crate::game::command::BT_WEAPONSHIFT;
 use crate::game::controls::*;
 use crate::game::edition::Edition;
+use crate::game::main_loop::BACKUPTICS;
 use crate::play::roster::RosterState;
 use crate::play::rules::GameRules;
-use crate::types::*;
+use crate::prelude::*;
 
 /// The turn of one tic: normal, fast, and slow for the first tics that a key is held.
 const TURN: i16 = 640;

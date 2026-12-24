@@ -1,10 +1,26 @@
 //! Map geometry utilities: the blockmap, line sides, and what a path crosses (C: p_maputl.c).
 use crate::play::level::Level;
+use crate::play::level::Slope;
 use crate::play::sim::Sim;
 use crate::play::world::World;
 use crate::prelude::*;
-use crate::types::*;
 use core::ops::RangeInclusive;
+
+pub const MAPBLOCKUNITS: i32 = 128;
+const MAPBLOCKSHIFT: i32 = FRACBITS + 7;
+
+#[derive(Copy, Clone)]
+pub struct Intercept {
+    pub frac: Fixed,
+    pub target: InterceptTarget,
+}
+
+/// What a trace crosses.
+#[derive(Copy, Clone)]
+pub enum InterceptTarget {
+    Line(LineRef),
+    Thing(MobjRef),
+}
 
 /// Turns a position in the blockmap into one in blocks, as a fixed-point number.
 const MAPBTOFRAC: i32 = MAPBLOCKSHIFT - FRACBITS;

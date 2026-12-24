@@ -1,8 +1,8 @@
 //! Think/action functions of `states[]`: a plain enum, dispatched by `call_mobj` and `call_weapon`.
 use crate::play::sim::Sim;
 use crate::play::{attacks, bosses, monsters, weapons};
+use crate::prelude::*;
 use crate::sound::channels::mobj_sound;
-use crate::types::*;
 
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub enum Action {

@@ -19,7 +19,6 @@ use crate::play::rules::GameRules;
 use crate::prelude::*;
 use crate::render::view::ViewSize;
 use crate::sound::channels::Cues;
-use crate::types::*;
 use crate::ui::canvas::Canvas;
 use crate::ui::quit_messages::{DOOM1_ENDMSG, DOOM2_ENDMSG};
 use crate::ui::text::Font;

@@ -8,12 +8,13 @@
 //! The encoding has no field names, so bump `FORMAT` whenever a stored type changes.
 use crate::error::DoomError;
 use crate::game::GameState;
+use crate::play::lights::Glow;
+use crate::play::lights::LightFlash;
 use crate::play::mobj::remove_mobj;
 use crate::play::sim::{AsSim, Sim};
 use crate::play::thinkers::{Sched, Thinker};
 use crate::prelude::*;
-use crate::types::*;
-use crate::types::{LineSpecial, SectorSpecial};
+use crate::prelude::{LineSpecial, SectorSpecial};
 use serde::{Deserialize, Serialize};
 
 const MAGIC: [u8; 4] = *b"D2RS";

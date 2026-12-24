@@ -9,8 +9,89 @@ use crate::play::specials::spawn_specials;
 use crate::prelude::*;
 use crate::render::assets::Assets;
 use crate::sound::channels::music_of_level;
-use crate::types::*;
 use crate::wad::{Wad, name8};
+use serde::{Deserialize, Serialize};
+
+#[derive(Copy, Clone, Default, Serialize, Deserialize)]
+pub struct MapThing {
+    pub x: i16,
+    pub y: i16,
+    pub angle: i32,
+    pub kind: i32,
+    pub options: i32,
+}
+
+impl MapThing {
+    pub const NONE: MapThing = MapThing {
+        x: 0,
+        y: 0,
+        angle: 0,
+        kind: 0,
+        options: 0,
+    };
+}
+
+#[derive(Copy, Clone, Default)]
+pub struct Line {
+    pub v1: VertexRef,
+    pub v2: VertexRef,
+    pub dx: Fixed,
+    pub dy: Fixed,
+    pub flags: LineFlags,
+    pub special: LineSpecial,
+    pub tag: i32,
+    /// Front and back side.
+    pub sides: [Option<usize>; 2],
+    pub bounds: Bounds,
+    pub slope: Slope,
+    pub front_sector: SectorRef,
+    /// None for a one-sided line.
+    pub back_sector: Option<SectorRef>,
+    pub valid_count: i32,
+}
+
+bitflags::bitflags! {
+    /// Attributes of a map line.
+    #[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+    pub struct LineFlags: i32 {
+        const BLOCKING = 1;
+        const BLOCKMONSTERS = 2;
+        const TWOSIDED = 4;
+        const DONTPEGTOP = 8;
+        const DONTPEGBOTTOM = 16;
+        const SECRET = 32;
+        const SOUNDBLOCK = 64;
+        const DONTDRAW = 128;
+        const MAPPED = 256;
+    }
+}
+
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
+pub enum Slope {
+    #[default]
+    Horizontal,
+    Vertical,
+    Positive,
+    Negative,
+}
+
+impl Line {
+    /// Index of the front (0) or back (1) side, which must exist.
+    pub fn side(&self, i: usize) -> usize {
+        self.sides[i].expect("line has no such side")
+    }
+}
+
+#[derive(Copy, Clone, Default)]
+pub struct Node {
+    /// The line that parts the map.
+    pub line: Divline,
+    /// Around what is in front of the line and behind it.
+    pub bounds: [Bounds; 2],
+    pub children: [usize; 2],
+}
+
+pub const NF_SUBSECTOR: usize = 0x8000;
 
 /// One entry of a map lump; fields are found by their offset.
 struct Record<'a>(&'a [u8]);

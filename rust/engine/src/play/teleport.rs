@@ -4,8 +4,8 @@ use crate::play::movement::teleport_move;
 use crate::play::sim::Sim;
 use crate::play::specials::TaggedSectors;
 use crate::play::world::World;
+use crate::prelude::*;
 use crate::sound::channels::{SoundOrigin, start_sound};
-use crate::types::*;
 
 /// Where teleporters with `tag` lead: the first teleport destination thing in the first of those
 /// sectors that has one.

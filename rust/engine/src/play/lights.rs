@@ -2,7 +2,44 @@
 use crate::game::random::play_random;
 use crate::play::sim::Sim;
 use crate::play::specials::{TaggedSectors, find_min_surrounding_light, surrounding};
-use crate::types::*;
+use crate::prelude::*;
+use serde::{Deserialize, Serialize};
+
+#[derive(Copy, Clone)]
+pub struct Fireflicker {
+    pub sector: SectorRef,
+    pub count: i32,
+    pub max_light: i32,
+    pub min_light: i32,
+}
+
+#[derive(Copy, Clone, Serialize, Deserialize)]
+pub struct LightFlash {
+    pub sector: SectorRef,
+    pub count: i32,
+    pub max_light: i32,
+    pub min_light: i32,
+    pub max_time: i32,
+    pub min_time: i32,
+}
+
+#[derive(Copy, Clone, Serialize, Deserialize)]
+pub struct Strobe {
+    pub sector: SectorRef,
+    pub count: i32,
+    pub min_light: i32,
+    pub max_light: i32,
+    pub dark_time: i32,
+    pub bright_time: i32,
+}
+
+#[derive(Copy, Clone, Serialize, Deserialize)]
+pub struct Glow {
+    pub sector: SectorRef,
+    pub min_light: i32,
+    pub max_light: i32,
+    pub direction: Direction,
+}
 
 /// Light levels a glowing light changes by each tic.
 const GLOWSPEED: i32 = 8;

@@ -2,19 +2,17 @@
 use crate::play::blockmap::Traversal;
 use crate::play::bosses::Monsters;
 use crate::play::ceilings::ActiveCeilings;
-use crate::play::level::{Level, Sector, Seg, Side, Subsector, Vertex};
+use crate::play::level::{Level, Sector, Seg, Side, SideRef, Subsector, Vertex, VertexRef};
 use crate::play::mobj::Respawn;
 use crate::play::movement::Movement;
 use crate::play::platforms::ActivePlats;
-use crate::play::player::UserMovement;
+use crate::play::player_think::UserMovement;
 use crate::play::roster::{PlayerRef, RosterState};
 use crate::play::specials::Specials;
 use crate::play::switches::Switches;
 use crate::play::thinkers::Thinkers;
 use crate::play::weapons::Weapons;
-use crate::types::{
-    Line, LineRef, Mobj, MobjRef, Player, SectorRef, SegRef, SideRef, SubsectorRef, VertexRef,
-};
+use crate::prelude::*;
 use core::ops::{Index, IndexMut};
 
 pub struct World {

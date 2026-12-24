@@ -1,7 +1,7 @@
 //! Line-of-sight checks (C: p_sight.c).
 use crate::play::level::Level;
 use crate::play::sim::Sim;
-use crate::types::*;
+use crate::prelude::*;
 use core::cmp::Ordering;
 
 /// One line of sight from a looker's eyes to a target, narrowed by the openings it crosses.

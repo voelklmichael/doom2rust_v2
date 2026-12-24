@@ -2,8 +2,8 @@
 use crate::game::GameState;
 use crate::game::startup::{run_frame, start};
 use crate::host::Host;
+use crate::prelude::Pixel;
 use crate::prelude::*;
-use crate::types::Pixel;
 
 pub struct Engine {
     g: Box<GameState>,

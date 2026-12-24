@@ -1,5 +1,5 @@
 //! Boxes and lines (C: m_bbox.c, p_maputl.c, r_main.c).
-use crate::types::{FRACBITS, Fixed};
+use crate::prelude::{FRACBITS, Fixed};
 
 /// A box along the axes of the map, whose north is at the top.
 #[derive(Copy, Clone, Default)]

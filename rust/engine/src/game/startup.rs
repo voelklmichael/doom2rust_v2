@@ -14,7 +14,6 @@ use crate::play::requests::GameAction;
 use crate::prelude::*;
 use crate::render::view::init_render;
 use crate::sound::channels::{init_music, play_cues, update_sounds};
-use crate::types::*;
 use crate::ui::display::show_frame;
 use crate::ui::text::Font;
 use crate::ui::title::start_title;

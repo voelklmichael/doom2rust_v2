@@ -1,10 +1,12 @@
 //! Sector/line specials, animated textures, scrollers (C: p_spec.c).
 use crate::error::DoomError;
 use crate::game::random::play_random;
+use crate::play::ceilings::CeilingKind;
 use crate::play::ceilings::{start_ceilings, stop_crushers};
 use crate::play::doors::{
     spawn_door_close_in30, spawn_door_raise_in5_mins, start_doors, start_locked_doors,
 };
+use crate::play::floors::Stair;
 use crate::play::floors::{FLOOR_SPEED, add_floor, build_stairs, start_floors};
 use crate::play::interaction::damage_mobj;
 use crate::play::level::{Level, Sector};
@@ -12,13 +14,13 @@ use crate::play::lights::{
     FASTDARK, SLOWDARK, spawn_fire_flicker, spawn_glowing_light, spawn_light_flash,
     spawn_strobe_flash, start_strobes, turn_lights_off, turn_lights_on,
 };
+use crate::play::platforms::PlatAction;
 use crate::play::platforms::{start_platforms, stop_platforms};
 use crate::play::sim::Sim;
 use crate::play::switches::{change_switch_texture, update_buttons};
 use crate::play::teleport::teleport;
 use crate::prelude::*;
 use crate::render::assets::Assets;
-use crate::types::*;
 use crate::wad::Wad;
 /// An animated floor or wall: a run of pictures that take turns.
 #[derive(Copy, Clone)]
