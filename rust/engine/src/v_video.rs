@@ -14,12 +14,9 @@ pub struct Canvas<'a> {
     pub wad: &'a Wad,
 }
 
-/// Anything that can lend the frame to draw on.
-pub trait AsCanvas {
-    fn canvas(&mut self) -> Canvas<'_>;
-}
-impl AsCanvas for GameState {
-    fn canvas(&mut self) -> Canvas<'_> {
+impl GameState {
+    /// The frame to draw on.
+    pub fn canvas(&mut self) -> Canvas<'_> {
         Canvas {
             pixels: &mut self.i_video.video,
             wad: &self.w_wad,
@@ -127,16 +124,6 @@ impl Canvas<'_> {
         self.fill_box(x, y, 1, height, color);
         self.fill_box(x + width - 1, y, 1, height, color);
     }
-}
-
-pub fn v_draw_patch(g: &mut impl AsCanvas, x: i32, y: i32, patch: PatchH) {
-    g.canvas().draw(x, y, patch);
-}
-pub fn draw_patch_flipped(g: &mut impl AsCanvas, x: i32, y: i32, patch: PatchH) {
-    g.canvas().draw_flipped(x, y, patch);
-}
-pub fn draw_patch_direct(g: &mut impl AsCanvas, x: i32, y: i32, patch: PatchH) {
-    v_draw_patch(g, x, y, patch);
 }
 
 /// `pixels` as a PCX file.

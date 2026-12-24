@@ -2,7 +2,7 @@
 use crate::am_map::{self, automap_responder};
 use crate::d_main::{advance_demo, page_ticker};
 use crate::error::DoomError;
-use crate::f_finale::{f_responder, f_ticker, start_finale};
+use crate::f_finale::{self, start_finale};
 use crate::game::GameState;
 use crate::i_system::{i_error, i_quit};
 use crate::i_timer::get_time;
@@ -440,7 +440,10 @@ pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
             return true;
         }
     }
-    if g.g_game.gamestate == GameStateKind::Finale && f_responder(&mut g.overlay(), ev) {
+    if g.g_game.gamestate == GameStateKind::Finale
+        && let Some(finale) = &mut g.ui.finale
+        && finale.respond(ev, g.rules.fast_monsters, &mut g.cues)
+    {
         return true;
     }
     if let Event::Mouse { dx, .. } = *ev
@@ -626,7 +629,18 @@ pub fn g_ticker(g: &mut GameState, commands: &[Ticcmd; MAXPLAYERS]) {
             }
         }
         GameStateKind::Finale => {
-            f_ticker(&mut g.overlay());
+            let request = g.ui.finale.as_mut().and_then(|finale| {
+                finale.tick(&g.world.roster, g.rules.fast_monsters, &mut g.cues)
+            });
+            match request {
+                Some(f_finale::Request::Wipe) => {
+                    g.d_main.wipegamestate = GameStateKind::ForceWipe;
+                }
+                Some(f_finale::Request::NextLevel) => {
+                    g.requests.gameaction = GameAction::Worlddone;
+                }
+                None => {}
+            }
         }
         GameStateKind::Demoscreen => {
             page_ticker(g);

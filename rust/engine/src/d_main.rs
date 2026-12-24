@@ -4,7 +4,7 @@ use crate::d_event::pop_event;
 use crate::d_iwad::{check_correct_iwad, identify_iwad_by_maps, identify_iwad_by_name};
 use crate::d_loop::{net_update, start_game_loop, try_run_tics};
 use crate::d_net::{check_net_game, connect_net_game};
-use crate::f_finale::f_drawer;
+use crate::f_finale::draw_finale;
 use crate::f_wipe::{wipe_end_screen, wipe_screen_wipe, wipe_start_screen};
 use crate::g_game::{
     begin_recording, check_demo_status, defered_play_demo, g_load_game, g_responder, init_new,
@@ -16,7 +16,6 @@ use crate::i_system::{at_exit, i_error, print_banner, print_divider, print_start
 use crate::i_timer::{get_time, i_sleep};
 use crate::i_video::{finish_update, init_graphics, set_window_title};
 use crate::m_menu::{draw_menu, menu_responder};
-use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::types::*;
 
@@ -28,7 +27,7 @@ use crate::r_main::{execute_set_view_size, r_init, render_player_view};
 use crate::s_sound::{init_music, play_cues, update_sounds};
 use crate::savegame::save_game_file;
 use crate::st_stuff::draw_status_bar;
-use crate::v_video::{Canvas, draw_mouse_speed_box, draw_patch_direct, v_draw_patch};
+use crate::v_video::{Canvas, draw_mouse_speed_box};
 use crate::w_wad::{Wad, name8};
 pub fn process_events(g: &mut GameState) {
     if g.d_main.storedemo {
@@ -95,10 +94,10 @@ pub fn d_display(g: &mut GameState) {
             }
         }
         GameStateKind::Finale => {
-            f_drawer(g);
+            draw_finale(g);
         }
         GameStateKind::Demoscreen => {
-            page_drawer(&mut g.overlay());
+            page_drawer(g);
         }
         _ => {}
     }
@@ -149,12 +148,8 @@ pub fn d_display(g: &mut GameState) {
         } else {
             g.renderer.draw.viewwindowy + 4
         };
-        draw_patch_direct(
-            g,
-            g.renderer.draw.viewwindowx + (g.renderer.draw.scaledviewwidth - 68) / 2,
-            y,
-            g.w_wad.patch("M_PAUSE"),
-        );
+        let x = g.renderer.draw.viewwindowx + (g.renderer.draw.scaledviewwidth - 68) / 2;
+        g.canvas().draw_named(x, y, "M_PAUSE");
     }
     draw_menu(g);
     net_update(g);
@@ -224,8 +219,9 @@ pub fn page_ticker(g: &mut GameState) {
         advance_demo(&mut g.d_main);
     }
 }
-pub fn page_drawer(g: &mut Overlay) {
-    v_draw_patch(g, 0, 0, g.w_wad.patch(g.d_main.pagename));
+pub fn page_drawer(g: &mut GameState) {
+    let page = g.d_main.pagename;
+    g.canvas().draw_named(0, 0, page);
 }
 pub fn advance_demo(d_main: &mut StartState) {
     d_main.advancedemo = true;
