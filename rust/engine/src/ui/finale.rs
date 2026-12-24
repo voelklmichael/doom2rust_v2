@@ -5,7 +5,6 @@ use crate::play::roster::RosterState;
 use crate::prelude::*;
 use crate::render::assets::rd_i32;
 use crate::sound::channels::Cues;
-use crate::types::*;
 use crate::ui::canvas::Canvas;
 use crate::ui::text::Font;
 use crate::wad::Patch;

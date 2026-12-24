@@ -6,9 +6,74 @@ use crate::play::specials::{
     TaggedSectors, find_highest_floor_surrounding, find_lowest_ceiling_surrounding,
     find_lowest_floor_surrounding, find_next_highest_floor,
 };
+use crate::prelude::*;
 use crate::render::assets::Assets;
 use crate::sound::channels::{SoundOrigin, start_sound};
-use crate::types::*;
+use serde::{Deserialize, Serialize};
+
+/// Which way a moving floor, ceiling, door or glowing light is going.
+#[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub enum Direction {
+    Down,
+    /// A ceiling in stasis, or a door waiting at the top.
+    #[default]
+    Still,
+    Up,
+    /// Only doors: waiting for the first time before opening.
+    InitialWait,
+}
+
+/// The surface of a sector that a mover moves.
+#[derive(Copy, Clone)]
+pub enum Plane {
+    Floor,
+    Ceiling,
+}
+
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum ResultKind {
+    Moved,
+    Crushed,
+    Pastdest,
+}
+
+#[derive(
+    Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
+)]
+pub enum FloorKind {
+    #[default]
+    LowerFloor,
+    LowerFloorToLowest,
+    TurboLower,
+    RaiseFloor,
+    RaiseFloorToNearest,
+    RaiseToTexture,
+    LowerAndChange,
+    RaiseFloor24,
+    RaiseFloor24andChange,
+    RaiseFloorCrush,
+    RaiseFloorTurbo,
+    DonutRaise,
+    RaiseFloor512,
+}
+
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum Stair {
+    Build8,
+    Turbo16,
+}
+
+#[derive(Copy, Clone, Serialize, Deserialize)]
+pub struct FloorMover {
+    pub kind: FloorKind,
+    pub crush: bool,
+    pub sector: SectorRef,
+    pub direction: Direction,
+    pub new_special: SectorSpecial,
+    pub texture: usize,
+    pub target_height: Fixed,
+    pub speed: Fixed,
+}
 
 pub const FLOOR_SPEED: Fixed = FRACUNIT;
 

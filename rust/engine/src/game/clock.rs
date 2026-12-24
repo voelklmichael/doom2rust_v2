@@ -1,6 +1,7 @@
 //! The clock of the game (C: i_timer.c).
 use crate::game::GameState;
-use crate::types::TICRATE;
+
+pub const TICRATE: i32 = 35;
 
 impl GameState {
     /// Milliseconds since the clock was read for the first time.

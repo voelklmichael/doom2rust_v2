@@ -1,5 +1,24 @@
 //! What kind of game is being played: map, skill and multiplayer settings.
-use crate::types::*;
+use serde::{Deserialize, Serialize};
+
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
+pub enum Skill {
+    Baby,
+    Easy,
+    Medium,
+    Hard,
+    Nightmare,
+}
+
+impl Skill {
+    pub const ALL: [Skill; 5] = [
+        Skill::Baby,
+        Skill::Easy,
+        Skill::Medium,
+        Skill::Hard,
+        Skill::Nightmare,
+    ];
+}
 
 pub struct GameRules {
     pub skill: Skill,

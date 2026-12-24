@@ -1,6 +1,6 @@
 //! What is shown while no game is played: pictures and demos in turn (C: d_main.c).
 use crate::game::GameState;
-use crate::types::*;
+use crate::prelude::*;
 
 pub struct Title {
     /// The next part starts before the next tic.

@@ -3,8 +3,35 @@ use crate::play::floors::think_move_plane;
 use crate::play::level::{Level, Sector};
 use crate::play::sim::Sim;
 use crate::play::specials::{TaggedSectors, find_highest_ceiling_surrounding};
+use crate::prelude::*;
 use crate::sound::channels::{SoundOrigin, start_sound};
-use crate::types::*;
+use serde::{Deserialize, Serialize};
+
+#[derive(
+    Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
+)]
+pub enum CeilingKind {
+    #[default]
+    LowerToFloor,
+    RaiseToHighest,
+    LowerAndCrush,
+    CrushAndRaise,
+    FastCrushAndRaise,
+    SilentCrushAndRaise,
+}
+
+#[derive(Copy, Clone, Serialize, Deserialize)]
+pub struct Ceiling {
+    pub kind: CeilingKind,
+    pub sector: SectorRef,
+    pub bottom_height: Fixed,
+    pub top_height: Fixed,
+    pub speed: Fixed,
+    pub crush: bool,
+    pub direction: Direction,
+    pub tag: i32,
+    pub old_direction: Direction,
+}
 
 const CEIL_SPEED: Fixed = FRACUNIT;
 /// How far above the floor a crusher turns round.

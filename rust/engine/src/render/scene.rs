@@ -3,6 +3,7 @@ use crate::game::GameState;
 use crate::play::level::Level;
 use crate::play::roster::RosterState;
 use crate::play::thinkers::Thinkers;
+use crate::prelude::Fixed;
 use crate::prelude::*;
 use crate::render::assets::Assets;
 use crate::render::bsp::SolidColumns;
@@ -11,7 +12,6 @@ use crate::render::planes::Planes;
 use crate::render::things::Vissprite;
 use crate::render::view::{ViewSize, ViewWindow, Viewpoint};
 use crate::render::walls::Walls;
-use crate::types::Fixed;
 use crate::wad::Lump;
 
 /// What drawing the 3D view works on. Things, players and game data can only be read.

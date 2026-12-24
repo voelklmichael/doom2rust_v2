@@ -1,7 +1,8 @@
 //! What the status bar is made of: numbers and icons on a background (C: st_lib.c).
 use crate::prelude::*;
-use crate::types::*;
 use crate::ui::canvas::Canvas;
+use crate::ui::status_bar::ST_HEIGHT;
+use crate::ui::status_bar::ST_Y;
 use crate::wad::{Patch, Wad};
 
 /// The empty status bar, to erase numbers and icons with.

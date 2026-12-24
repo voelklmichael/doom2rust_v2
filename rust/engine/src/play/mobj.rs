@@ -3,15 +3,102 @@ use crate::error::DoomError;
 use crate::game::GameState;
 use crate::game::random::{play_random, random_difference};
 use crate::play::blockmap::aprox_distance;
+use crate::play::info::MobjInfo;
+use crate::play::level::MapThing;
 use crate::play::monsters::Heading;
 use crate::play::movement::{aim_line_attack, check_position, slide_move, try_move};
+use crate::play::player::VIEWHEIGHT;
 use crate::play::sim::{AsSim, Sim};
 use crate::play::weapons::setup_psprites;
 use crate::prelude::*;
 use crate::render::view::point_to_angle2;
 use crate::sound::channels::{SoundOrigin, start_sound};
-use crate::types::*;
 use crate::ui;
+use serde::{Deserialize, Serialize};
+
+#[derive(Copy, Clone, Default, Serialize, Deserialize)]
+pub struct Mobj {
+    /// Set by `remove_mobj`; `run_thinkers` takes it out of the thinker list.
+    #[serde(skip)]
+    pub removed: bool,
+    pub x: Fixed,
+    pub y: Fixed,
+    pub z: Fixed,
+    #[serde(skip)]
+    pub snext: Option<MobjRef>,
+    #[serde(skip)]
+    pub sprev: Option<MobjRef>,
+    pub angle: Angle,
+    pub sprite: SpriteNum,
+    pub frame: i32,
+    #[serde(skip)]
+    pub bnext: Option<MobjRef>,
+    #[serde(skip)]
+    pub bprev: Option<MobjRef>,
+    #[serde(skip)]
+    pub subsector: SubsectorRef,
+    pub floor_z: Fixed,
+    pub ceiling_z: Fixed,
+    pub radius: Fixed,
+    pub height: Fixed,
+    pub mom_x: Fixed,
+    pub mom_y: Fixed,
+    pub mom_z: Fixed,
+    pub kind: MobjKind,
+    pub tics: i32,
+    /// None once the mobj is removed.
+    pub state: Option<StateId>,
+    pub flags: MobjFlags,
+    pub health: i32,
+    /// Where a monster walks, if it does.
+    pub move_dir: Option<Heading>,
+    pub move_count: i32,
+    #[serde(skip)]
+    pub target: Option<MobjRef>,
+    pub reaction_time: i32,
+    pub threshold: i32,
+    /// Whose body this is.
+    pub player: Option<PlayerRef>,
+    pub last_look: usize,
+    pub spawn_point: MapThing,
+    #[serde(skip)]
+    pub tracer: Option<MobjRef>,
+}
+
+bitflags::bitflags! {
+    /// What a thing is and does.
+    #[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+    pub struct MobjFlags: i32 {
+        const SPECIAL = 1;
+        const SOLID = 2;
+        const SHOOTABLE = 4;
+        const NOSECTOR = 8;
+        const NOBLOCKMAP = 16;
+        const AMBUSH = 32;
+        const JUSTHIT = 64;
+        const JUSTATTACKED = 128;
+        const SPAWNCEILING = 256;
+        const NOGRAVITY = 512;
+        const DROPOFF = 1024;
+        const PICKUP = 2048;
+        const NOCLIP = 4096;
+        const FLOAT = 16384;
+        const TELEPORT = 32768;
+        const MISSILE = 65536;
+        const DROPPED = 131072;
+        const SHADOW = 262144;
+        const NOBLOOD = 524288;
+        const CORPSE = 1048576;
+        const INFLOAT = 2097152;
+        const COUNTKILL = 4194304;
+        const COUNTITEM = 8388608;
+        const SKULLFLY = 16777216;
+        const NOTDMATCH = 33554432;
+        const TRANSLATION = 201326592;
+    }
+}
+
+pub const MF_TRANSSHIFT: i32 = 26;
 
 const GRAVITY: Fixed = FRACUNIT;
 /// The fastest that something moves in one tic, on either axis.

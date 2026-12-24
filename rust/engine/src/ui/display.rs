@@ -4,7 +4,6 @@ use crate::game::main_loop::net_update;
 use crate::prelude::*;
 use crate::render::draw::{draw_view_border, fill_back_screen};
 use crate::render::view::render_player_view;
-use crate::types::*;
 use crate::ui::canvas::Canvas;
 use crate::ui::finale::draw_finale;
 use crate::ui::hud::erase_hud;

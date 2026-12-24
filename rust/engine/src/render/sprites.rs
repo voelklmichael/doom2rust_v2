@@ -1,7 +1,7 @@
 //! The pictures of the things: which lump shows a sprite in a frame, seen from a direction.
 use crate::error::DoomError;
+use crate::prelude::SpriteNum;
 use crate::prelude::*;
-use crate::types::SpriteNum;
 use crate::wad::{Wad, name8};
 use core::ops::Range;
 

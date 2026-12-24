@@ -1,276 +1,258 @@
-//! Player movement, view bobbing and per-tic player thinking (C: p_user.c).
-use crate::math::tables::FINESINE;
-use crate::play::mobj::set_mobj_state;
-use crate::play::movement::use_lines;
-use crate::play::sim::Sim;
-use crate::play::specials::player_in_special_sector;
-use crate::play::weapons::move_psprites;
-use crate::play::world::World;
+//! What a player is, has and carries.
+use crate::prelude::*;
 use crate::render::draw::Light;
-use crate::render::view::point_to_angle2;
-use crate::types::*;
+use alloc::borrow::Cow;
+use serde::{Deserialize, Serialize};
 
-const BT_WEAPONMASK: u8 = 56;
-/// The colormap that shows everything in inverted gray.
-const MAXBOB: Fixed = Fixed::from_int(16);
-const ANG5: Angle = Angle(ANG90.0 / 18);
-/// How close the eyes get to the ceiling.
-const CEILING_DISTANCE: Fixed = Fixed::from_int(4);
-/// The height of the eyes of a dead player.
-const DEAD_VIEWHEIGHT: Fixed = Fixed::from_int(6);
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
+pub enum WeaponType {
+    Fist,
+    Pistol,
+    Shotgun,
+    Chaingun,
+    Missile,
+    Plasma,
+    Bfg,
+    Chainsaw,
+    Supershotgun,
+}
+
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum PowerType {
+    Invulnerability,
+    Strength,
+    Invisibility,
+    Ironfeet,
+    Allmap,
+    Infrared,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+pub struct Player {
+    /// The player's body, none until it is spawned. See `mobj`.
+    #[serde(skip)]
+    pub mo: Option<MobjRef>,
+    pub player_state: PlayerState,
+    pub cmd: Ticcmd,
+    pub view_z: Fixed,
+    pub view_height: Fixed,
+    pub view_height_change: Fixed,
+    pub bob: Fixed,
+    pub health: i32,
+    pub armor_points: i32,
+    /// None without armor.
+    pub armor: Option<Armor>,
+    pub powers: [i32; 6],
+    pub cards: [bool; 6],
+    pub backpack: bool,
+    pub frags: [i32; 4],
+    pub ready_weapon: WeaponType,
+    /// The weapon the player changes to.
+    pub pending_weapon: Option<WeaponType>,
+    pub owned_weapons: [bool; 9],
+    pub ammo: [i32; 4],
+    pub max_ammo: [i32; 4],
+    pub attack_down: bool,
+    pub use_down: bool,
+    pub cheats: CheatFlags,
+    pub refire: i32,
+    pub kill_count: i32,
+    pub item_count: i32,
+    pub secret_count: i32,
+    #[serde(skip)]
+    pub message: Option<Cow<'static, str>>,
+    pub damage_count: i32,
+    pub bonus_count: i32,
+    /// Who did the last damage. It may be of an earlier level.
+    #[serde(skip)]
+    pub attacker: Option<MobjRef>,
+    pub extra_light: i32,
+    /// The light in which the player sees everything, because of a power.
+    pub fixed_light: Option<Light>,
+    pub sprites: [PlayerSprite; 2],
+    pub did_secret: bool,
+}
 
 impl Player {
-    /// Moves the eyes up or down to their normal height, after a step or a fall.
-    fn settle_view(&mut self) {
-        self.view_height += self.view_height_change;
-        if self.view_height > VIEWHEIGHT {
-            self.view_height = VIEWHEIGHT;
-            self.view_height_change = Fixed(0);
-        }
-        if self.view_height < VIEWHEIGHT / 2 {
-            self.view_height = VIEWHEIGHT / 2;
-            if self.view_height_change <= Fixed(0) {
-                self.view_height_change = Fixed(1);
-            }
-        }
-        if self.view_height_change != Fixed(0) {
-            self.view_height_change += FRACUNIT / 4;
-            if self.view_height_change == Fixed(0) {
-                self.view_height_change = Fixed(1);
-            }
-        }
+    /// The player's body. Only for a player in the level.
+    pub fn mobj(&self) -> MobjRef {
+        self.mo.expect("the player is not in the level")
     }
-    /// Whether the effect of a power is visible: it blinks before it ends.
-    pub fn shows_power(&self, power: PowerType) -> bool {
-        let tics = self.powers[power];
-        tics > 4 * 32 || tics & 8 != 0
-    }
-    /// The light in which the player sees everything because of a power, if one has this effect.
-    fn power_light(&self) -> Option<Light> {
-        let (power, light) = if self.powers[PowerType::Invulnerability] != 0 {
-            (PowerType::Invulnerability, Light::INVERSE)
-        } else {
-            (PowerType::Infrared, Light::NEARLY_FULL)
+    /// Has the player the card or the skull of this colour?
+    pub fn has_key(&self, key: KeyColor) -> bool {
+        let (card, skull) = match key {
+            KeyColor::Blue => (Card::Bluecard, Card::Blueskull),
+            KeyColor::Yellow => (Card::Yellowcard, Card::Yellowskull),
+            KeyColor::Red => (Card::Redcard, Card::Redskull),
         };
-        self.shows_power(power).then_some(light)
+        self.cards[card] || self.cards[skull]
     }
-    /// The weapon of a number key, which may stand for two weapons.
-    fn weapon_for_number(&self, number: u8, gamemode: GameMode) -> WeaponType {
-        let owns = |weapon| self.owned_weapons[weapon];
-        match number {
-            0 => {
-                // with the saw in hand and berserk, the key changes to the fist
-                let wants_fist = self.ready_weapon == WeaponType::Chainsaw
-                    && self.powers[PowerType::Strength] != 0;
-                if owns(WeaponType::Chainsaw) && !wants_fist {
-                    WeaponType::Chainsaw
-                } else {
-                    WeaponType::Fist
-                }
+    pub const fn zeroed() -> Self {
+        Player {
+            mo: None,
+            player_state: PlayerState::Live,
+            cmd: Ticcmd {
+                forward_move: 0,
+                side_move: 0,
+                angle_turn: 0,
+                chat_char: 0,
+                buttons: 0,
+                consistency: 0,
+            },
+            view_z: Fixed(0),
+            view_height: Fixed(0),
+            view_height_change: Fixed(0),
+            bob: Fixed(0),
+            health: 0,
+            armor_points: 0,
+            armor: None,
+            powers: [0; 6],
+            cards: [false; 6],
+            backpack: false,
+            frags: [0; 4],
+            ready_weapon: WeaponType::Fist,
+            pending_weapon: Some(WeaponType::Fist),
+            owned_weapons: [false; 9],
+            ammo: [0; 4],
+            max_ammo: [0; 4],
+            attack_down: false,
+            use_down: false,
+            cheats: CheatFlags::empty(),
+            refire: 0,
+            kill_count: 0,
+            item_count: 0,
+            secret_count: 0,
+            message: None,
+            damage_count: 0,
+            bonus_count: 0,
+            attacker: None,
+            extra_light: 0,
+            fixed_light: None,
+            sprites: [PlayerSprite {
+                state: None,
+                tics: 0,
+                sx: Fixed(0),
+                sy: Fixed(0),
+            }; 2],
+            did_secret: false,
+        }
+    }
+}
+
+#[derive(Copy, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Armor {
+    Green = 1,
+    Blue = 2,
+}
+
+impl Armor {
+    /// How much there is of it when it is new.
+    pub fn points(self) -> i32 {
+        match self {
+            Armor::Green => 100,
+            Armor::Blue => 200,
+        }
+    }
+}
+
+/// What is drawn in front of the view: the weapon, and the flash when it fires.
+#[derive(Copy, Clone)]
+pub enum PlayerSpriteSlot {
+    Weapon,
+    Flash,
+}
+
+#[derive(Copy, Clone, Serialize, Deserialize)]
+pub struct PlayerSprite {
+    /// None while nothing is shown.
+    pub state: Option<StateId>,
+    pub tics: i32,
+    pub sx: Fixed,
+    pub sy: Fixed,
+}
+
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
+pub enum PlayerState {
+    Live,
+    Dead,
+    Reborn,
+}
+
+bitflags::bitflags! {
+    /// A player's cheats.
+    #[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+    pub struct CheatFlags: i32 {
+        const NOCLIP = 1;
+        const GODMODE = 2;
+        const NOMOMENTUM = 4;
+    }
+}
+
+pub const MAXPLAYERS: usize = 4;
+
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum AmmoType {
+    Clip,
+    Shell,
+    Cell,
+    Misl,
+}
+
+impl AmmoType {
+    pub const ALL: [AmmoType; 4] = [
+        AmmoType::Clip,
+        AmmoType::Shell,
+        AmmoType::Cell,
+        AmmoType::Misl,
+    ];
+}
+
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum Card {
+    Bluecard,
+    Yellowcard,
+    Redcard,
+    Blueskull,
+    Yellowskull,
+    Redskull,
+}
+
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+pub enum KeyColor {
+    Blue,
+    Yellow,
+    Red,
+}
+
+pub const VIEWHEIGHT: Fixed = Fixed::from_int(41);
+
+/// Lets the arrays with one slot per variant be indexed by the enum itself.
+macro_rules! index_by_enum {
+    ($e:ident, $len:literal) => {
+        impl<T> core::ops::Index<$e> for [T; $len] {
+            type Output = T;
+            fn index(&self, i: $e) -> &T {
+                &self[i as usize]
             }
-            1 => WeaponType::Pistol,
-            2 if gamemode == GameMode::Commercial
-                && owns(WeaponType::Supershotgun)
-                && self.ready_weapon != WeaponType::Supershotgun =>
-            {
-                WeaponType::Supershotgun
+        }
+        impl<T> core::ops::IndexMut<$e> for [T; $len] {
+            fn index_mut(&mut self, i: $e) -> &mut T {
+                &mut self[i as usize]
             }
-            2 => WeaponType::Shotgun,
-            3 => WeaponType::Chaingun,
-            4 => WeaponType::Missile,
-            5 => WeaponType::Plasma,
-            6 => WeaponType::Bfg,
-            _ => WeaponType::Chainsaw,
         }
-    }
-    fn change_weapon(&mut self, number: u8, gamemode: GameMode) {
-        let weapon = self.weapon_for_number(number, gamemode);
-        let is_missing = gamemode == GameMode::Shareware
-            && matches!(weapon, WeaponType::Plasma | WeaponType::Bfg);
-        if self.owned_weapons[weapon] && weapon != self.ready_weapon && !is_missing {
-            self.pending_weapon = Some(weapon);
-        }
-    }
+    };
 }
 
-/// Finds the height of the eyes, which bob while the player walks.
-fn calc_height(world: &mut World, player: PlayerRef) {
-    let Mobj {
-        z,
-        ceiling_z,
-        mom_x,
-        mom_y,
-        ..
-    } = *world.player_mobj(player);
-    let on_ground = world.user.on_ground;
-    let angle = ((FINEANGLES / 20 * world.thinkers.level_time) & FINEMASK) as usize;
-    let p = &mut world[player];
-    p.bob = (mom_x * mom_x + mom_y * mom_y).sar(2).min(MAXBOB);
-    if p.cheats.intersects(CheatFlags::NOMOMENTUM) || !on_ground {
-        // vanilla bug, kept: the ceiling does not limit the view here
-        p.view_z = z + p.view_height;
-        return;
-    }
-    if p.player_state == PlayerState::Live {
-        p.settle_view();
-    }
-    let bob = p.bob / 2 * FINESINE[angle];
-    p.view_z = (z + p.view_height + bob).min(ceiling_z - CEILING_DISTANCE);
-}
-fn is_on_ground(world: &World, player: PlayerRef) -> bool {
-    let body = world.player_mobj(player);
-    body.z <= body.floor_z
-}
-/// Turns and pushes the player as their command says.
-fn move_player(g: &mut Sim, player: PlayerRef) {
-    /// The speed for one step of a command's movement.
-    const STEP: i32 = 2048;
-    let on_ground = is_on_ground(g.world, player);
-    g.world.user.on_ground = on_ground;
-    let Ticcmd {
-        forward_move,
-        side_move,
-        angle_turn,
-        ..
-    } = g.world[player].cmd;
-    let mo = g.world[player].mobj();
-    let body = &mut g.world[mo];
-    body.angle = body.angle + Angle(((angle_turn as i32) << 16) as u32);
-    if on_ground {
-        if forward_move != 0 {
-            body.push(body.angle, Fixed(forward_move as i32 * STEP));
-        }
-        if side_move != 0 {
-            body.push(body.angle - ANG90, Fixed(side_move as i32 * STEP));
-        }
-    }
-    if (forward_move != 0 || side_move != 0) && body.state == Some(StateId::Play) {
-        set_mobj_state(g, mo, Some(StateId::PlayRun1));
-    }
-}
-/// A dead player falls down, looks at the killer, and waits for the use key.
-fn death_think(g: &mut Sim, player: PlayerRef) {
-    move_psprites(g, player);
-    let p = &mut g.world[player];
-    p.view_height = (p.view_height - FRACUNIT).max(DEAD_VIEWHEIGHT);
-    p.view_height_change = Fixed(0);
-    g.world.user.on_ground = is_on_ground(g.world, player);
-    calc_height(g.world, player);
+index_by_enum!(WeaponType, 9);
 
-    let p = &g.world[player];
-    let (mo, attacker) = (p.mobj(), p.attacker);
-    let killer = g.world.thinkers.get(attacker.filter(|&other| other != mo));
-    let mut fades = true;
-    if let Some(killer) = killer {
-        let body = &g.world[mo];
-        let exact = point_to_angle2(body.x, body.y, killer.x, killer.y);
-        let delta = exact - body.angle;
-        fades = delta < ANG5 || delta > -ANG5;
-        let angle = if fades {
-            exact
-        } else if delta < ANG180 {
-            body.angle + ANG5
-        } else {
-            body.angle - ANG5
-        };
-        g.world[mo].angle = angle;
-    }
-    let p = &mut g.world[player];
-    if fades && p.damage_count != 0 {
-        // the red fades once the killer is in view
-        p.damage_count -= 1;
-    }
-    if p.cmd.buttons & BT_USE != 0 {
-        p.player_state = PlayerState::Reborn;
-    }
-}
+index_by_enum!(PowerType, 6);
 
-/// Runs a player for one tic.
-pub fn player_think(g: &mut Sim, player: PlayerRef) {
-    let mo = g.world[player].mobj();
-    let noclip = g.world[player].cheats.intersects(CheatFlags::NOCLIP);
-    let body = &mut g.world[mo];
-    body.flags.set(MobjFlags::NOCLIP, noclip);
-    if body.has(MobjFlags::JUSTATTACKED) {
-        // the chainsaw pulls the player forward
-        body.flags.remove(MobjFlags::JUSTATTACKED);
-        let cmd = &mut g.world[player].cmd;
-        cmd.angle_turn = 0;
-        cmd.forward_move = 100;
-        cmd.side_move = 0;
-    }
-    if g.world[player].player_state == PlayerState::Dead {
-        death_think(g, player);
-        return;
-    }
-    let body = &mut g.world[mo];
-    if body.reaction_time != 0 {
-        // just teleported
-        body.reaction_time -= 1;
-    } else {
-        move_player(g, player);
-    }
-    calc_height(g.world, player);
-    let sector = g.world.level.sector_at(g.world[mo].subsector);
-    if sector.special != SectorSpecial::NONE {
-        player_in_special_sector(g, player);
-    }
+index_by_enum!(Card, 6);
 
-    let gamemode = g.edition.mode;
-    let p = &mut g.world[player];
-    if p.cmd.buttons & BT_SPECIAL != 0 {
-        p.cmd.buttons = 0;
-    }
-    let buttons = p.cmd.buttons;
-    if buttons & BT_CHANGE != 0 {
-        p.change_weapon((buttons & BT_WEAPONMASK) >> BT_WEAPONSHIFT, gamemode);
-    }
-    if buttons & BT_USE == 0 {
-        p.use_down = false;
-    } else if !p.use_down {
-        use_lines(g, player);
-        g.world[player].use_down = true;
-    }
-    move_psprites(g, player);
-    count_down(g.world, player);
-}
-/// Counts the tics of powers and of screen flashes.
-fn count_down(world: &mut World, player: PlayerRef) {
-    let p = &mut world[player];
-    let had_shadow = p.powers[PowerType::Invisibility] != 0;
-    if p.powers[PowerType::Strength] != 0 {
-        // this one stays; it counts up since the red of the screen fades with time
-        p.powers[PowerType::Strength] += 1;
-    }
-    for power in [
-        PowerType::Invulnerability,
-        PowerType::Invisibility,
-        PowerType::Infrared,
-        PowerType::Ironfeet,
-    ] {
-        if p.powers[power] != 0 {
-            p.powers[power] -= 1;
-        }
-    }
-    if p.damage_count != 0 {
-        p.damage_count -= 1;
-    }
-    if p.bonus_count != 0 {
-        p.bonus_count -= 1;
-    }
-    p.fixed_light = p.power_light();
-    if had_shadow && p.powers[PowerType::Invisibility] == 0 {
-        let mo = p.mobj();
-        world[mo].flags.remove(MobjFlags::SHADOW);
-    }
-}
+index_by_enum!(AmmoType, 4);
 
-pub struct UserMovement {
-    /// Whether the player who moved last stands on the ground.
-    pub on_ground: bool,
-}
-impl UserMovement {
-    pub const fn new() -> Self {
-        Self { on_ground: false }
-    }
-}
+index_by_enum!(PlayerSpriteSlot, 2);
+
+pub const AMMO_COUNT: usize = 4;
+pub const WEAPON_COUNT: usize = 9;
+pub const CARD_COUNT: usize = 6;

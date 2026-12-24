@@ -3,8 +3,10 @@ use crate::game::GameState;
 use crate::game::exit::fail;
 use crate::prelude::*;
 use crate::render::assets::rd_i32;
-use crate::types::*;
 use crate::wad::{Patch, Wad};
+
+pub const SCREENWIDTH: i32 = 320;
+pub const SCREENHEIGHT: i32 = 200;
 
 /// A buffer as wide as the screen, and the WAD with the patches to draw on it.
 pub struct Canvas<'a> {

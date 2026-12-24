@@ -1,10 +1,13 @@
 //! Movement clipping, collision, line attacks and radius damage (C: p_map.c).
 use crate::game::random::{play_random, random_difference};
+use crate::play::blockmap::Intercept;
+use crate::play::blockmap::InterceptTarget;
 use crate::play::blockmap::{
     LineOpening, PathTargets, aprox_distance, block_lines_iterator, block_things_iterator,
     path_traverse,
 };
 use crate::play::interaction::{damage_mobj, touch_special_thing};
+use crate::play::level::Slope;
 use crate::play::level::{Level, Sector};
 use crate::play::mobj::{remove_mobj, set_mobj_state, spawn_blood, spawn_mobj, spawn_puff};
 use crate::play::sight::check_sight;
@@ -15,7 +18,9 @@ use crate::play::world::World;
 use crate::prelude::*;
 use crate::render::view::point_to_angle2;
 use crate::sound::channels::{SoundOrigin, start_sound};
-use crate::types::*;
+
+pub const MELEERANGE: Fixed = Fixed::from_int(64);
+pub const MISSILERANGE: Fixed = Fixed::from_int(32 * 64);
 
 /// The largest radius of a thing. Things in a neighbouring block may reach this far.
 pub const MAXRADIUS: Fixed = Fixed::from_int(32);

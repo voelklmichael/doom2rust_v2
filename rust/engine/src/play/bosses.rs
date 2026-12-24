@@ -11,7 +11,6 @@ use crate::play::sim::Sim;
 use crate::play::thinkers::Thinkers;
 use crate::prelude::*;
 use crate::sound::channels::{SoundOrigin, mobj_sound, start_sound};
-use crate::types::*;
 
 /// Whether another thing of the kind of `mo` is still alive.
 fn others_alive(thinkers: &Thinkers, mo: MobjRef) -> bool {

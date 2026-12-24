@@ -3,7 +3,6 @@ use crate::prelude::*;
 use crate::render::draw::{Light, Span};
 use crate::render::scene::Scene;
 use crate::render::walls::Walls;
-use crate::types::*;
 
 /// The rows of a plane that are seen in a column, from `top` to `bottom`.
 #[derive(Clone, Copy)]

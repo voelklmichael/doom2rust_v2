@@ -7,7 +7,6 @@ use crate::game::main_loop::{TicCommands, start_net_game};
 use crate::game::startup::StartOptions;
 use crate::prelude::*;
 use crate::sha1::Sha1Digest;
-use crate::types::*;
 use crate::ui::title::change_part;
 
 /// What a player tells a server when joining.

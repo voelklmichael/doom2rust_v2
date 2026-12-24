@@ -1,6 +1,5 @@
 //! What the simulation asks the game flow to do after the current tic.
 use crate::prelude::*;
-use crate::types::*;
 
 /// Something that happens before the next tic.
 pub enum GameAction {

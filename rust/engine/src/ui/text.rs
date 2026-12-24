@@ -2,7 +2,6 @@
 use crate::prelude::*;
 use crate::render::draw::Border;
 use crate::render::view::ViewWindow;
-use crate::types::*;
 use crate::ui::canvas::Canvas;
 use crate::wad::{Patch, Wad};
 

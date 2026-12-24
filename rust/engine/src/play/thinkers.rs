@@ -3,16 +3,18 @@ use crate::game::GameState;
 use crate::play::ceilings::think_move_ceiling;
 use crate::play::doors::think_vertical_door;
 use crate::play::floors::think_move_floor;
+use crate::play::lights::Fireflicker;
+use crate::play::lights::Glow;
+use crate::play::lights::LightFlash;
 use crate::play::lights::{think_fire_flicker, think_glow, think_light_flash, think_strobe_flash};
 use crate::play::mobj::mobj_thinker;
 use crate::play::mobj::respawn_specials;
 use crate::play::platforms::think_plat_raise;
-use crate::play::player::player_think;
+use crate::play::player_think::player_think;
 use crate::play::sim::AsSim;
 use crate::play::sim::Sim;
 use crate::play::specials::update_specials;
 use crate::prelude::*;
-use crate::types::*;
 use core::num::NonZeroU32;
 
 /// Handle of a mobj in `Thinkers`: 1 + (generation << 24 | index). Indices are never reused within

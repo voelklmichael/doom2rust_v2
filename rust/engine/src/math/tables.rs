@@ -1,5 +1,5 @@
 //! Sine/tangent/arctangent lookup tables (C: tables.c).
-use crate::types::*;
+use crate::prelude::*;
 pub fn slope_div(num: u32, den: u32) -> i32 {
     if den < 512_u32 {
         SLOPERANGE

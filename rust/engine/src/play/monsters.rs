@@ -7,9 +7,9 @@ use crate::play::movement::try_move;
 use crate::play::sight::check_sight;
 use crate::play::sim::Sim;
 use crate::play::switches::use_special_line;
+use crate::prelude::*;
 use crate::render::view::point_to_angle2;
 use crate::sound::channels::{SoundOrigin, mobj_sound, start_sound};
-use crate::types::*;
 use serde::{Deserialize, Serialize};
 
 /// How far apart two things are when a monster does not care about the difference.

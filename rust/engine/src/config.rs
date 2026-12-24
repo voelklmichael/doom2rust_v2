@@ -2,7 +2,7 @@
 //!
 //! The engine never touches the command line or looks for files: the frontend builds a
 //! `Config` (see `doom-cli` for a command line parser) and passes the WAD bytes in.
-use crate::types::*;
+use crate::prelude::*;
 use alloc::string::String;
 use alloc::vec::Vec;
 

@@ -6,7 +6,6 @@ use crate::render::bsp::Front;
 use crate::render::draw::{Column, ColumnStyle, Light};
 use crate::render::scene::{Renderer, Scene};
 use crate::render::view::ViewWindow;
-use crate::types::*;
 
 /// Vanilla draws no more walls than this in a frame.
 const MAX_DRAWSEGS: usize = 256;

@@ -1,12 +1,39 @@
 //! Door thinkers and door specials (C: p_doors.c).
 use crate::play::floors::think_move_plane;
 use crate::play::level::Level;
+use crate::play::player::KeyColor;
 use crate::play::sim::Sim;
 use crate::play::specials::{TaggedSectors, find_lowest_ceiling_surrounding};
 use crate::play::thinkers::{Sched, Thinker};
 use crate::prelude::*;
 use crate::sound::channels::{SoundOrigin, start_sound};
-use crate::types::*;
+use serde::{Deserialize, Serialize};
+
+#[derive(
+    Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
+)]
+pub enum DoorKind {
+    #[default]
+    Normal,
+    Close30thenOpen,
+    Close,
+    Open,
+    RaiseIn5mins,
+    BlazeRaise,
+    BlazeOpen,
+    BlazeClose,
+}
+
+#[derive(Copy, Clone, Serialize, Deserialize)]
+pub struct Door {
+    pub kind: DoorKind,
+    pub sector: SectorRef,
+    pub top_height: Fixed,
+    pub speed: Fixed,
+    pub direction: Direction,
+    pub top_wait: i32,
+    pub countdown: i32,
+}
 
 const DOOR_SPEED: Fixed = Fixed(FRACUNIT.0 * 2);
 const BLAZE_SPEED: Fixed = Fixed(DOOR_SPEED.0 * 4);

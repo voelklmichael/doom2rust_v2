@@ -1,5 +1,5 @@
 //! Weapon info table: ammo type and state indices per weapon (C: d_items.c).
-use crate::types::*;
+use crate::prelude::*;
 
 static WEAPONINFO: [Weaponinfo; 9] = [
     Weaponinfo {
