@@ -4,7 +4,7 @@ use crate::i_system::i_error;
 use crate::prelude::*;
 use crate::r_data::rd_i32;
 use crate::types::*;
-use crate::w_wad::{PatchH, Wad};
+use crate::w_wad::{Patch, Wad};
 
 /// A buffer as wide as the screen, and the WAD with the patches to draw on it.
 pub struct Canvas<'a> {
@@ -62,7 +62,7 @@ impl Canvas<'_> {
     }
 
     /// Draws `patch` with its origin at (`x`, `y`).
-    pub fn draw(&mut self, x: i32, y: i32, patch: PatchH) {
+    pub fn draw(&mut self, x: i32, y: i32, patch: Patch) {
         self.draw_patch(x, y, patch, false);
     }
 
@@ -72,14 +72,11 @@ impl Canvas<'_> {
     }
 
     /// Draws `patch` mirrored.
-    pub fn draw_flipped(&mut self, x: i32, y: i32, patch: PatchH) {
+    pub fn draw_flipped(&mut self, x: i32, y: i32, patch: Patch) {
         self.draw_patch(x, y, patch, true);
     }
 
-    fn draw_patch(&mut self, x: i32, y: i32, patch: PatchH, flipped: bool) {
-        if patch == PatchH::NONE {
-            return;
-        }
+    fn draw_patch(&mut self, x: i32, y: i32, patch: Patch, flipped: bool) {
         let (width, height) = (self.wad.patch_width(patch), self.wad.patch_height(patch));
         let left = x - self.wad.patch_leftoffset(patch);
         let top = y - self.wad.patch_topoffset(patch);
@@ -87,7 +84,7 @@ impl Canvas<'_> {
             on_screen((left, top), (width, height)),
             "Bad V_DrawPatch x={left} y={top} patch.width={width} patch.height={height}"
         );
-        let data = &self.wad.lumps[patch.0].data;
+        let data = self.wad.patch_data(patch);
         for column in 0..width {
             let source = if flipped { width - 1 - column } else { column };
             let mut post = rd_i32(data, 8 + 4 * source as usize) as usize;
@@ -144,7 +141,7 @@ pub fn save_screen_shot(g: &mut GameState) {
     let Some(name) = name else {
         i_error(g, "V_ScreenShot: Couldn't create a PCX");
     };
-    let palette = g.w_wad.lump_data(g.w_wad.get_num_for_name("PLAYPAL"));
+    let palette = g.w_wad.data_of("PLAYPAL");
     let file = pcx_file(&g.i_video.video, palette);
     g.host.write_file(&name, &file);
 }

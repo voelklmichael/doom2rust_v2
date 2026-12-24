@@ -8,7 +8,7 @@ use crate::rules::GameRules;
 use crate::st_lib::{Background, Digits, Icon};
 use crate::types::*;
 use crate::v_video::Canvas;
-use crate::w_wad::{PatchH, Wad};
+use crate::w_wad::{Patch, Wad};
 use crate::world::World;
 
 /// Where the parts of the status bar are. The numbers end there.
@@ -33,18 +33,18 @@ const AMMO_TABLE_X: i32 = 288;
 const MAX_AMMO_X: i32 = 314;
 
 struct Pictures {
-    background: PatchH,
+    background: Patch,
     /// Behind the face in net games, in the color of the player.
-    face_background: PatchH,
-    arms_background: PatchH,
+    face_background: Patch,
+    arms_background: Patch,
     large_digits: Digits,
     small_digits: Digits,
-    percent: PatchH,
-    keys: [PatchH; 6],
+    percent: Patch,
+    keys: [Patch; 6],
     /// The numbers of the weapons 2 to 7: gray, and yellow for the ones the player has.
-    arms: [[PatchH; 2]; 6],
+    arms: [[Patch; 2]; 6],
     /// See [`Expression`].
-    faces: Vec<PatchH>,
+    faces: Vec<Patch>,
 }
 impl Pictures {
     fn load(wad: &Wad, player: usize) -> Self {
@@ -378,7 +378,7 @@ impl StatusBar {
         let palette = palette_for(player, edition.version == GameVersion::Chex);
         if self.palette != Some(palette) {
             self.palette = Some(palette);
-            let palettes = wad.lump_data(wad.get_num_for_name("PLAYPAL"));
+            let palettes = wad.data_of("PLAYPAL");
             video.set_palette(&palettes[palette * 768..][..768]);
         }
     }

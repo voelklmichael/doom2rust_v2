@@ -94,7 +94,7 @@ impl Edition {
     /// Works out the edition from the IWAD, as long as no other WAD is added to it, and from what the
     /// configuration asks for.
     pub fn identify(iwad: &Wad, config: &Config) -> Result<Self, DoomError> {
-        let has = |lump| iwad.check_num_for_name(lump).is_some();
+        let has = |lump| iwad.has(lump);
         if let Some((_, game)) = OTHER_GAMES.into_iter().find(|&(lump, _)| has(lump)) {
             return Err(DoomError::OtherGame(game));
         }
@@ -136,7 +136,7 @@ impl Edition {
 
     /// Takes in what depends on all WADs.
     pub fn look_at_wads(&mut self, wad: &Wad) {
-        let has = |lump| wad.check_num_for_name(lump).is_some();
+        let has = |lump| wad.has(lump);
         self.is_store_demo = self.mode == GameMode::Commercial && !has("map01");
         self.title = match (self.mission.base(), self.mode) {
             (GameMission::Doom, _) if has("FREEDOOM") => "Freedoom: Phase 1",
@@ -153,7 +153,7 @@ impl Edition {
 
     /// Checks that this IWAD may be used with other WADs.
     pub fn check_modified(&self, wad: &Wad) -> Result<(), DoomError> {
-        let is_missing = |lump: &&str| wad.check_num_for_name(lump).is_none();
+        let is_missing = |lump: &&str| !wad.has(lump);
         match self.mode {
             _ if !self.is_modified => Ok(()),
             GameMode::Shareware => Err(DoomError::SharewareWithFiles),

@@ -232,7 +232,7 @@ pub fn fill_back_screen(g: &mut GameState) {
     } else {
         "FLOOR7_2"
     };
-    let flat = &g.w_wad.lumps[g.w_wad.get_num_for_name(name)].data;
+    let flat = &g.w_wad.lumps[g.w_wad.expect(name)].data;
     for y in 0..ST_Y {
         for x in 0..SCREENWIDTH {
             let at = (y % 64 * 64 + x % 64) as usize;

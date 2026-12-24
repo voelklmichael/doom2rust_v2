@@ -8,7 +8,7 @@ use crate::roster::RosterState;
 use crate::s_sound::Cues;
 use crate::types::*;
 use crate::v_video::Canvas;
-use crate::w_wad::PatchH;
+use crate::w_wad::Patch;
 
 /// Tics until the next character of the text appears.
 const TEXT_SPEED: i32 = 3;
@@ -101,7 +101,7 @@ impl Finale {
     /// Draws the part of the text that has appeared so far.
     fn draw_text(&self, canvas: &mut Canvas, font: &Font) {
         let wad = canvas.wad;
-        let flat = wad.lump_data(wad.get_num_for_name(self.flat));
+        let flat = wad.data_of(self.flat);
         for (y, row) in canvas.pixels.chunks_mut(SCREENWIDTH as usize).enumerate() {
             let flat_row = &flat[(y % 64) * 64..][..64];
             for part in row.chunks_mut(64) {
@@ -151,8 +151,8 @@ impl Finale {
 }
 
 /// Draws one column of a patch that is as high as the screen.
-fn draw_column(canvas: &mut Canvas, x: i32, patch: PatchH, column: i32) {
-    let data = &canvas.wad.lumps[patch.0].data;
+fn draw_column(canvas: &mut Canvas, x: i32, patch: Patch, column: i32) {
+    let data = canvas.wad.patch_data(patch);
     let mut post = rd_i32(data, 8 + 4 * column as usize) as usize;
     while data[post] != 0xff {
         let (first_row, length) = (data[post] as usize, data[post + 1] as usize);
@@ -257,7 +257,7 @@ impl Cast {
     }
 
     /// Draws the member, of which `sprite` is the picture, mirrored if `flipped`.
-    fn draw(&self, canvas: &mut Canvas, font: &Font, sprite: PatchH, flipped: bool) {
+    fn draw(&self, canvas: &mut Canvas, font: &Font, sprite: Patch, flipped: bool) {
         canvas.draw_named(0, 0, "BOSSBACK");
         let name = CAST[self.member].0;
         let left = SCREENWIDTH / 2 - font.text_width(canvas.wad, name) / 2;
@@ -348,7 +348,9 @@ pub fn draw_finale(g: &mut GameState) {
         Stage::Cast(cast) => {
             let state = cast.state.info();
             let frame = g.assets.sprite_frame(state.sprite, state.frame);
-            let sprite = g.w_wad.patch_num(frame.lump[0] + g.assets.firstspritelump);
+            let sprite = g
+                .w_wad
+                .patch_of_lump(frame.lump[0] + g.assets.firstspritelump);
             cast.draw(&mut canvas, &g.ui.font, sprite, frame.flip[0]);
         }
     }

@@ -1331,7 +1331,7 @@ fn carry_out(g: &mut GameState, request: Request) {
             let gamma = (g.i_video.usegamma + 1) % GAMMA_MESSAGES.len();
             g.i_video.usegamma = gamma;
             player.message = Some(GAMMA_MESSAGES[gamma].into());
-            g.i_video.set_palette(&g.w_wad.lump_vec_name("PLAYPAL"));
+            g.i_video.set_palette(g.w_wad.data_of("PLAYPAL"));
         }
     }
 }

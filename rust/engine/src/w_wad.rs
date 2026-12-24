@@ -3,8 +3,8 @@ use crate::error::DoomError;
 use crate::prelude::*;
 use ::alloc::collections::BTreeMap;
 
-fn le_i32(b: &[u8], at: usize) -> i32 {
-    i32::from_le_bytes([b[at], b[at + 1], b[at + 2], b[at + 3]])
+fn le_i32(bytes: &[u8], at: usize) -> i32 {
+    i32::from_le_bytes([bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]])
 }
 
 /// The lump name of a file that is a single lump: what comes before the first dot, in capitals.
@@ -14,33 +14,26 @@ fn lump_name_of_file(path: &str) -> [u8; 8] {
     name_key(stem.as_bytes())
 }
 
-/// Name stored in an 8 byte, possibly unterminated lump/texture name field (valid UTF-8 prefix up to the first NUL).
-pub fn name8(n: &[u8; 8]) -> String {
-    let b: Vec<u8> = n.iter().copied().take_while(|&c| c != 0).collect();
-    let s = match ::core::str::from_utf8(&b) {
-        Ok(s) => s,
-        Err(e) => ::core::str::from_utf8(&b[..e.valid_up_to()]).unwrap_or(""),
-    };
-    s.to_string()
+/// The name in a field of 8 bytes, which ends at the first zero.
+pub fn name8(field: &[u8; 8]) -> String {
+    let length = field.iter().position(|&c| c == 0).unwrap_or(8);
+    let valid = field[..length].utf8_chunks().next();
+    valid.map_or(String::new(), |chunk| chunk.valid().to_string())
 }
-/// Key of the (case-insensitive, NUL terminated, max 8 byte) lump name lookup.
+
+/// A name as it is looked up: in capitals, with zeros up to 8 bytes.
 pub fn name_key(name: &[u8]) -> [u8; 8] {
-    let mut k = [0u8; 8];
-    for (i, kc) in k.iter_mut().enumerate() {
-        let c = name.get(i).copied().unwrap_or(0);
-        if c == 0 {
-            break;
-        }
-        *kc = c.to_ascii_uppercase();
+    let mut key = [0; 8];
+    for (to, &from) in key.iter_mut().zip(name.iter().take_while(|&&c| c != 0)) {
+        *to = from.to_ascii_uppercase();
     }
-    k
+    key
 }
-/// Handle of a patch lump (the lump number); `PatchH::NONE` draws nothing.
+
+/// A picture made of columns: the number of its lump.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub struct PatchH(pub usize);
-impl PatchH {
-    pub const NONE: PatchH = PatchH(usize::MAX);
-}
+pub struct Patch(usize);
+
 /// A named piece of data.
 pub struct Lump {
     pub name: [u8; 8],
@@ -96,14 +89,23 @@ impl Wad {
         });
     }
 
-    pub fn check_num_for_name(&self, name: &str) -> Option<usize> {
+    /// The number of the lump with this name, if there is one.
+    pub fn number_of(&self, name: &str) -> Option<usize> {
         self.by_name.get(&name_key(name.as_bytes())).copied()
+    }
+    pub fn has(&self, name: &str) -> bool {
+        self.number_of(name).is_some()
     }
     /// The number of the lump with this name.
     pub fn find(&self, name: &str) -> Result<usize, DoomError> {
-        self.check_num_for_name(name)
+        self.number_of(name)
             .ok_or_else(|| DoomError::MissingLump(name.to_string()))
     }
+    /// The number of a lump that the game cannot do without.
+    pub fn expect(&self, name: &str) -> usize {
+        self.find(name).unwrap_or_else(|e| panic!("{e}"))
+    }
+
     /// The bytes of a lump, or an error if the file ends before it does.
     pub fn read(&self, lump: usize) -> Result<&[u8], DoomError> {
         let Lump { data, size, .. } = &self.lumps[lump];
@@ -116,49 +118,43 @@ impl Wad {
         }
         Ok(data)
     }
-    /// The number of a lump that the game cannot do without.
-    pub fn get_num_for_name(&self, name: &str) -> usize {
-        self.find(name).unwrap_or_else(|e| panic!("{e}"))
-    }
     /// The bytes of a lump that the game cannot do without.
     pub fn lump_data(&self, lump: usize) -> &[u8] {
         self.read(lump).unwrap_or_else(|e| panic!("{e}"))
     }
-    /// A copy of a lump's bytes (for callers that keep mutating the game state while reading).
-    pub fn lump_vec(&self, lump: usize) -> Vec<u8> {
-        self.lump_data(lump).to_vec()
+    pub fn data_of(&self, name: &str) -> &[u8] {
+        self.lump_data(self.expect(name))
     }
-    pub fn lump_vec_name(&self, name: &str) -> Vec<u8> {
-        let n = self.get_num_for_name(name);
-        self.lump_vec(n)
+
+    pub fn patch(&self, name: &str) -> Patch {
+        Patch(self.expect(name))
     }
-    pub fn patch(&self, name: &str) -> PatchH {
-        PatchH(self.get_num_for_name(name))
+    pub fn patch_of_lump(&self, lump: usize) -> Patch {
+        assert!(
+            lump < self.lumps.len(),
+            "W_CacheLumpNum: {lump} >= numlumps"
+        );
+        Patch(lump)
     }
-    pub fn patch_num(&self, lumpnum: usize) -> PatchH {
-        if lumpnum >= self.lumps.len() {
-            panic!("W_CacheLumpNum: {} >= numlumps", lumpnum);
-        }
-        PatchH(lumpnum)
+    pub fn patch_data(&self, patch: Patch) -> &[u8] {
+        &self.lumps[patch.0].data
     }
-    fn patch_field(&self, p: PatchH, at: usize) -> i32 {
-        match self.lumps.get(p.0) {
-            Some(l) if l.data.len() >= at + 2 => {
-                i16::from_le_bytes([l.data[at], l.data[at + 1]]) as i32
-            }
-            _ => 0,
-        }
+    /// A number in the header of a patch; 0 if the lump is too short.
+    fn patch_field(&self, patch: Patch, at: usize) -> i32 {
+        let bytes = self.patch_data(patch).get(at..);
+        let field = bytes.and_then(|bytes| bytes.first_chunk());
+        field.map_or(0, |&field| i16::from_le_bytes(field) as i32)
     }
-    pub fn patch_width(&self, p: PatchH) -> i32 {
-        self.patch_field(p, 0)
+    pub fn patch_width(&self, patch: Patch) -> i32 {
+        self.patch_field(patch, 0)
     }
-    pub fn patch_height(&self, p: PatchH) -> i32 {
-        self.patch_field(p, 2)
+    pub fn patch_height(&self, patch: Patch) -> i32 {
+        self.patch_field(patch, 2)
     }
-    pub fn patch_leftoffset(&self, p: PatchH) -> i32 {
-        self.patch_field(p, 4)
+    pub fn patch_leftoffset(&self, patch: Patch) -> i32 {
+        self.patch_field(patch, 4)
     }
-    pub fn patch_topoffset(&self, p: PatchH) -> i32 {
-        self.patch_field(p, 6)
+    pub fn patch_topoffset(&self, patch: Patch) -> i32 {
+        self.patch_field(patch, 6)
     }
 }

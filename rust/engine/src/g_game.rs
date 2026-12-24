@@ -391,7 +391,7 @@ fn par_time(rules: &GameRules, gamemode: GameMode) -> i32 {
 fn complete_level(g: &mut GameState, secret: bool) {
     let commercial = g.edition.mode == GameMode::Commercial;
     // some releases of Doom II lack the secret levels
-    let secret = secret && !(commercial && g.w_wad.check_num_for_name("map31").is_none());
+    let secret = secret && !(commercial && !g.w_wad.has("map31"));
     let roster = &mut g.world.roster;
     for (player, in_game) in roster.players.iter_mut().zip(roster.playeringame) {
         if in_game {

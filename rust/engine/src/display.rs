@@ -94,7 +94,7 @@ pub fn show_frame(g: &mut GameState) {
         }
         draw_border(g);
     } else if g.display.prepared != Some(state) {
-        g.i_video.set_palette(&g.w_wad.lump_vec_name("PLAYPAL"));
+        g.i_video.set_palette(g.w_wad.data_of("PLAYPAL"));
     }
     g.display.shown = Some(state);
     g.display.prepared = Some(state);

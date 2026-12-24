@@ -294,7 +294,7 @@ impl Audio {
             Some(lump) => lump,
             None => {
                 let name = sfx.lump_name();
-                let Some(lump) = wad.check_num_for_name(&format!("ds{name}")) else {
+                let Some(lump) = wad.number_of(&format!("ds{name}")) else {
                     return;
                 };
                 self.sfx_lumps[sfx as usize] = Some(lump);
@@ -392,7 +392,7 @@ impl Audio {
             }
             host.sound(SoundCmd::StopSong);
         }
-        let lump = wad.get_num_for_name(&format!("d_{}", music.lump_name()));
+        let lump = wad.expect(&format!("d_{}", music.lump_name()));
         host.sound(SoundCmd::PlaySong {
             data: wad.lump_data(lump),
             looping,
@@ -403,7 +403,7 @@ impl Audio {
 
 /// Hands the host the instruments for the music, if the WAD has any.
 pub fn init_music(wad: &Wad, host: &mut dyn Host) {
-    if let Some(lump) = wad.check_num_for_name("GENMIDI") {
+    if let Some(lump) = wad.number_of("GENMIDI") {
         host.sound(SoundCmd::InitMusic {
             genmidi: wad.lump_data(lump),
         });

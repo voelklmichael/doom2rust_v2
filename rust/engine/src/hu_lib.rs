@@ -4,11 +4,12 @@ use crate::r_draw::Border;
 use crate::r_main::ViewWindow;
 use crate::types::*;
 use crate::v_video::Canvas;
-use crate::w_wad::{PatchH, Wad};
+use crate::w_wad::{Patch, Wad};
 
 /// The small font of the menus, the messages and the finale: one patch for each character from `!` to `_`.
 pub struct Font {
-    glyphs: [PatchH; 63],
+    /// Empty until the WAD is loaded.
+    glyphs: Vec<Patch>,
 }
 impl Font {
     const FIRST: u8 = b'!';
@@ -16,27 +17,27 @@ impl Font {
     const SPACE: i32 = 4;
 
     pub const fn new() -> Self {
-        Self {
-            glyphs: [PatchH::NONE; 63],
-        }
+        Self { glyphs: Vec::new() }
     }
 
     pub fn load(wad: &Wad) -> Self {
         Self {
-            glyphs: core::array::from_fn(|i| {
-                wad.patch(&format!("STCFN{:03}", usize::from(Self::FIRST) + i))
-            }),
+            glyphs: (Self::FIRST..=b'_')
+                .map(|character| wad.patch(&format!("STCFN{character:03}")))
+                .collect(),
         }
     }
 
     /// The patch for `character`; small letters look like capital ones.
-    fn glyph(&self, character: u8) -> Option<PatchH> {
+    fn glyph(&self, character: u8) -> Option<Patch> {
         let index = character.to_ascii_uppercase().checked_sub(Self::FIRST)?;
         self.glyphs.get(usize::from(index)).copied()
     }
 
     pub fn line_height(&self, wad: &Wad) -> i32 {
-        wad.patch_height(self.glyphs[0])
+        self.glyphs
+            .first()
+            .map_or(0, |&glyph| wad.patch_height(glyph))
     }
 
     /// Width of a text of one line.
