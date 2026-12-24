@@ -473,7 +473,7 @@ fn load_demo(g: &mut GameState) -> String {
     host_println!(g, "Playing demo {}.", demo.file.name);
     add_file(g, demo.file);
     let l = g.w_wad.lumps.last().expect("lump just added");
-    crate::cstr::name8(&l.name).chars().take(8).collect()
+    crate::w_wad::name8(&l.name)
 }
 /// Checks that a modified game is allowed with this IWAD.
 fn check_modified_game(g: &mut GameState) {

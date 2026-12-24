@@ -143,7 +143,7 @@ fn build_sprite(
         // frame letter and rotation digit; characters before 'A' or '0' wrap to a bad value
         let part = |at: usize, zero: u8| lump_name[at].wrapping_sub(zero) as usize;
         let patched = if doomstat.modifiedgame {
-            w_wad.get_num_for_name(&crate::cstr::name8(&lump_name))
+            w_wad.get_num_for_name(&crate::w_wad::name8(&lump_name))
         } else {
             l
         };

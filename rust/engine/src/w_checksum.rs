@@ -12,8 +12,8 @@ pub fn checksum_2(w_wad: &crate::w_wad::Wad) -> Sha1Digest {
 impl Sha1Context {
     fn add_lump(&mut self, lump: &crate::w_wad::Lump) {
         // lump names are 8 bytes, possibly without a terminator
-        let name = crate::cstr::name8(&lump.name);
-        self.update_string(crate::cstr::trunc(&name, 8));
+        let name = crate::w_wad::name8(&lump.name);
+        self.update_string(&name);
         self.update_int32(lump.file);
         self.update_int32(lump.position as u32);
         self.update_int32(lump.size as u32);
