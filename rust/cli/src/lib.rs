@@ -113,7 +113,7 @@ pub fn parse(args: &[String]) -> Result<Config, String> {
             }
         }),
     };
-    c.gameversion = match arg("-gameversion") {
+    c.version = match arg("-gameversion") {
         None => None,
         Some(v) => Some(match v {
             "1.666" => GameVersion::Doom1_666,
@@ -128,10 +128,10 @@ pub fn parse(args: &[String]) -> Result<Config, String> {
             _ => return Err(format!("Unknown game version '{}'", v)),
         }),
     };
-    c.nomonsters = has("-nomonsters");
+    c.no_monsters = has("-nomonsters");
     c.respawn = has("-respawn");
     c.fast = has("-fast");
-    c.devparm = has("-devparm");
+    c.is_devparm = has("-devparm");
     if has("-deathmatch") {
         c.deathmatch = 1;
     }
@@ -142,13 +142,13 @@ pub fn parse(args: &[String]) -> Result<Config, String> {
         c.turbo = Some(args.get(i + 1).map_or(200, |s| atoi(s)));
     }
     if let Some(t) = arg("-timer") {
-        c.timelimit = atoi(t);
+        c.time_limit = atoi(t);
     }
     if has("-avg") {
-        c.timelimit = 20;
+        c.time_limit = 20;
     }
-    c.longtics = has("-longtics");
-    c.nodraw = has("-nodraw");
-    c.testcontrols = has("-testcontrols");
+    c.long_turns = has("-longtics");
+    c.no_draw = has("-nodraw");
+    c.test_controls = has("-testcontrols");
     Ok(c)
 }

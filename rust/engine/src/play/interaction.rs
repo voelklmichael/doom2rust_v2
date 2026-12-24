@@ -1,12 +1,12 @@
 //! Object interaction: pickups, damage, kills (C: p_inter.c).
-use crate::game::random::p_random;
+use crate::game::random::play_random;
 use crate::play::mobj::{remove_mobj, set_mobj_state, spawn_on_floor};
 use crate::play::rules::GameRules;
 use crate::play::sim::Sim;
 use crate::play::weapons::drop_weapon;
 use crate::play::world::World;
 use crate::render::view::point_to_angle2;
-use crate::sound::channels::{SoundOrigin, s_start_sound};
+use crate::sound::channels::{SoundOrigin, start_sound};
 use crate::types::*;
 
 /// The ammo in a clip, and what a player can carry without a backpack.
@@ -32,7 +32,7 @@ impl Player {
     /// Adds ammo: so many clips, or half of one for 0. False if there is no room for more.
     /// Someone without a good weapon in hand switches to the one the ammo is for.
     fn give_ammo(&mut self, rules: &GameRules, ammo: AmmoType, clips: i32) -> bool {
-        if self.ammo[ammo] == self.maxammo[ammo] {
+        if self.ammo[ammo] == self.max_ammo[ammo] {
             return false;
         }
         let mut amount = if clips == 0 {
@@ -40,16 +40,16 @@ impl Player {
         } else {
             clips * CLIPAMMO[ammo]
         };
-        if matches!(rules.gameskill, Skill::Baby | Skill::Nightmare) {
+        if matches!(rules.skill, Skill::Baby | Skill::Nightmare) {
             amount *= 2;
         }
         let before = self.ammo[ammo];
-        self.ammo[ammo] = (before + amount).min(self.maxammo[ammo]);
+        self.ammo[ammo] = (before + amount).min(self.max_ammo[ammo]);
         if before != 0 {
             return true;
         }
-        let owns = |weapon| self.weaponowned[weapon];
-        let better = match (ammo, self.readyweapon) {
+        let owns = |weapon| self.owned_weapons[weapon];
+        let better = match (ammo, self.ready_weapon) {
             (AmmoType::Clip, WeaponType::Fist) if owns(WeaponType::Chaingun) => {
                 WeaponType::Chaingun
             }
@@ -65,20 +65,20 @@ impl Player {
             (AmmoType::Misl, WeaponType::Fist) if owns(WeaponType::Missile) => WeaponType::Missile,
             _ => return true,
         };
-        self.pendingweapon = Some(better);
+        self.pending_weapon = Some(better);
         true
     }
     fn give_weapon(&mut self, weapon: WeaponType) {
-        self.weaponowned[weapon] = true;
-        self.pendingweapon = Some(weapon);
+        self.owned_weapons[weapon] = true;
+        self.pending_weapon = Some(weapon);
     }
     /// False if the player has a better armor already.
     fn give_armor(&mut self, armor: Armor) -> bool {
-        if self.armorpoints >= armor.points() {
+        if self.armor_points >= armor.points() {
             return false;
         }
         self.armor = Some(armor);
-        self.armorpoints = armor.points();
+        self.armor_points = armor.points();
         true
     }
     /// What the armor leaves of the damage.
@@ -88,12 +88,12 @@ impl Player {
             Some(Armor::Green) => damage / 3,
             Some(Armor::Blue) => damage / 2,
         };
-        if self.armorpoints <= saved {
+        if self.armor_points <= saved {
             // the armor is used up
-            saved = self.armorpoints;
+            saved = self.armor_points;
             self.armor = None;
         }
-        self.armorpoints -= saved;
+        self.armor_points -= saved;
         damage - saved
     }
 }
@@ -149,7 +149,7 @@ fn pick_up_health_or_armor(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) ->
             ("Picked up a health bonus.", Sfx::Itemup)
         }
         SpriteNum::Bon2 => {
-            p.armorpoints = (p.armorpoints + 1).min(MAX_WITH_BONUS);
+            p.armor_points = (p.armor_points + 1).min(MAX_WITH_BONUS);
             p.armor.get_or_insert(Armor::Green);
             ("Picked up an armor bonus.", Sfx::Itemup)
         }
@@ -193,7 +193,7 @@ fn pick_up_key(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) -> PickedUp {
     let is_new = !p.cards[card];
     if is_new {
         p.message = Some(message.into());
-        p.bonuscount = BONUSADD;
+        p.bonus_count = BONUSADD;
         p.cards[card] = true;
     }
     if g.rules.netgame {
@@ -216,8 +216,8 @@ fn pick_up_power(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) -> PickedUp 
         return None;
     }
     let p = &mut g.world[player];
-    if power == PowerType::Strength && p.readyweapon != WeaponType::Fist {
-        p.pendingweapon = Some(WeaponType::Fist);
+    if power == PowerType::Strength && p.ready_weapon != WeaponType::Fist {
+        p.pending_weapon = Some(WeaponType::Fist);
     }
     Some((message, Sfx::Getpow))
 }
@@ -244,7 +244,7 @@ fn pick_up_ammo(g: &mut Sim, player: PlayerRef, sprite: SpriteNum, dropped: bool
 fn pick_up_backpack(g: &mut Sim, player: PlayerRef) -> PickedUp {
     let p = &mut g.world[player];
     if !p.backpack {
-        p.maxammo = p.maxammo.map(|max| max * 2);
+        p.max_ammo = p.max_ammo.map(|max| max * 2);
         p.backpack = true;
     }
     for ammo in AmmoType::ALL {
@@ -271,18 +271,18 @@ fn pick_up_weapon(g: &mut Sim, player: PlayerRef, sprite: SpriteNum, dropped: bo
     };
     let rules = g.rules;
     let p = &mut g.world[player];
-    let is_new = !p.weaponowned[weapon];
+    let is_new = !p.owned_weapons[weapon];
     let ammo = weapon.info().ammo;
     if rules.netgame && rules.deathmatch != 2 && !dropped {
         // the weapon stays for the others
         if is_new {
-            p.bonuscount += BONUSADD;
+            p.bonus_count += BONUSADD;
             if let Some(ammo) = ammo {
                 p.give_ammo(rules, ammo, if rules.deathmatch != 0 { 5 } else { 2 });
             }
             p.give_weapon(weapon);
-            if player.0 == rules.consoleplayer {
-                s_start_sound(g, SoundOrigin::None, Sfx::Wpnup);
+            if player.0 == rules.console_player {
+                start_sound(g, SoundOrigin::None, Sfx::Wpnup);
             }
         }
         return None;
@@ -330,12 +330,12 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
         p.message = Some(message.into());
     }
     if counts {
-        p.itemcount += 1;
+        p.item_count += 1;
     }
-    p.bonuscount += BONUSADD;
+    p.bonus_count += BONUSADD;
     remove_mobj(g, special);
-    if player.0 == g.rules.consoleplayer {
-        s_start_sound(g, SoundOrigin::None, sound);
+    if player.0 == g.rules.console_player {
+        start_sound(g, SoundOrigin::None, sound);
     }
 }
 
@@ -346,12 +346,12 @@ fn count_kill(g: &mut Sim, source: Option<MobjRef>, victim: &Mobj) {
     let is_monster = victim.has(MobjFlags::COUNTKILL);
     if let Some(killer) = killer {
         let killer = &mut roster[killer];
-        killer.killcount += is_monster as i32;
+        killer.kill_count += is_monster as i32;
         if let Some(player) = victim.player {
             killer.frags[player.0] += 1;
         }
     } else if !g.rules.netgame && is_monster {
-        roster.players[0].killcount += 1;
+        roster.players[0].kill_count += 1;
     }
     if let Some(player) = victim.player
         && source.is_none()
@@ -374,21 +374,21 @@ fn kill_mobj(g: &mut Sim, source: Option<MobjRef>, target: MobjRef) {
     count_kill(g, source, &victim);
     if let Some(player) = victim.player {
         g.world[target].flags.remove(MobjFlags::SOLID);
-        g.world[player].playerstate = PlayerState::Dead;
+        g.world[player].player_state = PlayerState::Dead;
         drop_weapon(g, player);
-        if player.0 == g.rules.consoleplayer {
+        if player.0 == g.rules.console_player {
             // the game ticker closes the automap after this tic
             g.requests.stop_automap = true;
         }
     }
-    let is_gibbed = victim.health < -info.spawnhealth && info.xdeathstate.is_some();
+    let is_gibbed = victim.health < -info.spawn_health && info.gib_state.is_some();
     let state = if is_gibbed {
-        info.xdeathstate
+        info.gib_state
     } else {
-        info.deathstate
+        info.death_state
     };
     set_mobj_state(g, target, state);
-    let tics = p_random(g) & 3;
+    let tics = play_random(g) & 3;
     let thing = &mut g.world[target];
     thing.shorten_state(tics);
     let (x, y) = (thing.x, thing.y);
@@ -412,7 +412,7 @@ fn push_back(g: &mut Sim, target: MobjRef, inflictor: MobjRef, damage: i32) {
     if damage < 40
         && damage > thing.health
         && thing.z - from.z > Fixed::from_int(64)
-        && p_random(g) & 1 != 0
+        && play_random(g) & 1 != 0
     {
         // sometimes falls forward from a height
         angle = angle + ANG180;
@@ -442,7 +442,7 @@ fn hurt_player(
     let damage = p.absorb(damage);
     p.health = (p.health - damage).max(0);
     p.attacker = source;
-    p.damagecount = (p.damagecount + damage).min(100);
+    p.damage_count = (p.damage_count + damage).min(100);
     Some(damage)
 }
 /// Hurts `target`. `inflictor` is what hit it (the attacker or a missile) and `source` who is to blame; both are
@@ -463,12 +463,12 @@ pub fn damage_mobj(
     }
     let player = thing.player;
     let is_pushed = !thing.has(MobjFlags::NOCLIP);
-    if player.is_some() && g.rules.gameskill == Skill::Baby {
+    if player.is_some() && g.rules.skill == Skill::Baby {
         damage >>= 1;
     }
     let attacker = source.and_then(|source| g.world[source].player);
     // a chainsaw does not push its victims away
-    let is_sawed = attacker.is_some_and(|p| g.world[p].readyweapon == WeaponType::Chainsaw);
+    let is_sawed = attacker.is_some_and(|p| g.world[p].ready_weapon == WeaponType::Chainsaw);
     if let Some(inflictor) = inflictor
         && is_pushed
         && !is_sawed
@@ -488,11 +488,11 @@ pub fn damage_mobj(
         kill_mobj(g, source, target);
         return;
     }
-    if p_random(g) < info.painchance && !g.world[target].has(MobjFlags::SKULLFLY) {
+    if play_random(g) < info.pain_chance && !g.world[target].has(MobjFlags::SKULLFLY) {
         g.world[target].flags |= MobjFlags::JUSTHIT;
-        set_mobj_state(g, target, info.painstate);
+        set_mobj_state(g, target, info.pain_state);
     }
-    g.world[target].reactiontime = 0;
+    g.world[target].reaction_time = 0;
     let Some(source) = source else {
         return;
     };
@@ -505,7 +505,7 @@ pub fn damage_mobj(
     }
     thing.target = Some(source);
     thing.threshold = BASETHRESHOLD;
-    if thing.state == info.spawnstate && info.seestate.is_some() {
-        set_mobj_state(g, target, info.seestate);
+    if thing.state == info.spawn_state && info.see_state.is_some() {
+        set_mobj_state(g, target, info.see_state);
     }
 }

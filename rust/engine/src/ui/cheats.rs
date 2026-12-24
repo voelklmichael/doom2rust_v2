@@ -143,12 +143,12 @@ pub fn type_cheat(g: &mut GameState, typed: u8) {
     if g.rules.netgame {
         return;
     }
-    let nightmare = g.rules.gameskill == Skill::Nightmare;
+    let nightmare = g.rules.skill == Skill::Nightmare;
     let doom2 = g.edition.mission.base() != GameMission::Doom;
     let Some((effect, parameter)) = g.ui.cheats.check(typed, nightmare, doom2) else {
         return;
     };
-    let console = PlayerRef(g.rules.consoleplayer);
+    let console = PlayerRef(g.rules.console_player);
     let player = &mut g.world.roster[console];
     let message = match effect {
         Effect::God => {
@@ -200,7 +200,7 @@ pub fn type_cheat(g: &mut GameState, typed: u8) {
         }
         Effect::ListPowers => "inVuln, Str, Inviso, Rad, Allmap, or Lite-amp",
         Effect::Chainsaw => {
-            player.weaponowned[WeaponType::Chainsaw] = true;
+            player.owned_weapons[WeaponType::Chainsaw] = true;
             player.powers[PowerType::Invulnerability] = 1;
             "... doesn't suck - GM"
         }
@@ -214,7 +214,7 @@ pub fn type_cheat(g: &mut GameState, typed: u8) {
             let Some((episode, map)) = chosen_level(parameter, &g.edition) else {
                 return;
             };
-            let skill = g.rules.gameskill;
+            let skill = g.rules.skill;
             g.requests.new_game(skill, episode, map);
             "Changing Level..."
         }
@@ -225,9 +225,9 @@ pub fn type_cheat(g: &mut GameState, typed: u8) {
 /// All weapons, full ammo and blue armor.
 fn give_weapons(player: &mut Player) {
     player.armor = Some(Armor::Blue);
-    player.armorpoints = Armor::Blue.points();
-    player.weaponowned.fill(true);
-    player.ammo = player.maxammo;
+    player.armor_points = Armor::Blue.points();
+    player.owned_weapons.fill(true);
+    player.ammo = player.max_ammo;
 }
 
 /// The music for the two digits of "idmus".

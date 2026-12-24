@@ -1,6 +1,6 @@
 //! Drawing of patches on the frame, and screenshots (C: v_video.c).
 use crate::game::GameState;
-use crate::game::exit::i_error;
+use crate::game::exit::fail;
 use crate::prelude::*;
 use crate::render::assets::rd_i32;
 use crate::types::*;
@@ -16,8 +16,8 @@ impl GameState {
     /// The frame to draw on.
     pub fn canvas(&mut self) -> Canvas<'_> {
         Canvas {
-            pixels: &mut self.i_video.video,
-            wad: &self.w_wad,
+            pixels: &mut self.video.pixels,
+            wad: &self.wad,
         }
     }
 }
@@ -139,9 +139,9 @@ pub fn save_screen_shot(g: &mut GameState) {
         .map(|n| format!("DOOM{n:02}.pcx"))
         .find(|name| !g.host.file_exists(name));
     let Some(name) = name else {
-        i_error(g, "V_ScreenShot: Couldn't create a PCX");
+        fail(g, "V_ScreenShot: Couldn't create a PCX");
     };
-    let palette = g.w_wad.data_of("PLAYPAL");
-    let file = pcx_file(&g.i_video.video, palette);
+    let palette = g.wad.data_of("PLAYPAL");
+    let file = pcx_file(&g.video.pixels, palette);
     g.host.write_file(&name, &file);
 }

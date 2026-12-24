@@ -203,7 +203,7 @@ impl Cast {
                 self.attacking = false;
                 self.dying = false;
                 self.walk();
-                if let Some(sound) = CAST[self.member].1.info().seesound {
+                if let Some(sound) = CAST[self.member].1.info().see_sound {
                     cues.start(sound);
                 }
             }
@@ -247,11 +247,11 @@ impl Cast {
         }
         let info = CAST[self.member].1.info();
         self.dying = true;
-        self.state = info.deathstate.expect("all of the cast can die");
+        self.state = info.death_state.expect("all of the cast can die");
         self.tics = self.state.tics(fast_monsters);
         self.steps = 0;
         self.attacking = false;
-        if let Some(sound) = info.deathsound {
+        if let Some(sound) = info.death_sound {
             cues.start(sound);
         }
     }
@@ -272,7 +272,7 @@ impl Cast {
 
 /// The state a member of the cast walks in.
 fn walk(member: usize) -> StateId {
-    let state = CAST[member].1.info().seestate;
+    let state = CAST[member].1.info().see_state;
     state.expect("all of the cast can walk")
 }
 
@@ -280,9 +280,9 @@ fn walk(member: usize) -> StateId {
 fn attack(member: usize, melee: bool) -> StateId {
     let info = CAST[member].1.info();
     let state = if melee {
-        info.meleestate.or(info.missilestate)
+        info.melee_state.or(info.missile_state)
     } else {
-        info.missilestate.or(info.meleestate)
+        info.missile_state.or(info.melee_state)
     };
     state.expect("all of the cast can attack")
 }
@@ -313,14 +313,14 @@ fn attack_sound(state: StateId) -> Option<Sfx> {
 
 pub fn start_finale(g: &mut GameState) {
     g.requests.action = None;
-    g.g_game.gamestate = GameStateKind::Finale;
-    g.g_game.viewactive = false;
+    g.flow.state = GameStateKind::Finale;
+    g.flow.is_view_active = false;
     g.ui.automap.hide();
     let mission = g.edition.mission.base();
     let doom = mission == GameMission::Doom;
     g.cues
         .music(if doom { Music::Victor } else { Music::ReadM }, true);
-    let (episode, map) = (g.rules.gameepisode, g.rules.gamemap);
+    let (episode, map) = (g.rules.episode, g.rules.map);
     let (flat, text) = text_after(mission, episode, map).expect("there is a text for each finale");
     g.ui.finale = Some(Finale {
         episode,
@@ -339,8 +339,8 @@ pub fn draw_finale(g: &mut GameState) {
         return;
     };
     let mut canvas = Canvas {
-        pixels: &mut g.i_video.video,
-        wad: &g.w_wad,
+        pixels: &mut g.video.pixels,
+        wad: &g.wad,
     };
     match &finale.stage {
         Stage::Text => finale.draw_text(&mut canvas, &g.ui.font),
@@ -349,8 +349,8 @@ pub fn draw_finale(g: &mut GameState) {
             let state = cast.state.info();
             let frame = g.assets.sprite_frame(state.sprite, state.frame);
             let sprite = g
-                .w_wad
-                .patch_of_lump(frame.lump[0] + g.assets.firstspritelump);
+                .wad
+                .patch_of_lump(frame.lump[0] + g.assets.first_sprite_lump);
             cast.draw(&mut canvas, &g.ui.font, sprite, frame.flip[0]);
         }
     }

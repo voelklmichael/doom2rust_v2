@@ -14,8 +14,8 @@ struct SightTrace {
     /// From the looker to the target.
     line: Divline,
     target: (Fixed, Fixed),
-    /// Marks lines already checked (`validcount`).
-    validcount: i32,
+    /// Marks lines already checked (`valid_count`).
+    valid_count: i32,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -70,14 +70,14 @@ impl SightTrace {
             level.subsectors.len()
         );
         let sub = SubsectorRef(num);
-        let first = level[sub].firstline as usize;
-        for i in 0..level[sub].numlines as usize {
+        let first = level[sub].first_line as usize;
+        for i in 0..level[sub].line_count as usize {
             let seg = SegRef(first + i);
             let line = level[seg].linedef;
-            if level[line].validcount == self.validcount {
+            if level[line].valid_count == self.valid_count {
                 continue;
             }
-            level[line].validcount = self.validcount;
+            level[line].valid_count = self.valid_count;
 
             let (v1, v2) = (level[level[line].v1], level[level[line].v2]);
             if side_of((v1.x, v1.y), self.line) == side_of((v2.x, v2.y), self.line) {
@@ -87,29 +87,31 @@ impl SightTrace {
             if side_of(self.eye(), wall) == side_of(self.target, wall) {
                 continue;
             }
-            if level[line].backsector.is_none()
+            if level[line].back_sector.is_none()
                 || !level[line].flags.intersects(LineFlags::TWOSIDED)
             {
                 return false;
             }
-            let front = &level[level[seg].frontsector];
+            let front = &level[level[seg].front_sector];
             let back = level[seg]
-                .backsector
+                .back_sector
                 .expect("a seg of a two-sided line has a back sector");
             let back = &level[back];
-            if front.floorheight == back.floorheight && front.ceilingheight == back.ceilingheight {
+            if front.floor_height == back.floor_height
+                && front.ceiling_height == back.ceiling_height
+            {
                 continue;
             }
-            let opentop = front.ceilingheight.min(back.ceilingheight);
-            let openbottom = front.floorheight.max(back.floorheight);
+            let opentop = front.ceiling_height.min(back.ceiling_height);
+            let openbottom = front.floor_height.max(back.floor_height);
             if openbottom >= opentop {
                 return false;
             }
             let frac = self.line.crossing(wall);
-            if front.floorheight != back.floorheight {
+            if front.floor_height != back.floor_height {
                 self.bottomslope = self.bottomslope.max((openbottom - self.zstart) / frac);
             }
-            if front.ceilingheight != back.ceilingheight {
+            if front.ceiling_height != back.ceiling_height {
                 self.topslope = self.topslope.min((opentop - self.zstart) / frac);
             }
             if self.topslope <= self.bottomslope {
@@ -149,13 +151,13 @@ pub fn check_sight(g: &mut Sim, t1: MobjRef, t2: MobjRef) -> bool {
     // The REJECT lump rules out most sector pairs.
     let s1 = g.world.level[looker.subsector].sector.0;
     let s2 = g.world.level[target.subsector].sector.0;
-    let pnum = s1 * g.world.level.numsectors + s2;
-    let reject = g.world.level.rejectmatrix.get(pnum >> 3);
+    let pnum = s1 * g.world.level.sector_count + s2;
+    let reject = g.world.level.reject.get(pnum >> 3);
     if reject.copied().unwrap_or(0) as i32 & (1 << (pnum & 7)) != 0 {
         return false;
     }
 
-    g.world.level.validcount += 1;
+    g.world.level.valid_count += 1;
     let zstart = looker.z + looker.height - Fixed(looker.height >> 2);
     let mut trace = SightTrace {
         zstart,
@@ -168,7 +170,7 @@ pub fn check_sight(g: &mut Sim, t1: MobjRef, t2: MobjRef) -> bool {
             dy: target.y - looker.y,
         },
         target: (target.x, target.y),
-        validcount: g.world.level.validcount,
+        valid_count: g.world.level.valid_count,
     };
     let level = &mut g.world.level;
     match level.nodes.len().checked_sub(1) {

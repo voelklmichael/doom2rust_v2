@@ -1,12 +1,12 @@
 //! Wall switch textures and button handling (C: p_switch.c).
 use crate::error::DoomError;
-use crate::play::doors::ev_vertical_door;
+use crate::play::doors::use_door;
 use crate::play::level::Side;
 use crate::play::sim::Sim;
 use crate::play::specials::{LineAction, perform};
 use crate::prelude::*;
 use crate::render::assets::Assets;
-use crate::sound::channels::{SoundOrigin, s_start_sound};
+use crate::sound::channels::{SoundOrigin, start_sound};
 use crate::types::*;
 
 /// Tics until a button pops out again.
@@ -25,9 +25,9 @@ enum SidePart {
 impl SidePart {
     fn texture_mut(self, side: &mut Side) -> &mut usize {
         match self {
-            SidePart::Upper => &mut side.toptexture,
-            SidePart::Middle => &mut side.midtexture,
-            SidePart::Lower => &mut side.bottomtexture,
+            SidePart::Upper => &mut side.top_texture,
+            SidePart::Middle => &mut side.middle_texture,
+            SidePart::Lower => &mut side.bottom_texture,
         }
     }
 }
@@ -40,12 +40,12 @@ struct Button {
     /// The texture it pops out to.
     texture: usize,
     timer: i32,
-    soundorg: SoundOrigin,
+    sound_origin: SoundOrigin,
 }
 
 /// Remembers to pop the switch on `line` out again, unless it is pressed in already.
 fn start_button(g: &mut Sim, line: LineRef, part: SidePart, texture: usize) {
-    let soundorg = SoundOrigin::sector(g.world.level[line].frontsector);
+    let sound_origin = SoundOrigin::sector(g.world.level[line].front_sector);
     let buttons = &mut g.world.switches.buttons;
     if buttons.iter().flatten().any(|button| button.line == line) {
         return;
@@ -56,7 +56,7 @@ fn start_button(g: &mut Sim, line: LineRef, part: SidePart, texture: usize) {
         part,
         texture,
         timer: BUTTONTIME,
-        soundorg,
+        sound_origin,
     });
 }
 
@@ -72,10 +72,10 @@ pub fn change_switch_texture(g: &mut Sim, line: LineRef, use_again: bool) {
     };
     // vanilla bugs, kept: the sound comes from the first button that is waiting to pop out; and
     // exit switches sound like the others, as their special is cleared before it is looked at
-    let origin = g.world.switches.buttons[0].map_or(SoundOrigin::None, |b| b.soundorg);
+    let origin = g.world.switches.buttons[0].map_or(SoundOrigin::None, |b| b.sound_origin);
     let textures = &g.world.switches.textures;
     let (old, new) = (textures[index], textures[index ^ 1]);
-    s_start_sound(g, origin, Sfx::Swtchn);
+    start_sound(g, origin, Sfx::Swtchn);
     *part.texture_mut(&mut g.world.level.sides[side]) = new;
     if use_again {
         start_button(g, line, part, old);
@@ -95,7 +95,7 @@ pub fn update_buttons(g: &mut Sim) {
         let button = *button;
         let side = g.world.level[button.line].side(0);
         *button.part.texture_mut(&mut g.world.level.sides[side]) = button.texture;
-        s_start_sound(g, button.soundorg, Sfx::Swtchn);
+        start_sound(g, button.sound_origin, Sfx::Swtchn);
         g.world.switches.buttons[i] = None;
     }
 }
@@ -204,7 +204,7 @@ pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, is_behind: b
         return false;
     }
     if is_hand_door(special) {
-        ev_vertical_door(g, line, thing);
+        use_door(g, line, thing);
     } else if let Some((action, again)) = switch_action(special)
         && perform(g, action, line, false, thing)
     {
@@ -233,9 +233,9 @@ impl Switches {
     /// The switch texture on `side`, as its place in the list and on the side.
     fn find(&self, side: &Side) -> Option<(usize, SidePart)> {
         let shown = [
-            (SidePart::Upper, side.toptexture),
-            (SidePart::Middle, side.midtexture),
-            (SidePart::Lower, side.bottomtexture),
+            (SidePart::Upper, side.top_texture),
+            (SidePart::Middle, side.middle_texture),
+            (SidePart::Lower, side.bottom_texture),
         ];
         self.textures.iter().enumerate().find_map(|(i, &texture)| {
             let (part, _) = shown.into_iter().find(|&(_, shown)| shown == texture)?;

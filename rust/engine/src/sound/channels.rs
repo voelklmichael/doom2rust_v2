@@ -29,7 +29,7 @@ impl SoundOrigin {
                 mobj.map_or((Fixed(0), Fixed(0)), |mobj| (mobj.x, mobj.y))
             }
             SoundOrigin::Sector(i) => {
-                let point = &world.level.sectors[i].soundorg;
+                let point = &world.level.sectors[i].sound_origin;
                 (point.x, point.y)
             }
             SoundOrigin::None => (Fixed(0), Fixed(0)),
@@ -60,13 +60,13 @@ impl Placement {
     }
     /// Volume and stereo position at this place of a sound with the volume `volume`; None if it cannot
     /// be heard.
-    fn mix(&self, volume: i32, gamemap: usize) -> Option<(i32, i32)> {
+    fn mix(&self, volume: i32, map: usize) -> Option<(i32, i32)> {
         let ((sx, sy), (x, y)) = (self.source, self.listener);
         let adx = (x - sx).wrapping_abs();
         let ady = (y - sy).wrapping_abs();
         let distance = adx + ady - Fixed(adx.min(ady) >> 1);
         // The last map of an episode can be heard from everywhere.
-        let boss_map = gamemap == 8;
+        let boss_map = map == 8;
         if !boss_map && distance > S_CLIPPING_DIST {
             return None;
         }
@@ -153,8 +153,8 @@ impl Cues {
 }
 
 /// Starts a sound in the level, heard by the console player from where both are now.
-pub fn s_start_sound(g: &mut Sim, origin: SoundOrigin, sfx: Sfx) {
-    let listener = g.world.roster.players[g.rules.consoleplayer].mo;
+pub fn start_sound(g: &mut Sim, origin: SoundOrigin, sfx: Sfx) {
+    let listener = g.world.roster.players[g.rules.console_player].mo;
     let placement = Placement::new(g.world, listener, origin);
     g.cues.0.push(Cue::Start {
         sfx,
@@ -165,17 +165,17 @@ pub fn s_start_sound(g: &mut Sim, origin: SoundOrigin, sfx: Sfx) {
 
 /// Starts a sound that `mo` makes.
 pub fn mobj_sound(g: &mut Sim, mo: MobjRef, sfx: Sfx) {
-    s_start_sound(g, SoundOrigin::Mobj(mo), sfx);
+    start_sound(g, SoundOrigin::Mobj(mo), sfx);
 }
 
 /// The music of the level `rules` are set to.
 pub fn music_of_level(rules: &crate::play::rules::GameRules, gamemode: GameMode) -> Music {
     let track = |first: Music, n: usize| first.plus(n).expect("every level has music");
     if gamemode == GameMode::Commercial {
-        return track(Music::Runnin, rules.gamemap - 1);
+        return track(Music::Runnin, rules.map - 1);
     }
-    if rules.gameepisode < 4 {
-        return track(Music::E1m1, (rules.gameepisode - 1) * 9 + rules.gamemap - 1);
+    if rules.episode < 4 {
+        return track(Music::E1m1, (rules.episode - 1) * 9 + rules.map - 1);
     }
     [
         Music::E3m4,
@@ -187,22 +187,21 @@ pub fn music_of_level(rules: &crate::play::rules::GameRules, gamemode: GameMode)
         Music::E2m6,
         Music::E2m5,
         Music::E1m9,
-    ][rules.gamemap - 1]
+    ][rules.map - 1]
 }
 
 /// Plays everything cued so far.
 pub fn play_cues(g: &mut GameState) {
     for cue in g.cues.0.drain(..) {
-        g.audio
-            .play(cue, g.rules.gamemap, &g.w_wad, g.host.as_mut());
+        g.audio.play(cue, g.rules.map, &g.wad, g.host.as_mut());
     }
 }
 
 /// Adjusts the playing sounds to where they and the listener are now, and frees finished channels.
 pub fn update_sounds(g: &mut GameState) {
-    let listener = g.world.roster.players[g.rules.consoleplayer].mo;
+    let listener = g.world.roster.players[g.rules.console_player].mo;
     g.audio
-        .update(&g.world, listener, g.rules.gamemap, g.host.as_mut());
+        .update(&g.world, listener, g.rules.map, g.host.as_mut());
 }
 
 #[derive(Copy, Clone)]
@@ -232,13 +231,13 @@ impl Audio {
         }
     }
 
-    fn play(&mut self, cue: Cue, gamemap: usize, wad: &Wad, host: &mut dyn Host) {
+    fn play(&mut self, cue: Cue, map: usize, wad: &Wad, host: &mut dyn Host) {
         match cue {
             Cue::Start {
                 sfx,
                 origin,
                 placement,
-            } => self.start(sfx, origin, placement, gamemap, wad, host),
+            } => self.start(sfx, origin, placement, map, wad, host),
             Cue::Stop(origin) => self.stop(origin, host),
             Cue::Music { music, looping } => self.change_music(music, looping, wad, host),
             Cue::Level { music } => {
@@ -270,7 +269,7 @@ impl Audio {
         sfx: Sfx,
         origin: SoundOrigin,
         placement: Option<Placement>,
-        gamemap: usize,
+        map: usize,
         wad: &Wad,
         host: &mut dyn Host,
     ) {
@@ -279,7 +278,7 @@ impl Audio {
         }
         let (vol, sep) = match placement {
             None => (self.sfx_volume, NORM_SEP),
-            Some(place) => match place.mix(self.sfx_volume, gamemap) {
+            Some(place) => match place.mix(self.sfx_volume, map) {
                 Some((vol, _)) if place.source == place.listener => (vol, NORM_SEP),
                 Some(mix) => mix,
                 None => return,
@@ -355,7 +354,7 @@ impl Audio {
         &mut self,
         world: &World,
         listener: Option<MobjRef>,
-        gamemap: usize,
+        map: usize,
         host: &mut dyn Host,
     ) {
         for channel in 0..SND_CHANNELS {
@@ -369,7 +368,7 @@ impl Audio {
             let Some(place) = Placement::new(world, listener, playing.origin) else {
                 continue;
             };
-            match place.mix(self.sfx_volume, gamemap) {
+            match place.mix(self.sfx_volume, map) {
                 Some((vol, sep)) => host.sound(SoundCmd::UpdateSfx { channel, vol, sep }),
                 None => self.stop_channel(channel, host),
             }

@@ -237,7 +237,7 @@ pub fn fill_back_screen(g: &mut GameState) {
     } else {
         "FLOOR7_2"
     };
-    let flat = &g.w_wad.lumps[g.w_wad.expect(name)].data;
+    let flat = &g.wad.lumps[g.wad.expect(name)].data;
     for y in 0..ST_Y {
         for x in 0..SCREENWIDTH {
             let at = (y % 64 * 64 + x % 64) as usize;
@@ -246,7 +246,7 @@ pub fn fill_back_screen(g: &mut GameState) {
     }
     let mut canvas = Canvas {
         pixels: border,
-        wad: &g.w_wad,
+        wad: &g.wad,
     };
     let (left, top) = (window.left, window.top);
     let (right, bottom) = (left + window.width, top + window.height);
@@ -273,11 +273,11 @@ pub fn draw_view_border(g: &mut GameState) {
     let mut shown = 0;
     for y in 0..window.height {
         let left = window.offset(0, y);
-        g.renderer.border.show(&mut g.i_video.video, shown..left);
+        g.renderer.border.show(&mut g.video.pixels, shown..left);
         shown = left + window.width as usize;
     }
     let end = (ST_Y * SCREENWIDTH) as usize;
-    g.renderer.border.show(&mut g.i_video.video, shown..end);
+    g.renderer.border.show(&mut g.video.pixels, shown..end);
 }
 
 /// The row that each pixel of the fuzz is taken from: the one below or the one above.

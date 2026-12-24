@@ -107,14 +107,14 @@ impl SpriteClips {
 impl Scene<'_> {
     /// Collects the things in a sector, if this was not done yet in this frame.
     pub fn add_sprites(&mut self, sector: SectorRef) {
-        let validcount = self.level.validcount;
+        let valid_count = self.level.valid_count;
         let sector = &mut self.level[sector];
-        if sector.validcount == validcount {
+        if sector.valid_count == valid_count {
             return;
         }
-        sector.validcount = validcount;
-        let light_level = self.view.pov.light_level(sector.lightlevel, 0);
-        let mut next = sector.thinglist;
+        sector.valid_count = valid_count;
+        let light_level = self.view.pov.light_level(sector.light_level, 0);
+        let mut next = sector.things;
         while let Some(thing) = next {
             let thing = &self.thinkers[thing];
             if self.view.sprites.len() < MAX_SPRITES
@@ -258,12 +258,12 @@ impl Scene<'_> {
     fn draw_weapon(&mut self) {
         let player = &self.roster.players[self.view.pov.player];
         let sector = self.level.sector_at(self.thinkers[player.mobj()].subsector);
-        let light_level = self.view.pov.light_level(sector.lightlevel, 0);
+        let light_level = self.view.pov.light_level(sector.light_level, 0);
         let clips = SpriteClips::new(-1, self.view.window.height as i16);
         let is_invisible = player.shows_power(PowerType::Invisibility);
         let scale = self.view.window.weapon_scale();
         let step = self.view.window.weapon_step();
-        for sprite in &player.psprites {
+        for sprite in &player.sprites {
             let Some(state) = sprite.state else { continue };
             let state = state.info();
             let frame = self.assets.sprite_frame(state.sprite, state.frame);
@@ -295,7 +295,7 @@ impl Scene<'_> {
     }
 
     fn draw_picture(&mut self, picture: &Picture, clips: &SpriteClips) {
-        let lump = self.assets.firstspritelump + picture.number;
+        let lump = self.assets.first_sprite_lump + picture.number;
         let patch = &self.lumps[lump].data;
         let width = rd_i16(patch, 0) as i32;
         let columns = &picture.columns;

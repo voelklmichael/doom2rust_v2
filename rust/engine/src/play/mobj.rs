@@ -1,7 +1,7 @@
 //! Things in the level: spawning, removal, state changes and movement (C: p_mobj.c).
 use crate::error::DoomError;
 use crate::game::GameState;
-use crate::game::random::{p_random, random_difference};
+use crate::game::random::{play_random, random_difference};
 use crate::play::blockmap::aprox_distance;
 use crate::play::monsters::Heading;
 use crate::play::movement::{aim_line_attack, check_position, slide_move, try_move};
@@ -9,7 +9,7 @@ use crate::play::sim::{AsSim, Sim};
 use crate::play::weapons::setup_psprites;
 use crate::prelude::*;
 use crate::render::view::point_to_angle2;
-use crate::sound::channels::{SoundOrigin, s_start_sound};
+use crate::sound::channels::{SoundOrigin, start_sound};
 use crate::types::*;
 use crate::ui;
 
@@ -42,41 +42,41 @@ impl Mobj {
         self.flags.intersects(flags)
     }
     pub fn stop(&mut self) {
-        self.momx = Fixed(0);
-        self.momy = Fixed(0);
-        self.momz = Fixed(0);
+        self.mom_x = Fixed(0);
+        self.mom_y = Fixed(0);
+        self.mom_z = Fixed(0);
     }
     pub fn stop_sliding(&mut self) {
-        self.momx = Fixed(0);
-        self.momy = Fixed(0);
+        self.mom_x = Fixed(0);
+        self.mom_y = Fixed(0);
     }
     fn is_sliding(&self) -> bool {
-        self.momx != Fixed(0) || self.momy != Fixed(0)
+        self.mom_x != Fixed(0) || self.mom_y != Fixed(0)
     }
     /// Whether it slides at least this fast along one of the axes.
     fn is_faster_than(&self, speed: Fixed) -> bool {
-        self.momx > speed || self.momx < -speed || self.momy > speed || self.momy < -speed
+        self.mom_x > speed || self.mom_x < -speed || self.mom_y > speed || self.mom_y < -speed
     }
     fn is_slower_than(&self, speed: Fixed) -> bool {
         let range = Fixed(-speed.0 + 1)..speed;
-        range.contains(&self.momx) && range.contains(&self.momy)
+        range.contains(&self.mom_x) && range.contains(&self.mom_y)
     }
     /// Sets off at `angle`, without a change of height.
     pub fn thrust_to(&mut self, angle: Angle, speed: Fixed) {
-        self.momx = speed * angle.cos();
-        self.momy = speed * angle.sin();
+        self.mom_x = speed * angle.cos();
+        self.mom_y = speed * angle.sin();
     }
     /// Adds to its momentum.
     pub fn push(&mut self, angle: Angle, thrust: Fixed) {
-        self.momx += thrust * angle.cos();
-        self.momy += thrust * angle.sin();
+        self.mom_x += thrust * angle.cos();
+        self.mom_y += thrust * angle.sin();
     }
     /// Shortens the current state, so that things started together do not stay in step.
     pub fn shorten_state(&mut self, tics: i32) {
         self.tics = (self.tics - tics).max(1);
     }
     fn bounce(&mut self) {
-        self.momz = -self.momz;
+        self.mom_z = -self.mom_z;
     }
     /// A missile that flies into a floor or ceiling explodes.
     fn explodes_on_contact(&self) -> bool {
@@ -84,7 +84,7 @@ impl Mobj {
     }
 }
 
-impl Mapthing {
+impl MapThing {
     pub fn position(&self) -> (Fixed, Fixed) {
         (Fixed::from_map(self.x), Fixed::from_map(self.y))
     }
@@ -126,13 +126,13 @@ pub fn explode_missile(g: &mut Sim, mo: MobjRef) {
     let thing = &mut g.world[mo];
     thing.stop();
     let info = thing.info();
-    set_mobj_state(g, mo, info.deathstate);
-    let tics = p_random(g) & 3;
+    set_mobj_state(g, mo, info.death_state);
+    let tics = play_random(g) & 3;
     let thing = &mut g.world[mo];
     thing.shorten_state(tics);
     thing.flags.remove(MobjFlags::MISSILE);
-    if let Some(sound) = info.deathsound {
-        s_start_sound(g, SoundOrigin::Mobj(mo), sound);
+    if let Some(sound) = info.death_sound {
+        start_sound(g, SoundOrigin::Mobj(mo), sound);
     }
 }
 
@@ -144,15 +144,15 @@ fn xy_movement(g: &mut Sim, mo: MobjRef) {
             // the skull slammed into something
             thing.flags.remove(MobjFlags::SKULLFLY);
             thing.stop();
-            let state = thing.info().spawnstate;
+            let state = thing.info().spawn_state;
             set_mobj_state(g, mo, state);
         }
         return;
     }
-    thing.momx = thing.momx.clamp(-MAXMOVE, MAXMOVE);
-    thing.momy = thing.momy.clamp(-MAXMOVE, MAXMOVE);
+    thing.mom_x = thing.mom_x.clamp(-MAXMOVE, MAXMOVE);
+    thing.mom_y = thing.mom_y.clamp(-MAXMOVE, MAXMOVE);
     let player = thing.player;
-    let (mut xmove, mut ymove) = (thing.momx, thing.momy);
+    let (mut xmove, mut ymove) = (thing.mom_x, thing.mom_y);
     while xmove != Fixed(0) || ymove != Fixed(0) {
         let thing = &g.world[mo];
         let (x, y);
@@ -169,7 +169,7 @@ fn xy_movement(g: &mut Sim, mo: MobjRef) {
             ymove = Fixed(0);
         }
         let attempt = try_move(g, mo, x, y);
-        if !attempt.moved && !hit_wall(g, mo, attempt.clip.ceilingline) {
+        if !attempt.moved && !hit_wall(g, mo, attempt.clip.ceiling_line) {
             return;
         }
     }
@@ -178,18 +178,19 @@ fn xy_movement(g: &mut Sim, mo: MobjRef) {
         return;
     }
     let thing = &g.world[mo];
-    if thing.has(MobjFlags::MISSILE | MobjFlags::SKULLFLY) || thing.z > thing.floorz {
+    if thing.has(MobjFlags::MISSILE | MobjFlags::SKULLFLY) || thing.z > thing.floor_z {
         // no friction in the air
         return;
     }
-    let floor = g.world.level.sector_at(thing.subsector).floorheight;
-    if thing.has(MobjFlags::CORPSE) && thing.is_faster_than(FRACUNIT / 4) && thing.floorz != floor {
+    let floor = g.world.level.sector_at(thing.subsector).floor_height;
+    if thing.has(MobjFlags::CORPSE) && thing.is_faster_than(FRACUNIT / 4) && thing.floor_z != floor
+    {
         // a corpse halfway off a step slides on
         return;
     }
     let stands = player.is_none_or(|p| {
         let cmd = &g.world[p].cmd;
-        cmd.forwardmove == 0 && cmd.sidemove == 0
+        cmd.forward_move == 0 && cmd.side_move == 0
     });
     if stands && thing.is_slower_than(STOPSPEED) {
         if let Some(player) = player {
@@ -202,20 +203,20 @@ fn xy_movement(g: &mut Sim, mo: MobjRef) {
         g.world[mo].stop_sliding();
     } else {
         let thing = &mut g.world[mo];
-        thing.momx = thing.momx * FRICTION;
-        thing.momy = thing.momy * FRICTION;
+        thing.mom_x = thing.mom_x * FRICTION;
+        thing.mom_y = thing.mom_y * FRICTION;
     }
 }
 
 /// What a thing does when something is in its way; false if it disappears into the sky.
-fn hit_wall(g: &mut Sim, mo: MobjRef, ceilingline: Option<LineRef>) -> bool {
+fn hit_wall(g: &mut Sim, mo: MobjRef, ceiling_line: Option<LineRef>) -> bool {
     let thing = &mut g.world[mo];
     if thing.player.is_some() {
         slide_move(g, mo);
     } else if thing.has(MobjFlags::MISSILE) {
         let level = &g.world.level;
-        let behind = ceilingline.and_then(|line| level[line].backsector);
-        if behind.is_some_and(|sector| level[sector].ceilingpic == g.assets.sky_flat) {
+        let behind = ceiling_line.and_then(|line| level[line].back_sector);
+        if behind.is_some_and(|sector| level[sector].ceiling_flat == g.assets.sky_flat) {
             remove_mobj(g, mo);
             return false;
         }
@@ -229,15 +230,15 @@ fn hit_wall(g: &mut Sim, mo: MobjRef, ceilingline: Option<LineRef>) -> bool {
 /// Moves a thing up or down by its momentum, and lets it fall.
 fn z_movement(g: &mut Sim, mo: MobjRef) {
     let thing = &g.world[mo];
-    if let Some(player) = thing.player.filter(|_| thing.z < thing.floorz) {
+    if let Some(player) = thing.player.filter(|_| thing.z < thing.floor_z) {
         // the view goes up a step smoothly
-        let step = thing.floorz - thing.z;
+        let step = thing.floor_z - thing.z;
         let player = &mut g.world[player];
-        player.viewheight -= step;
-        player.deltaviewheight = Fixed((VIEWHEIGHT - player.viewheight) >> 3);
+        player.view_height -= step;
+        player.view_height_change = Fixed((VIEWHEIGHT - player.view_height) >> 3);
     }
     let thing = &mut g.world[mo];
-    thing.z += thing.momz;
+    thing.z += thing.mom_z;
     let (target, thing) = (thing.target, *thing);
     if thing.has(MobjFlags::FLOAT)
         && !thing.has(MobjFlags::SKULLFLY | MobjFlags::INFLOAT)
@@ -254,32 +255,32 @@ fn z_movement(g: &mut Sim, mo: MobjRef) {
     }
 
     let thing = &mut g.world[mo];
-    if thing.z <= thing.floorz {
+    if thing.z <= thing.floor_z {
         // older versions turn a skull around only after the floor has stopped it
         let bounces_first = g.edition.version >= GameVersion::Ultimate;
         if bounces_first && thing.has(MobjFlags::SKULLFLY) {
             thing.bounce();
         }
-        let fall = thing.momz;
+        let fall = thing.mom_z;
         if fall < Fixed(0) {
-            thing.momz = Fixed(0);
+            thing.mom_z = Fixed(0);
         }
-        thing.z = thing.floorz;
+        thing.z = thing.floor_z;
         if !bounces_first && thing.has(MobjFlags::SKULLFLY) {
             thing.bounce();
         }
         let explodes = thing.explodes_on_contact();
         if let Some(player) = thing.player.filter(|_| fall < -GRAVITY * 8) {
             // the player hits the ground hard
-            g.world[player].deltaviewheight = Fixed(fall >> 3);
-            s_start_sound(g, SoundOrigin::Mobj(mo), Sfx::Oof);
+            g.world[player].view_height_change = Fixed(fall >> 3);
+            start_sound(g, SoundOrigin::Mobj(mo), Sfx::Oof);
         }
         if explodes {
             explode_missile(g, mo);
             return;
         }
     } else if !thing.has(MobjFlags::NOGRAVITY) {
-        thing.momz -= if thing.momz == Fixed(0) {
+        thing.mom_z -= if thing.mom_z == Fixed(0) {
             GRAVITY * 2
         } else {
             GRAVITY
@@ -287,9 +288,9 @@ fn z_movement(g: &mut Sim, mo: MobjRef) {
     }
 
     let thing = &mut g.world[mo];
-    if thing.z + thing.height > thing.ceilingz {
-        thing.momz = thing.momz.min(Fixed(0));
-        thing.z = thing.ceilingz - thing.height;
+    if thing.z + thing.height > thing.ceiling_z {
+        thing.mom_z = thing.mom_z.min(Fixed(0));
+        thing.z = thing.ceiling_z - thing.height;
         if thing.has(MobjFlags::SKULLFLY) {
             thing.bounce();
         }
@@ -302,25 +303,25 @@ fn z_movement(g: &mut Sim, mo: MobjRef) {
 /// Puts a dead monster back where it started, if there is room.
 fn nightmare_respawn(g: &mut Sim, mo: MobjRef) {
     let corpse = g.world[mo];
-    let start = corpse.spawnpoint;
+    let start = corpse.spawn_point;
     let (x, y) = start.position();
     if !check_position(g, mo, x, y).0 {
         return;
     }
-    let corpse_floor = g.world.level.sector_at(corpse.subsector).floorheight;
+    let corpse_floor = g.world.level.sector_at(corpse.subsector).floor_height;
     let fog = spawn_mobj(g, corpse.x, corpse.y, corpse_floor, MobjKind::Tfog);
-    s_start_sound(g, SoundOrigin::Mobj(fog), Sfx::Telept);
+    start_sound(g, SoundOrigin::Mobj(fog), Sfx::Telept);
     let fog = spawn_on_floor(g, x, y, MobjKind::Tfog);
-    s_start_sound(g, SoundOrigin::Mobj(fog), Sfx::Telept);
+    start_sound(g, SoundOrigin::Mobj(fog), Sfx::Telept);
 
     let monster = spawn_at(g, x, y, SpawnHeight::of(corpse.kind), corpse.kind);
     let monster = &mut g.world[monster];
-    monster.spawnpoint = start;
+    monster.spawn_point = start;
     monster.angle = start.facing();
     if start.options & MTF_AMBUSH != 0 {
         monster.flags |= MobjFlags::AMBUSH;
     }
-    monster.reactiontime = 18;
+    monster.reaction_time = 18;
     remove_mobj(g, mo);
 }
 
@@ -334,7 +335,7 @@ pub fn mobj_thinker(g: &mut Sim, mo: MobjRef) {
         }
     }
     let thing = &g.world[mo];
-    if thing.z != thing.floorz || thing.momz != Fixed(0) {
+    if thing.z != thing.floor_z || thing.mom_z != Fixed(0) {
         z_movement(g, mo);
         if g.world[mo].removed {
             return;
@@ -350,11 +351,14 @@ pub fn mobj_thinker(g: &mut Sim, mo: MobjRef) {
         return;
     }
     // a corpse, or something that never changes
-    if !thing.has(MobjFlags::COUNTKILL) || !g.rules.respawnmonsters {
+    if !thing.has(MobjFlags::COUNTKILL) || !g.rules.respawn_monsters {
         return;
     }
-    thing.movecount += 1;
-    if thing.movecount >= 12 * TICRATE && g.world.thinkers.leveltime & 31 == 0 && p_random(g) <= 4 {
+    thing.move_count += 1;
+    if thing.move_count >= 12 * TICRATE
+        && g.world.thinkers.level_time & 31 == 0
+        && play_random(g) <= 4
+    {
         nightmare_respawn(g, mo);
     }
 }
@@ -386,7 +390,7 @@ pub fn spawn_on_floor(g: &mut Sim, x: Fixed, y: Fixed, kind: MobjKind) -> MobjRe
 }
 fn spawn_at(g: &mut Sim, x: Fixed, y: Fixed, height: SpawnHeight, kind: MobjKind) -> MobjRef {
     let info = kind.info();
-    let state = info.spawnstate;
+    let state = info.spawn_state;
     let mo = g.world.thinkers.add_mobj(Mobj {
         kind,
         x,
@@ -394,14 +398,14 @@ fn spawn_at(g: &mut Sim, x: Fixed, y: Fixed, height: SpawnHeight, kind: MobjKind
         radius: info.radius,
         height: info.height,
         flags: info.flags,
-        health: info.spawnhealth,
-        reactiontime: if g.rules.gameskill == Skill::Nightmare {
+        health: info.spawn_health,
+        reaction_time: if g.rules.skill == Skill::Nightmare {
             0
         } else {
-            info.reactiontime
+            info.reaction_time
         },
-        lastlook: g.m_random.p_random() as usize % MAXPLAYERS,
-        movedir: Some(Heading::East),
+        last_look: g.random.play_random() as usize % MAXPLAYERS,
+        move_dir: Some(Heading::East),
         state,
         tics: state.map_or(-1, |state| state.tics(g.rules.fast_monsters)),
         sprite: state.map_or(SpriteNum::default(), |state| state.info().sprite),
@@ -410,14 +414,14 @@ fn spawn_at(g: &mut Sim, x: Fixed, y: Fixed, height: SpawnHeight, kind: MobjKind
     });
     g.world.link_mobj(mo);
     let sector = g.world.level.sector_at(g.world[mo].subsector);
-    let (floorz, ceilingz) = (sector.floorheight, sector.ceilingheight);
+    let (floor_z, ceiling_z) = (sector.floor_height, sector.ceiling_height);
     let thing = &mut g.world[mo];
-    thing.floorz = floorz;
-    thing.ceilingz = ceilingz;
+    thing.floor_z = floor_z;
+    thing.ceiling_z = ceiling_z;
     thing.z = match height {
         SpawnHeight::At(z) => z,
-        SpawnHeight::OnFloor => floorz,
-        SpawnHeight::OnCeiling => ceilingz - info.height,
+        SpawnHeight::OnFloor => floor_z,
+        SpawnHeight::OnCeiling => ceiling_z - info.height,
     };
     mo
 }
@@ -430,8 +434,8 @@ pub fn remove_mobj(g: &mut Sim, mo: MobjRef) {
         && !matches!(thing.kind, MobjKind::Inv | MobjKind::Ins)
     {
         let item = RemovedItem {
-            thing: thing.spawnpoint,
-            time: g.world.thinkers.leveltime,
+            thing: thing.spawn_point,
+            time: g.world.thinkers.level_time,
         };
         g.world.respawn.add(item);
     }
@@ -445,31 +449,31 @@ pub fn respawn_specials(g: &mut Sim) {
     if g.rules.deathmatch != 2 {
         return;
     }
-    let leveltime = g.world.thinkers.leveltime;
-    let Some(item) = g.world.respawn.take_after(30 * TICRATE, leveltime) else {
+    let level_time = g.world.thinkers.level_time;
+    let Some(item) = g.world.respawn.take_after(30 * TICRATE, level_time) else {
         return;
     };
     let (x, y) = item.position();
     let fog = spawn_on_floor(g, x, y, MobjKind::Ifog);
-    s_start_sound(g, SoundOrigin::Mobj(fog), Sfx::Itmbk);
+    start_sound(g, SoundOrigin::Mobj(fog), Sfx::Itmbk);
     let kind = MobjKind::from_doomednum(item.kind).expect("the item was in the level before");
     let mo = spawn_at(g, x, y, SpawnHeight::of(kind), kind);
     let thing = &mut g.world[mo];
-    thing.spawnpoint = item;
+    thing.spawn_point = item;
     thing.angle = item.facing();
 }
 
 /// Puts the player that `start` belongs to into the level.
-pub fn spawn_player(g: &mut GameState, start: Mapthing) {
+pub fn spawn_player(g: &mut GameState, start: MapThing) {
     if start.kind == 0 {
         return;
     }
     let number = start.kind as usize - 1;
-    if !g.world.roster.playeringame[number] {
+    if !g.world.roster.in_game[number] {
         return;
     }
     let p = PlayerRef(number);
-    if g.world[p].playerstate == PlayerState::Reborn {
+    if g.world[p].player_state == PlayerState::Reborn {
         g.world[p].start_new_life();
     }
     let (x, y) = start.position();
@@ -484,44 +488,44 @@ pub fn spawn_player(g: &mut GameState, start: Mapthing) {
 
     let player = &mut g.world[p];
     player.mo = Some(mo);
-    player.playerstate = PlayerState::Live;
+    player.player_state = PlayerState::Live;
     player.refire = 0;
     player.message = None;
-    player.damagecount = 0;
-    player.bonuscount = 0;
-    player.extralight = 0;
+    player.damage_count = 0;
+    player.bonus_count = 0;
+    player.extra_light = 0;
     player.fixed_light = None;
-    player.viewheight = VIEWHEIGHT;
+    player.view_height = VIEWHEIGHT;
     setup_psprites(&mut g.sim(), p);
     if g.rules.deathmatch != 0 {
         g.world[p].cards.fill(true);
     }
-    if number == g.rules.consoleplayer {
+    if number == g.rules.console_player {
         ui::start_level(g);
     }
 }
 
 /// Adds a thing of the map to the level, if it belongs into this kind of game.
-pub fn spawn_map_thing(g: &mut GameState, start: Mapthing) -> Result<(), DoomError> {
+pub fn spawn_map_thing(g: &mut GameState, start: MapThing) -> Result<(), DoomError> {
     let level = &mut g.world.level;
     match start.kind {
         ..=0 => return Ok(()),
         1..=4 => {
-            level.playerstarts[start.kind as usize - 1] = start;
+            level.player_starts[start.kind as usize - 1] = start;
             if g.rules.deathmatch == 0 {
                 spawn_player(g, start);
             }
             return Ok(());
         }
         11 => {
-            if level.deathmatchstarts.len() < MAX_DEATHMATCH_STARTS {
-                level.deathmatchstarts.push(start);
+            if level.deathmatch_starts.len() < MAX_DEATHMATCH_STARTS {
+                level.deathmatch_starts.push(start);
             }
             return Ok(());
         }
         _ => {}
     }
-    let skill_option = match g.rules.gameskill {
+    let skill_option = match g.rules.skill {
         Skill::Baby => 1,
         Skill::Nightmare => 4,
         skill => 1 << (skill as i32 - 1),
@@ -549,20 +553,20 @@ pub fn spawn_map_thing(g: &mut GameState, start: Mapthing) -> Result<(), DoomErr
     let tics = g.world[mo].tics;
     if tics > 0 {
         // things of a kind do not move in step
-        g.world[mo].tics = 1 + p_random(g) % tics;
+        g.world[mo].tics = 1 + play_random(g) % tics;
     }
     let thing = &mut g.world[mo];
-    thing.spawnpoint = start;
+    thing.spawn_point = start;
     thing.angle = start.facing();
     if start.options & MTF_AMBUSH != 0 {
         thing.flags |= MobjFlags::AMBUSH;
     }
     let roster = &mut g.world.roster;
     if flags.intersects(MobjFlags::COUNTKILL) {
-        roster.totalkills += 1;
+        roster.total_kills += 1;
     }
     if flags.intersects(MobjFlags::COUNTITEM) {
-        roster.totalitems += 1;
+        roster.total_items += 1;
     }
     Ok(())
 }
@@ -571,9 +575,9 @@ pub fn spawn_map_thing(g: &mut GameState, start: Mapthing) -> Result<(), DoomErr
 fn spawn_hit(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, kind: MobjKind, rise: Fixed) -> MobjRef {
     let z = z + Fixed(random_difference(g) << 10);
     let mo = spawn_mobj(g, x, y, z, kind);
-    let tics = p_random(g) & 3;
+    let tics = play_random(g) & 3;
     let thing = &mut g.world[mo];
-    thing.momz = rise;
+    thing.mom_z = rise;
     thing.shorten_state(tics);
     mo
 }
@@ -581,7 +585,7 @@ fn spawn_hit(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, kind: MobjKind, rise: Fi
 #[allow(deprecated)]
 pub fn spawn_puff(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed) {
     let mo = spawn_hit(g, x, y, z, MobjKind::Puff, FRACUNIT);
-    if g.world.movement.attackrange == MELEERANGE {
+    if g.world.movement.attack_range == MELEERANGE {
         // a punch makes no sparks
         set_mobj_state(g, mo, Some(StateId::Puff3));
     }
@@ -597,12 +601,12 @@ pub fn spawn_blood(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, damage: i32) {
 
 /// Moves a new missile a bit forward, so that it explodes if it starts in something.
 pub fn check_missile_spawn(g: &mut Sim, mo: MobjRef) {
-    let tics = p_random(g) & 3;
+    let tics = play_random(g) & 3;
     let missile = &mut g.world[mo];
     missile.shorten_state(tics);
-    missile.x += missile.momx.sar(1);
-    missile.y += missile.momy.sar(1);
-    missile.z += missile.momz.sar(1);
+    missile.x += missile.mom_x.sar(1);
+    missile.y += missile.mom_y.sar(1);
+    missile.z += missile.mom_z.sar(1);
     let (x, y) = (missile.x, missile.y);
     if !try_move(g, mo, x, y).moved {
         explode_missile(g, mo);
@@ -630,8 +634,8 @@ pub fn subst_null_mobj(g: &mut Sim, mo: Option<MobjRef>) -> MobjRef {
 fn launch(g: &mut Sim, source: MobjRef, kind: MobjKind) -> MobjRef {
     let Mobj { x, y, z, .. } = g.world[source];
     let mo = spawn_mobj(g, x, y, z + 32 * FRACUNIT, kind);
-    if let Some(sound) = kind.info().seesound {
-        s_start_sound(g, SoundOrigin::Mobj(mo), sound);
+    if let Some(sound) = kind.info().see_sound {
+        start_sound(g, SoundOrigin::Mobj(mo), sound);
     }
     g.world[mo].target = Some(source);
     mo
@@ -652,7 +656,7 @@ pub fn spawn_missile(g: &mut Sim, source: MobjRef, dest: MobjRef, kind: MobjKind
     let missile = &mut g.world[mo];
     missile.angle = angle;
     missile.thrust_to(angle, speed);
-    missile.momz = (to.z - from.z) / tics;
+    missile.mom_z = (to.z - from.z) / tics;
     check_missile_spawn(g, mo);
     mo
 }
@@ -679,7 +683,7 @@ pub fn spawn_player_missile(g: &mut Sim, source: MobjRef, kind: MobjKind) {
     let missile = &mut g.world[mo];
     missile.angle = angle;
     missile.thrust_to(angle, speed);
-    missile.momz = speed * slope;
+    missile.mom_z = speed * slope;
     check_missile_spawn(g, mo);
 }
 
@@ -688,7 +692,7 @@ pub struct Respawn {
     items: VecDeque<RemovedItem>,
 }
 struct RemovedItem {
-    thing: Mapthing,
+    thing: MapThing,
     /// The time in the level at which it was taken.
     time: i32,
 }
@@ -710,7 +714,7 @@ impl Respawn {
         }
     }
     /// Takes the oldest item if it has been gone for this long.
-    fn take_after(&mut self, tics: i32, now: i32) -> Option<Mapthing> {
+    fn take_after(&mut self, tics: i32, now: i32) -> Option<MapThing> {
         self.items
             .pop_front_if(|item| now - item.time >= tics)
             .map(|item| item.thing)

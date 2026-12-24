@@ -1,5 +1,5 @@
 //! Player weapon sprites and weapon actions (C: p_pspr.c).
-use crate::game::random::{p_random, random_difference};
+use crate::game::random::{play_random, random_difference};
 use crate::math::tables::FINESINE;
 use crate::play::interaction::damage_mobj;
 use crate::play::mobj::{
@@ -21,9 +21,9 @@ const BFG_CELLS_PER_SHOT: i32 = 40;
 
 /// Shows a state of a weapon or its flash and runs its action, and goes on at once from states without
 /// a duration.
-fn set_psprite(g: &mut Sim, player: PlayerRef, slot: PspriteSlot, mut state: Option<StateId>) {
+fn set_psprite(g: &mut Sim, player: PlayerRef, slot: PlayerSpriteSlot, mut state: Option<StateId>) {
     loop {
-        let sprite = &mut g.world[player].psprites[slot];
+        let sprite = &mut g.world[player].sprites[slot];
         sprite.state = state;
         let Some(info) = state.map(StateId::info) else {
             return;
@@ -31,7 +31,7 @@ fn set_psprite(g: &mut Sim, player: PlayerRef, slot: PspriteSlot, mut state: Opt
         sprite.tics = info.tics;
         info.action.call_weapon(g, player);
         // the action may have changed or ended the state
-        let sprite = &g.world[player].psprites[slot];
+        let sprite = &g.world[player].sprites[slot];
         let Some(now) = sprite.state else {
             return;
         };
@@ -42,28 +42,29 @@ fn set_psprite(g: &mut Sim, player: PlayerRef, slot: PspriteSlot, mut state: Opt
     }
 }
 fn set_weapon_state(g: &mut Sim, player: PlayerRef, state: StateId) {
-    set_psprite(g, player, PspriteSlot::Weapon, Some(state));
+    set_psprite(g, player, PlayerSpriteSlot::Weapon, Some(state));
 }
 /// Raises the weapon the player changes to, or the one they had.
 fn bring_up_weapon(g: &mut Sim, player: PlayerRef) {
     let p = &mut g.world[player];
-    let weapon = p.pendingweapon.take().unwrap_or(p.readyweapon);
-    p.psprites[PspriteSlot::Weapon].sy = WEAPONBOTTOM;
+    let weapon = p.pending_weapon.take().unwrap_or(p.ready_weapon);
+    p.sprites[PlayerSpriteSlot::Weapon].sy = WEAPONBOTTOM;
     if weapon == WeaponType::Chainsaw {
         let body = p.mobj();
         mobj_sound(g, body, Sfx::Sawup);
     }
-    set_weapon_state(g, player, weapon.info().upstate);
+    set_weapon_state(g, player, weapon.info().up_state);
 }
 /// Lowers the weapon, to change it or because the player is dead.
 pub fn drop_weapon(g: &mut Sim, player: PlayerRef) {
-    let weapon = g.world[player].readyweapon;
-    set_weapon_state(g, player, weapon.info().downstate);
+    let weapon = g.world[player].ready_weapon;
+    set_weapon_state(g, player, weapon.info().down_state);
 }
 
 /// The best weapon there is ammo for.
 fn best_weapon(player: &Player, gamemode: GameMode) -> WeaponType {
-    let has = |weapon, ammo, more_than| player.weaponowned[weapon] && player.ammo[ammo] > more_than;
+    let has =
+        |weapon, ammo, more_than| player.owned_weapons[weapon] && player.ammo[ammo] > more_than;
     let has_cell_weapons = gamemode != GameMode::Shareware;
     if has_cell_weapons && has(WeaponType::Plasma, AmmoType::Cell, 0) {
         WeaponType::Plasma
@@ -76,7 +77,7 @@ fn best_weapon(player: &Player, gamemode: GameMode) -> WeaponType {
         WeaponType::Shotgun
     } else if player.ammo[AmmoType::Clip] != 0 {
         WeaponType::Pistol
-    } else if player.weaponowned[WeaponType::Chainsaw] {
+    } else if player.owned_weapons[WeaponType::Chainsaw] {
         WeaponType::Chainsaw
     } else if has(WeaponType::Missile, AmmoType::Misl, 0) {
         WeaponType::Missile
@@ -89,16 +90,16 @@ fn best_weapon(player: &Player, gamemode: GameMode) -> WeaponType {
 /// Whether there is enough ammo for a shot. If not, the player changes to another weapon.
 pub fn check_ammo(g: &mut Sim, player: PlayerRef) -> bool {
     let p = &mut g.world[player];
-    let needed = match p.readyweapon {
+    let needed = match p.ready_weapon {
         WeaponType::Bfg => BFG_CELLS_PER_SHOT,
         WeaponType::Supershotgun => 2,
         _ => 1,
     };
-    let ammo = p.readyweapon.info().ammo;
+    let ammo = p.ready_weapon.info().ammo;
     if ammo.is_none_or(|ammo| p.ammo[ammo] >= needed) {
         return true;
     }
-    p.pendingweapon = Some(best_weapon(p, g.edition.mode));
+    p.pending_weapon = Some(best_weapon(p, g.edition.mode));
     drop_weapon(g, player);
     false
 }
@@ -107,9 +108,9 @@ fn fire_weapon(g: &mut Sim, player: PlayerRef) {
         return;
     }
     let p = &g.world[player];
-    let (body, weapon) = (p.mobj(), p.readyweapon);
+    let (body, weapon) = (p.mobj(), p.ready_weapon);
     set_mobj_state(g, body, Some(StateId::PlayAtk1));
-    set_weapon_state(g, player, weapon.info().atkstate);
+    set_weapon_state(g, player, weapon.info().attack_state);
     noise_alert(g, body, body);
 }
 
@@ -123,35 +124,35 @@ pub fn weapon_ready(g: &mut Sim, player: PlayerRef) {
         set_mobj_state(g, body, Some(StateId::Play));
     }
     let p = &g.world[player];
-    if p.readyweapon == WeaponType::Chainsaw
-        && p.psprites[PspriteSlot::Weapon].state == Some(StateId::Saw)
+    if p.ready_weapon == WeaponType::Chainsaw
+        && p.sprites[PlayerSpriteSlot::Weapon].state == Some(StateId::Saw)
     {
         mobj_sound(g, body, Sfx::Sawidl);
     }
     let p = &mut g.world[player];
-    if p.pendingweapon.is_some() || p.health == 0 {
+    if p.pending_weapon.is_some() || p.health == 0 {
         drop_weapon(g, player);
         return;
     }
     if p.cmd.buttons & BT_ATTACK == 0 {
-        p.attackdown = false;
-    } else if !p.attackdown || !matches!(p.readyweapon, WeaponType::Missile | WeaponType::Bfg) {
+        p.attack_down = false;
+    } else if !p.attack_down || !matches!(p.ready_weapon, WeaponType::Missile | WeaponType::Bfg) {
         // these two do not fire again while the button is held down
-        p.attackdown = true;
+        p.attack_down = true;
         fire_weapon(g, player);
         return;
     }
-    let angle = ((128 * g.world.thinkers.leveltime) & FINEMASK) as usize;
+    let angle = ((128 * g.world.thinkers.level_time) & FINEMASK) as usize;
     let p = &mut g.world[player];
     let bob = p.bob;
-    let weapon = &mut p.psprites[PspriteSlot::Weapon];
+    let weapon = &mut p.sprites[PlayerSpriteSlot::Weapon];
     weapon.sx = FRACUNIT + bob * FINESINE[2048 + angle];
     weapon.sy = WEAPONTOP + bob * FINESINE[angle % (FINEANGLES as usize / 2)];
 }
 /// Fires again if the button is still held down.
 pub fn refire(g: &mut Sim, player: PlayerRef) {
     let p = &mut g.world[player];
-    if p.cmd.buttons & BT_ATTACK != 0 && p.pendingweapon.is_none() && p.health != 0 {
+    if p.cmd.buttons & BT_ATTACK != 0 && p.pending_weapon.is_none() && p.health != 0 {
         p.refire += 1;
         fire_weapon(g, player);
     } else {
@@ -162,36 +163,36 @@ pub fn refire(g: &mut Sim, player: PlayerRef) {
 /// The weapon goes down; the next one comes up when it is out of sight.
 pub fn lower(g: &mut Sim, player: PlayerRef) {
     let p = &mut g.world[player];
-    let weapon = &mut p.psprites[PspriteSlot::Weapon];
+    let weapon = &mut p.sprites[PlayerSpriteSlot::Weapon];
     weapon.sy += WEAPONSPEED;
     if weapon.sy < WEAPONBOTTOM {
         return;
     }
-    if p.playerstate == PlayerState::Dead {
+    if p.player_state == PlayerState::Dead {
         weapon.sy = WEAPONBOTTOM;
     } else if p.health == 0 {
-        set_psprite(g, player, PspriteSlot::Weapon, None);
+        set_psprite(g, player, PlayerSpriteSlot::Weapon, None);
     } else {
-        p.readyweapon = p.pendingweapon.unwrap_or(p.readyweapon);
+        p.ready_weapon = p.pending_weapon.unwrap_or(p.ready_weapon);
         bring_up_weapon(g, player);
     }
 }
 pub fn raise(g: &mut Sim, player: PlayerRef) {
     let p = &mut g.world[player];
-    let weapon = &mut p.psprites[PspriteSlot::Weapon];
+    let weapon = &mut p.sprites[PlayerSpriteSlot::Weapon];
     weapon.sy -= WEAPONSPEED;
     if weapon.sy > WEAPONTOP {
         return;
     }
     weapon.sy = WEAPONTOP;
-    let ready = p.readyweapon.info().readystate;
+    let ready = p.ready_weapon.info().ready_state;
     set_weapon_state(g, player, ready);
 }
 pub fn gun_flash(g: &mut Sim, player: PlayerRef) {
     let p = &g.world[player];
-    let (body, flash) = (p.mobj(), p.readyweapon.info().flashstate);
+    let (body, flash) = (p.mobj(), p.ready_weapon.info().flash_state);
     set_mobj_state(g, body, Some(StateId::PlayAtk2));
-    set_psprite(g, player, PspriteSlot::Flash, flash);
+    set_psprite(g, player, PlayerSpriteSlot::Flash, flash);
 }
 /// A sound of the player.
 pub fn sound(g: &mut Sim, player: PlayerRef, sfx: Sfx) {
@@ -210,7 +211,7 @@ fn angle_between(g: &Sim, from: MobjRef, to: MobjRef) -> Angle {
     point_to_angle2(from.x, from.y, to.x, to.y)
 }
 pub fn punch(g: &mut Sim, player: PlayerRef) {
-    let mut damage = (p_random(g) % 10 + 1) * 2;
+    let mut damage = (play_random(g) % 10 + 1) * 2;
     let p = &g.world[player];
     if p.powers[PowerType::Strength] != 0 {
         damage *= 10;
@@ -225,7 +226,7 @@ pub fn saw(g: &mut Sim, player: PlayerRef) {
     /// How far the saw turns towards its victim, and how far it stays beside it.
     const TURN: Angle = Angle(ANG90.0 / 20);
     const BESIDE: Angle = Angle(ANG90.0 / 21);
-    let damage = 2 * (p_random(g) % 10 + 1);
+    let damage = 2 * (play_random(g) % 10 + 1);
     let body = g.world[player].mobj();
     // a bit more than for a punch, so that the puff makes sparks
     let range = MELEERANGE + Fixed(1);
@@ -253,11 +254,11 @@ pub fn saw(g: &mut Sim, player: PlayerRef) {
 }
 
 fn decrease_ammo(player: &mut Player, amount: i32) {
-    if let Some(ammo) = player.readyweapon.info().ammo {
+    if let Some(ammo) = player.ready_weapon.info().ammo {
         player.ammo[ammo] -= amount;
     } else {
         // vanilla bug, kept: writes behind the array, which hits the next one
-        player.maxammo[AmmoType::Shell] -= amount;
+        player.max_ammo[AmmoType::Shell] -= amount;
     }
 }
 fn launch(g: &mut Sim, player: PlayerRef, kind: MobjKind, ammo: i32) {
@@ -273,12 +274,12 @@ pub fn fire_bfg(g: &mut Sim, player: PlayerRef) {
     launch(g, player, MobjKind::Bfg, BFG_CELLS_PER_SHOT);
 }
 pub fn fire_plasma(g: &mut Sim, player: PlayerRef) {
-    let flash = g.world[player].readyweapon.info().flashstate;
-    let n = p_random(g) as usize & 1;
+    let flash = g.world[player].ready_weapon.info().flash_state;
+    let n = play_random(g) as usize & 1;
     set_psprite(
         g,
         player,
-        PspriteSlot::Flash,
+        PlayerSpriteSlot::Flash,
         flash.map(|flash| flash.plus(n)),
     );
     launch(g, player, MobjKind::Plasma, 1);
@@ -288,7 +289,7 @@ pub fn fire_plasma(g: &mut Sim, player: PlayerRef) {
 fn aim_bullets(g: &mut Sim, body: MobjRef) {
     for angle in aim_angles(g.world[body].angle) {
         let aim = aim_line_attack(g, body, angle, AIM_RANGE);
-        g.world.weapons.bulletslope = aim.slope;
+        g.world.weapons.bullet_slope = aim.slope;
         if aim.target.is_some() {
             return;
         }
@@ -299,30 +300,30 @@ fn prepare_shot(g: &mut Sim, player: PlayerRef, ammo: i32, flash: Option<StateId
     let body = g.world[player].mobj();
     set_mobj_state(g, body, Some(StateId::PlayAtk2));
     decrease_ammo(&mut g.world[player], ammo);
-    set_psprite(g, player, PspriteSlot::Flash, flash);
+    set_psprite(g, player, PlayerSpriteSlot::Flash, flash);
     aim_bullets(g, body);
     body
 }
 /// Fires a bullet; its direction varies unless it is `accurate`.
 fn gun_shot(g: &mut Sim, body: MobjRef, accurate: bool) {
-    let damage = 5 * (p_random(g) % 3 + 1);
+    let damage = 5 * (play_random(g) % 3 + 1);
     let mut angle = g.world[body].angle;
     if !accurate {
         angle = angle + Angle((random_difference(g) << 18) as u32);
     }
-    let slope = g.world.weapons.bulletslope;
+    let slope = g.world.weapons.bullet_slope;
     line_attack(g, body, angle, MISSILERANGE, slope, damage);
 }
 pub fn fire_pistol(g: &mut Sim, player: PlayerRef) {
     sound(g, player, Sfx::Pistol);
-    let flash = g.world[player].readyweapon.info().flashstate;
+    let flash = g.world[player].ready_weapon.info().flash_state;
     let body = prepare_shot(g, player, 1, flash);
     let is_first = g.world[player].refire == 0;
     gun_shot(g, body, is_first);
 }
 pub fn fire_shotgun(g: &mut Sim, player: PlayerRef) {
     sound(g, player, Sfx::Shotgn);
-    let flash = g.world[player].readyweapon.info().flashstate;
+    let flash = g.world[player].ready_weapon.info().flash_state;
     let body = prepare_shot(g, player, 1, flash);
     for _ in 0..7 {
         gun_shot(g, body, false);
@@ -330,25 +331,25 @@ pub fn fire_shotgun(g: &mut Sim, player: PlayerRef) {
 }
 pub fn fire_shotgun2(g: &mut Sim, player: PlayerRef) {
     sound(g, player, Sfx::Dshtgn);
-    let flash = g.world[player].readyweapon.info().flashstate;
+    let flash = g.world[player].ready_weapon.info().flash_state;
     let body = prepare_shot(g, player, 2, flash);
     for _ in 0..20 {
-        let damage = 5 * (p_random(g) % 3 + 1);
+        let damage = 5 * (play_random(g) % 3 + 1);
         let angle = g.world[body].angle + Angle((random_difference(g) << 19) as u32);
-        let slope = g.world.weapons.bulletslope + Fixed(random_difference(g) << 5);
+        let slope = g.world.weapons.bullet_slope + Fixed(random_difference(g) << 5);
         line_attack(g, body, angle, MISSILERANGE, slope, damage);
     }
 }
 pub fn fire_chaingun(g: &mut Sim, player: PlayerRef) {
     sound(g, player, Sfx::Pistol);
     let p = &g.world[player];
-    let info = p.readyweapon.info();
+    let info = p.ready_weapon.info();
     if info.ammo.is_some_and(|ammo| p.ammo[ammo] == 0) {
         return;
     }
     // the two barrels have different flashes
-    let second = p.psprites[PspriteSlot::Weapon].state != Some(StateId::Chain1);
-    let flash = info.flashstate.map(|flash| flash.plus(second as usize));
+    let second = p.sprites[PlayerSpriteSlot::Weapon].state != Some(StateId::Chain1);
+    let flash = info.flash_state.map(|flash| flash.plus(second as usize));
     let body = prepare_shot(g, player, 1, flash);
     let is_first = g.world[player].refire == 0;
     gun_shot(g, body, is_first);
@@ -366,7 +367,7 @@ pub fn bfg_spray(g: &mut Sim, mo: MobjRef) {
             x, y, z, height, ..
         } = g.world[victim];
         spawn_mobj(g, x, y, z + height.sar(2), MobjKind::Extrabfg);
-        let damage: i32 = (0..15).map(|_| (p_random(g) & 7) + 1).sum();
+        let damage: i32 = (0..15).map(|_| (play_random(g) & 7) + 1).sum();
         damage_mobj(g, victim, target, target, damage);
     }
 }
@@ -374,16 +375,16 @@ pub fn bfg_spray(g: &mut Sim, mo: MobjRef) {
 /// Gives a player who enters a level the weapon in hand.
 pub fn setup_psprites(g: &mut Sim, player: PlayerRef) {
     let p = &mut g.world[player];
-    for sprite in &mut p.psprites {
+    for sprite in &mut p.sprites {
         sprite.state = None;
     }
-    p.pendingweapon = Some(p.readyweapon);
+    p.pending_weapon = Some(p.ready_weapon);
     bring_up_weapon(g, player);
 }
 /// Runs the weapon and its flash for one tic.
 pub fn move_psprites(g: &mut Sim, player: PlayerRef) {
-    for slot in [PspriteSlot::Weapon, PspriteSlot::Flash] {
-        let sprite = &mut g.world[player].psprites[slot];
+    for slot in [PlayerSpriteSlot::Weapon, PlayerSpriteSlot::Flash] {
+        let sprite = &mut g.world[player].sprites[slot];
         if let Some(state) = sprite.state.filter(|_| sprite.tics != -1) {
             sprite.tics -= 1;
             if sprite.tics == 0 {
@@ -391,21 +392,21 @@ pub fn move_psprites(g: &mut Sim, player: PlayerRef) {
             }
         }
     }
-    let sprites = &mut g.world[player].psprites;
-    let Pspdef { sx, sy, .. } = sprites[PspriteSlot::Weapon];
-    let flash = &mut sprites[PspriteSlot::Flash];
+    let sprites = &mut g.world[player].sprites;
+    let PlayerSprite { sx, sy, .. } = sprites[PlayerSpriteSlot::Weapon];
+    let flash = &mut sprites[PlayerSpriteSlot::Flash];
     flash.sx = sx;
     flash.sy = sy;
 }
 
 pub struct Weapons {
     /// The slope of the bullets that are fired at the moment.
-    pub bulletslope: Fixed,
+    pub bullet_slope: Fixed,
 }
 impl Weapons {
     pub const fn new() -> Self {
         Self {
-            bulletslope: Fixed(0),
+            bullet_slope: Fixed(0),
         }
     }
 }

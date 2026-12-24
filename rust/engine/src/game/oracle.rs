@@ -9,47 +9,47 @@ fn mix(h: &mut u64, v: u32) {
 }
 pub extern "C" fn oracle_state_hash(g: &mut GameState) -> u64 {
     let mut h: u64 = 1469598103934665603;
-    mix(&mut h, g.g_game.gamestate as i32 as u32);
-    mix(&mut h, g.rules.gamemap as u32);
-    mix(&mut h, g.rules.gameepisode as u32);
-    mix(&mut h, g.world.thinkers.leveltime as u32);
-    mix(&mut h, g.m_random.play as u32);
-    mix(&mut h, g.m_random.show as u32);
-    if g.g_game.gamestate != GameStateKind::Level {
+    mix(&mut h, g.flow.state as i32 as u32);
+    mix(&mut h, g.rules.map as u32);
+    mix(&mut h, g.rules.episode as u32);
+    mix(&mut h, g.world.thinkers.level_time as u32);
+    mix(&mut h, g.random.play as u32);
+    mix(&mut h, g.random.show as u32);
+    if g.flow.state != GameStateKind::Level {
         return h;
     }
     // Number of live mobjs only (not the walk over them).
     let nmobj = g.world.thinkers.live_mobjs().count();
     mix(&mut h, nmobj as u32);
     for i in 0..MAXPLAYERS {
-        if !g.world.roster.playeringame[i] {
+        if !g.world.roster.in_game[i] {
             continue;
         }
         let p = &g.world.roster.players[i];
-        mix(&mut h, p.playerstate as u32);
+        mix(&mut h, p.player_state as u32);
         if let Some(m) = g.world.thinkers.get(p.mo) {
             mix(&mut h, m.x.0 as u32);
             mix(&mut h, m.y.0 as u32);
             mix(&mut h, m.z.0 as u32);
             mix(&mut h, m.angle.0);
-            mix(&mut h, m.momx.0 as u32);
-            mix(&mut h, m.momy.0 as u32);
-            mix(&mut h, m.momz.0 as u32);
+            mix(&mut h, m.mom_x.0 as u32);
+            mix(&mut h, m.mom_y.0 as u32);
+            mix(&mut h, m.mom_z.0 as u32);
         }
         mix(&mut h, p.health as u32);
-        mix(&mut h, p.armorpoints as u32);
+        mix(&mut h, p.armor_points as u32);
         mix(&mut h, p.armor.map_or(0, |armor| armor as u32));
-        mix(&mut h, p.readyweapon as u32);
-        mix(&mut h, p.pendingweapon.map_or(10, |weapon| weapon as u32));
-        mix(&mut h, p.killcount as u32);
-        mix(&mut h, p.itemcount as u32);
-        mix(&mut h, p.secretcount as u32);
-        mix(&mut h, p.damagecount as u32);
-        mix(&mut h, p.bonuscount as u32);
+        mix(&mut h, p.ready_weapon as u32);
+        mix(&mut h, p.pending_weapon.map_or(10, |weapon| weapon as u32));
+        mix(&mut h, p.kill_count as u32);
+        mix(&mut h, p.item_count as u32);
+        mix(&mut h, p.secret_count as u32);
+        mix(&mut h, p.damage_count as u32);
+        mix(&mut h, p.bonus_count as u32);
         for v in p.ammo.iter().take(AMMO_COUNT) {
             mix(&mut h, *v as u32);
         }
-        for v in p.weaponowned.iter().take(WEAPON_COUNT) {
+        for v in p.owned_weapons.iter().take(WEAPON_COUNT) {
             mix(&mut h, *v as u32);
         }
         for v in p.powers.iter().take(POWER_COUNT) {

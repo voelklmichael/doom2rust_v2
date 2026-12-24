@@ -4,7 +4,7 @@ use crate::play::movement::teleport_move;
 use crate::play::sim::Sim;
 use crate::play::specials::TaggedSectors;
 use crate::play::world::World;
-use crate::sound::channels::{SoundOrigin, s_start_sound};
+use crate::sound::channels::{SoundOrigin, start_sound};
 use crate::types::*;
 
 /// Where teleporters with `tag` lead: the first teleport destination thing in the first of those
@@ -23,7 +23,7 @@ fn destination(world: &World, tag: i32) -> Option<MobjRef> {
 }
 
 /// Teleports `thing`, which crosses a line with `tag`; false if it stays.
-pub fn ev_teleport(g: &mut Sim, tag: i32, from_behind: bool, thing: MobjRef) -> bool {
+pub fn teleport(g: &mut Sim, tag: i32, from_behind: bool, thing: MobjRef) -> bool {
     // missiles fly over teleporters, and the back side lets one step off them
     if g.world.thinkers[thing].flags.intersects(MobjFlags::MISSILE) || from_behind {
         return false;
@@ -43,15 +43,15 @@ pub fn ev_teleport(g: &mut Sim, tag: i32, from_behind: bool, thing: MobjRef) -> 
     }
     let mobj = &mut g.world.thinkers[thing];
     if g.edition.version != GameVersion::Final {
-        mobj.z = mobj.floorz;
+        mobj.z = mobj.floor_z;
     }
     if let Some(player) = mobj.player {
         let z = mobj.z;
         let player = &mut g.world.roster[player];
-        player.viewz = z + player.viewheight;
+        player.view_z = z + player.view_height;
     }
     let fog = spawn_mobj(g, oldx, oldy, oldz, MobjKind::Tfog);
-    s_start_sound(g, SoundOrigin::Mobj(fog), Sfx::Telept);
+    start_sound(g, SoundOrigin::Mobj(fog), Sfx::Telept);
     let &Mobj { x, y, angle, .. } = &g.world.thinkers[exit];
     let z = g.world.thinkers[thing].z;
     let fog = spawn_mobj(
@@ -61,15 +61,15 @@ pub fn ev_teleport(g: &mut Sim, tag: i32, from_behind: bool, thing: MobjRef) -> 
         z,
         MobjKind::Tfog,
     );
-    s_start_sound(g, SoundOrigin::Mobj(fog), Sfx::Telept);
+    start_sound(g, SoundOrigin::Mobj(fog), Sfx::Telept);
     let angle = g.world.thinkers[exit].angle;
     let mobj = &mut g.world.thinkers[thing];
     if mobj.player.is_some() {
-        mobj.reactiontime = 18;
+        mobj.reaction_time = 18;
     }
     mobj.angle = angle;
-    mobj.momx = Fixed(0);
-    mobj.momy = Fixed(0);
-    mobj.momz = Fixed(0);
+    mobj.mom_x = Fixed(0);
+    mobj.mom_y = Fixed(0);
+    mobj.mom_z = Fixed(0);
     true
 }

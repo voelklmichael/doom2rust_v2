@@ -2,7 +2,7 @@
 //! settings are always this player's own.
 use crate::game::GameState;
 use crate::game::demo::stop_demo;
-use crate::game::flow::g_ticker;
+use crate::game::flow::tick_game;
 use crate::game::main_loop::{TicCommands, start_net_game};
 use crate::game::startup::StartOptions;
 use crate::prelude::*;
@@ -32,19 +32,19 @@ pub struct NetGameSettings {
     pub map: usize,
     pub savegame: Option<usize>,
     #[expect(dead_code, reason = "there is no network yet")]
-    pub gameversion: GameVersion,
+    pub version: GameVersion,
     pub no_monsters: bool,
     pub fast_monsters: bool,
     pub respawn_monsters: bool,
     pub lowres_turn: bool,
-    pub timelimit: i32,
+    pub time_limit: i32,
     pub num_players: usize,
-    pub consoleplayer: usize,
+    pub console_player: usize,
 }
 
 /// Vanilla demos store the angle in one byte, so recording one makes everybody turn in steps.
 fn turns_in_steps(g: &GameState) -> bool {
-    g.config.record.is_some() && !g.config.longtics
+    g.config.record.is_some() && !g.config.long_turns
 }
 
 /// Joins a net game, if there is one.
@@ -54,8 +54,8 @@ pub fn connect_net_game(g: &mut GameState) {
         gamemission: g.edition.mission,
         lowres_turn: turns_in_steps(g),
         max_players: MAXPLAYERS,
-        is_freedoom: g.w_wad.has("FREEDOOM"),
-        wad_checksum: g.w_wad.checksum(),
+        is_freedoom: g.wad.has("FREEDOOM"),
+        wad_checksum: g.wad.checksum(),
     };
     g.rules.netgame = join_server(&data);
 }
@@ -73,16 +73,16 @@ pub fn check_net_game(g: &mut GameState, own: StartOptions) -> StartOptions {
         episode: own.episode,
         map: own.map,
         savegame: own.savegame,
-        gameversion: g.edition.version,
+        version: g.edition.version,
         no_monsters: g.rules.no_monsters,
         fast_monsters: g.rules.fast_option,
         respawn_monsters: g.rules.respawn_option,
         lowres_turn: turns_in_steps(g),
-        timelimit: g.rules.timelimit,
+        time_limit: g.rules.time_limit,
         num_players: 1,
-        consoleplayer: 0,
+        console_player: 0,
     };
-    let settings = start_net_game(&mut g.d_loop, own_settings);
+    let settings = start_net_game(&mut g.main_loop, own_settings);
     load_game_settings(g, &settings);
     host_println!(
         g,
@@ -95,16 +95,16 @@ pub fn check_net_game(g: &mut GameState, own: StartOptions) -> StartOptions {
     host_println!(
         g,
         "player {} of {} ({} nodes)",
-        settings.consoleplayer + 1,
+        settings.console_player + 1,
         settings.num_players,
         settings.num_players
     );
-    if settings.timelimit > 0 && settings.deathmatch != 0 {
-        let plural = if settings.timelimit > 1 { "s" } else { "" };
+    if settings.time_limit > 0 && settings.deathmatch != 0 {
+        let plural = if settings.time_limit > 1 { "s" } else { "" };
         host_println!(
             g,
             "Levels will end after {} minute{plural}.",
-            settings.timelimit
+            settings.time_limit
         );
     }
     StartOptions {
@@ -120,8 +120,8 @@ fn load_game_settings(g: &mut GameState, settings: &NetGameSettings) {
     g.rules.no_monsters = settings.no_monsters;
     g.rules.fast_option = settings.fast_monsters;
     g.rules.respawn_option = settings.respawn_monsters;
-    g.rules.timelimit = settings.timelimit;
-    g.rules.consoleplayer = settings.consoleplayer;
+    g.rules.time_limit = settings.time_limit;
+    g.rules.console_player = settings.console_player;
     g.demo.turns_in_steps = settings.lowres_turn;
     if settings.lowres_turn {
         host_println!(
@@ -129,7 +129,7 @@ fn load_game_settings(g: &mut GameState, settings: &NetGameSettings) {
             "NOTE: Turning resolution is reduced; this is probably because there is a client recording a Vanilla demo."
         );
     }
-    for (i, in_game) in g.world.roster.playeringame.iter_mut().enumerate() {
+    for (i, in_game) in g.world.roster.in_game.iter_mut().enumerate() {
         *in_game = i < settings.num_players;
     }
 }
@@ -137,17 +137,17 @@ fn load_game_settings(g: &mut GameState, settings: &NetGameSettings) {
 /// Runs one tic of the game with the commands of all players.
 pub fn run_tic(g: &mut GameState, tic: &TicCommands) {
     for player in 0..MAXPLAYERS {
-        if !g.demo.is_playing() && g.world.roster.playeringame[player] && !tic.in_game[player] {
+        if !g.demo.is_playing() && g.world.roster.in_game[player] && !tic.in_game[player] {
             player_quit_game(g, player);
         }
     }
     change_part(g);
-    g_ticker(g, &tic.commands);
+    tick_game(g, &tic.commands);
 }
 fn player_quit_game(g: &mut GameState, player: usize) {
     let message = format!("Player {} left the game", player + 1);
-    g.world.roster.playeringame[player] = false;
-    g.world.roster.players[g.rules.consoleplayer].message = Some(message.into());
+    g.world.roster.in_game[player] = false;
+    g.world.roster.players[g.rules.console_player].message = Some(message.into());
     if g.demo.is_recording() {
         stop_demo(g);
     }

@@ -170,9 +170,9 @@ impl Viewpoint {
             player: number,
             x: body.x,
             y: body.y,
-            z: player.viewz,
+            z: player.view_z,
             angle: body.angle,
-            extra_light: player.extralight,
+            extra_light: player.extra_light,
             fixed_light: player.fixed_light,
         }
     }
@@ -287,8 +287,8 @@ impl Renderer {
     }
 }
 
-pub fn r_init(g: &mut GameState) -> Result<(), DoomError> {
-    g.assets = Assets::load(&g.w_wad, g.edition.is_modified, g.host.as_mut())?;
+pub fn init_render(g: &mut GameState) -> Result<(), DoomError> {
+    g.assets = Assets::load(&g.wad, g.edition.is_modified, g.host.as_mut())?;
     g.renderer.new_size = Some(g.ui.menu.view_size());
     Ok(())
 }
@@ -297,7 +297,7 @@ pub fn render_player_view(g: &mut GameState, number: usize) {
     let player = &g.world.roster.players[number];
     let body = &g.world.thinkers[player.mobj()];
     g.renderer.start_frame(Viewpoint::new(number, player, body));
-    g.world.level.validcount += 1;
+    g.world.level.valid_count += 1;
     net_update(g);
     scene(g).draw_map();
     net_update(g);

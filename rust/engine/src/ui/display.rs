@@ -61,15 +61,15 @@ impl Display {
 
 /// Draws a frame and shows it. If it melts in, this takes until it has done so.
 pub fn show_frame(g: &mut GameState) {
-    if g.demo.is_timed && g.config.nodraw {
+    if g.demo.is_timed && g.config.no_draw {
         return;
     }
     if g.renderer.apply_new_size() {
         g.display.prepared = None;
         g.display.border_frames = 3;
     }
-    let state = g.g_game.gamestate;
-    let old = (g.display.shown != Some(state)).then(|| g.i_video.video.clone());
+    let state = g.flow.state;
+    let old = (g.display.shown != Some(state)).then(|| g.video.pixels.clone());
     match state {
         GameStateKind::Level => {
             if g.world.gametic != 0 {
@@ -79,8 +79,8 @@ pub fn show_frame(g: &mut GameState) {
         GameStateKind::Intermission => {
             if let Some(intermission) = &g.ui.intermission {
                 intermission.draw(&mut Canvas {
-                    pixels: &mut g.i_video.video,
-                    wad: &g.w_wad,
+                    pixels: &mut g.video.pixels,
+                    wad: &g.wad,
                 });
             }
         }
@@ -94,14 +94,14 @@ pub fn show_frame(g: &mut GameState) {
         }
         draw_border(g);
     } else if g.display.prepared != Some(state) {
-        g.i_video.set_palette(g.w_wad.data_of("PLAYPAL"));
+        g.video.set_palette(g.wad.data_of("PLAYPAL"));
     }
     g.display.shown = Some(state);
     g.display.prepared = Some(state);
     g.display.was_menu_open = g.ui.menu.is_open();
-    g.display.was_view_active = g.g_game.viewactive;
+    g.display.was_view_active = g.flow.is_view_active;
     g.display.was_help_drawn = g.ui.menu.help_drawn();
-    if g.g_game.paused {
+    if g.flow.paused {
         draw_pause(g);
     }
     draw_menu(g);
@@ -117,8 +117,8 @@ fn draw_level(g: &mut GameState, is_melting: bool) {
     erase_hud(g);
     if g.ui.automap.is_active() {
         let mut canvas = Canvas {
-            pixels: &mut g.i_video.video,
-            wad: &g.w_wad,
+            pixels: &mut g.video.pixels,
+            wad: &g.wad,
         };
         let automap = &g.ui.automap;
         automap.draw(&mut canvas, &g.world, &g.rules, g.demo.is_single);
@@ -129,13 +129,13 @@ fn draw_level(g: &mut GameState, is_melting: bool) {
     draw_status_bar(g, is_fullscreen, is_melting || was_covered);
     g.display.was_fullscreen = is_fullscreen;
     if !g.ui.automap.is_active() {
-        render_player_view(g, g.g_game.displayplayer);
+        render_player_view(g, g.flow.shown_player);
     }
     // drawing the view reacts to input, which can open the automap
     let is_automap = g.ui.automap.is_active();
     let mut canvas = Canvas {
-        pixels: &mut g.i_video.video,
-        wad: &g.w_wad,
+        pixels: &mut g.video.pixels,
+        wad: &g.wad,
     };
     g.ui.hud.draw(&mut canvas, &g.ui.font, is_automap);
 }
@@ -169,13 +169,13 @@ fn draw_pause(g: &mut GameState) {
 
 /// Lets the picture that was just drawn melt in over the old one.
 fn melt_from(g: &mut GameState, old: Vec<u8>) {
-    let new = core::mem::replace(&mut g.i_video.video, old.clone());
-    let mut melt = Melt::new(old, new, &mut g.m_random);
+    let new = core::mem::replace(&mut g.video.pixels, old.clone());
+    let mut melt = Melt::new(old, new, &mut g.random);
     let mut last = g.time() - 1;
     let mut is_done = false;
     while !is_done {
         let now = wait_for_tic(g, last);
-        is_done = melt.advance(now - last, &mut g.i_video.video);
+        is_done = melt.advance(now - last, &mut g.video.pixels);
         last = now;
         draw_menu(g);
         finish_update(g);

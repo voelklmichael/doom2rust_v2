@@ -1,12 +1,12 @@
 //! Platforms (lifts) (C: p_plats.c).
-use crate::game::random::p_random;
+use crate::game::random::play_random;
 use crate::play::floors::think_move_plane;
 use crate::play::sim::Sim;
 use crate::play::specials::{
     TaggedSectors, find_highest_floor_surrounding, find_lowest_floor_surrounding,
     find_next_highest_floor,
 };
-use crate::sound::channels::{SoundOrigin, s_start_sound};
+use crate::sound::channels::{SoundOrigin, start_sound};
 use crate::types::*;
 
 const PLAT_SPEED: Fixed = FRACUNIT;
@@ -34,8 +34,8 @@ pub fn think_plat_raise(g: &mut Sim, r: SpecialRef) {
                 plat.kind,
                 PlatAction::RaiseAndChange | PlatAction::RaiseToNearestAndChange
             );
-            if changes && g.world.thinkers.leveltime & 7 == 0 {
-                s_start_sound(g, origin, Sfx::Stnmov);
+            if changes && g.world.thinkers.level_time & 7 == 0 {
+                start_sound(g, origin, Sfx::Stnmov);
             }
             if moved == ResultKind::Crushed && !plat.crush {
                 arrive(g, r, PlatKind::Down, Sfx::Pstart);
@@ -61,7 +61,7 @@ pub fn think_plat_raise(g: &mut Sim, r: SpecialRef) {
             }
         }
         PlatKind::Waiting => {
-            let floor = g.world.level[plat.sector].floorheight;
+            let floor = g.world.level[plat.sector].floor_height;
             let plat = g.world.thinkers.plat_mut(r);
             plat.count -= 1;
             if plat.count == 0 {
@@ -70,7 +70,7 @@ pub fn think_plat_raise(g: &mut Sim, r: SpecialRef) {
                 } else {
                     PlatKind::Down
                 };
-                s_start_sound(g, origin, Sfx::Pstart);
+                start_sound(g, origin, Sfx::Pstart);
             }
         }
         PlatKind::InStasis => {}
@@ -83,7 +83,7 @@ fn arrive(g: &mut Sim, r: SpecialRef, status: PlatKind, sound: Sfx) {
     plat.count = plat.wait;
     plat.status = status;
     let sector = plat.sector;
-    s_start_sound(g, SoundOrigin::sector(sector), sound);
+    start_sound(g, SoundOrigin::sector(sector), sound);
 }
 
 /// A platform for `sector` and the sound it starts with. The kinds that change the floor take the
@@ -100,10 +100,10 @@ fn new_plat(
         PlatAction::RaiseAndChange | PlatAction::RaiseToNearestAndChange
     ) {
         let front = g.world.level.sides[g.world.level[line].side(0)].sector;
-        g.world.level[sector].floorpic = g.world.level[front].floorpic;
+        g.world.level[sector].floor_flat = g.world.level[front].floor_flat;
     }
     let level = &g.world.level;
-    let floor = level[sector].floorheight;
+    let floor = level[sector].floor_height;
     let lowest = || find_lowest_floor_surrounding(level, sector).min(floor);
     let (speed, low, high, wait, status, sound) = match kind {
         PlatAction::RaiseToNearestAndChange => (
@@ -141,7 +141,7 @@ fn new_plat(
         PlatAction::PerpetualRaise => {
             let low = lowest();
             let high = find_highest_floor_surrounding(level, sector).max(floor);
-            let status = if p_random(g) & 1 == 0 {
+            let status = if play_random(g) & 1 == 0 {
                 PlatKind::Up
             } else {
                 PlatKind::Down
@@ -160,7 +160,7 @@ fn new_plat(
         wait,
         count: 0,
         status,
-        oldstatus: PlatKind::Up,
+        old_status: PlatKind::Up,
         crush: false,
         tag: g.world.level[line].tag,
         kind,
@@ -170,7 +170,7 @@ fn new_plat(
 
 /// Starts a platform in every sector with the tag of `line` that has no special running; false
 /// if there was none.
-pub fn ev_do_plat(g: &mut Sim, line: LineRef, kind: PlatAction, amount: i32) -> bool {
+pub fn start_platforms(g: &mut Sim, line: LineRef, kind: PlatAction, amount: i32) -> bool {
     let tag = g.world.level[line].tag;
     if kind == PlatAction::PerpetualRaise {
         resume_plats(g, tag);
@@ -181,8 +181,8 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, kind: PlatAction, amount: i32) -> 
         started = true;
         let (plat, sound) = new_plat(g, line, sector, kind, amount);
         let plat = g.world.thinkers.add_special(plat);
-        g.world.level[sector].specialdata = Some(plat);
-        s_start_sound(g, SoundOrigin::sector(sector), sound);
+        g.world.level[sector].special_data = Some(plat);
+        start_sound(g, SoundOrigin::sector(sector), sound);
         g.world.plats.add(plat);
     }
     started
@@ -193,18 +193,18 @@ fn resume_plats(g: &mut Sim, tag: i32) {
     for r in g.world.plats.slots.into_iter().flatten() {
         let plat = g.world.thinkers.plat_mut(r);
         if plat.tag == tag && plat.status == PlatKind::InStasis {
-            plat.status = plat.oldstatus;
+            plat.status = plat.old_status;
             g.world.thinkers.set_stasis(r, false);
         }
     }
 }
 
 /// Stops the platforms with `tag` where they are.
-pub fn ev_stop_plat(g: &mut Sim, tag: i32) {
+pub fn stop_platforms(g: &mut Sim, tag: i32) {
     for r in g.world.plats.slots.into_iter().flatten() {
         let plat = g.world.thinkers.plat_mut(r);
         if plat.status != PlatKind::InStasis && plat.tag == tag {
-            plat.oldstatus = plat.status;
+            plat.old_status = plat.status;
             plat.status = PlatKind::InStasis;
             g.world.thinkers.set_stasis(r, true);
         }
@@ -217,7 +217,7 @@ fn remove_active_plat(g: &mut Sim, r: SpecialRef) {
     let slot = slots.find(|slot| **slot == Some(r));
     *slot.expect("P_RemoveActivePlat: can't find plat!") = None;
     let sector = g.world.thinkers.plat(r).sector;
-    g.world.level[sector].specialdata = None;
+    g.world.level[sector].special_data = None;
     g.world.thinkers.remove_special(r);
 }
 

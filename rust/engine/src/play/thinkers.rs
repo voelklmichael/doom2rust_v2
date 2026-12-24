@@ -199,32 +199,32 @@ fn run_thinkers(g: &mut Sim) {
     thinkers.retain(|slot| !matches!(slot.kind, Thinker::None));
 }
 /// One tic of the level; nothing happens while the game is paused or, without a net game, in the menu.
-pub fn p_ticker(g: &mut GameState) {
-    if g.g_game.paused {
+pub fn tick_play(g: &mut GameState) {
+    if g.flow.paused {
         return;
     }
     if !g.rules.netgame
         && g.ui.menu.is_open()
         && !g.demo.is_playing()
-        && g.world.roster.players[g.rules.consoleplayer].viewz != Fixed(1)
+        && g.world.roster.players[g.rules.console_player].view_z != Fixed(1)
     {
         return;
     }
     let mut g = g.sim();
     for i in 0..MAXPLAYERS {
-        if g.world.roster.playeringame[i] {
+        if g.world.roster.in_game[i] {
             player_think(&mut g, PlayerRef(i));
         }
     }
     run_thinkers(&mut g);
     update_specials(&mut g);
     respawn_specials(&mut g);
-    g.world.thinkers.leveltime += 1;
+    g.world.thinkers.level_time += 1;
 }
 
 /// Everything that acts in a level: its things, and the specials that move or light sectors.
 pub struct Thinkers {
-    pub leveltime: i32,
+    pub level_time: i32,
     /// In the order they act in.
     pub thinkers: Vec<ThinkerSlot>,
     mobjs: Vec<Mobj>,
@@ -278,7 +278,7 @@ impl Thinkers {
     #[allow(deprecated)]
     pub const fn new() -> Self {
         Self {
-            leveltime: 0,
+            level_time: 0,
             thinkers: Vec::new(),
             mobjs: Vec::new(),
             dummy_mobj: None,

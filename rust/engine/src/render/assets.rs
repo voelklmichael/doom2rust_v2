@@ -210,13 +210,13 @@ pub struct Assets {
     pub textures: Vec<Texture>,
     texture_numbers: ::alloc::collections::BTreeMap<[u8; 8], usize>,
     /// The texture shown for each texture, which changes for animated ones.
-    pub texturetranslation: Vec<usize>,
+    pub texture_translation: Vec<usize>,
     first_flat: usize,
     /// The flat that stands for the open sky.
     pub sky_flat: usize,
     /// The flat shown for each flat, which changes for animated ones.
-    pub flattranslation: Vec<usize>,
-    pub firstspritelump: usize,
+    pub flat_translation: Vec<usize>,
+    pub first_sprite_lump: usize,
     pub sprite_lumps: Vec<SpriteLump>,
     sprites: Vec<Spritedef>,
     pub colormaps: Vec<u8>,
@@ -238,8 +238,8 @@ impl Assets {
         let first_flat = wad.find("F_START")? + 1;
         let flats = wad.find("F_END")? - first_flat;
 
-        let firstspritelump = wad.find("S_START")? + 1;
-        let sprite_range = firstspritelump..wad.find("S_END")?;
+        let first_sprite_lump = wad.find("S_START")? + 1;
+        let sprite_range = first_sprite_lump..wad.find("S_END")?;
         let sprite_lumps = wad.lumps[sprite_range.clone()]
             .iter()
             .map(|lump| SpriteLump {
@@ -249,13 +249,13 @@ impl Assets {
             });
 
         Ok(Self {
-            texturetranslation: (0..textures.len()).collect(),
+            texture_translation: (0..textures.len()).collect(),
             textures,
             texture_numbers,
             first_flat,
             sky_flat: wad.find("F_SKY1")? - first_flat,
-            flattranslation: (0..flats).collect(),
-            firstspritelump,
+            flat_translation: (0..flats).collect(),
+            first_sprite_lump,
             sprite_lumps: sprite_lumps.collect(),
             sprites: load_sprites(wad, sprite_range, modified)?,
             colormaps: wad.read(wad.find("COLORMAP")?)?.to_vec(),
@@ -273,7 +273,7 @@ impl Assets {
 
     /// The lump that currently shows a flat.
     pub fn flat_lump(&self, flat: usize) -> usize {
-        self.first_flat + self.flattranslation[flat]
+        self.first_flat + self.flat_translation[flat]
     }
 
     /// The number of a texture; names that start with "-" stand for no texture.
@@ -308,7 +308,7 @@ impl Assets {
 
     /// The pictures of a thing or weapon; `frame` may have the "full brightness" bit.
     pub fn sprite_frame(&self, sprite: SpriteNum, frame: i32) -> Spriteframe {
-        let frames = &self.sprites[sprite as usize].spriteframes;
+        let frames = &self.sprites[sprite as usize].sprite_frames;
         match frames.get((frame & FF_FRAMEMASK) as usize) {
             Some(frame) => *frame,
             None => panic!("R_ProjectSprite: invalid sprite frame {sprite:?} : {frame} "),

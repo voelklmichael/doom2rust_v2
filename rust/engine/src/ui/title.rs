@@ -67,9 +67,9 @@ pub fn change_part(g: &mut GameState) {
     if !core::mem::take(&mut g.title.is_over) {
         return;
     }
-    g.world.roster.players[g.rules.consoleplayer].playerstate = PlayerState::Live;
-    g.g_game.usergame = false;
-    g.g_game.paused = false;
+    g.world.roster.players[g.rules.console_player].player_state = PlayerState::Live;
+    g.flow.is_user_game = false;
+    g.flow.paused = false;
     g.requests.action = None;
 
     let has_fourth_demo = matches!(
@@ -93,8 +93,8 @@ pub fn change_part(g: &mut GameState) {
         g.cues.music(music, false);
     }
     g.title.tics = tics;
-    g.g_game.gamestate = GameStateKind::Demoscreen;
-    let is_missing = g.edition.is_bfg && !g.w_wad.has(picture);
+    g.flow.state = GameStateKind::Demoscreen;
+    let is_missing = g.edition.is_bfg && !g.wad.has(picture);
     g.title.picture = if is_missing { "INTERPIC" } else { picture };
 }
 

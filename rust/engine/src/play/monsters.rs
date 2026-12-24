@@ -1,6 +1,6 @@
 //! What monsters notice, where they walk and when they attack (C: p_enemy.c).
 //! The attacks themselves are in `play/attacks.rs` and `play/bosses.rs`.
-use crate::game::random::{p_random, random_difference};
+use crate::game::random::{play_random, random_difference};
 use crate::play::blockmap::aprox_distance;
 use crate::play::mobj::{FLOATSPEED, set_mobj_state};
 use crate::play::movement::try_move;
@@ -8,7 +8,7 @@ use crate::play::sight::check_sight;
 use crate::play::sim::Sim;
 use crate::play::switches::use_special_line;
 use crate::render::view::point_to_angle2;
-use crate::sound::channels::{SoundOrigin, mobj_sound, s_start_sound};
+use crate::sound::channels::{SoundOrigin, mobj_sound, start_sound};
 use crate::types::*;
 use serde::{Deserialize, Serialize};
 
@@ -68,14 +68,14 @@ impl Heading {
 /// Lets the monsters in a sector and in those it is open to hear `target`.
 /// The sound gets through one line that blocks sounds, but not through two; `blocks` counts them.
 fn spread_sound(g: &mut Sim, target: MobjRef, sector: SectorRef, blocks: i32) {
-    let validcount = g.world.level.validcount;
+    let valid_count = g.world.level.valid_count;
     let here = &mut g.world[sector];
-    if here.validcount == validcount && here.soundtraversed <= blocks + 1 {
+    if here.valid_count == valid_count && here.sound_traversed <= blocks + 1 {
         return;
     }
-    here.validcount = validcount;
-    here.soundtraversed = blocks + 1;
-    here.soundtarget = Some(target);
+    here.valid_count = valid_count;
+    here.sound_traversed = blocks + 1;
+    here.sound_target = Some(target);
     for i in 0..g.world.level.lines_of(sector).len() {
         let r = g.world.level.lines_of(sector)[i];
         let line = &g.world[r];
@@ -83,10 +83,10 @@ fn spread_sound(g: &mut Sim, target: MobjRef, sector: SectorRef, blocks: i32) {
             continue;
         }
         let blocks_sound = line.flags.intersects(LineFlags::SOUNDBLOCK);
-        let other = if line.frontsector == sector {
-            line.backsector
+        let other = if line.front_sector == sector {
+            line.back_sector
         } else {
-            Some(line.frontsector)
+            Some(line.front_sector)
         };
         if g.world.line_opening(r).range <= Fixed(0) {
             continue;
@@ -101,7 +101,7 @@ fn spread_sound(g: &mut Sim, target: MobjRef, sector: SectorRef, blocks: i32) {
 }
 /// `target` makes a noise where `emitter` is, which wakes up monsters.
 pub fn noise_alert(g: &mut Sim, target: MobjRef, emitter: MobjRef) {
-    g.world.level.validcount += 1;
+    g.world.level.valid_count += 1;
     let sector = g.world[g.world[emitter].subsector].sector;
     spread_sound(g, target, sector, 0);
 }
@@ -125,12 +125,12 @@ fn wants_to_shoot(g: &mut Sim, mo: MobjRef, target: MobjRef) -> bool {
         thing.flags.remove(MobjFlags::JUSTHIT);
         return true;
     }
-    if thing.reactiontime != 0 {
+    if thing.reaction_time != 0 {
         return false;
     }
     let (thing, other) = (&g.world[mo], &g.world[target]);
     let mut distance = aprox_distance(thing.x - other.x, thing.y - other.y) - Fixed::from_int(64);
-    if thing.info().meleestate.is_none() {
+    if thing.info().melee_state.is_none() {
         // shoots more if it can do nothing else
         distance -= Fixed::from_int(128);
     }
@@ -143,13 +143,13 @@ fn wants_to_shoot(g: &mut Sim, mo: MobjRef, target: MobjRef) -> bool {
         MobjKind::Undead | MobjKind::Spider | MobjKind::Skull => distance >> 1,
         _ => distance,
     };
-    p_random(g) >= reluctance.min(200)
+    play_random(g) >= reluctance.min(200)
 }
 
 /// Takes a step; false if the way is blocked. Opening a door on the way counts as a step.
 fn walk(g: &mut Sim, mo: MobjRef) -> bool {
     let thing = &g.world[mo];
-    let Some(direction) = thing.movedir else {
+    let Some(direction) = thing.move_dir else {
         return false;
     };
     let (dx, dy) = direction.step(thing.info().speed);
@@ -159,13 +159,13 @@ fn walk(g: &mut Sim, mo: MobjRef) -> bool {
     if attempt.moved {
         thing.flags.remove(MobjFlags::INFLOAT);
         if !thing.has(MobjFlags::FLOAT) {
-            thing.z = thing.floorz;
+            thing.z = thing.floor_z;
         }
         return true;
     }
-    if thing.has(MobjFlags::FLOAT) && attempt.floatok {
+    if thing.has(MobjFlags::FLOAT) && attempt.can_float {
         // fits there at another height
-        if thing.z < attempt.clip.floorz {
+        if thing.z < attempt.clip.floor_z {
             thing.z += FLOATSPEED;
         } else {
             thing.z -= FLOATSPEED;
@@ -173,22 +173,22 @@ fn walk(g: &mut Sim, mo: MobjRef) -> bool {
         thing.flags |= MobjFlags::INFLOAT;
         return true;
     }
-    if attempt.clip.spechit.is_empty() {
+    if attempt.clip.special_lines.is_empty() {
         return false;
     }
-    thing.movedir = None;
+    thing.move_dir = None;
     let mut opened = false;
-    while let Some(line) = attempt.clip.spechit.pop() {
+    while let Some(line) = attempt.clip.special_lines.pop() {
         opened |= use_special_line(g, mo, line, false);
     }
     opened
 }
 /// Turns to a direction and takes a step, and goes on that way for some time if that works.
 fn try_walk(g: &mut Sim, mo: MobjRef, direction: Heading) -> bool {
-    g.world[mo].movedir = Some(direction);
+    g.world[mo].move_dir = Some(direction);
     let walks = walk(g, mo);
     if walks {
-        g.world[mo].movecount = p_random(g) & 15;
+        g.world[mo].move_count = play_random(g) & 15;
     }
     walks
 }
@@ -197,7 +197,7 @@ fn new_chase_dir(g: &mut Sim, mo: MobjRef) {
     let target = g.world.thinkers.target_of(mo);
     let target = &g.world[target.expect("a monster that chases has a target")];
     let thing = &g.world[mo];
-    let old = thing.movedir;
+    let old = thing.move_dir;
     let turnaround = old.map(Heading::opposite);
     let (dx, dy) = (target.x - thing.x, target.y - thing.y);
     let towards = |delta: Fixed, positive, negative| {
@@ -222,7 +222,7 @@ fn new_chase_dir(g: &mut Sim, mo: MobjRef) {
             return;
         }
     }
-    if p_random(g) > 200 || dy.wrapping_abs() > dx.wrapping_abs() {
+    if play_random(g) > 200 || dy.wrapping_abs() > dx.wrapping_abs() {
         core::mem::swap(&mut first, &mut second);
     }
     for direction in [first, second, old].into_iter().flatten() {
@@ -231,7 +231,7 @@ fn new_chase_dir(g: &mut Sim, mo: MobjRef) {
         }
     }
     let mut all = Heading::ALL;
-    if p_random(g) & 1 == 0 {
+    if play_random(g) & 1 == 0 {
         all.reverse();
     }
     for direction in all {
@@ -242,17 +242,17 @@ fn new_chase_dir(g: &mut Sim, mo: MobjRef) {
     if turnaround.is_some_and(|direction| try_walk(g, mo, direction)) {
         return;
     }
-    g.world[mo].movedir = None;
+    g.world[mo].move_dir = None;
 }
 
 /// Makes a player that the monster sees its target. Unless it looks `all_around`, it notices players
 /// behind it only when they are very close.
 pub fn look_for_players(g: &mut Sim, mo: MobjRef, all_around: bool) -> bool {
-    let stop = (g.world[mo].lastlook + MAXPLAYERS - 1) % MAXPLAYERS;
+    let stop = (g.world[mo].last_look + MAXPLAYERS - 1) % MAXPLAYERS;
     let mut checked = 0;
     loop {
-        let number = g.world[mo].lastlook;
-        if g.world.roster.playeringame[number] {
+        let number = g.world[mo].last_look;
+        if g.world.roster.in_game[number] {
             // two players for each look are enough
             if checked == 2 || number == stop {
                 return false;
@@ -267,7 +267,7 @@ pub fn look_for_players(g: &mut Sim, mo: MobjRef, all_around: bool) -> bool {
                 }
             }
         }
-        g.world[mo].lastlook = (number + 1) % MAXPLAYERS;
+        g.world[mo].last_look = (number + 1) % MAXPLAYERS;
     }
 }
 /// Whether `other` is behind the monster, and not very close.
@@ -291,13 +291,13 @@ fn voice(g: &mut Sim, mo: MobjRef, sound: Sfx) {
     let sound = if variants.is_empty() {
         sound
     } else {
-        variants[p_random(g) as usize % variants.len()]
+        variants[play_random(g) as usize % variants.len()]
     };
     let origin = match g.world[mo].kind {
         MobjKind::Spider | MobjKind::Cyborg => SoundOrigin::None,
         _ => SoundOrigin::Mobj(mo),
     };
-    s_start_sound(g, origin, sound);
+    start_sound(g, origin, sound);
 }
 
 /// Waits until it hears or sees a player.
@@ -306,7 +306,7 @@ pub fn look(g: &mut Sim, mo: MobjRef) {
     thing.threshold = 0;
     let is_waiting = thing.has(MobjFlags::AMBUSH);
     let subsector = thing.subsector;
-    let heard = g.world.level.sector_at(subsector).soundtarget;
+    let heard = g.world.level.sector_at(subsector).sound_target;
     let mut noticed = false;
     if let Some(target) = heard.filter(|&target| g.world[target].has(MobjFlags::SHOOTABLE)) {
         g.world[mo].target = Some(target);
@@ -317,10 +317,10 @@ pub fn look(g: &mut Sim, mo: MobjRef) {
         return;
     }
     let info = g.world[mo].info();
-    if let Some(sound) = info.seesound {
+    if let Some(sound) = info.see_sound {
         voice(g, mo, sound);
     }
-    set_mobj_state(g, mo, info.seestate);
+    set_mobj_state(g, mo, info.see_state);
 }
 /// Walks towards its target, and attacks if it can.
 pub fn chase(g: &mut Sim, mo: MobjRef) {
@@ -328,13 +328,13 @@ pub fn chase(g: &mut Sim, mo: MobjRef) {
     let target_lives = target.is_some_and(|target| g.world[target].health > 0);
     let thing = &mut g.world[mo];
     let info = thing.info();
-    if thing.reactiontime != 0 {
-        thing.reactiontime -= 1;
+    if thing.reaction_time != 0 {
+        thing.reaction_time -= 1;
     }
     if thing.threshold != 0 {
         thing.threshold = if target_lives { thing.threshold - 1 } else { 0 };
     }
-    if let Some(direction) = thing.movedir {
+    if let Some(direction) = thing.move_dir {
         // turns in steps of an eighth
         thing.angle &= 7 << 29;
         let delta = (thing.angle - direction.angle()).signed();
@@ -346,7 +346,7 @@ pub fn chase(g: &mut Sim, mo: MobjRef) {
     }
     let Some(target) = target.filter(|&target| g.world[target].has(MobjFlags::SHOOTABLE)) else {
         if !look_for_players(g, mo, true) {
-            set_mobj_state(g, mo, info.spawnstate);
+            set_mobj_state(g, mo, info.spawn_state);
         }
         return;
     };
@@ -359,18 +359,18 @@ pub fn chase(g: &mut Sim, mo: MobjRef) {
         }
         return;
     }
-    if info.meleestate.is_some() && is_in_melee_range(g, mo) {
-        if let Some(sound) = info.attacksound {
+    if info.melee_state.is_some() && is_in_melee_range(g, mo) {
+        if let Some(sound) = info.attack_sound {
             mobj_sound(g, mo, sound);
         }
-        set_mobj_state(g, mo, info.meleestate);
+        set_mobj_state(g, mo, info.melee_state);
         return;
     }
-    if info.missilestate.is_some()
-        && (g.rules.fast_monsters || g.world[mo].movecount == 0)
+    if info.missile_state.is_some()
+        && (g.rules.fast_monsters || g.world[mo].move_count == 0)
         && wants_to_shoot(g, mo, target)
     {
-        set_mobj_state(g, mo, info.missilestate);
+        set_mobj_state(g, mo, info.missile_state);
         g.world[mo].flags |= MobjFlags::JUSTATTACKED;
         return;
     }
@@ -382,12 +382,12 @@ pub fn chase(g: &mut Sim, mo: MobjRef) {
         return;
     }
     let thing = &mut g.world[mo];
-    thing.movecount -= 1;
-    if thing.movecount < 0 || !walk(g, mo) {
+    thing.move_count -= 1;
+    if thing.move_count < 0 || !walk(g, mo) {
         new_chase_dir(g, mo);
     }
-    if let Some(sound) = info.activesound
-        && p_random(g) < 3
+    if let Some(sound) = info.active_sound
+        && play_random(g) < 3
     {
         mobj_sound(g, mo, sound);
     }
@@ -417,13 +417,13 @@ pub fn face(g: &mut Sim, mo: MobjRef, other: MobjRef) {
 }
 
 pub fn pain(g: &mut Sim, mo: MobjRef) {
-    if let Some(sound) = g.world[mo].info().painsound {
+    if let Some(sound) = g.world[mo].info().pain_sound {
         mobj_sound(g, mo, sound);
     }
 }
 /// The cry of a dying monster.
 pub fn scream(g: &mut Sim, mo: MobjRef) {
-    if let Some(sound) = g.world[mo].info().deathsound {
+    if let Some(sound) = g.world[mo].info().death_sound {
         voice(g, mo, sound);
     }
 }

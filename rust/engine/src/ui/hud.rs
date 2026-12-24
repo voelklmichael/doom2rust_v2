@@ -102,7 +102,7 @@ impl Hud {
             }
         }
         if self.forced || show_messages && !self.locked {
-            let message = roster.players[rules.consoleplayer].message.take();
+            let message = roster.players[rules.console_player].message.take();
             if let Some(message) = message {
                 self.show_message("", &message);
                 self.locked = core::mem::take(&mut self.forced);
@@ -110,11 +110,11 @@ impl Hud {
         }
         if rules.netgame {
             for i in 0..MAXPLAYERS {
-                if !roster.playeringame[i] || i == rules.consoleplayer {
+                if !roster.in_game[i] || i == rules.console_player {
                     continue;
                 }
-                let character = core::mem::take(&mut roster.players[i].cmd.chatchar);
-                if character != 0 && self.receive(i, character, rules.consoleplayer) {
+                let character = core::mem::take(&mut roster.players[i].cmd.chat_char);
+                if character != 0 && self.receive(i, character, rules.console_player) {
                     let commercial = gamemode == GameMode::Commercial;
                     cues.start(if commercial { Sfx::Radio } else { Sfx::Tink });
                 }
@@ -181,9 +181,9 @@ impl Hud {
                 self.message_tics = MESSAGE_TICS;
                 return true;
             }
-            return rules.netgame && self.start_chat(typed, roster, rules.consoleplayer);
+            return rules.netgame && self.start_chat(typed, roster, rules.console_player);
         }
-        let player = &mut roster.players[rules.consoleplayer];
+        let player = &mut roster.players[rules.console_player];
         if self.alt_down {
             return self.send_sentence(key, player);
         }
@@ -192,7 +192,7 @@ impl Hud {
 
     /// Opens the chat if `typed` is one of the keys for it.
     fn start_chat(&mut self, typed: u8, roster: &mut RosterState, console: usize) -> bool {
-        let in_game = roster.playeringame;
+        let in_game = roster.in_game;
         let recipient = if typed == KEY_MULTI_MSG {
             BROADCAST
         } else {
@@ -297,10 +297,10 @@ pub fn erase_hud(g: &mut GameState) {
     let hud = &mut g.ui.hud;
     // Only a small view has a border. The automap covers everything.
     let can_erase = !g.ui.automap.is_active() && view.left != 0;
-    let line_height = g.ui.font.line_height(&g.w_wad) + 1;
+    let line_height = g.ui.font.line_height(&g.wad) + 1;
     let mut erase = |line: &TextLine| {
         if can_erase {
-            erase_rows(view, border, &mut g.i_video.video, line.top(), line_height);
+            erase_rows(view, border, &mut g.video.pixels, line.top(), line_height);
         }
     };
     hud.message.fade(&mut erase);
@@ -309,18 +309,18 @@ pub fn erase_hud(g: &mut GameState) {
 }
 
 pub fn start_hud(g: &mut GameState) {
-    let line_height = g.ui.font.line_height(&g.w_wad);
+    let line_height = g.ui.font.line_height(&g.wad);
     let title = level_title(&g.rules, &g.edition);
     g.ui.hud.start(title, line_height);
 }
 
 fn level_title(rules: &GameRules, edition: &Edition) -> &'static str {
-    let map = rules.gamemap - 1;
+    let map = rules.map - 1;
     if edition.version == GameVersion::Chex {
         return TITLES[map];
     }
     match edition.mission.base() {
-        GameMission::Doom => TITLES[(rules.gameepisode - 1) * 9 + map],
+        GameMission::Doom => TITLES[(rules.episode - 1) * 9 + map],
         GameMission::Doom2 => COMMERCIAL_TITLES[map],
         GameMission::PackPlut => COMMERCIAL_TITLES[32 + map],
         GameMission::PackTnt => COMMERCIAL_TITLES[64 + map],

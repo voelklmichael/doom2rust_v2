@@ -1,4 +1,4 @@
-//! WAD file directory and lump access (C: w_wad.c).
+//! WAD file directory and lump access (C: wad.c).
 use crate::error::DoomError;
 use crate::prelude::*;
 use ::alloc::collections::BTreeMap;

@@ -11,7 +11,7 @@ use crate::game::controls::{
     KEY_MENU_SAVE, KEY_MENU_SCREENSHOT, KEY_MENU_UP, KEY_MENU_VOLUME,
 };
 use crate::game::edition::Edition;
-use crate::game::exit::i_quit;
+use crate::game::exit::quit;
 use crate::game::savegame::{read_description, save_game_file};
 use crate::host::Host;
 use crate::play::requests::GameAction;
@@ -413,7 +413,7 @@ struct Surroundings<'a> {
     /// The help key takes a screenshot.
     is_devparm: bool,
     /// A game is being played, not a demo.
-    usergame: bool,
+    is_user_game: bool,
     in_level: bool,
     demoplayback: bool,
     gametic: i32,
@@ -614,7 +614,7 @@ impl MenuState {
     }
 
     fn open_save_menu(&mut self, around: &mut Surroundings) {
-        if !around.usergame {
+        if !around.is_user_game {
             self.tell("you can't save if you aren't playing!\n\npress a key.");
         } else if around.in_level {
             self.switch_to(MenuId::Save);
@@ -623,7 +623,7 @@ impl MenuState {
     }
 
     fn quick_save(&mut self, around: &mut Surroundings) {
-        if !around.usergame {
+        if !around.is_user_game {
             around.cues.start(Sfx::Oof);
             return;
         }
@@ -794,7 +794,7 @@ impl MenuState {
     }
 
     fn ask_end_game(&mut self, around: &mut Surroundings) {
-        if !around.usergame {
+        if !around.is_user_game {
             around.cues.start(Sfx::Oof);
         } else if around.rules.netgame {
             self.tell("you can't end a netgame!\n\npress a key.");
@@ -1236,7 +1236,7 @@ fn draw_slider(canvas: &mut Canvas, x: i32, y: i32, max: i32, value: i32) {
 
 /// Lets the menu react to an event; false if it has no use for it.
 pub fn menu_responder(g: &mut GameState, event: &Event) -> bool {
-    if g.config.testcontrols {
+    if g.config.test_controls {
         let quits = matches!(
             *event,
             Event::Quit
@@ -1246,7 +1246,7 @@ pub fn menu_responder(g: &mut GameState, event: &Event) -> bool {
                 }
         );
         if quits {
-            i_quit(g);
+            quit(g);
         }
         return quits;
     }
@@ -1255,14 +1255,14 @@ pub fn menu_responder(g: &mut GameState, event: &Event) -> bool {
     let mut around = Surroundings {
         rules: &g.rules,
         edition: &g.edition,
-        is_devparm: g.config.devparm,
-        usergame: g.g_game.usergame,
-        in_level: g.g_game.gamestate == GameStateKind::Level,
+        is_devparm: g.config.is_devparm,
+        is_user_game: g.flow.is_user_game,
+        in_level: g.flow.state == GameStateKind::Level,
         demoplayback: g.demo.is_playing(),
         gametic: g.world.gametic,
         size_keys_taken: g.ui.automap.is_active() || g.ui.hud.is_chatting(),
         font: &g.ui.font,
-        wad: &g.w_wad,
+        wad: &g.wad,
         host: &mut *g.host,
         cues: &mut g.cues,
     };
@@ -1295,7 +1295,7 @@ pub fn menu_responder(g: &mut GameState, event: &Event) -> bool {
 /// Does what the player asked for in the menu.
 fn carry_out(g: &mut GameState, request: Request) {
     let menu = &g.ui.menu;
-    let player = &mut g.world.roster.players[g.rules.consoleplayer];
+    let player = &mut g.world.roster.players[g.rules.console_player];
     match request {
         Request::NewGame { skill, episode } => {
             g.requests.new_game(skill, episode, 1);
@@ -1304,9 +1304,9 @@ fn carry_out(g: &mut GameState, request: Request) {
             let file = save_game_file(slot);
             g.requests.action = Some(GameAction::LoadGame(file));
         }
-        Request::Save { slot, description } => g.g_game.save_game(slot, &description),
+        Request::Save { slot, description } => g.flow.save_game(slot, &description),
         Request::EndGame => start_title(g),
-        Request::Quit => i_quit(g),
+        Request::Quit => quit(g),
         Request::ScreenShot => g.requests.action = Some(GameAction::Screenshot),
         Request::ResizeView => g.renderer.new_size = Some(menu.view_size()),
         Request::ChangeDetail => {
@@ -1328,10 +1328,10 @@ fn carry_out(g: &mut GameState, request: Request) {
             g.ui.hud.force_message();
         }
         Request::NextGamma => {
-            let gamma = (g.i_video.usegamma + 1) % GAMMA_MESSAGES.len();
-            g.i_video.usegamma = gamma;
+            let gamma = (g.video.gamma + 1) % GAMMA_MESSAGES.len();
+            g.video.gamma = gamma;
             player.message = Some(GAMMA_MESSAGES[gamma].into());
-            g.i_video.set_palette(g.w_wad.data_of("PLAYPAL"));
+            g.video.set_palette(g.wad.data_of("PLAYPAL"));
         }
     }
 }
@@ -1339,8 +1339,8 @@ fn carry_out(g: &mut GameState, request: Request) {
 /// Draws the menu or the message over the frame.
 pub fn draw_menu(g: &mut GameState) {
     let mut canvas = Canvas {
-        pixels: &mut g.i_video.video,
-        wad: &g.w_wad,
+        pixels: &mut g.video.pixels,
+        wad: &g.wad,
     };
     g.ui.menu.draw(&mut canvas, &g.ui.font, &g.edition);
 }

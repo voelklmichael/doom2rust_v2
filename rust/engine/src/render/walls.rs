@@ -225,31 +225,31 @@ impl Scene<'_> {
         } else {
             0
         };
-        let light = self.level[sector].lightlevel;
+        let light = self.level[sector].light_level;
         self.view.pov.light_level(light, contrast)
     }
 
     /// The texture that is shown for `number` at the moment, if any.
     fn wall_texture(&self, number: usize, side: &Side, mid: Fixed) -> Option<WallTexture> {
-        let number = self.assets.texturetranslation[number];
+        let number = self.assets.texture_translation[number];
         (number != 0).then_some(WallTexture {
             number,
-            mid: mid + side.rowoffset,
+            mid: mid + side.row_offset,
         })
     }
 
     /// A wall with a single side, which closes off everything behind it.
     fn solid_wall(&self, side: &Side, front: &Sector, flags: LineFlags) -> WallParts {
         let eye = self.view.pov.z;
-        let top = front.ceilingheight - eye;
+        let top = front.ceiling_height - eye;
         let mid = if flags.intersects(LineFlags::DONTPEGBOTTOM) {
-            front.floorheight + self.assets.textures[side.midtexture].height - eye
+            front.floor_height + self.assets.textures[side.middle_texture].height - eye
         } else {
             top
         };
         WallParts {
             top,
-            middle: self.wall_texture(side.midtexture, side, mid),
+            middle: self.wall_texture(side.middle_texture, side, mid),
             upper: None,
             lower: None,
             is_masked: false,
@@ -262,25 +262,25 @@ impl Scene<'_> {
     fn open_wall(&self, side: &Side, front: &Sector, back: &Sector, flags: LineFlags) -> WallParts {
         let eye = self.view.pov.z;
         let sky = self.assets.sky_flat;
-        let (back_top, back_bottom) = (back.ceilingheight - eye, back.floorheight - eye);
-        let bottom = front.floorheight - eye;
-        let top = if front.ceilingpic == sky && back.ceilingpic == sky {
+        let (back_top, back_bottom) = (back.ceiling_height - eye, back.floor_height - eye);
+        let bottom = front.floor_height - eye;
+        let top = if front.ceiling_flat == sky && back.ceiling_flat == sky {
             // no upper wall between two skies
             back_top
         } else {
-            front.ceilingheight - eye
+            front.ceiling_height - eye
         };
         let is_closed =
-            back.ceilingheight <= front.floorheight || back.floorheight >= front.ceilingheight;
-        let other_light = back.lightlevel != front.lightlevel;
+            back.ceiling_height <= front.floor_height || back.floor_height >= front.ceiling_height;
+        let other_light = back.light_level != front.light_level;
 
         let upper = (back_top < top).then(|| {
             let mid = if flags.intersects(LineFlags::DONTPEGTOP) {
                 top
             } else {
-                back.ceilingheight + self.assets.textures[side.toptexture].height - eye
+                back.ceiling_height + self.assets.textures[side.top_texture].height - eye
             };
-            self.wall_texture(side.toptexture, side, mid)
+            self.wall_texture(side.top_texture, side, mid)
         });
         let lower = (back_bottom > bottom).then(|| {
             let mid = if flags.intersects(LineFlags::DONTPEGBOTTOM) {
@@ -288,21 +288,21 @@ impl Scene<'_> {
             } else {
                 back_bottom
             };
-            self.wall_texture(side.bottomtexture, side, mid)
+            self.wall_texture(side.bottom_texture, side, mid)
         });
         WallParts {
             top,
             middle: None,
             upper: upper.flatten().map(|texture| (texture, back_top)),
             lower: lower.flatten().map(|texture| (texture, back_bottom)),
-            is_masked: side.midtexture != 0,
+            is_masked: side.middle_texture != 0,
             ends_ceiling: is_closed
                 || back_top != top
-                || back.ceilingpic != front.ceilingpic
+                || back.ceiling_flat != front.ceiling_flat
                 || other_light,
             ends_floor: is_closed
                 || back_bottom != bottom
-                || back.floorpic != front.floorpic
+                || back.floor_flat != front.floor_flat
                 || other_light,
         }
     }
@@ -355,7 +355,7 @@ impl Scene<'_> {
         };
 
         let sector = &self.level[front.sector];
-        let parts = match seg.backsector {
+        let parts = match seg.back_sector {
             None => self.solid_wall(&side, sector, flags),
             Some(back) => self.open_wall(&side, sector, &self.level[back], flags),
         };
@@ -366,7 +366,7 @@ impl Scene<'_> {
             scale,
             light_level: self.wall_light_level(&seg, front.sector),
             top: edge(parts.top),
-            bottom: edge(sector.floorheight - self.view.pov.z),
+            bottom: edge(sector.floor_height - self.view.pov.z),
             middle: parts.middle,
             upper: parts.upper.map(|(texture, end)| (texture, edge(end))),
             lower: parts.lower.map(|(texture, end)| (texture, edge(end))),
@@ -374,7 +374,7 @@ impl Scene<'_> {
             ceiling: None,
             floor: None,
             center_angle: ANG90 + self.view.pov.angle - normal,
-            texture_offset: offset + side.textureoffset + seg.offset,
+            texture_offset: offset + side.column_offset + seg.offset,
             distance,
         };
         let planes = &mut self.view.planes;
@@ -391,7 +391,7 @@ impl Scene<'_> {
 
         let masked = parts.is_masked.then_some(self.view.walls.openings.len());
         self.draw_wall_columns(&columns);
-        let (top, bottom) = self.silhouettes(&columns, front.sector, seg.backsector);
+        let (top, bottom) = self.silhouettes(&columns, front.sector, seg.back_sector);
         self.view.walls.drawsegs.push(Drawseg {
             seg: line,
             first,
@@ -499,26 +499,26 @@ impl Scene<'_> {
         let columns = wall.first as usize..=wall.last as usize;
         let walls = &mut self.view.walls;
 
-        let top = if back.floorheight >= front.ceilingheight {
+        let top = if back.floor_height >= front.ceiling_height {
             Some(everything_above)
         } else {
-            let height = if front.ceilingheight < back.ceilingheight {
-                Some(front.ceilingheight)
+            let height = if front.ceiling_height < back.ceiling_height {
+                Some(front.ceiling_height)
             } else {
-                (back.ceilingheight < eye || wall.is_masked).then_some(Fixed::MIN)
+                (back.ceiling_height < eye || wall.is_masked).then_some(Fixed::MIN)
             };
             height.map(|height| Silhouette {
                 height,
                 clip: Clip::keep(&mut walls.openings, &walls.ceiling_clip[columns.clone()]),
             })
         };
-        let bottom = if back.ceilingheight <= front.floorheight {
+        let bottom = if back.ceiling_height <= front.floor_height {
             Some(everything_below)
         } else {
-            let height = if front.floorheight > back.floorheight {
-                Some(front.floorheight)
+            let height = if front.floor_height > back.floor_height {
+                Some(front.floor_height)
             } else {
-                (back.floorheight > eye || wall.is_masked).then_some(Fixed::MAX)
+                (back.floor_height > eye || wall.is_masked).then_some(Fixed::MAX)
             };
             height.map(|height| Silhouette {
                 height,
@@ -536,18 +536,20 @@ impl Scene<'_> {
         };
         let seg = self.level[wall.seg];
         let side = self.level[seg.sidedef];
-        let front = &self.level[seg.frontsector];
-        let back = seg.backsector.expect("a see-through wall has another side");
+        let front = &self.level[seg.front_sector];
+        let back = seg
+            .back_sector
+            .expect("a see-through wall has another side");
         let back = &self.level[back];
-        let light_level = self.wall_light_level(&seg, seg.frontsector);
-        let texture = self.assets.texturetranslation[side.midtexture];
+        let light_level = self.wall_light_level(&seg, seg.front_sector);
+        let texture = self.assets.texture_translation[side.middle_texture];
         let flags = self.level[seg.linedef].flags;
         let texture_top = if flags.intersects(LineFlags::DONTPEGBOTTOM) {
-            front.floorheight.max(back.floorheight) + self.assets.textures[texture].height
+            front.floor_height.max(back.floor_height) + self.assets.textures[texture].height
         } else {
-            front.ceilingheight.min(back.ceilingheight)
+            front.ceiling_height.min(back.ceiling_height)
         };
-        let texture_mid = texture_top - self.view.pov.z + side.rowoffset;
+        let texture_mid = texture_top - self.view.pov.z + side.row_offset;
         for x in first..=last {
             let column = x - wall.first;
             let openings = &mut self.view.walls.openings;

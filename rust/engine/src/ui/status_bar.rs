@@ -147,7 +147,7 @@ impl Face {
     fn restart(&mut self, player: &Player) {
         self.face = 0;
         self.old_health = -1;
-        self.old_weapons = player.weaponowned;
+        self.old_weapons = player.owned_weapons;
     }
 
     fn show(&mut self, expression: Expression, health: i32, tics: i32, priority: i32) {
@@ -164,12 +164,13 @@ impl Face {
         if self.priority < 10 && health == 0 {
             self.show(Expression::Dead, health, 1, 9);
         }
-        if self.priority < 9 && player.bonuscount != 0 && self.old_weapons != player.weaponowned {
-            self.old_weapons = player.weaponowned;
+        if self.priority < 9 && player.bonus_count != 0 && self.old_weapons != player.owned_weapons
+        {
+            self.old_weapons = player.owned_weapons;
             self.show(Expression::EvilGrin, health, Self::GRIN_TICS, 8);
         }
         if self.priority < 8
-            && player.damagecount != 0
+            && player.damage_count != 0
             && let Some(attacker) = world.thinkers.current(player.attacker)
             && Some(attacker) != player.mo
         {
@@ -180,7 +181,7 @@ impl Face {
             };
             self.show(expression, health, Self::TURN_TICS, 7);
         }
-        if self.priority < 7 && player.damagecount != 0 {
+        if self.priority < 7 && player.damage_count != 0 {
             let (expression, priority) = if much_pain {
                 (Expression::Ouch, 7)
             } else {
@@ -189,7 +190,7 @@ impl Face {
             self.show(expression, health, Self::TURN_TICS, priority);
         }
         if self.priority < 6 {
-            self.rampage_tics = player.attackdown.then(|| {
+            self.rampage_tics = player.attack_down.then(|| {
                 self.rampage_tics
                     .map_or(Self::RAMPAGE_DELAY, |tics| tics - 1)
             });
@@ -304,7 +305,7 @@ impl StatusBar {
     }
 
     pub fn tick(&mut self, world: &World, rules: &GameRules, random: i32) {
-        let player = &world.roster.players[rules.consoleplayer];
+        let player = &world.roster.players[rules.console_player];
         self.ammo_kind = ammo_kind(player);
         // A skull key hides the card of the same color.
         self.keys = core::array::from_fn(|color| {
@@ -314,7 +315,7 @@ impl StatusBar {
         });
         self.face.tick(world, player, random);
         let frags: i32 = player.frags.iter().sum();
-        self.frags = frags - 2 * player.frags[rules.consoleplayer];
+        self.frags = frags - 2 * player.frags[rules.console_player];
     }
 
     fn draw(&mut self, canvas: &mut Canvas, player: &Player, rules: &GameRules, refresh: bool) {
@@ -335,11 +336,11 @@ impl StatusBar {
         let ammo = self.ammo_kind.map(|kind| player.ammo[kind]);
         large.draw(canvas, background, AMMO_AT, 3, ammo);
         for (kind, y) in AMMO_TABLE_Y.into_iter().enumerate() {
-            let (ammo, max) = (player.ammo[kind], player.maxammo[kind]);
+            let (ammo, max) = (player.ammo[kind], player.max_ammo[kind]);
             small.draw(canvas, background, (AMMO_TABLE_X, y), 3, Some(ammo));
             small.draw(canvas, background, (MAX_AMMO_X, y), 3, Some(max));
         }
-        for (at, value) in [(HEALTH_AT, player.health), (ARMOR_AT, player.armorpoints)] {
+        for (at, value) in [(HEALTH_AT, player.health), (ARMOR_AT, player.armor_points)] {
             if refresh {
                 canvas.draw(at.0, at.1, pictures.percent);
             }
@@ -351,7 +352,7 @@ impl StatusBar {
                 canvas.draw(x, y, pictures.arms_background);
             }
             for (i, icon) in self.arms_icons.iter_mut().enumerate() {
-                let owned = player.weaponowned[i + 1];
+                let owned = player.owned_weapons[i + 1];
                 let patch = pictures.arms[i][usize::from(owned)];
                 icon.draw(canvas, background, Some(patch), refresh);
             }
@@ -386,7 +387,7 @@ impl StatusBar {
 
 /// Index of the ammo of the weapon in the hands of the player, if it needs any.
 fn ammo_kind(player: &Player) -> Option<usize> {
-    player.readyweapon.info().ammo.map(|kind| kind as usize)
+    player.ready_weapon.info().ammo.map(|kind| kind as usize)
 }
 
 /// Which of the palettes in the WAD shows the state of the player: 0 is the normal one.
@@ -405,7 +406,7 @@ fn palette_for(player: &Player, chex: bool) -> usize {
     } else {
         0
     };
-    let red = player.damagecount.max(berserk);
+    let red = player.damage_count.max(berserk);
     let suit = player.powers[PowerType::Ironfeet];
     let palette = if red != 0 {
         if chex {
@@ -413,8 +414,8 @@ fn palette_for(player: &Player, chex: bool) -> usize {
         } else {
             RED + ((red + 7) >> 3).min(REDS - 1)
         }
-    } else if player.bonuscount != 0 {
-        YELLOW + ((player.bonuscount + 7) >> 3).min(YELLOWS - 1)
+    } else if player.bonus_count != 0 {
+        YELLOW + ((player.bonus_count + 7) >> 3).min(YELLOWS - 1)
     } else if suit > 4 * 32 || suit & 8 != 0 {
         GREEN
     } else {
@@ -426,15 +427,15 @@ fn palette_for(player: &Player, chex: bool) -> usize {
 /// Draws the status bar, or what changed of it. In a `fullscreen` view it is only shown with the automap.
 pub fn draw_status_bar(g: &mut GameState, fullscreen: bool, refresh: bool) {
     let bar = &mut g.ui.status_bar;
-    let player = &g.world.roster.players[g.rules.consoleplayer];
-    bar.update_palette(player, &g.edition, &g.w_wad, &mut g.i_video);
+    let player = &g.world.roster.players[g.rules.console_player];
+    bar.update_palette(player, &g.edition, &g.wad, &mut g.video);
     let refresh = core::mem::take(&mut bar.needs_redraw) || refresh;
     if fullscreen && !g.ui.automap.is_active() {
         return;
     }
     let mut canvas = Canvas {
-        pixels: &mut g.i_video.video,
-        wad: &g.w_wad,
+        pixels: &mut g.video.pixels,
+        wad: &g.wad,
     };
     bar.draw(&mut canvas, player, &g.rules, refresh);
 }
