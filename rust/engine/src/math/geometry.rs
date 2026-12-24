@@ -64,7 +64,7 @@ impl Bounds {
 }
 
 /// A line from a point in a direction.
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone)]
 pub struct Divline {
     pub x: Fixed,
     pub y: Fixed,

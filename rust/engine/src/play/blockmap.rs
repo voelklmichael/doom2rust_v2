@@ -33,7 +33,7 @@ const LONG_PATH: Fixed = Fixed::from_int(16);
 
 /// About the length of the vector, without a square root.
 pub fn aprox_distance(dx: Fixed, dy: Fixed) -> Fixed {
-    let (dx, dy) = (dx.wrapping_abs(), dy.wrapping_abs());
+    let (dx, dy) = (dx.abs(), dy.abs());
     dx + dy - dx.min(dy).sar(1)
 }
 
@@ -421,7 +421,7 @@ impl PathAxis {
         let slope = if step == 0 {
             256 * FRACUNIT
         } else {
-            other / (to - from).wrapping_abs()
+            other / (to - from).abs()
         };
         Self {
             block,

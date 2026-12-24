@@ -1,7 +1,7 @@
 //! What kind of game is being played: map, skill and multiplayer settings.
 use serde::{Deserialize, Serialize};
 
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
 pub enum Skill {
     Baby,
     Easy,

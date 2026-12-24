@@ -7,11 +7,8 @@ use crate::prelude::*;
 use crate::sound::channels::{SoundOrigin, start_sound};
 use serde::{Deserialize, Serialize};
 
-#[derive(
-    Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
-)]
+#[derive(Copy, Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum CeilingKind {
-    #[default]
     LowerToFloor,
     RaiseToHighest,
     LowerAndCrush,

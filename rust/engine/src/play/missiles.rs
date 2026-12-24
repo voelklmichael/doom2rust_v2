@@ -65,7 +65,7 @@ pub fn spawn_missile(g: &mut Sim, source: MobjRef, dest: MobjRef, kind: MobjKind
     let mut angle = point_to_angle2(from.x, from.y, to.x, to.y);
     if to.has(MobjFlags::SHADOW) {
         // hard to see, hard to hit
-        angle = angle.wrapping_add(Angle((random_difference(g) << 20) as u32));
+        angle += Angle((random_difference(g) << 20) as u32);
     }
     let speed = kind.missile_speed(g.rules.fast_monsters);
     let distance = aprox_distance(to.x - from.x, to.y - from.y);

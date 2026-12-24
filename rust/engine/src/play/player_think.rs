@@ -138,7 +138,7 @@ fn move_player(g: &mut Sim, player: PlayerRef) {
     } = g.world[player].cmd;
     let mo = g.world[player].mobj();
     let body = &mut g.world[mo];
-    body.angle = body.angle + Angle(((angle_turn as i32) << 16) as u32);
+    body.angle += Angle(((angle_turn as i32) << 16) as u32);
     if on_ground {
         if forward_move != 0 {
             body.push(body.angle, Fixed(forward_move as i32 * STEP));

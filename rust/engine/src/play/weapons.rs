@@ -311,7 +311,7 @@ fn gun_shot(g: &mut Sim, body: MobjRef, accurate: bool) {
     let damage = 5 * (play_random(g) % 3 + 1);
     let mut angle = g.world[body].angle;
     if !accurate {
-        angle = angle + Angle((random_difference(g) << 18) as u32);
+        angle += Angle((random_difference(g) << 18) as u32);
     }
     let slope = g.world.weapons.bullet_slope;
     line_attack(g, body, angle, MISSILERANGE, slope, damage);

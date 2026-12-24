@@ -21,7 +21,7 @@ impl MapThing {
     };
 }
 
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone)]
 pub struct Line {
     pub v1: VertexRef,
     pub v2: VertexRef,
@@ -42,7 +42,7 @@ pub struct Line {
 
 bitflags::bitflags! {
     /// Attributes of a map line.
-    #[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+    #[derive(Copy, Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
     pub struct LineFlags: i32 {
         const BLOCKING = 1;
         const BLOCKMONSTERS = 2;
@@ -56,9 +56,8 @@ bitflags::bitflags! {
     }
 }
 
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub enum Slope {
-    #[default]
     Horizontal,
     Vertical,
     Positive,
@@ -72,7 +71,7 @@ impl Line {
     }
 }
 
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone)]
 pub struct Node {
     /// The line that parts the map.
     pub line: Divline,
@@ -183,7 +182,7 @@ impl SectorRef {
     }
 }
 
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone)]
 pub struct Subsector {
     pub sector: SectorRef,
     pub line_count: i16,
@@ -223,7 +222,7 @@ pub struct SoundPoint {
     pub y: Fixed,
 }
 
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone)]
 pub struct Side {
     pub column_offset: Fixed,
     pub row_offset: Fixed,
@@ -233,7 +232,7 @@ pub struct Side {
     pub sector: SectorRef,
 }
 
-#[derive(Copy, Clone, Default)]
+#[derive(Copy, Clone)]
 pub struct Seg {
     pub v1: VertexRef,
     pub v2: VertexRef,
