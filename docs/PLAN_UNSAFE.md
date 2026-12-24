@@ -2,8 +2,7 @@
 
 Status: the `libc` crate and `#![feature(c_variadic)]` are gone; stdio, file I/O, malloc, mem*/str*, printf-family, time/env
 all use `std`. What is left in the platform/strings layer is listed here. Helper `src/cstr.rs` is the only home of C-string
-emulation and shrinks with every consumer converted (`rust/tools/str_arg.py`, `snprintf_local.py`, `libc_simple.py` automate the
-usual rewrites).
+emulation and shrinks with every consumer converted.
 
 | Area | Blocker | Proposed approach |
 |------|---------|-------------------|
@@ -52,6 +51,3 @@ Remaining blockers in the non-playsim files (all are calls into the playsim, or 
 2. Done (#218): `S_StartSound`/`S_StopSound` take `SoundOrigin` (None / Mobj(MobjRef) / Sector(index)).
 3. Playsim: DONE. Every `p_*.rs`, `info.rs` and `action.rs` has `#![forbid(unsafe_code)]`. Level geometry is `Vec`s (sectors, vertexes, segs, subsectors, nodes, sides, lines, `sector_lines`, `blockmaplump: Vec<i16>`, `rejectmatrix: Vec<u8>`) addressed by handles (`SectorRef`/`VertexRef`/`LineRef`/`SideRef`/`SubsectorRef`/`SegRef`: `.get(&g.p_setup)`/`.get_mut`, no pointer round trip left); mobjs/players/specials/states/infos are handles (`g.p_tick.mobj()/mobj_mut()`, `PlayerRef`, `SpecialRef` accessors, `StateRef`/`InfoRef`). Map lumps are parsed from `W_LumpVec` byte slices (`rd16`/`rdname`). Callbacks (`PIT_*`, `PTR_*`) are plain `fn` pointers; intercepts are a `Vec<intercept_t>` passed by value; `divline_t` by value; `mapthing_t` by value (`deathmatch_n` replaces `deathmatch_p`); special thinkers/mobjs/sectors/... are built with `Default` (no `mem::zeroed`). Savegame (de)serializers take `&T`/`&mut T`. Two "fake" objects live in the arrays: the vanilla "null sector" (sector index `numsectors`, only created when a seg's back side is out of range) and the `junk` trigger line (`scratch_line`, index `numlines`); the stand-in for a missing target (`P_SubstNullMobj`) is a per-level arena mobj.
    Still outside the playsim: the remaining `unsafe` in `types.rs` callback types, d_main/d_loop/d_net/m_menu/g_game/am_map/st_stuff/i_system/w_wad/cstr (non-playsim agent).
-
-Tools: `rust/tools/localstatic_to_state.py` (function-local `static mut` -> GameState field), `dealias.py` (drop `g.alias()` from statement-level calls),
-`ptr_index.py` / `ptr_index_all.py` (`(*(&raw mut A as *mut T).offset(i))` -> `A[i]`), `safe_fns.py` (now also handles plain `unsafe fn`).

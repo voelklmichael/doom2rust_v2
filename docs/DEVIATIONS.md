@@ -18,7 +18,7 @@ One bullet per deviation: file/function, what changed, why. Oracle scenarios sta
 - Cargo: the `libc` crate dependency is removed (`intptr_t` -> `isize`, allocator on `std::alloc`).
 - `d_iwad.rs`: rewritten in safe Rust (`String`/`&str`); IWAD search dirs are `['.']` as before; `D_FindAllIWADs` (unused) and the DOS/Windows dir lists were dropped.
 - `m_config.rs`, `m_controls.rs`, `i_joystick.rs`, `i_sound.rs`, `i_video.rs`, `d_main.rs::D_BindVariables`: the configuration-variable binding table (`M_BindVariable`, ~145 calls, default_t tables) was removed. In this port `M_LoadDefaults`/`M_SaveDefaults` were already no-ops, so the table had no observable effect; variables keep their built-in defaults. Config file names and the savegame directory logic are kept (config dir join keeps the original no-separator behaviour).
-- Dead code: 66 never-called functions (cdmus, memio, V_Load*Table, Z_DumpHeap, M_StrCaseStr, ...) were deleted (rust/tools/rm_dead_fns.py); no behaviour change.
+- Dead code: 66 never-called functions (cdmus, memio, V_Load*Table, Z_DumpHeap, M_StrCaseStr, ...) were deleted; no behaviour change.
 - `d_main.rs`: removed the dehacked banner substitution (`GetGameName`, `PrintDehackedBanners`, `banners` tables): their guard compared a pointer with itself and never fired in this port.
 - `i_system.rs::I_Error`: the zenity popup is skipped when the headless harness variables (`DG_TICS`/`DG_INPUT`/`DG_TRACE`) are set, so automated runs cannot block on a dialog.
 - `m_menu.rs::M_Drawer` (message boxes): lines are drawn with `split_terminator('\n')`; a final line longer than 79 characters is truncated instead of wrapping into an extra line (vanilla used an 80 byte buffer). No vanilla message is that long.
