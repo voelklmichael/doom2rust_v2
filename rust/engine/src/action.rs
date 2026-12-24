@@ -122,7 +122,7 @@ impl Action {
             Action::CyberAttack => action_cyber_attack(g, mobj),
             Action::Explode => action_explode(g, mobj),
             Action::FaceTarget => action_face_target(g, mobj),
-            Action::Fall => action_fall(g, mobj),
+            Action::Fall => action_fall(&mut g.world.thinkers, mobj),
             Action::FatAttack1 => action_fat_attack1(g, mobj),
             Action::FatAttack2 => action_fat_attack2(g, mobj),
             Action::FatAttack3 => action_fat_attack3(g, mobj),

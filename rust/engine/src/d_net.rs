@@ -68,7 +68,7 @@ fn init_connect_data(g: &mut GameState, connect_data: &mut NetConnectData) {
     connect_data.gamemode = g.doomstat.gamemode as i32;
     connect_data.gamemission = g.doomstat.gamemission as i32;
     connect_data.lowres_turn = (g.config.record.is_some() && !g.config.longtics) as i32;
-    connect_data.wad_sha1sum = checksum_2(g);
+    connect_data.wad_sha1sum = checksum_2(&g.w_wad);
     connect_data.is_freedoom = g.w_wad.check_num_for_name("FREEDOOM").is_some();
 }
 pub fn connect_net_game(g: &mut GameState) {
@@ -110,10 +110,10 @@ pub fn check_net_game(g: &mut GameState) {
     }
     {
         let li = g.d_net.doom_loop_interface;
-        register_loop_callbacks(g, li);
+        register_loop_callbacks(&mut g.d_loop, li);
     };
     save_game_settings(g, &mut settings);
-    start_net_game(g, &mut settings, None);
+    start_net_game(&mut g.d_loop, &mut settings, None);
     load_game_settings(g, &mut settings);
     host_println!(
         g,

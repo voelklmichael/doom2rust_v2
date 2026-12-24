@@ -1,16 +1,15 @@
 //! Input event and ticcmd/button definitions (C: d_event.c).
-use crate::game::GameState;
 use crate::types::*;
-pub fn post_event(g: &mut GameState, ev: &Event) {
-    g.d_event.events[g.d_event.eventhead as usize] = *ev;
-    g.d_event.eventhead = (g.d_event.eventhead + 1) % MAXEVENTS;
+pub fn post_event(d_event: &mut crate::d_event::EventQueue, ev: &Event) {
+    d_event.events[d_event.eventhead as usize] = *ev;
+    d_event.eventhead = (d_event.eventhead + 1) % MAXEVENTS;
 }
-pub fn pop_event(g: &mut GameState) -> Option<Event> {
-    if g.d_event.eventtail == g.d_event.eventhead {
+pub fn pop_event(d_event: &mut crate::d_event::EventQueue) -> Option<Event> {
+    if d_event.eventtail == d_event.eventhead {
         return None;
     }
-    let result = g.d_event.events[g.d_event.eventtail as usize];
-    g.d_event.eventtail = (g.d_event.eventtail + 1) % MAXEVENTS;
+    let result = d_event.events[d_event.eventtail as usize];
+    d_event.eventtail = (d_event.eventtail + 1) % MAXEVENTS;
     Some(result)
 }
 

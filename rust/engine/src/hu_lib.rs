@@ -98,12 +98,12 @@ pub fn erase_text_line(g: &mut GameState, l: &mut HuTextline) {
             if y < g.renderer.draw.viewwindowy
                 || y >= g.renderer.draw.viewwindowy + g.renderer.draw.viewheight
             {
-                video_erase(g, yoffset as u32, SCREENWIDTH);
+                video_erase(&mut g.v_video, &mut g.i_video, yoffset as u32, SCREENWIDTH);
             } else {
                 let vx = g.renderer.draw.viewwindowx;
-                video_erase(g, yoffset as u32, vx);
+                video_erase(&mut g.v_video, &mut g.i_video, yoffset as u32, vx);
                 let off = (yoffset + vx + g.renderer.draw.viewwidth) as u32;
-                video_erase(g, off, vx);
+                video_erase(&mut g.v_video, &mut g.i_video, off, vx);
             }
             y += 1;
             yoffset += SCREENWIDTH;

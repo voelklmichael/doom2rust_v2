@@ -168,7 +168,7 @@ pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> bool {
             }
             CeilingKind::RaiseToHighest => {
                 g.world.thinkers.ceiling_mut(ceiling).topheight =
-                    find_highest_ceiling_surrounding(g, sec);
+                    find_highest_ceiling_surrounding(&g.world.level, sec);
                 g.world.thinkers.ceiling_mut(ceiling).direction = Direction::Up;
                 g.world.thinkers.ceiling_mut(ceiling).speed = Fixed(CEILSPEED);
             }
@@ -176,12 +176,12 @@ pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> bool {
 
         g.world.thinkers.ceiling_mut(ceiling).tag = sec.get(&g.world.level).tag;
         g.world.thinkers.ceiling_mut(ceiling).type_0 = type_0;
-        add_active_ceiling(g, ceiling);
+        add_active_ceiling(&mut g.world.ceilings, ceiling);
     }
     rtn
 }
-pub fn add_active_ceiling(g: &mut Sim, c: SpecialRef) {
-    for slot in &mut g.world.ceilings.activeceilings {
+pub fn add_active_ceiling(ceilings: &mut crate::p_ceilng::ActiveCeilings, c: SpecialRef) {
+    for slot in &mut ceilings.activeceilings {
         if slot.is_none() {
             *slot = c;
             return;
@@ -228,7 +228,11 @@ pub fn activate_in_stasis_ceiling(g: &mut Sim, line: LineRef) {
                 .thinkers
                 .ceiling(g.world.ceilings.activeceilings[i])
                 .olddirection;
-            set_stasis(g, g.world.ceilings.activeceilings[i], false);
+            set_stasis(
+                &mut g.world.thinkers,
+                g.world.ceilings.activeceilings[i],
+                false,
+            );
         }
     }
 }
@@ -255,7 +259,11 @@ pub fn ev_ceiling_crush_stop(g: &mut Sim, line: LineRef) -> bool {
                 .thinkers
                 .ceiling(g.world.ceilings.activeceilings[i])
                 .direction;
-            set_stasis(g, g.world.ceilings.activeceilings[i], true);
+            set_stasis(
+                &mut g.world.thinkers,
+                g.world.ceilings.activeceilings[i],
+                true,
+            );
             g.world
                 .thinkers
                 .ceiling_mut(g.world.ceilings.activeceilings[i])

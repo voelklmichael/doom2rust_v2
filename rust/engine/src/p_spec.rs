@@ -54,12 +54,12 @@ pub fn init_pic_anims(g: &mut Sim) {
         let endname = name_u8(&d.endname);
         let (picnum, basepic);
         if d.istexture == Some(true) {
-            if check_texture_num_for_name(g, &startname).is_none() {
+            if check_texture_num_for_name(g.assets, &startname).is_none() {
                 i += 1;
                 continue;
             }
-            picnum = texture_num_for_name(g, &endname);
-            basepic = texture_num_for_name(g, &startname);
+            picnum = texture_num_for_name(g.assets, &endname);
+            basepic = texture_num_for_name(g.assets, &startname);
         } else {
             if g.w_wad.check_num_for_name(&startname).is_none() {
                 i += 1;
@@ -84,70 +84,78 @@ pub fn init_pic_anims(g: &mut Sim) {
         i += 1;
     }
 }
-pub fn get_side(g: &mut Sim, sector: SectorRef, line: usize, side: usize) -> SideRef {
-    let line = sector.line(&g.world.level, line);
-    SideRef(line.get(&g.world.level).side(side))
+pub fn get_side(
+    level: &crate::p_setup::Level,
+    sector: SectorRef,
+    line: usize,
+    side: usize,
+) -> SideRef {
+    let line = sector.line(level, line);
+    SideRef(line.get(level).side(side))
 }
-pub fn get_sector(g: &mut Sim, sector: SectorRef, line: usize, side: usize) -> SectorRef {
-    let side = get_side(g, sector, line, side);
-    side.get(&g.world.level).sector
+pub fn get_sector(
+    level: &crate::p_setup::Level,
+    sector: SectorRef,
+    line: usize,
+    side: usize,
+) -> SectorRef {
+    let side = get_side(level, sector, line, side);
+    side.get(level).sector
 }
-pub fn two_sided(g: &mut Sim, sector: SectorRef, line: usize) -> bool {
-    let line = sector.line(&g.world.level, line);
-    line.get(&g.world.level)
-        .flags
-        .intersects(LineFlags::TWOSIDED)
+pub fn two_sided(level: &crate::p_setup::Level, sector: SectorRef, line: usize) -> bool {
+    let line = sector.line(level, line);
+    line.get(level).flags.intersects(LineFlags::TWOSIDED)
 }
-pub fn get_next_sector(g: &mut Sim, line: LineRef, sec: SectorRef) -> SectorRef {
-    if !line
-        .get(&g.world.level)
-        .flags
-        .intersects(LineFlags::TWOSIDED)
-    {
+pub fn get_next_sector(level: &crate::p_setup::Level, line: LineRef, sec: SectorRef) -> SectorRef {
+    if !line.get(level).flags.intersects(LineFlags::TWOSIDED) {
         return SectorRef::NONE;
     }
-    if line.get(&g.world.level).frontsector == sec {
-        return line.get(&g.world.level).backsector;
+    if line.get(level).frontsector == sec {
+        return line.get(level).backsector;
     }
-    line.get(&g.world.level).frontsector
+    line.get(level).frontsector
 }
-pub fn find_lowest_floor_surrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
-    let mut floor: Fixed = sec.get(&g.world.level).floorheight;
-    for i in 0..sec.get(&g.world.level).linecount {
-        let check: LineRef = sec.line(&g.world.level, i);
-        let other: SectorRef = get_next_sector(g, check, sec);
-        if !other.is_none() && other.get(&g.world.level).floorheight < floor {
-            floor = other.get(&g.world.level).floorheight;
+pub fn find_lowest_floor_surrounding(level: &crate::p_setup::Level, sec: SectorRef) -> Fixed {
+    let mut floor: Fixed = sec.get(level).floorheight;
+    for i in 0..sec.get(level).linecount {
+        let check: LineRef = sec.line(level, i);
+        let other: SectorRef = get_next_sector(level, check, sec);
+        if !other.is_none() && other.get(level).floorheight < floor {
+            floor = other.get(level).floorheight;
         }
     }
     floor
 }
-pub fn find_highest_floor_surrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
+pub fn find_highest_floor_surrounding(level: &crate::p_setup::Level, sec: SectorRef) -> Fixed {
     let mut floor: Fixed = -Fixed(500) * FRACUNIT.0;
-    for i in 0..sec.get(&g.world.level).linecount {
-        let check: LineRef = sec.line(&g.world.level, i);
-        let other: SectorRef = get_next_sector(g, check, sec);
-        if !other.is_none() && other.get(&g.world.level).floorheight > floor {
-            floor = other.get(&g.world.level).floorheight;
+    for i in 0..sec.get(level).linecount {
+        let check: LineRef = sec.line(level, i);
+        let other: SectorRef = get_next_sector(level, check, sec);
+        if !other.is_none() && other.get(level).floorheight > floor {
+            floor = other.get(level).floorheight;
         }
     }
     floor
 }
-pub fn find_next_highest_floor(g: &mut Sim, sec: SectorRef, currentheight: i32) -> Fixed {
+pub fn find_next_highest_floor(
+    level: &crate::p_setup::Level,
+    sec: SectorRef,
+    currentheight: i32,
+) -> Fixed {
     let mut height: Fixed = Fixed(currentheight);
     let mut heightlist: [Fixed; 22] = [Fixed(0); 22];
     let mut i: usize = 0;
     let mut h: i32 = 0;
-    while i < sec.get(&g.world.level).linecount {
-        let check: LineRef = sec.line(&g.world.level, i);
-        let other: SectorRef = get_next_sector(g, check, sec);
-        if !other.is_none() && other.get(&g.world.level).floorheight > height {
+    while i < sec.get(level).linecount {
+        let check: LineRef = sec.line(level, i);
+        let other: SectorRef = get_next_sector(level, check, sec);
+        if !other.is_none() && other.get(level).floorheight > height {
             if h == MAX_ADJOINING_SECTORS + 1 {
-                height = other.get(&g.world.level).floorheight;
+                height = other.get(level).floorheight;
             } else if h == MAX_ADJOINING_SECTORS + 2 {
                 panic!("Sector with more than 22 adjoining sectors. Vanilla will crash here");
             }
-            heightlist[h as usize] = other.get(&g.world.level).floorheight;
+            heightlist[h as usize] = other.get(level).floorheight;
             h += 1;
         }
         i += 1;
@@ -163,24 +171,24 @@ pub fn find_next_highest_floor(g: &mut Sim, sec: SectorRef, currentheight: i32) 
     }
     Fixed(min)
 }
-pub fn find_lowest_ceiling_surrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
+pub fn find_lowest_ceiling_surrounding(level: &crate::p_setup::Level, sec: SectorRef) -> Fixed {
     let mut height: Fixed = Fixed(INT_MAX);
-    for i in 0..sec.get(&g.world.level).linecount {
-        let check: LineRef = sec.line(&g.world.level, i);
-        let other: SectorRef = get_next_sector(g, check, sec);
-        if !other.is_none() && other.get(&g.world.level).ceilingheight < height {
-            height = other.get(&g.world.level).ceilingheight;
+    for i in 0..sec.get(level).linecount {
+        let check: LineRef = sec.line(level, i);
+        let other: SectorRef = get_next_sector(level, check, sec);
+        if !other.is_none() && other.get(level).ceilingheight < height {
+            height = other.get(level).ceilingheight;
         }
     }
     height
 }
-pub fn find_highest_ceiling_surrounding(g: &mut Sim, sec: SectorRef) -> Fixed {
+pub fn find_highest_ceiling_surrounding(level: &crate::p_setup::Level, sec: SectorRef) -> Fixed {
     let mut height: Fixed = Fixed(0);
-    for i in 0..sec.get(&g.world.level).linecount {
-        let check: LineRef = sec.line(&g.world.level, i);
-        let other: SectorRef = get_next_sector(g, check, sec);
-        if !other.is_none() && other.get(&g.world.level).ceilingheight > height {
-            height = other.get(&g.world.level).ceilingheight;
+    for i in 0..sec.get(level).linecount {
+        let check: LineRef = sec.line(level, i);
+        let other: SectorRef = get_next_sector(level, check, sec);
+        if !other.is_none() && other.get(level).ceilingheight > height {
+            height = other.get(level).ceilingheight;
         }
     }
     height
@@ -197,20 +205,24 @@ pub fn find_sector_from_line_tag(
         .find(|&i| g.world.level.sectors[i].tag == tag)
         .map(SectorRef)
 }
-pub fn find_min_surrounding_light(g: &mut Sim, sector: SectorRef, max: i32) -> i32 {
+pub fn find_min_surrounding_light(
+    level: &crate::p_setup::Level,
+    sector: SectorRef,
+    max: i32,
+) -> i32 {
     let mut min: i32 = max;
-    for i in 0..sector.get(&g.world.level).linecount {
-        let line: LineRef = sector.line(&g.world.level, i);
-        let check: SectorRef = get_next_sector(g, line, sector);
-        if !check.is_none() && check.get(&g.world.level).lightlevel < min {
-            min = check.get(&g.world.level).lightlevel;
+    for i in 0..sector.get(level).linecount {
+        let line: LineRef = sector.line(level, i);
+        let check: SectorRef = get_next_sector(level, line, sector);
+        if !check.is_none() && check.get(level).lightlevel < min {
+            min = check.get(level).lightlevel;
         }
     }
     min
 }
 /// Projectiles trigger nothing and other monsters only teleports, lifts and doors.
-fn may_cross(g: &Sim, special: LineSpecial, thing: MobjRef) -> bool {
-    let mobj = g.world.thinkers.mobj(thing);
+fn may_cross(thinkers: &crate::p_tick::Thinkers, special: LineSpecial, thing: MobjRef) -> bool {
+    let mobj = thinkers.mobj(thing);
     if !mobj.player.is_none() {
         return true;
     }
@@ -305,7 +317,7 @@ fn cross_once(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing
             ev_do_ceiling(g, line, CeilingKind::LowerAndCrush);
         }
         LineSpecial::W1_EXIT => {
-            exit_level(g);
+            exit_level(g.requests);
             return false;
         }
         LineSpecial::W1_PLAT_PERPETUAL_RAISE => {
@@ -477,7 +489,7 @@ fn cross_repeatable(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32,
 pub fn cross_special_line(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) {
     let line: LineRef = LineRef(linenum as usize);
     let special = line.get(&g.world.level).special;
-    if !may_cross(g, special, thing) {
+    if !may_cross(&g.world.thinkers, special, thing) {
         return;
     }
     if cross_once(g, line, special, side, thing) {
@@ -584,7 +596,7 @@ pub fn player_in_special_sector(g: &mut Sim, player: PlayerRef) {
                 );
             }
             if player.get(&g.world.roster).health <= 10 {
-                exit_level(g);
+                exit_level(g.requests);
             }
         }
         _ => {
@@ -599,7 +611,7 @@ pub fn update_specials(g: &mut Sim) {
     if g.world.specials.level_timer {
         g.world.specials.level_time_count -= 1;
         if g.world.specials.level_time_count == 0 {
-            exit_level(g);
+            exit_level(g.requests);
         }
     }
     for k in 0..g.world.specials.anims.len() {
@@ -666,16 +678,13 @@ pub fn update_specials(g: &mut Sim) {
     }
 }
 #[allow(deprecated)]
-fn donut_overrun(g: &mut Sim) -> (Fixed, usize) {
-    if g.world.specials.first != 0 {
-        g.world.specials.first = 0;
-        g.world.specials.tmp_s3_floorheight = DONUT_FLOORHEIGHT_DEFAULT;
-        g.world.specials.tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
+fn donut_overrun(specials: &mut crate::p_spec::Specials) -> (Fixed, usize) {
+    if specials.first != 0 {
+        specials.first = 0;
+        specials.tmp_s3_floorheight = DONUT_FLOORHEIGHT_DEFAULT;
+        specials.tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
     }
-    (
-        Fixed(g.world.specials.tmp_s3_floorheight),
-        g.world.specials.tmp_s3_floorpic,
-    )
+    (Fixed(specials.tmp_s3_floorheight), specials.tmp_s3_floorpic)
 }
 pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
     let mut secnum: Option<SectorRef> = None;
@@ -690,7 +699,7 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
             continue;
         }
         rtn = true;
-        let s2: SectorRef = get_next_sector(g, s1.line(&g.world.level, 0), s1);
+        let s2: SectorRef = get_next_sector(&g.world.level, s1.line(&g.world.level, 0), s1);
         if s2.is_none() {
             host_eprintln!(g, "EV_DoDonut: linedef had no second sidedef! Unexpected behavior may occur in Vanilla Doom. ");
             break;
@@ -705,7 +714,7 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
                     let s3_floorheight: Fixed;
                     if s3.is_none() {
                         host_eprintln!(g, "EV_DoDonut: WARNING: emulating buffer overrun due to NULL back sector. Unexpected behavior may occur in Vanilla Doom.");
-                        (s3_floorheight, s3_floorpic) = donut_overrun(g);
+                        (s3_floorheight, s3_floorpic) = donut_overrun(&mut g.world.specials);
                     } else {
                         s3_floorheight = s3.get(&g.world.level).floorheight;
                         s3_floorpic = s3.get(&g.world.level).floorpic;

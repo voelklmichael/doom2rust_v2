@@ -4,11 +4,11 @@ use crate::i_system::{at_exit, i_error};
 use crate::i_timer::{get_time, get_time_ms, i_sleep};
 use crate::i_video::start_tic;
 use crate::types::*;
-pub fn get_make_tic(g: &mut GameState) -> i32 {
-    g.d_loop.maketic
+pub fn get_make_tic(d_loop: &crate::d_loop::LoopState) -> i32 {
+    d_loop.maketic
 }
 fn get_adjusted_time(g: &mut GameState) -> i32 {
-    let mut time_ms: i32 = get_time_ms(g);
+    let mut time_ms: i32 = get_time_ms(&mut *g.host, &mut g.i_timer);
     if g.d_loop.new_sync {
         time_ms += g.d_loop.offsetms.0 / FRACUNIT.0;
     }
@@ -78,34 +78,33 @@ pub fn start_game_loop(g: &mut GameState) {
     g.d_loop.lasttime = get_adjusted_time(g) / g.d_loop.ticdup;
 }
 pub fn start_net_game(
-    g: &mut GameState,
+    d_loop: &mut crate::d_loop::LoopState,
     settings: &mut NetGamesettings,
     _callback: NetgameStartupCallback,
 ) {
     settings.consoleplayer = 0;
     settings.num_players = 1;
-    settings.player_classes[0_usize] = g.d_loop.player_class;
+    settings.player_classes[0_usize] = d_loop.player_class;
     settings.new_sync = 0;
     settings.extratics = 1;
     settings.ticdup = 1;
-    g.d_loop.ticdup = settings.ticdup;
-    g.d_loop.new_sync = (settings.new_sync) != 0;
+    d_loop.ticdup = settings.ticdup;
+    d_loop.new_sync = (settings.new_sync) != 0;
 }
 pub fn init_net_game(g: &mut GameState, connect_data: &mut NetConnectData) -> bool {
     let result: bool = false;
-    at_exit(g, quit_net_game, true);
+    at_exit(&mut g.i_system, quit_net_game, true);
     g.d_loop.player_class = connect_data.player_class;
     result
 }
 pub fn quit_net_game(_g: &mut GameState) {}
-fn get_low_tic(g: &mut GameState) -> i32 {
-    let lowtic: i32 = g.d_loop.maketic;
+fn get_low_tic(d_loop: &crate::d_loop::LoopState) -> i32 {
+    let lowtic: i32 = d_loop.maketic;
     lowtic
 }
-fn old_net_sync(g: &mut GameState) {
-    g.d_loop.frameon += 1;
-    let Some(keyplayer) = g
-        .d_loop
+fn old_net_sync(d_loop: &mut crate::d_loop::LoopState) {
+    d_loop.frameon += 1;
+    let Some(keyplayer) = d_loop
         .local_playeringame
         .iter()
         .take(NET_MAXPLAYERS as usize)
@@ -114,31 +113,31 @@ fn old_net_sync(g: &mut GameState) {
         return;
     };
     let keyplayer = keyplayer as i32;
-    if g.d_loop.localplayer != keyplayer {
-        if g.d_loop.maketic <= g.d_loop.recvtic {
-            g.d_loop.lasttime -= 1;
+    if d_loop.localplayer != keyplayer {
+        if d_loop.maketic <= d_loop.recvtic {
+            d_loop.lasttime -= 1;
         }
-        g.d_loop.frameskip[(g.d_loop.frameon & 3) as usize] =
-            (g.d_loop.oldnettics > g.d_loop.recvtic) as i32;
-        g.d_loop.oldnettics = g.d_loop.maketic;
-        if g.d_loop.frameskip[0_usize] != 0
-            && g.d_loop.frameskip[1_usize] != 0
-            && g.d_loop.frameskip[2_usize] != 0
-            && g.d_loop.frameskip[3_usize] != 0
+        d_loop.frameskip[(d_loop.frameon & 3) as usize] =
+            (d_loop.oldnettics > d_loop.recvtic) as i32;
+        d_loop.oldnettics = d_loop.maketic;
+        if d_loop.frameskip[0_usize] != 0
+            && d_loop.frameskip[1_usize] != 0
+            && d_loop.frameskip[2_usize] != 0
+            && d_loop.frameskip[3_usize] != 0
         {
-            g.d_loop.skiptics = 1;
+            d_loop.skiptics = 1;
         }
     }
 }
 #[allow(deprecated)]
-fn players_in_game(g: &mut GameState) -> bool {
+fn players_in_game(dummy: &crate::dummy::DummyState, d_loop: &crate::d_loop::LoopState) -> bool {
     let mut result: bool = false;
-    if g.dummy.net_client_connected {
+    if dummy.net_client_connected {
         for i in 0_u32..NET_MAXPLAYERS as u32 {
-            result = result || g.d_loop.local_playeringame[i as usize];
+            result = result || d_loop.local_playeringame[i as usize];
         }
     }
-    if !g.dummy.drone {
+    if !dummy.drone {
         result = true;
     }
     result
@@ -158,7 +157,7 @@ fn single_player_clear(localplayer: i32, set: &mut TiccmdSet) {
 #[allow(deprecated)]
 pub fn try_run_tics(g: &mut GameState) {
     let mut counts: i32;
-    let entertic: i32 = get_time(g) / g.d_loop.ticdup;
+    let entertic: i32 = get_time(&mut *g.host, &mut g.i_timer) / g.d_loop.ticdup;
     let realtics: i32 = entertic - g.d_loop.oldentertics;
     g.d_loop.oldentertics = entertic;
     if g.d_loop.singletics {
@@ -166,7 +165,7 @@ pub fn try_run_tics(g: &mut GameState) {
     } else {
         net_update(g);
     }
-    let mut lowtic: i32 = get_low_tic(g);
+    let mut lowtic: i32 = get_low_tic(&g.d_loop);
     let availabletics: i32 = lowtic - g.d_loop.gametic / g.d_loop.ticdup;
     if g.d_loop.new_sync {
         counts = availabletics;
@@ -182,26 +181,28 @@ pub fn try_run_tics(g: &mut GameState) {
             counts = 1;
         }
         if g.dummy.net_client_connected {
-            old_net_sync(g);
+            old_net_sync(&mut g.d_loop);
         }
     }
     if counts < 1 {
         counts = 1;
     }
-    while !players_in_game(g) || lowtic < g.d_loop.gametic / g.d_loop.ticdup + counts {
+    while !players_in_game(&g.dummy, &g.d_loop)
+        || lowtic < g.d_loop.gametic / g.d_loop.ticdup + counts
+    {
         net_update(g);
-        lowtic = get_low_tic(g);
+        lowtic = get_low_tic(&g.d_loop);
         if lowtic < g.d_loop.gametic / g.d_loop.ticdup {
             i_error(g, "TryRunTics: lowtic < gametic");
         }
-        if get_time(g) / g.d_loop.ticdup - entertic > 0 {
+        if get_time(&mut *g.host, &mut g.i_timer) / g.d_loop.ticdup - entertic > 0 {
             return;
         }
-        i_sleep(g, 1);
+        i_sleep(&mut *g.host, 1);
     }
     while counts != 0 {
         counts -= 1;
-        if !players_in_game(g) {
+        if !players_in_game(&g.dummy, &g.d_loop) {
             return;
         }
         let set_idx = (g.d_loop.gametic / g.d_loop.ticdup % BACKUPTICS) as usize;
@@ -226,8 +227,8 @@ pub fn try_run_tics(g: &mut GameState) {
         net_update(g);
     }
 }
-pub fn register_loop_callbacks(g: &mut GameState, i: LoopInterface) {
-    g.d_loop.loop_interface = Some(i);
+pub fn register_loop_callbacks(d_loop: &mut crate::d_loop::LoopState, i: LoopInterface) {
+    d_loop.loop_interface = Some(i);
 }
 
 pub struct LoopState {

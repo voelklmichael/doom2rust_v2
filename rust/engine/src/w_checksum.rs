@@ -1,10 +1,9 @@
 //! SHA-1 checksum of loaded WAD files (C: w_checksum.c).
-use crate::game::GameState;
 use crate::sha1::sha1_init;
 use crate::types::*;
-pub fn checksum_2(g: &mut GameState) -> Sha1Digest {
+pub fn checksum_2(w_wad: &crate::w_wad::Wad) -> Sha1Digest {
     let mut sha1_context = sha1_init();
-    for lump in g.w_wad.lumps.iter() {
+    for lump in w_wad.lumps.iter() {
         sha1_context.add_lump(lump);
     }
     sha1_context.finish()

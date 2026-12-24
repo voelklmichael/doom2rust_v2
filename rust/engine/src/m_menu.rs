@@ -408,7 +408,7 @@ fn save_def() -> Menu {
 }
 pub fn read_save_strings(g: &mut GameState) {
     for i in 0_usize..LOAD_END {
-        let name = save_game_file(&mut g.sim(), i);
+        let name = save_game_file(g.sim().d_main, i);
         let data = g.host.read_file(&name);
         match data.as_deref().and_then(savegame::read_description) {
             None => {
@@ -449,21 +449,21 @@ pub fn draw_save_load_border(g: &mut GameState, mut x: i32, y: i32) {
     draw_patch_direct(g, x, y + 7, g.w_wad.patch("M_LSRGHT"));
 }
 pub fn load_select(g: &mut GameState, choice: usize) {
-    let name = save_game_file(&mut g.sim(), choice);
-    g_load_game(g, &name);
-    clear_menus(g);
+    let name = save_game_file(g.sim().d_main, choice);
+    g_load_game(&mut g.g_game, &mut g.requests, &name);
+    clear_menus(&mut g.ui.menu);
 }
 pub fn m_load_game(g: &mut GameState, _choice: usize) {
     if g.rules.netgame {
         start_message(
-            g,
+            &mut g.ui.menu,
             "you can't do load while in a net game!\n\npress a key.",
             None,
             false,
         );
         return;
     }
-    setup_next_menu(g, MENU_LOAD);
+    setup_next_menu(&mut g.ui.menu, MENU_LOAD);
     read_save_strings(g);
 }
 pub fn draw_save(g: &mut GameState) {
@@ -483,7 +483,11 @@ pub fn draw_save(g: &mut GameState) {
         );
     }
     if g.ui.menu.save_string_enter {
-        i = string_width(g, &g.ui.menu.savegamestrings[g.ui.menu.save_slot].clone());
+        i = string_width(
+            &g.w_wad,
+            &g.ui.hud,
+            &g.ui.menu.savegamestrings[g.ui.menu.save_slot].clone(),
+        );
         write_text(
             g,
             g.ui.menu.menus[MENU_LOAD].x + i,
@@ -493,8 +497,12 @@ pub fn draw_save(g: &mut GameState) {
     }
 }
 pub fn do_save(g: &mut GameState, slot: usize) {
-    g_save_game(g, slot, &g.ui.menu.savegamestrings[slot].clone());
-    clear_menus(g);
+    g_save_game(
+        &mut g.g_game,
+        slot,
+        &g.ui.menu.savegamestrings[slot].clone(),
+    );
+    clear_menus(&mut g.ui.menu);
     if g.ui.menu.quick_save_slot == QuickSlot::Picking {
         g.ui.menu.quick_save_slot = QuickSlot::Slot(slot);
     }
@@ -511,7 +519,7 @@ pub fn save_select(g: &mut GameState, choice: usize) {
 pub fn m_save_game(g: &mut GameState, _choice: usize) {
     if !g.g_game.usergame {
         start_message(
-            g,
+            &mut g.ui.menu,
             "you can't save if you aren't playing!\n\npress a key.",
             None,
             false,
@@ -521,7 +529,7 @@ pub fn m_save_game(g: &mut GameState, _choice: usize) {
     if g.g_game.gamestate != GameStateKind::Level {
         return;
     }
-    setup_next_menu(g, MENU_SAVE);
+    setup_next_menu(&mut g.ui.menu, MENU_SAVE);
     read_save_strings(g);
 }
 pub fn quick_save_response(g: &mut GameState, key: u8) {
@@ -541,9 +549,9 @@ pub fn quick_save(g: &mut GameState) {
         return;
     }
     let QuickSlot::Slot(slot) = g.ui.menu.quick_save_slot else {
-        start_control_panel(g);
+        start_control_panel(&mut g.ui.menu);
         read_save_strings(g);
-        setup_next_menu(g, MENU_SAVE);
+        setup_next_menu(&mut g.ui.menu, MENU_SAVE);
         g.ui.menu.quick_save_slot = QuickSlot::Picking;
         return;
     };
@@ -553,7 +561,7 @@ pub fn quick_save(g: &mut GameState) {
     );
     let tempstring = &tempstring[..tempstring.len().min(79)];
     {
-        start_message(g, tempstring, Some(quick_save_response), true);
+        start_message(&mut g.ui.menu, tempstring, Some(quick_save_response), true);
     };
 }
 pub fn quick_load_response(g: &mut GameState, key: u8) {
@@ -567,7 +575,7 @@ pub fn quick_load_response(g: &mut GameState, key: u8) {
 pub fn quick_load(g: &mut GameState) {
     if g.rules.netgame {
         start_message(
-            g,
+            &mut g.ui.menu,
             "you can't quickload during a netgame!\n\npress a key.",
             None,
             false,
@@ -576,7 +584,7 @@ pub fn quick_load(g: &mut GameState) {
     }
     let QuickSlot::Slot(slot) = g.ui.menu.quick_save_slot else {
         start_message(
-            g,
+            &mut g.ui.menu,
             "you haven't picked a quicksave slot yet!\n\npress a key.",
             None,
             false,
@@ -589,7 +597,7 @@ pub fn quick_load(g: &mut GameState) {
     );
     let tempstring = &tempstring[..tempstring.len().min(79)];
     {
-        start_message(g, tempstring, Some(quick_load_response), true);
+        start_message(&mut g.ui.menu, tempstring, Some(quick_load_response), true);
     };
 }
 pub fn draw_read_this1(g: &mut GameState) {
@@ -649,7 +657,7 @@ pub fn draw_sound(g: &mut GameState) {
     );
 }
 pub fn m_sound(g: &mut GameState, _choice: usize) {
-    setup_next_menu(g, MENU_SOUND);
+    setup_next_menu(&mut g.ui.menu, MENU_SOUND);
 }
 pub fn m_sfx_vol(g: &mut GameState, choice: usize) {
     match choice {
@@ -689,7 +697,7 @@ pub fn draw_new_game(g: &mut GameState) {
 pub fn new_game(g: &mut GameState, _choice: usize) {
     if g.rules.netgame && !g.demo.demoplayback {
         start_message(
-            g,
+            &mut g.ui.menu,
             "you can't start a new game\nwhile in a network game.\n\npress a key.",
             None,
             false,
@@ -697,9 +705,9 @@ pub fn new_game(g: &mut GameState, _choice: usize) {
         return;
     }
     if g.doomstat.gamemode == GameMode::Commercial || g.doomstat.gameversion == GameVersion::Chex {
-        setup_next_menu(g, MENU_NEW);
+        setup_next_menu(&mut g.ui.menu, MENU_NEW);
     } else {
-        setup_next_menu(g, MENU_EPI);
+        setup_next_menu(&mut g.ui.menu, MENU_EPI);
     };
 }
 pub fn draw_episode(g: &mut GameState) {
@@ -717,33 +725,45 @@ pub fn verify_nightmare(g: &mut GameState, key: u8) {
     if key != crate::m_controls::KEY_MENU_CONFIRM {
         return;
     }
-    defered_init_new(g, Skill::Nightmare, g.ui.menu.epi + 1, 1);
-    clear_menus(g);
+    defered_init_new(
+        &mut g.g_game,
+        &mut g.requests,
+        Skill::Nightmare,
+        g.ui.menu.epi + 1,
+        1,
+    );
+    clear_menus(&mut g.ui.menu);
 }
 pub fn choose_skill(g: &mut GameState, choice: usize) {
     if choice == NIGHTMARE {
         start_message(
-            g,
+            &mut g.ui.menu,
             "are you sure? this skill level\nisn't even remotely fair.\n\npress y or n.",
             Some(verify_nightmare),
             true,
         );
         return;
     }
-    defered_init_new(g, MENU_SKILLS[choice], g.ui.menu.epi + 1, 1);
-    clear_menus(g);
+    defered_init_new(
+        &mut g.g_game,
+        &mut g.requests,
+        MENU_SKILLS[choice],
+        g.ui.menu.epi + 1,
+        1,
+    );
+    clear_menus(&mut g.ui.menu);
 }
 pub fn m_episode(g: &mut GameState, choice: usize) {
     if g.doomstat.gamemode == GameMode::Shareware && choice != 0 {
-        start_message(g, "this is the shareware version of doom.\n\nyou need to order the entire trilogy.\n\npress a key.", None, false);
-        setup_next_menu(g, MENU_READ1);
+        start_message(&mut g.ui.menu, "this is the shareware version of doom.\n\nyou need to order the entire trilogy.\n\npress a key.", None, false);
+        setup_next_menu(&mut g.ui.menu, MENU_READ1);
         return;
     }
     if g.doomstat.gamemode == GameMode::Registered && choice > 2 {
         host_eprintln!(g, "M_Episode: 4th episode requires UltimateDOOM");
     }
     g.ui.menu.epi = choice;
-    setup_next_menu(g, MENU_NEW);
+    setup_next_menu(&mut g.ui.menu, MENU_NEW);
 }
 pub fn draw_options(g: &mut GameState) {
     draw_patch_direct(g, 108, 15, g.w_wad.patch("M_OPTTTL"));
@@ -775,7 +795,7 @@ pub fn draw_options(g: &mut GameState) {
     );
 }
 pub fn m_options(g: &mut GameState, _choice: usize) {
-    setup_next_menu(g, MENU_OPTIONS);
+    setup_next_menu(&mut g.ui.menu, MENU_OPTIONS);
 }
 pub fn change_messages(g: &mut GameState, _choice: usize) {
     g.ui.menu.show_messages = 1 - g.ui.menu.show_messages;
@@ -791,7 +811,7 @@ pub fn end_game_response(g: &mut GameState, key: u8) {
         return;
     }
     g.ui.menu.menus[g.ui.menu.current_menu].last_on = g.ui.menu.item_on;
-    clear_menus(g);
+    clear_menus(&mut g.ui.menu);
     start_title(g);
 }
 pub fn end_game(g: &mut GameState, _choice: usize) {
@@ -800,29 +820,34 @@ pub fn end_game(g: &mut GameState, _choice: usize) {
         return;
     }
     if g.rules.netgame {
-        start_message(g, "you can't end a netgame!\n\npress a key.", None, false);
+        start_message(
+            &mut g.ui.menu,
+            "you can't end a netgame!\n\npress a key.",
+            None,
+            false,
+        );
         return;
     }
     start_message(
-        g,
+        &mut g.ui.menu,
         "are you sure you want to end the game?\n\npress y or n.",
         Some(end_game_response),
         true,
     );
 }
 pub fn read_this(g: &mut GameState, _choice: usize) {
-    setup_next_menu(g, MENU_READ1);
+    setup_next_menu(&mut g.ui.menu, MENU_READ1);
 }
 pub fn read_this2(g: &mut GameState, _choice: usize) {
     if g.doomstat.gameversion <= GameVersion::Doom1_9 && g.doomstat.gamemode != GameMode::Commercial
     {
-        setup_next_menu(g, MENU_READ2);
+        setup_next_menu(&mut g.ui.menu, MENU_READ2);
     } else {
         finish_read_this(g, 0);
     };
 }
 pub fn finish_read_this(g: &mut GameState, _choice: usize) {
-    setup_next_menu(g, MENU_MAIN);
+    setup_next_menu(&mut g.ui.menu, MENU_MAIN);
 }
 pub fn quit_response(g: &mut GameState, key: u8) {
     if key != crate::m_controls::KEY_MENU_CONFIRM {
@@ -837,25 +862,31 @@ pub fn quit_response(g: &mut GameState, key: u8) {
     }
     i_quit(g);
 }
-fn select_end_message(g: &mut GameState) -> &'static str {
-    let endmsg: &[&'static str; 8] = if (if g.doomstat.gamemission == GameMission::PackChex {
+fn select_end_message(
+    doomstat: &crate::doomstat::DoomstatState,
+    d_loop: &crate::d_loop::LoopState,
+) -> &'static str {
+    let endmsg: &[&'static str; 8] = if (if doomstat.gamemission == GameMission::PackChex {
         GameMission::Doom
-    } else if g.doomstat.gamemission == GameMission::PackHacx {
+    } else if doomstat.gamemission == GameMission::PackHacx {
         GameMission::Doom2
     } else {
-        g.doomstat.gamemission
+        doomstat.gamemission
     }) == GameMission::Doom
     {
         &crate::dstrings::DOOM1_ENDMSG
     } else {
         &crate::dstrings::DOOM2_ENDMSG
     };
-    endmsg[(g.d_loop.gametic % NUM_QUITMESSAGES) as usize]
+    endmsg[(d_loop.gametic % NUM_QUITMESSAGES) as usize]
 }
 pub fn quit_doom(g: &mut GameState, _choice: usize) {
-    let endstring = ::alloc::format!("{}\n\n(press y to quit to dos.)", select_end_message(g));
+    let endstring = ::alloc::format!(
+        "{}\n\n(press y to quit to dos.)",
+        select_end_message(&g.doomstat, &g.d_loop)
+    );
     {
-        start_message(g, &endstring, Some(quit_response), true);
+        start_message(&mut g.ui.menu, &endstring, Some(quit_response), true);
     };
 }
 pub fn change_sensitivity(g: &mut GameState, choice: usize) {
@@ -873,7 +904,11 @@ pub fn change_sensitivity(g: &mut GameState, choice: usize) {
 }
 pub fn change_detail(g: &mut GameState, _choice: usize) {
     g.ui.menu.detail_level = 1 - g.ui.menu.detail_level;
-    set_view_size(g, g.ui.menu.screenblocks, g.ui.menu.detail_level);
+    set_view_size(
+        &mut g.renderer.main,
+        g.ui.menu.screenblocks,
+        g.ui.menu.detail_level,
+    );
     if g.ui.menu.detail_level == 0 {
         g.world.roster.players[g.rules.consoleplayer].message = Some("High detail");
     } else {
@@ -894,7 +929,11 @@ pub fn size_display(g: &mut GameState, choice: usize) {
         }
         _ => {}
     }
-    set_view_size(g, g.ui.menu.screenblocks, g.ui.menu.detail_level);
+    set_view_size(
+        &mut g.renderer.main,
+        g.ui.menu.screenblocks,
+        g.ui.menu.detail_level,
+    );
 }
 pub fn draw_thermo(g: &mut GameState, x: i32, y: i32, therm_width: i32, therm_dot: i32) {
     let mut xx: i32 = x;
@@ -908,32 +947,40 @@ pub fn draw_thermo(g: &mut GameState, x: i32, y: i32, therm_width: i32, therm_do
     draw_patch_direct(g, x + 8 + therm_dot * 8, y, g.w_wad.patch("M_THERMO"));
 }
 pub fn start_message(
-    g: &mut GameState,
+    menu: &mut crate::m_menu::MenuState,
     string: &str,
     routine: Option<fn(&mut GameState, u8)>,
     input: bool,
 ) {
-    g.ui.menu.message_last_menu_active = g.ui.menu.menuactive;
-    g.ui.menu.message_to_print = true;
-    g.ui.menu.message_string = string.to_string();
-    g.ui.menu.message_routine = routine;
-    g.ui.menu.message_needs_input = input;
-    g.ui.menu.menuactive = true;
+    menu.message_last_menu_active = menu.menuactive;
+    menu.message_to_print = true;
+    menu.message_string = string.to_string();
+    menu.message_routine = routine;
+    menu.message_needs_input = input;
+    menu.menuactive = true;
 }
-pub fn string_width(g: &mut GameState, string: &str) -> i32 {
+pub fn string_width(
+    w_wad: &crate::w_wad::Wad,
+    hud: &crate::hu_stuff::HudState,
+    string: &str,
+) -> i32 {
     let mut w: i32 = 0;
     for b in string.bytes() {
         let c = crate::cstr::toupper(b as i32) - HU_FONTSTART;
         if !(0..HU_FONTSIZE).contains(&c) {
             w += 4;
         } else {
-            w += g.w_wad.patch_width(g.ui.hud.hu_font[c as usize]);
+            w += w_wad.patch_width(hud.hu_font[c as usize]);
         }
     }
     w
 }
-pub fn string_height(g: &mut GameState, string: &str) -> i32 {
-    let height = g.w_wad.patch_height(g.ui.hud.hu_font[0_usize]);
+pub fn string_height(
+    w_wad: &crate::w_wad::Wad,
+    hud: &crate::hu_stuff::HudState,
+    string: &str,
+) -> i32 {
+    let height = w_wad.patch_height(hud.hu_font[0_usize]);
     let newlines = string.bytes().filter(|&b| b == b'\n').count() as i32;
     height + height * newlines
 }
@@ -968,29 +1015,29 @@ fn joystick_key(g: &mut GameState, buttons: u32, x: i32, y: i32) -> Option<u8> {
     let mut key = None;
     if y < 0 {
         key = Some(KEY_MENU_UP);
-        g.ui.menu.joywait = get_time(g) + 5;
+        g.ui.menu.joywait = get_time(&mut *g.host, &mut g.i_timer) + 5;
     } else if y > 0 {
         key = Some(KEY_MENU_DOWN);
-        g.ui.menu.joywait = get_time(g) + 5;
+        g.ui.menu.joywait = get_time(&mut *g.host, &mut g.i_timer) + 5;
     }
     if x < 0 {
         key = Some(KEY_MENU_LEFT);
-        g.ui.menu.joywait = get_time(g) + 2;
+        g.ui.menu.joywait = get_time(&mut *g.host, &mut g.i_timer) + 2;
     } else if x > 0 {
         key = Some(KEY_MENU_RIGHT);
-        g.ui.menu.joywait = get_time(g) + 2;
+        g.ui.menu.joywait = get_time(&mut *g.host, &mut g.i_timer) + 2;
     }
     if buttons & 1 != 0 {
         key = Some(KEY_MENU_FORWARD);
-        g.ui.menu.joywait = get_time(g) + 5;
+        g.ui.menu.joywait = get_time(&mut *g.host, &mut g.i_timer) + 5;
     }
     if buttons & 2 != 0 {
         key = Some(KEY_MENU_BACK);
-        g.ui.menu.joywait = get_time(g) + 5;
+        g.ui.menu.joywait = get_time(&mut *g.host, &mut g.i_timer) + 5;
     }
     if JOYBMENU.is_some_and(|b| buttons & 1 << b != 0) {
         key = Some(KEY_MENU_ACTIVATE);
-        g.ui.menu.joywait = get_time(g) + 5;
+        g.ui.menu.joywait = get_time(&mut *g.host, &mut g.i_timer) + 5;
     }
     key
 }
@@ -1001,34 +1048,34 @@ fn mouse_key(g: &mut GameState, buttons: u32, dx: i32, dy: i32) -> Option<u8> {
     g.ui.menu.mousey += dy;
     if g.ui.menu.mousey < g.ui.menu.lasty - 30 {
         key = Some(KEY_MENU_DOWN);
-        g.ui.menu.mousewait = get_time(g) + 5;
+        g.ui.menu.mousewait = get_time(&mut *g.host, &mut g.i_timer) + 5;
         g.ui.menu.lasty -= 30;
         g.ui.menu.mousey = g.ui.menu.lasty;
     } else if g.ui.menu.mousey > g.ui.menu.lasty + 30 {
         key = Some(KEY_MENU_UP);
-        g.ui.menu.mousewait = get_time(g) + 5;
+        g.ui.menu.mousewait = get_time(&mut *g.host, &mut g.i_timer) + 5;
         g.ui.menu.lasty += 30;
         g.ui.menu.mousey = g.ui.menu.lasty;
     }
     g.ui.menu.mousex += dx;
     if g.ui.menu.mousex < g.ui.menu.lastx - 30 {
         key = Some(KEY_MENU_LEFT);
-        g.ui.menu.mousewait = get_time(g) + 5;
+        g.ui.menu.mousewait = get_time(&mut *g.host, &mut g.i_timer) + 5;
         g.ui.menu.lastx -= 30;
         g.ui.menu.mousex = g.ui.menu.lastx;
     } else if g.ui.menu.mousex > g.ui.menu.lastx + 30 {
         key = Some(KEY_MENU_RIGHT);
-        g.ui.menu.mousewait = get_time(g) + 5;
+        g.ui.menu.mousewait = get_time(&mut *g.host, &mut g.i_timer) + 5;
         g.ui.menu.lastx += 30;
         g.ui.menu.mousex = g.ui.menu.lastx;
     }
     if buttons & 1 != 0 {
         key = Some(KEY_MENU_FORWARD);
-        g.ui.menu.mousewait = get_time(g) + 15;
+        g.ui.menu.mousewait = get_time(&mut *g.host, &mut g.i_timer) + 15;
     }
     if buttons & 2 != 0 {
         key = Some(KEY_MENU_BACK);
-        g.ui.menu.mousewait = get_time(g) + 15;
+        g.ui.menu.mousewait = get_time(&mut *g.host, &mut g.i_timer) + 15;
     }
     key
 }
@@ -1061,8 +1108,11 @@ fn edit_save_name(g: &mut GameState, key: u8, mut ch: u8) {
             // space or a character of the HUD font
             if (b' '..=b'_').contains(&ch)
                 && g.ui.menu.save_char_index < SAVESTRINGSIZE - 1
-                && string_width(g, &g.ui.menu.savegamestrings[g.ui.menu.save_slot].clone())
-                    < (SAVESTRINGSIZE - 2) * 8
+                && string_width(
+                    &g.w_wad,
+                    &g.ui.hud,
+                    &g.ui.menu.savegamestrings[g.ui.menu.save_slot].clone(),
+                ) < (SAVESTRINGSIZE - 2) * 8
             {
                 g.ui.menu.save_char_index += 1;
                 g.ui.menu.savegamestrings[g.ui.menu.save_slot].push(char::from(ch));
@@ -1113,7 +1163,7 @@ fn shortcut_key(g: &mut GameState, key: u8) -> bool {
             true
         }
         KEY_MENU_HELP => {
-            start_control_panel(g);
+            start_control_panel(&mut g.ui.menu);
             if g.doomstat.gamemode == GameMode::Retail {
                 g.ui.menu.current_menu = MENU_READ2;
             } else {
@@ -1124,19 +1174,19 @@ fn shortcut_key(g: &mut GameState, key: u8) -> bool {
             true
         }
         KEY_MENU_SAVE => {
-            start_control_panel(g);
+            start_control_panel(&mut g.ui.menu);
             start_sound_no_origin(g, SFX_SWTCHN);
             m_save_game(g, 0);
             true
         }
         KEY_MENU_LOAD => {
-            start_control_panel(g);
+            start_control_panel(&mut g.ui.menu);
             start_sound_no_origin(g, SFX_SWTCHN);
             m_load_game(g, 0);
             true
         }
         KEY_MENU_VOLUME => {
-            start_control_panel(g);
+            start_control_panel(&mut g.ui.menu);
             g.ui.menu.current_menu = MENU_SOUND;
             g.ui.menu.item_on = SFX_VOL;
             start_sound_no_origin(g, SFX_SWTCHN);
@@ -1183,7 +1233,7 @@ fn shortcut_key(g: &mut GameState, key: u8) -> bool {
             true
         }
         KEY_MENU_ACTIVATE => {
-            start_control_panel(g);
+            start_control_panel(&mut g.ui.menu);
             start_sound_no_origin(g, SFX_SWTCHN);
             true
         }
@@ -1242,7 +1292,7 @@ fn navigate_menu(g: &mut GameState, key: u8, ch: u8) -> bool {
         KEY_MENU_FORWARD => select_item(g),
         KEY_MENU_ACTIVATE => {
             g.ui.menu.menus[g.ui.menu.current_menu].last_on = g.ui.menu.item_on;
-            clear_menus(g);
+            clear_menus(&mut g.ui.menu);
             start_sound_no_origin(g, SFX_SWTCHX);
         }
         KEY_MENU_BACK => {
@@ -1305,10 +1355,14 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
     }
     let mut ch: u8 = 0;
     let key = match *ev {
-        Event::Joystick { buttons, x, y, .. } if g.ui.menu.joywait < get_time(g) => {
+        Event::Joystick { buttons, x, y, .. }
+            if g.ui.menu.joywait < get_time(&mut *g.host, &mut g.i_timer) =>
+        {
             joystick_key(g, buttons, x, y)
         }
-        Event::Mouse { buttons, dx, dy } if g.ui.menu.mousewait < get_time(g) => {
+        Event::Mouse { buttons, dx, dy }
+            if g.ui.menu.mousewait < get_time(&mut *g.host, &mut g.i_timer) =>
+        {
             mouse_key(g, buttons, dx, dy)
         }
         Event::KeyDown { key, typed } => {
@@ -1330,7 +1384,7 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
     if g.d_main.devparm && key == crate::m_controls::KEY_MENU_HELP
         || key != 0 && key == crate::m_controls::KEY_MENU_SCREENSHOT
     {
-        g_screen_shot(g);
+        g_screen_shot(&mut g.requests);
         return true;
     }
     if !g.ui.menu.menuactive {
@@ -1338,13 +1392,13 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
     }
     navigate_menu(g, key, ch)
 }
-pub fn start_control_panel(g: &mut GameState) {
-    if g.ui.menu.menuactive {
+pub fn start_control_panel(menu: &mut crate::m_menu::MenuState) {
+    if menu.menuactive {
         return;
     }
-    g.ui.menu.menuactive = true;
-    g.ui.menu.current_menu = MENU_MAIN;
-    g.ui.menu.item_on = g.ui.menu.menus[g.ui.menu.current_menu].last_on;
+    menu.menuactive = true;
+    menu.current_menu = MENU_MAIN;
+    menu.item_on = menu.menus[menu.current_menu].last_on;
 }
 pub fn m_drawer(g: &mut GameState) {
     let mut x: i32;
@@ -1354,11 +1408,11 @@ pub fn m_drawer(g: &mut GameState) {
     g.ui.menu.inhelpscreens = false;
     if g.ui.menu.message_to_print {
         let message = g.ui.menu.message_string.clone();
-        y = SCREENHEIGHT / 2 - string_height(g, &message) / 2;
+        y = SCREENHEIGHT / 2 - string_height(&g.w_wad, &g.ui.hud, &message) / 2;
         for line in message.split_terminator('\n') {
             // vanilla copied each line into an 80 byte buffer
             let line = &line[..line.len().min(79)];
-            x = SCREENWIDTH / 2 - string_width(g, line) / 2;
+            x = SCREENWIDTH / 2 - string_width(&g.w_wad, &g.ui.hud, line) / 2;
             write_text(g, x, y, line);
             y += g.w_wad.patch_height(g.ui.hud.hu_font[0_usize]);
         }
@@ -1394,12 +1448,12 @@ pub fn m_drawer(g: &mut GameState) {
         g.w_wad.patch(SKULLNAME[g.ui.menu.which_skull]),
     );
 }
-pub fn clear_menus(g: &mut GameState) {
-    g.ui.menu.menuactive = false;
+pub fn clear_menus(menu: &mut crate::m_menu::MenuState) {
+    menu.menuactive = false;
 }
-pub fn setup_next_menu(g: &mut GameState, menudef: usize) {
-    g.ui.menu.current_menu = menudef;
-    g.ui.menu.item_on = g.ui.menu.menus[g.ui.menu.current_menu].last_on;
+pub fn setup_next_menu(menu: &mut crate::m_menu::MenuState, menudef: usize) {
+    menu.current_menu = menudef;
+    menu.item_on = menu.menus[menu.current_menu].last_on;
 }
 pub fn m_ticker(g: &mut GameState) {
     g.ui.menu.skull_anim_counter -= 1;
@@ -1408,29 +1462,29 @@ pub fn m_ticker(g: &mut GameState) {
         g.ui.menu.skull_anim_counter = 8;
     }
 }
-pub fn m_init(g: &mut GameState) {
-    g.ui.menu.current_menu = MENU_MAIN;
-    g.ui.menu.menuactive = false;
-    g.ui.menu.item_on = g.ui.menu.menus[g.ui.menu.current_menu].last_on;
-    g.ui.menu.which_skull = 0;
-    g.ui.menu.skull_anim_counter = 10;
-    g.ui.menu.screen_size = g.ui.menu.screenblocks - 3;
-    g.ui.menu.message_to_print = false;
-    g.ui.menu.message_string = String::new();
-    g.ui.menu.message_last_menu_active = g.ui.menu.menuactive;
-    g.ui.menu.quick_save_slot = QuickSlot::Unset;
-    match g.doomstat.gamemode {
+pub fn m_init(menu: &mut crate::m_menu::MenuState, doomstat: &mut crate::doomstat::DoomstatState) {
+    menu.current_menu = MENU_MAIN;
+    menu.menuactive = false;
+    menu.item_on = menu.menus[menu.current_menu].last_on;
+    menu.which_skull = 0;
+    menu.skull_anim_counter = 10;
+    menu.screen_size = menu.screenblocks - 3;
+    menu.message_to_print = false;
+    menu.message_string = String::new();
+    menu.message_last_menu_active = menu.menuactive;
+    menu.quick_save_slot = QuickSlot::Unset;
+    match doomstat.gamemode {
         GameMode::Commercial => {
-            g.ui.menu.menus[MENU_MAIN].items[READTHIS] = g.ui.menu.menus[MENU_MAIN].items[QUITDOOM];
-            g.ui.menu.menus[MENU_MAIN].numitems -= 1;
-            g.ui.menu.menus[MENU_MAIN].y += 8;
-            g.ui.menu.menus[MENU_NEW].prev_menu = Some(MENU_MAIN);
+            menu.menus[MENU_MAIN].items[READTHIS] = menu.menus[MENU_MAIN].items[QUITDOOM];
+            menu.menus[MENU_MAIN].numitems -= 1;
+            menu.menus[MENU_MAIN].y += 8;
+            menu.menus[MENU_NEW].prev_menu = Some(MENU_MAIN);
         }
         GameMode::Shareware => {}
         _ => {}
     }
-    if g.doomstat.gameversion < GameVersion::Ultimate {
-        g.ui.menu.menus[MENU_EPI].numitems -= 1;
+    if doomstat.gameversion < GameVersion::Ultimate {
+        menu.menus[MENU_EPI].numitems -= 1;
     }
 }
 
@@ -1528,8 +1582,8 @@ impl MenuState {
     }
 }
 
-pub fn m_menu_static_init(g: &mut GameState) {
-    g.ui.menu.menus = vec![
+pub fn m_menu_static_init(menu: &mut crate::m_menu::MenuState) {
+    menu.menus = vec![
         main_def(),
         epi_def(),
         new_def(),

@@ -39,21 +39,21 @@ pub const THINTRIANGLE_GUY: [Mline; 3] = [
         },
     },
 ];
-pub fn activate_new_scale(g: &mut Overlay) {
-    g.ui.automap.m_x += g.ui.automap.m_w / 2;
-    g.ui.automap.m_y += g.ui.automap.m_h / 2;
-    g.ui.automap.m_w = (Fixed(g.ui.automap.f_w) << 16) * g.ui.automap.scale_ftom;
-    g.ui.automap.m_h = (Fixed(g.ui.automap.f_h) << 16) * g.ui.automap.scale_ftom;
-    g.ui.automap.m_x -= g.ui.automap.m_w / 2;
-    g.ui.automap.m_y -= g.ui.automap.m_h / 2;
-    g.ui.automap.m_x2 = g.ui.automap.m_x + g.ui.automap.m_w;
-    g.ui.automap.m_y2 = g.ui.automap.m_y + g.ui.automap.m_h;
+pub fn activate_new_scale(automap: &mut crate::am_map::AmMapState) {
+    automap.m_x += automap.m_w / 2;
+    automap.m_y += automap.m_h / 2;
+    automap.m_w = (Fixed(automap.f_w) << 16) * automap.scale_ftom;
+    automap.m_h = (Fixed(automap.f_h) << 16) * automap.scale_ftom;
+    automap.m_x -= automap.m_w / 2;
+    automap.m_y -= automap.m_h / 2;
+    automap.m_x2 = automap.m_x + automap.m_w;
+    automap.m_y2 = automap.m_y + automap.m_h;
 }
-pub fn save_scale_and_loc(g: &mut Overlay) {
-    g.ui.automap.old_m_x = g.ui.automap.m_x;
-    g.ui.automap.old_m_y = g.ui.automap.m_y;
-    g.ui.automap.old_m_w = g.ui.automap.m_w;
-    g.ui.automap.old_m_h = g.ui.automap.m_h;
+pub fn save_scale_and_loc(automap: &mut crate::am_map::AmMapState) {
+    automap.old_m_x = automap.m_x;
+    automap.old_m_y = automap.m_y;
+    automap.old_m_w = automap.m_w;
+    automap.old_m_h = automap.m_h;
 }
 pub fn restore_scale_and_loc(g: &mut Overlay) {
     g.ui.automap.m_w = g.ui.automap.old_m_w;
@@ -80,12 +80,12 @@ pub fn restore_scale_and_loc(g: &mut Overlay) {
     g.ui.automap.scale_mtof = (Fixed(g.ui.automap.f_w) << FRACBITS) / g.ui.automap.m_w;
     g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
 }
-pub fn add_mark(g: &mut Overlay) {
-    g.ui.automap.markpoints[g.ui.automap.markpointnum] = Some(Mpoint {
-        x: g.ui.automap.m_x + g.ui.automap.m_w / 2,
-        y: g.ui.automap.m_y + g.ui.automap.m_h / 2,
+pub fn add_mark(automap: &mut crate::am_map::AmMapState) {
+    automap.markpoints[automap.markpointnum] = Some(Mpoint {
+        x: automap.m_x + automap.m_w / 2,
+        y: automap.m_y + automap.m_h / 2,
     });
-    g.ui.automap.markpointnum = (g.ui.automap.markpointnum + 1) % AM_NUMMARKPOINTS;
+    automap.markpointnum = (automap.markpointnum + 1) % AM_NUMMARKPOINTS;
 }
 pub fn find_min_max_boundaries(g: &mut Overlay) {
     g.ui.automap.min_y = Fixed(INT_MAX);
@@ -113,25 +113,25 @@ pub fn find_min_max_boundaries(g: &mut Overlay) {
     g.ui.automap.min_scale_mtof = if a < b { a } else { b };
     g.ui.automap.max_scale_mtof = (Fixed(g.ui.automap.f_h) << FRACBITS) / (2 * 16 * FRACUNIT);
 }
-pub fn change_window_loc(g: &mut Overlay) {
-    if g.ui.automap.m_paninc.x != Fixed(0) || g.ui.automap.m_paninc.y != Fixed(0) {
-        g.ui.automap.followplayer = false;
-        g.ui.automap.f_oldloc.x = Fixed(INT_MAX);
+pub fn change_window_loc(automap: &mut crate::am_map::AmMapState) {
+    if automap.m_paninc.x != Fixed(0) || automap.m_paninc.y != Fixed(0) {
+        automap.followplayer = false;
+        automap.f_oldloc.x = Fixed(INT_MAX);
     }
-    g.ui.automap.m_x += g.ui.automap.m_paninc.x;
-    g.ui.automap.m_y += g.ui.automap.m_paninc.y;
-    if g.ui.automap.m_x + g.ui.automap.m_w / 2 > g.ui.automap.max_x {
-        g.ui.automap.m_x = g.ui.automap.max_x - g.ui.automap.m_w / 2;
-    } else if (g.ui.automap.m_x + g.ui.automap.m_w / 2) < g.ui.automap.min_x {
-        g.ui.automap.m_x = g.ui.automap.min_x - g.ui.automap.m_w / 2;
+    automap.m_x += automap.m_paninc.x;
+    automap.m_y += automap.m_paninc.y;
+    if automap.m_x + automap.m_w / 2 > automap.max_x {
+        automap.m_x = automap.max_x - automap.m_w / 2;
+    } else if (automap.m_x + automap.m_w / 2) < automap.min_x {
+        automap.m_x = automap.min_x - automap.m_w / 2;
     }
-    if g.ui.automap.m_y + g.ui.automap.m_h / 2 > g.ui.automap.max_y {
-        g.ui.automap.m_y = g.ui.automap.max_y - g.ui.automap.m_h / 2;
-    } else if (g.ui.automap.m_y + g.ui.automap.m_h / 2) < g.ui.automap.min_y {
-        g.ui.automap.m_y = g.ui.automap.min_y - g.ui.automap.m_h / 2;
+    if automap.m_y + automap.m_h / 2 > automap.max_y {
+        automap.m_y = automap.max_y - automap.m_h / 2;
+    } else if (automap.m_y + automap.m_h / 2) < automap.min_y {
+        automap.m_y = automap.min_y - automap.m_h / 2;
     }
-    g.ui.automap.m_x2 = g.ui.automap.m_x + g.ui.automap.m_w;
-    g.ui.automap.m_y2 = g.ui.automap.m_y + g.ui.automap.m_h;
+    automap.m_x2 = automap.m_x + automap.m_w;
+    automap.m_y2 = automap.m_y + automap.m_h;
 }
 pub fn am_init_variables(g: &mut GameState) {
     let st_notify = Event::AutomapEntered;
@@ -168,7 +168,7 @@ pub fn am_init_variables(g: &mut GameState) {
         .mobj(g.world.roster.players[g.ui.automap.plr].mo)
         .y
         - g.ui.automap.m_h / 2;
-    change_window_loc(&mut g.overlay());
+    change_window_loc(&mut g.overlay().ui.automap);
     g.ui.automap.old_m_x = g.ui.automap.m_x;
     g.ui.automap.old_m_y = g.ui.automap.m_y;
     g.ui.automap.old_m_w = g.ui.automap.m_w;
@@ -181,9 +181,9 @@ pub fn load_pics(g: &mut Overlay) {
         g.ui.automap.marknums[i as usize] = g.w_wad.patch(&namebuf_s);
     }
 }
-pub fn clear_marks(g: &mut Overlay) {
-    g.ui.automap.markpoints.fill(None);
-    g.ui.automap.markpointnum = 0;
+pub fn clear_marks(automap: &mut crate::am_map::AmMapState) {
+    automap.markpoints.fill(None);
+    automap.markpointnum = 0;
 }
 pub fn level_init(g: &mut Overlay) {
     g.ui.automap.leveljuststarted = false;
@@ -191,7 +191,7 @@ pub fn level_init(g: &mut Overlay) {
     g.ui.automap.f_x = g.ui.automap.f_y;
     g.ui.automap.f_w = FINIT_WIDTH;
     g.ui.automap.f_h = FINIT_HEIGHT;
-    clear_marks(g);
+    clear_marks(&mut g.ui.automap);
     find_min_max_boundaries(g);
     g.ui.automap.scale_mtof =
         g.ui.automap.min_scale_mtof / (Fixed((0.7f64 * FRACUNIT.0 as f64) as i32));
@@ -223,12 +223,12 @@ pub fn am_start(g: &mut GameState) {
 pub fn min_out_window_scale(g: &mut Overlay) {
     g.ui.automap.scale_mtof = g.ui.automap.min_scale_mtof;
     g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
-    activate_new_scale(g);
+    activate_new_scale(&mut g.ui.automap);
 }
 pub fn max_out_window_scale(g: &mut Overlay) {
     g.ui.automap.scale_mtof = g.ui.automap.max_scale_mtof;
     g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
-    activate_new_scale(g);
+    activate_new_scale(&mut g.ui.automap);
 }
 pub fn am_responder(g: &mut GameState, ev: &Event) -> bool {
     let mut rc: bool = false;
@@ -283,7 +283,7 @@ pub fn am_responder(g: &mut GameState, ev: &Event) -> bool {
         } else if key == crate::m_controls::KEY_MAP_MAXZOOM {
             g.ui.automap.bigstate = !g.ui.automap.bigstate;
             if g.ui.automap.bigstate {
-                save_scale_and_loc(&mut g.overlay());
+                save_scale_and_loc(&mut g.overlay().ui.automap);
                 min_out_window_scale(&mut g.overlay());
             } else {
                 restore_scale_and_loc(&mut g.overlay());
@@ -307,9 +307,9 @@ pub fn am_responder(g: &mut GameState, ev: &Event) -> bool {
             let buffer = ::alloc::format!("{} {}", "Marked Spot", g.ui.automap.markpointnum);
             g.world.roster.players[g.ui.automap.plr].message =
                 Some(crate::cstr::intern(g, &buffer));
-            add_mark(&mut g.overlay());
+            add_mark(&mut g.overlay().ui.automap);
         } else if key == crate::m_controls::KEY_MAP_CLEARMARK {
-            clear_marks(&mut g.overlay());
+            clear_marks(&mut g.overlay().ui.automap);
             g.world.roster.players[g.ui.automap.plr].message = Some("All Marks Cleared");
         } else {
             rc = false;
@@ -346,7 +346,7 @@ pub fn change_window_scale(g: &mut Overlay) {
     } else if g.ui.automap.scale_mtof > g.ui.automap.max_scale_mtof {
         max_out_window_scale(g);
     } else {
-        activate_new_scale(g);
+        activate_new_scale(&mut g.ui.automap);
     };
 }
 pub fn do_follow_player(g: &mut Overlay) {
@@ -407,7 +407,7 @@ pub fn am_ticker(g: &mut Overlay) {
         change_window_scale(g);
     }
     if g.ui.automap.m_paninc.x != Fixed(0) || g.ui.automap.m_paninc.y != Fixed(0) {
-        change_window_loc(g);
+        change_window_loc(&mut g.ui.automap);
     }
 }
 pub fn clear_fb(g: &mut Overlay, color: i32) {
@@ -475,55 +475,53 @@ impl Outcode {
             || (self.horizontal().is_some() && self.horizontal() == other.horizontal())
     }
 }
-fn map_outcode(g: &Overlay, p: Mpoint) -> Outcode {
-    let v = if p.y > g.ui.automap.m_y2 {
+fn map_outcode(automap: &crate::am_map::AmMapState, p: Mpoint) -> Outcode {
+    let v = if p.y > automap.m_y2 {
         Some(Edge::Top)
-    } else if p.y < g.ui.automap.m_y {
+    } else if p.y < automap.m_y {
         Some(Edge::Bottom)
     } else {
         None
     };
-    let h = if p.x < g.ui.automap.m_x {
+    let h = if p.x < automap.m_x {
         Some(Edge::Left)
-    } else if p.x > g.ui.automap.m_x2 {
+    } else if p.x > automap.m_x2 {
         Some(Edge::Right)
     } else {
         None
     };
     Outcode::new(v, h)
 }
-fn screen_outcode(g: &Overlay, p: Fpoint) -> Outcode {
+fn screen_outcode(automap: &crate::am_map::AmMapState, p: Fpoint) -> Outcode {
     let v = if p.y < 0 {
         Some(Edge::Top)
-    } else if p.y >= g.ui.automap.f_h {
+    } else if p.y >= automap.f_h {
         Some(Edge::Bottom)
     } else {
         None
     };
     let h = if p.x < 0 {
         Some(Edge::Left)
-    } else if p.x >= g.ui.automap.f_w {
+    } else if p.x >= automap.f_w {
         Some(Edge::Right)
     } else {
         None
     };
     Outcode::new(v, h)
 }
-pub fn clip_mline(g: &mut Overlay, ml: &Mline, fl: &mut Fline) -> bool {
+pub fn clip_mline(automap: &crate::am_map::AmMapState, ml: &Mline, fl: &mut Fline) -> bool {
     let mut tmp: Fpoint = Fpoint { x: 0, y: 0 };
     let mut dx: i32;
     let mut dy: i32;
-    if map_outcode(g, ml.a).shares_edge(map_outcode(g, ml.b)) {
+    if map_outcode(automap, ml.a).shares_edge(map_outcode(automap, ml.b)) {
         return false;
     }
-    fl.a.x = g.ui.automap.f_x + (((ml.a.x - g.ui.automap.m_x) * g.ui.automap.scale_mtof) >> 16);
-    fl.a.y = g.ui.automap.f_y
-        + (g.ui.automap.f_h - (((ml.a.y - g.ui.automap.m_y) * g.ui.automap.scale_mtof) >> 16));
-    fl.b.x = g.ui.automap.f_x + (((ml.b.x - g.ui.automap.m_x) * g.ui.automap.scale_mtof) >> 16);
-    fl.b.y = g.ui.automap.f_y
-        + (g.ui.automap.f_h - (((ml.b.y - g.ui.automap.m_y) * g.ui.automap.scale_mtof) >> 16));
-    let mut outcode1 = screen_outcode(g, fl.a);
-    let mut outcode2 = screen_outcode(g, fl.b);
+    fl.a.x = automap.f_x + (((ml.a.x - automap.m_x) * automap.scale_mtof) >> 16);
+    fl.a.y = automap.f_y + (automap.f_h - (((ml.a.y - automap.m_y) * automap.scale_mtof) >> 16));
+    fl.b.x = automap.f_x + (((ml.b.x - automap.m_x) * automap.scale_mtof) >> 16);
+    fl.b.y = automap.f_y + (automap.f_h - (((ml.b.y - automap.m_y) * automap.scale_mtof) >> 16));
+    let mut outcode1 = screen_outcode(automap, fl.a);
+    let mut outcode2 = screen_outcode(automap, fl.b);
     if outcode1.shares_edge(outcode2) {
         return false;
     }
@@ -543,14 +541,14 @@ pub fn clip_mline(g: &mut Overlay, ml: &Mline, fl: &mut Fline) -> bool {
             Some(Edge::Bottom) => {
                 dy = fl.a.y - fl.b.y;
                 dx = fl.b.x - fl.a.x;
-                tmp.x = fl.a.x + dx * (fl.a.y - g.ui.automap.f_h) / dy;
-                tmp.y = g.ui.automap.f_h - 1;
+                tmp.x = fl.a.x + dx * (fl.a.y - automap.f_h) / dy;
+                tmp.y = automap.f_h - 1;
             }
             Some(Edge::Right) => {
                 dy = fl.b.y - fl.a.y;
                 dx = fl.b.x - fl.a.x;
-                tmp.y = fl.a.y + dy * (g.ui.automap.f_w - 1 - fl.a.x) / dx;
-                tmp.x = g.ui.automap.f_w - 1;
+                tmp.y = fl.a.y + dy * (automap.f_w - 1 - fl.a.x) / dx;
+                tmp.x = automap.f_w - 1;
             }
             Some(Edge::Left) => {
                 dy = fl.b.y - fl.a.y;
@@ -565,10 +563,10 @@ pub fn clip_mline(g: &mut Overlay, ml: &Mline, fl: &mut Fline) -> bool {
         }
         if outside == outcode1 {
             fl.a = tmp;
-            outcode1 = screen_outcode(g, fl.a);
+            outcode1 = screen_outcode(automap, fl.a);
         } else {
             fl.b = tmp;
-            outcode2 = screen_outcode(g, fl.b);
+            outcode2 = screen_outcode(automap, fl.b);
         }
         if outcode1.shares_edge(outcode2) {
             return false;
@@ -635,7 +633,7 @@ pub fn draw_mline(g: &mut Overlay, ml: &Mline, color: i32) {
         a: Fpoint { x: 0, y: 0 },
         b: Fpoint { x: 0, y: 0 },
     };
-    if clip_mline(g, ml, &mut fl) {
+    if clip_mline(&g.ui.automap, ml, &mut fl) {
         draw_fline(g, &fl, color);
     }
 }
@@ -921,8 +919,8 @@ pub fn am_drawer(g: &mut GameState) {
     draw_crosshair(&mut g.overlay(), XHAIRCOLORS);
     draw_marks(&mut g.overlay());
 }
-pub fn am_map_static_init(g: &mut Overlay) {
-    g.ui.automap.cheat_amap = Cheatseq {
+pub fn am_map_static_init(automap: &mut crate::am_map::AmMapState) {
+    automap.cheat_amap = Cheatseq {
         sequence: *b"iddt\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 5]>().wrapping_sub(1_usize),
         parameter_chars: 0,

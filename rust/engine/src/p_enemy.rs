@@ -343,7 +343,7 @@ pub fn action_keen_die(g: &mut Sim, mo: MobjRef) {
         backsector: SectorRef::NONE,
         validcount: 0,
     };
-    action_fall(g, mo);
+    action_fall(&mut g.world.thinkers, mo);
     let mut ti_th: usize = 0;
     while ti_th < g.world.thinkers.thinkers.len() {
         let th: MobjRef = g.world.thinkers.thinker_mobj(ti_th);
@@ -1165,7 +1165,7 @@ pub fn action_pain_attack(g: &mut Sim, actor: MobjRef) {
     action_pain_shoot_skull(g, actor, g.world.thinkers.mobj(actor).angle);
 }
 pub fn action_pain_die(g: &mut Sim, actor: MobjRef) {
-    action_fall(g, actor);
+    action_fall(&mut g.world.thinkers, actor);
     action_pain_shoot_skull(
         g,
         actor,
@@ -1209,35 +1209,35 @@ pub fn action_pain(g: &mut Sim, actor: MobjRef) {
         );
     }
 }
-pub fn action_fall(g: &mut Sim, actor: MobjRef) {
-    g.world
-        .thinkers
-        .mobj_mut(actor)
-        .flags
-        .remove(MobjFlags::SOLID);
+pub fn action_fall(thinkers: &mut crate::p_tick::Thinkers, actor: MobjRef) {
+    thinkers.mobj_mut(actor).flags.remove(MobjFlags::SOLID);
 }
 pub fn action_explode(g: &mut Sim, thingy: MobjRef) {
     radius_attack(g, thingy, g.world.thinkers.mobj(thingy).target, 128);
 }
-fn check_boss_end(g: &mut Sim, motype: MobjKind) -> bool {
-    if g.doomstat.gameversion < GameVersion::Ultimate {
-        if g.rules.gamemap != 8 {
+fn check_boss_end(
+    doomstat: &crate::doomstat::DoomstatState,
+    rules: &crate::rules::GameRules,
+    motype: MobjKind,
+) -> bool {
+    if doomstat.gameversion < GameVersion::Ultimate {
+        if rules.gamemap != 8 {
             return false;
         }
-        if motype == MobjKind::Bruiser && g.rules.gameepisode != 1 {
+        if motype == MobjKind::Bruiser && rules.gameepisode != 1 {
             return false;
         }
         true
     } else {
-        match g.rules.gameepisode {
-            1 => g.rules.gamemap == 8 && motype == MobjKind::Bruiser,
-            2 => g.rules.gamemap == 8 && motype == MobjKind::Cyborg,
-            3 => g.rules.gamemap == 8 && motype == MobjKind::Spider,
+        match rules.gameepisode {
+            1 => rules.gamemap == 8 && motype == MobjKind::Bruiser,
+            2 => rules.gamemap == 8 && motype == MobjKind::Cyborg,
+            3 => rules.gamemap == 8 && motype == MobjKind::Spider,
             4 => {
-                g.rules.gamemap == 6 && motype == MobjKind::Cyborg
-                    || g.rules.gamemap == 8 && motype == MobjKind::Spider
+                rules.gamemap == 6 && motype == MobjKind::Cyborg
+                    || rules.gamemap == 8 && motype == MobjKind::Spider
             }
-            _ => g.rules.gamemap == 8,
+            _ => rules.gamemap == 8,
         }
     }
 }
@@ -1266,7 +1266,7 @@ pub fn action_boss_death(g: &mut Sim, mo: MobjRef) {
         {
             return;
         }
-    } else if !check_boss_end(g, g.world.thinkers.mobj(mo).type_0) {
+    } else if !check_boss_end(g.doomstat, g.rules, g.world.thinkers.mobj(mo).type_0) {
         return;
     }
     if !(0..MAXPLAYERS)
@@ -1342,7 +1342,7 @@ pub fn action_boss_death(g: &mut Sim, mo: MobjRef) {
             _ => {}
         }
     }
-    exit_level(g);
+    exit_level(g.requests);
 }
 pub fn action_hoof(g: &mut Sim, mo: MobjRef) {
     s_start_sound(g, SoundOrigin::Mobj(mo), SFX_HOOF);
@@ -1430,7 +1430,7 @@ pub fn action_brain_explode(g: &mut Sim, mo: MobjRef) {
     }
 }
 pub fn action_brain_die(g: &mut Sim, _mo: MobjRef) {
-    exit_level(g);
+    exit_level(g.requests);
 }
 pub fn action_brain_spit(g: &mut Sim, mo: MobjRef) {
     g.world.monsters.easy = !g.world.monsters.easy;

@@ -586,7 +586,7 @@ pub fn spawn_player(g: &mut GameState, mthing: Mapthing) {
     }
     let p: PlayerRef = PlayerRef::from_index(n);
     if p.get(&g.world.roster).playerstate == PlayerState::Reborn {
-        player_reborn(g, n);
+        player_reborn(&mut g.world.roster, n);
     }
     let x: Fixed = Fixed::from_map(mthing.x);
     let y: Fixed = Fixed::from_map(mthing.y);

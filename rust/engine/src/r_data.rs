@@ -292,11 +292,11 @@ pub fn init_textures(g: &mut GameState) {
     g.assets.textures_hash = h;
 }
 
-pub fn init_flats(g: &mut GameState) {
-    g.assets.firstflat = g.w_wad.get_num_for_name("F_START") + 1;
-    g.assets.lastflat = g.w_wad.get_num_for_name("F_END") - 1;
-    g.assets.numflats = g.assets.lastflat - g.assets.firstflat + 1;
-    g.assets.flattranslation = (0..=g.assets.numflats).collect();
+pub fn init_flats(assets: &mut crate::r_data::Assets, w_wad: &mut crate::w_wad::Wad) {
+    assets.firstflat = w_wad.get_num_for_name("F_START") + 1;
+    assets.lastflat = w_wad.get_num_for_name("F_END") - 1;
+    assets.numflats = assets.lastflat - assets.firstflat + 1;
+    assets.flattranslation = (0..=assets.numflats).collect();
 }
 
 pub fn init_sprite_lumps(g: &mut GameState) {
@@ -318,19 +318,19 @@ pub fn init_sprite_lumps(g: &mut GameState) {
     }
 }
 
-pub fn init_colormaps(g: &mut GameState) {
-    let lump = g.w_wad.get_num_for_name("COLORMAP");
-    g.assets.colormaps = g.w_wad.lump_data(lump).to_vec();
+pub fn init_colormaps(w_wad: &mut crate::w_wad::Wad, assets: &mut crate::r_data::Assets) {
+    let lump = w_wad.get_num_for_name("COLORMAP");
+    assets.colormaps = w_wad.lump_data(lump).to_vec();
 }
 
 pub fn r_init_data(g: &mut GameState) {
     init_textures(g);
     host_print!(g, ".");
-    init_flats(g);
+    init_flats(&mut g.assets, &mut g.w_wad);
     host_print!(g, ".");
     init_sprite_lumps(g);
     host_print!(g, ".");
-    init_colormaps(g);
+    init_colormaps(&mut g.w_wad, &mut g.assets);
 }
 
 pub fn flat_num_for_name(g: &mut Sim, name: &str) -> usize {
@@ -344,20 +344,17 @@ pub fn flat_num_for_name(g: &mut Sim, name: &str) -> usize {
     i - g.assets.firstflat
 }
 
-pub fn check_texture_num_for_name(g: &mut Sim, name: &str) -> Option<usize> {
+pub fn check_texture_num_for_name(assets: &crate::r_data::Assets, name: &str) -> Option<usize> {
     if name.as_bytes().first() == Some(&b'-') {
         return Some(0);
     }
-    let &i = g.assets.textures_hash.get(&name_key(name.as_bytes()))?;
-    debug_assert!(lumpname_matches(
-        &g.assets.textures[i].name,
-        name.as_bytes()
-    ));
+    let &i = assets.textures_hash.get(&name_key(name.as_bytes()))?;
+    debug_assert!(lumpname_matches(&assets.textures[i].name, name.as_bytes()));
     Some(i)
 }
 
-pub fn texture_num_for_name(g: &mut Sim, name: &str) -> usize {
-    check_texture_num_for_name(g, name)
+pub fn texture_num_for_name(assets: &crate::r_data::Assets, name: &str) -> usize {
+    check_texture_num_for_name(assets, name)
         .unwrap_or_else(|| panic!("R_TextureNumForName: {} not found", name))
 }
 

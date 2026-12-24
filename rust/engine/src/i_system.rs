@@ -1,8 +1,8 @@
 //! System services: zone sizing, ticks, error/quit handling (C: i_system.c).
 use crate::game::GameState;
 use crate::prelude::*;
-pub fn at_exit(g: &mut GameState, func: AtexitFunc, run_on_error: bool) {
-    g.i_system.exit_funcs.push((func, run_on_error));
+pub fn at_exit(i_system: &mut crate::i_system::ExitState, func: AtexitFunc, run_on_error: bool) {
+    i_system.exit_funcs.push((func, run_on_error));
 }
 pub fn print_banner(g: &mut GameState, msg: &str) {
     let spaces: i32 = 35_usize.wrapping_sub(msg.len().wrapping_div(2_usize)) as i32;

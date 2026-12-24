@@ -537,10 +537,10 @@ pub fn draw_time(g: &mut Overlay, mut x: i32, y: i32, t: Option<i32>) {
 pub fn wi_end(g: &mut Overlay) {
     load_unload_data(g, false);
 }
-pub fn init_no_state(g: &mut Overlay) {
-    g.ui.intermission.state = NO_STATE;
-    g.ui.intermission.acceleratestage = false;
-    g.ui.intermission.cnt = 10;
+pub fn init_no_state(intermission: &mut crate::wi_stuff::IntermissionState) {
+    intermission.state = NO_STATE;
+    intermission.acceleratestage = false;
+    intermission.cnt = 10;
 }
 pub fn update_no_state(g: &mut GameState) {
     update_animated_back(&mut g.overlay());
@@ -559,7 +559,7 @@ pub fn update_show_next_loc(g: &mut Overlay) {
     update_animated_back(g);
     g.ui.intermission.cnt -= 1;
     if g.ui.intermission.cnt == 0 || g.ui.intermission.acceleratestage {
-        init_no_state(g);
+        init_no_state(&mut g.ui.intermission);
     } else {
         g.ui.intermission.snl_pointeron = (g.ui.intermission.cnt & 31) < 20;
     };
@@ -603,14 +603,14 @@ pub fn draw_no_state(g: &mut Overlay) {
     g.ui.intermission.snl_pointeron = true;
     draw_show_next_loc(g);
 }
-pub fn frag_sum(g: &mut Overlay, playernum: usize) -> i32 {
+pub fn frag_sum(roster: &crate::roster::RosterState, playernum: usize) -> i32 {
     let mut frags_0: i32 = 0;
     for i in 0..MAXPLAYERS {
-        if g.world.roster.playeringame[i] && i != playernum {
-            frags_0 += g.world.roster.wminfo.plyr[playernum].frags[i];
+        if roster.playeringame[i] && i != playernum {
+            frags_0 += roster.wminfo.plyr[playernum].frags[i];
         }
     }
-    frags_0 -= g.world.roster.wminfo.plyr[playernum].frags[playernum];
+    frags_0 -= roster.wminfo.plyr[playernum].frags[playernum];
     frags_0
 }
 pub fn init_deathmatch_stats(g: &mut Overlay) {
@@ -641,7 +641,7 @@ pub fn update_deathmatch_stats(g: &mut Overlay) {
                         g.ui.intermission.dm_frags[i][j] = g.world.roster.wminfo.plyr[i].frags[j];
                     }
                 }
-                g.ui.intermission.dm_totals[i] = frag_sum(g, i);
+                g.ui.intermission.dm_totals[i] = frag_sum(&g.world.roster, i);
             }
         }
         start_sound_no_origin(g, SFX_BAREXP);
@@ -669,7 +669,7 @@ pub fn update_deathmatch_stats(g: &mut Overlay) {
                         stillticking = true;
                     }
                 }
-                g.ui.intermission.dm_totals[i] = frag_sum(g, i);
+                g.ui.intermission.dm_totals[i] = frag_sum(&g.world.roster, i);
                 g.ui.intermission.dm_totals[i] = g.ui.intermission.dm_totals[i].clamp(-99, 99);
             }
         }
@@ -681,7 +681,7 @@ pub fn update_deathmatch_stats(g: &mut Overlay) {
         if g.ui.intermission.acceleratestage {
             start_sound_no_origin(g, SFX_SLOP);
             if g.doomstat.gamemode == GameMode::Commercial {
-                init_no_state(g);
+                init_no_state(&mut g.ui.intermission);
             } else {
                 init_show_next_loc(g);
             }
@@ -774,7 +774,7 @@ pub fn init_netgame_stats(g: &mut Overlay) {
             g.ui.intermission.cnt_secret[i] = g.ui.intermission.cnt_frags[i];
             g.ui.intermission.cnt_items[i] = g.ui.intermission.cnt_secret[i];
             g.ui.intermission.cnt_kills[i] = g.ui.intermission.cnt_items[i];
-            frags += frag_sum(g, i);
+            frags += frag_sum(&g.world.roster, i);
         }
     }
     g.ui.intermission.dofrags = frags != 0;
@@ -794,7 +794,7 @@ pub fn update_netgame_stats(g: &mut Overlay) {
                 g.ui.intermission.cnt_secret[i] =
                     g.world.roster.wminfo.plyr[i].ssecret * 100 / g.world.roster.wminfo.maxsecret;
                 if g.ui.intermission.dofrags {
-                    g.ui.intermission.cnt_frags[i] = frag_sum(g, i);
+                    g.ui.intermission.cnt_frags[i] = frag_sum(&g.world.roster, i);
                 }
             }
         }
@@ -875,7 +875,7 @@ pub fn update_netgame_stats(g: &mut Overlay) {
         for i in 0..MAXPLAYERS {
             if !(!g.world.roster.playeringame[i]) {
                 g.ui.intermission.cnt_frags[i] += 1;
-                let fsum: i32 = frag_sum(g, i);
+                let fsum: i32 = frag_sum(&g.world.roster, i);
                 if g.ui.intermission.cnt_frags[i] >= fsum {
                     g.ui.intermission.cnt_frags[i] = fsum;
                 } else {
@@ -891,7 +891,7 @@ pub fn update_netgame_stats(g: &mut Overlay) {
         if g.ui.intermission.acceleratestage {
             start_sound_no_origin(g, SFX_SGCOCK);
             if g.doomstat.gamemode == GameMode::Commercial {
-                init_no_state(g);
+                init_no_state(&mut g.ui.intermission);
             } else {
                 init_show_next_loc(g);
             }
@@ -1092,7 +1092,7 @@ pub fn update_stats(g: &mut Overlay) {
         if g.ui.intermission.acceleratestage {
             start_sound_no_origin(g, SFX_SGCOCK);
             if g.doomstat.gamemode == GameMode::Commercial {
-                init_no_state(g);
+                init_no_state(&mut g.ui.intermission);
             } else {
                 init_show_next_loc(g);
             }
@@ -1210,9 +1210,9 @@ pub fn wi_ticker(g: &mut GameState) {
         _ => {}
     };
 }
-fn wi_patch(g: &mut Overlay, load: bool, name: &str) -> PatchH {
+fn wi_patch(w_wad: &crate::w_wad::Wad, load: bool, name: &str) -> PatchH {
     if load {
-        g.w_wad.patch(name)
+        w_wad.patch(name)
     } else {
         PatchH::NONE
     }
@@ -1222,25 +1222,25 @@ fn load_unload_data(g: &mut Overlay, load: bool) {
     if g.doomstat.gamemode == GameMode::Commercial {
         for i in 0..g.ui.intermission.numcmaps {
             let name_s: String = ::alloc::format!("CWILV{:02}", i);
-            let p = wi_patch(g, load, &name_s);
+            let p = wi_patch(g.w_wad, load, &name_s);
             g.ui.intermission.lnames[i] = p;
         }
     } else {
         for i in 0..NUMMAPS {
             let name_s: String = ::alloc::format!("WILV{}{}", g.world.roster.wminfo.epsd, i);
-            let p = wi_patch(g, load, &name_s);
+            let p = wi_patch(g.w_wad, load, &name_s);
             g.ui.intermission.lnames[i] = p;
         }
-        g.ui.intermission.yah[0] = wi_patch(g, load, "WIURH0");
-        g.ui.intermission.yah[1] = wi_patch(g, load, "WIURH1");
-        g.ui.intermission.splat[0] = wi_patch(g, load, "WISPLAT");
+        g.ui.intermission.yah[0] = wi_patch(g.w_wad, load, "WIURH0");
+        g.ui.intermission.yah[1] = wi_patch(g.w_wad, load, "WIURH1");
+        g.ui.intermission.splat[0] = wi_patch(g.w_wad, load, "WISPLAT");
         if g.world.roster.wminfo.epsd < 3 {
             let e = g.world.roster.wminfo.epsd;
             for j in 0..g.ui.intermission.numanims[e] as usize {
                 for i in 0..g.ui.intermission.anims[e][j].nanims as usize {
                     if e != 1 || j != 8 {
                         let name_s: String = ::alloc::format!("WIA{}{:02}{:02}", e, j, i);
-                        let p = wi_patch(g, load, &name_s);
+                        let p = wi_patch(g.w_wad, load, &name_s);
                         g.ui.intermission.anims[e][j].p[i] = p;
                     } else {
                         g.ui.intermission.anims[e][j].p[i] = g.ui.intermission.anims[1][4].p[i];
@@ -1249,17 +1249,17 @@ fn load_unload_data(g: &mut Overlay, load: bool) {
             }
         }
     }
-    g.ui.intermission.wiminus = wi_patch(g, load, "WIMINUS");
+    g.ui.intermission.wiminus = wi_patch(g.w_wad, load, "WIMINUS");
     for i in 0..10usize {
         let name_s: String = ::alloc::format!("WINUM{}", i);
-        g.ui.intermission.num[i] = wi_patch(g, load, &name_s);
+        g.ui.intermission.num[i] = wi_patch(g.w_wad, load, &name_s);
     }
-    g.ui.intermission.percent = wi_patch(g, load, "WIPCNT");
-    g.ui.intermission.finished = wi_patch(g, load, "WIF");
-    g.ui.intermission.entering = wi_patch(g, load, "WIENTER");
-    g.ui.intermission.kills = wi_patch(g, load, "WIOSTK");
-    g.ui.intermission.secret = wi_patch(g, load, "WIOSTS");
-    g.ui.intermission.sp_secret = wi_patch(g, load, "WISCRT2");
+    g.ui.intermission.percent = wi_patch(g.w_wad, load, "WIPCNT");
+    g.ui.intermission.finished = wi_patch(g.w_wad, load, "WIF");
+    g.ui.intermission.entering = wi_patch(g.w_wad, load, "WIENTER");
+    g.ui.intermission.kills = wi_patch(g.w_wad, load, "WIOSTK");
+    g.ui.intermission.secret = wi_patch(g.w_wad, load, "WIOSTS");
+    g.ui.intermission.sp_secret = wi_patch(g.w_wad, load, "WISCRT2");
     let items = if g.w_wad.check_num_for_name("WIOBJ").is_some()
         && g.rules.netgame
         && g.rules.deathmatch == 0
@@ -1268,20 +1268,20 @@ fn load_unload_data(g: &mut Overlay, load: bool) {
     } else {
         "WIOSTI"
     };
-    g.ui.intermission.items = wi_patch(g, load, items);
-    g.ui.intermission.frags = wi_patch(g, load, "WIFRGS");
-    g.ui.intermission.colon = wi_patch(g, load, "WICOLON");
-    g.ui.intermission.timepatch = wi_patch(g, load, "WITIME");
-    g.ui.intermission.sucks = wi_patch(g, load, "WISUCKS");
-    g.ui.intermission.par = wi_patch(g, load, "WIPAR");
-    g.ui.intermission.killers = wi_patch(g, load, "WIKILRS");
-    g.ui.intermission.victims = wi_patch(g, load, "WIVCTMS");
-    g.ui.intermission.total = wi_patch(g, load, "WIMSTT");
+    g.ui.intermission.items = wi_patch(g.w_wad, load, items);
+    g.ui.intermission.frags = wi_patch(g.w_wad, load, "WIFRGS");
+    g.ui.intermission.colon = wi_patch(g.w_wad, load, "WICOLON");
+    g.ui.intermission.timepatch = wi_patch(g.w_wad, load, "WITIME");
+    g.ui.intermission.sucks = wi_patch(g.w_wad, load, "WISUCKS");
+    g.ui.intermission.par = wi_patch(g.w_wad, load, "WIPAR");
+    g.ui.intermission.killers = wi_patch(g.w_wad, load, "WIKILRS");
+    g.ui.intermission.victims = wi_patch(g.w_wad, load, "WIVCTMS");
+    g.ui.intermission.total = wi_patch(g.w_wad, load, "WIMSTT");
     for i in 0..MAXPLAYERS {
         let name_s: String = ::alloc::format!("STPB{}", i);
-        g.ui.intermission.p[i] = wi_patch(g, load, &name_s);
+        g.ui.intermission.p[i] = wi_patch(g.w_wad, load, &name_s);
         let name_s: String = ::alloc::format!("WIBP{}", i + 1);
-        g.ui.intermission.bp[i] = wi_patch(g, load, &name_s);
+        g.ui.intermission.bp[i] = wi_patch(g.w_wad, load, &name_s);
     }
     let name_s: String = if g.doomstat.gamemode == GameMode::Commercial
         || (g.doomstat.gamemode == GameMode::Retail && g.world.roster.wminfo.epsd == 3)
@@ -1290,7 +1290,7 @@ fn load_unload_data(g: &mut Overlay, load: bool) {
     } else {
         ::alloc::format!("WIMAP{}", g.world.roster.wminfo.epsd)
     };
-    g.ui.intermission.background = wi_patch(g, load, &name_s);
+    g.ui.intermission.background = wi_patch(g.w_wad, load, &name_s);
 }
 pub fn wi_load_data(g: &mut Overlay) {
     let n = if g.doomstat.gamemode == GameMode::Commercial {
@@ -1356,13 +1356,13 @@ pub fn wi_start(g: &mut Overlay) {
         init_stats(g);
     };
 }
-pub fn wi_stuff_static_init(g: &mut Overlay) {
-    g.ui.intermission.anims = [
+pub fn wi_stuff_static_init(intermission: &mut crate::wi_stuff::IntermissionState) {
+    intermission.anims = [
         EPSD0ANIMINFO.to_vec(),
         EPSD1ANIMINFO.to_vec(),
         EPSD2ANIMINFO.to_vec(),
     ];
-    g.ui.intermission.numanims = [
+    intermission.numanims = [
         ::core::mem::size_of::<[Anim; 10]>().wrapping_div(::core::mem::size_of::<Anim>()) as i32,
         ::core::mem::size_of::<[Anim; 9]>().wrapping_div(::core::mem::size_of::<Anim>()) as i32,
         ::core::mem::size_of::<[Anim; 6]>().wrapping_div(::core::mem::size_of::<Anim>()) as i32,

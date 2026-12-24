@@ -1,26 +1,28 @@
 //! Timer: tic counter and sleeping (C: i_timer.c).
-use crate::game::GameState;
 use crate::types::*;
-pub fn get_ticks(g: &mut GameState) -> i32 {
-    g.host.ticks_ms() as i32
+pub fn get_ticks(host: &mut dyn crate::host::Host) -> i32 {
+    host.ticks_ms() as i32
 }
-pub fn get_time(g: &mut GameState) -> i32 {
-    let mut ticks: u32 = get_ticks(g) as u32;
-    if g.i_timer.basetime == 0_u32 {
-        g.i_timer.basetime = ticks;
+pub fn get_time(host: &mut dyn crate::host::Host, i_timer: &mut crate::i_timer::TimerState) -> i32 {
+    let mut ticks: u32 = get_ticks(&mut *host) as u32;
+    if i_timer.basetime == 0_u32 {
+        i_timer.basetime = ticks;
     }
-    ticks = ticks.wrapping_sub(g.i_timer.basetime);
+    ticks = ticks.wrapping_sub(i_timer.basetime);
     ticks.wrapping_mul(TICRATE as u32).wrapping_div(1000_u32) as i32
 }
-pub fn get_time_ms(g: &mut GameState) -> i32 {
-    let ticks: u32 = get_ticks(g) as u32;
-    if g.i_timer.basetime == 0_u32 {
-        g.i_timer.basetime = ticks;
+pub fn get_time_ms(
+    host: &mut dyn crate::host::Host,
+    i_timer: &mut crate::i_timer::TimerState,
+) -> i32 {
+    let ticks: u32 = get_ticks(&mut *host) as u32;
+    if i_timer.basetime == 0_u32 {
+        i_timer.basetime = ticks;
     }
-    ticks.wrapping_sub(g.i_timer.basetime) as i32
+    ticks.wrapping_sub(i_timer.basetime) as i32
 }
-pub fn i_sleep(g: &mut GameState, ms: i32) {
-    g.host.sleep_ms(ms as u32);
+pub fn i_sleep(host: &mut dyn crate::host::Host, ms: i32) {
+    host.sleep_ms(ms as u32);
 }
 pub fn init_timer() {}
 

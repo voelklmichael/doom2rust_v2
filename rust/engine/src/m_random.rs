@@ -1,13 +1,12 @@
 //! Deterministic random number tables: p_random/random_2 (C: m_random.c).
-use crate::game::GameState;
 use crate::sim::Sim;
 pub fn p_random(g: &mut Sim) -> i32 {
     g.m_random.prndindex = (g.m_random.prndindex + 1) & 0xff;
     RNDTABLE[g.m_random.prndindex] as i32
 }
-pub fn clear_random(g: &mut GameState) {
-    g.m_random.prndindex = 0;
-    g.m_random.rndindex = g.m_random.prndindex;
+pub fn clear_random(m_random: &mut crate::m_random::RandomState) {
+    m_random.prndindex = 0;
+    m_random.rndindex = m_random.prndindex;
 }
 
 pub struct RandomState {

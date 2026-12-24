@@ -24,11 +24,11 @@ use serde::{Deserialize, Serialize};
 const MAGIC: [u8; 4] = *b"D2RS";
 const FORMAT: u16 = 5;
 
-pub fn temp_save_game_file(g: &mut Sim) -> String {
-    ::alloc::format!("{}temp.dsg", g.d_main.savegamedir)
+pub fn temp_save_game_file(d_main: &crate::d_main::StartState) -> String {
+    ::alloc::format!("{}temp.dsg", d_main.savegamedir)
 }
-pub fn save_game_file(g: &mut Sim, slot: usize) -> String {
-    ::alloc::format!("{}doomsav{}.dsg", g.d_main.savegamedir, slot)
+pub fn save_game_file(d_main: &crate::d_main::StartState, slot: usize) -> String {
+    ::alloc::format!("{}doomsav{}.dsg", d_main.savegamedir, slot)
 }
 
 /// What is needed to list a savegame and to start its level.
@@ -223,17 +223,17 @@ pub fn restore(g: &mut GameState, save: SaveBody) {
     {
         i_error(g, "Bad savegame: it was made on a different map");
     }
-    restore_players(g, save.players);
+    restore_players(&mut g.world.roster, save.players);
     restore_level(g, save.sectors, save.lines);
     restore_mobjs(g, save.mobjs);
     restore_specials(&mut g.sim(), save.specials);
 }
 
-fn restore_players(g: &mut GameState, players: [Option<Player>; 4]) {
+fn restore_players(roster: &mut crate::roster::RosterState, players: [Option<Player>; 4]) {
     for (i, player) in players.into_iter().enumerate() {
         if let Some(player) = player {
             // the thing, message and attacker are unset; loading the things sets `mo`
-            g.world.roster.players[i] = player;
+            roster.players[i] = player;
         }
     }
 }
@@ -277,7 +277,7 @@ fn restore_mobjs(g: &mut GameState, mobjs: Vec<Mobj>) {
             remove_mobj(&mut g.sim(), mobj);
         }
     }
-    init_thinkers(&mut g.sim());
+    init_thinkers(&mut g.sim().world.thinkers);
 
     for saved in mobjs {
         let mobj = new_mobj(&mut g.sim());
@@ -315,9 +315,9 @@ fn restore_specials(g: &mut Sim, specials: Vec<SavedSpecial>) {
                 *g.world.thinkers.ceiling_mut(handle) = ceiling;
                 ceiling.sector.get_mut(&mut g.world.level).specialdata = handle;
                 if !running {
-                    set_stasis(g, handle, true);
+                    set_stasis(&mut g.world.thinkers, handle, true);
                 }
-                add_active_ceiling(g, handle);
+                add_active_ceiling(&mut g.world.ceilings, handle);
             }
             SavedSpecial::Door(door) => {
                 let handle = add_special::<Door>(g);

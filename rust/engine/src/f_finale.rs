@@ -304,9 +304,15 @@ pub fn cast_drawer(g: &mut GameState) {
         v_draw_patch(g, 160, 170, patch);
     };
 }
-pub fn draw_patch_col(g: &mut Overlay, x: i32, patch: PatchH, col: i32) {
-    let data = &g.w_wad.lumps[patch.0].data;
-    let video = &mut g.i_video.video;
+pub fn draw_patch_col(
+    w_wad: &mut crate::w_wad::Wad,
+    i_video: &mut crate::i_video::VideoState,
+    x: i32,
+    patch: PatchH,
+    col: i32,
+) {
+    let data = &w_wad.lumps[patch.0].data;
+    let video = &mut i_video.video;
     let mut p = rd_i32(data, 8 + 4 * col as usize) as usize;
     while data[p] != 0xff {
         let topdelta = data[p] as usize;
@@ -325,9 +331,9 @@ pub fn bunny_scroll(g: &mut Overlay) {
     scrolled = scrolled.clamp(0, 320);
     for x in 0..SCREENWIDTH {
         if x + scrolled < 320 {
-            draw_patch_col(g, x, p1, x + scrolled);
+            draw_patch_col(g.w_wad, g.i_video, x, p1, x + scrolled);
         } else {
-            draw_patch_col(g, x, p2, x + scrolled - 320);
+            draw_patch_col(g.w_wad, g.i_video, x, p2, x + scrolled - 320);
         }
     }
     if g.ui.finale.finalecount < 1130_u32 {

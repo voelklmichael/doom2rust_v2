@@ -190,8 +190,8 @@ pub fn get_palette_index(g: &mut GameState, r: i32, gl: i32, b: i32) -> i32 {
     }
     best
 }
-pub fn set_window_title(g: &mut GameState, title: &str) {
-    g.host.set_title(title);
+pub fn set_window_title(host: &mut dyn crate::host::Host, title: &str) {
+    host.set_title(title);
 }
 pub fn graphics_check_command_line() {}
 pub fn enable_loading_disk() {}

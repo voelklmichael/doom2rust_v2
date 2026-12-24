@@ -134,8 +134,11 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -
                     (g.world.level.sides[line.get(&g.world.level).side(0_usize)].sector)
                         .get(&g.world.level)
                         .floorpic;
-                g.world.thinkers.plat_mut(plat).high =
-                    find_next_highest_floor(g, sec, sec.get(&g.world.level).floorheight.0);
+                g.world.thinkers.plat_mut(plat).high = find_next_highest_floor(
+                    &g.world.level,
+                    sec,
+                    sec.get(&g.world.level).floorheight.0,
+                );
                 g.world.thinkers.plat_mut(plat).wait = 0;
                 g.world.thinkers.plat_mut(plat).status = PlatKind::Up;
                 sec.get_mut(&mut g.world.level).special = SectorSpecial::NONE;
@@ -155,7 +158,8 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -
             }
             PlatAction::DownWaitUpStay => {
                 g.world.thinkers.plat_mut(plat).speed = Fixed(PLATSPEED * 4);
-                g.world.thinkers.plat_mut(plat).low = find_lowest_floor_surrounding(g, sec);
+                g.world.thinkers.plat_mut(plat).low =
+                    find_lowest_floor_surrounding(&g.world.level, sec);
                 if g.world.thinkers.plat(plat).low > sec.get(&g.world.level).floorheight {
                     g.world.thinkers.plat_mut(plat).low = sec.get(&g.world.level).floorheight;
                 }
@@ -166,7 +170,8 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -
             }
             PlatAction::BlazeDwus => {
                 g.world.thinkers.plat_mut(plat).speed = Fixed(PLATSPEED * 8);
-                g.world.thinkers.plat_mut(plat).low = find_lowest_floor_surrounding(g, sec);
+                g.world.thinkers.plat_mut(plat).low =
+                    find_lowest_floor_surrounding(&g.world.level, sec);
                 if g.world.thinkers.plat(plat).low > sec.get(&g.world.level).floorheight {
                     g.world.thinkers.plat_mut(plat).low = sec.get(&g.world.level).floorheight;
                 }
@@ -177,11 +182,13 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -
             }
             PlatAction::PerpetualRaise => {
                 g.world.thinkers.plat_mut(plat).speed = Fixed(PLATSPEED);
-                g.world.thinkers.plat_mut(plat).low = find_lowest_floor_surrounding(g, sec);
+                g.world.thinkers.plat_mut(plat).low =
+                    find_lowest_floor_surrounding(&g.world.level, sec);
                 if g.world.thinkers.plat(plat).low > sec.get(&g.world.level).floorheight {
                     g.world.thinkers.plat_mut(plat).low = sec.get(&g.world.level).floorheight;
                 }
-                g.world.thinkers.plat_mut(plat).high = find_highest_floor_surrounding(g, sec);
+                g.world.thinkers.plat_mut(plat).high =
+                    find_highest_floor_surrounding(&g.world.level, sec);
                 if g.world.thinkers.plat(plat).high < sec.get(&g.world.level).floorheight {
                     g.world.thinkers.plat_mut(plat).high = sec.get(&g.world.level).floorheight;
                 }
@@ -208,7 +215,7 @@ pub fn activate_in_stasis(g: &mut Sim, tag: i32) {
                 .thinkers
                 .plat(g.world.plats.activeplats[i])
                 .oldstatus;
-            set_stasis(g, g.world.plats.activeplats[i], false);
+            set_stasis(&mut g.world.thinkers, g.world.plats.activeplats[i], false);
         }
     }
 }
@@ -227,7 +234,7 @@ pub fn ev_stop_plat(g: &mut Sim, line: LineRef) {
                 .thinkers
                 .plat_mut(g.world.plats.activeplats[j])
                 .status = PlatKind::InStasis;
-            set_stasis(g, g.world.plats.activeplats[j], true);
+            set_stasis(&mut g.world.thinkers, g.world.plats.activeplats[j], true);
         }
     }
 }
