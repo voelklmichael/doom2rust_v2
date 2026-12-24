@@ -614,8 +614,8 @@ impl Skill {
     ];
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+/// What the game is showing. The oracle hashes the numbers.
 pub enum GameStateKind {
-    ForceWipe = -1,
     Level = 0,
     Intermission = 1,
     Finale = 2,

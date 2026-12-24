@@ -1,18 +1,13 @@
 //! Game startup, command line / WAD setup and the main display/loop driver (C: d_main.c).
 use crate::config::WadFile;
-use crate::d_loop::{net_update, start_game_loop, try_run_tics};
+use crate::d_loop::{start_game_loop, try_run_tics};
 use crate::d_net::{check_net_game, connect_net_game};
 use crate::demo::start_recording;
+use crate::display::show_frame;
 use crate::edition::Edition;
-use crate::f_finale::draw_finale;
-use crate::f_wipe::Melt;
-use crate::g_game::{g_responder, init_new};
+use crate::g_game::init_new;
 use crate::hu_lib::Font;
-use crate::hu_stuff::erase_hud;
-use crate::i_input::poll_events;
 use crate::i_system::i_error;
-use crate::i_video::finish_update;
-use crate::m_menu::{draw_menu, menu_responder};
 use crate::prelude::*;
 use crate::requests::GameAction;
 use crate::types::*;
@@ -20,162 +15,15 @@ use crate::types::*;
 use crate::error::DoomError;
 use crate::game::GameState;
 use crate::p_setup::p_init;
-use crate::r_draw::{draw_view_border, fill_back_screen};
-use crate::r_main::{r_init, render_player_view};
+use crate::r_main::r_init;
 use crate::s_sound::{init_music, play_cues, update_sounds};
 use crate::savegame::save_game_file;
-use crate::st_stuff::draw_status_bar;
-use crate::title::{draw_title, start_title};
-use crate::v_video::Canvas;
+use crate::title::start_title;
 use crate::w_wad::name8;
-pub fn process_events(g: &mut GameState) {
-    let events = poll_events(g);
-    if g.edition.is_store_demo {
-        return;
-    }
-    for ev in events {
-        if menu_responder(g, &ev) {
-            continue;
-        }
-        g_responder(g, &ev);
-    }
-}
-pub fn d_display(g: &mut GameState) {
-    if g.demo.is_timed && g.config.nodraw {
-        return;
-    }
-    let mut redrawsbar: bool = false;
-    if g.renderer.apply_new_size() {
-        g.d_main.oldgamestate = GameStateKind::ForceWipe;
-        g.d_main.borderdrawcount = 3;
-    }
-    // The old picture, if it melts into the new one.
-    let wipe = g.g_game.gamestate != g.d_main.wipegamestate;
-    let old = wipe.then(|| g.i_video.video.clone());
-    if g.g_game.gamestate == GameStateKind::Level && g.world.gametic != 0 {
-        erase_hud(g);
-    }
-    match g.g_game.gamestate {
-        GameStateKind::Level => {
-            if g.world.gametic != 0 {
-                if g.ui.automap.is_active() {
-                    let mut canvas = Canvas {
-                        pixels: &mut g.i_video.video,
-                        wad: &g.w_wad,
-                    };
-                    let automap = &g.ui.automap;
-                    automap.draw(&mut canvas, &g.world, &g.rules, g.demo.is_single);
-                }
-                if wipe || g.renderer.window.height != 200 && g.d_main.fullscreen {
-                    redrawsbar = true;
-                }
-                if g.d_main.inhelpscreensstate && !g.ui.menu.help_drawn() {
-                    redrawsbar = true;
-                }
-                {
-                    let fullscreen = g.renderer.window.height == 200;
-                    draw_status_bar(g, fullscreen, redrawsbar);
-                }
-                g.d_main.fullscreen = g.renderer.window.height == 200;
-            }
-        }
-        GameStateKind::Intermission => {
-            if let Some(intermission) = &g.ui.intermission {
-                let mut canvas = Canvas {
-                    pixels: &mut g.i_video.video,
-                    wad: &g.w_wad,
-                };
-                intermission.draw(&mut canvas);
-            }
-        }
-        GameStateKind::Finale => {
-            draw_finale(g);
-        }
-        GameStateKind::Demoscreen => {
-            draw_title(g);
-        }
-        _ => {}
-    }
-    if g.g_game.gamestate == GameStateKind::Level
-        && !g.ui.automap.is_active()
-        && g.world.gametic != 0
-    {
-        render_player_view(g, g.g_game.displayplayer);
-    }
-    if g.g_game.gamestate == GameStateKind::Level && g.world.gametic != 0 {
-        let mut canvas = Canvas {
-            pixels: &mut g.i_video.video,
-            wad: &g.w_wad,
-        };
-        let automap = g.ui.automap.is_active();
-        g.ui.hud.draw(&mut canvas, &g.ui.font, automap);
-    }
-    if g.g_game.gamestate != g.d_main.oldgamestate && g.g_game.gamestate != GameStateKind::Level {
-        g.i_video.set_palette(&(g.w_wad.lump_vec_name("PLAYPAL")));
-    }
-    if g.g_game.gamestate == GameStateKind::Level && g.d_main.oldgamestate != GameStateKind::Level {
-        g.d_main.viewactivestate = false;
-        fill_back_screen(g);
-    }
-    if g.g_game.gamestate == GameStateKind::Level
-        && !g.ui.automap.is_active()
-        && g.renderer.window.width != 320
-    {
-        if g.ui.menu.is_open() || g.d_main.menuactivestate || !g.d_main.viewactivestate {
-            g.d_main.borderdrawcount = 3;
-        }
-        if g.d_main.borderdrawcount != 0 {
-            draw_view_border(g);
-            g.d_main.borderdrawcount -= 1;
-        }
-    }
-    g.d_main.menuactivestate = g.ui.menu.is_open();
-    g.d_main.viewactivestate = g.g_game.viewactive;
-    g.d_main.inhelpscreensstate = g.ui.menu.help_drawn();
-    g.d_main.wipegamestate = g.g_game.gamestate;
-    g.d_main.oldgamestate = g.d_main.wipegamestate;
-    if g.g_game.paused {
-        let y: i32 = if g.ui.automap.is_active() {
-            4
-        } else {
-            g.renderer.window.top + 4
-        };
-        let x = g.renderer.window.left + (g.renderer.window.width - 68) / 2;
-        g.canvas().draw_named(x, y, "M_PAUSE");
-    }
-    draw_menu(g);
-    net_update(g);
-    let Some(old) = old else {
-        finish_update(g);
-        return;
-    };
-    let new = core::mem::replace(&mut g.i_video.video, old.clone());
-    let mut melt = Melt::new(old, new, &mut g.m_random);
-    let mut wipestart: i32 = g.time() - 1;
-    loop {
-        let mut tics: i32;
-        let mut nowtime: i32;
-        loop {
-            nowtime = g.time();
-            tics = nowtime - wipestart;
-            g.host.sleep_ms(1);
-            if tics > 0 {
-                break;
-            }
-        }
-        wipestart = nowtime;
-        let done = melt.advance(tics, &mut g.i_video.video);
-        draw_menu(g);
-        finish_update(g);
-        if done {
-            break;
-        }
-    }
-}
 pub fn doomgeneric_tick(g: &mut GameState) {
     try_run_tics(g);
     update_sounds(g);
-    d_display(g);
+    show_frame(g);
 }
 pub fn doom_loop(g: &mut GameState) {
     play_cues(g);
@@ -208,7 +56,7 @@ pub fn doom_loop(g: &mut GameState) {
     g.renderer.apply_new_size();
     start_game_loop(g);
     if g.g_game.testcontrols {
-        g.d_main.wipegamestate = g.g_game.gamestate;
+        g.display.skip_melting(g.g_game.gamestate);
     }
     doomgeneric_tick(g);
 }
@@ -401,12 +249,6 @@ fn start(g: &mut GameState) -> Result<(), DoomError> {
 }
 
 pub struct StartState {
-    pub borderdrawcount: i32,
-    pub oldgamestate: GameStateKind,
-    pub fullscreen: bool,
-    pub inhelpscreensstate: bool,
-    pub menuactivestate: bool,
-    pub viewactivestate: bool,
     pub savegamedir: String,
     pub devparm: bool,
     pub startskill: Skill,
@@ -414,17 +256,10 @@ pub struct StartState {
     pub startmap: usize,
     pub autostart: bool,
     pub startloadgame: Option<i32>,
-    pub wipegamestate: GameStateKind,
 }
 impl StartState {
     pub const fn new() -> Self {
         Self {
-            borderdrawcount: 0,
-            oldgamestate: GameStateKind::ForceWipe,
-            fullscreen: false,
-            inhelpscreensstate: false,
-            menuactivestate: false,
-            viewactivestate: false,
             savegamedir: String::new(),
             devparm: false,
             startskill: Skill::Baby,
@@ -432,7 +267,6 @@ impl StartState {
             startmap: 0,
             autostart: false,
             startloadgame: Some(0),
-            wipegamestate: GameStateKind::Demoscreen,
         }
     }
 }
