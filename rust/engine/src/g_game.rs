@@ -51,9 +51,7 @@ fn load_level(g: &mut GameState) -> Result<(), DoomError> {
     {
         set_sky(g)?;
     }
-    if g.d_main.wipegamestate == GameStateKind::Level {
-        g.d_main.wipegamestate = GameStateKind::ForceWipe;
-    }
+    g.display.melt_into_level();
     g.g_game.gamestate = GameStateKind::Level;
     g.g_game.is_turbo.fill(false);
     let roster = &mut g.world.roster;
@@ -220,9 +218,7 @@ pub fn g_ticker(g: &mut GameState, commands: &[Ticcmd; MAXPLAYERS]) {
                 finale.tick(&g.world.roster, g.rules.fast_monsters, &mut g.cues)
             });
             match request {
-                Some(f_finale::Request::Wipe) => {
-                    g.d_main.wipegamestate = GameStateKind::ForceWipe;
-                }
+                Some(f_finale::Request::Wipe) => g.display.melt(),
                 Some(f_finale::Request::NextLevel) => {
                     g.requests.action = Some(GameAction::NextLevel);
                 }
@@ -230,7 +226,6 @@ pub fn g_ticker(g: &mut GameState, commands: &[Ticcmd; MAXPLAYERS]) {
             }
         }
         GameStateKind::Demoscreen => g.title.tick(),
-        GameStateKind::ForceWipe => {}
     }
 }
 

@@ -12,6 +12,7 @@ mod d_loop;
 mod d_main;
 mod d_net;
 mod demo;
+mod display;
 mod dstrings;
 mod edition;
 mod engine;

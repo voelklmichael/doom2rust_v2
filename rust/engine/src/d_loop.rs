@@ -1,9 +1,11 @@
 //! The main loop: builds the commands of the coming tics from the input and runs the tics that are
 //! due (C: d_loop.c).
-use crate::d_main::process_events;
 use crate::d_net::{NetGameSettings, run_tic};
+use crate::g_game::g_responder;
 use crate::game::GameState;
+use crate::i_input::poll_events;
 use crate::input::build_ticcmd;
+use crate::m_menu::menu_responder;
 use crate::s_sound::play_cues;
 use crate::types::*;
 
@@ -73,6 +75,19 @@ fn command_time(g: &mut GameState) -> i32 {
 
 pub fn start_game_loop(g: &mut GameState) {
     g.d_loop.lasttime = command_time(g);
+}
+
+/// Hands the input to the menu and, if it has no use for it, to the game.
+fn process_events(g: &mut GameState) {
+    let events = poll_events(g);
+    if g.edition.is_store_demo {
+        return;
+    }
+    for event in events {
+        if !menu_responder(g, &event) {
+            g_responder(g, &event);
+        }
+    }
 }
 
 /// Handles the input and builds the command of the next tic; false if enough are waiting already.
