@@ -116,7 +116,7 @@ floors, keys) and prints the lines that must be triggered, in order (`PLAN` line
   lift behind `<line>` while it is down, on to tx,ty. Start *behind* the trigger so that it is crossed at full speed.
 - `S@x,y;op;op..` walk to x,y, then do the ops (`S+` = only after items and monsters in reach are done):
   `gX,Y` drive, `rX,Y` run at full speed, `hX,Y` running jump onto a pillar, `uN` use line N,
-  `w` wait until the floor stops, `fN` wait until the floor is >= N, `zN` wait N tics.
+  `w` wait until the floor stops, `fN` wait until the floor is >= N, `eN` wait until the floor is <= N, `zN` wait N tics.
 
 | Level | What needed a manoeuvre |
 |---|---|
@@ -139,22 +139,25 @@ floors, keys) and prints the lines that must be triggered, in order (`PLAN` line
 - Any other key event breaks a cheat sequence, stand still while typing.
 - `DG_BOT_SECSTAT=<sectors> DG_BOT_WHY=<tic>` prints which sectors the grid search reaches.
 
-## Whole episodes without cheats (`DG_BOT_NOCHEAT`, scenarios `episode1`, `episode3`)
+## Whole episodes without cheats (`DG_BOT_NOCHEAT`, scenarios `episode1` .. `episode3`)
 
-`oracle/run.sh episodes [c|rust]`. One continuous recording per episode on "Hurt me plenty", from the pistol start of the
+`oracle/run.sh episodes [c|rust]`, also part of `oracle/run.sh superfull`. One continuous recording per episode on "Hurt me plenty", from the pistol start of the
 first level, secret level included, no key of any cheat. Every monster is killed and the game's item counter is full on
 every level. Things the game refuses (health, armour or ammo is full) may stay behind.
 
-| Episode | Monsters | Counted items | Tics | Time |
-|---|---|---|---|---|
-| 1 | 567/567 | 477/477 | 136035 | 64:46 |
-| 2 | 505/505 | 243/243 | 199224 | 94:52 |
-| 3 | 434/434 | 155/155 | 152070 | 72:24 |
+| Episode | Monsters | Counted items | Tics | Time | First recording |
+|---|---|---|---|---|---|
+| 1 | 567/567 | 477/477 | 84531 | 40:15 | 64:46 |
+| 2 | 505/505 | 243/243 | 109211 | 52:00 | 94:52 |
+| 3 | 434/434 | 155/155 | 89250 | 42:30 | 72:24 |
 
-Episode 2 is recorded but not a scenario yet: the game state is the same in C and Rust, but one picture (tic 59933, E2M4) differs.
+Time per level (min:s, in playing order, with the screen between the levels):
 
-Left behind although the game would have accepted it when the level ended (to be fixed when the runs are made faster): E1M6 2
-green armours, E2M5 14 (9 shells and shotguns, 5 medikits and stimpacks), E2M7 1, E3M9 2, E3M7 8. Nothing on the other levels.
+- Episode 1: E1M1 1:58, E1M2 4:47, E1M3 5:18, E1M9 4:14, E1M4 4:06, E1M5 4:21, E1M6 7:02, E1M7 6:29, E1M8 1:56
+- Episode 2: E2M1 3:29, E2M2 8:35, E2M3 4:17, E2M4 8:17, E2M5 8:05, E2M9 2:32, E2M6 7:38, E2M7 7:27, E2M8 1:35
+- Episode 3: E3M1 1:25, E3M2 4:09, E3M3 4:49, E3M4 8:04, E3M5 6:45, E3M6 6:06, E3M9 4:55, E3M7 4:53, E3M8 1:20
+
+Left behind although the game would have accepted it when the level ended: E2M5 3, E3M7 7. Nothing on the other levels.
 
 Recording: `oracle/tools/episode.py EP OUTDIR`. A recording replays in a fraction of a second, so a checkpoint is just "replay
 the recording up to here, then let the bot take over" (`DG_BOT_REPLAY`/`DG_BOT_FROM`). Each stretch of ~1000 tics is played
@@ -179,3 +182,35 @@ the run-up must be diagonal.
 
 What stalled the search: levers that can be used again and again (`P_TAIL` limits the time after the last counted item), and a
 lever that is always "nearest" only until the next planning step (put it into `oracle/plans/nc_*.txt`).
+
+### Making the runs faster
+
+Every level is improved on its own and the levels are joined at the end.
+
+1. Order: `oracle/tools/route.py` makes a short order for everything in a level from a finished run: the bot measures all
+   walking distances and what can be reached before every key and lever. Corrections made by hand are in
+   `oracle/plans/hand.json`.
+   Playing it: `oracle/tools/slices.py` goes through the level in slices of 10 seconds, tries many ways to fight and move in
+   each and goes on from the best few, measured by the lead over the run so far.
+2. The way from the last counted thing to the exit: `oracle/tools/tailrand.py MAP N` tries random orders of what is left.
+   `BASE=.. START=.. DEAD=..` does the same inside a joined episode, `MIN=health,armour` asks for a healthy end.
+3. Joining: `oracle/tools/join.py EP DIR REC OUT BOT=.. SWEEP=1 HA=..`.
+
+A level only replays if it starts in the state it was recorded in: random number position, weapon in hand, health and armour,
+and enough ammo. The random numbers carry on from level to level, so each level gets an end that leads to the right position:
+some shots into the air before the exit (`DG_BOT_SHOOT=T,N[,A,B]`; `DG_BOT_ENDS=t,count,span,jobs` tries thousands at once).
+
+What went wrong when joining:
+
+- Ammo is not part of the fingerprint. E2M5 came up 4 plasma cells short and lost its last baron, 6 minutes into the level.
+  Its end was played again with what the player really has (+22 s), and so was E2M9 (+78 s).
+- Keys held over a level change must go up or down 3 tics before the new level. One more event on its first tic delays the
+  first step, and everything after it is different.
+- The event log (`DG_BOT_EVENTS`, with `DG_BOT_EVHP=1` also ammo) of the level alone and of the joined run shows the first
+  kill or item that differs. That is much quicker than looking at positions.
+
+Settings for testing: `DG_BOT_START=MAP,HEALTH,ARMOUR` starts a level with the health it has in the episode, `DG_BOT_SKIP=x,y;..`
+leaves items where they are, `DG_BOT_WATCH=SECTOR` logs every change of its ceiling, for doors that do not open.
+
+What cost the most time: exits the bot stood in front of without using them (40 s on one level), ledges it tried to climb from
+below, and running jumps without enough run-up.
