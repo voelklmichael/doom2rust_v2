@@ -5,7 +5,6 @@
 use crate::d_main::{StartState, start_title};
 use crate::doomstat::DoomstatState;
 use crate::dstrings::{DOOM1_ENDMSG, DOOM2_ENDMSG};
-use crate::g_game::{defered_init_new, g_load_game, g_save_game, g_screen_shot};
 use crate::game::GameState;
 use crate::host::Host;
 use crate::hu_lib::Font;
@@ -20,6 +19,7 @@ use crate::m_controls::{
 };
 use crate::prelude::*;
 use crate::r_main::set_view_size;
+use crate::requests::GameAction;
 use crate::rules::GameRules;
 use crate::s_sound::Cues;
 use crate::savegame::{read_description, save_game_file};
@@ -1301,16 +1301,16 @@ fn carry_out(g: &mut GameState, request: Request) {
     let player = &mut g.world.roster.players[g.rules.consoleplayer];
     match request {
         Request::NewGame { skill, episode } => {
-            defered_init_new(&mut g.g_game, &mut g.requests, skill, episode, 1);
+            g.requests.new_game(skill, episode, 1);
         }
         Request::Load(slot) => {
             let file = save_game_file(&g.d_main, slot);
-            g_load_game(&mut g.g_game, &mut g.requests, &file);
+            g.requests.action = Some(GameAction::LoadGame(file));
         }
-        Request::Save { slot, description } => g_save_game(&mut g.g_game, slot, &description),
+        Request::Save { slot, description } => g.g_game.save_game(slot, &description),
         Request::EndGame => start_title(g),
         Request::Quit => i_quit(g),
-        Request::ScreenShot => g_screen_shot(&mut g.requests),
+        Request::ScreenShot => g.requests.action = Some(GameAction::Screenshot),
         Request::ResizeView => set_view_size(
             &mut g.renderer.main,
             menu.view_blocks(),

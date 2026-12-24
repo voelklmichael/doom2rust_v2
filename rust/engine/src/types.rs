@@ -625,19 +625,6 @@ pub enum GameStateKind {
     Finale = 2,
     Demoscreen = 3,
 }
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum GameAction {
-    Nothing = 0,
-    Loadlevel = 1,
-    Newgame = 2,
-    Loadgame = 3,
-    Savegame = 4,
-    Playdemo = 5,
-    Completed = 6,
-    Victory = 7,
-    Worlddone = 8,
-    Screenshot = 9,
-}
 pub const ANG90: Angle = Angle(0x40000000);
 pub const ANG270: Angle = Angle(0xc0000000);
 pub type Pixel = u32;

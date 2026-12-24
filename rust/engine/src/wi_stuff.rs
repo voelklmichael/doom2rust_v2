@@ -1,8 +1,9 @@
 //! Intermission: the statistics of the finished level and the way to the next one (C: wi_stuff.c).
+use crate::g_game::FinishedLevel;
 use crate::game::GameState;
 use crate::m_random::RandomState;
 use crate::prelude::*;
-use crate::roster::{RosterState, Wbstartstruct};
+use crate::roster::RosterState;
 use crate::rules::GameRules;
 use crate::s_sound::Cues;
 use crate::types::*;
@@ -269,7 +270,7 @@ struct Statistics {
     step: Step,
 }
 impl Statistics {
-    fn new(level: &Wbstartstruct, rules: &GameRules) -> Self {
+    fn new(level: &FinishedLevel, rules: &GameRules) -> Self {
         let (layout, columns) = if rules.deathmatch != 0 {
             (Layout::Deathmatch, vec![deathmatch_column(level)])
         } else if rules.netgame {
@@ -340,24 +341,24 @@ impl Statistics {
 }
 
 /// The numbers of the players who were in the level.
-fn players(level: &Wbstartstruct) -> impl Iterator<Item = usize> {
-    (0..MAXPLAYERS).filter(|&i| level.plyr[i].in_0)
+fn players(level: &FinishedLevel) -> impl Iterator<Item = usize> {
+    (0..MAXPLAYERS).filter(|&i| level.players[i].in_game)
 }
 
 /// Kills, items and secrets of a player in percent.
-fn percentages(level: &Wbstartstruct, player: usize) -> [i32; 3] {
-    let player = &level.plyr[player];
+fn percentages(level: &FinishedLevel, player: usize) -> [i32; 3] {
+    let player = &level.players[player];
     [
-        (player.skills, level.maxkills),
-        (player.sitems, level.maxitems),
-        (player.ssecret, level.maxsecret),
+        (player.kills, level.kills),
+        (player.items, level.items),
+        (player.secrets, level.secrets),
     ]
     .map(|(count, max)| count * 100 / if max == 0 { 1 } else { max })
 }
 
 /// The kills of other players less the own deaths by accident.
-fn total_frags(level: &Wbstartstruct, player: usize) -> i32 {
-    let frags = &level.plyr[player].frags;
+fn total_frags(level: &FinishedLevel, player: usize) -> i32 {
+    let frags = &level.players[player].frags;
     let sum: i32 = players(level)
         .filter(|&victim| victim != player)
         .map(|victim| frags[victim])
@@ -365,9 +366,9 @@ fn total_frags(level: &Wbstartstruct, player: usize) -> i32 {
     sum - frags[player]
 }
 
-fn solo_columns(level: &Wbstartstruct) -> Vec<Column> {
-    let percentages = percentages(level, level.pnum).map(|goal| vec![Counter::hidden(goal, 2)]);
-    let times = [level.plyr[level.pnum].stime, level.partime]
+fn solo_columns(level: &FinishedLevel) -> Vec<Column> {
+    let percentages = percentages(level, level.player).map(|goal| vec![Counter::hidden(goal, 2)]);
+    let times = [level.time, level.par_time]
         .map(|tics| Counter::hidden(tics / TICRATE, 3))
         .into_iter()
         .collect();
@@ -381,7 +382,7 @@ fn solo_columns(level: &Wbstartstruct) -> Vec<Column> {
         .collect()
 }
 
-fn coop_columns(level: &Wbstartstruct) -> Vec<Column> {
+fn coop_columns(level: &FinishedLevel) -> Vec<Column> {
     let mut columns: Vec<Column> = (0..3)
         .map(|column| Column {
             counters: players(level)
@@ -403,10 +404,10 @@ fn coop_columns(level: &Wbstartstruct) -> Vec<Column> {
     columns
 }
 
-fn deathmatch_column(level: &Wbstartstruct) -> Column {
+fn deathmatch_column(level: &FinishedLevel) -> Column {
     let mut counters = Vec::new();
     for killer in players(level) {
-        let frags = &level.plyr[killer].frags;
+        let frags = &level.players[killer].frags;
         counters.extend(players(level).map(|i| Counter::at_zero(frags[i], Pace::Frags)));
         counters.push(Counter::at_zero(total_frags(level, killer), Pace::Total));
     }
@@ -600,7 +601,7 @@ enum Screen {
 
 pub struct Intermission {
     /// The finished level.
-    level: Wbstartstruct,
+    level: FinishedLevel,
     /// Counted from 0; None in Doom II.
     episode: Option<usize>,
     pictures: Pictures,
@@ -614,7 +615,7 @@ pub struct Intermission {
 impl Intermission {
     /// `marked` is the state that the last intermission left behind: it shows for one tic.
     fn new(
-        level: &Wbstartstruct,
+        level: &FinishedLevel,
         rules: &GameRules,
         gamemode: GameMode,
         wad: &Wad,
@@ -623,10 +624,10 @@ impl Intermission {
     ) -> Self {
         let episode = match gamemode {
             GameMode::Commercial => None,
-            GameMode::Retail => Some(level.epsd),
+            GameMode::Retail => Some(level.episode - 1),
             // Only Ultimate Doom has pictures for a fourth episode.
-            _ if level.epsd > 2 => Some(level.epsd - 3),
-            _ => Some(level.epsd),
+            _ if level.episode > 3 => Some(level.episode - 4),
+            _ => Some(level.episode - 1),
         };
         let coop = rules.netgame && rules.deathmatch == 0;
         let mut intermission = Self {
@@ -665,7 +666,7 @@ impl Intermission {
         for (i, playing) in self.animations.iter_mut().enumerate() {
             // The tower of the second episode is not built before the way to it is shown.
             if !(counting && i == 7 && playing.animation.level.is_some()) {
-                playing.tick(self.tic, self.level.next);
+                playing.tick(self.tic, self.level.next_map - 1);
             }
         }
         match &mut self.screen {
@@ -722,7 +723,7 @@ impl Intermission {
 
     /// "... finished". Level 33 of Doom II has no picture of its name, and no title.
     fn draw_finished(&self, canvas: &mut Canvas) {
-        let last = self.level.last;
+        let last = self.level.map - 1;
         if self.episode.is_none() && last >= self.pictures.levels.len() {
             return;
         }
@@ -733,14 +734,14 @@ impl Intermission {
     }
 
     fn draw_next_level(&self, canvas: &mut Canvas) {
-        let Wbstartstruct { last, next, .. } = self.level;
+        let (last, next) = (self.level.map - 1, self.level.next_map - 1);
         if let Some(at) = self.episode.and_then(|episode| LEVELS_AT.get(episode)) {
             // After the secret level, only those before the next one are finished for sure.
             let finished = if last == 8 { next } else { last + 1 };
             for &at in &at[..finished] {
                 mark_level(canvas, at, &[self.pictures.splat]);
             }
-            if self.level.didsecret {
+            if self.level.did_secret {
                 mark_level(canvas, at[8], &[self.pictures.splat]);
             }
             if self.marked {
@@ -800,7 +801,7 @@ impl Intermission {
         for (row, player) in players(&self.level).enumerate() {
             let x = left - wad.patch_width(pictures.players[player]);
             canvas.draw(x, y, pictures.players[player]);
-            if player == self.level.pnum {
+            if player == self.level.player {
                 canvas.draw(x, y, pictures.live_face);
             }
             for column in 0..3 {
@@ -832,7 +833,7 @@ impl Intermission {
             let (x, y) = (column_x(player) - half, row_y(player));
             canvas.draw(x, title_y, patch);
             canvas.draw(left - half, y, patch);
-            if player == self.level.pnum {
+            if player == self.level.player {
                 canvas.draw(x, title_y, pictures.dead_face);
                 canvas.draw(left - half, y, pictures.live_face);
             }
@@ -868,7 +869,7 @@ fn key_pressed(roster: &mut RosterState) -> bool {
 /// Starts the intermission for the level that is finished.
 pub fn start_intermission(g: &mut GameState) {
     let marked = g.ui.intermission.as_ref().is_some_and(|old| old.marked);
-    let level = &g.world.roster.wminfo;
+    let level = &g.g_game.finished;
     let gamemode = g.doomstat.gamemode;
     let random = &mut g.m_random;
     let new = Intermission::new(level, &g.rules, gamemode, &g.w_wad, random, marked);

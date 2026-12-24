@@ -37,6 +37,12 @@ pub enum DoomError {
     BadSavegame(postcard::Error),
     /// The savegame does not fit the map it says it is from.
     SavegameOfOtherMap,
+    /// The savegame could not be written; `recovery` is another place that was tried.
+    SavegameNotWritten {
+        file: String,
+        recovery: String,
+        recovered: bool,
+    },
     /// Something in a map refers to an element that the map does not have.
     BadMapReference {
         what: &'static str,
@@ -103,6 +109,19 @@ impl fmt::Display for DoomError {
             Self::SavegameOfOtherMap => {
                 write!(f, "Bad savegame: it was made on a different map")
             }
+            Self::SavegameNotWritten {
+                file,
+                recovery,
+                recovered: false,
+            } => write!(
+                f,
+                "Failed to open either '{file}' or '{recovery}' to write savegame."
+            ),
+            Self::SavegameNotWritten { file, recovery, .. } => write!(
+                f,
+                "Failed to open savegame file '{file}' for writing.\n\
+                 But your game has been saved to '{recovery}' for recovery."
+            ),
             Self::BadMapReference { what, index } => {
                 write!(f, "P_SetupLevel: the map refers to {what} {index}")
             }

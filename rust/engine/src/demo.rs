@@ -14,7 +14,6 @@ pub struct DemoState {
     pub timingdemo: bool,
     pub nodrawers: bool,
     pub starttime: i32,
-    pub defdemoname: String,
     pub lowres_turn: bool,
 }
 impl DemoState {
@@ -32,7 +31,6 @@ impl DemoState {
             timingdemo: false,
             nodrawers: false,
             starttime: 0,
-            defdemoname: String::new(),
             lowres_turn: false,
         }
     }

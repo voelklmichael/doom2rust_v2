@@ -330,8 +330,6 @@ pub fn setup_level(g: &mut GameState) -> Result<(), DoomError> {
     roster.totalkills = 0;
     roster.totalitems = 0;
     roster.totalsecret = 0;
-    roster.wminfo.maxfrags = 0;
-    roster.wminfo.partime = 180;
     for player in &mut roster.players {
         player.killcount = 0;
         player.itemcount = 0;

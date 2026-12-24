@@ -1,6 +1,5 @@
 //! What the death of bosses does to a level, and the last boss of Doom 2 (C: p_enemy.c).
 use crate::doomstat::DoomstatState;
-use crate::g_game::exit_level;
 use crate::m_random::{p_random, random_difference};
 use crate::p_doors::ev_do_door;
 use crate::p_enemy::{fall, look_for_players};
@@ -85,7 +84,7 @@ pub fn boss_death(g: &mut Sim, mo: MobjRef) {
         Reward::OpenDoor => {
             ev_do_door(g, 666, DoorKind::BlazeOpen);
         }
-        Reward::ExitLevel => exit_level(g.requests),
+        Reward::ExitLevel => g.requests.exit_level(),
     }
 }
 

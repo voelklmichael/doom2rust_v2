@@ -1,5 +1,4 @@
 //! Think/action functions of `states[]`: a plain enum, dispatched by `call_mobj` and `call_weapon`.
-use crate::g_game::exit_level;
 use crate::s_sound::mobj_sound;
 use crate::sim::Sim;
 use crate::types::*;
@@ -91,7 +90,7 @@ impl Action {
             Action::BabyMetal => p_enemy::stomp(g, mobj, Sfx::Bspwlk),
             Action::BossDeath => p_boss::boss_death(g, mobj),
             Action::BrainAwake => p_boss::brain_awake(g),
-            Action::BrainDie => exit_level(g.requests),
+            Action::BrainDie => g.requests.exit_level(),
             Action::BrainExplode => p_boss::brain_explode(g, mobj),
             Action::BrainPain => p_boss::brain_pain(g),
             Action::BrainScream => p_boss::brain_scream(g, mobj),

@@ -1,6 +1,5 @@
 //! Sector/line specials, animated textures, scrollers (C: p_spec.c).
 use crate::error::DoomError;
-use crate::g_game::{exit_level, secret_exit_level};
 use crate::m_random::p_random;
 use crate::p_ceilng::{ev_ceiling_crush_stop, ev_do_ceiling};
 use crate::p_doors::{
@@ -215,11 +214,11 @@ pub fn perform(g: &mut Sim, action: LineAction, line: LineRef, side: i32, thing:
         }
         LineAction::Teleport | LineAction::MonsterTeleport => ev_teleport(g, tag, side, thing),
         LineAction::Exit => {
-            exit_level(g.requests);
+            g.requests.exit_level();
             true
         }
         LineAction::SecretExit => {
-            secret_exit_level(g.requests);
+            g.requests.secret_exit_level();
             true
         }
     }
@@ -394,7 +393,7 @@ pub fn player_in_special_sector(g: &mut Sim, player: PlayerRef) {
                 burn(g, player, 20);
             }
             if g.world.roster[player].health <= 10 {
-                exit_level(g.requests);
+                g.requests.exit_level();
             }
         }
         special => panic!("P_PlayerInSpecialSector: unknown special {special:?}"),
@@ -411,7 +410,7 @@ pub fn update_specials(g: &mut Sim) {
     if let Some(tics) = &mut g.world.specials.time_left {
         *tics -= 1;
         if *tics == 0 {
-            exit_level(g.requests);
+            g.requests.exit_level();
         }
     }
     for anim in &g.world.specials.anims {
