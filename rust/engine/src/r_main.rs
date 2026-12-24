@@ -5,8 +5,7 @@ use crate::game::GameState;
 use crate::p_setup::Level;
 use crate::r_bsp::{clear_clip_segs, clear_draw_segs, render_bsp_node};
 use crate::r_data::Assets;
-use crate::r_draw::ColumnStyle;
-use crate::r_draw::{CM_NULL, init_buffer, init_translation_tables};
+use crate::r_draw::{Light, init_buffer};
 use crate::r_plane::{CLIP_SCREENH, clear_planes, draw_planes};
 use crate::r_sky::init_sky_map;
 use crate::r_things::{clear_sprites, draw_masked};
@@ -178,7 +177,7 @@ pub fn init_light_tables(main: &mut ViewState) {
             if level >= NUMCOLORMAPS {
                 level = NUMCOLORMAPS - 1;
             }
-            main.zlight[i as usize][j as usize] = (level * 256) as usize;
+            main.zlight[i as usize][j as usize] = Light(level as usize);
         }
     }
 }
@@ -203,7 +202,6 @@ pub fn execute_set_view_size(g: &mut GameState) {
     g.renderer.main.centerxfrac = Fixed(g.renderer.main.centerx << FRACBITS);
     g.renderer.main.centeryfrac = Fixed(g.renderer.main.centery << FRACBITS);
     g.renderer.main.projection = g.renderer.main.centerxfrac;
-    g.renderer.main.column_style = ColumnStyle::Normal;
     init_buffer(
         g,
         g.renderer.draw.scaledviewwidth,
@@ -245,7 +243,7 @@ pub fn execute_set_view_size(g: &mut GameState) {
             if level >= NUMCOLORMAPS {
                 level = NUMCOLORMAPS - 1;
             }
-            g.renderer.main.scalelight[i as usize][j as usize] = (level * 256) as usize;
+            g.renderer.main.scalelight[i as usize][j as usize] = Light(level as usize);
         }
     }
 }
@@ -259,7 +257,6 @@ pub fn r_init(g: &mut GameState) -> Result<(), DoomError> {
     );
     init_light_tables(&mut g.renderer.main);
     init_sky_map(&mut g.renderer.sky);
-    init_translation_tables(&mut g.renderer.draw);
     g.renderer.main.framecount = 0;
     Ok(())
 }
@@ -275,14 +272,8 @@ pub fn setup_frame(s: &mut Scene, player_num: usize) {
     s.view.main.viewsin = Fixed(s.view.main.viewangle.sin().0);
     s.view.main.viewcos = Fixed(s.view.main.viewangle.cos().0);
     s.view.main.sscount = 0;
-    if player.fixedcolormap != 0 {
-        s.view.main.fixedcolormap = (player.fixedcolormap * 256) as usize;
-        for i in 0..MAXLIGHTSCALE {
-            s.view.main.scalelightfixed[i as usize] = s.view.main.fixedcolormap;
-        }
-    } else {
-        s.view.main.fixedcolormap = CM_NULL;
-    }
+    s.view.main.fixed_light =
+        (player.fixedcolormap != 0).then_some(Light(player.fixedcolormap as usize));
     s.view.main.framecount += 1;
     s.level.validcount += 1;
 }
@@ -305,9 +296,8 @@ pub fn render_player_view(g: &mut GameState, player: usize) {
 }
 
 pub struct ViewState {
-    /// How the next columns are drawn.
-    pub column_style: ColumnStyle,
-    pub fixedcolormap: usize,
+    /// The light of everything, while a power changes it.
+    pub fixed_light: Option<Light>,
     pub centerx: i32,
     pub centery: i32,
     pub centerxfrac: Fixed,
@@ -326,9 +316,8 @@ pub struct ViewState {
     pub clipangle: Angle,
     pub viewangletox: [i32; 4096],
     pub xtoviewangle: [Angle; 321],
-    pub scalelight: [[usize; 48]; 16],
-    pub scalelightfixed: [usize; 48],
-    pub zlight: [[usize; 128]; 16],
+    pub scalelight: [[Light; 48]; 16],
+    pub zlight: [[Light; 128]; 16],
     pub extralight: i32,
     pub setsizeneeded: bool,
     pub setblocks: i32,
@@ -337,8 +326,7 @@ pub struct ViewState {
 impl ViewState {
     pub const fn new() -> Self {
         Self {
-            column_style: ColumnStyle::Normal,
-            fixedcolormap: CM_NULL,
+            fixed_light: None,
             centerx: 0,
             centery: 0,
             centerxfrac: Fixed(0),
@@ -357,9 +345,8 @@ impl ViewState {
             clipangle: Angle(0),
             viewangletox: [0; 4096],
             xtoviewangle: [Angle(0); 321],
-            scalelight: [[0; 48]; 16],
-            scalelightfixed: [0; 48],
-            zlight: [[0; 128]; 16],
+            scalelight: [[Light::FULL; 48]; 16],
+            zlight: [[Light::FULL; 128]; 16],
             extralight: 0,
             setsizeneeded: false,
             setblocks: 0,

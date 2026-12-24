@@ -1,229 +1,211 @@
-//! Low-level column and span drawing routines (C: r_draw.c).
+//! Drawing columns and spans of pixels into the view, and the border around it (C: r_draw.c).
 use crate::game::GameState;
 use crate::prelude::*;
 use crate::r_data::Texture;
 use crate::renderer::Scene;
-use crate::types::{Byte, FRACBITS, Fixed, GameMode, SCREENHEIGHT, SCREENWIDTH};
+use crate::types::{FRACBITS, Fixed, GameMode, SCREENHEIGHT, SCREENWIDTH};
 use crate::v_video::Canvas;
 use crate::w_wad::Lump;
 
-/// Where the column drawers read their source bytes from.
-#[derive(Clone, Copy, PartialEq, Eq)]
+/// The number of a colormap, which darkens all colors: 0 is full brightness and 31 almost black.
+/// The one after these inverts the colors, for invulnerability.
+#[derive(Clone, Copy)]
+pub struct Light(pub usize);
+impl Light {
+    pub const FULL: Light = Light(0);
+    /// What the shimmer of partial invisibility does to the pixels behind it.
+    const FUZZ: Light = Light(6);
+
+    /// The color to draw for each color.
+    fn colormap(self, colormaps: &[u8]) -> &[u8; 256] {
+        colormaps[self.0 * 256..]
+            .first_chunk()
+            .expect("a colormap has 256 colors")
+    }
+}
+
+/// Where the pixels of a column are.
+#[derive(Clone, Copy)]
 pub enum Src {
-    None,
-    /// a lump of the lump store
+    /// In a lump.
     Lump(usize),
-    /// the composite buffer of a texture
+    /// In the composite of a texture.
     Composite(usize),
 }
-/// The bytes behind a `Src` (empty for `Src::None`).
-pub fn src_bytes<'a>(lumps: &'a [Lump], textures: &'a [Texture], s: Src) -> &'a [u8] {
-    match s {
-        Src::None => &[],
-        Src::Lump(i) => &lumps[i].data,
-        Src::Composite(t) => &textures[t].composite,
+impl Src {
+    pub fn pixels<'a>(self, lumps: &'a [Lump], textures: &'a [Texture]) -> &'a [u8] {
+        match self {
+            Src::Lump(lump) => &lumps[lump].data,
+            Src::Composite(texture) => &textures[texture].composite,
+        }
     }
-}
-/// Colormap offset meaning "no colormap".
-pub const CM_NULL: usize = usize::MAX;
-
-fn column_error(s: &mut Scene, name: &str, x: i32) -> ! {
-    panic!(
-        "{}: {} to {} at {}",
-        name, s.view.draw.dc_yl, s.view.draw.dc_yh, x
-    )
 }
 
-/// Common body of the wall/sprite column drawers: `xs` are the screen columns (2 for the low
-/// detail variants), `translated` selects the translation table lookup.
-fn draw_column(s: &mut Scene, xs: [i32; 2], n: usize, translated: bool) {
-    let count = s.view.draw.dc_yh - s.view.draw.dc_yl;
-    if count < 0 {
-        return;
-    }
-    for &x in &xs[..n] {
-        if x as u32 >= SCREENWIDTH as u32
-            || s.view.draw.dc_yl < 0
-            || s.view.draw.dc_yh >= SCREENHEIGHT
-        {
-            column_error(s, "R_DrawColumn", x);
-        }
-    }
-    let yl = s.view.draw.dc_yl as usize;
-    let mut dest = [0usize; 2];
-    for k in 0..n {
-        dest[k] = s.view.draw.ylookup[yl] + s.view.draw.columnofs[xs[k] as usize] as usize;
-    }
-    let fracstep = s.view.draw.dc_iscale;
-    let mut frac = s.view.draw.dc_texturemid.wrapping_add(Fixed(
-        (s.view.draw.dc_yl - s.view.main.centery).wrapping_mul(fracstep.0),
-    ));
-    let src = src_bytes(s.lumps, &s.assets.textures, s.view.draw.dc_source);
-    let sofs = s.view.draw.dc_source_ofs;
-    let cm = &s.assets.colormaps;
-    let dcm = s.view.draw.dc_colormap;
-    let tr = &s.view.draw.translationtables;
-    let trofs = s.view.draw.dc_translation;
-    let video = &mut s.video;
-    let mut c = count;
-    loop {
-        // reads past the end of the source buffer read as 0
-        let idx = if translated {
-            (frac >> FRACBITS) as usize
-        } else {
-            ((frac >> FRACBITS) & 127) as usize
-        };
-        let mut s = src.get(sofs.wrapping_add(idx)).copied().unwrap_or(0);
-        if translated {
-            s = tr[trofs + s as usize];
-        }
-        let v = cm[dcm + s as usize];
-        for k in 0..n {
-            video[dest[k]] = v;
-            dest[k] += SCREENWIDTH as usize;
-        }
-        frac = frac.wrapping_add(fracstep);
-        let f = c;
-        c -= 1;
-        if f == 0 {
-            break;
-        }
-    }
-}
-fn draw_fuzz_column(s: &mut Scene, xs: [i32; 2], n: usize) {
-    if s.view.draw.dc_yl == 0 {
-        s.view.draw.dc_yl = 1;
-    }
-    if s.view.draw.dc_yh == s.view.draw.viewheight - 1 {
-        s.view.draw.dc_yh = s.view.draw.viewheight - 2;
-    }
-    let count = s.view.draw.dc_yh - s.view.draw.dc_yl;
-    if count < 0 {
-        return;
-    }
-    for &x in &xs[..n] {
-        if x as u32 >= SCREENWIDTH as u32
-            || s.view.draw.dc_yl < 0
-            || s.view.draw.dc_yh >= SCREENHEIGHT
-        {
-            column_error(s, "R_DrawFuzzColumn", x);
-        }
-    }
-    let yl = s.view.draw.dc_yl as usize;
-    let mut dest = [0usize; 2];
-    for k in 0..n {
-        dest[k] = s.view.draw.ylookup[yl] + s.view.draw.columnofs[xs[k] as usize] as usize;
-    }
-    let cm = &s.assets.colormaps;
-    let video = &mut s.video;
-    let mut c = count;
-    loop {
-        let off = FUZZOFFSET[s.view.draw.fuzzpos as usize] as isize;
-        for k in 0..n {
-            let nb = video[(dest[k] as isize + off) as usize];
-            video[dest[k]] = cm[6 * 256 + nb as usize];
-        }
-        s.view.draw.fuzzpos += 1;
-        if s.view.draw.fuzzpos == FUZZTABLE {
-            s.view.draw.fuzzpos = 0;
-        }
-        for d in dest.iter_mut().take(n) {
-            *d += SCREENWIDTH as usize;
-        }
-        let f = c;
-        c -= 1;
-        if f == 0 {
-            break;
-        }
-    }
-}
-/// How wall and sprite columns are drawn.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+/// How a column is drawn.
+#[derive(Clone, Copy)]
 pub enum ColumnStyle {
-    Normal,
-    /// The shimmering partial invisibility.
+    Lit(Light),
+    /// Lit, with the green of a player's suit replaced by 16 other colors from the given one on.
+    Suit(Light, u8),
+    /// The shimmer of partial invisibility: darkens what is behind it.
     Fuzz,
-    /// Player colours remapped through a translation table.
-    Translated,
 }
-/// Draws the column set up in `dc_*`, two pixels wide in low detail.
-pub fn r_column(s: &mut Scene) {
-    let low = s.view.main.detailshift != 0;
-    let x = s.view.draw.dc_x << low as i32;
-    let (xs, n) = ([x, x + 1], if low { 2 } else { 1 });
-    match s.view.main.column_style {
-        ColumnStyle::Normal => draw_column(s, xs, n, false),
-        ColumnStyle::Translated => draw_column(s, xs, n, true),
-        ColumnStyle::Fuzz => draw_fuzz_column(s, xs, n),
+
+/// A column of a wall or sprite, or a part of one.
+#[derive(Clone, Copy)]
+pub struct Column {
+    pub x: i32,
+    /// The first and the last row.
+    pub top: i32,
+    pub bottom: i32,
+    pub source: Src,
+    /// Where in the source the pixels start.
+    pub start: usize,
+    /// The row of the texture at the height of the eye.
+    pub texture_mid: Fixed,
+    /// How far to go in the texture for each pixel.
+    pub step: Fixed,
+    pub style: ColumnStyle,
+}
+
+/// A part of a row of a floor or ceiling.
+pub struct Span {
+    pub y: i32,
+    /// The first and the last column.
+    pub x1: i32,
+    pub x2: i32,
+    /// The lump of the flat.
+    pub flat: usize,
+    /// The place in the flat of the first pixel, and how far to go for each pixel.
+    pub start: (Fixed, Fixed),
+    pub step: (Fixed, Fixed),
+    pub light: Light,
+}
+impl Span {
+    /// Two coordinates in one number: 6 bits before the point and 10 after it for each, as flats
+    /// repeat after 64 pixels.
+    fn pack((x, y): (Fixed, Fixed)) -> u32 {
+        (x << 10).0 as u32 & 0xffff0000 | (y >> 6 & 0xffff) as u32
     }
 }
-pub fn init_translation_tables(draw: &mut DrawState) {
-    let mut t = vec![0u8; 256 * 3];
-    for i in 0..256usize {
-        if (0x70..=0x7f).contains(&i) {
-            t[i] = (0x60 + (i & 0xf)) as Byte;
-            t[i + 256] = (0x40 + (i & 0xf)) as Byte;
-            t[i + 512] = (0x20 + (i & 0xf)) as Byte;
+
+impl Scene<'_> {
+    /// Draws a column, two pixels wide in low detail. Pixels past the end of the source are 0.
+    pub fn draw_column(&mut self, column: Column) {
+        let low_detail = self.view.main.detailshift != 0;
+        let (mut top, mut bottom) = (column.top, column.bottom);
+        let is_fuzz = matches!(column.style, ColumnStyle::Fuzz);
+        if is_fuzz {
+            // the rows above and below are read as well
+            top = top.max(1);
+            bottom = bottom.min(self.view.draw.viewheight - 2);
+        }
+        if top > bottom {
+            return;
+        }
+        let x = column.x << self.view.main.detailshift;
+        if x < 0 || x + low_detail as i32 >= SCREENWIDTH || top < 0 || bottom >= SCREENHEIGHT {
+            let kind = if is_fuzz { "Fuzz" } else { "" };
+            panic!("R_Draw{kind}Column: {top} to {bottom} at {x}");
+        }
+        let first =
+            self.view.draw.ylookup[top as usize] + self.view.draw.columnofs[x as usize] as usize;
+        let count = (bottom - top + 1) as usize;
+
+        let colormaps = &self.assets.colormaps;
+        let pixels = column.source.pixels(self.lumps, &self.assets.textures);
+        // reads the byte before the pixels if rounding puts the first row at -1
+        let pixel = |row: usize| {
+            let at = column.start.wrapping_add(row);
+            pixels.get(at).copied().unwrap_or(0)
+        };
+        let mut position = column.texture_mid + column.step * (top - self.view.main.centery);
+        let mut next_row = || {
+            let row = position >> FRACBITS;
+            position += column.step;
+            row as usize
+        };
+        let rows = self.video[first..]
+            .chunks_mut(SCREENWIDTH as usize)
+            .take(count);
+        match column.style {
+            ColumnStyle::Lit(light) => {
+                let colormap = light.colormap(colormaps);
+                fill_rows(rows, low_detail, || {
+                    colormap[pixel(next_row() & 127) as usize]
+                });
+            }
+            ColumnStyle::Suit(light, colors) => {
+                let colormap = light.colormap(colormaps);
+                fill_rows(rows, low_detail, || {
+                    let color = match pixel(next_row()) {
+                        green @ 0x70..=0x7f => colors + (green & 0xf),
+                        other => other,
+                    };
+                    colormap[color as usize]
+                });
+            }
+            ColumnStyle::Fuzz => self.draw_fuzz(first, count, 1 + low_detail as usize),
+        }
+    }
+
+    /// Replaces pixels by darkened ones from the row above or below.
+    fn draw_fuzz(&mut self, first: usize, rows: usize, width: usize) {
+        let colormap = Light::FUZZ.colormap(&self.assets.colormaps);
+        let next = &mut self.view.draw.fuzz;
+        for row in 0..rows {
+            let left = first + row * SCREENWIDTH as usize;
+            for at in left..left + width {
+                let behind = at.wrapping_add_signed(FUZZ_ROWS[*next] * SCREENWIDTH as isize);
+                self.video[at] = colormap[self.video[behind] as usize];
+            }
+            *next = (*next + 1) % FUZZ_ROWS.len();
+        }
+    }
+
+    /// Draws a span, each pixel twice in low detail. Pixels past the end of the flat are 0.
+    pub fn draw_span(&mut self, span: &Span) {
+        let flat = &self.lumps[span.flat].data;
+        let colormap = span.light.colormap(&self.assets.colormaps);
+        let mut position = Span::pack(span.start);
+        let step = Span::pack(span.step);
+        let mut next_color = || {
+            let at = (position >> 26 | position >> 4 & 0xfc0) as usize;
+            position = position.wrapping_add(step);
+            colormap[flat.get(at).copied().unwrap_or(0) as usize]
+        };
+        let detailshift = self.view.main.detailshift;
+        let first = self.view.draw.ylookup[span.y as usize]
+            + self.view.draw.columnofs[(span.x1 << detailshift) as usize] as usize;
+        let width = ((span.x2 - span.x1 + 1) << detailshift) as usize;
+        let row = &mut self.video[first..first + width];
+        if detailshift == 0 {
+            for pixel in row {
+                *pixel = next_color();
+            }
         } else {
-            t[i] = i as Byte;
-            t[i + 256] = i as Byte;
-            t[i + 512] = i as Byte;
-        }
-    }
-    draw.translationtables = t;
-}
-fn draw_span(s: &mut Scene, low: bool) {
-    if s.view.draw.ds_x2 < s.view.draw.ds_x1
-        || s.view.draw.ds_x1 < 0
-        || s.view.draw.ds_x2 >= SCREENWIDTH
-        || s.view.draw.ds_y as u32 > SCREENHEIGHT as u32
-    {
-        panic!(
-            "R_DrawSpan: {} to {} at {}",
-            s.view.draw.ds_x1, s.view.draw.ds_x2, s.view.draw.ds_y
-        );
-    }
-    let mut position: u32 = (s.view.draw.ds_xfrac << 10).0 as u32 & 0xffff0000
-        | (s.view.draw.ds_yfrac >> 6 & 0xffff) as u32;
-    let step: u32 = (s.view.draw.ds_xstep << 10).0 as u32 & 0xffff0000
-        | (s.view.draw.ds_ystep >> 6 & 0xffff) as u32;
-    let mut count = s.view.draw.ds_x2 - s.view.draw.ds_x1;
-    let x1 = if low {
-        s.view.draw.ds_x1 <<= 1;
-        s.view.draw.ds_x2 <<= 1;
-        s.view.draw.ds_x1
-    } else {
-        s.view.draw.ds_x1
-    };
-    let mut dest = s.view.draw.ylookup[s.view.draw.ds_y as usize]
-        + s.view.draw.columnofs[x1 as usize] as usize;
-    let src = &s.lumps[s.view.draw.ds_source].data;
-    let cm = &s.assets.colormaps;
-    let dcm = s.view.draw.ds_colormap;
-    let video = &mut s.video;
-    loop {
-        let ytemp = position >> 4 & 0xfc0;
-        let xtemp = position >> 26;
-        let spot = (xtemp | ytemp) as usize;
-        let v = cm[dcm + src.get(spot).copied().unwrap_or(0) as usize];
-        video[dest] = v;
-        dest += 1;
-        if low {
-            video[dest] = v;
-            dest += 1;
-        }
-        position = position.wrapping_add(step);
-        let f = count;
-        count -= 1;
-        if f == 0 {
-            break;
+            for pixels in row.as_chunks_mut::<2>().0 {
+                pixels.fill(next_color());
+            }
         }
     }
 }
-/// Draws the floor or ceiling span set up in `ds_*`, two pixels wide in low detail.
-pub fn r_span(s: &mut Scene) {
-    draw_span(s, s.view.main.detailshift != 0);
+
+/// Sets the first pixel of each row, or the first two.
+fn fill_rows<'a>(
+    rows: impl Iterator<Item = &'a mut [u8]>,
+    two: bool,
+    mut next_color: impl FnMut() -> u8,
+) {
+    for row in rows {
+        let color = next_color();
+        row[0] = color;
+        if two {
+            row[1] = color;
+        }
+    }
 }
+
 pub fn init_buffer(g: &mut GameState, width: i32, height: i32) {
     g.renderer.draw.viewwindowx = (SCREENWIDTH - width) >> 1;
     for i in 0..width {
@@ -333,27 +315,8 @@ pub struct DrawState {
     pub viewwindowy: i32,
     pub ylookup: [usize; 832],
     pub columnofs: [i32; 1120],
-    pub dc_colormap: usize,
-    pub dc_x: i32,
-    pub dc_yl: i32,
-    pub dc_yh: i32,
-    pub dc_iscale: Fixed,
-    pub dc_texturemid: Fixed,
-    pub dc_source: Src,
-    pub dc_source_ofs: usize,
-
-    pub fuzzpos: i32,
-    pub dc_translation: usize,
-    pub translationtables: Vec<u8>,
-    pub ds_y: i32,
-    pub ds_x1: i32,
-    pub ds_x2: i32,
-    pub ds_colormap: usize,
-    pub ds_xfrac: Fixed,
-    pub ds_yfrac: Fixed,
-    pub ds_xstep: Fixed,
-    pub ds_ystep: Fixed,
-    pub ds_source: usize,
+    /// The next entry of `FUZZ_ROWS`.
+    fuzz: usize,
 }
 impl DrawState {
     pub const fn new() -> Self {
@@ -365,39 +328,15 @@ impl DrawState {
             viewwindowy: 0,
             ylookup: [0; 832],
             columnofs: [0; 1120],
-            dc_colormap: CM_NULL,
-            dc_x: 0,
-            dc_yl: 0,
-            dc_yh: 0,
-            dc_iscale: Fixed(0),
-            dc_texturemid: Fixed(0),
-            dc_source: Src::None,
-            dc_source_ofs: 0,
-
-            fuzzpos: 0,
-            dc_translation: 0,
-            translationtables: Vec::new(),
-            ds_y: 0,
-            ds_x1: 0,
-            ds_x2: 0,
-            ds_colormap: CM_NULL,
-            ds_xfrac: Fixed(0),
-            ds_yfrac: Fixed(0),
-            ds_xstep: Fixed(0),
-            ds_ystep: Fixed(0),
-            ds_source: 0,
+            fuzz: 0,
         }
     }
 }
 
-pub static FUZZOFFSET: [i32; 50] = [
-    FUZZOFF, -FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF,
-    FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, -FUZZOFF, -FUZZOFF,
-    -FUZZOFF, FUZZOFF, -FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF,
-    -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, -FUZZOFF, -FUZZOFF,
-    -FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF, FUZZOFF, -FUZZOFF, FUZZOFF,
+/// The row that each pixel of the fuzz is taken from: the one below or the one above.
+static FUZZ_ROWS: [isize; 50] = [
+    1, -1, 1, -1, 1, 1, -1, 1, 1, -1, 1, 1, 1, -1, 1, 1, 1, -1, -1, -1, -1, 1, -1, -1, 1, 1, 1, 1,
+    -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, -1, -1, -1, 1, 1, 1, 1, -1, 1, 1, -1, 1,
 ];
 
 pub const SBARHEIGHT: i32 = 32;
-pub const FUZZTABLE: i32 = 50;
-pub const FUZZOFF: i32 = 320;
