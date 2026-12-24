@@ -282,15 +282,10 @@ pub fn project_sprite(s: &mut Scene, thing_ref: MobjRef) {
     if tx.0.wrapping_abs() > (tz << 2).0 {
         return;
     }
-    if thing.sprite >= s.view.things.sprites.len() {
-        panic!("R_ProjectSprite: invalid sprite number {} ", {
-            thing.sprite
-        });
-    }
-    let sprdef = &s.view.things.sprites[thing.sprite];
+    let sprdef = &s.view.things.sprites[thing.sprite as usize];
     if (thing.frame & FF_FRAMEMASK) as usize >= sprdef.spriteframes.len() {
         panic!(
-            "R_ProjectSprite: invalid sprite frame {} : {} ",
+            "R_ProjectSprite: invalid sprite frame {:?} : {} ",
             { thing.sprite },
             thing.frame
         );
@@ -392,15 +387,10 @@ pub fn draw_p_sprite(s: &mut Scene, psp_index: usize) {
         colormap: CM_NULL,
         mobjflags: 0,
     };
-    if psp.state.get(s.info).sprite >= s.view.things.sprites.len() {
-        panic!("R_ProjectSprite: invalid sprite number {} ", {
-            psp.state.get(s.info).sprite
-        });
-    }
-    let sprdef = &s.view.things.sprites[psp.state.get(s.info).sprite];
+    let sprdef = &s.view.things.sprites[psp.state.get(s.info).sprite as usize];
     if (psp.state.get(s.info).frame & FF_FRAMEMASK) as usize >= sprdef.spriteframes.len() {
         panic!(
-            "R_ProjectSprite: invalid sprite frame {} : {} ",
+            "R_ProjectSprite: invalid sprite frame {:?} : {} ",
             { psp.state.get(s.info).sprite },
             psp.state.get(s.info).frame
         );

@@ -12,7 +12,7 @@ impl InfoState {
             states: {
                 [
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -21,7 +21,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHTG,
+                        sprite: SpriteNum::Shtg,
                         frame: 4,
                         tics: 0,
                         action: Action::Light0,
@@ -30,7 +30,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PUNG,
+                        sprite: SpriteNum::Pung,
                         frame: 0,
                         tics: 1,
                         action: Action::WeaponReady,
@@ -39,7 +39,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PUNG,
+                        sprite: SpriteNum::Pung,
                         frame: 0,
                         tics: 1,
                         action: Action::Lower,
@@ -48,7 +48,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PUNG,
+                        sprite: SpriteNum::Pung,
                         frame: 0,
                         tics: 1,
                         action: Action::Raise,
@@ -57,7 +57,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PUNG,
+                        sprite: SpriteNum::Pung,
                         frame: 1,
                         tics: 4,
                         action: Action::None,
@@ -66,7 +66,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PUNG,
+                        sprite: SpriteNum::Pung,
                         frame: 2,
                         tics: 4,
                         action: Action::Punch,
@@ -75,7 +75,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PUNG,
+                        sprite: SpriteNum::Pung,
                         frame: 3,
                         tics: 5,
                         action: Action::None,
@@ -84,7 +84,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PUNG,
+                        sprite: SpriteNum::Pung,
                         frame: 2,
                         tics: 4,
                         action: Action::None,
@@ -93,7 +93,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PUNG,
+                        sprite: SpriteNum::Pung,
                         frame: 1,
                         tics: 5,
                         action: Action::ReFire,
@@ -102,7 +102,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PISG,
+                        sprite: SpriteNum::Pisg,
                         frame: 0,
                         tics: 1,
                         action: Action::WeaponReady,
@@ -111,7 +111,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PISG,
+                        sprite: SpriteNum::Pisg,
                         frame: 0,
                         tics: 1,
                         action: Action::Lower,
@@ -120,7 +120,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PISG,
+                        sprite: SpriteNum::Pisg,
                         frame: 0,
                         tics: 1,
                         action: Action::Raise,
@@ -129,7 +129,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PISG,
+                        sprite: SpriteNum::Pisg,
                         frame: 0,
                         tics: 4,
                         action: Action::None,
@@ -138,7 +138,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PISG,
+                        sprite: SpriteNum::Pisg,
                         frame: 1,
                         tics: 6,
                         action: Action::FirePistol,
@@ -147,7 +147,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PISG,
+                        sprite: SpriteNum::Pisg,
                         frame: 2,
                         tics: 4,
                         action: Action::None,
@@ -156,7 +156,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PISG,
+                        sprite: SpriteNum::Pisg,
                         frame: 1,
                         tics: 5,
                         action: Action::ReFire,
@@ -165,7 +165,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PISF,
+                        sprite: SpriteNum::Pisf,
                         frame: 32768,
                         tics: 7,
                         action: Action::Light1,
@@ -174,7 +174,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHTG,
+                        sprite: SpriteNum::Shtg,
                         frame: 0,
                         tics: 1,
                         action: Action::WeaponReady,
@@ -183,7 +183,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHTG,
+                        sprite: SpriteNum::Shtg,
                         frame: 0,
                         tics: 1,
                         action: Action::Lower,
@@ -192,7 +192,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHTG,
+                        sprite: SpriteNum::Shtg,
                         frame: 0,
                         tics: 1,
                         action: Action::Raise,
@@ -201,7 +201,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHTG,
+                        sprite: SpriteNum::Shtg,
                         frame: 0,
                         tics: 3,
                         action: Action::None,
@@ -210,7 +210,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHTG,
+                        sprite: SpriteNum::Shtg,
                         frame: 0,
                         tics: 7,
                         action: Action::FireShotgun,
@@ -219,7 +219,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHTG,
+                        sprite: SpriteNum::Shtg,
                         frame: 1,
                         tics: 5,
                         action: Action::None,
@@ -228,7 +228,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHTG,
+                        sprite: SpriteNum::Shtg,
                         frame: 2,
                         tics: 5,
                         action: Action::None,
@@ -237,7 +237,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHTG,
+                        sprite: SpriteNum::Shtg,
                         frame: 3,
                         tics: 4,
                         action: Action::None,
@@ -246,7 +246,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHTG,
+                        sprite: SpriteNum::Shtg,
                         frame: 2,
                         tics: 5,
                         action: Action::None,
@@ -255,7 +255,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHTG,
+                        sprite: SpriteNum::Shtg,
                         frame: 1,
                         tics: 5,
                         action: Action::None,
@@ -264,7 +264,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHTG,
+                        sprite: SpriteNum::Shtg,
                         frame: 0,
                         tics: 3,
                         action: Action::None,
@@ -273,7 +273,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHTG,
+                        sprite: SpriteNum::Shtg,
                         frame: 0,
                         tics: 7,
                         action: Action::ReFire,
@@ -282,7 +282,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHTF,
+                        sprite: SpriteNum::Shtf,
                         frame: 32768,
                         tics: 4,
                         action: Action::Light1,
@@ -291,7 +291,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHTF,
+                        sprite: SpriteNum::Shtf,
                         frame: 32769,
                         tics: 3,
                         action: Action::Light2,
@@ -300,7 +300,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHT2,
+                        sprite: SpriteNum::Sht2,
                         frame: 0,
                         tics: 1,
                         action: Action::WeaponReady,
@@ -309,7 +309,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHT2,
+                        sprite: SpriteNum::Sht2,
                         frame: 0,
                         tics: 1,
                         action: Action::Lower,
@@ -318,7 +318,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHT2,
+                        sprite: SpriteNum::Sht2,
                         frame: 0,
                         tics: 1,
                         action: Action::Raise,
@@ -327,7 +327,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHT2,
+                        sprite: SpriteNum::Sht2,
                         frame: 0,
                         tics: 3,
                         action: Action::None,
@@ -336,7 +336,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHT2,
+                        sprite: SpriteNum::Sht2,
                         frame: 0,
                         tics: 7,
                         action: Action::FireShotgun2,
@@ -345,7 +345,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHT2,
+                        sprite: SpriteNum::Sht2,
                         frame: 1,
                         tics: 7,
                         action: Action::None,
@@ -354,7 +354,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHT2,
+                        sprite: SpriteNum::Sht2,
                         frame: 2,
                         tics: 7,
                         action: Action::CheckReload,
@@ -363,7 +363,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHT2,
+                        sprite: SpriteNum::Sht2,
                         frame: 3,
                         tics: 7,
                         action: Action::OpenShotgun2,
@@ -372,7 +372,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHT2,
+                        sprite: SpriteNum::Sht2,
                         frame: 4,
                         tics: 7,
                         action: Action::None,
@@ -381,7 +381,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHT2,
+                        sprite: SpriteNum::Sht2,
                         frame: 5,
                         tics: 7,
                         action: Action::LoadShotgun2,
@@ -390,7 +390,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHT2,
+                        sprite: SpriteNum::Sht2,
                         frame: 6,
                         tics: 6,
                         action: Action::None,
@@ -399,7 +399,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHT2,
+                        sprite: SpriteNum::Sht2,
                         frame: 7,
                         tics: 6,
                         action: Action::CloseShotgun2,
@@ -408,7 +408,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHT2,
+                        sprite: SpriteNum::Sht2,
                         frame: 0,
                         tics: 5,
                         action: Action::ReFire,
@@ -417,7 +417,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHT2,
+                        sprite: SpriteNum::Sht2,
                         frame: 1,
                         tics: 7,
                         action: Action::None,
@@ -426,7 +426,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHT2,
+                        sprite: SpriteNum::Sht2,
                         frame: 0,
                         tics: 3,
                         action: Action::None,
@@ -435,7 +435,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHT2,
+                        sprite: SpriteNum::Sht2,
                         frame: 32776,
                         tics: 5,
                         action: Action::Light1,
@@ -444,7 +444,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHT2,
+                        sprite: SpriteNum::Sht2,
                         frame: 32777,
                         tics: 4,
                         action: Action::Light2,
@@ -453,7 +453,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CHGG,
+                        sprite: SpriteNum::Chgg,
                         frame: 0,
                         tics: 1,
                         action: Action::WeaponReady,
@@ -462,7 +462,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CHGG,
+                        sprite: SpriteNum::Chgg,
                         frame: 0,
                         tics: 1,
                         action: Action::Lower,
@@ -471,7 +471,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CHGG,
+                        sprite: SpriteNum::Chgg,
                         frame: 0,
                         tics: 1,
                         action: Action::Raise,
@@ -480,7 +480,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CHGG,
+                        sprite: SpriteNum::Chgg,
                         frame: 0,
                         tics: 4,
                         action: Action::FireCGun,
@@ -489,7 +489,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CHGG,
+                        sprite: SpriteNum::Chgg,
                         frame: 1,
                         tics: 4,
                         action: Action::FireCGun,
@@ -498,7 +498,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CHGG,
+                        sprite: SpriteNum::Chgg,
                         frame: 1,
                         tics: 0,
                         action: Action::ReFire,
@@ -507,7 +507,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CHGF,
+                        sprite: SpriteNum::Chgf,
                         frame: 32768,
                         tics: 5,
                         action: Action::Light1,
@@ -516,7 +516,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CHGF,
+                        sprite: SpriteNum::Chgf,
                         frame: 32769,
                         tics: 5,
                         action: Action::Light2,
@@ -525,7 +525,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MISG,
+                        sprite: SpriteNum::Misg,
                         frame: 0,
                         tics: 1,
                         action: Action::WeaponReady,
@@ -534,7 +534,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MISG,
+                        sprite: SpriteNum::Misg,
                         frame: 0,
                         tics: 1,
                         action: Action::Lower,
@@ -543,7 +543,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MISG,
+                        sprite: SpriteNum::Misg,
                         frame: 0,
                         tics: 1,
                         action: Action::Raise,
@@ -552,7 +552,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MISG,
+                        sprite: SpriteNum::Misg,
                         frame: 1,
                         tics: 8,
                         action: Action::GunFlash,
@@ -561,7 +561,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MISG,
+                        sprite: SpriteNum::Misg,
                         frame: 1,
                         tics: 12,
                         action: Action::FireMissile,
@@ -570,7 +570,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MISG,
+                        sprite: SpriteNum::Misg,
                         frame: 1,
                         tics: 0,
                         action: Action::ReFire,
@@ -579,7 +579,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MISF,
+                        sprite: SpriteNum::Misf,
                         frame: 32768,
                         tics: 3,
                         action: Action::Light1,
@@ -588,7 +588,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MISF,
+                        sprite: SpriteNum::Misf,
                         frame: 32769,
                         tics: 4,
                         action: Action::None,
@@ -597,7 +597,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MISF,
+                        sprite: SpriteNum::Misf,
                         frame: 32770,
                         tics: 4,
                         action: Action::Light2,
@@ -606,7 +606,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MISF,
+                        sprite: SpriteNum::Misf,
                         frame: 32771,
                         tics: 4,
                         action: Action::Light2,
@@ -615,7 +615,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SAWG,
+                        sprite: SpriteNum::Sawg,
                         frame: 2,
                         tics: 4,
                         action: Action::WeaponReady,
@@ -624,7 +624,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SAWG,
+                        sprite: SpriteNum::Sawg,
                         frame: 3,
                         tics: 4,
                         action: Action::WeaponReady,
@@ -633,7 +633,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SAWG,
+                        sprite: SpriteNum::Sawg,
                         frame: 2,
                         tics: 1,
                         action: Action::Lower,
@@ -642,7 +642,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SAWG,
+                        sprite: SpriteNum::Sawg,
                         frame: 2,
                         tics: 1,
                         action: Action::Raise,
@@ -651,7 +651,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SAWG,
+                        sprite: SpriteNum::Sawg,
                         frame: 0,
                         tics: 4,
                         action: Action::Saw,
@@ -660,7 +660,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SAWG,
+                        sprite: SpriteNum::Sawg,
                         frame: 1,
                         tics: 4,
                         action: Action::Saw,
@@ -669,7 +669,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SAWG,
+                        sprite: SpriteNum::Sawg,
                         frame: 1,
                         tics: 0,
                         action: Action::ReFire,
@@ -678,7 +678,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLSG,
+                        sprite: SpriteNum::Plsg,
                         frame: 0,
                         tics: 1,
                         action: Action::WeaponReady,
@@ -687,7 +687,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLSG,
+                        sprite: SpriteNum::Plsg,
                         frame: 0,
                         tics: 1,
                         action: Action::Lower,
@@ -696,7 +696,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLSG,
+                        sprite: SpriteNum::Plsg,
                         frame: 0,
                         tics: 1,
                         action: Action::Raise,
@@ -705,7 +705,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLSG,
+                        sprite: SpriteNum::Plsg,
                         frame: 0,
                         tics: 3,
                         action: Action::FirePlasma,
@@ -714,7 +714,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLSG,
+                        sprite: SpriteNum::Plsg,
                         frame: 1,
                         tics: 20,
                         action: Action::ReFire,
@@ -723,7 +723,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLSF,
+                        sprite: SpriteNum::Plsf,
                         frame: 32768,
                         tics: 4,
                         action: Action::Light1,
@@ -732,7 +732,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLSF,
+                        sprite: SpriteNum::Plsf,
                         frame: 32769,
                         tics: 4,
                         action: Action::Light1,
@@ -741,7 +741,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BFGG,
+                        sprite: SpriteNum::Bfgg,
                         frame: 0,
                         tics: 1,
                         action: Action::WeaponReady,
@@ -750,7 +750,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BFGG,
+                        sprite: SpriteNum::Bfgg,
                         frame: 0,
                         tics: 1,
                         action: Action::Lower,
@@ -759,7 +759,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BFGG,
+                        sprite: SpriteNum::Bfgg,
                         frame: 0,
                         tics: 1,
                         action: Action::Raise,
@@ -768,7 +768,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BFGG,
+                        sprite: SpriteNum::Bfgg,
                         frame: 0,
                         tics: 20,
                         action: Action::BFGsound,
@@ -777,7 +777,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BFGG,
+                        sprite: SpriteNum::Bfgg,
                         frame: 1,
                         tics: 10,
                         action: Action::GunFlash,
@@ -786,7 +786,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BFGG,
+                        sprite: SpriteNum::Bfgg,
                         frame: 1,
                         tics: 10,
                         action: Action::FireBFG,
@@ -795,7 +795,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BFGG,
+                        sprite: SpriteNum::Bfgg,
                         frame: 1,
                         tics: 20,
                         action: Action::ReFire,
@@ -804,7 +804,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BFGF,
+                        sprite: SpriteNum::Bfgf,
                         frame: 32768,
                         tics: 11,
                         action: Action::Light1,
@@ -813,7 +813,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BFGF,
+                        sprite: SpriteNum::Bfgf,
                         frame: 32769,
                         tics: 6,
                         action: Action::Light2,
@@ -822,7 +822,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BLUD,
+                        sprite: SpriteNum::Blud,
                         frame: 2,
                         tics: 8,
                         action: Action::None,
@@ -831,7 +831,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BLUD,
+                        sprite: SpriteNum::Blud,
                         frame: 1,
                         tics: 8,
                         action: Action::None,
@@ -840,7 +840,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BLUD,
+                        sprite: SpriteNum::Blud,
                         frame: 0,
                         tics: 8,
                         action: Action::None,
@@ -849,7 +849,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PUFF,
+                        sprite: SpriteNum::Puff,
                         frame: 32768,
                         tics: 4,
                         action: Action::None,
@@ -858,7 +858,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PUFF,
+                        sprite: SpriteNum::Puff,
                         frame: 1,
                         tics: 4,
                         action: Action::None,
@@ -867,7 +867,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PUFF,
+                        sprite: SpriteNum::Puff,
                         frame: 2,
                         tics: 4,
                         action: Action::None,
@@ -876,7 +876,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PUFF,
+                        sprite: SpriteNum::Puff,
                         frame: 3,
                         tics: 4,
                         action: Action::None,
@@ -885,7 +885,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BAL1,
+                        sprite: SpriteNum::Bal1,
                         frame: 32768,
                         tics: 4,
                         action: Action::None,
@@ -894,7 +894,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BAL1,
+                        sprite: SpriteNum::Bal1,
                         frame: 32769,
                         tics: 4,
                         action: Action::None,
@@ -903,7 +903,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BAL1,
+                        sprite: SpriteNum::Bal1,
                         frame: 32770,
                         tics: 6,
                         action: Action::None,
@@ -912,7 +912,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BAL1,
+                        sprite: SpriteNum::Bal1,
                         frame: 32771,
                         tics: 6,
                         action: Action::None,
@@ -921,7 +921,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BAL1,
+                        sprite: SpriteNum::Bal1,
                         frame: 32772,
                         tics: 6,
                         action: Action::None,
@@ -930,7 +930,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BAL2,
+                        sprite: SpriteNum::Bal2,
                         frame: 32768,
                         tics: 4,
                         action: Action::None,
@@ -939,7 +939,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BAL2,
+                        sprite: SpriteNum::Bal2,
                         frame: 32769,
                         tics: 4,
                         action: Action::None,
@@ -948,7 +948,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BAL2,
+                        sprite: SpriteNum::Bal2,
                         frame: 32770,
                         tics: 6,
                         action: Action::None,
@@ -957,7 +957,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BAL2,
+                        sprite: SpriteNum::Bal2,
                         frame: 32771,
                         tics: 6,
                         action: Action::None,
@@ -966,7 +966,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BAL2,
+                        sprite: SpriteNum::Bal2,
                         frame: 32772,
                         tics: 6,
                         action: Action::None,
@@ -975,7 +975,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLSS,
+                        sprite: SpriteNum::Plss,
                         frame: 32768,
                         tics: 6,
                         action: Action::None,
@@ -984,7 +984,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLSS,
+                        sprite: SpriteNum::Plss,
                         frame: 32769,
                         tics: 6,
                         action: Action::None,
@@ -993,7 +993,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLSE,
+                        sprite: SpriteNum::Plse,
                         frame: 32768,
                         tics: 4,
                         action: Action::None,
@@ -1002,7 +1002,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLSE,
+                        sprite: SpriteNum::Plse,
                         frame: 32769,
                         tics: 4,
                         action: Action::None,
@@ -1011,7 +1011,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLSE,
+                        sprite: SpriteNum::Plse,
                         frame: 32770,
                         tics: 4,
                         action: Action::None,
@@ -1020,7 +1020,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLSE,
+                        sprite: SpriteNum::Plse,
                         frame: 32771,
                         tics: 4,
                         action: Action::None,
@@ -1029,7 +1029,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLSE,
+                        sprite: SpriteNum::Plse,
                         frame: 32772,
                         tics: 4,
                         action: Action::None,
@@ -1038,7 +1038,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MISL,
+                        sprite: SpriteNum::Misl,
                         frame: 32768,
                         tics: 1,
                         action: Action::None,
@@ -1047,7 +1047,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BFS1,
+                        sprite: SpriteNum::Bfs1,
                         frame: 32768,
                         tics: 4,
                         action: Action::None,
@@ -1056,7 +1056,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BFS1,
+                        sprite: SpriteNum::Bfs1,
                         frame: 32769,
                         tics: 4,
                         action: Action::None,
@@ -1065,7 +1065,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BFE1,
+                        sprite: SpriteNum::Bfe1,
                         frame: 32768,
                         tics: 8,
                         action: Action::None,
@@ -1074,7 +1074,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BFE1,
+                        sprite: SpriteNum::Bfe1,
                         frame: 32769,
                         tics: 8,
                         action: Action::None,
@@ -1083,7 +1083,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BFE1,
+                        sprite: SpriteNum::Bfe1,
                         frame: 32770,
                         tics: 8,
                         action: Action::BFGSpray,
@@ -1092,7 +1092,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BFE1,
+                        sprite: SpriteNum::Bfe1,
                         frame: 32771,
                         tics: 8,
                         action: Action::None,
@@ -1101,7 +1101,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BFE1,
+                        sprite: SpriteNum::Bfe1,
                         frame: 32772,
                         tics: 8,
                         action: Action::None,
@@ -1110,7 +1110,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BFE1,
+                        sprite: SpriteNum::Bfe1,
                         frame: 32773,
                         tics: 8,
                         action: Action::None,
@@ -1119,7 +1119,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BFE2,
+                        sprite: SpriteNum::Bfe2,
                         frame: 32768,
                         tics: 8,
                         action: Action::None,
@@ -1128,7 +1128,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BFE2,
+                        sprite: SpriteNum::Bfe2,
                         frame: 32769,
                         tics: 8,
                         action: Action::None,
@@ -1137,7 +1137,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BFE2,
+                        sprite: SpriteNum::Bfe2,
                         frame: 32770,
                         tics: 8,
                         action: Action::None,
@@ -1146,7 +1146,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BFE2,
+                        sprite: SpriteNum::Bfe2,
                         frame: 32771,
                         tics: 8,
                         action: Action::None,
@@ -1155,7 +1155,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MISL,
+                        sprite: SpriteNum::Misl,
                         frame: 32769,
                         tics: 8,
                         action: Action::Explode,
@@ -1164,7 +1164,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MISL,
+                        sprite: SpriteNum::Misl,
                         frame: 32770,
                         tics: 6,
                         action: Action::None,
@@ -1173,7 +1173,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MISL,
+                        sprite: SpriteNum::Misl,
                         frame: 32771,
                         tics: 4,
                         action: Action::None,
@@ -1182,7 +1182,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TFOG,
+                        sprite: SpriteNum::Tfog,
                         frame: 32768,
                         tics: 6,
                         action: Action::None,
@@ -1191,7 +1191,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TFOG,
+                        sprite: SpriteNum::Tfog,
                         frame: 32769,
                         tics: 6,
                         action: Action::None,
@@ -1200,7 +1200,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TFOG,
+                        sprite: SpriteNum::Tfog,
                         frame: 32768,
                         tics: 6,
                         action: Action::None,
@@ -1209,7 +1209,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TFOG,
+                        sprite: SpriteNum::Tfog,
                         frame: 32769,
                         tics: 6,
                         action: Action::None,
@@ -1218,7 +1218,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TFOG,
+                        sprite: SpriteNum::Tfog,
                         frame: 32770,
                         tics: 6,
                         action: Action::None,
@@ -1227,7 +1227,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TFOG,
+                        sprite: SpriteNum::Tfog,
                         frame: 32771,
                         tics: 6,
                         action: Action::None,
@@ -1236,7 +1236,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TFOG,
+                        sprite: SpriteNum::Tfog,
                         frame: 32772,
                         tics: 6,
                         action: Action::None,
@@ -1245,7 +1245,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TFOG,
+                        sprite: SpriteNum::Tfog,
                         frame: 32773,
                         tics: 6,
                         action: Action::None,
@@ -1254,7 +1254,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TFOG,
+                        sprite: SpriteNum::Tfog,
                         frame: 32774,
                         tics: 6,
                         action: Action::None,
@@ -1263,7 +1263,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TFOG,
+                        sprite: SpriteNum::Tfog,
                         frame: 32775,
                         tics: 6,
                         action: Action::None,
@@ -1272,7 +1272,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TFOG,
+                        sprite: SpriteNum::Tfog,
                         frame: 32776,
                         tics: 6,
                         action: Action::None,
@@ -1281,7 +1281,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TFOG,
+                        sprite: SpriteNum::Tfog,
                         frame: 32777,
                         tics: 6,
                         action: Action::None,
@@ -1290,7 +1290,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_IFOG,
+                        sprite: SpriteNum::Ifog,
                         frame: 32768,
                         tics: 6,
                         action: Action::None,
@@ -1299,7 +1299,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_IFOG,
+                        sprite: SpriteNum::Ifog,
                         frame: 32769,
                         tics: 6,
                         action: Action::None,
@@ -1308,7 +1308,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_IFOG,
+                        sprite: SpriteNum::Ifog,
                         frame: 32768,
                         tics: 6,
                         action: Action::None,
@@ -1317,7 +1317,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_IFOG,
+                        sprite: SpriteNum::Ifog,
                         frame: 32769,
                         tics: 6,
                         action: Action::None,
@@ -1326,7 +1326,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_IFOG,
+                        sprite: SpriteNum::Ifog,
                         frame: 32770,
                         tics: 6,
                         action: Action::None,
@@ -1335,7 +1335,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_IFOG,
+                        sprite: SpriteNum::Ifog,
                         frame: 32771,
                         tics: 6,
                         action: Action::None,
@@ -1344,7 +1344,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_IFOG,
+                        sprite: SpriteNum::Ifog,
                         frame: 32772,
                         tics: 6,
                         action: Action::None,
@@ -1353,7 +1353,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -1362,7 +1362,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 0,
                         tics: 4,
                         action: Action::None,
@@ -1371,7 +1371,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 1,
                         tics: 4,
                         action: Action::None,
@@ -1380,7 +1380,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 2,
                         tics: 4,
                         action: Action::None,
@@ -1389,7 +1389,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 3,
                         tics: 4,
                         action: Action::None,
@@ -1398,7 +1398,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 4,
                         tics: 12,
                         action: Action::None,
@@ -1407,7 +1407,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 32773,
                         tics: 6,
                         action: Action::None,
@@ -1416,7 +1416,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 6,
                         tics: 4,
                         action: Action::None,
@@ -1425,7 +1425,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 6,
                         tics: 4,
                         action: Action::Pain,
@@ -1434,7 +1434,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 7,
                         tics: 10,
                         action: Action::None,
@@ -1443,7 +1443,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 8,
                         tics: 10,
                         action: Action::PlayerScream,
@@ -1452,7 +1452,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 9,
                         tics: 10,
                         action: Action::Fall,
@@ -1461,7 +1461,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 10,
                         tics: 10,
                         action: Action::None,
@@ -1470,7 +1470,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 11,
                         tics: 10,
                         action: Action::None,
@@ -1479,7 +1479,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 12,
                         tics: 10,
                         action: Action::None,
@@ -1488,7 +1488,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 13,
                         tics: -1,
                         action: Action::None,
@@ -1497,7 +1497,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 14,
                         tics: 5,
                         action: Action::None,
@@ -1506,7 +1506,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 15,
                         tics: 5,
                         action: Action::XScream,
@@ -1515,7 +1515,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 16,
                         tics: 5,
                         action: Action::Fall,
@@ -1524,7 +1524,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 17,
                         tics: 5,
                         action: Action::None,
@@ -1533,7 +1533,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 18,
                         tics: 5,
                         action: Action::None,
@@ -1542,7 +1542,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 19,
                         tics: 5,
                         action: Action::None,
@@ -1551,7 +1551,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 20,
                         tics: 5,
                         action: Action::None,
@@ -1560,7 +1560,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 21,
                         tics: 5,
                         action: Action::None,
@@ -1569,7 +1569,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 22,
                         tics: -1,
                         action: Action::None,
@@ -1578,7 +1578,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 0,
                         tics: 10,
                         action: Action::Look,
@@ -1587,7 +1587,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 1,
                         tics: 10,
                         action: Action::Look,
@@ -1596,7 +1596,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 0,
                         tics: 4,
                         action: Action::Chase,
@@ -1605,7 +1605,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 0,
                         tics: 4,
                         action: Action::Chase,
@@ -1614,7 +1614,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 1,
                         tics: 4,
                         action: Action::Chase,
@@ -1623,7 +1623,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 1,
                         tics: 4,
                         action: Action::Chase,
@@ -1632,7 +1632,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 2,
                         tics: 4,
                         action: Action::Chase,
@@ -1641,7 +1641,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 2,
                         tics: 4,
                         action: Action::Chase,
@@ -1650,7 +1650,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 3,
                         tics: 4,
                         action: Action::Chase,
@@ -1659,7 +1659,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 3,
                         tics: 4,
                         action: Action::Chase,
@@ -1668,7 +1668,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 4,
                         tics: 10,
                         action: Action::FaceTarget,
@@ -1677,7 +1677,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 5,
                         tics: 8,
                         action: Action::PosAttack,
@@ -1686,7 +1686,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 4,
                         tics: 8,
                         action: Action::None,
@@ -1695,7 +1695,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 6,
                         tics: 3,
                         action: Action::None,
@@ -1704,7 +1704,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 6,
                         tics: 3,
                         action: Action::Pain,
@@ -1713,7 +1713,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 7,
                         tics: 5,
                         action: Action::None,
@@ -1722,7 +1722,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 8,
                         tics: 5,
                         action: Action::Scream,
@@ -1731,7 +1731,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 9,
                         tics: 5,
                         action: Action::Fall,
@@ -1740,7 +1740,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 10,
                         tics: 5,
                         action: Action::None,
@@ -1749,7 +1749,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 11,
                         tics: -1,
                         action: Action::None,
@@ -1758,7 +1758,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 12,
                         tics: 5,
                         action: Action::None,
@@ -1767,7 +1767,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 13,
                         tics: 5,
                         action: Action::XScream,
@@ -1776,7 +1776,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 14,
                         tics: 5,
                         action: Action::Fall,
@@ -1785,7 +1785,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 15,
                         tics: 5,
                         action: Action::None,
@@ -1794,7 +1794,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 16,
                         tics: 5,
                         action: Action::None,
@@ -1803,7 +1803,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 17,
                         tics: 5,
                         action: Action::None,
@@ -1812,7 +1812,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 18,
                         tics: 5,
                         action: Action::None,
@@ -1821,7 +1821,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 19,
                         tics: 5,
                         action: Action::None,
@@ -1830,7 +1830,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 20,
                         tics: -1,
                         action: Action::None,
@@ -1839,7 +1839,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 10,
                         tics: 5,
                         action: Action::None,
@@ -1848,7 +1848,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 9,
                         tics: 5,
                         action: Action::None,
@@ -1857,7 +1857,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 8,
                         tics: 5,
                         action: Action::None,
@@ -1866,7 +1866,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POSS,
+                        sprite: SpriteNum::Poss,
                         frame: 7,
                         tics: 5,
                         action: Action::None,
@@ -1875,7 +1875,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 0,
                         tics: 10,
                         action: Action::Look,
@@ -1884,7 +1884,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 1,
                         tics: 10,
                         action: Action::Look,
@@ -1893,7 +1893,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 0,
                         tics: 3,
                         action: Action::Chase,
@@ -1902,7 +1902,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 0,
                         tics: 3,
                         action: Action::Chase,
@@ -1911,7 +1911,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 1,
                         tics: 3,
                         action: Action::Chase,
@@ -1920,7 +1920,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 1,
                         tics: 3,
                         action: Action::Chase,
@@ -1929,7 +1929,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 2,
                         tics: 3,
                         action: Action::Chase,
@@ -1938,7 +1938,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 2,
                         tics: 3,
                         action: Action::Chase,
@@ -1947,7 +1947,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 3,
                         tics: 3,
                         action: Action::Chase,
@@ -1956,7 +1956,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 3,
                         tics: 3,
                         action: Action::Chase,
@@ -1965,7 +1965,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 4,
                         tics: 10,
                         action: Action::FaceTarget,
@@ -1974,7 +1974,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 32773,
                         tics: 10,
                         action: Action::SPosAttack,
@@ -1983,7 +1983,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 4,
                         tics: 10,
                         action: Action::None,
@@ -1992,7 +1992,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 6,
                         tics: 3,
                         action: Action::None,
@@ -2001,7 +2001,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 6,
                         tics: 3,
                         action: Action::Pain,
@@ -2010,7 +2010,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 7,
                         tics: 5,
                         action: Action::None,
@@ -2019,7 +2019,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 8,
                         tics: 5,
                         action: Action::Scream,
@@ -2028,7 +2028,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 9,
                         tics: 5,
                         action: Action::Fall,
@@ -2037,7 +2037,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 10,
                         tics: 5,
                         action: Action::None,
@@ -2046,7 +2046,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 11,
                         tics: -1,
                         action: Action::None,
@@ -2055,7 +2055,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 12,
                         tics: 5,
                         action: Action::None,
@@ -2064,7 +2064,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 13,
                         tics: 5,
                         action: Action::XScream,
@@ -2073,7 +2073,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 14,
                         tics: 5,
                         action: Action::Fall,
@@ -2082,7 +2082,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 15,
                         tics: 5,
                         action: Action::None,
@@ -2091,7 +2091,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 16,
                         tics: 5,
                         action: Action::None,
@@ -2100,7 +2100,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 17,
                         tics: 5,
                         action: Action::None,
@@ -2109,7 +2109,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 18,
                         tics: 5,
                         action: Action::None,
@@ -2118,7 +2118,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 19,
                         tics: 5,
                         action: Action::None,
@@ -2127,7 +2127,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 20,
                         tics: -1,
                         action: Action::None,
@@ -2136,7 +2136,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 11,
                         tics: 5,
                         action: Action::None,
@@ -2145,7 +2145,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 10,
                         tics: 5,
                         action: Action::None,
@@ -2154,7 +2154,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 9,
                         tics: 5,
                         action: Action::None,
@@ -2163,7 +2163,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 8,
                         tics: 5,
                         action: Action::None,
@@ -2172,7 +2172,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPOS,
+                        sprite: SpriteNum::Spos,
                         frame: 7,
                         tics: 5,
                         action: Action::None,
@@ -2181,7 +2181,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 0,
                         tics: 10,
                         action: Action::Look,
@@ -2190,7 +2190,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 1,
                         tics: 10,
                         action: Action::Look,
@@ -2199,7 +2199,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 0,
                         tics: 2,
                         action: Action::VileChase,
@@ -2208,7 +2208,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 0,
                         tics: 2,
                         action: Action::VileChase,
@@ -2217,7 +2217,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 1,
                         tics: 2,
                         action: Action::VileChase,
@@ -2226,7 +2226,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 1,
                         tics: 2,
                         action: Action::VileChase,
@@ -2235,7 +2235,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 2,
                         tics: 2,
                         action: Action::VileChase,
@@ -2244,7 +2244,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 2,
                         tics: 2,
                         action: Action::VileChase,
@@ -2253,7 +2253,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 3,
                         tics: 2,
                         action: Action::VileChase,
@@ -2262,7 +2262,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 3,
                         tics: 2,
                         action: Action::VileChase,
@@ -2271,7 +2271,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 4,
                         tics: 2,
                         action: Action::VileChase,
@@ -2280,7 +2280,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 4,
                         tics: 2,
                         action: Action::VileChase,
@@ -2289,7 +2289,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 5,
                         tics: 2,
                         action: Action::VileChase,
@@ -2298,7 +2298,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 5,
                         tics: 2,
                         action: Action::VileChase,
@@ -2307,7 +2307,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 32774,
                         tics: 0,
                         action: Action::VileStart,
@@ -2316,7 +2316,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 32774,
                         tics: 10,
                         action: Action::FaceTarget,
@@ -2325,7 +2325,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 32775,
                         tics: 8,
                         action: Action::VileTarget,
@@ -2334,7 +2334,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 32776,
                         tics: 8,
                         action: Action::FaceTarget,
@@ -2343,7 +2343,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 32777,
                         tics: 8,
                         action: Action::FaceTarget,
@@ -2352,7 +2352,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 32778,
                         tics: 8,
                         action: Action::FaceTarget,
@@ -2361,7 +2361,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 32779,
                         tics: 8,
                         action: Action::FaceTarget,
@@ -2370,7 +2370,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 32780,
                         tics: 8,
                         action: Action::FaceTarget,
@@ -2379,7 +2379,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 32781,
                         tics: 8,
                         action: Action::FaceTarget,
@@ -2388,7 +2388,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 32782,
                         tics: 8,
                         action: Action::VileAttack,
@@ -2397,7 +2397,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 32783,
                         tics: 20,
                         action: Action::None,
@@ -2406,7 +2406,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 32794,
                         tics: 10,
                         action: Action::None,
@@ -2415,7 +2415,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 32795,
                         tics: 10,
                         action: Action::None,
@@ -2424,7 +2424,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 32796,
                         tics: 10,
                         action: Action::None,
@@ -2433,7 +2433,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 16,
                         tics: 5,
                         action: Action::None,
@@ -2442,7 +2442,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 16,
                         tics: 5,
                         action: Action::Pain,
@@ -2451,7 +2451,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 16,
                         tics: 7,
                         action: Action::None,
@@ -2460,7 +2460,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 17,
                         tics: 7,
                         action: Action::Scream,
@@ -2469,7 +2469,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 18,
                         tics: 7,
                         action: Action::Fall,
@@ -2478,7 +2478,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 19,
                         tics: 7,
                         action: Action::None,
@@ -2487,7 +2487,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 20,
                         tics: 7,
                         action: Action::None,
@@ -2496,7 +2496,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 21,
                         tics: 7,
                         action: Action::None,
@@ -2505,7 +2505,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 22,
                         tics: 7,
                         action: Action::None,
@@ -2514,7 +2514,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 23,
                         tics: 5,
                         action: Action::None,
@@ -2523,7 +2523,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 24,
                         tics: 5,
                         action: Action::None,
@@ -2532,7 +2532,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_VILE,
+                        sprite: SpriteNum::Vile,
                         frame: 25,
                         tics: -1,
                         action: Action::None,
@@ -2541,7 +2541,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32768,
                         tics: 2,
                         action: Action::StartFire,
@@ -2550,7 +2550,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32769,
                         tics: 2,
                         action: Action::Fire,
@@ -2559,7 +2559,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32768,
                         tics: 2,
                         action: Action::Fire,
@@ -2568,7 +2568,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32769,
                         tics: 2,
                         action: Action::Fire,
@@ -2577,7 +2577,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32770,
                         tics: 2,
                         action: Action::FireCrackle,
@@ -2586,7 +2586,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32769,
                         tics: 2,
                         action: Action::Fire,
@@ -2595,7 +2595,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32770,
                         tics: 2,
                         action: Action::Fire,
@@ -2604,7 +2604,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32769,
                         tics: 2,
                         action: Action::Fire,
@@ -2613,7 +2613,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32770,
                         tics: 2,
                         action: Action::Fire,
@@ -2622,7 +2622,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32771,
                         tics: 2,
                         action: Action::Fire,
@@ -2631,7 +2631,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32770,
                         tics: 2,
                         action: Action::Fire,
@@ -2640,7 +2640,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32771,
                         tics: 2,
                         action: Action::Fire,
@@ -2649,7 +2649,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32770,
                         tics: 2,
                         action: Action::Fire,
@@ -2658,7 +2658,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32771,
                         tics: 2,
                         action: Action::Fire,
@@ -2667,7 +2667,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32772,
                         tics: 2,
                         action: Action::Fire,
@@ -2676,7 +2676,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32771,
                         tics: 2,
                         action: Action::Fire,
@@ -2685,7 +2685,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32772,
                         tics: 2,
                         action: Action::Fire,
@@ -2694,7 +2694,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32771,
                         tics: 2,
                         action: Action::Fire,
@@ -2703,7 +2703,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32772,
                         tics: 2,
                         action: Action::FireCrackle,
@@ -2712,7 +2712,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32773,
                         tics: 2,
                         action: Action::Fire,
@@ -2721,7 +2721,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32772,
                         tics: 2,
                         action: Action::Fire,
@@ -2730,7 +2730,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32773,
                         tics: 2,
                         action: Action::Fire,
@@ -2739,7 +2739,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32772,
                         tics: 2,
                         action: Action::Fire,
@@ -2748,7 +2748,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32773,
                         tics: 2,
                         action: Action::Fire,
@@ -2757,7 +2757,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32774,
                         tics: 2,
                         action: Action::Fire,
@@ -2766,7 +2766,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32775,
                         tics: 2,
                         action: Action::Fire,
@@ -2775,7 +2775,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32774,
                         tics: 2,
                         action: Action::Fire,
@@ -2784,7 +2784,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32775,
                         tics: 2,
                         action: Action::Fire,
@@ -2793,7 +2793,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32774,
                         tics: 2,
                         action: Action::Fire,
@@ -2802,7 +2802,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32775,
                         tics: 2,
                         action: Action::Fire,
@@ -2811,7 +2811,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PUFF,
+                        sprite: SpriteNum::Puff,
                         frame: 1,
                         tics: 4,
                         action: Action::None,
@@ -2820,7 +2820,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PUFF,
+                        sprite: SpriteNum::Puff,
                         frame: 2,
                         tics: 4,
                         action: Action::None,
@@ -2829,7 +2829,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PUFF,
+                        sprite: SpriteNum::Puff,
                         frame: 1,
                         tics: 4,
                         action: Action::None,
@@ -2838,7 +2838,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PUFF,
+                        sprite: SpriteNum::Puff,
                         frame: 2,
                         tics: 4,
                         action: Action::None,
@@ -2847,7 +2847,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PUFF,
+                        sprite: SpriteNum::Puff,
                         frame: 3,
                         tics: 4,
                         action: Action::None,
@@ -2856,7 +2856,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATB,
+                        sprite: SpriteNum::Fatb,
                         frame: 32768,
                         tics: 2,
                         action: Action::Tracer,
@@ -2865,7 +2865,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATB,
+                        sprite: SpriteNum::Fatb,
                         frame: 32769,
                         tics: 2,
                         action: Action::Tracer,
@@ -2874,7 +2874,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FBXP,
+                        sprite: SpriteNum::Fbxp,
                         frame: 32768,
                         tics: 8,
                         action: Action::None,
@@ -2883,7 +2883,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FBXP,
+                        sprite: SpriteNum::Fbxp,
                         frame: 32769,
                         tics: 6,
                         action: Action::None,
@@ -2892,7 +2892,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FBXP,
+                        sprite: SpriteNum::Fbxp,
                         frame: 32770,
                         tics: 4,
                         action: Action::None,
@@ -2901,7 +2901,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 0,
                         tics: 10,
                         action: Action::Look,
@@ -2910,7 +2910,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 1,
                         tics: 10,
                         action: Action::Look,
@@ -2919,7 +2919,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 0,
                         tics: 2,
                         action: Action::Chase,
@@ -2928,7 +2928,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 0,
                         tics: 2,
                         action: Action::Chase,
@@ -2937,7 +2937,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 1,
                         tics: 2,
                         action: Action::Chase,
@@ -2946,7 +2946,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 1,
                         tics: 2,
                         action: Action::Chase,
@@ -2955,7 +2955,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 2,
                         tics: 2,
                         action: Action::Chase,
@@ -2964,7 +2964,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 2,
                         tics: 2,
                         action: Action::Chase,
@@ -2973,7 +2973,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 3,
                         tics: 2,
                         action: Action::Chase,
@@ -2982,7 +2982,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 3,
                         tics: 2,
                         action: Action::Chase,
@@ -2991,7 +2991,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 4,
                         tics: 2,
                         action: Action::Chase,
@@ -3000,7 +3000,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 4,
                         tics: 2,
                         action: Action::Chase,
@@ -3009,7 +3009,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 5,
                         tics: 2,
                         action: Action::Chase,
@@ -3018,7 +3018,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 5,
                         tics: 2,
                         action: Action::Chase,
@@ -3027,7 +3027,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 6,
                         tics: 0,
                         action: Action::FaceTarget,
@@ -3036,7 +3036,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 6,
                         tics: 6,
                         action: Action::SkelWhoosh,
@@ -3045,7 +3045,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 7,
                         tics: 6,
                         action: Action::FaceTarget,
@@ -3054,7 +3054,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 8,
                         tics: 6,
                         action: Action::SkelFist,
@@ -3063,7 +3063,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 32777,
                         tics: 0,
                         action: Action::FaceTarget,
@@ -3072,7 +3072,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 32777,
                         tics: 10,
                         action: Action::FaceTarget,
@@ -3081,7 +3081,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 10,
                         tics: 10,
                         action: Action::SkelMissile,
@@ -3090,7 +3090,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 10,
                         tics: 10,
                         action: Action::FaceTarget,
@@ -3099,7 +3099,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 11,
                         tics: 5,
                         action: Action::None,
@@ -3108,7 +3108,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 11,
                         tics: 5,
                         action: Action::Pain,
@@ -3117,7 +3117,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 11,
                         tics: 7,
                         action: Action::None,
@@ -3126,7 +3126,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 12,
                         tics: 7,
                         action: Action::None,
@@ -3135,7 +3135,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 13,
                         tics: 7,
                         action: Action::Scream,
@@ -3144,7 +3144,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 14,
                         tics: 7,
                         action: Action::Fall,
@@ -3153,7 +3153,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 15,
                         tics: 7,
                         action: Action::None,
@@ -3162,7 +3162,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 16,
                         tics: -1,
                         action: Action::None,
@@ -3171,7 +3171,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 16,
                         tics: 5,
                         action: Action::None,
@@ -3180,7 +3180,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 15,
                         tics: 5,
                         action: Action::None,
@@ -3189,7 +3189,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 14,
                         tics: 5,
                         action: Action::None,
@@ -3198,7 +3198,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 13,
                         tics: 5,
                         action: Action::None,
@@ -3207,7 +3207,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 12,
                         tics: 5,
                         action: Action::None,
@@ -3216,7 +3216,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKEL,
+                        sprite: SpriteNum::Skel,
                         frame: 11,
                         tics: 5,
                         action: Action::None,
@@ -3225,7 +3225,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MANF,
+                        sprite: SpriteNum::Manf,
                         frame: 32768,
                         tics: 4,
                         action: Action::None,
@@ -3234,7 +3234,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MANF,
+                        sprite: SpriteNum::Manf,
                         frame: 32769,
                         tics: 4,
                         action: Action::None,
@@ -3243,7 +3243,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MISL,
+                        sprite: SpriteNum::Misl,
                         frame: 32769,
                         tics: 8,
                         action: Action::None,
@@ -3252,7 +3252,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MISL,
+                        sprite: SpriteNum::Misl,
                         frame: 32770,
                         tics: 6,
                         action: Action::None,
@@ -3261,7 +3261,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MISL,
+                        sprite: SpriteNum::Misl,
                         frame: 32771,
                         tics: 4,
                         action: Action::None,
@@ -3270,7 +3270,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 0,
                         tics: 15,
                         action: Action::Look,
@@ -3279,7 +3279,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 1,
                         tics: 15,
                         action: Action::Look,
@@ -3288,7 +3288,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 0,
                         tics: 4,
                         action: Action::Chase,
@@ -3297,7 +3297,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 0,
                         tics: 4,
                         action: Action::Chase,
@@ -3306,7 +3306,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 1,
                         tics: 4,
                         action: Action::Chase,
@@ -3315,7 +3315,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 1,
                         tics: 4,
                         action: Action::Chase,
@@ -3324,7 +3324,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 2,
                         tics: 4,
                         action: Action::Chase,
@@ -3333,7 +3333,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 2,
                         tics: 4,
                         action: Action::Chase,
@@ -3342,7 +3342,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 3,
                         tics: 4,
                         action: Action::Chase,
@@ -3351,7 +3351,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 3,
                         tics: 4,
                         action: Action::Chase,
@@ -3360,7 +3360,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 4,
                         tics: 4,
                         action: Action::Chase,
@@ -3369,7 +3369,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 4,
                         tics: 4,
                         action: Action::Chase,
@@ -3378,7 +3378,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 5,
                         tics: 4,
                         action: Action::Chase,
@@ -3387,7 +3387,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 5,
                         tics: 4,
                         action: Action::Chase,
@@ -3396,7 +3396,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 6,
                         tics: 20,
                         action: Action::FatRaise,
@@ -3405,7 +3405,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 32775,
                         tics: 10,
                         action: Action::FatAttack1,
@@ -3414,7 +3414,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 8,
                         tics: 5,
                         action: Action::FaceTarget,
@@ -3423,7 +3423,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 6,
                         tics: 5,
                         action: Action::FaceTarget,
@@ -3432,7 +3432,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 32775,
                         tics: 10,
                         action: Action::FatAttack2,
@@ -3441,7 +3441,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 8,
                         tics: 5,
                         action: Action::FaceTarget,
@@ -3450,7 +3450,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 6,
                         tics: 5,
                         action: Action::FaceTarget,
@@ -3459,7 +3459,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 32775,
                         tics: 10,
                         action: Action::FatAttack3,
@@ -3468,7 +3468,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 8,
                         tics: 5,
                         action: Action::FaceTarget,
@@ -3477,7 +3477,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 6,
                         tics: 5,
                         action: Action::FaceTarget,
@@ -3486,7 +3486,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 9,
                         tics: 3,
                         action: Action::None,
@@ -3495,7 +3495,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 9,
                         tics: 3,
                         action: Action::Pain,
@@ -3504,7 +3504,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 10,
                         tics: 6,
                         action: Action::None,
@@ -3513,7 +3513,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 11,
                         tics: 6,
                         action: Action::Scream,
@@ -3522,7 +3522,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 12,
                         tics: 6,
                         action: Action::Fall,
@@ -3531,7 +3531,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 13,
                         tics: 6,
                         action: Action::None,
@@ -3540,7 +3540,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 14,
                         tics: 6,
                         action: Action::None,
@@ -3549,7 +3549,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 15,
                         tics: 6,
                         action: Action::None,
@@ -3558,7 +3558,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 16,
                         tics: 6,
                         action: Action::None,
@@ -3567,7 +3567,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 17,
                         tics: 6,
                         action: Action::None,
@@ -3576,7 +3576,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 18,
                         tics: 6,
                         action: Action::None,
@@ -3585,7 +3585,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 19,
                         tics: -1,
                         action: Action::BossDeath,
@@ -3594,7 +3594,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 17,
                         tics: 5,
                         action: Action::None,
@@ -3603,7 +3603,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 16,
                         tics: 5,
                         action: Action::None,
@@ -3612,7 +3612,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 15,
                         tics: 5,
                         action: Action::None,
@@ -3621,7 +3621,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 14,
                         tics: 5,
                         action: Action::None,
@@ -3630,7 +3630,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 13,
                         tics: 5,
                         action: Action::None,
@@ -3639,7 +3639,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 12,
                         tics: 5,
                         action: Action::None,
@@ -3648,7 +3648,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 11,
                         tics: 5,
                         action: Action::None,
@@ -3657,7 +3657,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FATT,
+                        sprite: SpriteNum::Fatt,
                         frame: 10,
                         tics: 5,
                         action: Action::None,
@@ -3666,7 +3666,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 0,
                         tics: 10,
                         action: Action::Look,
@@ -3675,7 +3675,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 1,
                         tics: 10,
                         action: Action::Look,
@@ -3684,7 +3684,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 0,
                         tics: 3,
                         action: Action::Chase,
@@ -3693,7 +3693,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 0,
                         tics: 3,
                         action: Action::Chase,
@@ -3702,7 +3702,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 1,
                         tics: 3,
                         action: Action::Chase,
@@ -3711,7 +3711,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 1,
                         tics: 3,
                         action: Action::Chase,
@@ -3720,7 +3720,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 2,
                         tics: 3,
                         action: Action::Chase,
@@ -3729,7 +3729,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 2,
                         tics: 3,
                         action: Action::Chase,
@@ -3738,7 +3738,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 3,
                         tics: 3,
                         action: Action::Chase,
@@ -3747,7 +3747,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 3,
                         tics: 3,
                         action: Action::Chase,
@@ -3756,7 +3756,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 4,
                         tics: 10,
                         action: Action::FaceTarget,
@@ -3765,7 +3765,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 32773,
                         tics: 4,
                         action: Action::CPosAttack,
@@ -3774,7 +3774,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 32772,
                         tics: 4,
                         action: Action::CPosAttack,
@@ -3783,7 +3783,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 5,
                         tics: 1,
                         action: Action::CPosRefire,
@@ -3792,7 +3792,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 6,
                         tics: 3,
                         action: Action::None,
@@ -3801,7 +3801,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 6,
                         tics: 3,
                         action: Action::Pain,
@@ -3810,7 +3810,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 7,
                         tics: 5,
                         action: Action::None,
@@ -3819,7 +3819,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 8,
                         tics: 5,
                         action: Action::Scream,
@@ -3828,7 +3828,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 9,
                         tics: 5,
                         action: Action::Fall,
@@ -3837,7 +3837,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 10,
                         tics: 5,
                         action: Action::None,
@@ -3846,7 +3846,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 11,
                         tics: 5,
                         action: Action::None,
@@ -3855,7 +3855,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 12,
                         tics: 5,
                         action: Action::None,
@@ -3864,7 +3864,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 13,
                         tics: -1,
                         action: Action::None,
@@ -3873,7 +3873,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 14,
                         tics: 5,
                         action: Action::None,
@@ -3882,7 +3882,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 15,
                         tics: 5,
                         action: Action::XScream,
@@ -3891,7 +3891,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 16,
                         tics: 5,
                         action: Action::Fall,
@@ -3900,7 +3900,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 17,
                         tics: 5,
                         action: Action::None,
@@ -3909,7 +3909,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 18,
                         tics: 5,
                         action: Action::None,
@@ -3918,7 +3918,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 19,
                         tics: -1,
                         action: Action::None,
@@ -3927,7 +3927,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 13,
                         tics: 5,
                         action: Action::None,
@@ -3936,7 +3936,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 12,
                         tics: 5,
                         action: Action::None,
@@ -3945,7 +3945,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 11,
                         tics: 5,
                         action: Action::None,
@@ -3954,7 +3954,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 10,
                         tics: 5,
                         action: Action::None,
@@ -3963,7 +3963,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 9,
                         tics: 5,
                         action: Action::None,
@@ -3972,7 +3972,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 8,
                         tics: 5,
                         action: Action::None,
@@ -3981,7 +3981,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CPOS,
+                        sprite: SpriteNum::Cpos,
                         frame: 7,
                         tics: 5,
                         action: Action::None,
@@ -3990,7 +3990,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 0,
                         tics: 10,
                         action: Action::Look,
@@ -3999,7 +3999,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 1,
                         tics: 10,
                         action: Action::Look,
@@ -4008,7 +4008,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 0,
                         tics: 3,
                         action: Action::Chase,
@@ -4017,7 +4017,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 0,
                         tics: 3,
                         action: Action::Chase,
@@ -4026,7 +4026,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 1,
                         tics: 3,
                         action: Action::Chase,
@@ -4035,7 +4035,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 1,
                         tics: 3,
                         action: Action::Chase,
@@ -4044,7 +4044,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 2,
                         tics: 3,
                         action: Action::Chase,
@@ -4053,7 +4053,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 2,
                         tics: 3,
                         action: Action::Chase,
@@ -4062,7 +4062,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 3,
                         tics: 3,
                         action: Action::Chase,
@@ -4071,7 +4071,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 3,
                         tics: 3,
                         action: Action::Chase,
@@ -4080,7 +4080,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 4,
                         tics: 8,
                         action: Action::FaceTarget,
@@ -4089,7 +4089,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 5,
                         tics: 8,
                         action: Action::FaceTarget,
@@ -4098,7 +4098,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 6,
                         tics: 6,
                         action: Action::TroopAttack,
@@ -4107,7 +4107,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 7,
                         tics: 2,
                         action: Action::None,
@@ -4116,7 +4116,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 7,
                         tics: 2,
                         action: Action::Pain,
@@ -4125,7 +4125,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 8,
                         tics: 8,
                         action: Action::None,
@@ -4134,7 +4134,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 9,
                         tics: 8,
                         action: Action::Scream,
@@ -4143,7 +4143,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 10,
                         tics: 6,
                         action: Action::None,
@@ -4152,7 +4152,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 11,
                         tics: 6,
                         action: Action::Fall,
@@ -4161,7 +4161,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 12,
                         tics: -1,
                         action: Action::None,
@@ -4170,7 +4170,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 13,
                         tics: 5,
                         action: Action::None,
@@ -4179,7 +4179,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 14,
                         tics: 5,
                         action: Action::XScream,
@@ -4188,7 +4188,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 15,
                         tics: 5,
                         action: Action::None,
@@ -4197,7 +4197,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 16,
                         tics: 5,
                         action: Action::Fall,
@@ -4206,7 +4206,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 17,
                         tics: 5,
                         action: Action::None,
@@ -4215,7 +4215,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 18,
                         tics: 5,
                         action: Action::None,
@@ -4224,7 +4224,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 19,
                         tics: 5,
                         action: Action::None,
@@ -4233,7 +4233,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 20,
                         tics: -1,
                         action: Action::None,
@@ -4242,7 +4242,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 12,
                         tics: 8,
                         action: Action::None,
@@ -4251,7 +4251,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 11,
                         tics: 8,
                         action: Action::None,
@@ -4260,7 +4260,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 10,
                         tics: 6,
                         action: Action::None,
@@ -4269,7 +4269,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 9,
                         tics: 6,
                         action: Action::None,
@@ -4278,7 +4278,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TROO,
+                        sprite: SpriteNum::Troo,
                         frame: 8,
                         tics: 6,
                         action: Action::None,
@@ -4287,7 +4287,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 0,
                         tics: 10,
                         action: Action::Look,
@@ -4296,7 +4296,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 1,
                         tics: 10,
                         action: Action::Look,
@@ -4305,7 +4305,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 0,
                         tics: 2,
                         action: Action::Chase,
@@ -4314,7 +4314,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 0,
                         tics: 2,
                         action: Action::Chase,
@@ -4323,7 +4323,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 1,
                         tics: 2,
                         action: Action::Chase,
@@ -4332,7 +4332,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 1,
                         tics: 2,
                         action: Action::Chase,
@@ -4341,7 +4341,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 2,
                         tics: 2,
                         action: Action::Chase,
@@ -4350,7 +4350,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 2,
                         tics: 2,
                         action: Action::Chase,
@@ -4359,7 +4359,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 3,
                         tics: 2,
                         action: Action::Chase,
@@ -4368,7 +4368,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 3,
                         tics: 2,
                         action: Action::Chase,
@@ -4377,7 +4377,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 4,
                         tics: 8,
                         action: Action::FaceTarget,
@@ -4386,7 +4386,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 5,
                         tics: 8,
                         action: Action::FaceTarget,
@@ -4395,7 +4395,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 6,
                         tics: 8,
                         action: Action::SargAttack,
@@ -4404,7 +4404,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 7,
                         tics: 2,
                         action: Action::None,
@@ -4413,7 +4413,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 7,
                         tics: 2,
                         action: Action::Pain,
@@ -4422,7 +4422,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 8,
                         tics: 8,
                         action: Action::None,
@@ -4431,7 +4431,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 9,
                         tics: 8,
                         action: Action::Scream,
@@ -4440,7 +4440,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 10,
                         tics: 4,
                         action: Action::None,
@@ -4449,7 +4449,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 11,
                         tics: 4,
                         action: Action::Fall,
@@ -4458,7 +4458,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 12,
                         tics: 4,
                         action: Action::None,
@@ -4467,7 +4467,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 13,
                         tics: -1,
                         action: Action::None,
@@ -4476,7 +4476,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 13,
                         tics: 5,
                         action: Action::None,
@@ -4485,7 +4485,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 12,
                         tics: 5,
                         action: Action::None,
@@ -4494,7 +4494,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 11,
                         tics: 5,
                         action: Action::None,
@@ -4503,7 +4503,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 10,
                         tics: 5,
                         action: Action::None,
@@ -4512,7 +4512,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 9,
                         tics: 5,
                         action: Action::None,
@@ -4521,7 +4521,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SARG,
+                        sprite: SpriteNum::Sarg,
                         frame: 8,
                         tics: 5,
                         action: Action::None,
@@ -4530,7 +4530,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HEAD,
+                        sprite: SpriteNum::Head,
                         frame: 0,
                         tics: 10,
                         action: Action::Look,
@@ -4539,7 +4539,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HEAD,
+                        sprite: SpriteNum::Head,
                         frame: 0,
                         tics: 3,
                         action: Action::Chase,
@@ -4548,7 +4548,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HEAD,
+                        sprite: SpriteNum::Head,
                         frame: 1,
                         tics: 5,
                         action: Action::FaceTarget,
@@ -4557,7 +4557,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HEAD,
+                        sprite: SpriteNum::Head,
                         frame: 2,
                         tics: 5,
                         action: Action::FaceTarget,
@@ -4566,7 +4566,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HEAD,
+                        sprite: SpriteNum::Head,
                         frame: 32771,
                         tics: 5,
                         action: Action::HeadAttack,
@@ -4575,7 +4575,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HEAD,
+                        sprite: SpriteNum::Head,
                         frame: 4,
                         tics: 3,
                         action: Action::None,
@@ -4584,7 +4584,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HEAD,
+                        sprite: SpriteNum::Head,
                         frame: 4,
                         tics: 3,
                         action: Action::Pain,
@@ -4593,7 +4593,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HEAD,
+                        sprite: SpriteNum::Head,
                         frame: 5,
                         tics: 6,
                         action: Action::None,
@@ -4602,7 +4602,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HEAD,
+                        sprite: SpriteNum::Head,
                         frame: 6,
                         tics: 8,
                         action: Action::None,
@@ -4611,7 +4611,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HEAD,
+                        sprite: SpriteNum::Head,
                         frame: 7,
                         tics: 8,
                         action: Action::Scream,
@@ -4620,7 +4620,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HEAD,
+                        sprite: SpriteNum::Head,
                         frame: 8,
                         tics: 8,
                         action: Action::None,
@@ -4629,7 +4629,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HEAD,
+                        sprite: SpriteNum::Head,
                         frame: 9,
                         tics: 8,
                         action: Action::None,
@@ -4638,7 +4638,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HEAD,
+                        sprite: SpriteNum::Head,
                         frame: 10,
                         tics: 8,
                         action: Action::Fall,
@@ -4647,7 +4647,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HEAD,
+                        sprite: SpriteNum::Head,
                         frame: 11,
                         tics: -1,
                         action: Action::None,
@@ -4656,7 +4656,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HEAD,
+                        sprite: SpriteNum::Head,
                         frame: 11,
                         tics: 8,
                         action: Action::None,
@@ -4665,7 +4665,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HEAD,
+                        sprite: SpriteNum::Head,
                         frame: 10,
                         tics: 8,
                         action: Action::None,
@@ -4674,7 +4674,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HEAD,
+                        sprite: SpriteNum::Head,
                         frame: 9,
                         tics: 8,
                         action: Action::None,
@@ -4683,7 +4683,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HEAD,
+                        sprite: SpriteNum::Head,
                         frame: 8,
                         tics: 8,
                         action: Action::None,
@@ -4692,7 +4692,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HEAD,
+                        sprite: SpriteNum::Head,
                         frame: 7,
                         tics: 8,
                         action: Action::None,
@@ -4701,7 +4701,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HEAD,
+                        sprite: SpriteNum::Head,
                         frame: 6,
                         tics: 8,
                         action: Action::None,
@@ -4710,7 +4710,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BAL7,
+                        sprite: SpriteNum::Bal7,
                         frame: 32768,
                         tics: 4,
                         action: Action::None,
@@ -4719,7 +4719,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BAL7,
+                        sprite: SpriteNum::Bal7,
                         frame: 32769,
                         tics: 4,
                         action: Action::None,
@@ -4728,7 +4728,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BAL7,
+                        sprite: SpriteNum::Bal7,
                         frame: 32770,
                         tics: 6,
                         action: Action::None,
@@ -4737,7 +4737,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BAL7,
+                        sprite: SpriteNum::Bal7,
                         frame: 32771,
                         tics: 6,
                         action: Action::None,
@@ -4746,7 +4746,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BAL7,
+                        sprite: SpriteNum::Bal7,
                         frame: 32772,
                         tics: 6,
                         action: Action::None,
@@ -4755,7 +4755,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 0,
                         tics: 10,
                         action: Action::Look,
@@ -4764,7 +4764,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 1,
                         tics: 10,
                         action: Action::Look,
@@ -4773,7 +4773,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 0,
                         tics: 3,
                         action: Action::Chase,
@@ -4782,7 +4782,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 0,
                         tics: 3,
                         action: Action::Chase,
@@ -4791,7 +4791,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 1,
                         tics: 3,
                         action: Action::Chase,
@@ -4800,7 +4800,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 1,
                         tics: 3,
                         action: Action::Chase,
@@ -4809,7 +4809,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 2,
                         tics: 3,
                         action: Action::Chase,
@@ -4818,7 +4818,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 2,
                         tics: 3,
                         action: Action::Chase,
@@ -4827,7 +4827,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 3,
                         tics: 3,
                         action: Action::Chase,
@@ -4836,7 +4836,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 3,
                         tics: 3,
                         action: Action::Chase,
@@ -4845,7 +4845,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 4,
                         tics: 8,
                         action: Action::FaceTarget,
@@ -4854,7 +4854,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 5,
                         tics: 8,
                         action: Action::FaceTarget,
@@ -4863,7 +4863,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 6,
                         tics: 8,
                         action: Action::BruisAttack,
@@ -4872,7 +4872,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 7,
                         tics: 2,
                         action: Action::None,
@@ -4881,7 +4881,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 7,
                         tics: 2,
                         action: Action::Pain,
@@ -4890,7 +4890,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 8,
                         tics: 8,
                         action: Action::None,
@@ -4899,7 +4899,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 9,
                         tics: 8,
                         action: Action::Scream,
@@ -4908,7 +4908,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 10,
                         tics: 8,
                         action: Action::None,
@@ -4917,7 +4917,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 11,
                         tics: 8,
                         action: Action::Fall,
@@ -4926,7 +4926,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 12,
                         tics: 8,
                         action: Action::None,
@@ -4935,7 +4935,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 13,
                         tics: 8,
                         action: Action::None,
@@ -4944,7 +4944,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 14,
                         tics: -1,
                         action: Action::BossDeath,
@@ -4953,7 +4953,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 14,
                         tics: 8,
                         action: Action::None,
@@ -4962,7 +4962,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 13,
                         tics: 8,
                         action: Action::None,
@@ -4971,7 +4971,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 12,
                         tics: 8,
                         action: Action::None,
@@ -4980,7 +4980,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 11,
                         tics: 8,
                         action: Action::None,
@@ -4989,7 +4989,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 10,
                         tics: 8,
                         action: Action::None,
@@ -4998,7 +4998,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 9,
                         tics: 8,
                         action: Action::None,
@@ -5007,7 +5007,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSS,
+                        sprite: SpriteNum::Boss,
                         frame: 8,
                         tics: 8,
                         action: Action::None,
@@ -5016,7 +5016,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 0,
                         tics: 10,
                         action: Action::Look,
@@ -5025,7 +5025,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 1,
                         tics: 10,
                         action: Action::Look,
@@ -5034,7 +5034,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 0,
                         tics: 3,
                         action: Action::Chase,
@@ -5043,7 +5043,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 0,
                         tics: 3,
                         action: Action::Chase,
@@ -5052,7 +5052,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 1,
                         tics: 3,
                         action: Action::Chase,
@@ -5061,7 +5061,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 1,
                         tics: 3,
                         action: Action::Chase,
@@ -5070,7 +5070,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 2,
                         tics: 3,
                         action: Action::Chase,
@@ -5079,7 +5079,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 2,
                         tics: 3,
                         action: Action::Chase,
@@ -5088,7 +5088,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 3,
                         tics: 3,
                         action: Action::Chase,
@@ -5097,7 +5097,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 3,
                         tics: 3,
                         action: Action::Chase,
@@ -5106,7 +5106,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 4,
                         tics: 8,
                         action: Action::FaceTarget,
@@ -5115,7 +5115,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 5,
                         tics: 8,
                         action: Action::FaceTarget,
@@ -5124,7 +5124,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 6,
                         tics: 8,
                         action: Action::BruisAttack,
@@ -5133,7 +5133,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 7,
                         tics: 2,
                         action: Action::None,
@@ -5142,7 +5142,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 7,
                         tics: 2,
                         action: Action::Pain,
@@ -5151,7 +5151,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 8,
                         tics: 8,
                         action: Action::None,
@@ -5160,7 +5160,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 9,
                         tics: 8,
                         action: Action::Scream,
@@ -5169,7 +5169,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 10,
                         tics: 8,
                         action: Action::None,
@@ -5178,7 +5178,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 11,
                         tics: 8,
                         action: Action::Fall,
@@ -5187,7 +5187,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 12,
                         tics: 8,
                         action: Action::None,
@@ -5196,7 +5196,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 13,
                         tics: 8,
                         action: Action::None,
@@ -5205,7 +5205,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 14,
                         tics: -1,
                         action: Action::None,
@@ -5214,7 +5214,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 14,
                         tics: 8,
                         action: Action::None,
@@ -5223,7 +5223,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 13,
                         tics: 8,
                         action: Action::None,
@@ -5232,7 +5232,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 12,
                         tics: 8,
                         action: Action::None,
@@ -5241,7 +5241,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 11,
                         tics: 8,
                         action: Action::None,
@@ -5250,7 +5250,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 10,
                         tics: 8,
                         action: Action::None,
@@ -5259,7 +5259,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 9,
                         tics: 8,
                         action: Action::None,
@@ -5268,7 +5268,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOS2,
+                        sprite: SpriteNum::Bos2,
                         frame: 8,
                         tics: 8,
                         action: Action::None,
@@ -5277,7 +5277,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKUL,
+                        sprite: SpriteNum::Skul,
                         frame: 32768,
                         tics: 10,
                         action: Action::Look,
@@ -5286,7 +5286,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKUL,
+                        sprite: SpriteNum::Skul,
                         frame: 32769,
                         tics: 10,
                         action: Action::Look,
@@ -5295,7 +5295,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKUL,
+                        sprite: SpriteNum::Skul,
                         frame: 32768,
                         tics: 6,
                         action: Action::Chase,
@@ -5304,7 +5304,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKUL,
+                        sprite: SpriteNum::Skul,
                         frame: 32769,
                         tics: 6,
                         action: Action::Chase,
@@ -5313,7 +5313,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKUL,
+                        sprite: SpriteNum::Skul,
                         frame: 32770,
                         tics: 10,
                         action: Action::FaceTarget,
@@ -5322,7 +5322,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKUL,
+                        sprite: SpriteNum::Skul,
                         frame: 32771,
                         tics: 4,
                         action: Action::SkullAttack,
@@ -5331,7 +5331,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKUL,
+                        sprite: SpriteNum::Skul,
                         frame: 32770,
                         tics: 4,
                         action: Action::None,
@@ -5340,7 +5340,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKUL,
+                        sprite: SpriteNum::Skul,
                         frame: 32771,
                         tics: 4,
                         action: Action::None,
@@ -5349,7 +5349,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKUL,
+                        sprite: SpriteNum::Skul,
                         frame: 32772,
                         tics: 3,
                         action: Action::None,
@@ -5358,7 +5358,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKUL,
+                        sprite: SpriteNum::Skul,
                         frame: 32772,
                         tics: 3,
                         action: Action::Pain,
@@ -5367,7 +5367,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKUL,
+                        sprite: SpriteNum::Skul,
                         frame: 32773,
                         tics: 6,
                         action: Action::None,
@@ -5376,7 +5376,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKUL,
+                        sprite: SpriteNum::Skul,
                         frame: 32774,
                         tics: 6,
                         action: Action::Scream,
@@ -5385,7 +5385,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKUL,
+                        sprite: SpriteNum::Skul,
                         frame: 32775,
                         tics: 6,
                         action: Action::None,
@@ -5394,7 +5394,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKUL,
+                        sprite: SpriteNum::Skul,
                         frame: 32776,
                         tics: 6,
                         action: Action::Fall,
@@ -5403,7 +5403,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKUL,
+                        sprite: SpriteNum::Skul,
                         frame: 9,
                         tics: 6,
                         action: Action::None,
@@ -5412,7 +5412,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SKUL,
+                        sprite: SpriteNum::Skul,
                         frame: 10,
                         tics: 6,
                         action: Action::None,
@@ -5421,7 +5421,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 0,
                         tics: 10,
                         action: Action::Look,
@@ -5430,7 +5430,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 1,
                         tics: 10,
                         action: Action::Look,
@@ -5439,7 +5439,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 0,
                         tics: 3,
                         action: Action::Metal,
@@ -5448,7 +5448,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 0,
                         tics: 3,
                         action: Action::Chase,
@@ -5457,7 +5457,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 1,
                         tics: 3,
                         action: Action::Chase,
@@ -5466,7 +5466,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 1,
                         tics: 3,
                         action: Action::Chase,
@@ -5475,7 +5475,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 2,
                         tics: 3,
                         action: Action::Metal,
@@ -5484,7 +5484,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 2,
                         tics: 3,
                         action: Action::Chase,
@@ -5493,7 +5493,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 3,
                         tics: 3,
                         action: Action::Chase,
@@ -5502,7 +5502,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 3,
                         tics: 3,
                         action: Action::Chase,
@@ -5511,7 +5511,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 4,
                         tics: 3,
                         action: Action::Metal,
@@ -5520,7 +5520,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 4,
                         tics: 3,
                         action: Action::Chase,
@@ -5529,7 +5529,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 5,
                         tics: 3,
                         action: Action::Chase,
@@ -5538,7 +5538,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 5,
                         tics: 3,
                         action: Action::Chase,
@@ -5547,7 +5547,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 32768,
                         tics: 20,
                         action: Action::FaceTarget,
@@ -5556,7 +5556,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 32774,
                         tics: 4,
                         action: Action::SPosAttack,
@@ -5565,7 +5565,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 32775,
                         tics: 4,
                         action: Action::SPosAttack,
@@ -5574,7 +5574,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 32775,
                         tics: 1,
                         action: Action::SpidRefire,
@@ -5583,7 +5583,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 8,
                         tics: 3,
                         action: Action::None,
@@ -5592,7 +5592,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 8,
                         tics: 3,
                         action: Action::Pain,
@@ -5601,7 +5601,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 9,
                         tics: 20,
                         action: Action::Scream,
@@ -5610,7 +5610,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 10,
                         tics: 10,
                         action: Action::Fall,
@@ -5619,7 +5619,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 11,
                         tics: 10,
                         action: Action::None,
@@ -5628,7 +5628,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 12,
                         tics: 10,
                         action: Action::None,
@@ -5637,7 +5637,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 13,
                         tics: 10,
                         action: Action::None,
@@ -5646,7 +5646,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 14,
                         tics: 10,
                         action: Action::None,
@@ -5655,7 +5655,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 15,
                         tics: 10,
                         action: Action::None,
@@ -5664,7 +5664,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 16,
                         tics: 10,
                         action: Action::None,
@@ -5673,7 +5673,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 17,
                         tics: 10,
                         action: Action::None,
@@ -5682,7 +5682,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 18,
                         tics: 30,
                         action: Action::None,
@@ -5691,7 +5691,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SPID,
+                        sprite: SpriteNum::Spid,
                         frame: 18,
                         tics: -1,
                         action: Action::BossDeath,
@@ -5700,7 +5700,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 0,
                         tics: 10,
                         action: Action::Look,
@@ -5709,7 +5709,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 1,
                         tics: 10,
                         action: Action::Look,
@@ -5718,7 +5718,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 0,
                         tics: 20,
                         action: Action::None,
@@ -5727,7 +5727,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 0,
                         tics: 3,
                         action: Action::BabyMetal,
@@ -5736,7 +5736,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 0,
                         tics: 3,
                         action: Action::Chase,
@@ -5745,7 +5745,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 1,
                         tics: 3,
                         action: Action::Chase,
@@ -5754,7 +5754,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 1,
                         tics: 3,
                         action: Action::Chase,
@@ -5763,7 +5763,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 2,
                         tics: 3,
                         action: Action::Chase,
@@ -5772,7 +5772,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 2,
                         tics: 3,
                         action: Action::Chase,
@@ -5781,7 +5781,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 3,
                         tics: 3,
                         action: Action::BabyMetal,
@@ -5790,7 +5790,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 3,
                         tics: 3,
                         action: Action::Chase,
@@ -5799,7 +5799,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 4,
                         tics: 3,
                         action: Action::Chase,
@@ -5808,7 +5808,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 4,
                         tics: 3,
                         action: Action::Chase,
@@ -5817,7 +5817,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 5,
                         tics: 3,
                         action: Action::Chase,
@@ -5826,7 +5826,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 5,
                         tics: 3,
                         action: Action::Chase,
@@ -5835,7 +5835,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 32768,
                         tics: 20,
                         action: Action::FaceTarget,
@@ -5844,7 +5844,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 32774,
                         tics: 4,
                         action: Action::BspiAttack,
@@ -5853,7 +5853,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 32775,
                         tics: 4,
                         action: Action::None,
@@ -5862,7 +5862,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 32775,
                         tics: 1,
                         action: Action::SpidRefire,
@@ -5871,7 +5871,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 8,
                         tics: 3,
                         action: Action::None,
@@ -5880,7 +5880,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 8,
                         tics: 3,
                         action: Action::Pain,
@@ -5889,7 +5889,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 9,
                         tics: 20,
                         action: Action::Scream,
@@ -5898,7 +5898,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 10,
                         tics: 7,
                         action: Action::Fall,
@@ -5907,7 +5907,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 11,
                         tics: 7,
                         action: Action::None,
@@ -5916,7 +5916,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 12,
                         tics: 7,
                         action: Action::None,
@@ -5925,7 +5925,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 13,
                         tics: 7,
                         action: Action::None,
@@ -5934,7 +5934,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 14,
                         tics: 7,
                         action: Action::None,
@@ -5943,7 +5943,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 15,
                         tics: -1,
                         action: Action::BossDeath,
@@ -5952,7 +5952,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 15,
                         tics: 5,
                         action: Action::None,
@@ -5961,7 +5961,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 14,
                         tics: 5,
                         action: Action::None,
@@ -5970,7 +5970,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 13,
                         tics: 5,
                         action: Action::None,
@@ -5979,7 +5979,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 12,
                         tics: 5,
                         action: Action::None,
@@ -5988,7 +5988,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 11,
                         tics: 5,
                         action: Action::None,
@@ -5997,7 +5997,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 10,
                         tics: 5,
                         action: Action::None,
@@ -6006,7 +6006,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSPI,
+                        sprite: SpriteNum::Bspi,
                         frame: 9,
                         tics: 5,
                         action: Action::None,
@@ -6015,7 +6015,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_APLS,
+                        sprite: SpriteNum::Apls,
                         frame: 32768,
                         tics: 5,
                         action: Action::None,
@@ -6024,7 +6024,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_APLS,
+                        sprite: SpriteNum::Apls,
                         frame: 32769,
                         tics: 5,
                         action: Action::None,
@@ -6033,7 +6033,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_APBX,
+                        sprite: SpriteNum::Apbx,
                         frame: 32768,
                         tics: 5,
                         action: Action::None,
@@ -6042,7 +6042,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_APBX,
+                        sprite: SpriteNum::Apbx,
                         frame: 32769,
                         tics: 5,
                         action: Action::None,
@@ -6051,7 +6051,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_APBX,
+                        sprite: SpriteNum::Apbx,
                         frame: 32770,
                         tics: 5,
                         action: Action::None,
@@ -6060,7 +6060,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_APBX,
+                        sprite: SpriteNum::Apbx,
                         frame: 32771,
                         tics: 5,
                         action: Action::None,
@@ -6069,7 +6069,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_APBX,
+                        sprite: SpriteNum::Apbx,
                         frame: 32772,
                         tics: 5,
                         action: Action::None,
@@ -6078,7 +6078,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 0,
                         tics: 10,
                         action: Action::Look,
@@ -6087,7 +6087,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 1,
                         tics: 10,
                         action: Action::Look,
@@ -6096,7 +6096,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 0,
                         tics: 3,
                         action: Action::Hoof,
@@ -6105,7 +6105,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 0,
                         tics: 3,
                         action: Action::Chase,
@@ -6114,7 +6114,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 1,
                         tics: 3,
                         action: Action::Chase,
@@ -6123,7 +6123,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 1,
                         tics: 3,
                         action: Action::Chase,
@@ -6132,7 +6132,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 2,
                         tics: 3,
                         action: Action::Chase,
@@ -6141,7 +6141,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 2,
                         tics: 3,
                         action: Action::Chase,
@@ -6150,7 +6150,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 3,
                         tics: 3,
                         action: Action::Metal,
@@ -6159,7 +6159,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 3,
                         tics: 3,
                         action: Action::Chase,
@@ -6168,7 +6168,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 4,
                         tics: 6,
                         action: Action::FaceTarget,
@@ -6177,7 +6177,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 5,
                         tics: 12,
                         action: Action::CyberAttack,
@@ -6186,7 +6186,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 4,
                         tics: 12,
                         action: Action::FaceTarget,
@@ -6195,7 +6195,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 5,
                         tics: 12,
                         action: Action::CyberAttack,
@@ -6204,7 +6204,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 4,
                         tics: 12,
                         action: Action::FaceTarget,
@@ -6213,7 +6213,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 5,
                         tics: 12,
                         action: Action::CyberAttack,
@@ -6222,7 +6222,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 6,
                         tics: 10,
                         action: Action::Pain,
@@ -6231,7 +6231,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 7,
                         tics: 10,
                         action: Action::None,
@@ -6240,7 +6240,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 8,
                         tics: 10,
                         action: Action::Scream,
@@ -6249,7 +6249,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 9,
                         tics: 10,
                         action: Action::None,
@@ -6258,7 +6258,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 10,
                         tics: 10,
                         action: Action::None,
@@ -6267,7 +6267,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 11,
                         tics: 10,
                         action: Action::None,
@@ -6276,7 +6276,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 12,
                         tics: 10,
                         action: Action::Fall,
@@ -6285,7 +6285,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 13,
                         tics: 10,
                         action: Action::None,
@@ -6294,7 +6294,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 14,
                         tics: 10,
                         action: Action::None,
@@ -6303,7 +6303,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 15,
                         tics: 30,
                         action: Action::None,
@@ -6312,7 +6312,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CYBR,
+                        sprite: SpriteNum::Cybr,
                         frame: 15,
                         tics: -1,
                         action: Action::BossDeath,
@@ -6321,7 +6321,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 0,
                         tics: 10,
                         action: Action::Look,
@@ -6330,7 +6330,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 0,
                         tics: 3,
                         action: Action::Chase,
@@ -6339,7 +6339,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 0,
                         tics: 3,
                         action: Action::Chase,
@@ -6348,7 +6348,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 1,
                         tics: 3,
                         action: Action::Chase,
@@ -6357,7 +6357,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 1,
                         tics: 3,
                         action: Action::Chase,
@@ -6366,7 +6366,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 2,
                         tics: 3,
                         action: Action::Chase,
@@ -6375,7 +6375,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 2,
                         tics: 3,
                         action: Action::Chase,
@@ -6384,7 +6384,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 3,
                         tics: 5,
                         action: Action::FaceTarget,
@@ -6393,7 +6393,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 4,
                         tics: 5,
                         action: Action::FaceTarget,
@@ -6402,7 +6402,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 32773,
                         tics: 5,
                         action: Action::FaceTarget,
@@ -6411,7 +6411,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 32773,
                         tics: 0,
                         action: Action::PainAttack,
@@ -6420,7 +6420,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 6,
                         tics: 6,
                         action: Action::None,
@@ -6429,7 +6429,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 6,
                         tics: 6,
                         action: Action::Pain,
@@ -6438,7 +6438,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 32775,
                         tics: 8,
                         action: Action::None,
@@ -6447,7 +6447,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 32776,
                         tics: 8,
                         action: Action::Scream,
@@ -6456,7 +6456,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 32777,
                         tics: 8,
                         action: Action::None,
@@ -6465,7 +6465,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 32778,
                         tics: 8,
                         action: Action::None,
@@ -6474,7 +6474,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 32779,
                         tics: 8,
                         action: Action::PainDie,
@@ -6483,7 +6483,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 32780,
                         tics: 8,
                         action: Action::None,
@@ -6492,7 +6492,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 12,
                         tics: 8,
                         action: Action::None,
@@ -6501,7 +6501,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 11,
                         tics: 8,
                         action: Action::None,
@@ -6510,7 +6510,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 10,
                         tics: 8,
                         action: Action::None,
@@ -6519,7 +6519,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 9,
                         tics: 8,
                         action: Action::None,
@@ -6528,7 +6528,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 8,
                         tics: 8,
                         action: Action::None,
@@ -6537,7 +6537,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PAIN,
+                        sprite: SpriteNum::Pain,
                         frame: 7,
                         tics: 8,
                         action: Action::None,
@@ -6546,7 +6546,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 0,
                         tics: 10,
                         action: Action::Look,
@@ -6555,7 +6555,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 1,
                         tics: 10,
                         action: Action::Look,
@@ -6564,7 +6564,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 0,
                         tics: 3,
                         action: Action::Chase,
@@ -6573,7 +6573,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 0,
                         tics: 3,
                         action: Action::Chase,
@@ -6582,7 +6582,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 1,
                         tics: 3,
                         action: Action::Chase,
@@ -6591,7 +6591,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 1,
                         tics: 3,
                         action: Action::Chase,
@@ -6600,7 +6600,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 2,
                         tics: 3,
                         action: Action::Chase,
@@ -6609,7 +6609,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 2,
                         tics: 3,
                         action: Action::Chase,
@@ -6618,7 +6618,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 3,
                         tics: 3,
                         action: Action::Chase,
@@ -6627,7 +6627,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 3,
                         tics: 3,
                         action: Action::Chase,
@@ -6636,7 +6636,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 4,
                         tics: 10,
                         action: Action::FaceTarget,
@@ -6645,7 +6645,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 5,
                         tics: 10,
                         action: Action::FaceTarget,
@@ -6654,7 +6654,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 32774,
                         tics: 4,
                         action: Action::CPosAttack,
@@ -6663,7 +6663,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 5,
                         tics: 6,
                         action: Action::FaceTarget,
@@ -6672,7 +6672,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 32774,
                         tics: 4,
                         action: Action::CPosAttack,
@@ -6681,7 +6681,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 5,
                         tics: 1,
                         action: Action::CPosRefire,
@@ -6690,7 +6690,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 7,
                         tics: 3,
                         action: Action::None,
@@ -6699,7 +6699,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 7,
                         tics: 3,
                         action: Action::Pain,
@@ -6708,7 +6708,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 8,
                         tics: 5,
                         action: Action::None,
@@ -6717,7 +6717,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 9,
                         tics: 5,
                         action: Action::Scream,
@@ -6726,7 +6726,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 10,
                         tics: 5,
                         action: Action::Fall,
@@ -6735,7 +6735,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 11,
                         tics: 5,
                         action: Action::None,
@@ -6744,7 +6744,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 12,
                         tics: -1,
                         action: Action::None,
@@ -6753,7 +6753,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 13,
                         tics: 5,
                         action: Action::None,
@@ -6762,7 +6762,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 14,
                         tics: 5,
                         action: Action::XScream,
@@ -6771,7 +6771,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 15,
                         tics: 5,
                         action: Action::Fall,
@@ -6780,7 +6780,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 16,
                         tics: 5,
                         action: Action::None,
@@ -6789,7 +6789,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 17,
                         tics: 5,
                         action: Action::None,
@@ -6798,7 +6798,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 18,
                         tics: 5,
                         action: Action::None,
@@ -6807,7 +6807,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 19,
                         tics: 5,
                         action: Action::None,
@@ -6816,7 +6816,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 20,
                         tics: 5,
                         action: Action::None,
@@ -6825,7 +6825,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 21,
                         tics: -1,
                         action: Action::None,
@@ -6834,7 +6834,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 12,
                         tics: 5,
                         action: Action::None,
@@ -6843,7 +6843,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 11,
                         tics: 5,
                         action: Action::None,
@@ -6852,7 +6852,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 10,
                         tics: 5,
                         action: Action::None,
@@ -6861,7 +6861,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 9,
                         tics: 5,
                         action: Action::None,
@@ -6870,7 +6870,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 8,
                         tics: 5,
                         action: Action::None,
@@ -6879,7 +6879,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_KEEN,
+                        sprite: SpriteNum::Keen,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -6888,7 +6888,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_KEEN,
+                        sprite: SpriteNum::Keen,
                         frame: 0,
                         tics: 6,
                         action: Action::None,
@@ -6897,7 +6897,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_KEEN,
+                        sprite: SpriteNum::Keen,
                         frame: 1,
                         tics: 6,
                         action: Action::None,
@@ -6906,7 +6906,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_KEEN,
+                        sprite: SpriteNum::Keen,
                         frame: 2,
                         tics: 6,
                         action: Action::Scream,
@@ -6915,7 +6915,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_KEEN,
+                        sprite: SpriteNum::Keen,
                         frame: 3,
                         tics: 6,
                         action: Action::None,
@@ -6924,7 +6924,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_KEEN,
+                        sprite: SpriteNum::Keen,
                         frame: 4,
                         tics: 6,
                         action: Action::None,
@@ -6933,7 +6933,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_KEEN,
+                        sprite: SpriteNum::Keen,
                         frame: 5,
                         tics: 6,
                         action: Action::None,
@@ -6942,7 +6942,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_KEEN,
+                        sprite: SpriteNum::Keen,
                         frame: 6,
                         tics: 6,
                         action: Action::None,
@@ -6951,7 +6951,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_KEEN,
+                        sprite: SpriteNum::Keen,
                         frame: 7,
                         tics: 6,
                         action: Action::None,
@@ -6960,7 +6960,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_KEEN,
+                        sprite: SpriteNum::Keen,
                         frame: 8,
                         tics: 6,
                         action: Action::None,
@@ -6969,7 +6969,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_KEEN,
+                        sprite: SpriteNum::Keen,
                         frame: 9,
                         tics: 6,
                         action: Action::None,
@@ -6978,7 +6978,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_KEEN,
+                        sprite: SpriteNum::Keen,
                         frame: 10,
                         tics: 6,
                         action: Action::KeenDie,
@@ -6987,7 +6987,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_KEEN,
+                        sprite: SpriteNum::Keen,
                         frame: 11,
                         tics: -1,
                         action: Action::None,
@@ -6996,7 +6996,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_KEEN,
+                        sprite: SpriteNum::Keen,
                         frame: 12,
                         tics: 4,
                         action: Action::None,
@@ -7005,7 +7005,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_KEEN,
+                        sprite: SpriteNum::Keen,
                         frame: 12,
                         tics: 8,
                         action: Action::Pain,
@@ -7014,7 +7014,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BBRN,
+                        sprite: SpriteNum::Bbrn,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -7023,7 +7023,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BBRN,
+                        sprite: SpriteNum::Bbrn,
                         frame: 1,
                         tics: 36,
                         action: Action::BrainPain,
@@ -7032,7 +7032,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BBRN,
+                        sprite: SpriteNum::Bbrn,
                         frame: 0,
                         tics: 100,
                         action: Action::BrainScream,
@@ -7041,7 +7041,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BBRN,
+                        sprite: SpriteNum::Bbrn,
                         frame: 0,
                         tics: 10,
                         action: Action::None,
@@ -7050,7 +7050,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BBRN,
+                        sprite: SpriteNum::Bbrn,
                         frame: 0,
                         tics: 10,
                         action: Action::None,
@@ -7059,7 +7059,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BBRN,
+                        sprite: SpriteNum::Bbrn,
                         frame: 0,
                         tics: -1,
                         action: Action::BrainDie,
@@ -7068,7 +7068,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 0,
                         tics: 10,
                         action: Action::Look,
@@ -7077,7 +7077,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 0,
                         tics: 181,
                         action: Action::BrainAwake,
@@ -7086,7 +7086,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SSWV,
+                        sprite: SpriteNum::Sswv,
                         frame: 0,
                         tics: 150,
                         action: Action::BrainSpit,
@@ -7095,7 +7095,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSF,
+                        sprite: SpriteNum::Bosf,
                         frame: 32768,
                         tics: 3,
                         action: Action::SpawnSound,
@@ -7104,7 +7104,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSF,
+                        sprite: SpriteNum::Bosf,
                         frame: 32769,
                         tics: 3,
                         action: Action::SpawnFly,
@@ -7113,7 +7113,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSF,
+                        sprite: SpriteNum::Bosf,
                         frame: 32770,
                         tics: 3,
                         action: Action::SpawnFly,
@@ -7122,7 +7122,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BOSF,
+                        sprite: SpriteNum::Bosf,
                         frame: 32771,
                         tics: 3,
                         action: Action::SpawnFly,
@@ -7131,7 +7131,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32768,
                         tics: 4,
                         action: Action::Fire,
@@ -7140,7 +7140,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32769,
                         tics: 4,
                         action: Action::Fire,
@@ -7149,7 +7149,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32770,
                         tics: 4,
                         action: Action::Fire,
@@ -7158,7 +7158,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32771,
                         tics: 4,
                         action: Action::Fire,
@@ -7167,7 +7167,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32772,
                         tics: 4,
                         action: Action::Fire,
@@ -7176,7 +7176,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32773,
                         tics: 4,
                         action: Action::Fire,
@@ -7185,7 +7185,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32774,
                         tics: 4,
                         action: Action::Fire,
@@ -7194,7 +7194,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FIRE,
+                        sprite: SpriteNum::Fire,
                         frame: 32775,
                         tics: 4,
                         action: Action::Fire,
@@ -7203,7 +7203,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MISL,
+                        sprite: SpriteNum::Misl,
                         frame: 32769,
                         tics: 10,
                         action: Action::None,
@@ -7212,7 +7212,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MISL,
+                        sprite: SpriteNum::Misl,
                         frame: 32770,
                         tics: 10,
                         action: Action::None,
@@ -7221,7 +7221,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MISL,
+                        sprite: SpriteNum::Misl,
                         frame: 32771,
                         tics: 10,
                         action: Action::BrainExplode,
@@ -7230,7 +7230,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_ARM1,
+                        sprite: SpriteNum::Arm1,
                         frame: 0,
                         tics: 6,
                         action: Action::None,
@@ -7239,7 +7239,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_ARM1,
+                        sprite: SpriteNum::Arm1,
                         frame: 32769,
                         tics: 7,
                         action: Action::None,
@@ -7248,7 +7248,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_ARM2,
+                        sprite: SpriteNum::Arm2,
                         frame: 0,
                         tics: 6,
                         action: Action::None,
@@ -7257,7 +7257,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_ARM2,
+                        sprite: SpriteNum::Arm2,
                         frame: 32769,
                         tics: 6,
                         action: Action::None,
@@ -7266,7 +7266,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BAR1,
+                        sprite: SpriteNum::Bar1,
                         frame: 0,
                         tics: 6,
                         action: Action::None,
@@ -7275,7 +7275,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BAR1,
+                        sprite: SpriteNum::Bar1,
                         frame: 1,
                         tics: 6,
                         action: Action::None,
@@ -7284,7 +7284,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BEXP,
+                        sprite: SpriteNum::Bexp,
                         frame: 32768,
                         tics: 5,
                         action: Action::None,
@@ -7293,7 +7293,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BEXP,
+                        sprite: SpriteNum::Bexp,
                         frame: 32769,
                         tics: 5,
                         action: Action::Scream,
@@ -7302,7 +7302,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BEXP,
+                        sprite: SpriteNum::Bexp,
                         frame: 32770,
                         tics: 5,
                         action: Action::None,
@@ -7311,7 +7311,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BEXP,
+                        sprite: SpriteNum::Bexp,
                         frame: 32771,
                         tics: 10,
                         action: Action::Explode,
@@ -7320,7 +7320,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BEXP,
+                        sprite: SpriteNum::Bexp,
                         frame: 32772,
                         tics: 10,
                         action: Action::None,
@@ -7329,7 +7329,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FCAN,
+                        sprite: SpriteNum::Fcan,
                         frame: 32768,
                         tics: 4,
                         action: Action::None,
@@ -7338,7 +7338,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FCAN,
+                        sprite: SpriteNum::Fcan,
                         frame: 32769,
                         tics: 4,
                         action: Action::None,
@@ -7347,7 +7347,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FCAN,
+                        sprite: SpriteNum::Fcan,
                         frame: 32770,
                         tics: 4,
                         action: Action::None,
@@ -7356,7 +7356,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BON1,
+                        sprite: SpriteNum::Bon1,
                         frame: 0,
                         tics: 6,
                         action: Action::None,
@@ -7365,7 +7365,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BON1,
+                        sprite: SpriteNum::Bon1,
                         frame: 1,
                         tics: 6,
                         action: Action::None,
@@ -7374,7 +7374,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BON1,
+                        sprite: SpriteNum::Bon1,
                         frame: 2,
                         tics: 6,
                         action: Action::None,
@@ -7383,7 +7383,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BON1,
+                        sprite: SpriteNum::Bon1,
                         frame: 3,
                         tics: 6,
                         action: Action::None,
@@ -7392,7 +7392,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BON1,
+                        sprite: SpriteNum::Bon1,
                         frame: 2,
                         tics: 6,
                         action: Action::None,
@@ -7401,7 +7401,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BON1,
+                        sprite: SpriteNum::Bon1,
                         frame: 1,
                         tics: 6,
                         action: Action::None,
@@ -7410,7 +7410,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BON2,
+                        sprite: SpriteNum::Bon2,
                         frame: 0,
                         tics: 6,
                         action: Action::None,
@@ -7419,7 +7419,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BON2,
+                        sprite: SpriteNum::Bon2,
                         frame: 1,
                         tics: 6,
                         action: Action::None,
@@ -7428,7 +7428,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BON2,
+                        sprite: SpriteNum::Bon2,
                         frame: 2,
                         tics: 6,
                         action: Action::None,
@@ -7437,7 +7437,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BON2,
+                        sprite: SpriteNum::Bon2,
                         frame: 3,
                         tics: 6,
                         action: Action::None,
@@ -7446,7 +7446,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BON2,
+                        sprite: SpriteNum::Bon2,
                         frame: 2,
                         tics: 6,
                         action: Action::None,
@@ -7455,7 +7455,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BON2,
+                        sprite: SpriteNum::Bon2,
                         frame: 1,
                         tics: 6,
                         action: Action::None,
@@ -7464,7 +7464,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BKEY,
+                        sprite: SpriteNum::Bkey,
                         frame: 0,
                         tics: 10,
                         action: Action::None,
@@ -7473,7 +7473,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BKEY,
+                        sprite: SpriteNum::Bkey,
                         frame: 32769,
                         tics: 10,
                         action: Action::None,
@@ -7482,7 +7482,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_RKEY,
+                        sprite: SpriteNum::Rkey,
                         frame: 0,
                         tics: 10,
                         action: Action::None,
@@ -7491,7 +7491,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_RKEY,
+                        sprite: SpriteNum::Rkey,
                         frame: 32769,
                         tics: 10,
                         action: Action::None,
@@ -7500,7 +7500,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_YKEY,
+                        sprite: SpriteNum::Ykey,
                         frame: 0,
                         tics: 10,
                         action: Action::None,
@@ -7509,7 +7509,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_YKEY,
+                        sprite: SpriteNum::Ykey,
                         frame: 32769,
                         tics: 10,
                         action: Action::None,
@@ -7518,7 +7518,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSKU,
+                        sprite: SpriteNum::Bsku,
                         frame: 0,
                         tics: 10,
                         action: Action::None,
@@ -7527,7 +7527,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BSKU,
+                        sprite: SpriteNum::Bsku,
                         frame: 32769,
                         tics: 10,
                         action: Action::None,
@@ -7536,7 +7536,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_RSKU,
+                        sprite: SpriteNum::Rsku,
                         frame: 0,
                         tics: 10,
                         action: Action::None,
@@ -7545,7 +7545,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_RSKU,
+                        sprite: SpriteNum::Rsku,
                         frame: 32769,
                         tics: 10,
                         action: Action::None,
@@ -7554,7 +7554,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_YSKU,
+                        sprite: SpriteNum::Ysku,
                         frame: 0,
                         tics: 10,
                         action: Action::None,
@@ -7563,7 +7563,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_YSKU,
+                        sprite: SpriteNum::Ysku,
                         frame: 32769,
                         tics: 10,
                         action: Action::None,
@@ -7572,7 +7572,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_STIM,
+                        sprite: SpriteNum::Stim,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -7581,7 +7581,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MEDI,
+                        sprite: SpriteNum::Medi,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -7590,7 +7590,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SOUL,
+                        sprite: SpriteNum::Soul,
                         frame: 32768,
                         tics: 6,
                         action: Action::None,
@@ -7599,7 +7599,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SOUL,
+                        sprite: SpriteNum::Soul,
                         frame: 32769,
                         tics: 6,
                         action: Action::None,
@@ -7608,7 +7608,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SOUL,
+                        sprite: SpriteNum::Soul,
                         frame: 32770,
                         tics: 6,
                         action: Action::None,
@@ -7617,7 +7617,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SOUL,
+                        sprite: SpriteNum::Soul,
                         frame: 32771,
                         tics: 6,
                         action: Action::None,
@@ -7626,7 +7626,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SOUL,
+                        sprite: SpriteNum::Soul,
                         frame: 32770,
                         tics: 6,
                         action: Action::None,
@@ -7635,7 +7635,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SOUL,
+                        sprite: SpriteNum::Soul,
                         frame: 32769,
                         tics: 6,
                         action: Action::None,
@@ -7644,7 +7644,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PINV,
+                        sprite: SpriteNum::Pinv,
                         frame: 32768,
                         tics: 6,
                         action: Action::None,
@@ -7653,7 +7653,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PINV,
+                        sprite: SpriteNum::Pinv,
                         frame: 32769,
                         tics: 6,
                         action: Action::None,
@@ -7662,7 +7662,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PINV,
+                        sprite: SpriteNum::Pinv,
                         frame: 32770,
                         tics: 6,
                         action: Action::None,
@@ -7671,7 +7671,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PINV,
+                        sprite: SpriteNum::Pinv,
                         frame: 32771,
                         tics: 6,
                         action: Action::None,
@@ -7680,7 +7680,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PSTR,
+                        sprite: SpriteNum::Pstr,
                         frame: 32768,
                         tics: -1,
                         action: Action::None,
@@ -7689,7 +7689,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PINS,
+                        sprite: SpriteNum::Pins,
                         frame: 32768,
                         tics: 6,
                         action: Action::None,
@@ -7698,7 +7698,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PINS,
+                        sprite: SpriteNum::Pins,
                         frame: 32769,
                         tics: 6,
                         action: Action::None,
@@ -7707,7 +7707,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PINS,
+                        sprite: SpriteNum::Pins,
                         frame: 32770,
                         tics: 6,
                         action: Action::None,
@@ -7716,7 +7716,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PINS,
+                        sprite: SpriteNum::Pins,
                         frame: 32771,
                         tics: 6,
                         action: Action::None,
@@ -7725,7 +7725,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MEGA,
+                        sprite: SpriteNum::Mega,
                         frame: 32768,
                         tics: 6,
                         action: Action::None,
@@ -7734,7 +7734,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MEGA,
+                        sprite: SpriteNum::Mega,
                         frame: 32769,
                         tics: 6,
                         action: Action::None,
@@ -7743,7 +7743,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MEGA,
+                        sprite: SpriteNum::Mega,
                         frame: 32770,
                         tics: 6,
                         action: Action::None,
@@ -7752,7 +7752,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MEGA,
+                        sprite: SpriteNum::Mega,
                         frame: 32771,
                         tics: 6,
                         action: Action::None,
@@ -7761,7 +7761,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SUIT,
+                        sprite: SpriteNum::Suit,
                         frame: 32768,
                         tics: -1,
                         action: Action::None,
@@ -7770,7 +7770,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PMAP,
+                        sprite: SpriteNum::Pmap,
                         frame: 32768,
                         tics: 6,
                         action: Action::None,
@@ -7779,7 +7779,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PMAP,
+                        sprite: SpriteNum::Pmap,
                         frame: 32769,
                         tics: 6,
                         action: Action::None,
@@ -7788,7 +7788,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PMAP,
+                        sprite: SpriteNum::Pmap,
                         frame: 32770,
                         tics: 6,
                         action: Action::None,
@@ -7797,7 +7797,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PMAP,
+                        sprite: SpriteNum::Pmap,
                         frame: 32771,
                         tics: 6,
                         action: Action::None,
@@ -7806,7 +7806,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PMAP,
+                        sprite: SpriteNum::Pmap,
                         frame: 32770,
                         tics: 6,
                         action: Action::None,
@@ -7815,7 +7815,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PMAP,
+                        sprite: SpriteNum::Pmap,
                         frame: 32769,
                         tics: 6,
                         action: Action::None,
@@ -7824,7 +7824,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PVIS,
+                        sprite: SpriteNum::Pvis,
                         frame: 32768,
                         tics: 6,
                         action: Action::None,
@@ -7833,7 +7833,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PVIS,
+                        sprite: SpriteNum::Pvis,
                         frame: 1,
                         tics: 6,
                         action: Action::None,
@@ -7842,7 +7842,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CLIP,
+                        sprite: SpriteNum::Clip,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -7851,7 +7851,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_AMMO,
+                        sprite: SpriteNum::Ammo,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -7860,7 +7860,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_ROCK,
+                        sprite: SpriteNum::Rock,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -7869,7 +7869,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BROK,
+                        sprite: SpriteNum::Brok,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -7878,7 +7878,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CELL,
+                        sprite: SpriteNum::Cell,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -7887,7 +7887,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CELP,
+                        sprite: SpriteNum::Celp,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -7896,7 +7896,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHEL,
+                        sprite: SpriteNum::Shel,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -7905,7 +7905,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SBOX,
+                        sprite: SpriteNum::Sbox,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -7914,7 +7914,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BPAK,
+                        sprite: SpriteNum::Bpak,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -7923,7 +7923,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BFUG,
+                        sprite: SpriteNum::Bfug,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -7932,7 +7932,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_MGUN,
+                        sprite: SpriteNum::Mgun,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -7941,7 +7941,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CSAW,
+                        sprite: SpriteNum::Csaw,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -7950,7 +7950,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_LAUN,
+                        sprite: SpriteNum::Laun,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -7959,7 +7959,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAS,
+                        sprite: SpriteNum::Plas,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -7968,7 +7968,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SHOT,
+                        sprite: SpriteNum::Shot,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -7977,7 +7977,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SGN2,
+                        sprite: SpriteNum::Sgn2,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -7986,7 +7986,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_COLU,
+                        sprite: SpriteNum::Colu,
                         frame: 32768,
                         tics: -1,
                         action: Action::None,
@@ -7995,7 +7995,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SMT2,
+                        sprite: SpriteNum::Smt2,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8004,7 +8004,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_GOR1,
+                        sprite: SpriteNum::Gor1,
                         frame: 0,
                         tics: 10,
                         action: Action::None,
@@ -8013,7 +8013,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_GOR1,
+                        sprite: SpriteNum::Gor1,
                         frame: 1,
                         tics: 15,
                         action: Action::None,
@@ -8022,7 +8022,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_GOR1,
+                        sprite: SpriteNum::Gor1,
                         frame: 2,
                         tics: 8,
                         action: Action::None,
@@ -8031,7 +8031,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_GOR1,
+                        sprite: SpriteNum::Gor1,
                         frame: 1,
                         tics: 6,
                         action: Action::None,
@@ -8040,7 +8040,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 13,
                         tics: -1,
                         action: Action::None,
@@ -8049,7 +8049,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_PLAY,
+                        sprite: SpriteNum::Play,
                         frame: 18,
                         tics: -1,
                         action: Action::None,
@@ -8058,7 +8058,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POL2,
+                        sprite: SpriteNum::Pol2,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8067,7 +8067,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POL5,
+                        sprite: SpriteNum::Pol5,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8076,7 +8076,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POL4,
+                        sprite: SpriteNum::Pol4,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8085,7 +8085,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POL3,
+                        sprite: SpriteNum::Pol3,
                         frame: 32768,
                         tics: 6,
                         action: Action::None,
@@ -8094,7 +8094,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POL3,
+                        sprite: SpriteNum::Pol3,
                         frame: 32769,
                         tics: 6,
                         action: Action::None,
@@ -8103,7 +8103,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POL1,
+                        sprite: SpriteNum::Pol1,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8112,7 +8112,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POL6,
+                        sprite: SpriteNum::Pol6,
                         frame: 0,
                         tics: 6,
                         action: Action::None,
@@ -8121,7 +8121,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POL6,
+                        sprite: SpriteNum::Pol6,
                         frame: 1,
                         tics: 8,
                         action: Action::None,
@@ -8130,7 +8130,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_GOR2,
+                        sprite: SpriteNum::Gor2,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8139,7 +8139,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_GOR3,
+                        sprite: SpriteNum::Gor3,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8148,7 +8148,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_GOR4,
+                        sprite: SpriteNum::Gor4,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8157,7 +8157,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_GOR5,
+                        sprite: SpriteNum::Gor5,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8166,7 +8166,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SMIT,
+                        sprite: SpriteNum::Smit,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8175,7 +8175,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_COL1,
+                        sprite: SpriteNum::Col1,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8184,7 +8184,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_COL2,
+                        sprite: SpriteNum::Col2,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8193,7 +8193,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_COL3,
+                        sprite: SpriteNum::Col3,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8202,7 +8202,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_COL4,
+                        sprite: SpriteNum::Col4,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8211,7 +8211,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CAND,
+                        sprite: SpriteNum::Cand,
                         frame: 32768,
                         tics: -1,
                         action: Action::None,
@@ -8220,7 +8220,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CBRA,
+                        sprite: SpriteNum::Cbra,
                         frame: 32768,
                         tics: -1,
                         action: Action::None,
@@ -8229,7 +8229,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_COL6,
+                        sprite: SpriteNum::Col6,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8238,7 +8238,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TRE1,
+                        sprite: SpriteNum::Tre1,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8247,7 +8247,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TRE2,
+                        sprite: SpriteNum::Tre2,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8256,7 +8256,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_ELEC,
+                        sprite: SpriteNum::Elec,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8265,7 +8265,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CEYE,
+                        sprite: SpriteNum::Ceye,
                         frame: 32768,
                         tics: 6,
                         action: Action::None,
@@ -8274,7 +8274,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CEYE,
+                        sprite: SpriteNum::Ceye,
                         frame: 32769,
                         tics: 6,
                         action: Action::None,
@@ -8283,7 +8283,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CEYE,
+                        sprite: SpriteNum::Ceye,
                         frame: 32770,
                         tics: 6,
                         action: Action::None,
@@ -8292,7 +8292,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_CEYE,
+                        sprite: SpriteNum::Ceye,
                         frame: 32769,
                         tics: 6,
                         action: Action::None,
@@ -8301,7 +8301,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FSKU,
+                        sprite: SpriteNum::Fsku,
                         frame: 32768,
                         tics: 6,
                         action: Action::None,
@@ -8310,7 +8310,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FSKU,
+                        sprite: SpriteNum::Fsku,
                         frame: 32769,
                         tics: 6,
                         action: Action::None,
@@ -8319,7 +8319,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_FSKU,
+                        sprite: SpriteNum::Fsku,
                         frame: 32770,
                         tics: 6,
                         action: Action::None,
@@ -8328,7 +8328,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_COL5,
+                        sprite: SpriteNum::Col5,
                         frame: 0,
                         tics: 14,
                         action: Action::None,
@@ -8337,7 +8337,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_COL5,
+                        sprite: SpriteNum::Col5,
                         frame: 1,
                         tics: 14,
                         action: Action::None,
@@ -8346,7 +8346,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TBLU,
+                        sprite: SpriteNum::Tblu,
                         frame: 32768,
                         tics: 4,
                         action: Action::None,
@@ -8355,7 +8355,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TBLU,
+                        sprite: SpriteNum::Tblu,
                         frame: 32769,
                         tics: 4,
                         action: Action::None,
@@ -8364,7 +8364,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TBLU,
+                        sprite: SpriteNum::Tblu,
                         frame: 32770,
                         tics: 4,
                         action: Action::None,
@@ -8373,7 +8373,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TBLU,
+                        sprite: SpriteNum::Tblu,
                         frame: 32771,
                         tics: 4,
                         action: Action::None,
@@ -8382,7 +8382,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TGRN,
+                        sprite: SpriteNum::Tgrn,
                         frame: 32768,
                         tics: 4,
                         action: Action::None,
@@ -8391,7 +8391,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TGRN,
+                        sprite: SpriteNum::Tgrn,
                         frame: 32769,
                         tics: 4,
                         action: Action::None,
@@ -8400,7 +8400,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TGRN,
+                        sprite: SpriteNum::Tgrn,
                         frame: 32770,
                         tics: 4,
                         action: Action::None,
@@ -8409,7 +8409,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TGRN,
+                        sprite: SpriteNum::Tgrn,
                         frame: 32771,
                         tics: 4,
                         action: Action::None,
@@ -8418,7 +8418,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TRED,
+                        sprite: SpriteNum::Tred,
                         frame: 32768,
                         tics: 4,
                         action: Action::None,
@@ -8427,7 +8427,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TRED,
+                        sprite: SpriteNum::Tred,
                         frame: 32769,
                         tics: 4,
                         action: Action::None,
@@ -8436,7 +8436,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TRED,
+                        sprite: SpriteNum::Tred,
                         frame: 32770,
                         tics: 4,
                         action: Action::None,
@@ -8445,7 +8445,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TRED,
+                        sprite: SpriteNum::Tred,
                         frame: 32771,
                         tics: 4,
                         action: Action::None,
@@ -8454,7 +8454,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SMBT,
+                        sprite: SpriteNum::Smbt,
                         frame: 32768,
                         tics: 4,
                         action: Action::None,
@@ -8463,7 +8463,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SMBT,
+                        sprite: SpriteNum::Smbt,
                         frame: 32769,
                         tics: 4,
                         action: Action::None,
@@ -8472,7 +8472,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SMBT,
+                        sprite: SpriteNum::Smbt,
                         frame: 32770,
                         tics: 4,
                         action: Action::None,
@@ -8481,7 +8481,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SMBT,
+                        sprite: SpriteNum::Smbt,
                         frame: 32771,
                         tics: 4,
                         action: Action::None,
@@ -8490,7 +8490,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SMGT,
+                        sprite: SpriteNum::Smgt,
                         frame: 32768,
                         tics: 4,
                         action: Action::None,
@@ -8499,7 +8499,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SMGT,
+                        sprite: SpriteNum::Smgt,
                         frame: 32769,
                         tics: 4,
                         action: Action::None,
@@ -8508,7 +8508,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SMGT,
+                        sprite: SpriteNum::Smgt,
                         frame: 32770,
                         tics: 4,
                         action: Action::None,
@@ -8517,7 +8517,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SMGT,
+                        sprite: SpriteNum::Smgt,
                         frame: 32771,
                         tics: 4,
                         action: Action::None,
@@ -8526,7 +8526,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SMRT,
+                        sprite: SpriteNum::Smrt,
                         frame: 32768,
                         tics: 4,
                         action: Action::None,
@@ -8535,7 +8535,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SMRT,
+                        sprite: SpriteNum::Smrt,
                         frame: 32769,
                         tics: 4,
                         action: Action::None,
@@ -8544,7 +8544,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SMRT,
+                        sprite: SpriteNum::Smrt,
                         frame: 32770,
                         tics: 4,
                         action: Action::None,
@@ -8553,7 +8553,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_SMRT,
+                        sprite: SpriteNum::Smrt,
                         frame: 32771,
                         tics: 4,
                         action: Action::None,
@@ -8562,7 +8562,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HDB1,
+                        sprite: SpriteNum::Hdb1,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8571,7 +8571,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HDB2,
+                        sprite: SpriteNum::Hdb2,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8580,7 +8580,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HDB3,
+                        sprite: SpriteNum::Hdb3,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8589,7 +8589,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HDB4,
+                        sprite: SpriteNum::Hdb4,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8598,7 +8598,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HDB5,
+                        sprite: SpriteNum::Hdb5,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8607,7 +8607,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_HDB6,
+                        sprite: SpriteNum::Hdb6,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8616,7 +8616,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POB1,
+                        sprite: SpriteNum::Pob1,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8625,7 +8625,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_POB2,
+                        sprite: SpriteNum::Pob2,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8634,7 +8634,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_BRS1,
+                        sprite: SpriteNum::Brs1,
                         frame: 0,
                         tics: -1,
                         action: Action::None,
@@ -8643,7 +8643,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TLMP,
+                        sprite: SpriteNum::Tlmp,
                         frame: 32768,
                         tics: 4,
                         action: Action::None,
@@ -8652,7 +8652,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TLMP,
+                        sprite: SpriteNum::Tlmp,
                         frame: 32769,
                         tics: 4,
                         action: Action::None,
@@ -8661,7 +8661,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TLMP,
+                        sprite: SpriteNum::Tlmp,
                         frame: 32770,
                         tics: 4,
                         action: Action::None,
@@ -8670,7 +8670,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TLMP,
+                        sprite: SpriteNum::Tlmp,
                         frame: 32771,
                         tics: 4,
                         action: Action::None,
@@ -8679,7 +8679,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TLP2,
+                        sprite: SpriteNum::Tlp2,
                         frame: 32768,
                         tics: 4,
                         action: Action::None,
@@ -8688,7 +8688,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TLP2,
+                        sprite: SpriteNum::Tlp2,
                         frame: 32769,
                         tics: 4,
                         action: Action::None,
@@ -8697,7 +8697,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TLP2,
+                        sprite: SpriteNum::Tlp2,
                         frame: 32770,
                         tics: 4,
                         action: Action::None,
@@ -8706,7 +8706,7 @@ impl InfoState {
                         misc2: 0,
                     },
                     State {
-                        sprite: SPR_TLP2,
+                        sprite: SpriteNum::Tlp2,
                         frame: 32771,
                         tics: 4,
                         action: Action::None,
@@ -12160,7 +12160,7 @@ impl StateRef {
     }
 }
 
-pub static SPRNAMES: [&str; 139] = [
+pub static SPRNAMES: [&str; 138] = [
     "TROO", "SHTG", "PUNG", "PISG", "PISF", "SHTF", "SHT2", "CHGG", "CHGF", "MISG", "MISF", "SAWG",
     "PLSG", "PLSF", "BFGG", "BFGF", "BLUD", "PUFF", "BAL1", "BAL2", "PLSS", "PLSE", "MISL", "BFS1",
     "BFE1", "BFE2", "TFOG", "IFOG", "PLAY", "POSS", "SPOS", "VILE", "FIRE", "FATB", "FBXP", "SKEL",
@@ -12172,7 +12172,7 @@ pub static SPRNAMES: [&str; 139] = [
     "GOR1", "POL2", "POL5", "POL4", "POL3", "POL1", "POL6", "GOR2", "GOR3", "GOR4", "GOR5", "SMIT",
     "COL1", "COL2", "COL3", "COL4", "CAND", "CBRA", "COL6", "TRE1", "TRE2", "ELEC", "CEYE", "FSKU",
     "COL5", "TBLU", "TGRN", "TRED", "SMBT", "SMGT", "SMRT", "HDB1", "HDB2", "HDB3", "HDB4", "HDB5",
-    "HDB6", "POB1", "POB2", "BRS1", "TLMP", "TLP2", "",
+    "HDB6", "POB1", "POB2", "BRS1", "TLMP", "TLP2",
 ];
 
 /// Per-kind data, indexed by the kind.
@@ -12189,143 +12189,6 @@ impl core::ops::IndexMut<MobjKind> for MobjInfos {
     }
 }
 
-pub const SPR_TLP2: SpriteId = 137;
-pub const SPR_TLMP: SpriteId = 136;
-pub const SPR_BRS1: SpriteId = 135;
-pub const SPR_POB2: SpriteId = 134;
-pub const SPR_POB1: SpriteId = 133;
-pub const SPR_HDB6: SpriteId = 132;
-pub const SPR_HDB5: SpriteId = 131;
-pub const SPR_HDB4: SpriteId = 130;
-pub const SPR_HDB3: SpriteId = 129;
-pub const SPR_HDB2: SpriteId = 128;
-pub const SPR_HDB1: SpriteId = 127;
-pub const SPR_SMRT: SpriteId = 126;
-pub const SPR_SMGT: SpriteId = 125;
-pub const SPR_SMBT: SpriteId = 124;
-pub const SPR_TRED: SpriteId = 123;
-pub const SPR_TGRN: SpriteId = 122;
-pub const SPR_TBLU: SpriteId = 121;
-pub const SPR_COL5: SpriteId = 120;
-pub const SPR_FSKU: SpriteId = 119;
-pub const SPR_CEYE: SpriteId = 118;
-pub const SPR_ELEC: SpriteId = 117;
-pub const SPR_TRE2: SpriteId = 116;
-pub const SPR_TRE1: SpriteId = 115;
-pub const SPR_COL6: SpriteId = 114;
-pub const SPR_CBRA: SpriteId = 113;
-pub const SPR_CAND: SpriteId = 112;
-pub const SPR_COL4: SpriteId = 111;
-pub const SPR_COL3: SpriteId = 110;
-pub const SPR_COL2: SpriteId = 109;
-pub const SPR_COL1: SpriteId = 108;
-pub const SPR_SMIT: SpriteId = 107;
-pub const SPR_GOR5: SpriteId = 106;
-pub const SPR_GOR4: SpriteId = 105;
-pub const SPR_GOR3: SpriteId = 104;
-pub const SPR_GOR2: SpriteId = 103;
-pub const SPR_POL6: SpriteId = 102;
-pub const SPR_POL1: SpriteId = 101;
-pub const SPR_POL3: SpriteId = 100;
-pub const SPR_POL4: SpriteId = 99;
-pub const SPR_POL5: SpriteId = 98;
-pub const SPR_POL2: SpriteId = 97;
-pub const SPR_GOR1: SpriteId = 96;
-pub const SPR_SMT2: SpriteId = 95;
-pub const SPR_COLU: SpriteId = 94;
-pub const SPR_SGN2: SpriteId = 93;
-pub const SPR_SHOT: SpriteId = 92;
-pub const SPR_PLAS: SpriteId = 91;
-pub const SPR_LAUN: SpriteId = 90;
-pub const SPR_CSAW: SpriteId = 89;
-pub const SPR_MGUN: SpriteId = 88;
-pub const SPR_BFUG: SpriteId = 87;
-pub const SPR_BPAK: SpriteId = 86;
-pub const SPR_SBOX: SpriteId = 85;
-pub const SPR_SHEL: SpriteId = 84;
-pub const SPR_CELP: SpriteId = 83;
-pub const SPR_CELL: SpriteId = 82;
-pub const SPR_BROK: SpriteId = 81;
-pub const SPR_ROCK: SpriteId = 80;
-pub const SPR_AMMO: SpriteId = 79;
-pub const SPR_CLIP: SpriteId = 78;
-pub const SPR_PVIS: SpriteId = 77;
-pub const SPR_PMAP: SpriteId = 76;
-pub const SPR_SUIT: SpriteId = 75;
-pub const SPR_MEGA: SpriteId = 74;
-pub const SPR_PINS: SpriteId = 73;
-pub const SPR_PSTR: SpriteId = 72;
-pub const SPR_PINV: SpriteId = 71;
-pub const SPR_SOUL: SpriteId = 70;
-pub const SPR_MEDI: SpriteId = 69;
-pub const SPR_STIM: SpriteId = 68;
-pub const SPR_YSKU: SpriteId = 67;
-pub const SPR_RSKU: SpriteId = 66;
-pub const SPR_BSKU: SpriteId = 65;
-pub const SPR_YKEY: SpriteId = 64;
-pub const SPR_RKEY: SpriteId = 63;
-pub const SPR_BKEY: SpriteId = 62;
-pub const SPR_BON2: SpriteId = 61;
-pub const SPR_BON1: SpriteId = 60;
-pub const SPR_FCAN: SpriteId = 59;
-pub const SPR_BEXP: SpriteId = 58;
-pub const SPR_BAR1: SpriteId = 57;
-pub const SPR_ARM2: SpriteId = 56;
-pub const SPR_ARM1: SpriteId = 55;
-pub const SPR_BOSF: SpriteId = 54;
-pub const SPR_BBRN: SpriteId = 53;
-pub const SPR_KEEN: SpriteId = 52;
-pub const SPR_SSWV: SpriteId = 51;
-pub const SPR_PAIN: SpriteId = 50;
-pub const SPR_CYBR: SpriteId = 49;
-pub const SPR_APBX: SpriteId = 48;
-pub const SPR_APLS: SpriteId = 47;
-pub const SPR_BSPI: SpriteId = 46;
-pub const SPR_SPID: SpriteId = 45;
-pub const SPR_SKUL: SpriteId = 44;
-pub const SPR_BOS2: SpriteId = 43;
-pub const SPR_BOSS: SpriteId = 42;
-pub const SPR_BAL7: SpriteId = 41;
-pub const SPR_HEAD: SpriteId = 40;
-pub const SPR_SARG: SpriteId = 39;
-pub const SPR_CPOS: SpriteId = 38;
-pub const SPR_FATT: SpriteId = 37;
-pub const SPR_MANF: SpriteId = 36;
-pub const SPR_SKEL: SpriteId = 35;
-pub const SPR_FBXP: SpriteId = 34;
-pub const SPR_FATB: SpriteId = 33;
-pub const SPR_FIRE: SpriteId = 32;
-pub const SPR_VILE: SpriteId = 31;
-pub const SPR_SPOS: SpriteId = 30;
-pub const SPR_POSS: SpriteId = 29;
-pub const SPR_PLAY: SpriteId = 28;
-pub const SPR_IFOG: SpriteId = 27;
-pub const SPR_TFOG: SpriteId = 26;
-pub const SPR_BFE2: SpriteId = 25;
-pub const SPR_BFE1: SpriteId = 24;
-pub const SPR_BFS1: SpriteId = 23;
-pub const SPR_MISL: SpriteId = 22;
-pub const SPR_PLSE: SpriteId = 21;
-pub const SPR_PLSS: SpriteId = 20;
-pub const SPR_BAL2: SpriteId = 19;
-pub const SPR_BAL1: SpriteId = 18;
-pub const SPR_PUFF: SpriteId = 17;
-pub const SPR_BLUD: SpriteId = 16;
-pub const SPR_BFGF: SpriteId = 15;
-pub const SPR_BFGG: SpriteId = 14;
-pub const SPR_PLSF: SpriteId = 13;
-pub const SPR_PLSG: SpriteId = 12;
-pub const SPR_SAWG: SpriteId = 11;
-pub const SPR_MISF: SpriteId = 10;
-pub const SPR_MISG: SpriteId = 9;
-pub const SPR_CHGF: SpriteId = 8;
-pub const SPR_CHGG: SpriteId = 7;
-pub const SPR_SHT2: SpriteId = 6;
-pub const SPR_SHTF: SpriteId = 5;
-pub const SPR_PISF: SpriteId = 4;
-pub const SPR_PISG: SpriteId = 3;
-pub const SPR_PUNG: SpriteId = 2;
-pub const SPR_SHTG: SpriteId = 1;
 pub const S_TECH2LAMP4: StateId = 966;
 pub const S_TECH2LAMP3: StateId = 965;
 pub const S_TECH2LAMP2: StateId = 964;

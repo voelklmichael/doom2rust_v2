@@ -180,19 +180,19 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
         return;
     }
     match g.world.thinkers.mobj(special).sprite {
-        55 => {
+        SpriteNum::Arm1 => {
             if !give_armor(g, player, DEH_GREEN_ARMOR_CLASS) {
                 return;
             }
             player.get_mut(&mut g.world.roster).message = Some("Picked up the armor.");
         }
-        56 => {
+        SpriteNum::Arm2 => {
             if !give_armor(g, player, DEH_BLUE_ARMOR_CLASS) {
                 return;
             }
             player.get_mut(&mut g.world.roster).message = Some("Picked up the MegaArmor!");
         }
-        60 => {
+        SpriteNum::Bon1 => {
             player.get_mut(&mut g.world.roster).health += 1;
             if player.get(&g.world.roster).health > DEH_MAX_HEALTH {
                 player.get_mut(&mut g.world.roster).health = DEH_MAX_HEALTH;
@@ -203,7 +203,7 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
                 .health = player.get(&g.world.roster).health;
             player.get_mut(&mut g.world.roster).message = Some("Picked up a health bonus.");
         }
-        61 => {
+        SpriteNum::Bon2 => {
             player.get_mut(&mut g.world.roster).armorpoints += 1;
             if player.get(&g.world.roster).armorpoints > DEH_MAX_ARMOR {
                 player.get_mut(&mut g.world.roster).armorpoints = DEH_MAX_ARMOR;
@@ -213,7 +213,7 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
             }
             player.get_mut(&mut g.world.roster).message = Some("Picked up an armor bonus.");
         }
-        70 => {
+        SpriteNum::Soul => {
             player.get_mut(&mut g.world.roster).health += DEH_SOULSPHERE_HEALTH;
             if player.get(&g.world.roster).health > DEH_MAX_SOULSPHERE {
                 player.get_mut(&mut g.world.roster).health = DEH_MAX_SOULSPHERE;
@@ -225,7 +225,7 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
             player.get_mut(&mut g.world.roster).message = Some("Supercharge!");
             sound = SFX_GETPOW;
         }
-        74 => {
+        SpriteNum::Mega => {
             if g.doomstat.gamemode != GameMode::Commercial {
                 return;
             }
@@ -238,7 +238,7 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
             player.get_mut(&mut g.world.roster).message = Some("MegaSphere!");
             sound = SFX_GETPOW;
         }
-        62 => {
+        SpriteNum::Bkey => {
             if !player.get(&g.world.roster).cards[Card::Bluecard] {
                 player.get_mut(&mut g.world.roster).message = Some("Picked up a blue keycard.");
             }
@@ -247,7 +247,7 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
                 return;
             }
         }
-        64 => {
+        SpriteNum::Ykey => {
             if !player.get(&g.world.roster).cards[Card::Yellowcard] {
                 player.get_mut(&mut g.world.roster).message = Some("Picked up a yellow keycard.");
             }
@@ -256,7 +256,7 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
                 return;
             }
         }
-        63 => {
+        SpriteNum::Rkey => {
             if !player.get(&g.world.roster).cards[Card::Redcard] {
                 player.get_mut(&mut g.world.roster).message = Some("Picked up a red keycard.");
             }
@@ -265,7 +265,7 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
                 return;
             }
         }
-        65 => {
+        SpriteNum::Bsku => {
             if !player.get(&g.world.roster).cards[Card::Blueskull] {
                 player.get_mut(&mut g.world.roster).message = Some("Picked up a blue skull key.");
             }
@@ -274,7 +274,7 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
                 return;
             }
         }
-        67 => {
+        SpriteNum::Ysku => {
             if !player.get(&g.world.roster).cards[Card::Yellowskull] {
                 player.get_mut(&mut g.world.roster).message = Some("Picked up a yellow skull key.");
             }
@@ -283,7 +283,7 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
                 return;
             }
         }
-        66 => {
+        SpriteNum::Rsku => {
             if !player.get(&g.world.roster).cards[Card::Redskull] {
                 player.get_mut(&mut g.world.roster).message = Some("Picked up a red skull key.");
             }
@@ -292,13 +292,13 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
                 return;
             }
         }
-        68 => {
+        SpriteNum::Stim => {
             if !give_body(g, player, 10) {
                 return;
             }
             player.get_mut(&mut g.world.roster).message = Some("Picked up a stimpack.");
         }
-        69 => {
+        SpriteNum::Medi => {
             if !give_body(g, player, 25) {
                 return;
             }
@@ -309,14 +309,14 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
                 player.get_mut(&mut g.world.roster).message = Some("Picked up a medikit.");
             }
         }
-        71 => {
+        SpriteNum::Pinv => {
             if !give_power(g, player, PowerType::Invulnerability) {
                 return;
             }
             player.get_mut(&mut g.world.roster).message = Some("Invulnerability!");
             sound = SFX_GETPOW;
         }
-        72 => {
+        SpriteNum::Pstr => {
             if !give_power(g, player, PowerType::Strength) {
                 return;
             }
@@ -326,35 +326,35 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
             }
             sound = SFX_GETPOW;
         }
-        73 => {
+        SpriteNum::Pins => {
             if !give_power(g, player, PowerType::Invisibility) {
                 return;
             }
             player.get_mut(&mut g.world.roster).message = Some("Partial Invisibility");
             sound = SFX_GETPOW;
         }
-        75 => {
+        SpriteNum::Suit => {
             if !give_power(g, player, PowerType::Ironfeet) {
                 return;
             }
             player.get_mut(&mut g.world.roster).message = Some("Radiation Shielding Suit");
             sound = SFX_GETPOW;
         }
-        76 => {
+        SpriteNum::Pmap => {
             if !give_power(g, player, PowerType::Allmap) {
                 return;
             }
             player.get_mut(&mut g.world.roster).message = Some("Computer Area Map");
             sound = SFX_GETPOW;
         }
-        77 => {
+        SpriteNum::Pvis => {
             if !give_power(g, player, PowerType::Infrared) {
                 return;
             }
             player.get_mut(&mut g.world.roster).message = Some("Light Amplification Visor");
             sound = SFX_GETPOW;
         }
-        78 => {
+        SpriteNum::Clip => {
             if g.world.thinkers.mobj(special).flags & MF_DROPPED != 0 {
                 if !give_ammo(g, player, AmmoType::Clip, 0) {
                     return;
@@ -364,50 +364,50 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
             }
             player.get_mut(&mut g.world.roster).message = Some("Picked up a clip.");
         }
-        79 => {
+        SpriteNum::Ammo => {
             if !give_ammo(g, player, AmmoType::Clip, 5) {
                 return;
             }
             player.get_mut(&mut g.world.roster).message = Some("Picked up a box of bullets.");
         }
-        80 => {
+        SpriteNum::Rock => {
             if !give_ammo(g, player, AmmoType::Misl, 1) {
                 return;
             }
             player.get_mut(&mut g.world.roster).message = Some("Picked up a rocket.");
         }
-        81 => {
+        SpriteNum::Brok => {
             if !give_ammo(g, player, AmmoType::Misl, 5) {
                 return;
             }
             player.get_mut(&mut g.world.roster).message = Some("Picked up a box of rockets.");
         }
-        82 => {
+        SpriteNum::Cell => {
             if !give_ammo(g, player, AmmoType::Cell, 1) {
                 return;
             }
             player.get_mut(&mut g.world.roster).message = Some("Picked up an energy cell.");
         }
-        83 => {
+        SpriteNum::Celp => {
             if !give_ammo(g, player, AmmoType::Cell, 5) {
                 return;
             }
             player.get_mut(&mut g.world.roster).message = Some("Picked up an energy cell pack.");
         }
-        84 => {
+        SpriteNum::Shel => {
             if !give_ammo(g, player, AmmoType::Shell, 1) {
                 return;
             }
             player.get_mut(&mut g.world.roster).message = Some("Picked up 4 shotgun shells.");
         }
-        85 => {
+        SpriteNum::Sbox => {
             if !give_ammo(g, player, AmmoType::Shell, 5) {
                 return;
             }
             player.get_mut(&mut g.world.roster).message =
                 Some("Picked up a box of shotgun shells.");
         }
-        86 => {
+        SpriteNum::Bpak => {
             if !player.get(&g.world.roster).backpack {
                 for i in 0..AMMO_COUNT {
                     player.get_mut(&mut g.world.roster).maxammo[i] *= 2;
@@ -425,14 +425,14 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
             player.get_mut(&mut g.world.roster).message =
                 Some("Picked up a backpack full of ammo!");
         }
-        87 => {
+        SpriteNum::Bfug => {
             if !give_weapon(g, player, WeaponType::Bfg, false) {
                 return;
             }
             player.get_mut(&mut g.world.roster).message = Some("You got the BFG9000!  Oh, yes.");
             sound = SFX_WPNUP;
         }
-        88 => {
+        SpriteNum::Mgun => {
             if !give_weapon(
                 g,
                 player,
@@ -444,28 +444,28 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
             player.get_mut(&mut g.world.roster).message = Some("You got the chaingun!");
             sound = SFX_WPNUP;
         }
-        89 => {
+        SpriteNum::Csaw => {
             if !give_weapon(g, player, WeaponType::Chainsaw, false) {
                 return;
             }
             player.get_mut(&mut g.world.roster).message = Some("A chainsaw!  Find some meat!");
             sound = SFX_WPNUP;
         }
-        90 => {
+        SpriteNum::Laun => {
             if !give_weapon(g, player, WeaponType::Missile, false) {
                 return;
             }
             player.get_mut(&mut g.world.roster).message = Some("You got the rocket launcher!");
             sound = SFX_WPNUP;
         }
-        91 => {
+        SpriteNum::Plas => {
             if !give_weapon(g, player, WeaponType::Plasma, false) {
                 return;
             }
             player.get_mut(&mut g.world.roster).message = Some("You got the plasma gun!");
             sound = SFX_WPNUP;
         }
-        92 => {
+        SpriteNum::Shot => {
             if !give_weapon(
                 g,
                 player,
@@ -477,7 +477,7 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
             player.get_mut(&mut g.world.roster).message = Some("You got the shotgun!");
             sound = SFX_WPNUP;
         }
-        93 => {
+        SpriteNum::Sgn2 => {
             if !give_weapon(
                 g,
                 player,
