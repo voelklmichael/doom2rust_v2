@@ -41,7 +41,7 @@ fn stop_channel(g: &mut Sim, cnum: usize) {
         g.s_sound.channels[cnum].sfxinfo = None;
     }
 }
-pub fn s_start(g: &mut GameState) {
+pub fn s_start(g: &mut Sim) {
     let mnum: usize;
     for cnum in 0..SND_CHANNELS {
         if g.s_sound.channels[cnum].sfxinfo.is_some() {
@@ -237,7 +237,7 @@ pub fn pause_sound(s_sound: &mut crate::s_sound::ChannelState, host: &mut dyn cr
         s_sound.mus_paused = true;
     }
 }
-pub fn resume_sound(g: &mut GameState) {
+pub fn resume_sound(g: &mut Sim) {
     if g.s_sound.mus_playing.is_some() && g.s_sound.mus_paused {
         resume_song(&mut g.sim());
         g.s_sound.mus_paused = false;

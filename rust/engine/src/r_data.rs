@@ -1,4 +1,5 @@
 //! Texture, flat and sprite data loading and lookup (C: r_data.c).
+use crate::sim::AsSim;
 use crate::game::GameState;
 use crate::i_system::{console_stdout, i_error};
 use crate::prelude::*;
@@ -299,7 +300,7 @@ pub fn init_flats(assets: &mut crate::r_data::Assets, w_wad: &mut crate::w_wad::
     assets.flattranslation = (0..=assets.numflats).collect();
 }
 
-pub fn init_sprite_lumps(g: &mut GameState) {
+pub fn init_sprite_lumps(g: &mut Sim) {
     g.assets.firstspritelump = g.w_wad.get_num_for_name("S_START") + 1;
     g.assets.lastspritelump = g.w_wad.get_num_for_name("S_END") - 1;
     g.assets.numspritelumps = g.assets.lastspritelump - g.assets.firstspritelump + 1;
@@ -328,7 +329,7 @@ pub fn r_init_data(g: &mut GameState) {
     host_print!(g, ".");
     init_flats(&mut g.assets, &mut g.w_wad);
     host_print!(g, ".");
-    init_sprite_lumps(g);
+    init_sprite_lumps(&mut g.sim());
     host_print!(g, ".");
     init_colormaps(&mut g.w_wad, &mut g.assets);
 }

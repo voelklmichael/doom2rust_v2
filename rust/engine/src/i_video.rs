@@ -1,4 +1,6 @@
 //! Video backend stub: palette and framebuffer blit (C: i_video.c).
+use crate::overlay::Overlay;
+use crate::sim::Sim;
 use crate::game::GameState;
 use crate::i_input::get_event;
 use crate::i_system::i_error;
@@ -55,7 +57,7 @@ pub fn cmap_to_fb(g: &GameState, out: &mut [u8], inp: &[u8]) -> usize {
     at
 }
 #[allow(deprecated)]
-pub fn init_graphics(g: &mut GameState) {
+pub fn init_graphics(g: &mut Overlay) {
     g.i_video.s_fb = FBScreenInfo::default();
     g.i_video.s_fb.xres = DOOMGENERIC_RESX as u32;
     g.i_video.s_fb.yres = DOOMGENERIC_RESY as u32;
@@ -168,7 +170,7 @@ pub fn finish_update(g: &mut GameState) {
         state_hash,
     });
 }
-pub fn get_palette_index(g: &mut GameState, r: i32, gl: i32, b: i32) -> i32 {
+pub fn get_palette_index(g: &mut Sim, r: i32, gl: i32, b: i32) -> i32 {
     let mut color: Col = Col { r: 0, g: 0, b: 0 };
     host_println!(g, "I_GetPaletteIndex");
     let mut best: i32 = 0;

@@ -393,7 +393,7 @@ pub fn setup_level(g: &mut GameState, episode: usize, map: usize, _playermask: i
         player.killcount = 0;
     }
     g.world.roster.players[g.rules.consoleplayer].viewz = Fixed(1);
-    s_start(g);
+    s_start(&mut g.sim());
     init_thinkers(&mut g.sim().world.thinkers);
     let lumpname_s: String = if g.doomstat.gamemode == GameMode::Commercial {
         if map < 10 {
