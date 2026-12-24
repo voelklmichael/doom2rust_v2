@@ -84,9 +84,7 @@ pub fn think_plat_raise(g: &mut Sim, plat: SpecialRef) {
         PlatKind::Waiting => {
             g.world.thinkers.plat_mut(plat).count -= 1;
             if g.world.thinkers.plat(plat).count == 0 {
-                if (g.world.thinkers.plat(plat).sector)
-                    .get(&g.world.level)
-                    .floorheight
+                if g.world.level[g.world.thinkers.plat(plat).sector].floorheight
                     == g.world.thinkers.plat(plat).low
                 {
                     g.world.thinkers.plat_mut(plat).status = PlatKind::Up;
@@ -107,7 +105,7 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -
     let mut secnum: Option<SectorRef> = None;
     let mut rtn = false;
     if type_0 == PlatAction::PerpetualRaise {
-        activate_in_stasis(g, line.get(&g.world.level).tag);
+        activate_in_stasis(g, g.world.level[line].tag);
     }
     loop {
         secnum = find_sector_from_line_tag(g, line, secnum);
@@ -115,43 +113,36 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -
             break;
         };
         let sec: SectorRef = found;
-        if !sec.get(&g.world.level).specialdata.is_none() {
+        if !g.world.level[sec].specialdata.is_none() {
             continue;
         }
         rtn = true;
         let plat: SpecialRef = add_special::<Plat>(g);
         g.world.thinkers.plat_mut(plat).type_0 = type_0;
         g.world.thinkers.plat_mut(plat).sector = sec;
-        (g.world.thinkers.plat(plat).sector)
-            .get_mut(&mut g.world.level)
-            .specialdata = plat;
+        g.world.level[g.world.thinkers.plat(plat).sector].specialdata = plat;
         g.world.thinkers.plat_mut(plat).crush = false;
-        g.world.thinkers.plat_mut(plat).tag = line.get(&g.world.level).tag;
+        g.world.thinkers.plat_mut(plat).tag = g.world.level[line].tag;
         match type_0 {
             PlatAction::RaiseToNearestAndChange => {
                 g.world.thinkers.plat_mut(plat).speed = Fixed(PLATSPEED / 2);
-                sec.get_mut(&mut g.world.level).floorpic =
-                    (g.world.level.sides[line.get(&g.world.level).side(0_usize)].sector)
-                        .get(&g.world.level)
-                        .floorpic;
-                g.world.thinkers.plat_mut(plat).high = find_next_highest_floor(
-                    &g.world.level,
-                    sec,
-                    sec.get(&g.world.level).floorheight.0,
-                );
+                g.world.level[sec].floorpic = g.world.level
+                    [g.world.level.sides[g.world.level[line].side(0_usize)].sector]
+                    .floorpic;
+                g.world.thinkers.plat_mut(plat).high =
+                    find_next_highest_floor(&g.world.level, sec, g.world.level[sec].floorheight.0);
                 g.world.thinkers.plat_mut(plat).wait = 0;
                 g.world.thinkers.plat_mut(plat).status = PlatKind::Up;
-                sec.get_mut(&mut g.world.level).special = SectorSpecial::NONE;
+                g.world.level[sec].special = SectorSpecial::NONE;
                 s_start_sound(g, SoundOrigin::sector(sec), SFX_STNMOV);
             }
             PlatAction::RaiseAndChange => {
                 g.world.thinkers.plat_mut(plat).speed = Fixed(PLATSPEED / 2);
-                sec.get_mut(&mut g.world.level).floorpic =
-                    (g.world.level.sides[line.get(&g.world.level).side(0_usize)].sector)
-                        .get(&g.world.level)
-                        .floorpic;
+                g.world.level[sec].floorpic = g.world.level
+                    [g.world.level.sides[g.world.level[line].side(0_usize)].sector]
+                    .floorpic;
                 g.world.thinkers.plat_mut(plat).high =
-                    sec.get(&g.world.level).floorheight + amount * FRACUNIT;
+                    g.world.level[sec].floorheight + amount * FRACUNIT;
                 g.world.thinkers.plat_mut(plat).wait = 0;
                 g.world.thinkers.plat_mut(plat).status = PlatKind::Up;
                 s_start_sound(g, SoundOrigin::sector(sec), SFX_STNMOV);
@@ -160,10 +151,10 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -
                 g.world.thinkers.plat_mut(plat).speed = Fixed(PLATSPEED * 4);
                 g.world.thinkers.plat_mut(plat).low =
                     find_lowest_floor_surrounding(&g.world.level, sec);
-                if g.world.thinkers.plat(plat).low > sec.get(&g.world.level).floorheight {
-                    g.world.thinkers.plat_mut(plat).low = sec.get(&g.world.level).floorheight;
+                if g.world.thinkers.plat(plat).low > g.world.level[sec].floorheight {
+                    g.world.thinkers.plat_mut(plat).low = g.world.level[sec].floorheight;
                 }
-                g.world.thinkers.plat_mut(plat).high = sec.get(&g.world.level).floorheight;
+                g.world.thinkers.plat_mut(plat).high = g.world.level[sec].floorheight;
                 g.world.thinkers.plat_mut(plat).wait = TICRATE * PLATWAIT;
                 g.world.thinkers.plat_mut(plat).status = PlatKind::Down;
                 s_start_sound(g, SoundOrigin::sector(sec), SFX_PSTART);
@@ -172,10 +163,10 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -
                 g.world.thinkers.plat_mut(plat).speed = Fixed(PLATSPEED * 8);
                 g.world.thinkers.plat_mut(plat).low =
                     find_lowest_floor_surrounding(&g.world.level, sec);
-                if g.world.thinkers.plat(plat).low > sec.get(&g.world.level).floorheight {
-                    g.world.thinkers.plat_mut(plat).low = sec.get(&g.world.level).floorheight;
+                if g.world.thinkers.plat(plat).low > g.world.level[sec].floorheight {
+                    g.world.thinkers.plat_mut(plat).low = g.world.level[sec].floorheight;
                 }
-                g.world.thinkers.plat_mut(plat).high = sec.get(&g.world.level).floorheight;
+                g.world.thinkers.plat_mut(plat).high = g.world.level[sec].floorheight;
                 g.world.thinkers.plat_mut(plat).wait = TICRATE * PLATWAIT;
                 g.world.thinkers.plat_mut(plat).status = PlatKind::Down;
                 s_start_sound(g, SoundOrigin::sector(sec), SFX_PSTART);
@@ -184,13 +175,13 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -
                 g.world.thinkers.plat_mut(plat).speed = Fixed(PLATSPEED);
                 g.world.thinkers.plat_mut(plat).low =
                     find_lowest_floor_surrounding(&g.world.level, sec);
-                if g.world.thinkers.plat(plat).low > sec.get(&g.world.level).floorheight {
-                    g.world.thinkers.plat_mut(plat).low = sec.get(&g.world.level).floorheight;
+                if g.world.thinkers.plat(plat).low > g.world.level[sec].floorheight {
+                    g.world.thinkers.plat_mut(plat).low = g.world.level[sec].floorheight;
                 }
                 g.world.thinkers.plat_mut(plat).high =
                     find_highest_floor_surrounding(&g.world.level, sec);
-                if g.world.thinkers.plat(plat).high < sec.get(&g.world.level).floorheight {
-                    g.world.thinkers.plat_mut(plat).high = sec.get(&g.world.level).floorheight;
+                if g.world.thinkers.plat(plat).high < g.world.level[sec].floorheight {
+                    g.world.thinkers.plat_mut(plat).high = g.world.level[sec].floorheight;
                 }
                 g.world.thinkers.plat_mut(plat).wait = TICRATE * PLATWAIT;
                 g.world.thinkers.plat_mut(plat).status = PlatKind::from_i32(p_random(g) & 1);
@@ -223,8 +214,7 @@ pub fn ev_stop_plat(g: &mut Sim, line: LineRef) {
     for j in 0..MAXPLATS {
         if !g.world.plats.activeplats[j].is_none()
             && g.world.thinkers.plat(g.world.plats.activeplats[j]).status != PlatKind::InStasis
-            && g.world.thinkers.plat(g.world.plats.activeplats[j]).tag
-                == line.get(&g.world.level).tag
+            && g.world.thinkers.plat(g.world.plats.activeplats[j]).tag == g.world.level[line].tag
         {
             g.world
                 .thinkers
@@ -250,9 +240,8 @@ pub fn add_active_plat(g: &mut Sim, plat: SpecialRef) {
 pub fn remove_active_plat(g: &mut Sim, plat: SpecialRef) {
     for i in 0..MAXPLATS {
         if plat == g.world.plats.activeplats[i] {
-            (g.world.thinkers.plat(g.world.plats.activeplats[i]).sector)
-                .get_mut(&mut g.world.level)
-                .specialdata = SpecialRef::NONE;
+            g.world.level[g.world.thinkers.plat(g.world.plats.activeplats[i]).sector].specialdata =
+                SpecialRef::NONE;
             remove_special(g, plat);
             g.world.plats.activeplats[i] = SpecialRef::NONE;
             return;

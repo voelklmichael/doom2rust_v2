@@ -73,17 +73,17 @@ impl SightTrace {
             level.numsubsectors
         );
         let sub = SubsectorRef(num);
-        let first = sub.get(level).firstline as usize;
-        for i in 0..sub.get(level).numlines as usize {
+        let first = level[sub].firstline as usize;
+        for i in 0..level[sub].numlines as usize {
             let seg = SegRef(first + i);
-            let line = seg.get(level).linedef;
-            if line.get(level).validcount == self.validcount {
+            let line = level[seg].linedef;
+            if level[line].validcount == self.validcount {
                 continue;
             }
-            line.get_mut(level).validcount = self.validcount;
+            level[line].validcount = self.validcount;
 
-            let v1 = *line.get(level).v1.get(level);
-            let v2 = *line.get(level).v2.get(level);
+            let v1 = level[level[line].v1];
+            let v2 = level[level[line].v2];
             if divline_side(v1.x, v1.y, self.line) == divline_side(v2.x, v2.y, self.line) {
                 continue;
             }
@@ -98,13 +98,13 @@ impl SightTrace {
             {
                 continue;
             }
-            if line.get(level).backsector.is_none()
-                || !line.get(level).flags.intersects(LineFlags::TWOSIDED)
+            if level[line].backsector.is_none()
+                || !level[line].flags.intersects(LineFlags::TWOSIDED)
             {
                 return false;
             }
-            let front = seg.get(level).frontsector.get(level);
-            let back = seg.get(level).backsector.get(level);
+            let front = &level[level[seg].frontsector];
+            let back = &level[level[seg].backsector];
             if front.floorheight == back.floorheight && front.ceilingheight == back.ceilingheight {
                 continue;
             }
@@ -160,12 +160,12 @@ impl SightTrace {
 
 /// True if `t1` can see any part of `t2`.
 pub fn check_sight(g: &mut Sim, t1: MobjRef, t2: MobjRef) -> bool {
-    let looker = g.world.thinkers.mobj(t1);
-    let target = g.world.thinkers.mobj(t2);
+    let looker = &g.world.thinkers[t1];
+    let target = &g.world.thinkers[t2];
 
     // The REJECT lump rules out most sector pairs.
-    let s1 = looker.subsector.get(&g.world.level).sector.0;
-    let s2 = target.subsector.get(&g.world.level).sector.0;
+    let s1 = g.world.level[looker.subsector].sector.0;
+    let s2 = g.world.level[target.subsector].sector.0;
     let pnum = s1 * g.world.level.numsectors + s2;
     let reject = g.world.level.rejectmatrix.get(pnum >> 3);
     if reject.copied().unwrap_or(0) as i32 & (1 << (pnum & 7)) != 0 {

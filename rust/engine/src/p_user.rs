@@ -7,348 +7,262 @@ use crate::r_main::point_to_angle2;
 use crate::sim::Sim;
 use crate::types::*;
 pub fn p_thrust(g: &mut Sim, player: PlayerRef, angle: Angle, move_0: Fixed) {
-    g.world
-        .thinkers
-        .mobj_mut(player.get(&g.world.roster).mo)
-        .momx += move_0 * angle.cos();
-    g.world
-        .thinkers
-        .mobj_mut(player.get(&g.world.roster).mo)
-        .momy += move_0 * angle.sin();
+    g.world.thinkers[g.world.roster[player].mo].momx += move_0 * angle.cos();
+    g.world.thinkers[g.world.roster[player].mo].momy += move_0 * angle.sin();
 }
 pub fn calc_height(g: &mut Sim, player: PlayerRef) {
-    player.get_mut(&mut g.world.roster).bob =
-        (g.world.thinkers.mobj(player.get(&g.world.roster).mo).momx
-            * g.world.thinkers.mobj(player.get(&g.world.roster).mo).momx)
-            + (g.world.thinkers.mobj(player.get(&g.world.roster).mo).momy
-                * g.world.thinkers.mobj(player.get(&g.world.roster).mo).momy);
-    player.get_mut(&mut g.world.roster).bob >>= 2;
-    if player.get(&g.world.roster).bob > Fixed(MAXBOB) {
-        player.get_mut(&mut g.world.roster).bob = Fixed(MAXBOB);
+    g.world.roster[player].bob = (g.world.thinkers[g.world.roster[player].mo].momx
+        * g.world.thinkers[g.world.roster[player].mo].momx)
+        + (g.world.thinkers[g.world.roster[player].mo].momy
+            * g.world.thinkers[g.world.roster[player].mo].momy);
+    g.world.roster[player].bob >>= 2;
+    if g.world.roster[player].bob > Fixed(MAXBOB) {
+        g.world.roster[player].bob = Fixed(MAXBOB);
     }
-    if player
-        .get(&g.world.roster)
+    if g.world.roster[player]
         .cheats
         .intersects(CheatFlags::NOMOMENTUM)
         || !g.world.user.onground
     {
-        player.get_mut(&mut g.world.roster).viewz =
-            g.world.thinkers.mobj(player.get(&g.world.roster).mo).z + VIEWHEIGHT;
-        if player.get(&g.world.roster).viewz
-            > g.world
-                .thinkers
-                .mobj(player.get(&g.world.roster).mo)
-                .ceilingz
-                - 4 * FRACUNIT
+        g.world.roster[player].viewz = g.world.thinkers[g.world.roster[player].mo].z + VIEWHEIGHT;
+        if g.world.roster[player].viewz
+            > g.world.thinkers[g.world.roster[player].mo].ceilingz - 4 * FRACUNIT
         {
-            player.get_mut(&mut g.world.roster).viewz = g
-                .world
-                .thinkers
-                .mobj(player.get(&g.world.roster).mo)
-                .ceilingz
-                - 4 * FRACUNIT;
+            g.world.roster[player].viewz =
+                g.world.thinkers[g.world.roster[player].mo].ceilingz - 4 * FRACUNIT;
         }
-        player.get_mut(&mut g.world.roster).viewz =
-            g.world.thinkers.mobj(player.get(&g.world.roster).mo).z
-                + player.get(&g.world.roster).viewheight;
+        g.world.roster[player].viewz =
+            g.world.thinkers[g.world.roster[player].mo].z + g.world.roster[player].viewheight;
         return;
     }
     let angle: i32 = (FINEANGLES / 20 * g.world.thinkers.leveltime) & FINEMASK;
     let bob: Fixed =
-        (player.get(&g.world.roster).bob / Fixed(2).0) * crate::tables::FINESINE[angle as usize];
-    if player.get(&g.world.roster).playerstate == PlayerState::Live {
-        let delta = player.get(&g.world.roster).deltaviewheight;
-        player.get_mut(&mut g.world.roster).viewheight += delta;
-        if player.get(&g.world.roster).viewheight > VIEWHEIGHT {
-            player.get_mut(&mut g.world.roster).viewheight = VIEWHEIGHT;
-            player.get_mut(&mut g.world.roster).deltaviewheight = Fixed(0);
+        (g.world.roster[player].bob / Fixed(2).0) * crate::tables::FINESINE[angle as usize];
+    if g.world.roster[player].playerstate == PlayerState::Live {
+        let delta = g.world.roster[player].deltaviewheight;
+        g.world.roster[player].viewheight += delta;
+        if g.world.roster[player].viewheight > VIEWHEIGHT {
+            g.world.roster[player].viewheight = VIEWHEIGHT;
+            g.world.roster[player].deltaviewheight = Fixed(0);
         }
-        if player.get(&g.world.roster).viewheight < Fixed((VIEWHEIGHT / 2).0) {
-            player.get_mut(&mut g.world.roster).viewheight = Fixed((VIEWHEIGHT / 2).0);
-            if player.get(&g.world.roster).deltaviewheight <= Fixed(0) {
-                player.get_mut(&mut g.world.roster).deltaviewheight = Fixed(1);
+        if g.world.roster[player].viewheight < Fixed((VIEWHEIGHT / 2).0) {
+            g.world.roster[player].viewheight = Fixed((VIEWHEIGHT / 2).0);
+            if g.world.roster[player].deltaviewheight <= Fixed(0) {
+                g.world.roster[player].deltaviewheight = Fixed(1);
             }
         }
-        if player.get(&g.world.roster).deltaviewheight != Fixed(0) {
-            player.get_mut(&mut g.world.roster).deltaviewheight += FRACUNIT / 4;
-            if player.get(&g.world.roster).deltaviewheight == Fixed(0) {
-                player.get_mut(&mut g.world.roster).deltaviewheight = Fixed(1);
+        if g.world.roster[player].deltaviewheight != Fixed(0) {
+            g.world.roster[player].deltaviewheight += FRACUNIT / 4;
+            if g.world.roster[player].deltaviewheight == Fixed(0) {
+                g.world.roster[player].deltaviewheight = Fixed(1);
             }
         }
     }
-    player.get_mut(&mut g.world.roster).viewz =
-        g.world.thinkers.mobj(player.get(&g.world.roster).mo).z
-            + player.get(&g.world.roster).viewheight
-            + bob;
-    if player.get(&g.world.roster).viewz
-        > g.world
-            .thinkers
-            .mobj(player.get(&g.world.roster).mo)
-            .ceilingz
-            - 4 * FRACUNIT
+    g.world.roster[player].viewz =
+        g.world.thinkers[g.world.roster[player].mo].z + g.world.roster[player].viewheight + bob;
+    if g.world.roster[player].viewz
+        > g.world.thinkers[g.world.roster[player].mo].ceilingz - 4 * FRACUNIT
     {
-        player.get_mut(&mut g.world.roster).viewz = g
-            .world
-            .thinkers
-            .mobj(player.get(&g.world.roster).mo)
-            .ceilingz
-            - 4 * FRACUNIT;
+        g.world.roster[player].viewz =
+            g.world.thinkers[g.world.roster[player].mo].ceilingz - 4 * FRACUNIT;
     }
 }
 pub fn move_player(g: &mut Sim, player: PlayerRef) {
-    g.world
-        .thinkers
-        .mobj_mut(player.get(&g.world.roster).mo)
-        .angle = g
-        .world
-        .thinkers
-        .mobj(player.get(&g.world.roster).mo)
+    g.world.thinkers[g.world.roster[player].mo].angle = g.world.thinkers[g.world.roster[player].mo]
         .angle
         .wrapping_add(Angle(
-            ((player.get(&g.world.roster).cmd.angleturn as i32) << 16) as u32,
+            ((g.world.roster[player].cmd.angleturn as i32) << 16) as u32,
         ));
-    g.world.user.onground = g.world.thinkers.mobj(player.get(&g.world.roster).mo).z
-        <= g.world.thinkers.mobj(player.get(&g.world.roster).mo).floorz;
-    if player.get(&g.world.roster).cmd.forwardmove as i32 != 0 && g.world.user.onground {
+    g.world.user.onground = g.world.thinkers[g.world.roster[player].mo].z
+        <= g.world.thinkers[g.world.roster[player].mo].floorz;
+    if g.world.roster[player].cmd.forwardmove as i32 != 0 && g.world.user.onground {
         p_thrust(
             g,
             player,
-            g.world.thinkers.mobj(player.get(&g.world.roster).mo).angle,
-            Fixed((player.get(&g.world.roster).cmd.forwardmove) as i32) * 2048,
+            g.world.thinkers[g.world.roster[player].mo].angle,
+            Fixed((g.world.roster[player].cmd.forwardmove) as i32) * 2048,
         );
     }
-    if player.get(&g.world.roster).cmd.sidemove as i32 != 0 && g.world.user.onground {
+    if g.world.roster[player].cmd.sidemove as i32 != 0 && g.world.user.onground {
         p_thrust(
             g,
             player,
-            g.world
-                .thinkers
-                .mobj(player.get(&g.world.roster).mo)
+            g.world.thinkers[g.world.roster[player].mo]
                 .angle
                 .wrapping_sub(ANG90),
-            Fixed((player.get(&g.world.roster).cmd.sidemove) as i32) * 2048,
+            Fixed((g.world.roster[player].cmd.sidemove) as i32) * 2048,
         );
     }
-    if (player.get(&g.world.roster).cmd.forwardmove as i32 != 0
-        || player.get(&g.world.roster).cmd.sidemove as i32 != 0)
-        && g.world.thinkers.mobj(player.get(&g.world.roster).mo).state
-            == StateRef::from_index(S_PLAY)
+    if (g.world.roster[player].cmd.forwardmove as i32 != 0
+        || g.world.roster[player].cmd.sidemove as i32 != 0)
+        && g.world.thinkers[g.world.roster[player].mo].state == StateRef::from_index(S_PLAY)
     {
-        set_mobj_state(g, player.get(&g.world.roster).mo, S_PLAY_RUN1);
+        set_mobj_state(g, g.world.roster[player].mo, S_PLAY_RUN1);
     }
 }
 pub fn death_think(g: &mut Sim, player: PlayerRef) {
     move_psprites(g, player);
-    if player.get(&g.world.roster).viewheight > 6 * FRACUNIT {
-        player.get_mut(&mut g.world.roster).viewheight -= FRACUNIT;
+    if g.world.roster[player].viewheight > 6 * FRACUNIT {
+        g.world.roster[player].viewheight -= FRACUNIT;
     }
-    if player.get(&g.world.roster).viewheight < 6 * FRACUNIT {
-        player.get_mut(&mut g.world.roster).viewheight = 6 * FRACUNIT;
+    if g.world.roster[player].viewheight < 6 * FRACUNIT {
+        g.world.roster[player].viewheight = 6 * FRACUNIT;
     }
-    player.get_mut(&mut g.world.roster).deltaviewheight = Fixed(0);
-    g.world.user.onground = g.world.thinkers.mobj(player.get(&g.world.roster).mo).z
-        <= g.world.thinkers.mobj(player.get(&g.world.roster).mo).floorz;
+    g.world.roster[player].deltaviewheight = Fixed(0);
+    g.world.user.onground = g.world.thinkers[g.world.roster[player].mo].z
+        <= g.world.thinkers[g.world.roster[player].mo].floorz;
     calc_height(g, player);
-    if !!g.world.thinkers.alive(player.get(&g.world.roster).attacker)
-        && player.get(&g.world.roster).attacker.ptr(&g.world.thinkers)
-            != player.get(&g.world.roster).mo.ptr(&g.world.thinkers)
+    if !!g.world.thinkers.alive(g.world.roster[player].attacker)
+        && g.world.roster[player].attacker.ptr(&g.world.thinkers)
+            != g.world.roster[player].mo.ptr(&g.world.thinkers)
     {
         let angle: Angle = point_to_angle2(
-            g.world.thinkers.mobj(player.get(&g.world.roster).mo).x,
-            g.world.thinkers.mobj(player.get(&g.world.roster).mo).y,
-            g.world
-                .thinkers
-                .mobj(player.get(&g.world.roster).attacker)
-                .x,
-            g.world
-                .thinkers
-                .mobj(player.get(&g.world.roster).attacker)
-                .y,
+            g.world.thinkers[g.world.roster[player].mo].x,
+            g.world.thinkers[g.world.roster[player].mo].y,
+            g.world.thinkers[g.world.roster[player].attacker].x,
+            g.world.thinkers[g.world.roster[player].attacker].y,
         );
-        let delta: Angle =
-            angle.wrapping_sub(g.world.thinkers.mobj(player.get(&g.world.roster).mo).angle);
+        let delta: Angle = angle.wrapping_sub(g.world.thinkers[g.world.roster[player].mo].angle);
         if delta < ANG5 || delta > -ANG5 {
-            g.world
-                .thinkers
-                .mobj_mut(player.get(&g.world.roster).mo)
-                .angle = angle;
-            if player.get(&g.world.roster).damagecount != 0 {
-                player.get_mut(&mut g.world.roster).damagecount -= 1;
+            g.world.thinkers[g.world.roster[player].mo].angle = angle;
+            if g.world.roster[player].damagecount != 0 {
+                g.world.roster[player].damagecount -= 1;
             }
         } else if delta < ANG180 {
-            g.world
-                .thinkers
-                .mobj_mut(player.get(&g.world.roster).mo)
-                .angle = g
-                .world
-                .thinkers
-                .mobj(player.get(&g.world.roster).mo)
+            g.world.thinkers[g.world.roster[player].mo].angle = g.world.thinkers
+                [g.world.roster[player].mo]
                 .angle
                 .wrapping_add(ANG5);
         } else {
-            g.world
-                .thinkers
-                .mobj_mut(player.get(&g.world.roster).mo)
-                .angle = g
-                .world
-                .thinkers
-                .mobj(player.get(&g.world.roster).mo)
+            g.world.thinkers[g.world.roster[player].mo].angle = g.world.thinkers
+                [g.world.roster[player].mo]
                 .angle
                 .wrapping_sub(ANG5);
         }
-    } else if player.get(&g.world.roster).damagecount != 0 {
-        player.get_mut(&mut g.world.roster).damagecount -= 1;
+    } else if g.world.roster[player].damagecount != 0 {
+        g.world.roster[player].damagecount -= 1;
     }
-    if player.get(&g.world.roster).cmd.buttons & BT_USE != 0 {
-        player.get_mut(&mut g.world.roster).playerstate = PlayerState::Reborn;
+    if g.world.roster[player].cmd.buttons & BT_USE != 0 {
+        g.world.roster[player].playerstate = PlayerState::Reborn;
     }
 }
 pub fn player_think(g: &mut Sim, player: PlayerRef) {
-    if player
-        .get(&g.world.roster)
-        .cheats
-        .intersects(CheatFlags::NOCLIP)
-    {
-        g.world
-            .thinkers
-            .mobj_mut(player.get(&g.world.roster).mo)
-            .flags |= MobjFlags::NOCLIP;
+    if g.world.roster[player].cheats.intersects(CheatFlags::NOCLIP) {
+        g.world.thinkers[g.world.roster[player].mo].flags |= MobjFlags::NOCLIP;
     } else {
-        g.world
-            .thinkers
-            .mobj_mut(player.get(&g.world.roster).mo)
+        g.world.thinkers[g.world.roster[player].mo]
             .flags
             .remove(MobjFlags::NOCLIP);
     }
-    if g.world
-        .thinkers
-        .mobj(player.get(&g.world.roster).mo)
+    if g.world.thinkers[g.world.roster[player].mo]
         .flags
         .intersects(MobjFlags::JUSTATTACKED)
     {
-        player.get_mut(&mut g.world.roster).cmd.angleturn = 0_i16;
-        player.get_mut(&mut g.world.roster).cmd.forwardmove = (0xc800_i32 / 512) as i8;
-        player.get_mut(&mut g.world.roster).cmd.sidemove = 0_i8;
-        g.world
-            .thinkers
-            .mobj_mut(player.get(&g.world.roster).mo)
+        g.world.roster[player].cmd.angleturn = 0_i16;
+        g.world.roster[player].cmd.forwardmove = (0xc800_i32 / 512) as i8;
+        g.world.roster[player].cmd.sidemove = 0_i8;
+        g.world.thinkers[g.world.roster[player].mo]
             .flags
             .remove(MobjFlags::JUSTATTACKED);
     }
-    if player.get(&g.world.roster).playerstate == PlayerState::Dead {
+    if g.world.roster[player].playerstate == PlayerState::Dead {
         death_think(g, player);
         return;
     }
-    if g.world
-        .thinkers
-        .mobj(player.get(&g.world.roster).mo)
-        .reactiontime
-        != 0
-    {
-        g.world
-            .thinkers
-            .mobj_mut(player.get(&g.world.roster).mo)
-            .reactiontime -= 1;
+    if g.world.thinkers[g.world.roster[player].mo].reactiontime != 0 {
+        g.world.thinkers[g.world.roster[player].mo].reactiontime -= 1;
     } else {
         move_player(g, player);
     }
     calc_height(g, player);
-    if g.world
-        .thinkers
-        .mobj(player.get(&g.world.roster).mo)
-        .subsector
-        .get(&g.world.level)
-        .sector
-        .get(&g.world.level)
+    if g.world.level[g.world.level[g.world.thinkers[g.world.roster[player].mo].subsector].sector]
         .special
         != SectorSpecial::NONE
     {
         player_in_special_sector(g, player);
     }
-    if player.get(&g.world.roster).cmd.buttons & BT_SPECIAL != 0 {
-        player.get_mut(&mut g.world.roster).cmd.buttons = 0;
+    if g.world.roster[player].cmd.buttons & BT_SPECIAL != 0 {
+        g.world.roster[player].cmd.buttons = 0;
     }
-    if player.get(&g.world.roster).cmd.buttons & BT_CHANGE != 0 {
+    if g.world.roster[player].cmd.buttons & BT_CHANGE != 0 {
         let mut newweapon: WeaponType = weapon_for_number(
-            (player.get(&g.world.roster).cmd.buttons & BT_WEAPONMASK) >> BT_WEAPONSHIFT,
+            (g.world.roster[player].cmd.buttons & BT_WEAPONMASK) >> BT_WEAPONSHIFT,
         );
         if newweapon == WeaponType::Fist
-            && player.get(&g.world.roster).weaponowned[WeaponType::Chainsaw]
-            && !(player.get(&g.world.roster).readyweapon == WeaponType::Chainsaw
-                && player.get(&g.world.roster).powers[PowerType::Strength] != 0)
+            && g.world.roster[player].weaponowned[WeaponType::Chainsaw]
+            && !(g.world.roster[player].readyweapon == WeaponType::Chainsaw
+                && g.world.roster[player].powers[PowerType::Strength] != 0)
         {
             newweapon = WeaponType::Chainsaw;
         }
         if g.doomstat.gamemode == GameMode::Commercial
             && newweapon == WeaponType::Shotgun
-            && player.get(&g.world.roster).weaponowned[WeaponType::Supershotgun]
-            && player.get(&g.world.roster).readyweapon != WeaponType::Supershotgun
+            && g.world.roster[player].weaponowned[WeaponType::Supershotgun]
+            && g.world.roster[player].readyweapon != WeaponType::Supershotgun
         {
             newweapon = WeaponType::Supershotgun;
         }
-        if player.get(&g.world.roster).weaponowned[newweapon as usize]
-            && newweapon != player.get(&g.world.roster).readyweapon
+        if g.world.roster[player].weaponowned[newweapon as usize]
+            && newweapon != g.world.roster[player].readyweapon
             && (newweapon != WeaponType::Plasma && newweapon != WeaponType::Bfg
                 || g.doomstat.gamemode != GameMode::Shareware)
         {
-            player.get_mut(&mut g.world.roster).pendingweapon = newweapon;
+            g.world.roster[player].pendingweapon = newweapon;
         }
     }
-    if player.get(&g.world.roster).cmd.buttons & BT_USE != 0 {
-        if !player.get(&g.world.roster).usedown {
+    if g.world.roster[player].cmd.buttons & BT_USE != 0 {
+        if !g.world.roster[player].usedown {
             use_lines(g, player);
-            player.get_mut(&mut g.world.roster).usedown = true;
+            g.world.roster[player].usedown = true;
         }
     } else {
-        player.get_mut(&mut g.world.roster).usedown = false;
+        g.world.roster[player].usedown = false;
     }
     move_psprites(g, player);
-    if player.get(&g.world.roster).powers[PowerType::Strength] != 0 {
-        player.get_mut(&mut g.world.roster).powers[PowerType::Strength] += 1;
+    if g.world.roster[player].powers[PowerType::Strength] != 0 {
+        g.world.roster[player].powers[PowerType::Strength] += 1;
     }
-    if player.get(&g.world.roster).powers[PowerType::Invulnerability] != 0 {
-        player.get_mut(&mut g.world.roster).powers[PowerType::Invulnerability] -= 1;
+    if g.world.roster[player].powers[PowerType::Invulnerability] != 0 {
+        g.world.roster[player].powers[PowerType::Invulnerability] -= 1;
     }
-    if player.get(&g.world.roster).powers[PowerType::Invisibility] != 0 {
-        player.get_mut(&mut g.world.roster).powers[PowerType::Invisibility] -= 1;
-        if player.get(&g.world.roster).powers[PowerType::Invisibility] == 0 {
-            g.world
-                .thinkers
-                .mobj_mut(player.get(&g.world.roster).mo)
+    if g.world.roster[player].powers[PowerType::Invisibility] != 0 {
+        g.world.roster[player].powers[PowerType::Invisibility] -= 1;
+        if g.world.roster[player].powers[PowerType::Invisibility] == 0 {
+            g.world.thinkers[g.world.roster[player].mo]
                 .flags
                 .remove(MobjFlags::SHADOW);
         }
     }
-    if player.get(&g.world.roster).powers[PowerType::Infrared] != 0 {
-        player.get_mut(&mut g.world.roster).powers[PowerType::Infrared] -= 1;
+    if g.world.roster[player].powers[PowerType::Infrared] != 0 {
+        g.world.roster[player].powers[PowerType::Infrared] -= 1;
     }
-    if player.get(&g.world.roster).powers[PowerType::Ironfeet] != 0 {
-        player.get_mut(&mut g.world.roster).powers[PowerType::Ironfeet] -= 1;
+    if g.world.roster[player].powers[PowerType::Ironfeet] != 0 {
+        g.world.roster[player].powers[PowerType::Ironfeet] -= 1;
     }
-    if player.get(&g.world.roster).damagecount != 0 {
-        player.get_mut(&mut g.world.roster).damagecount -= 1;
+    if g.world.roster[player].damagecount != 0 {
+        g.world.roster[player].damagecount -= 1;
     }
-    if player.get(&g.world.roster).bonuscount != 0 {
-        player.get_mut(&mut g.world.roster).bonuscount -= 1;
+    if g.world.roster[player].bonuscount != 0 {
+        g.world.roster[player].bonuscount -= 1;
     }
-    if player.get(&g.world.roster).powers[PowerType::Invulnerability] != 0 {
-        if player.get(&g.world.roster).powers[PowerType::Invulnerability] > 4 * 32
-            || player.get(&g.world.roster).powers[PowerType::Invulnerability] & 8 != 0
+    if g.world.roster[player].powers[PowerType::Invulnerability] != 0 {
+        if g.world.roster[player].powers[PowerType::Invulnerability] > 4 * 32
+            || g.world.roster[player].powers[PowerType::Invulnerability] & 8 != 0
         {
-            player.get_mut(&mut g.world.roster).fixedcolormap = INVERSECOLORMAP;
+            g.world.roster[player].fixedcolormap = INVERSECOLORMAP;
         } else {
-            player.get_mut(&mut g.world.roster).fixedcolormap = 0;
+            g.world.roster[player].fixedcolormap = 0;
         }
-    } else if player.get(&g.world.roster).powers[PowerType::Infrared] != 0 {
-        if player.get(&g.world.roster).powers[PowerType::Infrared] > 4 * 32
-            || player.get(&g.world.roster).powers[PowerType::Infrared] & 8 != 0
+    } else if g.world.roster[player].powers[PowerType::Infrared] != 0 {
+        if g.world.roster[player].powers[PowerType::Infrared] > 4 * 32
+            || g.world.roster[player].powers[PowerType::Infrared] & 8 != 0
         {
-            player.get_mut(&mut g.world.roster).fixedcolormap = 1;
+            g.world.roster[player].fixedcolormap = 1;
         } else {
-            player.get_mut(&mut g.world.roster).fixedcolormap = 0;
+            g.world.roster[player].fixedcolormap = 0;
         }
     } else {
-        player.get_mut(&mut g.world.roster).fixedcolormap = 0;
+        g.world.roster[player].fixedcolormap = 0;
     };
 }
 

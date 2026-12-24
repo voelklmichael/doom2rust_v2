@@ -91,7 +91,7 @@ pub fn get_side(
     side: usize,
 ) -> SideRef {
     let line = sector.line(level, line);
-    SideRef(line.get(level).side(side))
+    SideRef(level[line].side(side))
 }
 pub fn get_sector(
     level: &crate::p_setup::Level,
@@ -100,39 +100,39 @@ pub fn get_sector(
     side: usize,
 ) -> SectorRef {
     let side = get_side(level, sector, line, side);
-    side.get(level).sector
+    level[side].sector
 }
 pub fn two_sided(level: &crate::p_setup::Level, sector: SectorRef, line: usize) -> bool {
     let line = sector.line(level, line);
-    line.get(level).flags.intersects(LineFlags::TWOSIDED)
+    level[line].flags.intersects(LineFlags::TWOSIDED)
 }
 pub fn get_next_sector(level: &crate::p_setup::Level, line: LineRef, sec: SectorRef) -> SectorRef {
-    if !line.get(level).flags.intersects(LineFlags::TWOSIDED) {
+    if !level[line].flags.intersects(LineFlags::TWOSIDED) {
         return SectorRef::NONE;
     }
-    if line.get(level).frontsector == sec {
-        return line.get(level).backsector;
+    if level[line].frontsector == sec {
+        return level[line].backsector;
     }
-    line.get(level).frontsector
+    level[line].frontsector
 }
 pub fn find_lowest_floor_surrounding(level: &crate::p_setup::Level, sec: SectorRef) -> Fixed {
-    let mut floor: Fixed = sec.get(level).floorheight;
-    for i in 0..sec.get(level).linecount {
+    let mut floor: Fixed = level[sec].floorheight;
+    for i in 0..level[sec].linecount {
         let check: LineRef = sec.line(level, i);
         let other: SectorRef = get_next_sector(level, check, sec);
-        if !other.is_none() && other.get(level).floorheight < floor {
-            floor = other.get(level).floorheight;
+        if !other.is_none() && level[other].floorheight < floor {
+            floor = level[other].floorheight;
         }
     }
     floor
 }
 pub fn find_highest_floor_surrounding(level: &crate::p_setup::Level, sec: SectorRef) -> Fixed {
     let mut floor: Fixed = -Fixed(500) * FRACUNIT.0;
-    for i in 0..sec.get(level).linecount {
+    for i in 0..level[sec].linecount {
         let check: LineRef = sec.line(level, i);
         let other: SectorRef = get_next_sector(level, check, sec);
-        if !other.is_none() && other.get(level).floorheight > floor {
-            floor = other.get(level).floorheight;
+        if !other.is_none() && level[other].floorheight > floor {
+            floor = level[other].floorheight;
         }
     }
     floor
@@ -146,16 +146,16 @@ pub fn find_next_highest_floor(
     let mut heightlist: [Fixed; 22] = [Fixed(0); 22];
     let mut i: usize = 0;
     let mut h: i32 = 0;
-    while i < sec.get(level).linecount {
+    while i < level[sec].linecount {
         let check: LineRef = sec.line(level, i);
         let other: SectorRef = get_next_sector(level, check, sec);
-        if !other.is_none() && other.get(level).floorheight > height {
+        if !other.is_none() && level[other].floorheight > height {
             if h == MAX_ADJOINING_SECTORS + 1 {
-                height = other.get(level).floorheight;
+                height = level[other].floorheight;
             } else if h == MAX_ADJOINING_SECTORS + 2 {
                 panic!("Sector with more than 22 adjoining sectors. Vanilla will crash here");
             }
-            heightlist[h as usize] = other.get(level).floorheight;
+            heightlist[h as usize] = level[other].floorheight;
             h += 1;
         }
         i += 1;
@@ -173,22 +173,22 @@ pub fn find_next_highest_floor(
 }
 pub fn find_lowest_ceiling_surrounding(level: &crate::p_setup::Level, sec: SectorRef) -> Fixed {
     let mut height: Fixed = Fixed(INT_MAX);
-    for i in 0..sec.get(level).linecount {
+    for i in 0..level[sec].linecount {
         let check: LineRef = sec.line(level, i);
         let other: SectorRef = get_next_sector(level, check, sec);
-        if !other.is_none() && other.get(level).ceilingheight < height {
-            height = other.get(level).ceilingheight;
+        if !other.is_none() && level[other].ceilingheight < height {
+            height = level[other].ceilingheight;
         }
     }
     height
 }
 pub fn find_highest_ceiling_surrounding(level: &crate::p_setup::Level, sec: SectorRef) -> Fixed {
     let mut height: Fixed = Fixed(0);
-    for i in 0..sec.get(level).linecount {
+    for i in 0..level[sec].linecount {
         let check: LineRef = sec.line(level, i);
         let other: SectorRef = get_next_sector(level, check, sec);
-        if !other.is_none() && other.get(level).ceilingheight > height {
-            height = other.get(level).ceilingheight;
+        if !other.is_none() && level[other].ceilingheight > height {
+            height = level[other].ceilingheight;
         }
     }
     height
@@ -199,7 +199,7 @@ pub fn find_sector_from_line_tag(
     line: LineRef,
     after: Option<SectorRef>,
 ) -> Option<SectorRef> {
-    let tag = line.get(&g.world.level).tag;
+    let tag = g.world.level[line].tag;
     let start = after.map_or(0, |sector| sector.0 + 1);
     (start..g.world.level.numsectors)
         .find(|&i| g.world.level.sectors[i].tag == tag)
@@ -211,18 +211,18 @@ pub fn find_min_surrounding_light(
     max: i32,
 ) -> i32 {
     let mut min: i32 = max;
-    for i in 0..sector.get(level).linecount {
+    for i in 0..level[sector].linecount {
         let line: LineRef = sector.line(level, i);
         let check: SectorRef = get_next_sector(level, line, sector);
-        if !check.is_none() && check.get(level).lightlevel < min {
-            min = check.get(level).lightlevel;
+        if !check.is_none() && level[check].lightlevel < min {
+            min = level[check].lightlevel;
         }
     }
     min
 }
 /// Projectiles trigger nothing and other monsters only teleports, lifts and doors.
 fn may_cross(thinkers: &crate::p_tick::Thinkers, special: LineSpecial, thing: MobjRef) -> bool {
-    let mobj = thinkers.mobj(thing);
+    let mobj = &thinkers[thing];
     if !mobj.player.is_none() {
         return true;
     }
@@ -364,7 +364,7 @@ fn cross_once(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing
             return false;
         }
         LineSpecial::W1_MONSTER_TELEPORT => {
-            let monster = g.world.thinkers.mobj(thing).player.is_none();
+            let monster = g.world.thinkers[thing].player.is_none();
             if monster {
                 ev_teleport(g, line, side, thing);
             }
@@ -472,7 +472,7 @@ fn cross_repeatable(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32,
             ev_do_plat(g, line, PlatAction::BlazeDwus, 0);
         }
         LineSpecial::WR_MONSTER_TELEPORT => {
-            if g.world.thinkers.mobj(thing).player.is_none() {
+            if g.world.thinkers[thing].player.is_none() {
                 ev_teleport(g, line, side, thing);
             }
         }
@@ -488,24 +488,24 @@ fn cross_repeatable(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32,
 
 pub fn cross_special_line(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) {
     let line: LineRef = LineRef(linenum as usize);
-    let special = line.get(&g.world.level).special;
+    let special = g.world.level[line].special;
     if !may_cross(&g.world.thinkers, special, thing) {
         return;
     }
     if cross_once(g, line, special, side, thing) {
-        line.get_mut(&mut g.world.level).special = LineSpecial::NONE;
+        g.world.level[line].special = LineSpecial::NONE;
     } else {
         cross_repeatable(g, line, special, side, thing);
     }
 }
 pub fn shoot_special_line(g: &mut Sim, thing: MobjRef, line: LineRef) {
     // monsters can only shoot doors open
-    if g.world.thinkers.mobj(thing).player.is_none()
-        && line.get(&g.world.level).special != LineSpecial::GR_DOOR_OPEN
+    if g.world.thinkers[thing].player.is_none()
+        && g.world.level[line].special != LineSpecial::GR_DOOR_OPEN
     {
         return;
     }
-    match line.get(&g.world.level).special {
+    match g.world.level[line].special {
         LineSpecial::G1_FLOOR_RAISE => {
             ev_do_floor(g, line, FloorKind::RaiseFloor);
             change_switch_texture(g, line, false);
@@ -522,26 +522,19 @@ pub fn shoot_special_line(g: &mut Sim, thing: MobjRef, line: LineRef) {
     };
 }
 pub fn player_in_special_sector(g: &mut Sim, player: PlayerRef) {
-    let sector: SectorRef = g
-        .world
-        .thinkers
-        .mobj(player.get(&g.world.roster).mo)
-        .subsector
-        .get(&g.world.level)
-        .sector;
-    if g.world.thinkers.mobj(player.get(&g.world.roster).mo).z
-        != sector.get(&g.world.level).floorheight
-    {
+    let sector: SectorRef =
+        g.world.level[g.world.thinkers[g.world.roster[player].mo].subsector].sector;
+    if g.world.thinkers[g.world.roster[player].mo].z != g.world.level[sector].floorheight {
         return;
     }
-    match sector.get(&g.world.level).special {
+    match g.world.level[sector].special {
         SectorSpecial::DAMAGE_10 => {
-            if player.get(&g.world.roster).powers[PowerType::Ironfeet] == 0
+            if g.world.roster[player].powers[PowerType::Ironfeet] == 0
                 && g.world.thinkers.leveltime & 0x1f_i32 == 0
             {
                 damage_mobj(
                     g,
-                    player.get(&g.world.roster).mo,
+                    g.world.roster[player].mo,
                     MobjRef::NONE,
                     MobjRef::NONE,
                     10,
@@ -549,12 +542,12 @@ pub fn player_in_special_sector(g: &mut Sim, player: PlayerRef) {
             }
         }
         SectorSpecial::DAMAGE_5 => {
-            if player.get(&g.world.roster).powers[PowerType::Ironfeet] == 0
+            if g.world.roster[player].powers[PowerType::Ironfeet] == 0
                 && g.world.thinkers.leveltime & 0x1f_i32 == 0
             {
                 damage_mobj(
                     g,
-                    player.get(&g.world.roster).mo,
+                    g.world.roster[player].mo,
                     MobjRef::NONE,
                     MobjRef::NONE,
                     5,
@@ -562,12 +555,12 @@ pub fn player_in_special_sector(g: &mut Sim, player: PlayerRef) {
             }
         }
         SectorSpecial::DAMAGE_20 | SectorSpecial::STROBE_FAST_DAMAGE_20 => {
-            if (player.get(&g.world.roster).powers[PowerType::Ironfeet] == 0 || p_random(g) < 5)
+            if (g.world.roster[player].powers[PowerType::Ironfeet] == 0 || p_random(g) < 5)
                 && g.world.thinkers.leveltime & 0x1f_i32 == 0
             {
                 damage_mobj(
                     g,
-                    player.get(&g.world.roster).mo,
+                    g.world.roster[player].mo,
                     MobjRef::NONE,
                     MobjRef::NONE,
                     20,
@@ -575,31 +568,28 @@ pub fn player_in_special_sector(g: &mut Sim, player: PlayerRef) {
             }
         }
         SectorSpecial::SECRET => {
-            player.get_mut(&mut g.world.roster).secretcount += 1;
-            sector.get_mut(&mut g.world.level).special = SectorSpecial::NONE;
+            g.world.roster[player].secretcount += 1;
+            g.world.level[sector].special = SectorSpecial::NONE;
         }
         SectorSpecial::DAMAGE_20_AND_EXIT => {
-            player
-                .get_mut(&mut g.world.roster)
-                .cheats
-                .remove(CheatFlags::GODMODE);
+            g.world.roster[player].cheats.remove(CheatFlags::GODMODE);
             if g.world.thinkers.leveltime & 0x1f_i32 == 0 {
                 damage_mobj(
                     g,
-                    player.get(&g.world.roster).mo,
+                    g.world.roster[player].mo,
                     MobjRef::NONE,
                     MobjRef::NONE,
                     20,
                 );
             }
-            if player.get(&g.world.roster).health <= 10 {
+            if g.world.roster[player].health <= 10 {
                 exit_level(g.requests);
             }
         }
         _ => {
             panic!(
                 "P_PlayerInSpecialSector: unknown special {:?}",
-                sector.get(&g.world.level).special
+                g.world.level[sector].special
             );
         }
     };
@@ -625,9 +615,9 @@ pub fn update_specials(g: &mut Sim) {
     }
     for i in 0..g.world.specials.numlinespecials as i32 {
         let line: LineRef = g.world.specials.linespeciallist[i as usize];
-        if line.get(&g.world.level).special == LineSpecial::SCROLL_LEFT {
+        if g.world.level[line].special == LineSpecial::SCROLL_LEFT {
             {
-                let side = line.get(&g.world.level).side(0);
+                let side = g.world.level[line].side(0);
                 g.world.level.sides[side].textureoffset += FRACUNIT;
             }
         }
@@ -638,26 +628,17 @@ pub fn update_specials(g: &mut Sim) {
             if g.world.switches.buttonlist[i].btimer == 0 {
                 match g.world.switches.buttonlist[i].where_0 {
                     crate::types::Bwhere::Upper => {
-                        let side = g.world.switches.buttonlist[i]
-                            .line
-                            .get(&g.world.level)
-                            .side(0);
+                        let side = g.world.level[g.world.switches.buttonlist[i].line].side(0);
                         g.world.level.sides[side].toptexture =
                             g.world.switches.buttonlist[i].btexture;
                     }
                     crate::types::Bwhere::Middle => {
-                        let side = g.world.switches.buttonlist[i]
-                            .line
-                            .get(&g.world.level)
-                            .side(0);
+                        let side = g.world.level[g.world.switches.buttonlist[i].line].side(0);
                         g.world.level.sides[side].midtexture =
                             g.world.switches.buttonlist[i].btexture;
                     }
                     crate::types::Bwhere::Lower => {
-                        let side = g.world.switches.buttonlist[i]
-                            .line
-                            .get(&g.world.level)
-                            .side(0);
+                        let side = g.world.level[g.world.switches.buttonlist[i].line].side(0);
                         g.world.level.sides[side].bottomtexture =
                             g.world.switches.buttonlist[i].btexture;
                     }
@@ -692,7 +673,7 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
             break;
         };
         let s1: SectorRef = found;
-        if !s1.get(&g.world.level).specialdata.is_none() {
+        if !g.world.level[s1].specialdata.is_none() {
             continue;
         }
         rtn = true;
@@ -702,8 +683,8 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
             break;
         } else {
             let mut i: usize = 0;
-            while i < s2.get(&g.world.level).linecount {
-                let s3: SectorRef = s2.line(&g.world.level, i).get(&g.world.level).backsector;
+            while i < g.world.level[s2].linecount {
+                let s3: SectorRef = g.world.level[s2.line(&g.world.level, i)].backsector;
                 if s3 == s1 {
                     i += 1;
                 } else {
@@ -713,11 +694,11 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
                         host_eprintln!(g, "EV_DoDonut: WARNING: emulating buffer overrun due to NULL back sector. Unexpected behavior may occur in Vanilla Doom.");
                         (s3_floorheight, s3_floorpic) = donut_overrun(&mut g.world.specials);
                     } else {
-                        s3_floorheight = s3.get(&g.world.level).floorheight;
-                        s3_floorpic = s3.get(&g.world.level).floorpic;
+                        s3_floorheight = g.world.level[s3].floorheight;
+                        s3_floorpic = g.world.level[s3].floorpic;
                     }
                     let mut floor: SpecialRef = add_special::<FloorMover>(g);
-                    s2.get_mut(&mut g.world.level).specialdata = floor;
+                    g.world.level[s2].specialdata = floor;
                     g.world.thinkers.floor_mut(floor).type_0 = FloorKind::DonutRaise;
                     g.world.thinkers.floor_mut(floor).crush = false;
                     g.world.thinkers.floor_mut(floor).direction = Direction::Up;
@@ -727,7 +708,7 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
                     g.world.thinkers.floor_mut(floor).newspecial = SectorSpecial::NONE;
                     g.world.thinkers.floor_mut(floor).floordestheight = s3_floorheight;
                     floor = add_special::<FloorMover>(g);
-                    s1.get_mut(&mut g.world.level).specialdata = floor;
+                    g.world.level[s1].specialdata = floor;
                     g.world.thinkers.floor_mut(floor).type_0 = FloorKind::LowerFloor;
                     g.world.thinkers.floor_mut(floor).crush = false;
                     g.world.thinkers.floor_mut(floor).direction = Direction::Down;
@@ -751,8 +732,8 @@ pub fn spawn_specials(g: &mut Sim) {
     let mut sector: SectorRef = SectorRef(0);
     let mut i: usize = 0;
     while i < g.world.level.numsectors {
-        if sector.get(&g.world.level).special != SectorSpecial::NONE {
-            match sector.get(&g.world.level).special {
+        if g.world.level[sector].special != SectorSpecial::NONE {
+            match g.world.level[sector].special {
                 SectorSpecial::LIGHT_BLINK_RANDOM => {
                     spawn_light_flash(g, sector);
                 }
@@ -764,8 +745,7 @@ pub fn spawn_specials(g: &mut Sim) {
                 }
                 SectorSpecial::STROBE_FAST_DAMAGE_20 => {
                     spawn_strobe_flash(g, sector, FASTDARK, 0);
-                    sector.get_mut(&mut g.world.level).special =
-                        SectorSpecial::STROBE_FAST_DAMAGE_20;
+                    g.world.level[sector].special = SectorSpecial::STROBE_FAST_DAMAGE_20;
                 }
                 SectorSpecial::GLOW => {
                     spawn_glowing_light(g, sector);

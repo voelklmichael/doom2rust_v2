@@ -558,7 +558,7 @@ pub fn g_ticker(g: &mut GameState) {
                 }
                 if !!g.world.thinkers.alive(g.world.roster.players[i].mo) {
                     g.g_game.consistancy[i][buf] =
-                        g.world.thinkers.mobj(g.world.roster.players[i].mo).x.0 as Byte;
+                        g.world.thinkers[g.world.roster.players[i].mo].x.0 as Byte;
                 } else {
                     g.g_game.consistancy[i][buf] = g.m_random.rndindex as Byte;
                 }
@@ -625,7 +625,7 @@ pub fn player_finish_level(
     let p = &mut roster.players[player];
     p.powers.fill(0);
     p.cards.fill(false);
-    thinkers.mobj_mut(p.mo).flags.remove(MobjFlags::SHADOW);
+    thinkers[p.mo].flags.remove(MobjFlags::SHADOW);
     p.extralight = 0;
     p.fixedcolormap = 0;
     p.damagecount = 0;
@@ -655,9 +655,8 @@ pub fn player_reborn(roster: &mut crate::roster::RosterState, player: usize) {
 pub fn check_spot(g: &mut GameState, playernum: usize, mthing: Mapthing) -> bool {
     if !g.world.thinkers.alive(g.world.roster.players[playernum].mo) {
         for i in 0..playernum {
-            if g.world.thinkers.mobj(g.world.roster.players[i].mo).x == Fixed::from_map(mthing.x)
-                && g.world.thinkers.mobj(g.world.roster.players[i].mo).y
-                    == Fixed::from_map(mthing.y)
+            if g.world.thinkers[g.world.roster.players[i].mo].x == Fixed::from_map(mthing.x)
+                && g.world.thinkers[g.world.roster.players[i].mo].y == Fixed::from_map(mthing.y)
             {
                 return false;
             }
@@ -712,11 +711,7 @@ pub fn check_spot(g: &mut GameState, playernum: usize, mthing: Mapthing) -> bool
             );
         }
     }
-    let floorheight = ss
-        .get(&g.world.level)
-        .sector
-        .get(&g.world.level)
-        .floorheight;
+    let floorheight = g.world.level[g.world.level[ss].sector].floorheight;
     let mo: MobjRef = spawn_mobj(
         &mut g.sim(),
         x + 20 * xa,
@@ -752,10 +747,7 @@ pub fn do_reborn(g: &mut GameState, playernum: usize) {
     if !g.rules.netgame {
         g.requests.gameaction = GameAction::Loadlevel;
     } else {
-        g.world
-            .thinkers
-            .mobj_mut(g.world.roster.players[playernum].mo)
-            .player = PlayerRef::NONE;
+        g.world.thinkers[g.world.roster.players[playernum].mo].player = PlayerRef::NONE;
         if g.rules.deathmatch != 0 {
             death_match_spawn_player(g, playernum);
             return;
@@ -1377,12 +1369,15 @@ impl FlowState {
 }
 
 crate::arr_ref!(PlayerRef, Player, RosterState, players, usize);
-impl PlayerRef {
-    pub fn get(self, s: &RosterState) -> &Player {
-        &s.players[self.index()]
+impl core::ops::Index<PlayerRef> for RosterState {
+    type Output = Player;
+    fn index(&self, r: PlayerRef) -> &Player {
+        &self.players[r.index()]
     }
-    pub fn get_mut(self, s: &mut RosterState) -> &mut Player {
-        &mut s.players[self.index()]
+}
+impl core::ops::IndexMut<PlayerRef> for RosterState {
+    fn index_mut(&mut self, r: PlayerRef) -> &mut Player {
+        &mut self.players[r.index()]
     }
 }
 

@@ -25,45 +25,45 @@ pub fn think_move_plane(
     match plane {
         Plane::Floor => match direction {
             Direction::Down => {
-                if sector.get(&g.world.level).floorheight - speed < dest {
-                    lastpos = sector.get(&g.world.level).floorheight;
-                    sector.get_mut(&mut g.world.level).floorheight = dest;
+                if g.world.level[sector].floorheight - speed < dest {
+                    lastpos = g.world.level[sector].floorheight;
+                    g.world.level[sector].floorheight = dest;
                     flag = p_change_sector(g, sector, crush);
                     if flag {
-                        sector.get_mut(&mut g.world.level).floorheight = lastpos;
+                        g.world.level[sector].floorheight = lastpos;
                         p_change_sector(g, sector, crush);
                     }
                     return ResultKind::Pastdest;
                 } else {
-                    lastpos = sector.get(&g.world.level).floorheight;
-                    sector.get_mut(&mut g.world.level).floorheight -= speed;
+                    lastpos = g.world.level[sector].floorheight;
+                    g.world.level[sector].floorheight -= speed;
                     flag = p_change_sector(g, sector, crush);
                     if flag {
-                        sector.get_mut(&mut g.world.level).floorheight = lastpos;
+                        g.world.level[sector].floorheight = lastpos;
                         p_change_sector(g, sector, crush);
                         return ResultKind::Crushed;
                     }
                 }
             }
             Direction::Up => {
-                if sector.get(&g.world.level).floorheight + speed > dest {
-                    lastpos = sector.get(&g.world.level).floorheight;
-                    sector.get_mut(&mut g.world.level).floorheight = dest;
+                if g.world.level[sector].floorheight + speed > dest {
+                    lastpos = g.world.level[sector].floorheight;
+                    g.world.level[sector].floorheight = dest;
                     flag = p_change_sector(g, sector, crush);
                     if flag {
-                        sector.get_mut(&mut g.world.level).floorheight = lastpos;
+                        g.world.level[sector].floorheight = lastpos;
                         p_change_sector(g, sector, crush);
                     }
                     return ResultKind::Pastdest;
                 } else {
-                    lastpos = sector.get(&g.world.level).floorheight;
-                    sector.get_mut(&mut g.world.level).floorheight += speed;
+                    lastpos = g.world.level[sector].floorheight;
+                    g.world.level[sector].floorheight += speed;
                     flag = p_change_sector(g, sector, crush);
                     if flag {
                         if crush {
                             return ResultKind::Crushed;
                         }
-                        sector.get_mut(&mut g.world.level).floorheight = lastpos;
+                        g.world.level[sector].floorheight = lastpos;
                         p_change_sector(g, sector, crush);
                         return ResultKind::Crushed;
                     }
@@ -73,41 +73,41 @@ pub fn think_move_plane(
         },
         Plane::Ceiling => match direction {
             Direction::Down => {
-                if sector.get(&g.world.level).ceilingheight - speed < dest {
-                    lastpos = sector.get(&g.world.level).ceilingheight;
-                    sector.get_mut(&mut g.world.level).ceilingheight = dest;
+                if g.world.level[sector].ceilingheight - speed < dest {
+                    lastpos = g.world.level[sector].ceilingheight;
+                    g.world.level[sector].ceilingheight = dest;
                     flag = p_change_sector(g, sector, crush);
                     if flag {
-                        sector.get_mut(&mut g.world.level).ceilingheight = lastpos;
+                        g.world.level[sector].ceilingheight = lastpos;
                         p_change_sector(g, sector, crush);
                     }
                     return ResultKind::Pastdest;
                 } else {
-                    lastpos = sector.get(&g.world.level).ceilingheight;
-                    sector.get_mut(&mut g.world.level).ceilingheight -= speed;
+                    lastpos = g.world.level[sector].ceilingheight;
+                    g.world.level[sector].ceilingheight -= speed;
                     flag = p_change_sector(g, sector, crush);
                     if flag {
                         if crush {
                             return ResultKind::Crushed;
                         }
-                        sector.get_mut(&mut g.world.level).ceilingheight = lastpos;
+                        g.world.level[sector].ceilingheight = lastpos;
                         p_change_sector(g, sector, crush);
                         return ResultKind::Crushed;
                     }
                 }
             }
             Direction::Up => {
-                if sector.get(&g.world.level).ceilingheight + speed > dest {
-                    lastpos = sector.get(&g.world.level).ceilingheight;
-                    sector.get_mut(&mut g.world.level).ceilingheight = dest;
+                if g.world.level[sector].ceilingheight + speed > dest {
+                    lastpos = g.world.level[sector].ceilingheight;
+                    g.world.level[sector].ceilingheight = dest;
                     flag = p_change_sector(g, sector, crush);
                     if flag {
-                        sector.get_mut(&mut g.world.level).ceilingheight = lastpos;
+                        g.world.level[sector].ceilingheight = lastpos;
                         p_change_sector(g, sector, crush);
                     }
                     return ResultKind::Pastdest;
                 } else {
-                    sector.get_mut(&mut g.world.level).ceilingheight += speed;
+                    g.world.level[sector].ceilingheight += speed;
                     p_change_sector(g, sector, crush);
                 }
             }
@@ -134,27 +134,21 @@ pub fn think_move_floor(g: &mut Sim, floor: SpecialRef) {
         );
     }
     if res == ResultKind::Pastdest {
-        (g.world.thinkers.floor(floor).sector)
-            .get_mut(&mut g.world.level)
-            .specialdata = SpecialRef::NONE;
+        g.world.level[g.world.thinkers.floor(floor).sector].specialdata = SpecialRef::NONE;
         if g.world.thinkers.floor(floor).direction == Direction::Up {
             if g.world.thinkers.floor(floor).type_0 == FloorKind::DonutRaise {
-                (g.world.thinkers.floor(floor).sector)
-                    .get_mut(&mut g.world.level)
-                    .special = g.world.thinkers.floor(floor).newspecial;
-                (g.world.thinkers.floor(floor).sector)
-                    .get_mut(&mut g.world.level)
-                    .floorpic = g.world.thinkers.floor(floor).texture;
+                g.world.level[g.world.thinkers.floor(floor).sector].special =
+                    g.world.thinkers.floor(floor).newspecial;
+                g.world.level[g.world.thinkers.floor(floor).sector].floorpic =
+                    g.world.thinkers.floor(floor).texture;
             }
         } else if g.world.thinkers.floor(floor).direction == Direction::Down
             && g.world.thinkers.floor(floor).type_0 == FloorKind::LowerAndChange
         {
-            (g.world.thinkers.floor(floor).sector)
-                .get_mut(&mut g.world.level)
-                .special = g.world.thinkers.floor(floor).newspecial;
-            (g.world.thinkers.floor(floor).sector)
-                .get_mut(&mut g.world.level)
-                .floorpic = g.world.thinkers.floor(floor).texture;
+            g.world.level[g.world.thinkers.floor(floor).sector].special =
+                g.world.thinkers.floor(floor).newspecial;
+            g.world.level[g.world.thinkers.floor(floor).sector].floorpic =
+                g.world.thinkers.floor(floor).texture;
         }
         remove_special(g, floor);
         s_start_sound(
@@ -171,15 +165,15 @@ fn shortest_lower_texture(
     sec: SectorRef,
 ) -> Fixed {
     let mut minsize: i32 = INT_MAX;
-    for i in 0..sec.get(level).linecount {
+    for i in 0..level[sec].linecount {
         if two_sided(level, sec, i) {
             let mut side: SideRef = get_side(level, sec, i, 0);
-            if assets.textureheight[side.get(level).bottomtexture] < Fixed(minsize) {
-                minsize = assets.textureheight[side.get(level).bottomtexture].0;
+            if assets.textureheight[level[side].bottomtexture] < Fixed(minsize) {
+                minsize = assets.textureheight[level[side].bottomtexture].0;
             }
             side = get_side(level, sec, i, 1);
-            if assets.textureheight[side.get(level).bottomtexture] < Fixed(minsize) {
-                minsize = assets.textureheight[side.get(level).bottomtexture].0;
+            if assets.textureheight[level[side].bottomtexture] < Fixed(minsize) {
+                minsize = assets.textureheight[level[side].bottomtexture].0;
             }
         }
     }
@@ -193,7 +187,7 @@ fn floor_destination(
     sec: SectorRef,
     floortype: FloorKind,
 ) -> Fixed {
-    let height = sec.get(level).floorheight;
+    let height = level[sec].floorheight;
     match floortype {
         FloorKind::LowerFloor => find_highest_floor_surrounding(level, sec),
         FloorKind::LowerFloorToLowest | FloorKind::LowerAndChange => {
@@ -208,8 +202,7 @@ fn floor_destination(
             }
         }
         FloorKind::RaiseFloor | FloorKind::RaiseFloorCrush => {
-            let lowest =
-                find_lowest_ceiling_surrounding(level, sec).min(sec.get(level).ceilingheight);
+            let lowest = find_lowest_ceiling_surrounding(level, sec).min(level[sec].ceilingheight);
             if floortype == FloorKind::RaiseFloorCrush {
                 lowest - 8 * FRACUNIT
             } else {
@@ -235,19 +228,19 @@ fn take_neighbour_model(
     floor: SpecialRef,
 ) {
     let mover = thinkers.floor_mut(floor);
-    mover.texture = found.get(level).floorpic;
+    mover.texture = level[found].floorpic;
     let height = mover.floordestheight;
-    for i in 0..found.get(level).linecount {
+    for i in 0..level[found].linecount {
         if !two_sided(level, found, i) {
             continue;
         }
         // the side of the line that faces away from this sector
-        let away = if get_side(level, found, i, 0).get(level).sector == found {
+        let away = if level[get_side(level, found, i, 0)].sector == found {
             1
         } else {
             0
         };
-        let model = get_sector(level, found, i, away).get(level);
+        let model = &level[get_sector(level, found, i, away)];
         if model.floorheight == height {
             let (floorpic, special) = (model.floorpic, model.special);
             let mover = thinkers.floor_mut(floor);
@@ -266,12 +259,12 @@ pub fn ev_do_floor(g: &mut Sim, line: LineRef, floortype: FloorKind) -> bool {
         let Some(sec) = secnum else {
             break;
         };
-        if !sec.get(&g.world.level).specialdata.is_none() {
+        if !g.world.level[sec].specialdata.is_none() {
             continue;
         }
         rtn = true;
         let floor: SpecialRef = add_special::<FloorMover>(g);
-        sec.get_mut(&mut g.world.level).specialdata = floor;
+        g.world.level[sec].specialdata = floor;
 
         let direction = match floortype {
             FloorKind::LowerFloor
@@ -294,9 +287,9 @@ pub fn ev_do_floor(g: &mut Sim, line: LineRef, floortype: FloorKind) -> bool {
         mover.floordestheight = destination;
 
         if floortype == FloorKind::RaiseFloor24andChange {
-            let front = line.get(&g.world.level).frontsector.get(&g.world.level);
+            let front = &g.world.level[g.world.level[line].frontsector];
             let (floorpic, special) = (front.floorpic, front.special);
-            let sector = sec.get_mut(&mut g.world.level);
+            let sector = &mut g.world.level[sec];
             sector.floorpic = floorpic;
             sector.special = special;
         } else if floortype == FloorKind::LowerAndChange {
@@ -316,12 +309,12 @@ pub fn ev_build_stairs(g: &mut Sim, line: LineRef, type_0: Stair) -> bool {
             break;
         };
         let mut sec: SectorRef = found;
-        if !sec.get(&g.world.level).specialdata.is_none() {
+        if !g.world.level[sec].specialdata.is_none() {
             continue;
         }
         rtn = true;
         let mut floor: SpecialRef = add_special::<FloorMover>(g);
-        sec.get_mut(&mut g.world.level).specialdata = floor;
+        g.world.level[sec].specialdata = floor;
         g.world.thinkers.floor_mut(floor).direction = Direction::Up;
         g.world.thinkers.floor_mut(floor).sector = sec;
         match type_0 {
@@ -335,32 +328,30 @@ pub fn ev_build_stairs(g: &mut Sim, line: LineRef, type_0: Stair) -> bool {
             }
         }
         g.world.thinkers.floor_mut(floor).speed = speed;
-        let mut height: Fixed = sec.get(&g.world.level).floorheight + stairsize;
+        let mut height: Fixed = g.world.level[sec].floorheight + stairsize;
         g.world.thinkers.floor_mut(floor).floordestheight = Fixed(height.0);
-        let texture = sec.get(&g.world.level).floorpic;
+        let texture = g.world.level[sec].floorpic;
         loop {
             let mut ok_0 = false;
-            for i in 0..sec.get(&g.world.level).linecount {
-                if sec
-                    .line(&g.world.level, i)
-                    .get(&g.world.level)
+            for i in 0..g.world.level[sec].linecount {
+                if g.world.level[sec.line(&g.world.level, i)]
                     .flags
                     .intersects(LineFlags::TWOSIDED)
                 {
                     let mut tsec: SectorRef =
-                        sec.line(&g.world.level, i).get(&g.world.level).frontsector;
+                        g.world.level[sec.line(&g.world.level, i)].frontsector;
                     let mut newsecnum: SectorRef = tsec;
                     if found == newsecnum {
-                        tsec = sec.line(&g.world.level, i).get(&g.world.level).backsector;
+                        tsec = g.world.level[sec.line(&g.world.level, i)].backsector;
                         newsecnum = tsec;
-                        if tsec.get(&g.world.level).floorpic == texture {
+                        if g.world.level[tsec].floorpic == texture {
                             height += stairsize;
-                            if tsec.get(&g.world.level).specialdata.is_none() {
+                            if g.world.level[tsec].specialdata.is_none() {
                                 sec = tsec;
                                 found = newsecnum;
                                 secnum = Some(found);
                                 floor = add_special::<FloorMover>(g);
-                                sec.get_mut(&mut g.world.level).specialdata = floor;
+                                g.world.level[sec].specialdata = floor;
                                 g.world.thinkers.floor_mut(floor).direction = Direction::Up;
                                 g.world.thinkers.floor_mut(floor).sector = sec;
                                 g.world.thinkers.floor_mut(floor).speed = speed;

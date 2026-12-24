@@ -62,102 +62,72 @@ pub struct LineOpening {
     pub lowfloor: Fixed,
 }
 pub fn unset_thing_position(g: &mut Sim, thing: MobjRef) {
-    if !g
-        .world
-        .thinkers
-        .mobj(thing)
+    if !g.world.thinkers[thing]
         .flags
         .intersects(MobjFlags::NOSECTOR)
     {
-        if !!g.world.thinkers.alive(g.world.thinkers.mobj(thing).snext) {
-            g.world
-                .thinkers
-                .mobj_mut(g.world.thinkers.mobj(thing).snext)
-                .sprev = g.world.thinkers.mobj(thing).sprev;
+        let mobj = &g.world.thinkers[thing];
+        let (snext, sprev, subsector) = (mobj.snext, mobj.sprev, mobj.subsector);
+        if g.world.thinkers.alive(snext) {
+            g.world.thinkers[snext].sprev = sprev;
         }
-        if !!g.world.thinkers.alive(g.world.thinkers.mobj(thing).sprev) {
-            g.world
-                .thinkers
-                .mobj_mut(g.world.thinkers.mobj(thing).sprev)
-                .snext = g.world.thinkers.mobj(thing).snext;
+        if g.world.thinkers.alive(sprev) {
+            g.world.thinkers[sprev].snext = snext;
         } else {
-            ((g.world.thinkers.mobj(thing).subsector)
-                .get(&g.world.level)
-                .sector)
-                .get_mut(&mut g.world.level)
-                .thinglist = g.world.thinkers.mobj(thing).snext;
+            let sector = g.world.level[subsector].sector;
+            g.world.level[sector].thinglist = snext;
         }
     }
-    if !g
-        .world
-        .thinkers
-        .mobj(thing)
+    if !g.world.thinkers[thing]
         .flags
         .intersects(MobjFlags::NOBLOCKMAP)
     {
-        if !!g.world.thinkers.alive(g.world.thinkers.mobj(thing).bnext) {
-            g.world
-                .thinkers
-                .mobj_mut(g.world.thinkers.mobj(thing).bnext)
-                .bprev = g.world.thinkers.mobj(thing).bprev;
+        let bnext = g.world.thinkers[thing].bnext;
+        if g.world.thinkers.alive(bnext) {
+            g.world.thinkers[bnext].bprev = g.world.thinkers[thing].bprev;
         }
-        if !!g.world.thinkers.alive(g.world.thinkers.mobj(thing).bprev) {
-            g.world
-                .thinkers
-                .mobj_mut(g.world.thinkers.mobj(thing).bprev)
-                .bnext = g.world.thinkers.mobj(thing).bnext;
+        let bprev = g.world.thinkers[thing].bprev;
+        if g.world.thinkers.alive(bprev) {
+            g.world.thinkers[bprev].bnext = g.world.thinkers[thing].bnext;
         } else {
-            let blockx: i32 =
-                (g.world.thinkers.mobj(thing).x - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
-            let blocky: i32 =
-                (g.world.thinkers.mobj(thing).y - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
+            let blockx: i32 = (g.world.thinkers[thing].x - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
+            let blocky: i32 = (g.world.thinkers[thing].y - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
             if blockx >= 0
                 && blockx < g.world.level.bmapwidth
                 && blocky >= 0
                 && blocky < g.world.level.bmapheight
             {
                 g.world.level.blocklinks[(blocky * g.world.level.bmapwidth + blockx) as usize] =
-                    g.world.thinkers.mobj(thing).bnext;
+                    g.world.thinkers[thing].bnext;
             }
         }
     }
 }
 pub fn set_thing_position(g: &mut Sim, thing: MobjRef) {
     let _link: *mut *mut Mobj = ::core::ptr::null_mut::<*mut Mobj>();
-    let ss: SubsectorRef = g.world.level.point_in_subsector(
-        g.world.thinkers.mobj(thing).x,
-        g.world.thinkers.mobj(thing).y,
-    );
-    g.world.thinkers.mobj_mut(thing).subsector = ss;
-    if !g
+    let ss: SubsectorRef = g
         .world
-        .thinkers
-        .mobj(thing)
+        .level
+        .point_in_subsector(g.world.thinkers[thing].x, g.world.thinkers[thing].y);
+    g.world.thinkers[thing].subsector = ss;
+    if !g.world.thinkers[thing]
         .flags
         .intersects(MobjFlags::NOSECTOR)
     {
-        let sec: SectorRef = ss.get(&g.world.level).sector;
-        g.world.thinkers.mobj_mut(thing).sprev = MobjRef::NONE;
-        g.world.thinkers.mobj_mut(thing).snext = sec.get(&g.world.level).thinglist;
-        if !!g.world.thinkers.alive(sec.get(&g.world.level).thinglist) {
-            g.world
-                .thinkers
-                .mobj_mut(sec.get(&g.world.level).thinglist)
-                .sprev = thing;
+        let sec: SectorRef = g.world.level[ss].sector;
+        g.world.thinkers[thing].sprev = MobjRef::NONE;
+        g.world.thinkers[thing].snext = g.world.level[sec].thinglist;
+        if !!g.world.thinkers.alive(g.world.level[sec].thinglist) {
+            g.world.thinkers[g.world.level[sec].thinglist].sprev = thing;
         }
-        sec.get_mut(&mut g.world.level).thinglist = thing;
+        g.world.level[sec].thinglist = thing;
     }
-    if !g
-        .world
-        .thinkers
-        .mobj(thing)
+    if !g.world.thinkers[thing]
         .flags
         .intersects(MobjFlags::NOBLOCKMAP)
     {
-        let blockx: i32 =
-            (g.world.thinkers.mobj(thing).x - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
-        let blocky: i32 =
-            (g.world.thinkers.mobj(thing).y - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
+        let blockx: i32 = (g.world.thinkers[thing].x - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
+        let blocky: i32 = (g.world.thinkers[thing].y - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
         if blockx >= 0
             && blockx < g.world.level.bmapwidth
             && blocky >= 0
@@ -165,15 +135,15 @@ pub fn set_thing_position(g: &mut Sim, thing: MobjRef) {
         {
             let idx = (blocky * g.world.level.bmapwidth + blockx) as usize;
             let head = g.world.level.blocklinks[idx];
-            g.world.thinkers.mobj_mut(thing).bprev = MobjRef::NONE;
-            g.world.thinkers.mobj_mut(thing).bnext = g.world.level.blocklinks[idx];
+            g.world.thinkers[thing].bprev = MobjRef::NONE;
+            g.world.thinkers[thing].bnext = g.world.level.blocklinks[idx];
             if !head.is_none() {
-                g.world.thinkers.mobj_mut(head).bprev = thing;
+                g.world.thinkers[head].bprev = thing;
             }
             g.world.level.blocklinks[idx] = thing;
         } else {
-            g.world.thinkers.mobj_mut(thing).bprev = MobjRef::NONE;
-            g.world.thinkers.mobj_mut(thing).bnext = g.world.thinkers.mobj(thing).bprev;
+            g.world.thinkers[thing].bprev = MobjRef::NONE;
+            g.world.thinkers[thing].bnext = g.world.thinkers[thing].bprev;
         }
     }
 }
@@ -197,8 +167,8 @@ pub fn block_lines_iterator(
     let mut list = offset as usize;
     while g.world.level.blockmaplump.get(list).copied().unwrap_or(-1) != -1 {
         let ld: LineRef = LineRef((g.world.level.blockmaplump[list]) as usize);
-        if ld.get(&g.world.level).validcount != g.world.level.validcount {
-            ld.get_mut(&mut g.world.level).validcount = g.world.level.validcount;
+        if g.world.level[ld].validcount != g.world.level.validcount {
+            g.world.level[ld].validcount = g.world.level.validcount;
             if !func(g, ld) {
                 return false;
             }
@@ -221,7 +191,7 @@ pub fn block_things_iterator(
         if !func(g, mobj) {
             return false;
         }
-        mobj = g.world.thinkers.mobj(mobj).bnext;
+        mobj = g.world.thinkers[mobj].bnext;
     }
     true
 }
@@ -235,13 +205,13 @@ pub fn visit_add_line_intercepts(g: &mut Sim, ld: LineRef) -> bool {
         || g.world.traversal.trace.dy < -FRACUNIT * 16
     {
         s1 = point_on_divline_side(
-            ld.get(&g.world.level).v1.get(&g.world.level).x,
-            ld.get(&g.world.level).v1.get(&g.world.level).y,
+            g.world.level[g.world.level[ld].v1].x,
+            g.world.level[g.world.level[ld].v1].y,
             g.world.traversal.trace,
         );
         s2 = point_on_divline_side(
-            ld.get(&g.world.level).v2.get(&g.world.level).x,
-            ld.get(&g.world.level).v2.get(&g.world.level).y,
+            g.world.level[g.world.level[ld].v2].x,
+            g.world.level[g.world.level[ld].v2].y,
             g.world.traversal.trace,
         );
     } else {
@@ -264,8 +234,7 @@ pub fn visit_add_line_intercepts(g: &mut Sim, ld: LineRef) -> bool {
     if frac < Fixed(0) {
         return true;
     }
-    if g.world.traversal.earlyout && frac < FRACUNIT && ld.get(&g.world.level).backsector.is_none()
-    {
+    if g.world.traversal.earlyout && frac < FRACUNIT && g.world.level[ld].backsector.is_none() {
         return false;
     }
     let n = g.world.traversal.intercepts.len() as i32;
@@ -296,15 +265,15 @@ pub fn visit_add_thing_intercepts(g: &mut Sim, thing: MobjRef) -> bool {
 
     let tracepositive: bool = g.world.traversal.trace.dx ^ g.world.traversal.trace.dy > Fixed(0);
     if tracepositive {
-        x1 = g.world.thinkers.mobj(thing).x - g.world.thinkers.mobj(thing).radius;
-        y1 = g.world.thinkers.mobj(thing).y + g.world.thinkers.mobj(thing).radius;
-        x2 = g.world.thinkers.mobj(thing).x + g.world.thinkers.mobj(thing).radius;
-        y2 = g.world.thinkers.mobj(thing).y - g.world.thinkers.mobj(thing).radius;
+        x1 = g.world.thinkers[thing].x - g.world.thinkers[thing].radius;
+        y1 = g.world.thinkers[thing].y + g.world.thinkers[thing].radius;
+        x2 = g.world.thinkers[thing].x + g.world.thinkers[thing].radius;
+        y2 = g.world.thinkers[thing].y - g.world.thinkers[thing].radius;
     } else {
-        x1 = g.world.thinkers.mobj(thing).x - g.world.thinkers.mobj(thing).radius;
-        y1 = g.world.thinkers.mobj(thing).y - g.world.thinkers.mobj(thing).radius;
-        x2 = g.world.thinkers.mobj(thing).x + g.world.thinkers.mobj(thing).radius;
-        y2 = g.world.thinkers.mobj(thing).y + g.world.thinkers.mobj(thing).radius;
+        x1 = g.world.thinkers[thing].x - g.world.thinkers[thing].radius;
+        y1 = g.world.thinkers[thing].y - g.world.thinkers[thing].radius;
+        x2 = g.world.thinkers[thing].x + g.world.thinkers[thing].radius;
+        y2 = g.world.thinkers[thing].y + g.world.thinkers[thing].radius;
     }
     let s1: i32 = point_on_divline_side(x1, y1, g.world.traversal.trace);
     let s2: i32 = point_on_divline_side(x2, y2, g.world.traversal.trace);
@@ -587,22 +556,22 @@ pub const MAXINTERCEPTS_ORIGINAL: i32 = 128;
 
 impl Level {
     pub fn point_on_line_side(&self, x: Fixed, y: Fixed, line: LineRef) -> i32 {
-        if line.get(self).dx == Fixed(0) {
-            if x <= line.get(self).v1.get(self).x {
-                return (line.get(self).dy > Fixed(0)) as i32;
+        if self[line].dx == Fixed(0) {
+            if x <= self[self[line].v1].x {
+                return (self[line].dy > Fixed(0)) as i32;
             }
-            return (line.get(self).dy < Fixed(0)) as i32;
+            return (self[line].dy < Fixed(0)) as i32;
         }
-        if line.get(self).dy == Fixed(0) {
-            if y <= line.get(self).v1.get(self).y {
-                return (line.get(self).dx < Fixed(0)) as i32;
+        if self[line].dy == Fixed(0) {
+            if y <= self[self[line].v1].y {
+                return (self[line].dx < Fixed(0)) as i32;
             }
-            return (line.get(self).dx > Fixed(0)) as i32;
+            return (self[line].dx > Fixed(0)) as i32;
         }
-        let dx: Fixed = x - line.get(self).v1.get(self).x;
-        let dy: Fixed = y - line.get(self).v1.get(self).y;
-        let left: Fixed = Fixed(line.get(self).dy >> FRACBITS) * dx;
-        let right: Fixed = dy * Fixed(line.get(self).dx >> FRACBITS);
+        let dx: Fixed = x - self[self[line].v1].x;
+        let dy: Fixed = y - self[self[line].v1].y;
+        let left: Fixed = Fixed(self[line].dy >> FRACBITS) * dx;
+        let right: Fixed = dy * Fixed(self[line].dx >> FRACBITS);
         if right < left {
             return 0;
         }
@@ -611,19 +580,19 @@ impl Level {
     pub fn box_on_line_side(&self, tmbox: &[Fixed; 4], ld: LineRef) -> i32 {
         let mut p1: i32;
         let mut p2: i32;
-        match ld.get(self).slopetype {
+        match self[ld].slopetype {
             Slopetype::Horizontal => {
-                p1 = (tmbox[BOXTOP] > ld.get(self).v1.get(self).y) as i32;
-                p2 = (tmbox[BOXBOTTOM] > ld.get(self).v1.get(self).y) as i32;
-                if ld.get(self).dx < Fixed(0) {
+                p1 = (tmbox[BOXTOP] > self[self[ld].v1].y) as i32;
+                p2 = (tmbox[BOXBOTTOM] > self[self[ld].v1].y) as i32;
+                if self[ld].dx < Fixed(0) {
                     p1 ^= 1;
                     p2 ^= 1;
                 }
             }
             Slopetype::Vertical => {
-                p1 = (tmbox[BOXRIGHT] < ld.get(self).v1.get(self).x) as i32;
-                p2 = (tmbox[BOXLEFT] < ld.get(self).v1.get(self).x) as i32;
-                if ld.get(self).dy < Fixed(0) {
+                p1 = (tmbox[BOXRIGHT] < self[self[ld].v1].x) as i32;
+                p2 = (tmbox[BOXLEFT] < self[self[ld].v1].x) as i32;
+                if self[ld].dy < Fixed(0) {
                     p1 ^= 1;
                     p2 ^= 1;
                 }
@@ -643,12 +612,12 @@ impl Level {
         -1
     }
     pub fn make_divline(&self, li: LineRef) -> Divline {
-        let v1 = li.get(self).v1.get(self);
+        let v1 = &self[self[li].v1];
         Divline {
             x: v1.x,
             y: v1.y,
-            dx: li.get(self).dx,
-            dy: li.get(self).dy,
+            dx: self[li].dx,
+            dy: self[li].dy,
         }
     }
     /// The opening of `linedef`. A one-sided line only closes the range: like C, the other
@@ -656,13 +625,13 @@ impl Level {
     #[allow(deprecated)]
     pub fn line_opening(&self, mu: &mut Traversal, linedef: LineRef) -> LineOpening {
         let open = &mut mu.opening;
-        let line = linedef.get(self);
+        let line = &self[linedef];
         if line.sidenum[1].is_none() {
             open.range = Fixed(0);
             return *open;
         }
-        let front = line.frontsector.get(self);
-        let back = line.backsector.get(self);
+        let front = &self[line.frontsector];
+        let back = &self[line.backsector];
         open.top = front.ceilingheight.min(back.ceilingheight);
         open.bottom = front.floorheight.max(back.floorheight);
         open.lowfloor = front.floorheight.min(back.floorheight);
