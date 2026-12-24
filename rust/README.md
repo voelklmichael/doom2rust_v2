@@ -1,21 +1,58 @@
 # Rust port
 
-Cargo workspace:
+Doom in safe Rust, made from the C sources in `../doomgeneric` and frame-identical to them (`../oracle`).
+`../docs/DEVIATIONS.md` lists what differs.
 
-- `engine/` (`doom-engine`): the game. `#![no_std]` + `alloc`, `#![forbid(unsafe_code)]`, no I/O of its own.
-  Everything it needs from the outside (files, console, clock, input, video, sound) goes through the
-  `Host` trait in `engine/src/host.rs`. Entry point: `Engine::new(host, config)` (`Config` holds the WAD bytes and game options; `doom-cli` builds one from a command line) then `Engine::tick()`.
-  Originally the c2rust transpilation of the headless C build, since hand-converted to safe Rust.
-- `headless/` (`doom-headless`): oracle runner, a `Host` with scripted input and frame/state hashing
-  (`DG_TICS`, `DG_INPUT`, `DG_TRACE`, `DG_DUMP`).
+| crate | what it is |
+|---|---|
+| `engine/` (`doom-engine`) | The game: `no_std` + `alloc`, `forbid(unsafe_code)`, no I/O of its own. |
+| `cli/` (`doom-cli`) | Makes the engine's `Config` from a command line. |
+| `headless/` (`doom-headless`) | The runner of the oracle: scripted input, hashes of frames and state (`DG_TICS`, `DG_INPUT`, `DG_TRACE`, `DG_DUMP`). |
+| `audio/` (`doom-audio`) | `no_std` sound for the engine's `SoundCmd`s: a mixer, and a MUS player on an emulated OPL2 (`oplon`) with the `GENMIDI` bank of the WAD. `examples/mus2wav.rs` turns a lump into a WAV. |
+| `sdl/` (`doom-sdl`) | Playable front end with SDL2 (needs libsdl2-dev). |
+| `wasm/` (`doom-wasm`) | The game in the browser. |
 
-Build/run: `cd rust && cargo build --release && ./target/release/doomgeneric_headless -iwad Doom1.WAD`
-(stable Rust).
-- `audio/` (`doom-audio`): `no_std` sound backend for the engine's `SoundCmd`s: sfx mixer plus a MUS player
-  driving an OPL2 emulator (`oplon`) with the WAD's `GENMIDI` bank. `examples/mus2wav.rs` renders a lump to a WAV.
-- `sdl/` (`doom-sdl`): playable front end (SDL2 window, keyboard, audio). Needs libsdl2-dev.
+## Playing
 
-Play: `cd rust && cargo run --release -p doom-sdl -- -iwad Doom1.WAD`
-Keys: arrows move/turn, Ctrl fire, Space use, Shift run, Alt (or `,` `.`) strafe, Esc menu. No mouse yet.
-- `wasm/` (`doom-wasm`): the engine and audio in the browser. `wasm/build.sh` builds `wasm/web/pkg`; serve `wasm/web`
-  (e.g. `python3 -m http.server -d wasm/web`) and pick a WAD, or open `index.html?wad=doom1.wad`.
+    cargo run --release -p doom-sdl -- -iwad Doom1.WAD
+
+Arrows move and turn, Ctrl fires, Space uses, Shift runs, Alt (or `,` `.`) strafes, Esc opens the menu. No mouse yet.
+
+For the browser, `wasm/build.sh` builds `wasm/web/pkg`. Serve `wasm/web` (e.g. `python3 -m http.server -d wasm/web`) and
+pick a WAD, or open `index.html?wad=doom1.wad`.
+
+## The engine
+
+`Engine::new(host, config)`, then `Engine::tick()`. Files, console, clock, input, video and sound go through the `Host`
+trait (`engine/src/host.rs`).
+
+| folder | what is in it |
+|---|---|
+| `game/` | Main loop, what the program is showing, demos, input, savegames, which game it is |
+| `play/` | The simulation: level, things, monsters, weapons, doors and other movers |
+| `render/` | The 3D view |
+| `ui/` | Title, menu, status bar, automap, messages, intermission, finale |
+| `sound/` | Which sounds play how loud; the front end mixes them |
+| `math/` | Fixed point, angles, tables, boxes and lines |
+
+- `GameState` owns everything. The simulation gets a `Sim`: the `World`, the rules of the game, the
+  `cues` for sounds, and `requests` for what others have to do (a new level, a finished one, closing the map).
+- Things and parts of the level are named by handles that index the world: `g.world[mo]`, `g.world[player]`,
+  `g.world.level[line]`. A handle may be of an earlier level; `Thinkers::get` returns `None` for those.
+- Do not keep a copy of a field across a call that may change it. `try_move`, `set_mobj_state`, `damage_mobj`,
+  `change_sector` and every action can change any thing.
+
+## Rules for changes
+
+- The behaviour stays identical. The order of random numbers, sounds and thinkers matters, and so do the vanilla bugs
+  that are kept. What cannot be avoided goes into `../docs/DEVIATIONS.md`.
+- Every commit passes `oracle/run.sh quick rust` and the scenarios that cover it, e.g.
+  `SCEN="levels monsters" oracle/run.sh full rust`; the whole `full rust` runs before a merge, at most once an hour.
+  - monsters, movers, lines: `levels`, `monsters`, `demos`, `doom2_viles`
+  - weapons, pickups, cheats: `weapons`, `cheats`
+  - menu, automap, status bar: `ui`; intermission and finale: `finale`; savegames: `saveload`, `saveload2`
+- "Same frames, but other sounds" is a failure too. Do not use `update-sound` to get rid of it.
+- A change to a type that `game/savegame.rs` stores needs a new `FORMAT`.
+- No `from`, `into` or `try_from` in place of an `as` cast: fix the declared type.
+- Parameters and fields that multiplayer needs stay.
+- No `unsafe`, no new dependencies, no warnings, `cargo fmt`.
