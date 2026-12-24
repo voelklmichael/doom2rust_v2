@@ -191,7 +191,7 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, kind: PlatAction, amount: i32) -> 
 
 /// Lets the stopped platforms with `tag` go on.
 fn resume_plats(g: &mut Sim, tag: i32) {
-    for r in g.world.plats.activeplats.into_iter().flatten() {
+    for r in g.world.plats.slots.into_iter().flatten() {
         let plat = g.world.thinkers.plat_mut(r);
         if plat.tag == tag && plat.status == PlatKind::InStasis {
             plat.status = plat.oldstatus;
@@ -202,7 +202,7 @@ fn resume_plats(g: &mut Sim, tag: i32) {
 
 /// Stops the platforms with `tag` where they are.
 pub fn ev_stop_plat(g: &mut Sim, tag: i32) {
-    for r in g.world.plats.activeplats.into_iter().flatten() {
+    for r in g.world.plats.slots.into_iter().flatten() {
         let plat = g.world.thinkers.plat_mut(r);
         if plat.status != PlatKind::InStasis && plat.tag == tag {
             plat.oldstatus = plat.status;
@@ -214,7 +214,7 @@ pub fn ev_stop_plat(g: &mut Sim, tag: i32) {
 
 /// The platform is done: its sector is free for another special.
 fn remove_active_plat(g: &mut Sim, r: SpecialRef) {
-    let mut slots = g.world.plats.activeplats.iter_mut();
+    let mut slots = g.world.plats.slots.iter_mut();
     let slot = slots.find(|slot| **slot == Some(r));
     *slot.expect("P_RemoveActivePlat: can't find plat!") = None;
     let sector = g.world.thinkers.plat(r).sector;
@@ -224,17 +224,21 @@ fn remove_active_plat(g: &mut Sim, r: SpecialRef) {
 
 /// The platforms that can be stopped and resumed.
 pub struct ActivePlats {
-    pub activeplats: [Option<SpecialRef>; MAXPLATS],
+    slots: [Option<SpecialRef>; MAXPLATS],
 }
 impl ActivePlats {
     pub const fn new() -> Self {
         Self {
-            activeplats: [None; MAXPLATS],
+            slots: [None; MAXPLATS],
         }
     }
     /// Takes `plat` into the first free slot.
     pub fn add(&mut self, plat: SpecialRef) {
-        let slot = self.activeplats.iter_mut().find(|slot| slot.is_none());
+        let slot = self.slots.iter_mut().find(|slot| slot.is_none());
         *slot.expect("P_AddActivePlat: no more plats!") = Some(plat);
+    }
+    /// Forgets all of them.
+    pub fn clear(&mut self) {
+        self.slots.fill(None);
     }
 }

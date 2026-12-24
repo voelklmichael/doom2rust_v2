@@ -6,7 +6,7 @@ use crate::p_ceilng::{ev_ceiling_crush_stop, ev_do_ceiling};
 use crate::p_doors::{
     ev_do_door, ev_do_locked_door, spawn_door_close_in30, spawn_door_raise_in5_mins,
 };
-use crate::p_floor::{ev_build_stairs, ev_do_floor};
+use crate::p_floor::{FLOOR_SPEED, add_floor, ev_build_stairs, ev_do_floor};
 use crate::p_inter::damage_mobj;
 use crate::p_lights::{
     FASTDARK, SLOWDARK, ev_light_turn_on, ev_start_light_strobing, ev_turn_tag_lights_off,
@@ -16,20 +16,20 @@ use crate::p_plats::{ev_do_plat, ev_stop_plat};
 use crate::p_setup::{Level, Sector};
 use crate::p_switch::{change_switch_texture, update_buttons};
 use crate::p_telept::ev_teleport;
-use crate::p_tick::add_special;
 use crate::prelude::*;
 use crate::r_data::Assets;
 use crate::sim::Sim;
 use crate::types::*;
 use crate::w_wad::Wad;
+/// An animated floor or wall: a run of pictures that take turns.
 #[derive(Copy, Clone)]
-pub struct Anim {
-    pub istexture: bool,
-    pub basepic: usize,
-    pub numpics: usize,
+struct Anim {
+    istexture: bool,
+    basepic: usize,
+    numpics: usize,
 }
 /// The sector on the other side of `line`, seen from `sec`.
-pub fn get_next_sector(level: &Level, line: LineRef, sec: SectorRef) -> Option<SectorRef> {
+fn get_next_sector(level: &Level, line: LineRef, sec: SectorRef) -> Option<SectorRef> {
     let line = &level[line];
     if !line.flags.intersects(LineFlags::TWOSIDED) {
         return None;
@@ -46,11 +46,13 @@ pub fn surrounding(level: &Level, sec: SectorRef) -> impl Iterator<Item = &Secto
         .filter_map(move |&line| get_next_sector(level, line, sec))
         .map(|other| &level[other])
 }
+/// The lowest floor of `sec` and the sectors around it.
 pub fn find_lowest_floor_surrounding(level: &Level, sec: SectorRef) -> Fixed {
     surrounding(level, sec)
         .map(|other| other.floorheight)
         .fold(level[sec].floorheight, Fixed::min)
 }
+/// The highest floor around `sec`, at least -500.
 pub fn find_highest_floor_surrounding(level: &Level, sec: SectorRef) -> Fixed {
     surrounding(level, sec)
         .map(|other| other.floorheight)
@@ -77,11 +79,13 @@ pub fn find_next_highest_floor(level: &Level, sec: SectorRef) -> Fixed {
     }
     lowest.unwrap_or(current)
 }
+/// The lowest ceiling around `sec`.
 pub fn find_lowest_ceiling_surrounding(level: &Level, sec: SectorRef) -> Fixed {
     surrounding(level, sec)
         .map(|other| other.ceilingheight)
         .fold(Fixed(INT_MAX), Fixed::min)
 }
+/// The highest ceiling around `sec`, at least 0.
 pub fn find_highest_ceiling_surrounding(level: &Level, sec: SectorRef) -> Fixed {
     surrounding(level, sec)
         .map(|other| other.ceilingheight)
@@ -354,31 +358,30 @@ pub fn shoot_special_line(g: &mut Sim, thing: MobjRef, line: LineRef) {
     perform(g, action, line, 0, thing);
     change_switch_texture(g, line, again);
 }
+/// Hurts a player standing on a damaging floor, and counts secrets.
 pub fn player_in_special_sector(g: &mut Sim, player: PlayerRef) {
-    let sector: SectorRef = g.world.level[g.world.player_mobj(player).subsector].sector;
-    if g.world.player_mobj(player).z != g.world.level[sector].floorheight {
+    let mobj = g.world.player_mobj(player);
+    let (sector, z) = (g.world.level[mobj.subsector].sector, mobj.z);
+    if z != g.world.level[sector].floorheight {
         return;
     }
+    let suit = g.world.roster[player].powers[PowerType::Ironfeet] != 0;
+    let hurts = g.world.thinkers.leveltime & 0x1f == 0;
     match g.world.level[sector].special {
         SectorSpecial::DAMAGE_10 => {
-            if g.world.roster[player].powers[PowerType::Ironfeet] == 0
-                && g.world.thinkers.leveltime & 0x1f_i32 == 0
-            {
-                damage_mobj(g, g.world.roster[player].mobj(), None, None, 10);
+            if !suit && hurts {
+                burn(g, player, 10);
             }
         }
         SectorSpecial::DAMAGE_5 => {
-            if g.world.roster[player].powers[PowerType::Ironfeet] == 0
-                && g.world.thinkers.leveltime & 0x1f_i32 == 0
-            {
-                damage_mobj(g, g.world.roster[player].mobj(), None, None, 5);
+            if !suit && hurts {
+                burn(g, player, 5);
             }
         }
+        // the suit leaks now and then
         SectorSpecial::DAMAGE_20 | SectorSpecial::STROBE_FAST_DAMAGE_20 => {
-            if (g.world.roster[player].powers[PowerType::Ironfeet] == 0 || p_random(g) < 5)
-                && g.world.thinkers.leveltime & 0x1f_i32 == 0
-            {
-                damage_mobj(g, g.world.roster[player].mobj(), None, None, 20);
+            if (!suit || p_random(g) < 5) && hurts {
+                burn(g, player, 20);
             }
         }
         SectorSpecial::SECRET => {
@@ -387,30 +390,31 @@ pub fn player_in_special_sector(g: &mut Sim, player: PlayerRef) {
         }
         SectorSpecial::DAMAGE_20_AND_EXIT => {
             g.world.roster[player].cheats.remove(CheatFlags::GODMODE);
-            if g.world.thinkers.leveltime & 0x1f_i32 == 0 {
-                damage_mobj(g, g.world.roster[player].mobj(), None, None, 20);
+            if hurts {
+                burn(g, player, 20);
             }
             if g.world.roster[player].health <= 10 {
                 exit_level(g.requests);
             }
         }
-        _ => {
-            panic!(
-                "P_PlayerInSpecialSector: unknown special {:?}",
-                g.world.level[sector].special
-            );
-        }
-    };
+        special => panic!("P_PlayerInSpecialSector: unknown special {special:?}"),
+    }
 }
+
+/// Damage from the floor.
+fn burn(g: &mut Sim, player: PlayerRef, damage: i32) {
+    damage_mobj(g, g.world.roster[player].mobj(), None, None, damage);
+}
+
+/// What happens to the level each tic: the time limit, animations, scrolling walls and buttons.
 pub fn update_specials(g: &mut Sim) {
-    if g.world.specials.level_timer {
-        g.world.specials.level_time_count -= 1;
-        if g.world.specials.level_time_count == 0 {
+    if let Some(tics) = &mut g.world.specials.time_left {
+        *tics -= 1;
+        if *tics == 0 {
             exit_level(g.requests);
         }
     }
-    for k in 0..g.world.specials.anims.len() {
-        let anim = g.world.specials.anims[k];
+    for anim in &g.world.specials.anims {
         for i in anim.basepic..anim.basepic + anim.numpics {
             let frame = (g.world.thinkers.leveltime / ANIM_SPEED) as usize;
             let pic = anim.basepic + (frame + i) % anim.numpics;
@@ -421,7 +425,7 @@ pub fn update_specials(g: &mut Sim) {
             }
         }
     }
-    for &line in &g.world.specials.linespeciallist {
+    for &line in &g.world.specials.scrollers {
         if g.world.level[line].special == LineSpecial::SCROLL_LEFT {
             let side = g.world.level[line].side(0);
             g.world.level.sides[side].textureoffset += FRACUNIT;
@@ -429,142 +433,108 @@ pub fn update_specials(g: &mut Sim) {
     }
     update_buttons(g);
 }
-#[allow(deprecated)]
-fn donut_overrun(specials: &mut Specials) -> (Fixed, usize) {
-    if specials.first != 0 {
-        specials.first = 0;
-        specials.tmp_s3_floorheight = DONUT_FLOORHEIGHT_DEFAULT;
-        specials.tmp_s3_floorpic = DONUT_FLOORPIC_DEFAULT;
-    }
-    (Fixed(specials.tmp_s3_floorheight), specials.tmp_s3_floorpic)
-}
+/// Starts a donut around every sector with `tag` that has no special running: the ring around it
+/// rises to the floor outside and takes its flat, and the hole in the middle lowers to the same
+/// height. False if there was no such sector.
 pub fn ev_do_donut(g: &mut Sim, tag: i32) -> bool {
     let mut tagged = TaggedSectors::new(tag);
-    let mut rtn = false;
-    while let Some(s1) = tagged.next_idle(&g.world.level) {
-        rtn = true;
-        let next = get_next_sector(&g.world.level, s1.line(&g.world.level, 0), s1);
-        let Some(s2) = next else {
+    let mut started = false;
+    while let Some(hole) = tagged.next_idle(&g.world.level) {
+        started = true;
+        let level = &g.world.level;
+        let Some(ring) = get_next_sector(level, hole.line(level, 0), hole) else {
             g.requests.warnings.push("EV_DoDonut: linedef had no second sidedef! Unexpected behavior may occur in Vanilla Doom. ".to_string());
             break;
         };
-        let mut i: usize = 0;
-        while i < g.world.level.lines_of(s2).len() {
-            let s3 = g.world.level[s2.line(&g.world.level, i)].backsector;
-            if s3 == Some(s1) {
-                i += 1;
-            } else {
-                let s3_floorpic: usize;
-                let s3_floorheight: Fixed;
-                if let Some(s3) = s3 {
-                    s3_floorheight = g.world.level[s3].floorheight;
-                    s3_floorpic = g.world.level[s3].floorpic;
-                } else {
-                    g.requests.warnings.push("EV_DoDonut: WARNING: emulating buffer overrun due to NULL back sector. Unexpected behavior may occur in Vanilla Doom.".to_string());
-                    (s3_floorheight, s3_floorpic) = donut_overrun(&mut g.world.specials);
-                }
-                let mut floor: SpecialRef = add_special::<FloorMover>(g);
-                g.world.level[s2].specialdata = Some(floor);
-                g.world.thinkers.floor_mut(floor).kind = FloorKind::DonutRaise;
-                g.world.thinkers.floor_mut(floor).crush = false;
-                g.world.thinkers.floor_mut(floor).direction = Direction::Up;
-                g.world.thinkers.floor_mut(floor).sector = s2;
-                g.world.thinkers.floor_mut(floor).speed = Fixed(FRACUNIT.0 / 2);
-                g.world.thinkers.floor_mut(floor).texture = s3_floorpic;
-                g.world.thinkers.floor_mut(floor).newspecial = SectorSpecial::NONE;
-                g.world.thinkers.floor_mut(floor).floordestheight = s3_floorheight;
-                floor = add_special::<FloorMover>(g);
-                g.world.level[s1].specialdata = Some(floor);
-                g.world.thinkers.floor_mut(floor).kind = FloorKind::LowerFloor;
-                g.world.thinkers.floor_mut(floor).crush = false;
-                g.world.thinkers.floor_mut(floor).direction = Direction::Down;
-                g.world.thinkers.floor_mut(floor).sector = s1;
-                g.world.thinkers.floor_mut(floor).speed = Fixed(FRACUNIT.0 / 2);
-                g.world.thinkers.floor_mut(floor).floordestheight = s3_floorheight;
-                break;
+        // what is behind the first line of the ring that does not lead back to the hole
+        let outside = level
+            .lines_of(ring)
+            .iter()
+            .map(|&line| level[line].backsector)
+            .find(|&back| back != Some(hole));
+        let Some(outside) = outside else {
+            continue;
+        };
+        let (floordestheight, texture) = match outside {
+            Some(outside) => (level[outside].floorheight, level[outside].floorpic),
+            None => {
+                g.requests.warnings.push("EV_DoDonut: WARNING: emulating buffer overrun due to NULL back sector. Unexpected behavior may occur in Vanilla Doom.".to_string());
+                (DONUT_OVERRUN_HEIGHT, DONUT_OVERRUN_FLAT)
             }
-        }
+        };
+        add_floor(
+            g,
+            FloorMover {
+                kind: FloorKind::DonutRaise,
+                crush: false,
+                sector: ring,
+                direction: Direction::Up,
+                newspecial: SectorSpecial::NONE,
+                texture,
+                floordestheight,
+                speed: FLOOR_SPEED / 2,
+            },
+        );
+        add_floor(
+            g,
+            FloorMover {
+                kind: FloorKind::LowerFloor,
+                crush: false,
+                sector: hole,
+                direction: Direction::Down,
+                newspecial: SectorSpecial::NONE,
+                texture: 0,
+                floordestheight,
+                speed: FLOOR_SPEED / 2,
+            },
+        );
     }
-    rtn
+    started
 }
+
+/// Starts what the sectors and lines of a new level do by themselves.
 pub fn spawn_specials(g: &mut Sim) {
-    if g.rules.timelimit > 0 && g.rules.deathmatch != 0 {
-        g.world.specials.level_timer = true;
-        g.world.specials.level_time_count = g.rules.timelimit * 60 * TICRATE;
-    } else {
-        g.world.specials.level_timer = false;
-    }
-    let mut sector: SectorRef = SectorRef(0);
-    let mut i: usize = 0;
-    while i < g.world.level.numsectors {
-        if g.world.level[sector].special != SectorSpecial::NONE {
-            match g.world.level[sector].special {
-                SectorSpecial::LIGHT_BLINK_RANDOM => {
-                    spawn_light_flash(g, sector);
-                }
-                SectorSpecial::STROBE_FAST => {
-                    spawn_strobe_flash(g, sector, FASTDARK, false);
-                }
-                SectorSpecial::STROBE_SLOW => {
-                    spawn_strobe_flash(g, sector, SLOWDARK, false);
-                }
-                SectorSpecial::STROBE_FAST_DAMAGE_20 => {
-                    spawn_strobe_flash(g, sector, FASTDARK, false);
-                    g.world.level[sector].special = SectorSpecial::STROBE_FAST_DAMAGE_20;
-                }
-                SectorSpecial::GLOW => {
-                    spawn_glowing_light(g, sector);
-                }
-                SectorSpecial::SECRET => {
-                    g.world.roster.totalsecret += 1;
-                }
-                SectorSpecial::DOOR_CLOSE_IN_30S => {
-                    spawn_door_close_in30(g, sector);
-                }
-                SectorSpecial::STROBE_SLOW_SYNC => {
-                    spawn_strobe_flash(g, sector, SLOWDARK, true);
-                }
-                SectorSpecial::STROBE_FAST_SYNC => {
-                    spawn_strobe_flash(g, sector, FASTDARK, true);
-                }
-                SectorSpecial::DOOR_RAISE_IN_5MIN => {
-                    spawn_door_raise_in5_mins(g, sector);
-                }
-                SectorSpecial::FIRE_FLICKER => {
-                    spawn_fire_flicker(g, sector);
-                }
-                _ => {}
+    let timed = g.rules.timelimit > 0 && g.rules.deathmatch != 0;
+    g.world.specials.time_left = timed.then(|| g.rules.timelimit * 60 * TICRATE);
+    for sector in (0..g.world.level.numsectors).map(SectorRef) {
+        match g.world.level[sector].special {
+            SectorSpecial::LIGHT_BLINK_RANDOM => spawn_light_flash(g, sector),
+            SectorSpecial::STROBE_FAST => spawn_strobe_flash(g, sector, FASTDARK, false),
+            SectorSpecial::STROBE_SLOW => spawn_strobe_flash(g, sector, SLOWDARK, false),
+            SectorSpecial::STROBE_FAST_DAMAGE_20 => {
+                spawn_strobe_flash(g, sector, FASTDARK, false);
+                g.world.level[sector].special = SectorSpecial::STROBE_FAST_DAMAGE_20;
             }
-        }
-        i += 1;
-        sector = SectorRef(sector.0 + 1);
-    }
-    g.world.specials.linespeciallist.clear();
-    for i in 0..g.world.level.lines.len() {
-        if g.world.level.lines[i].special == LineSpecial::SCROLL_LEFT {
-            if g.world.specials.linespeciallist.len() >= MAXLINEANIMS {
-                panic!("Too many scrolling wall linedefs! (Vanilla limit is 64)");
-            }
-            g.world.specials.linespeciallist.push(LineRef(i));
+            SectorSpecial::GLOW => spawn_glowing_light(g, sector),
+            SectorSpecial::SECRET => g.world.roster.totalsecret += 1,
+            SectorSpecial::DOOR_CLOSE_IN_30S => spawn_door_close_in30(g, sector),
+            SectorSpecial::STROBE_SLOW_SYNC => spawn_strobe_flash(g, sector, SLOWDARK, true),
+            SectorSpecial::STROBE_FAST_SYNC => spawn_strobe_flash(g, sector, FASTDARK, true),
+            SectorSpecial::DOOR_RAISE_IN_5MIN => spawn_door_raise_in5_mins(g, sector),
+            SectorSpecial::FIRE_FLICKER => spawn_fire_flicker(g, sector),
+            _ => {}
         }
     }
-    g.world.ceilings.activeceilings.fill(None);
-    g.world.plats.activeplats.fill(None);
+    let lines = g.world.level.lines.iter().enumerate();
+    g.world.specials.scrollers = lines
+        .filter(|(_, line)| line.special == LineSpecial::SCROLL_LEFT)
+        .map(|(i, _)| LineRef(i))
+        .collect();
+    if g.world.specials.scrollers.len() > MAXLINEANIMS {
+        panic!("Too many scrolling wall linedefs! (Vanilla limit is 64)");
+    }
+    g.world.ceilings.clear();
+    g.world.plats.clear();
     g.world.switches.release_buttons();
 }
 
+/// What the level does by itself.
 pub struct Specials {
-    #[deprecated(note = "C compatibility: emulates the donut overrun of vanilla")]
-    pub tmp_s3_floorpic: usize,
-    #[deprecated(note = "C compatibility: emulates the donut overrun of vanilla")]
-    pub tmp_s3_floorheight: i32,
-    pub first: i32,
-
-    pub anims: Vec<Anim>,
-    pub level_timer: bool,
-    pub level_time_count: i32,
+    anims: Vec<Anim>,
+    /// Tics until the time limit of a deathmatch ends the level.
+    time_left: Option<i32>,
     /// The lines whose wall scrolls.
-    pub linespeciallist: Vec<LineRef>,
+    scrollers: Vec<LineRef>,
 }
 impl Specials {
     /// Looks up the animated floors and walls that this version of the game has.
@@ -600,17 +570,11 @@ impl Specials {
         });
         Ok(())
     }
-    #[allow(deprecated)]
     pub const fn new() -> Self {
         Self {
-            tmp_s3_floorpic: 0,
-            tmp_s3_floorheight: 0,
-            first: 1,
-
             anims: Vec::new(),
-            level_timer: false,
-            level_time_count: 0,
-            linespeciallist: Vec::new(),
+            time_left: None,
+            scrollers: Vec::new(),
         }
     }
 }
@@ -645,7 +609,11 @@ static ANIMATED_TEXTURES: [[&str; 2]; 13] = [
     ["DBRAIN1", "DBRAIN4"],
 ];
 
-pub const MAXLINEANIMS: usize = 64;
-pub const MAX_ADJOINING_SECTORS: i32 = 20;
-pub const DONUT_FLOORHEIGHT_DEFAULT: i32 = 0;
-pub const DONUT_FLOORPIC_DEFAULT: usize = 0x16;
+/// Vanilla limit of scrolling walls.
+const MAXLINEANIMS: usize = 64;
+/// Size of the array that vanilla collects neighbouring floors in.
+const MAX_ADJOINING_SECTORS: i32 = 20;
+/// vanilla bug, kept: a donut with no sector outside takes these from past the level, as vanilla
+/// finds them there by default.
+const DONUT_OVERRUN_HEIGHT: Fixed = Fixed(0);
+const DONUT_OVERRUN_FLAT: usize = 0x16;
