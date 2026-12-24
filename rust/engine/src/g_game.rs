@@ -1,6 +1,5 @@
 //! The flow of the game: levels, what follows on them, saving, and the tics (C: g_game.c).
 use crate::am_map::{self, automap_responder};
-use crate::d_main::page_ticker;
 use crate::demo;
 use crate::error::DoomError;
 use crate::f_finale::{self, start_finale};
@@ -234,7 +233,7 @@ pub fn g_ticker(g: &mut GameState, commands: &[Ticcmd; MAXPLAYERS]) {
                 None => {}
             }
         }
-        GameStateKind::Demoscreen => page_ticker(g),
+        GameStateKind::Demoscreen => g.title.tick(),
         GameStateKind::ForceWipe => {}
     }
 }

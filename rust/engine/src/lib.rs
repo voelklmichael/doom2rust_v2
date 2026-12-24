@@ -79,6 +79,7 @@ mod sprites;
 mod st_lib;
 mod st_stuff;
 mod tables;
+mod title;
 mod types;
 mod ui;
 mod v_video;

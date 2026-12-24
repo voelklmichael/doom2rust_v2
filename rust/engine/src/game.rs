@@ -8,6 +8,7 @@ use crate::m_random::RandomState;
 use crate::prelude::*;
 use crate::r_data::Assets;
 use crate::s_sound::{Audio, Cues};
+use crate::title::Title;
 use crate::v_video::ScreenState;
 use crate::w_wad::Wad;
 
@@ -26,6 +27,7 @@ pub struct GameState {
     pub clock_start: Option<u32>,
     pub d_loop: LoopState,
     pub d_main: StartState,
+    pub title: Title,
     pub i_video: VideoState,
     pub assets: Assets,
     pub v_video: ScreenState,
@@ -54,6 +56,7 @@ impl GameState {
             clock_start: None,
             d_loop: LoopState::new(),
             d_main: StartState::new(),
+            title: Title::new(),
             i_video: VideoState::new(),
             assets: Assets::default(),
             v_video: ScreenState::new(),

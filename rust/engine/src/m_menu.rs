@@ -2,7 +2,7 @@
 //!
 //! The menus are constant tables. [`MenuState`] has what changes; it returns a [`Request`] for what the rest
 //! of the game has to do, and [`menu_responder`] does it.
-use crate::d_main::{StartState, start_title};
+use crate::d_main::StartState;
 use crate::doomstat::DoomstatState;
 use crate::dstrings::{DOOM1_ENDMSG, DOOM2_ENDMSG};
 use crate::game::GameState;
@@ -22,6 +22,7 @@ use crate::requests::GameAction;
 use crate::rules::GameRules;
 use crate::s_sound::Cues;
 use crate::savegame::{read_description, save_game_file};
+use crate::title::start_title;
 use crate::types::*;
 use crate::v_video::Canvas;
 use crate::w_wad::Wad;

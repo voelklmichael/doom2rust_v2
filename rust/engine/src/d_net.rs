@@ -1,12 +1,12 @@
 //! What the players of a net game agree on before it starts (C: d_net.c). There is no network yet: the
 //! settings are always this player's own.
 use crate::d_loop::{TicCommands, start_net_game};
-use crate::d_main::do_advance_demo;
 use crate::demo::stop_demo;
 use crate::g_game::g_ticker;
 use crate::game::GameState;
 use crate::prelude::*;
 use crate::sha1::Sha1Digest;
+use crate::title::change_part;
 use crate::types::*;
 
 /// What a player tells a server when joining.
@@ -140,9 +140,7 @@ pub fn run_tic(g: &mut GameState, tic: &TicCommands) {
             player_quit_game(g, player);
         }
     }
-    if g.d_main.advancedemo {
-        do_advance_demo(g);
-    }
+    change_part(g);
     g_ticker(g, &tic.commands);
 }
 fn player_quit_game(g: &mut GameState, player: usize) {

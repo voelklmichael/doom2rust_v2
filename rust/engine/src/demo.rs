@@ -1,5 +1,4 @@
 //! Demos: the commands of all players, recorded to a file or played back from a lump.
-use crate::d_main::advance_demo;
 use crate::error::DoomError;
 use crate::g_game::{back_to_one_player, init_new};
 use crate::game::GameState;
@@ -258,7 +257,7 @@ pub fn stop_demo(g: &mut GameState) {
         if g.demo.is_single {
             i_quit(g);
         }
-        advance_demo(&mut g.d_main);
+        g.title.go_on();
     } else if let Some(mut recording) = g.demo.recording.take() {
         recording.data.push(MARKER);
         g.host.write_file(&recording.file, &recording.data);
