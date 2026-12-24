@@ -54,6 +54,10 @@ pub enum DoomError {
     },
     /// A line of a map has nothing on its front.
     OneSidedLine(usize),
+    /// A deathmatch needs more starts than there are in the map.
+    FewDeathmatchStarts(usize),
+    /// A player cannot start looking in this direction.
+    BadStartAngle(i32),
     UnknownThing {
         number: i32,
         x: i16,
@@ -134,6 +138,10 @@ impl fmt::Display for DoomError {
             Self::OneSidedLine(line) => {
                 write!(f, "P_LoadLineDefs: line {line} has no front side")
             }
+            Self::FewDeathmatchStarts(count) => {
+                write!(f, "Only {count} deathmatch spots, 4 required")
+            }
+            Self::BadStartAngle(angle) => write!(f, "G_CheckSpot: unexpected angle {angle}"),
             Self::UnknownThing { number, x, y } => {
                 write!(f, "P_SpawnMapThing: Unknown type {number} at ({x}, {y})")
             }

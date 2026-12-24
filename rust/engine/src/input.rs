@@ -361,7 +361,7 @@ fn changed_weapon(
 pub fn build_ticcmd(g: &mut GameState, maketic: i32) -> Ticcmd {
     let tics = g.d_loop.ticdup;
     let mut command = Ticcmd {
-        consistancy: g.g_game.consistancy[g.rules.consoleplayer][(maketic % BACKUPTICS) as usize],
+        consistency: g.g_game.consistency[g.rules.consoleplayer][(maketic % BACKUPTICS) as usize],
         chatchar: g.ui.hud.next_chat_character(),
         ..Ticcmd::zeroed()
     };

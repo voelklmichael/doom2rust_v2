@@ -23,3 +23,5 @@ impl RosterState {
         }
     }
 }
+
+crate::index_ref!(PlayerRef, Player, RosterState, players);
