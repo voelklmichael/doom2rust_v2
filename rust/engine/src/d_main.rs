@@ -519,10 +519,7 @@ fn start(g: &mut GameState) -> Result<(), DoomError> {
     if let Some(scale) = g.config.turbo {
         let scale = scale.clamp(10, 400);
         host_println!(g, "turbo scale: {}%", scale);
-        g.input.forwardmove[0_usize] = g.input.forwardmove[0_usize] * scale / 100;
-        g.input.forwardmove[1_usize] = g.input.forwardmove[1_usize] * scale / 100;
-        g.input.sidemove[0_usize] = g.input.sidemove[0_usize] * scale / 100;
-        g.input.sidemove[1_usize] = g.input.sidemove[1_usize] * scale / 100;
+        g.input.scale_pace(scale);
     }
     host_println!(g, "V_Init: allocate screens.");
     at_exit(&mut g.i_system, stop_demo, true);

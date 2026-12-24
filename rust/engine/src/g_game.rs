@@ -7,7 +7,6 @@ use crate::f_finale::{self, start_finale};
 use crate::game::GameState;
 use crate::i_system::i_error;
 use crate::m_cheat::type_cheat;
-use crate::m_controls::KEY_WEAPONS;
 use crate::m_random::{clear_random, p_random};
 use crate::p_map::check_position;
 use crate::p_mobj::{remove_mobj, spawn_mobj, spawn_player};
@@ -27,273 +26,6 @@ use crate::types::SubsectorRef;
 use crate::types::*;
 use crate::v_video::save_screen_shot;
 use crate::wi_stuff::start_intermission;
-fn weapon_selectable(
-    doomstat: &crate::doomstat::DoomstatState,
-    roster: &RosterState,
-    rules: &GameRules,
-    weapon: WeaponType,
-) -> bool {
-    if weapon == WeaponType::Supershotgun && doomstat.gamemission.base() == GameMission::Doom {
-        return false;
-    }
-    if (weapon == WeaponType::Plasma || weapon == WeaponType::Bfg)
-        && doomstat.gamemission == GameMission::Doom
-        && doomstat.gamemode == GameMode::Shareware
-    {
-        return false;
-    }
-    if !roster.players[rules.consoleplayer].weaponowned[weapon] {
-        return false;
-    }
-    if weapon == WeaponType::Fist
-        && roster.players[rules.consoleplayer].weaponowned[WeaponType::Chainsaw]
-        && roster.players[rules.consoleplayer].powers[PowerType::Strength] == 0
-    {
-        return false;
-    }
-    true
-}
-/// The number key weapon that comes after (`direction` 1) or before (-1) the current one.
-fn g_next_weapon(
-    roster: &RosterState,
-    rules: &GameRules,
-    doomstat: &crate::doomstat::DoomstatState,
-    direction: i32,
-) -> WeaponType {
-    let player = &roster.players[rules.consoleplayer];
-    let weapon = player.pendingweapon.unwrap_or(player.readyweapon);
-    let n = WEAPON_ORDER_TABLE.len();
-    let start = WEAPON_ORDER_TABLE
-        .iter()
-        .position(|w| w.weapon == weapon)
-        .unwrap_or(n);
-    let step = if direction < 0 { n - 1 } else { 1 };
-    let mut i = start;
-    loop {
-        i = (i + step) % n;
-        if i == start || weapon_selectable(doomstat, roster, rules, WEAPON_ORDER_TABLE[i].weapon) {
-            return WEAPON_ORDER_TABLE[i].weapon_num;
-        }
-    }
-}
-/// Adds turning, or sideways movement while strafing, and walking from keys and joystick.
-/// Returns the forward and side movement.
-fn key_movement(
-    input: &mut crate::input::InputState,
-    d_loop: &mut crate::d_loop::LoopState,
-    cmd: &mut Ticcmd,
-    strafe: bool,
-    speed: usize,
-) -> (i32, i32) {
-    let mut side: i32 = 0;
-    let mut forward: i32 = 0;
-    if input.joyxmove != 0
-        || input.gamekeydown[crate::m_controls::KEY_RIGHT]
-        || input.gamekeydown[crate::m_controls::KEY_LEFT]
-    {
-        input.turnheld += d_loop.ticdup;
-    } else {
-        input.turnheld = 0;
-    }
-    let tspeed: usize = if input.turnheld < SLOWTURNTICS {
-        2
-    } else {
-        speed
-    };
-    if strafe {
-        if input.gamekeydown[crate::m_controls::KEY_RIGHT] {
-            side += input.sidemove[speed];
-        }
-        if input.gamekeydown[crate::m_controls::KEY_LEFT] {
-            side -= input.sidemove[speed];
-        }
-        if input.joyxmove > 0 {
-            side += input.sidemove[speed];
-        }
-        if input.joyxmove < 0 {
-            side -= input.sidemove[speed];
-        }
-    } else {
-        if input.gamekeydown[crate::m_controls::KEY_RIGHT] {
-            cmd.angleturn = cmd.angleturn.wrapping_sub(ANGLETURN[tspeed]);
-        }
-        if input.gamekeydown[crate::m_controls::KEY_LEFT] {
-            cmd.angleturn = cmd.angleturn.wrapping_add(ANGLETURN[tspeed]);
-        }
-        if input.joyxmove > 0 {
-            cmd.angleturn = cmd.angleturn.wrapping_sub(ANGLETURN[tspeed]);
-        }
-        if input.joyxmove < 0 {
-            cmd.angleturn = cmd.angleturn.wrapping_add(ANGLETURN[tspeed]);
-        }
-    }
-    if input.gamekeydown[crate::m_controls::KEY_UP] {
-        forward += input.forwardmove[speed];
-    }
-    if input.gamekeydown[crate::m_controls::KEY_DOWN] {
-        forward -= input.forwardmove[speed];
-    }
-    if input.joyymove < 0 {
-        forward += input.forwardmove[speed];
-    }
-    if input.joyymove > 0 {
-        forward -= input.forwardmove[speed];
-    }
-    if input.gamekeydown[crate::m_controls::KEY_STRAFELEFT]
-        || input.joy_down(crate::m_controls::JOYBSTRAFELEFT)
-        || input.mouse_down(crate::m_controls::MOUSEBSTRAFELEFT)
-        || input.joystrafemove < 0
-    {
-        side -= input.sidemove[speed];
-    }
-    if input.gamekeydown[crate::m_controls::KEY_STRAFERIGHT]
-        || input.joy_down(crate::m_controls::JOYBSTRAFERIGHT)
-        || input.mouse_down(crate::m_controls::MOUSEBSTRAFERIGHT)
-        || input.joystrafemove > 0
-    {
-        side += input.sidemove[speed];
-    }
-    (forward, side)
-}
-
-/// Fire, use and weapon change.
-fn action_buttons(g: &mut GameState, cmd: &mut Ticcmd) {
-    if g.input.gamekeydown[KEY_FIRE]
-        || g.input.mouse_down(crate::m_controls::MOUSEBFIRE)
-        || g.input.joy_down(crate::m_controls::JOYBFIRE)
-    {
-        cmd.buttons |= BT_ATTACK;
-    }
-    if g.input.gamekeydown[KEY_USE]
-        || g.input.joy_down(crate::m_controls::JOYBUSE)
-        || g.input.mouse_down(crate::m_controls::MOUSEBUSE)
-    {
-        cmd.buttons |= BT_USE;
-        g.input.dclicks = 0;
-    }
-    if g.g_game.gamestate == GameStateKind::Level && g.input.next_weapon != 0 {
-        let weapon = g_next_weapon(&g.world.roster, &g.rules, &g.doomstat, g.input.next_weapon);
-        cmd.buttons |= BT_CHANGE;
-        cmd.buttons |= (weapon as u8) << BT_WEAPONSHIFT;
-    } else {
-        for (number, &key) in (0u8..).zip(KEY_WEAPONS.iter()) {
-            if g.input.gamekeydown[key] {
-                cmd.buttons |= BT_CHANGE;
-                cmd.buttons |= number << BT_WEAPONSHIFT;
-                break;
-            }
-        }
-    }
-    g.input.next_weapon = 0;
-}
-
-/// Counts presses of a button; true on the second one of a double click.
-fn double_click(
-    pressed: bool,
-    state: &mut bool,
-    time: &mut i32,
-    clicks: &mut i32,
-    ticdup: i32,
-) -> bool {
-    if pressed != *state && *time > 1 {
-        *state = pressed;
-        if pressed {
-            *clicks += 1;
-        }
-        if *clicks == 2 {
-            *clicks = 0;
-            return true;
-        }
-        *time = 0;
-    } else {
-        *time += ticdup;
-        if *time > 20 {
-            *clicks = 0;
-            *state = false;
-        }
-    }
-    false
-}
-
-/// Double clicking the forward or the strafe button uses.
-fn double_click_use(
-    input_state: &mut crate::input::InputState,
-    d_loop: &mut crate::d_loop::LoopState,
-    cmd: &mut Ticcmd,
-) {
-    let forward = input_state.mouse_down(crate::m_controls::MOUSEBFORWARD);
-    let strafe = input_state.mouse_down(crate::m_controls::MOUSEBSTRAFE)
-        || input_state.joy_down(crate::m_controls::JOYBSTRAFE);
-    let ticdup = d_loop.ticdup;
-    let input = input_state;
-    if double_click(
-        forward,
-        &mut input.dclickstate,
-        &mut input.dclicktime,
-        &mut input.dclicks,
-        ticdup,
-    ) {
-        cmd.buttons |= BT_USE;
-    }
-    if double_click(
-        strafe,
-        &mut input.dclickstate2,
-        &mut input.dclicktime2,
-        &mut input.dclicks2,
-        ticdup,
-    ) {
-        cmd.buttons |= BT_USE;
-    }
-}
-
-pub fn build_ticcmd(g: &mut GameState, cmd: &mut Ticcmd, maketic: i32) {
-    *cmd = Ticcmd::zeroed();
-    cmd.consistancy = g.g_game.consistancy[g.rules.consoleplayer][(maketic % BACKUPTICS) as usize];
-    let strafe: bool = g.input.gamekeydown[crate::m_controls::KEY_STRAFE]
-        || g.input.mouse_down(crate::m_controls::MOUSEBSTRAFE)
-        || g.input.joy_down(crate::m_controls::JOYBSTRAFE);
-    let fast = crate::m_controls::JOYBSPEED.is_some_and(|b| b >= MAX_JOY_BUTTONS)
-        || g.input.gamekeydown[crate::m_controls::KEY_SPEED]
-        || g.input.joy_down(crate::m_controls::JOYBSPEED);
-    let speed: usize = if fast { 1 } else { 0 };
-    let (mut forward, mut side) = key_movement(&mut g.input, &mut g.d_loop, cmd, strafe, speed);
-    cmd.chatchar = g.ui.hud.next_chat_character();
-    action_buttons(g, cmd);
-    if g.input.mouse_down(crate::m_controls::MOUSEBFORWARD) {
-        forward += g.input.forwardmove[speed];
-    }
-    if g.input.mouse_down(crate::m_controls::MOUSEBBACKWARD) {
-        forward -= g.input.forwardmove[speed];
-    }
-    if crate::m_controls::DCLICK_USE != 0 {
-        double_click_use(&mut g.input, &mut g.d_loop, cmd);
-    }
-    forward += g.input.mousey;
-    if strafe {
-        side += g.input.mousex * 2;
-    } else {
-        cmd.angleturn = cmd.angleturn.wrapping_sub((g.input.mousex * 0x8) as i16);
-    }
-    g.input.mousey = 0;
-    g.input.mousex = g.input.mousey;
-    let limit = g.input.forwardmove[1];
-    forward = forward.min(limit).max(-limit);
-    side = side.min(limit).max(-limit);
-    cmd.forwardmove = cmd.forwardmove.wrapping_add(forward as i8);
-    cmd.sidemove = cmd.sidemove.wrapping_add(side as i8);
-    if g.g_game.sendpause {
-        g.g_game.sendpause = false;
-        cmd.buttons = BT_SPECIAL | BTS_PAUSE;
-    }
-    if let Some(slot) = g.g_game.send_save.take() {
-        cmd.buttons = BT_SPECIAL | BTS_SAVEGAME | (slot as u8) << BTS_SAVESHIFT;
-    }
-    if g.demo.turns_in_steps {
-        let desired_angleturn = cmd.angleturn.wrapping_add(g.g_game.carry);
-        cmd.angleturn = desired_angleturn.wrapping_add(128) & !0xff;
-        g.g_game.carry = desired_angleturn.wrapping_sub(cmd.angleturn);
-    }
-}
 /// The name of the texture that is the sky of the current level.
 fn sky_name(rules: &GameRules, gamemode: GameMode) -> &'static str {
     if gamemode == GameMode::Commercial {
@@ -343,48 +75,15 @@ fn load_level(g: &mut GameState) -> Result<(), DoomError> {
     setup_level(g)?;
     g.g_game.displayplayer = g.rules.consoleplayer;
     g.requests.action = None;
-    g.input.gamekeydown.release_all();
-    g.input.joystrafemove = 0;
-    g.input.joyymove = 0;
-    g.input.joyxmove = 0;
-    g.input.mousey = 0;
-    g.input.mousex = 0;
+    g.input.release_all();
     g.g_game.paused = false;
     g.g_game.send_save = None;
-    g.g_game.sendpause = false;
-    g.input.mousearray.fill(false);
-    g.input.joyarray.fill(false);
+    g.g_game.send_pause = false;
     if g.g_game.testcontrols {
         g.world.roster.players[g.rules.consoleplayer].message =
             Some("Press escape to quit.".into());
     }
     Ok(())
-}
-fn set_joy_buttons(input: &mut crate::input::InputState, buttons_mask: u32) {
-    for i in 0..MAX_JOY_BUTTONS {
-        let button_on = buttons_mask & (1 << i) != 0;
-        if !input.joyarray[i] && button_on {
-            if Some(i) == crate::m_controls::JOYBPREVWEAPON {
-                input.next_weapon = -1;
-            } else if Some(i) == crate::m_controls::JOYBNEXTWEAPON {
-                input.next_weapon = 1;
-            }
-        }
-        input.joyarray[i] = button_on;
-    }
-}
-fn set_mouse_buttons(input: &mut crate::input::InputState, buttons_mask: u32) {
-    for i in 0..MAX_MOUSE_BUTTONS {
-        let button_on = buttons_mask & (1 << i) != 0;
-        if !input.mousearray[i] && button_on {
-            if Some(i) == crate::m_controls::MOUSEBPREVWEAPON {
-                input.next_weapon = -1;
-            } else if Some(i) == crate::m_controls::MOUSEBNEXTWEAPON {
-                input.next_weapon = 1;
-            }
-        }
-        input.mousearray[i] = button_on;
-    }
 }
 pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
     if g.g_game.gamestate == GameStateKind::Level
@@ -440,47 +139,26 @@ pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
         return true;
     }
     match *ev {
-        Event::KeyDown { key, .. } if key == crate::m_controls::KEY_PREVWEAPON => {
-            g.input.next_weapon = -1;
-        }
-        Event::KeyDown { key, .. } if key == crate::m_controls::KEY_NEXTWEAPON => {
-            g.input.next_weapon = 1;
-        }
-        _ => {}
-    }
-    match *ev {
-        Event::KeyDown { key, .. } => {
-            if key == KEY_PAUSE {
-                g.g_game.sendpause = true;
-            } else {
-                g.input.gamekeydown[key] = true;
-            }
-            true
-        }
+        Event::KeyDown { key: KEY_PAUSE, .. } => g.g_game.send_pause = true,
+        Event::KeyDown { key, .. } => g.input.press_key(key),
         Event::KeyUp { key } => {
-            g.input.gamekeydown[key] = false;
-            false
+            g.input.release_key(key);
+            return false;
         }
         Event::Mouse { buttons, dx, dy } => {
-            set_mouse_buttons(&mut g.input, buttons);
-            g.input.mousex = g.ui.menu.scale_mouse(dx);
-            g.input.mousey = g.ui.menu.scale_mouse(dy);
-            true
+            let menu = &g.ui.menu;
+            g.input
+                .move_mouse(buttons, menu.scale_mouse(dx), menu.scale_mouse(dy));
         }
         Event::Joystick {
             buttons,
             x,
             y,
             strafe,
-        } => {
-            set_joy_buttons(&mut g.input, buttons);
-            g.input.joyxmove = x;
-            g.input.joyymove = y;
-            g.input.joystrafemove = strafe;
-            true
-        }
-        _ => false,
+        } => g.input.move_joystick(buttons, x, y, strafe),
+        Event::Quit => return false,
     }
+    true
 }
 fn perform(g: &mut GameState, action: GameAction) -> Result<(), DoomError> {
     match action {
@@ -1003,10 +681,10 @@ pub fn init_new(
     load_level(g)
 }
 pub struct FlowState {
-    pub carry: i16,
     pub gamestate: GameStateKind,
     pub paused: bool,
-    pub sendpause: bool,
+    /// The next command pauses the game or goes on with it.
+    send_pause: bool,
     /// The slot to save to, until the next command carries it.
     send_save: Option<usize>,
     pub usergame: bool,
@@ -1022,10 +700,9 @@ pub struct FlowState {
 impl FlowState {
     pub const fn new() -> Self {
         Self {
-            carry: 0_i16,
             gamestate: GameStateKind::Level,
             paused: false,
-            sendpause: false,
+            send_pause: false,
             send_save: None,
             usergame: false,
             viewactive: false,
@@ -1039,6 +716,13 @@ impl FlowState {
     }
 }
 impl FlowState {
+    /// What the next command says instead of fire and use, if there is something: pause or save.
+    pub fn take_special_buttons(&mut self) -> Option<u8> {
+        let pause = core::mem::take(&mut self.send_pause);
+        let save = self.send_save.take();
+        save.map(|slot| BT_SPECIAL | BTS_SAVEGAME | (slot as u8) << BTS_SAVESHIFT)
+            .or(pause.then_some(BT_SPECIAL | BTS_PAUSE))
+    }
     /// Saves the game with the next command.
     pub fn save_game(&mut self, slot: usize, description: &str) {
         self.send_save = Some(slot);
@@ -1103,44 +787,6 @@ impl FinishedLevel {
 
 crate::index_ref!(PlayerRef, Player, RosterState, players);
 
-pub static WEAPON_ORDER_TABLE: [WeaponOrder; 9] = [
-    WeaponOrder {
-        weapon: WeaponType::Fist,
-        weapon_num: WeaponType::Fist,
-    },
-    WeaponOrder {
-        weapon: WeaponType::Chainsaw,
-        weapon_num: WeaponType::Fist,
-    },
-    WeaponOrder {
-        weapon: WeaponType::Pistol,
-        weapon_num: WeaponType::Pistol,
-    },
-    WeaponOrder {
-        weapon: WeaponType::Shotgun,
-        weapon_num: WeaponType::Shotgun,
-    },
-    WeaponOrder {
-        weapon: WeaponType::Supershotgun,
-        weapon_num: WeaponType::Shotgun,
-    },
-    WeaponOrder {
-        weapon: WeaponType::Chaingun,
-        weapon_num: WeaponType::Chaingun,
-    },
-    WeaponOrder {
-        weapon: WeaponType::Missile,
-        weapon_num: WeaponType::Missile,
-    },
-    WeaponOrder {
-        weapon: WeaponType::Plasma,
-        weapon_num: WeaponType::Plasma,
-    },
-    WeaponOrder {
-        weapon: WeaponType::Bfg,
-        weapon_num: WeaponType::Bfg,
-    },
-];
 pub static PARS: [[i32; 10]; 4] = [
     [0; 10],
     [0, 30, 75, 120, 90, 165, 180, 180, 30, 165],
@@ -1151,24 +797,15 @@ pub static CPARS: [i32; 32] = [
     30, 90, 120, 120, 90, 150, 120, 120, 270, 90, 210, 150, 150, 150, 210, 150, 420, 150, 210, 150,
     240, 150, 180, 150, 150, 300, 330, 420, 300, 180, 120, 30,
 ];
-pub static ANGLETURN: [i16; 3] = [640, 1280, 320];
 
 pub const BTS_SAVESHIFT: u8 = 2;
 pub const BTS_SAVEMASK: u8 = 28;
 pub const BTS_SAVEGAME: u8 = 2;
 pub const BTS_PAUSE: u8 = 1;
 pub const BT_SPECIALMASK: u8 = 3;
-#[derive(Copy, Clone)]
-pub struct WeaponOrder {
-    pub weapon: WeaponType,
-    pub weapon_num: WeaponType,
-}
 pub const DEH_DEFAULT_INITIAL_HEALTH: i32 = 100;
 pub const DEH_DEFAULT_INITIAL_BULLETS: i32 = 50;
 pub const DEH_INITIAL_HEALTH: i32 = DEH_DEFAULT_INITIAL_HEALTH;
 pub const DEH_INITIAL_BULLETS: i32 = DEH_DEFAULT_INITIAL_BULLETS;
 pub const TURBOTHRESHOLD: i8 = 0x32;
-pub const SLOWTURNTICS: i32 = 6;
-pub const MAX_JOY_BUTTONS: usize = 20;
 pub const BODYQUESIZE: usize = 32;
-pub const MAX_MOUSE_BUTTONS: usize = 8;
