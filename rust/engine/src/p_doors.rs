@@ -2,8 +2,8 @@
 use crate::p_floor::think_move_plane;
 use crate::p_setup::Level;
 use crate::p_spec::{find_lowest_ceiling_surrounding, find_sector_from_line_tag};
-use crate::p_tick::{remove_special, special_kind, Sched, SpecialKind};
-use crate::s_sound::{s_start_sound, SoundOrigin};
+use crate::p_tick::{Sched, SpecialKind, remove_special, special_kind};
+use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::sim::Sim;
 use crate::types::*;
 

@@ -64,11 +64,7 @@ impl Div for Fixed {
     fn div(self, o: Fixed) -> Fixed {
         let (a, b) = (self.0, o.0);
         if a.wrapping_abs() >> 14 >= b.wrapping_abs() {
-            if a ^ b < 0 {
-                Fixed::MIN
-            } else {
-                Fixed::MAX
-            }
+            if a ^ b < 0 { Fixed::MIN } else { Fixed::MAX }
         } else {
             Fixed((((a as i64) << 16) / b as i64) as i32)
         }

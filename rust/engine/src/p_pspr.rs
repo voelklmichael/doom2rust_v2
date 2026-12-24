@@ -6,7 +6,7 @@ use crate::p_inter::damage_mobj;
 use crate::p_map::{aim_line_attack, line_attack};
 use crate::p_mobj::{set_mobj_state, spawn_mobj, spawn_player_missile, subst_null_mobj};
 use crate::r_main::point_to_angle2;
-use crate::s_sound::{s_start_sound, SoundOrigin};
+use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::sim::Sim;
 use crate::types::MobjRef;
 use crate::types::*;

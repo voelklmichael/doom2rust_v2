@@ -5,17 +5,17 @@ use crate::p_setup::Level;
 use crate::r_bsp::{clear_clip_segs, clear_draw_segs, render_bsp_node};
 use crate::r_data::r_init_data;
 use crate::r_draw::ColumnStyle;
-use crate::r_draw::{init_buffer, init_translation_tables, CM_NULL};
-use crate::r_plane::{clear_planes, draw_planes, CLIP_SCREENH};
+use crate::r_draw::{CM_NULL, init_buffer, init_translation_tables};
+use crate::r_plane::{CLIP_SCREENH, clear_planes, draw_planes};
 use crate::r_sky::init_sky_map;
 use crate::r_things::{clear_sprites, draw_masked};
-use crate::renderer::{scene, Scene};
+use crate::renderer::{Scene, scene};
 use crate::tables::slope_div;
 use crate::types::SegRef;
 use crate::types::SubsectorRef;
 use crate::types::{
-    Angle, Fixed, Node, ANG180, ANG270, ANG90, ANGLETOFINESHIFT, FINEANGLES, FRACBITS, FRACUNIT,
-    LIGHTLEVELS, LIGHTSCALESHIFT, LIGHTZSHIFT, MAXLIGHTSCALE, MAXLIGHTZ, NF_SUBSECTOR,
+    ANG90, ANG180, ANG270, ANGLETOFINESHIFT, Angle, FINEANGLES, FRACBITS, FRACUNIT, Fixed,
+    LIGHTLEVELS, LIGHTSCALESHIFT, LIGHTZSHIFT, MAXLIGHTSCALE, MAXLIGHTZ, NF_SUBSECTOR, Node,
     SCREENHEIGHT, SCREENWIDTH,
 };
 pub fn point_on_side(x: Fixed, y: Fixed, node: &Node) -> i32 {

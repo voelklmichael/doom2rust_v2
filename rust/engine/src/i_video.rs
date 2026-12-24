@@ -34,11 +34,7 @@ const BITS_PER_PIXEL: u32 = 32;
 const FB_SCALING: i32 = {
     let x = DOOMGENERIC_RESX / SCREENWIDTH;
     let y = DOOMGENERIC_RESY / SCREENHEIGHT;
-    if x < y {
-        x
-    } else {
-        y
-    }
+    if x < y { x } else { y }
 };
 /// Converts `inp` palette indices to framebuffer pixels (each repeated `FB_SCALING` times) into `out`;
 /// returns the number of bytes written.

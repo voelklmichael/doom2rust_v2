@@ -106,7 +106,7 @@ pub fn parse(args: &[String]) -> Result<Config, String> {
                 return Err(format!(
                     "Unknown mission pack name: {} (doom2, tnt, plutonia)",
                     p
-                ))
+                ));
             }
         }),
     };

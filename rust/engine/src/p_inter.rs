@@ -3,7 +3,7 @@ use crate::m_random::p_random;
 use crate::p_mobj::{remove_mobj, set_mobj_state, spawn_mobj};
 use crate::p_pspr::drop_weapon;
 use crate::r_main::point_to_angle2;
-use crate::s_sound::{s_start_sound, SoundOrigin};
+use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::sim::Sim;
 use crate::types::MobjRef;
 use crate::types::*;

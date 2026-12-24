@@ -190,7 +190,10 @@ pub fn doom_loop(g: &mut GameState) {
             || g.requests.gameaction == GameAction::Playdemo
             || g.rules.netgame)
     {
-        host_print!(g, " WARNING: You are playing using one of the Doom Classic\n IWAD files shipped with the Doom 3: BFG Edition. These are\n known to be incompatible with the regular IWAD files and\n may cause demos and network games to get out of sync.\n");
+        host_print!(
+            g,
+            " WARNING: You are playing using one of the Doom Classic\n IWAD files shipped with the Doom 3: BFG Edition. These are\n known to be incompatible with the regular IWAD files and\n may cause demos and network games to get out of sync.\n"
+        );
     }
     if g.demo.demorecording {
         begin_recording(g);
@@ -567,13 +570,19 @@ pub fn doom_main(g: &mut GameState) {
         || g.w_wad.check_num_for_name("FF_END").is_some()
     {
         print_divider(&mut g.sim());
-        host_print!(g, " WARNING: The loaded WAD file contains modified sprites or\n floor textures. You may want to use the '-merge' command\n line option instead of '-file'.\n");
+        host_print!(
+            g,
+            " WARNING: The loaded WAD file contains modified sprites or\n floor textures. You may want to use the '-merge' command\n line option instead of '-file'.\n"
+        );
     }
     print_startup_banner(g, g.doomstat.gamedescription);
     if g.w_wad.check_num_for_name("FREEDOOM").is_some()
         && g.w_wad.check_num_for_name("FREEDM").is_none()
     {
-        host_print!(g, " WARNING: You are playing using one of the Freedoom IWAD\n files, which might not work in this port. See this page\n for more information on how to play using Freedoom:\n http://www.chocolate-doom.org/wiki/index.php/Freedoom\n");
+        host_print!(
+            g,
+            " WARNING: You are playing using one of the Freedoom IWAD\n files, which might not work in this port. See this page\n for more information on how to play using Freedoom:\n http://www.chocolate-doom.org/wiki/index.php/Freedoom\n"
+        );
         print_divider(&mut g.sim());
     }
     host_println!(g, "I_Init: Setting up machine state.");

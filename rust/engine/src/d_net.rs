@@ -43,7 +43,10 @@ fn load_game_settings(g: &mut GameState, settings: &mut NetGamesettings) {
     g.rules.timelimit = settings.timelimit;
     g.rules.consoleplayer = settings.consoleplayer;
     if g.demo.lowres_turn {
-        host_println!(g, "NOTE: Turning resolution is reduced; this is probably because there is a client recording a Vanilla demo.");
+        host_println!(
+            g,
+            "NOTE: Turning resolution is reduced; this is probably because there is a client recording a Vanilla demo."
+        );
     }
     for i in 0_u32..MAXPLAYERS as u32 {
         g.world.roster.playeringame[i as usize] = i < settings.num_players;

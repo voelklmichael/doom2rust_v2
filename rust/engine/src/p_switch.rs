@@ -8,7 +8,7 @@ use crate::p_plats::ev_do_plat;
 use crate::p_spec::ev_do_donut;
 use crate::prelude::*;
 use crate::r_data::texture_num_for_name;
-use crate::s_sound::{s_start_sound, SoundOrigin};
+use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::sim::Sim;
 use crate::types::*;
 pub fn init_switch_list(g: &mut Sim) {

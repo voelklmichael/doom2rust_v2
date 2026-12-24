@@ -2,7 +2,7 @@
 use crate::p_floor::think_move_plane;
 use crate::p_spec::{find_highest_ceiling_surrounding, find_sector_from_line_tag};
 use crate::p_tick::{add_special, remove_special, set_stasis};
-use crate::s_sound::{s_start_sound, SoundOrigin};
+use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::sim::Sim;
 use crate::types::SectorRef;
 use crate::types::SpecialRef;

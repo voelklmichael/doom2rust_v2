@@ -1,7 +1,7 @@
 //! Heads-up display: messages, chat and level title (C: hu_stuff.c).
 use crate::hu_lib::{
-    draw_i_text, draw_s_text, draw_text_line, erase_i_text, erase_s_text, erase_text_line, HuItext,
-    HuStext, HuTextline,
+    HuItext, HuStext, HuTextline, draw_i_text, draw_s_text, draw_text_line, erase_i_text,
+    erase_s_text, erase_text_line,
 };
 use crate::overlay::Overlay;
 use crate::prelude::*;

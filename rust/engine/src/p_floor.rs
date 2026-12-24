@@ -5,7 +5,7 @@ use crate::p_spec::{
     find_next_highest_floor, find_sector_from_line_tag, get_sector, get_side, two_sided,
 };
 use crate::p_tick::{add_special, remove_special};
-use crate::s_sound::{s_start_sound, SoundOrigin};
+use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::sim::Sim;
 use crate::types::SectorRef;
 use crate::types::SideRef;

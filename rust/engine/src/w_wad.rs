@@ -117,7 +117,14 @@ pub fn generate_hash_table(w_wad: &mut crate::w_wad::Wad) {
 pub fn check_correct_iwad(g: &mut GameState, mission: GameMission) {
     for u in UNIQUE_LUMPS {
         if mission != u.mission && g.w_wad.check_num_for_name(u.lumpname).is_some() {
-            let msg = ::alloc::format!("\nYou are trying to use a {} IWAD file with the {}{} binary.\nThis isn't going to work.\nYou probably want to use the {}{} binary.", suggest_game_name(u.mission, GameMode::Indetermined), PROGRAM_PREFIX, game_mission_string(mission), PROGRAM_PREFIX, game_mission_string(u.mission));
+            let msg = ::alloc::format!(
+                "\nYou are trying to use a {} IWAD file with the {}{} binary.\nThis isn't going to work.\nYou probably want to use the {}{} binary.",
+                suggest_game_name(u.mission, GameMode::Indetermined),
+                PROGRAM_PREFIX,
+                game_mission_string(mission),
+                PROGRAM_PREFIX,
+                game_mission_string(u.mission)
+            );
             i_error(g, &msg);
         }
     }

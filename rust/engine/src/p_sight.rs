@@ -2,7 +2,7 @@
 use crate::p_setup::Level;
 use crate::sim::Sim;
 use crate::types::LineFlags;
-use crate::types::{Divline, Fixed, MobjRef, SegRef, SubsectorRef, FRACBITS, NF_SUBSECTOR};
+use crate::types::{Divline, FRACBITS, Fixed, MobjRef, NF_SUBSECTOR, SegRef, SubsectorRef};
 
 /// One line of sight from a looker's eyes to a target, narrowed by the openings it crosses.
 struct SightTrace {
