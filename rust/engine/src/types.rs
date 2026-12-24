@@ -899,7 +899,6 @@ pub struct FloorMover {
     pub floordestheight: Fixed,
     pub speed: Fixed,
 }
-pub const FLOORSPEED: i32 = FRACUNIT.0;
 #[derive(Copy, Clone, Default)]
 pub struct Fireflicker {
     pub sector: SectorRef,

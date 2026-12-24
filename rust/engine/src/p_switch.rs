@@ -166,7 +166,10 @@ pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -
             (ev_do_locked_door(g, line, DoorKind::BlazeOpen, thing), true)
         }
         // used once
-        LineSpecial::S1_STAIRS_BUILD_8 => (ev_build_stairs(g, line, Stair::Build8), false),
+        LineSpecial::S1_STAIRS_BUILD_8 => (
+            ev_build_stairs(g, g.world.level[line].tag, Stair::Build8),
+            false,
+        ),
         LineSpecial::S1_DONUT => (ev_do_donut(g, line), false),
         LineSpecial::S1_PLAT_RAISE_AND_CHANGE_32 => {
             (ev_do_plat(g, line, PlatAction::RaiseAndChange, 32), false)
@@ -187,7 +190,10 @@ pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -
         LineSpecial::S1_FLOOR_LOWER_TO_LOWEST => {
             (ev_do_floor(g, line, FloorKind::LowerFloorToLowest), false)
         }
-        LineSpecial::S1_DOOR_NORMAL => (ev_do_door(g, line, DoorKind::Normal), false),
+        LineSpecial::S1_DOOR_NORMAL => (
+            ev_do_door(g, g.world.level[line].tag, DoorKind::Normal),
+            false,
+        ),
         LineSpecial::S1_CEILING_LOWER_TO_FLOOR => (
             ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::LowerToFloor),
             false,
@@ -196,25 +202,46 @@ pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -
             ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::CrushAndRaise),
             false,
         ),
-        LineSpecial::S1_DOOR_CLOSE => (ev_do_door(g, line, DoorKind::Close), false),
+        LineSpecial::S1_DOOR_CLOSE => (
+            ev_do_door(g, g.world.level[line].tag, DoorKind::Close),
+            false,
+        ),
         LineSpecial::S1_FLOOR_RAISE_CRUSH => {
             (ev_do_floor(g, line, FloorKind::RaiseFloorCrush), false)
         }
         LineSpecial::S1_FLOOR_TURBO_LOWER => (ev_do_floor(g, line, FloorKind::TurboLower), false),
         LineSpecial::S1_FLOOR_RAISE => (ev_do_floor(g, line, FloorKind::RaiseFloor), false),
         LineSpecial::S1_FLOOR_LOWER => (ev_do_floor(g, line, FloorKind::LowerFloor), false),
-        LineSpecial::S1_DOOR_OPEN => (ev_do_door(g, line, DoorKind::Open), false),
-        LineSpecial::S1_DOOR_BLAZE_RAISE => (ev_do_door(g, line, DoorKind::BlazeRaise), false),
-        LineSpecial::S1_DOOR_BLAZE_OPEN => (ev_do_door(g, line, DoorKind::BlazeOpen), false),
-        LineSpecial::S1_DOOR_BLAZE_CLOSE => (ev_do_door(g, line, DoorKind::BlazeClose), false),
+        LineSpecial::S1_DOOR_OPEN => (
+            ev_do_door(g, g.world.level[line].tag, DoorKind::Open),
+            false,
+        ),
+        LineSpecial::S1_DOOR_BLAZE_RAISE => (
+            ev_do_door(g, g.world.level[line].tag, DoorKind::BlazeRaise),
+            false,
+        ),
+        LineSpecial::S1_DOOR_BLAZE_OPEN => (
+            ev_do_door(g, g.world.level[line].tag, DoorKind::BlazeOpen),
+            false,
+        ),
+        LineSpecial::S1_DOOR_BLAZE_CLOSE => (
+            ev_do_door(g, g.world.level[line].tag, DoorKind::BlazeClose),
+            false,
+        ),
         LineSpecial::S1_PLAT_BLAZE_DWUS => (ev_do_plat(g, line, PlatAction::BlazeDwus, 0), false),
-        LineSpecial::S1_STAIRS_TURBO_16 => (ev_build_stairs(g, line, Stair::Turbo16), false),
+        LineSpecial::S1_STAIRS_TURBO_16 => (
+            ev_build_stairs(g, g.world.level[line].tag, Stair::Turbo16),
+            false,
+        ),
         LineSpecial::S1_FLOOR_RAISE_TURBO => {
             (ev_do_floor(g, line, FloorKind::RaiseFloorTurbo), false)
         }
         LineSpecial::S1_FLOOR_RAISE_512 => (ev_do_floor(g, line, FloorKind::RaiseFloor512), false),
         // buttons
-        LineSpecial::SR_DOOR_CLOSE => (ev_do_door(g, line, DoorKind::Close), true),
+        LineSpecial::SR_DOOR_CLOSE => (
+            ev_do_door(g, g.world.level[line].tag, DoorKind::Close),
+            true,
+        ),
         LineSpecial::SR_CEILING_LOWER_TO_FLOOR => (
             ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::LowerToFloor),
             true,
@@ -223,11 +250,14 @@ pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -
         LineSpecial::SR_FLOOR_LOWER_TO_LOWEST => {
             (ev_do_floor(g, line, FloorKind::LowerFloorToLowest), true)
         }
-        LineSpecial::SR_DOOR_OPEN => (ev_do_door(g, line, DoorKind::Open), true),
+        LineSpecial::SR_DOOR_OPEN => (ev_do_door(g, g.world.level[line].tag, DoorKind::Open), true),
         LineSpecial::SR_PLAT_DOWN_WAIT_UP_STAY => {
             (ev_do_plat(g, line, PlatAction::DownWaitUpStay, 1), true)
         }
-        LineSpecial::SR_DOOR_NORMAL => (ev_do_door(g, line, DoorKind::Normal), true),
+        LineSpecial::SR_DOOR_NORMAL => (
+            ev_do_door(g, g.world.level[line].tag, DoorKind::Normal),
+            true,
+        ),
         LineSpecial::SR_FLOOR_RAISE => (ev_do_floor(g, line, FloorKind::RaiseFloor), true),
         LineSpecial::SR_FLOOR_RAISE_CRUSH => {
             (ev_do_floor(g, line, FloorKind::RaiseFloorCrush), true)
@@ -246,9 +276,18 @@ pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -
             (ev_do_floor(g, line, FloorKind::RaiseFloorToNearest), true)
         }
         LineSpecial::SR_FLOOR_TURBO_LOWER => (ev_do_floor(g, line, FloorKind::TurboLower), true),
-        LineSpecial::SR_DOOR_BLAZE_RAISE => (ev_do_door(g, line, DoorKind::BlazeRaise), true),
-        LineSpecial::SR_DOOR_BLAZE_OPEN => (ev_do_door(g, line, DoorKind::BlazeOpen), true),
-        LineSpecial::SR_DOOR_BLAZE_CLOSE => (ev_do_door(g, line, DoorKind::BlazeClose), true),
+        LineSpecial::SR_DOOR_BLAZE_RAISE => (
+            ev_do_door(g, g.world.level[line].tag, DoorKind::BlazeRaise),
+            true,
+        ),
+        LineSpecial::SR_DOOR_BLAZE_OPEN => (
+            ev_do_door(g, g.world.level[line].tag, DoorKind::BlazeOpen),
+            true,
+        ),
+        LineSpecial::SR_DOOR_BLAZE_CLOSE => (
+            ev_do_door(g, g.world.level[line].tag, DoorKind::BlazeClose),
+            true,
+        ),
         LineSpecial::SR_PLAT_BLAZE_DWUS => (ev_do_plat(g, line, PlatAction::BlazeDwus, 0), true),
         LineSpecial::SR_FLOOR_RAISE_TURBO => {
             (ev_do_floor(g, line, FloorKind::RaiseFloorTurbo), true)

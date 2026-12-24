@@ -191,7 +191,6 @@ impl Level {
             };
             self.lines.push(line);
         }
-        self.numlines = self.lines.len();
         Ok(())
     }
 
@@ -390,7 +389,6 @@ pub struct Level {
     pub sector_lines: Vec<Vec<LineRef>>,
     pub subsectors: Vec<Subsector>,
     pub nodes: Vec<Node>,
-    pub numlines: usize,
     pub lines: Vec<Line>,
     pub sides: Vec<Side>,
     pub blockmaplump: Vec<i16>,
@@ -417,7 +415,6 @@ impl Level {
             sector_lines: Vec::new(),
             subsectors: Vec::new(),
             nodes: Vec::new(),
-            numlines: 0,
             lines: Vec::new(),
             sides: Vec::new(),
             blockmaplump: Vec::new(),
@@ -540,22 +537,4 @@ pub struct Seg {
     pub frontsector: SectorRef,
     /// None behind a one-sided line.
     pub backsector: Option<SectorRef>,
-}
-
-impl Level {
-    /// A line outside the level's lines (index `numlines`) with `tag`, for the engine's "fake" trigger lines
-    /// (`junk` in vanilla); only its tag is used.
-    pub fn scratch_line(&mut self, tag: i32) -> LineRef {
-        let l = Line {
-            tag,
-            ..Line::default()
-        };
-        let n = self.numlines;
-        if self.lines.len() <= n {
-            self.lines.push(l);
-        } else {
-            self.lines[n] = l;
-        }
-        LineRef(n)
-    }
 }

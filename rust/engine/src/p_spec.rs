@@ -27,18 +27,6 @@ pub struct Anim {
     pub basepic: usize,
     pub numpics: usize,
 }
-pub fn get_side(level: &Level, sector: SectorRef, line: usize, side: usize) -> SideRef {
-    let line = sector.line(level, line);
-    SideRef(level[line].side(side))
-}
-pub fn get_sector(level: &Level, sector: SectorRef, line: usize, side: usize) -> SectorRef {
-    let side = get_side(level, sector, line, side);
-    level[side].sector
-}
-pub fn two_sided(level: &Level, sector: SectorRef, line: usize) -> bool {
-    let line = sector.line(level, line);
-    level[line].flags.intersects(LineFlags::TWOSIDED)
-}
 /// The sector on the other side of `line`, seen from `sec`.
 pub fn get_next_sector(level: &Level, line: LineRef, sec: SectorRef) -> Option<SectorRef> {
     let line = &level[line];
@@ -67,31 +55,26 @@ pub fn find_highest_floor_surrounding(level: &Level, sec: SectorRef) -> Fixed {
         .map(|other| other.floorheight)
         .fold(-Fixed(500) * FRACUNIT.0, Fixed::max)
 }
-pub fn find_next_highest_floor(level: &Level, sec: SectorRef, currentheight: i32) -> Fixed {
-    let mut height: Fixed = Fixed(currentheight);
-    let mut heightlist: [Fixed; 22] = [Fixed(0); 22];
-    let mut h: i32 = 0;
+/// The lowest floor around `sec` that is higher than its own, which stays if there is none.
+pub fn find_next_highest_floor(level: &Level, sec: SectorRef) -> Fixed {
+    let current = level[sec].floorheight;
+    // vanilla keeps the higher floors in an array of 20
+    let mut above = current;
+    let mut lowest: Option<Fixed> = None;
+    let mut found = 0;
     for other in surrounding(level, sec) {
-        if other.floorheight > height {
-            if h == MAX_ADJOINING_SECTORS + 1 {
-                height = other.floorheight;
-            } else if h == MAX_ADJOINING_SECTORS + 2 {
+        if other.floorheight > above {
+            // vanilla bug, kept: the 22nd overwrites the height compared with
+            if found == MAX_ADJOINING_SECTORS + 1 {
+                above = other.floorheight;
+            } else if found == MAX_ADJOINING_SECTORS + 2 {
                 panic!("Sector with more than 22 adjoining sectors. Vanilla will crash here");
             }
-            heightlist[h as usize] = other.floorheight;
-            h += 1;
+            lowest = Some(lowest.map_or(other.floorheight, |low| low.min(other.floorheight)));
+            found += 1;
         }
     }
-    if h == 0 {
-        return Fixed(currentheight);
-    }
-    let mut min: i32 = heightlist[0_usize].0;
-    for i in 1..h {
-        if heightlist[i as usize] < Fixed(min) {
-            min = heightlist[i as usize].0;
-        }
-    }
-    Fixed(min)
+    lowest.unwrap_or(current)
 }
 pub fn find_lowest_ceiling_surrounding(level: &Level, sec: SectorRef) -> Fixed {
     surrounding(level, sec)
@@ -118,6 +101,10 @@ impl TaggedSectors {
         let found = (self.start..level.numsectors).find(|&i| level.sectors[i].tag == self.tag)?;
         self.start = found + 1;
         Some(SectorRef(found))
+    }
+    /// Goes on with the sectors after `sector`.
+    pub fn resume_after(&mut self, sector: SectorRef) {
+        self.start = sector.0 + 1;
     }
     /// The next one that has no special running.
     pub fn next_idle(&mut self, level: &Level) -> Option<SectorRef> {
@@ -177,13 +164,13 @@ fn may_cross(thinkers: &crate::p_tick::Thinkers, special: LineSpecial, thing: Mo
 fn cross_once(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing: MobjRef) -> bool {
     match special {
         LineSpecial::W1_DOOR_OPEN => {
-            ev_do_door(g, line, DoorKind::Open);
+            ev_do_door(g, g.world.level[line].tag, DoorKind::Open);
         }
         LineSpecial::W1_DOOR_CLOSE => {
-            ev_do_door(g, line, DoorKind::Close);
+            ev_do_door(g, g.world.level[line].tag, DoorKind::Close);
         }
         LineSpecial::W1_DOOR_NORMAL => {
-            ev_do_door(g, line, DoorKind::Normal);
+            ev_do_door(g, g.world.level[line].tag, DoorKind::Normal);
         }
         LineSpecial::W1_FLOOR_RAISE => {
             ev_do_floor(g, line, FloorKind::RaiseFloor);
@@ -192,7 +179,7 @@ fn cross_once(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing
             ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::FastCrushAndRaise);
         }
         LineSpecial::W1_STAIRS_BUILD_8 => {
-            ev_build_stairs(g, line, Stair::Build8);
+            ev_build_stairs(g, g.world.level[line].tag, Stair::Build8);
         }
         LineSpecial::W1_PLAT_DOWN_WAIT_UP_STAY => {
             ev_do_plat(g, line, PlatAction::DownWaitUpStay, 0);
@@ -204,7 +191,7 @@ fn cross_once(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing
             ev_light_turn_on(g, line, 255);
         }
         LineSpecial::W1_DOOR_CLOSE_30_THEN_OPEN => {
-            ev_do_door(g, line, DoorKind::Close30thenOpen);
+            ev_do_door(g, g.world.level[line].tag, DoorKind::Close30thenOpen);
         }
         LineSpecial::W1_LIGHTS_STROBE => {
             ev_start_light_strobing(g, line);
@@ -269,16 +256,16 @@ fn cross_once(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing
             ev_turn_tag_lights_off(g, line);
         }
         LineSpecial::W1_DOOR_BLAZE_RAISE => {
-            ev_do_door(g, line, DoorKind::BlazeRaise);
+            ev_do_door(g, g.world.level[line].tag, DoorKind::BlazeRaise);
         }
         LineSpecial::W1_DOOR_BLAZE_OPEN => {
-            ev_do_door(g, line, DoorKind::BlazeOpen);
+            ev_do_door(g, g.world.level[line].tag, DoorKind::BlazeOpen);
         }
         LineSpecial::W1_STAIRS_TURBO_16 => {
-            ev_build_stairs(g, line, Stair::Turbo16);
+            ev_build_stairs(g, g.world.level[line].tag, Stair::Turbo16);
         }
         LineSpecial::W1_DOOR_BLAZE_CLOSE => {
-            ev_do_door(g, line, DoorKind::BlazeClose);
+            ev_do_door(g, g.world.level[line].tag, DoorKind::BlazeClose);
         }
         LineSpecial::W1_FLOOR_RAISE_TO_NEAREST => {
             ev_do_floor(g, line, FloorKind::RaiseFloorToNearest);
@@ -321,10 +308,10 @@ fn cross_repeatable(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32,
             ev_ceiling_crush_stop(g, g.world.level[line].tag);
         }
         LineSpecial::WR_DOOR_CLOSE => {
-            ev_do_door(g, line, DoorKind::Close);
+            ev_do_door(g, g.world.level[line].tag, DoorKind::Close);
         }
         LineSpecial::WR_DOOR_CLOSE_30_THEN_OPEN => {
-            ev_do_door(g, line, DoorKind::Close30thenOpen);
+            ev_do_door(g, g.world.level[line].tag, DoorKind::Close30thenOpen);
         }
         LineSpecial::WR_CEILING_FAST_CRUSH_AND_RAISE => {
             ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::FastCrushAndRaise);
@@ -348,7 +335,7 @@ fn cross_repeatable(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32,
             ev_do_floor(g, line, FloorKind::LowerAndChange);
         }
         LineSpecial::WR_DOOR_OPEN => {
-            ev_do_door(g, line, DoorKind::Open);
+            ev_do_door(g, g.world.level[line].tag, DoorKind::Open);
         }
         LineSpecial::WR_PLAT_PERPETUAL_RAISE => {
             ev_do_plat(g, line, PlatAction::PerpetualRaise, 0);
@@ -360,7 +347,7 @@ fn cross_repeatable(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32,
             ev_stop_plat(g, g.world.level[line].tag);
         }
         LineSpecial::WR_DOOR_NORMAL => {
-            ev_do_door(g, line, DoorKind::Normal);
+            ev_do_door(g, g.world.level[line].tag, DoorKind::Normal);
         }
         LineSpecial::WR_FLOOR_RAISE => {
             ev_do_floor(g, line, FloorKind::RaiseFloor);
@@ -387,13 +374,13 @@ fn cross_repeatable(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32,
             ev_do_floor(g, line, FloorKind::TurboLower);
         }
         LineSpecial::WR_DOOR_BLAZE_RAISE => {
-            ev_do_door(g, line, DoorKind::BlazeRaise);
+            ev_do_door(g, g.world.level[line].tag, DoorKind::BlazeRaise);
         }
         LineSpecial::WR_DOOR_BLAZE_OPEN => {
-            ev_do_door(g, line, DoorKind::BlazeOpen);
+            ev_do_door(g, g.world.level[line].tag, DoorKind::BlazeOpen);
         }
         LineSpecial::WR_DOOR_BLAZE_CLOSE => {
-            ev_do_door(g, line, DoorKind::BlazeClose);
+            ev_do_door(g, g.world.level[line].tag, DoorKind::BlazeClose);
         }
         LineSpecial::WR_PLAT_BLAZE_DWUS => {
             ev_do_plat(g, line, PlatAction::BlazeDwus, 0);
@@ -438,7 +425,7 @@ pub fn shoot_special_line(g: &mut Sim, thing: MobjRef, line: LineRef) {
             change_switch_texture(g, line, false);
         }
         LineSpecial::GR_DOOR_OPEN => {
-            ev_do_door(g, line, DoorKind::Open);
+            ev_do_door(g, g.world.level[line].tag, DoorKind::Open);
             change_switch_texture(g, line, true);
         }
         LineSpecial::G1_PLAT_RAISE_TO_NEAREST_AND_CHANGE => {
@@ -589,7 +576,7 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
                 g.world.thinkers.floor_mut(floor).crush = false;
                 g.world.thinkers.floor_mut(floor).direction = Direction::Up;
                 g.world.thinkers.floor_mut(floor).sector = s2;
-                g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED / 2);
+                g.world.thinkers.floor_mut(floor).speed = Fixed(FRACUNIT.0 / 2);
                 g.world.thinkers.floor_mut(floor).texture = s3_floorpic;
                 g.world.thinkers.floor_mut(floor).newspecial = SectorSpecial::NONE;
                 g.world.thinkers.floor_mut(floor).floordestheight = s3_floorheight;
@@ -599,7 +586,7 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
                 g.world.thinkers.floor_mut(floor).crush = false;
                 g.world.thinkers.floor_mut(floor).direction = Direction::Down;
                 g.world.thinkers.floor_mut(floor).sector = s1;
-                g.world.thinkers.floor_mut(floor).speed = Fixed(FLOORSPEED / 2);
+                g.world.thinkers.floor_mut(floor).speed = Fixed(FRACUNIT.0 / 2);
                 g.world.thinkers.floor_mut(floor).floordestheight = s3_floorheight;
                 break;
             }
@@ -660,7 +647,7 @@ pub fn spawn_specials(g: &mut Sim) {
         sector = SectorRef(sector.0 + 1);
     }
     g.world.specials.linespeciallist.clear();
-    for i in 0..g.world.level.numlines {
+    for i in 0..g.world.level.lines.len() {
         if g.world.level.lines[i].special == LineSpecial::SCROLL_LEFT {
             if g.world.specials.linespeciallist.len() >= MAXLINEANIMS {
                 panic!("Too many scrolling wall linedefs! (Vanilla limit is 64)");
