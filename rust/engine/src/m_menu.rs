@@ -969,7 +969,7 @@ pub fn string_width(
 ) -> i32 {
     let mut w: i32 = 0;
     for b in string.bytes() {
-        let c = crate::cstr::toupper(b as i32) - HU_FONTSTART;
+        let c = b.to_ascii_uppercase() as i32 - HU_FONTSTART;
         if !(0..HU_FONTSIZE).contains(&c) {
             w += 4;
         } else {
@@ -991,12 +991,12 @@ pub fn write_text(g: &mut GameState, x: i32, y: i32, string: &str) {
     let mut cx = x;
     let mut cy = y;
     for b in string.bytes() {
-        let mut c = b as i32;
+        let mut c = b.to_ascii_uppercase() as i32;
         if c == '\n' as i32 {
             cx = x;
             cy += 12;
         } else {
-            c = crate::cstr::toupper(c) - HU_FONTSTART;
+            c -= HU_FONTSTART;
             if !(0..HU_FONTSIZE).contains(&c) {
                 cx += 4;
             } else {

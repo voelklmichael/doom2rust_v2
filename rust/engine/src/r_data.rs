@@ -135,7 +135,7 @@ pub fn generate_lookup(g: &mut GameState, texnum: usize) {
             host_println!(
                 g,
                 "R_GenerateLookup: column without a patch ({})",
-                crate::cstr::name8(&g.assets.textures[tn].name)
+                crate::w_wad::name8(&g.assets.textures[tn].name)
             );
             // vanilla returns here, leaving the remaining columns unset
             g.assets.texturecolumnlump[tn] = collump;
@@ -252,7 +252,7 @@ pub fn init_textures(g: &mut GameState) {
                     g,
                     &::alloc::format!(
                         "R_InitTextures: Missing patch in texture {}",
-                        crate::cstr::name8(&name)
+                        crate::w_wad::name8(&name)
                     ),
                 );
             };

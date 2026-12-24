@@ -253,7 +253,7 @@ pub fn hu_responder(g: &mut GameState, ev: &Event) -> bool {
         queue_chat_char(&mut g.overlay(), KEY_ENTER);
         g.ui.hud.chat_on = false;
         let m = CHAT_MACROS[c as usize];
-        g.world.roster.players[g.ui.hud.plr].message = Some(crate::cstr::trunc(m, 80).into());
+        g.world.roster.players[g.ui.hud.plr].message = Some(m[..m.floor_char_boundary(80)].into());
         eatkey = true;
     } else {
         c = typed;
@@ -264,10 +264,9 @@ pub fn hu_responder(g: &mut GameState, ev: &Event) -> bool {
         if c == KEY_ENTER {
             g.ui.hud.chat_on = false;
             if !g.ui.hud.w_chat.l.l.is_empty() {
-                let typed = String::from_utf8_lossy(&g.ui.hud.w_chat.l.l).into_owned();
-                let typed = typed.as_str();
-                g.world.roster.players[g.ui.hud.plr].message =
-                    Some(crate::cstr::trunc(typed, 80).to_string().into());
+                let mut typed = String::from_utf8_lossy(&g.ui.hud.w_chat.l.l).into_owned();
+                typed.truncate(typed.floor_char_boundary(80));
+                g.world.roster.players[g.ui.hud.plr].message = Some(typed.into());
             }
         } else if c == KEY_ESCAPE {
             g.ui.hud.chat_on = false;

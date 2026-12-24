@@ -66,6 +66,15 @@ pub fn w_add_file(g: &mut GameState, filename: &str, file: &[u8]) {
     g.w_wad.hash = None;
     g.w_wad.addr_index.clear();
 }
+/// Name stored in an 8 byte, possibly unterminated lump/texture name field (valid UTF-8 prefix up to the first NUL).
+pub fn name8(n: &[u8; 8]) -> String {
+    let b: Vec<u8> = n.iter().copied().take_while(|&c| c != 0).collect();
+    let s = match ::core::str::from_utf8(&b) {
+        Ok(s) => s,
+        Err(e) => ::core::str::from_utf8(&b[..e.valid_up_to()]).unwrap_or(""),
+    };
+    s.to_string()
+}
 /// strncasecmp(lump_name, name, 8) == 0 for a (possibly unterminated) 8 byte lump name.
 pub fn lumpname_matches(lump: &[u8; 8], name: &[u8]) -> bool {
     for (i, &l) in lump.iter().enumerate() {

@@ -8,7 +8,6 @@ pub mod host;
 mod action;
 mod am_map;
 mod config;
-mod cstr;
 mod d_event;
 mod d_items;
 mod d_iwad;

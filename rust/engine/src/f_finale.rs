@@ -120,14 +120,14 @@ pub fn text_write(g: &mut Overlay) {
     }
     while count != 0 {
         let mut c: i32 = match ch.next() {
-            Some(b) => b as i32,
+            Some(b) => b.to_ascii_uppercase() as i32,
             None => break,
         };
         if c == '\n' as i32 {
             cx = 10;
             cy += 11;
         } else {
-            c = crate::cstr::toupper(c) - HU_FONTSTART;
+            c -= HU_FONTSTART;
             if !(0..=HU_FONTSIZE).contains(&c) {
                 cx += 4;
             } else {
@@ -266,7 +266,7 @@ pub fn cast_responder(g: &mut Overlay, ev: &Event) -> bool {
 pub fn cast_print(g: &mut Overlay, text: &str) {
     let mut width: i32 = 0;
     for b in text.bytes() {
-        let c = crate::cstr::toupper(b as i32) - HU_FONTSTART;
+        let c = b.to_ascii_uppercase() as i32 - HU_FONTSTART;
         if !(0..=HU_FONTSIZE).contains(&c) {
             width += 4;
         } else {
@@ -275,7 +275,7 @@ pub fn cast_print(g: &mut Overlay, text: &str) {
     }
     let mut cx = 160 - width / 2;
     for b in text.bytes() {
-        let c = crate::cstr::toupper(b as i32) - HU_FONTSTART;
+        let c = b.to_ascii_uppercase() as i32 - HU_FONTSTART;
         if !(0..=HU_FONTSIZE).contains(&c) {
             cx += 4;
         } else {
