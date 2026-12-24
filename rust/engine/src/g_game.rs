@@ -13,7 +13,6 @@ use crate::p_tick::{Thinkers, p_ticker};
 use crate::player_start::revive_player;
 use crate::prelude::*;
 use crate::r_draw::fill_back_screen;
-use crate::r_main::execute_set_view_size;
 use crate::requests::GameAction;
 use crate::rules::GameRules;
 use crate::savegame::{self, save_game_file, temp_save_game_file};
@@ -41,7 +40,7 @@ fn sky_name(rules: &GameRules, gamemode: GameMode) -> &'static str {
 /// Final Doom also does this for each level.
 fn set_sky(g: &mut GameState) -> Result<(), DoomError> {
     let name = sky_name(&g.rules, g.doomstat.gamemode);
-    g.renderer.sky.skytexture = g.assets.texture(name)?;
+    g.renderer.sky_texture = g.assets.texture(name)?;
     Ok(())
 }
 
@@ -481,9 +480,7 @@ fn load_game(g: &mut GameState, data: &[u8]) -> Result<(), DoomError> {
     init_new(g, header.skill, header.episode, header.map)?;
     g.world.thinkers.leveltime = header.leveltime;
     savegame::restore(g, save)?;
-    if g.renderer.main.setsizeneeded {
-        execute_set_view_size(g);
-    }
+    g.renderer.apply_new_size();
     fill_back_screen(g);
     Ok(())
 }

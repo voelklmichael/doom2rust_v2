@@ -1,7 +1,8 @@
 //! The font, and lines of text on the HUD (C: hu_lib.c).
 use crate::i_video::VideoState;
 use crate::prelude::*;
-use crate::r_draw::{DrawState, video_erase};
+use crate::r_draw::video_erase;
+use crate::r_main::ViewWindow;
 use crate::types::*;
 use crate::v_video::{Canvas, ScreenState};
 use crate::w_wad::{PatchH, Wad};
@@ -210,19 +211,20 @@ impl ToggledLine {
 /// Shows the border again in `height` rows from `top` on, on both sides of the view or, above and below
 /// it, in the whole row.
 pub fn erase_rows(
-    view: &DrawState,
+    view: &ViewWindow,
     border: &ScreenState,
     video: &mut VideoState,
     top: i32,
     height: i32,
 ) {
-    let view_rows = view.viewwindowy..view.viewwindowy + view.viewheight;
+    let view_rows = view.top..view.top + view.height;
     for y in top..top + height {
         let row = y * SCREENWIDTH;
         if view_rows.contains(&y) {
-            let side = view.viewwindowx;
+            let side = view.left;
             video_erase(border, video, row as u32, side);
-            video_erase(border, video, (row + side + view.viewwidth) as u32, side);
+            // in low detail this is too far to the left, as in vanilla
+            video_erase(border, video, (row + side + view.columns) as u32, side);
         } else {
             video_erase(border, video, row as u32, SCREENWIDTH);
         }

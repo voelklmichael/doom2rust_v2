@@ -887,13 +887,7 @@ pub struct Node {
     pub children: [usize; 2],
 }
 pub const NF_SUBSECTOR: usize = 0x8000;
-pub const LIGHTLEVELS: i32 = 16;
-pub const MAXLIGHTSCALE: i32 = 48;
-pub const LIGHTSCALESHIFT: i32 = 12;
-pub const MAXLIGHTZ: i32 = 128;
-pub const LIGHTZSHIFT: i32 = 20;
 pub const MAXDRAWSEGS: usize = 256;
-pub const LIGHTSEGSHIFT: i32 = 4;
 pub const SIL_BOTTOM: i32 = 1;
 pub const SIL_TOP: i32 = 2;
 pub const ST_HEIGHT: i32 = 32;

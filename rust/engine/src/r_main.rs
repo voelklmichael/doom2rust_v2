@@ -1,429 +1,351 @@
-//! Renderer setup, view transform and frame driver (C: r_main.c).
+//! The size of the view, where it is seen from, and the order in which it is drawn (C: r_main.c).
 use crate::d_loop::net_update;
 use crate::error::DoomError;
 use crate::game::GameState;
 use crate::p_setup::Level;
+use crate::prelude::*;
 use crate::r_bsp::{clear_clip_segs, clear_draw_segs, render_bsp_node};
 use crate::r_data::Assets;
-use crate::r_draw::{Light, init_buffer};
-use crate::r_plane::{CLIP_SCREENH, clear_planes, draw_planes};
-use crate::r_sky::init_sky_map;
+use crate::r_draw::Light;
+use crate::r_plane::{clear_planes, draw_planes};
 use crate::r_things::{clear_sprites, draw_masked};
-use crate::renderer::{Scene, scene};
-use crate::tables::slope_div;
-use crate::types::SegRef;
-use crate::types::SubsectorRef;
-use crate::types::{
-    ANG90, ANG180, ANG270, ANGLETOFINESHIFT, Angle, FINEANGLES, FRACBITS, FRACUNIT, Fixed,
-    LIGHTLEVELS, LIGHTSCALESHIFT, LIGHTZSHIFT, MAXLIGHTSCALE, MAXLIGHTZ, NF_SUBSECTOR, Node,
-    SCREENHEIGHT, SCREENWIDTH,
-};
-pub fn point_on_side(x: Fixed, y: Fixed, node: &Node) -> i32 {
-    if node.dx == Fixed(0) {
-        if x <= node.x {
-            return (node.dy > Fixed(0)) as i32;
-        }
-        return (node.dy < Fixed(0)) as i32;
-    }
-    if node.dy == Fixed(0) {
-        if y <= node.y {
-            return (node.dx < Fixed(0)) as i32;
-        }
-        return (node.dx > Fixed(0)) as i32;
-    }
-    let dx: Fixed = x - node.x;
-    let dy: Fixed = y - node.y;
-    if (node.dy ^ node.dx ^ dx ^ dy).0 as u32 & 0x80000000_u32 != 0 {
-        if (node.dy ^ dx).0 as u32 & 0x80000000_u32 != 0 {
-            return 1;
-        }
-        return 0;
-    }
-    let left: Fixed = Fixed(node.dy >> FRACBITS) * dx;
-    let right: Fixed = dy * Fixed(node.dx >> FRACBITS);
-    if right < left {
-        return 0;
-    }
-    1
+use crate::renderer::{Renderer, scene};
+use crate::tables::{FINETANGENT, TANTOANGLE, slope_div};
+use crate::types::*;
+
+/// The brightness of sectors has this many steps for the 3D view.
+const LIGHT_LEVELS: i32 = 16;
+/// The number of colormaps that darken.
+const DARK_COLORMAPS: i32 = 32;
+
+/// The size of the view as it is chosen in the menu.
+pub struct ViewSize {
+    /// The width in blocks of 32 pixels; with 11 the view takes the place of the status bar too.
+    pub blocks: i32,
+    pub low_detail: bool,
 }
-/// Angle of the vector `(x, y)`.
-fn vector_angle(mut x: Fixed, mut y: Fixed) -> Angle {
-    if x == Fixed(0) && y == Fixed(0) {
-        return Angle(0);
-    }
-    if x >= Fixed(0) {
-        if y >= Fixed(0) {
-            if x > y {
-                crate::tables::TANTOANGLE[slope_div(y.0 as u32, x.0 as u32) as usize]
-            } else {
-                ANG90.wrapping_sub(Angle(1)).wrapping_sub(
-                    crate::tables::TANTOANGLE[slope_div(x.0 as u32, y.0 as u32) as usize],
-                )
-            }
+
+/// The place of the view on the screen, and what follows from its size.
+#[derive(Default)]
+pub struct ViewWindow {
+    pub left: i32,
+    pub top: i32,
+    pub width: i32,
+    pub height: i32,
+    /// How many columns are drawn: half the width in low detail.
+    pub columns: i32,
+    /// How far to shift a column to get its pixel: 1 in low detail.
+    pub detail_shift: i32,
+    /// The middle of the view. `center_x` is also how large something one unit away is.
+    pub center_x: Fixed,
+    pub center_y: Fixed,
+    /// The angle between the middle and the left edge.
+    pub clip_angle: Angle,
+    /// The column of each fine angle, 0 being the right end of the half circle in front.
+    pub angle_to_x: Vec<i32>,
+    /// The angle of the left edge of each column, relative to the middle, and of the right edge of the
+    /// last one.
+    pub x_to_angle: Vec<Angle>,
+    /// How far away a plane one unit above or below the eye is, for each row.
+    pub row_distance: Vec<Fixed>,
+    /// How much farther away something is in each column than in the middle one.
+    pub column_stretch: Vec<Fixed>,
+}
+
+impl ViewWindow {
+    fn new(size: &ViewSize) -> Self {
+        let (width, height) = if size.blocks == 11 {
+            (SCREENWIDTH, SCREENHEIGHT)
         } else {
-            y = -y;
-            if x > y {
-                crate::tables::TANTOANGLE[slope_div(y.0 as u32, x.0 as u32) as usize].wrapping_neg()
+            (size.blocks * 32, (size.blocks * 168 / 10) & !7)
+        };
+        let detail_shift = size.low_detail as i32;
+        let columns = width >> detail_shift;
+        let center_x = Fixed::from_int(columns / 2);
+
+        // -1 and `columns + 1` stand for angles outside the view until all columns are found
+        let focal_length = center_x / FINETANGENT[FINETANGENT.len() * 3 / 4];
+        let column = |&tangent: &Fixed| {
+            if tangent > 2 * FRACUNIT {
+                -1
+            } else if tangent < -2 * FRACUNIT {
+                columns + 1
             } else {
-                ANG270.wrapping_add(
-                    crate::tables::TANTOANGLE[slope_div(x.0 as u32, y.0 as u32) as usize],
-                )
+                let x = center_x - tangent * focal_length + FRACUNIT - Fixed(1);
+                (x >> FRACBITS).clamp(-1, columns + 1)
             }
+        };
+        let mut angle_to_x: Vec<i32> = FINETANGENT.iter().map(column).collect();
+        let first_angle = |x| {
+            let angle = angle_to_x.iter().position(|&at| at <= x);
+            let angle = angle.expect("the last angle is left of the view");
+            Angle((angle as u32) << ANGLETOFINESHIFT).wrapping_sub(ANG90)
+        };
+        let x_to_angle: Vec<Angle> = (0..=columns).map(first_angle).collect();
+        for x in &mut angle_to_x {
+            *x = (*x).clamp(0, columns);
+        }
+
+        Self {
+            left: (SCREENWIDTH - width) / 2,
+            top: if width == SCREENWIDTH {
+                0
+            } else {
+                (SCREENHEIGHT - ST_HEIGHT - height) / 2
+            },
+            width,
+            height,
+            columns,
+            detail_shift,
+            center_x,
+            center_y: Fixed::from_int(height / 2),
+            clip_angle: x_to_angle[0],
+            row_distance: (0..height)
+                .map(|y| {
+                    let from_center = Fixed::from_int(y - height / 2) + FRACUNIT / 2;
+                    Fixed::from_int(width / 2) / from_center.wrapping_abs()
+                })
+                .collect(),
+            column_stretch: x_to_angle[..columns as usize]
+                .iter()
+                .map(|angle| FRACUNIT / angle.cos().wrapping_abs())
+                .collect(),
+            angle_to_x,
+            x_to_angle,
+        }
+    }
+
+    /// Where in the frame a pixel of the view is.
+    pub fn offset(&self, column: i32, y: i32) -> usize {
+        let x = self.left + (column << self.detail_shift);
+        ((self.top + y) * SCREENWIDTH + x) as usize
+    }
+
+    /// How large the weapon is drawn, compared to the full screen.
+    pub fn weapon_scale(&self) -> Fixed {
+        FRACUNIT * self.columns / SCREENWIDTH
+    }
+
+    /// How far to go in a picture that is drawn in this size, for each column.
+    pub fn weapon_step(&self) -> Fixed {
+        FRACUNIT * SCREENWIDTH / self.columns
+    }
+
+    /// The light of something drawn in this size in a sector of this light level.
+    pub fn light_at_scale(&self, level: i32, scale: Fixed) -> Light {
+        let scale = ((scale >> 12) as u32).min(47) as i32;
+        Light::of_level(level, scale * (SCREENWIDTH / 2) / self.width)
+    }
+}
+
+impl Light {
+    /// The light at this distance in a sector of this light level.
+    pub fn at_distance(level: i32, distance: Fixed) -> Self {
+        let distance = ((distance >> 20) as u32).min(127) as i32;
+        Self::of_level(level, SCREENWIDTH / 4 / (distance + 1))
+    }
+
+    /// The light of a sector, brighter by as many colormaps as `nearness` says.
+    fn of_level(level: i32, nearness: i32) -> Self {
+        let darkest = (LIGHT_LEVELS - 1 - level) * (2 * DARK_COLORMAPS / LIGHT_LEVELS);
+        Self((darkest - nearness).clamp(0, DARK_COLORMAPS - 1) as usize)
+    }
+}
+
+/// Where the view is seen from.
+#[derive(Default)]
+pub struct Viewpoint {
+    /// The player who looks.
+    pub player: usize,
+    pub x: Fixed,
+    pub y: Fixed,
+    pub z: Fixed,
+    pub angle: Angle,
+    /// How many light levels a shot makes everything brighter.
+    extra_light: i32,
+    /// The light of everything, while a power changes it.
+    pub fixed_light: Option<Light>,
+}
+
+impl Viewpoint {
+    fn new(number: usize, player: &Player, body: &Mobj) -> Self {
+        Self {
+            player: number,
+            x: body.x,
+            y: body.y,
+            z: player.viewz,
+            angle: body.angle,
+            extra_light: player.extralight,
+            fixed_light: (player.fixedcolormap != 0)
+                .then_some(Light(player.fixedcolormap as usize)),
+        }
+    }
+
+    /// The direction in which `(x, y)` is.
+    pub fn angle_to(&self, x: Fixed, y: Fixed) -> Angle {
+        vector_angle(x - self.x, y - self.y)
+    }
+
+    pub fn distance_to(&self, x: Fixed, y: Fixed) -> Fixed {
+        let dx = (x - self.x).wrapping_abs();
+        let dy = (y - self.y).wrapping_abs();
+        let (long, short) = if dy > dx { (dy, dx) } else { (dx, dy) };
+        let slope = if long == Fixed(0) {
+            Fixed(0)
+        } else {
+            short / long
+        };
+        // TANTOANGLE has 2048 entries for the slopes up to 1
+        let angle = TANTOANGLE[(slope >> (FRACBITS - 11)) as usize];
+        long / angle.wrapping_add(ANG90).sin()
+    }
+
+    /// The light level of a sector, from 0 to 15. `contrast` makes it brighter.
+    pub fn light_level(&self, sector_light: i32, contrast: i32) -> i32 {
+        ((sector_light >> 4) + self.extra_light + contrast).clamp(0, LIGHT_LEVELS - 1)
+    }
+}
+
+/// Which side of a line a point is on: 0 in front, 1 behind.
+fn point_side(x: Fixed, y: Fixed, line: Divline) -> usize {
+    let zero = Fixed(0);
+    let is_behind = if line.dx == zero {
+        if x <= line.x {
+            line.dy > zero
+        } else {
+            line.dy < zero
+        }
+    } else if line.dy == zero {
+        if y <= line.y {
+            line.dx < zero
+        } else {
+            line.dx > zero
         }
     } else {
-        x = -x;
-        if y >= Fixed(0) {
-            if x > y {
-                ANG180.wrapping_sub(Angle(1)).wrapping_sub(
-                    crate::tables::TANTOANGLE[slope_div(y.0 as u32, x.0 as u32) as usize],
-                )
-            } else {
-                (ANG90).wrapping_add(
-                    crate::tables::TANTOANGLE[slope_div(x.0 as u32, y.0 as u32) as usize],
-                )
-            }
+        let dx = x - line.x;
+        let dy = y - line.y;
+        if (line.dy ^ line.dx ^ dx ^ dy) < zero {
+            // the products have different signs
+            (line.dy ^ dx) < zero
         } else {
-            y = -y;
-            if x > y {
-                ANG180.wrapping_add(
-                    crate::tables::TANTOANGLE[slope_div(y.0 as u32, x.0 as u32) as usize],
-                )
-            } else {
-                ANG270.wrapping_sub(Angle(1)).wrapping_sub(
-                    crate::tables::TANTOANGLE[slope_div(x.0 as u32, y.0 as u32) as usize],
-                )
-            }
+            let left = Fixed(line.dy >> FRACBITS) * dx;
+            let right = dy * Fixed(line.dx >> FRACBITS);
+            right >= left
         }
+    };
+    is_behind as usize
+}
+
+impl Node {
+    /// The side of the partition line that a point is on, which is the index of the child there.
+    pub fn side_of(&self, x: Fixed, y: Fixed) -> usize {
+        let &Node {
+            x: line_x,
+            y: line_y,
+            dx,
+            dy,
+            ..
+        } = self;
+        let line = Divline {
+            x: line_x,
+            y: line_y,
+            dx,
+            dy,
+        };
+        point_side(x, y, line)
     }
 }
+
+impl Level {
+    pub fn is_in_front_of_seg(&self, x: Fixed, y: Fixed, seg: SegRef) -> bool {
+        let seg = &self[seg];
+        let (start, end) = (self[seg.v1], self[seg.v2]);
+        let line = Divline {
+            x: start.x,
+            y: start.y,
+            dx: end.x - start.x,
+            dy: end.y - start.y,
+        };
+        point_side(x, y, line) == 0
+    }
+
+    pub fn point_in_subsector(&self, x: Fixed, y: Fixed) -> SubsectorRef {
+        // a map with a single subsector has no nodes
+        let Some(mut child) = self.nodes.len().checked_sub(1) else {
+            return SubsectorRef(0);
+        };
+        while child & NF_SUBSECTOR == 0 {
+            let node = &self.nodes[child];
+            child = node.children[node.side_of(x, y)];
+        }
+        SubsectorRef(child & !NF_SUBSECTOR)
+    }
+}
+
+/// The direction of the vector `(x, y)`.
+fn vector_angle(x: Fixed, y: Fixed) -> Angle {
+    let zero = Fixed(0);
+    if x == zero && y == zero {
+        return Angle(0);
+    }
+    let (width, height) = (x.wrapping_abs(), y.wrapping_abs());
+    // the angle to the nearest axis; one less when it counts down, except to the right, as in vanilla
+    let is_flat = width > height;
+    let (short, long) = if is_flat {
+        (height, width)
+    } else {
+        (width, height)
+    };
+    let angle = TANTOANGLE[slope_div(short.0 as u32, long.0 as u32) as usize];
+    match (x >= zero, y >= zero, is_flat) {
+        (true, true, true) => angle,
+        (true, true, false) => ANG90 - Angle(1) - angle,
+        (false, true, false) => ANG90 + angle,
+        (false, true, true) => ANG180 - Angle(1) - angle,
+        (false, false, true) => ANG180 + angle,
+        (false, false, false) => ANG270 - Angle(1) - angle,
+        (true, false, false) => ANG270 + angle,
+        (true, false, true) => -angle,
+    }
+}
+
 /// Angle from `(x1, y1)` to `(x2, y2)`.
 pub fn point_to_angle2(x1: Fixed, y1: Fixed, x2: Fixed, y2: Fixed) -> Angle {
     vector_angle(x2 - x1, y2 - y1)
 }
-pub fn scale_from_global_angle(
-    s: &Scene,
-    visangle: Angle,
-    normalangle: Angle,
-    distance: Fixed,
-) -> Fixed {
-    let mut scale: Fixed;
 
-    let anglea: Angle = (ANG90).wrapping_add(visangle.wrapping_sub(s.view.main.viewangle));
-    let angleb: Angle = (ANG90).wrapping_add(visangle.wrapping_sub(normalangle));
-    let sinea: Fixed = anglea.sin();
-    let sineb: Fixed = angleb.sin();
-    let num: Fixed = (s.view.main.projection * sineb) << s.view.main.detailshift;
-    let den: i32 = (distance * sinea).0;
-    if den > num >> 16 {
-        scale = num / Fixed(den);
-        if scale > 64 * FRACUNIT {
-            scale = 64 * FRACUNIT;
-        } else if scale < Fixed(256) {
-            scale = Fixed(256);
-        }
-    } else {
-        scale = 64 * FRACUNIT;
+impl Renderer {
+    /// Changes the size of the view if a new one was chosen; returns whether it was.
+    pub fn apply_new_size(&mut self) -> bool {
+        let Some(size) = self.new_size.take() else {
+            return false;
+        };
+        self.window = ViewWindow::new(&size);
+        true
     }
-    scale
 }
-pub fn init_texture_mapping(main: &mut ViewState, draw: &mut crate::r_draw::DrawState) {
-    let mut i: i32;
 
-    let focallength: Fixed =
-        main.centerxfrac / crate::tables::FINETANGENT[(FINEANGLES / 4 + FIELDOFVIEW / 2) as usize];
-    for i in 0..FINEANGLES / 2 {
-        let mut t: i32;
-        if crate::tables::FINETANGENT[i as usize] > FRACUNIT * 2 {
-            t = -1;
-        } else if crate::tables::FINETANGENT[i as usize] < -FRACUNIT * 2 {
-            t = draw.viewwidth + 1;
-        } else {
-            t = (crate::tables::FINETANGENT[i as usize] * focallength).0;
-            t = (main.centerxfrac - Fixed(t) + FRACUNIT - Fixed(1)) >> FRACBITS;
-            if t < -1 {
-                t = -1;
-            } else if t > draw.viewwidth + 1 {
-                t = draw.viewwidth + 1;
-            }
-        }
-        main.viewangletox[i as usize] = t;
-    }
-    for x in 0..=draw.viewwidth {
-        i = 0;
-        while main.viewangletox[i as usize] > x {
-            i += 1;
-        }
-        main.xtoviewangle[x as usize] = Angle((i << ANGLETOFINESHIFT) as u32).wrapping_sub(ANG90);
-    }
-    for i in 0..FINEANGLES / 2 {
-        if main.viewangletox[i as usize] == -1 {
-            main.viewangletox[i as usize] = 0;
-        } else if main.viewangletox[i as usize] == draw.viewwidth + 1 {
-            main.viewangletox[i as usize] = draw.viewwidth;
-        }
-    }
-    main.clipangle = main.xtoviewangle[0_usize];
-}
-pub fn init_light_tables(main: &mut ViewState) {
-    for i in 0..LIGHTLEVELS {
-        let startmap: i32 = (LIGHTLEVELS - 1 - i) * 2 * NUMCOLORMAPS / LIGHTLEVELS;
-        for j in 0..MAXLIGHTZ {
-            let mut scale: i32 = ((SCREENWIDTH / 2 * FRACUNIT) / Fixed((j + 1) << LIGHTZSHIFT)).0;
-            scale >>= LIGHTSCALESHIFT;
-            let mut level: i32 = startmap - scale / DISTMAP;
-            if level < 0 {
-                level = 0;
-            }
-            if level >= NUMCOLORMAPS {
-                level = NUMCOLORMAPS - 1;
-            }
-            main.zlight[i as usize][j as usize] = Light(level as usize);
-        }
-    }
-}
-pub fn set_view_size(main: &mut ViewState, blocks: i32, detail: i32) {
-    main.setsizeneeded = true;
-    main.setblocks = blocks;
-    main.setdetail = detail;
-}
-pub fn execute_set_view_size(g: &mut GameState) {
-    g.renderer.main.setsizeneeded = false;
-    if g.renderer.main.setblocks == 11 {
-        g.renderer.draw.scaledviewwidth = SCREENWIDTH;
-        g.renderer.draw.viewheight = SCREENHEIGHT;
-    } else {
-        g.renderer.draw.scaledviewwidth = g.renderer.main.setblocks * 32;
-        g.renderer.draw.viewheight = (g.renderer.main.setblocks * 168 / 10) & !7;
-    }
-    g.renderer.main.detailshift = g.renderer.main.setdetail;
-    g.renderer.draw.viewwidth = g.renderer.draw.scaledviewwidth >> g.renderer.main.detailshift;
-    g.renderer.main.centery = g.renderer.draw.viewheight / 2;
-    g.renderer.main.centerx = g.renderer.draw.viewwidth / 2;
-    g.renderer.main.centerxfrac = Fixed(g.renderer.main.centerx << FRACBITS);
-    g.renderer.main.centeryfrac = Fixed(g.renderer.main.centery << FRACBITS);
-    g.renderer.main.projection = g.renderer.main.centerxfrac;
-    init_buffer(
-        g,
-        g.renderer.draw.scaledviewwidth,
-        g.renderer.draw.viewheight,
-    );
-    init_texture_mapping(&mut g.renderer.main, &mut g.renderer.draw);
-    g.renderer.things.pspritescale = FRACUNIT * g.renderer.draw.viewwidth / SCREENWIDTH;
-    g.renderer.things.pspriteiscale = FRACUNIT * SCREENWIDTH / g.renderer.draw.viewwidth;
-    for i in 0..g.renderer.draw.viewwidth {
-        g.renderer.plane.clipmem[(CLIP_SCREENH + i as isize) as usize] =
-            g.renderer.draw.viewheight as i16;
-    }
-    for i in 0..g.renderer.draw.viewheight {
-        let mut dy: Fixed = Fixed((i - g.renderer.draw.viewheight / 2) << FRACBITS) + FRACUNIT / 2;
-        dy = Fixed(dy.0.wrapping_abs());
-        g.renderer.plane.yslope[i as usize] =
-            ((Fixed(g.renderer.draw.viewwidth) << g.renderer.main.detailshift) / 2 * FRACUNIT.0)
-                / dy;
-    }
-    for i in 0..g.renderer.draw.viewwidth {
-        let cosadj: Fixed = Fixed(
-            (crate::tables::FINESINE
-                [2048 + (g.renderer.main.xtoviewangle[i as usize] >> ANGLETOFINESHIFT) as usize]
-                .wrapping_abs())
-            .0,
-        );
-        g.renderer.plane.distscale[i as usize] = FRACUNIT / cosadj;
-    }
-    for i in 0..LIGHTLEVELS {
-        let startmap: i32 = (LIGHTLEVELS - 1 - i) * 2 * NUMCOLORMAPS / LIGHTLEVELS;
-        for j in 0..MAXLIGHTSCALE {
-            let mut level: i32 = startmap
-                - j * SCREENWIDTH
-                    / (g.renderer.draw.viewwidth << g.renderer.main.detailshift)
-                    / DISTMAP;
-            if level < 0 {
-                level = 0;
-            }
-            if level >= NUMCOLORMAPS {
-                level = NUMCOLORMAPS - 1;
-            }
-            g.renderer.main.scalelight[i as usize][j as usize] = Light(level as usize);
-        }
-    }
-}
 pub fn r_init(g: &mut GameState) -> Result<(), DoomError> {
     g.assets = Assets::load(&g.w_wad, g.doomstat.modifiedgame, g.host.as_mut())?;
-    g.renderer.plane.init_clip_arrays();
-    set_view_size(
-        &mut g.renderer.main,
-        g.ui.menu.view_blocks(),
-        g.ui.menu.low_detail() as i32,
-    );
-    init_light_tables(&mut g.renderer.main);
-    init_sky_map(&mut g.renderer.sky);
-    g.renderer.main.framecount = 0;
+    g.renderer.new_size = Some(g.ui.menu.view_size());
     Ok(())
 }
-pub fn setup_frame(s: &mut Scene, player_num: usize) {
-    let player = &s.roster.players[player_num];
-    s.view.main.viewplayer = player_num;
-    let mo = &s.thinkers[player.mobj()];
-    s.view.main.viewx = mo.x;
-    s.view.main.viewy = mo.y;
-    s.view.main.viewangle = mo.angle.wrapping_add(Angle(VIEWANGLEOFFSET as u32));
-    s.view.main.extralight = player.extralight;
-    s.view.main.viewz = player.viewz;
-    s.view.main.viewsin = Fixed(s.view.main.viewangle.sin().0);
-    s.view.main.viewcos = Fixed(s.view.main.viewangle.cos().0);
-    s.view.main.sscount = 0;
-    s.view.main.fixed_light =
-        (player.fixedcolormap != 0).then_some(Light(player.fixedcolormap as usize));
-    s.view.main.framecount += 1;
-    s.level.validcount += 1;
-}
-pub fn render_player_view(g: &mut GameState, player: usize) {
-    setup_frame(&mut scene(g), player);
+
+pub fn render_player_view(g: &mut GameState, number: usize) {
+    let player = &g.world.roster.players[number];
+    let body = &g.world.thinkers[player.mobj()];
+    g.renderer.pov = Viewpoint::new(number, player, body);
+    g.world.level.validcount += 1;
     clear_clip_segs(&mut scene(g));
     clear_draw_segs(&mut scene(g));
     clear_planes(&mut scene(g));
     clear_sprites(&mut scene(g));
     net_update(g);
-    {
-        let bspnum = g.world.level.nodes.len().wrapping_sub(1);
-        render_bsp_node(&mut scene(g), bspnum);
-    }
+    let root = g.world.level.nodes.len().wrapping_sub(1);
+    render_bsp_node(&mut scene(g), root);
     net_update(g);
     draw_planes(&mut scene(g));
     net_update(g);
     draw_masked(&mut scene(g));
     net_update(g);
-}
-
-pub struct ViewState {
-    /// The light of everything, while a power changes it.
-    pub fixed_light: Option<Light>,
-    pub centerx: i32,
-    pub centery: i32,
-    pub centerxfrac: Fixed,
-    pub centeryfrac: Fixed,
-    pub projection: Fixed,
-    pub framecount: i32,
-    pub sscount: i32,
-    pub viewx: Fixed,
-    pub viewy: Fixed,
-    pub viewz: Fixed,
-    pub viewangle: Angle,
-    pub viewcos: Fixed,
-    pub viewsin: Fixed,
-    pub viewplayer: usize,
-    pub detailshift: i32,
-    pub clipangle: Angle,
-    pub viewangletox: [i32; 4096],
-    pub xtoviewangle: [Angle; 321],
-    pub scalelight: [[Light; 48]; 16],
-    pub zlight: [[Light; 128]; 16],
-    pub extralight: i32,
-    pub setsizeneeded: bool,
-    pub setblocks: i32,
-    pub setdetail: i32,
-}
-impl ViewState {
-    pub const fn new() -> Self {
-        Self {
-            fixed_light: None,
-            centerx: 0,
-            centery: 0,
-            centerxfrac: Fixed(0),
-            centeryfrac: Fixed(0),
-            projection: Fixed(0),
-            framecount: 0,
-            sscount: 0,
-            viewx: Fixed(0),
-            viewy: Fixed(0),
-            viewz: Fixed(0),
-            viewangle: Angle(0),
-            viewcos: Fixed(0),
-            viewsin: Fixed(0),
-            viewplayer: 0,
-            detailshift: 0,
-            clipangle: Angle(0),
-            viewangletox: [0; 4096],
-            xtoviewangle: [Angle(0); 321],
-            scalelight: [[Light::FULL; 48]; 16],
-            zlight: [[Light::FULL; 128]; 16],
-            extralight: 0,
-            setsizeneeded: false,
-            setblocks: 0,
-            setdetail: 0,
-        }
-    }
-}
-
-pub const VIEWANGLEOFFSET: i32 = 0;
-
-pub const SLOPEBITS: i32 = 11;
-pub const DBITS: i32 = FRACBITS - SLOPEBITS;
-pub const FIELDOFVIEW: i32 = 2048;
-pub const DISTMAP: i32 = 2;
-pub const NUMCOLORMAPS: i32 = 32;
-
-impl Level {
-    pub fn point_on_seg_side(&self, x: Fixed, y: Fixed, line: SegRef) -> i32 {
-        let lx: Fixed = self[self[line].v1].x;
-        let ly: Fixed = self[self[line].v1].y;
-        let ldx: Fixed = self[self[line].v2].x - lx;
-        let ldy: Fixed = self[self[line].v2].y - ly;
-        if ldx == Fixed(0) {
-            if x <= lx {
-                return (ldy > Fixed(0)) as i32;
-            }
-            return (ldy < Fixed(0)) as i32;
-        }
-        if ldy == Fixed(0) {
-            if y <= ly {
-                return (ldx < Fixed(0)) as i32;
-            }
-            return (ldx > Fixed(0)) as i32;
-        }
-        let dx: Fixed = x - lx;
-        let dy: Fixed = y - ly;
-        if (ldy ^ ldx ^ dx ^ dy).0 as u32 & 0x80000000_u32 != 0 {
-            if (ldy ^ dx).0 as u32 & 0x80000000_u32 != 0 {
-                return 1;
-            }
-            return 0;
-        }
-        let left: Fixed = Fixed(ldy >> FRACBITS) * dx;
-        let right: Fixed = dy * Fixed(ldx >> FRACBITS);
-        if right < left {
-            return 0;
-        }
-        1
-    }
-    pub fn point_in_subsector(&self, x: Fixed, y: Fixed) -> SubsectorRef {
-        if self.nodes.is_empty() {
-            return SubsectorRef(0);
-        }
-        let mut nodenum = self.nodes.len() - 1;
-        while nodenum & NF_SUBSECTOR == 0 {
-            let node = &self.nodes[nodenum];
-            let side = point_on_side(x, y, node);
-            nodenum = node.children[side as usize];
-        }
-        SubsectorRef(nodenum & !NF_SUBSECTOR)
-    }
-}
-
-impl ViewState {
-    /// Angle from the view point to `(x, y)`.
-    pub fn point_to_angle(&self, x: Fixed, y: Fixed) -> Angle {
-        vector_angle(x - self.viewx, y - self.viewy)
-    }
-    pub fn point_to_dist(&self, x: Fixed, y: Fixed) -> Fixed {
-        let mut dx: Fixed = (x - self.viewx).wrapping_abs();
-        let mut dy: Fixed = (y - self.viewy).wrapping_abs();
-        if dy > dx {
-            core::mem::swap(&mut dx, &mut dy);
-        }
-        let frac: Fixed = if dx != Fixed(0) { dy / dx } else { Fixed(0) };
-        let angle: Angle = crate::tables::TANTOANGLE[(frac >> DBITS) as usize].wrapping_add(ANG90);
-        let dist: Fixed = dx / angle.sin();
-        dist
-    }
 }
