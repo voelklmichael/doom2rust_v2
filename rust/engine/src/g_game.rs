@@ -493,7 +493,7 @@ pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
         _ => false,
     }
 }
-pub fn g_ticker(g: &mut GameState) {
+pub fn g_ticker(g: &mut GameState, commands: &[Ticcmd; MAXPLAYERS]) {
     for i in 0..MAXPLAYERS {
         if g.world.roster.playeringame[i]
             && g.world.roster.players[i].playerstate == PlayerState::Reborn
@@ -538,7 +538,7 @@ pub fn g_ticker(g: &mut GameState) {
     let buf = (g.world.gametic / g.d_loop.ticdup % BACKUPTICS) as usize;
     for i in 0..MAXPLAYERS {
         if g.world.roster.playeringame[i] {
-            g.world.roster.players[i].cmd = g.d_net.netcmds[i];
+            g.world.roster.players[i].cmd = commands[i];
             if g.demo.demoplayback {
                 read_demo_ticcmd(g, i);
             }

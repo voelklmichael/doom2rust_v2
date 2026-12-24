@@ -86,7 +86,6 @@ mod tables;
 mod types;
 mod ui;
 mod v_video;
-mod w_checksum;
 mod w_wad;
 mod wi_stuff;
 mod world;

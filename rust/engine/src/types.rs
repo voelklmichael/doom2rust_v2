@@ -1,7 +1,6 @@
 //! Shared types and constants.
 pub use crate::fixed::Angle;
 pub use crate::fixed::{FRACBITS, FRACUNIT, Fixed};
-use crate::game::GameState;
 use crate::p_enemy::Heading;
 use alloc::borrow::Cow;
 use serde::{Deserialize, Serialize};
@@ -595,50 +594,6 @@ pub const BT_CHANGE: u8 = 4;
 pub const BT_SPECIAL: u8 = 128;
 pub const BT_USE: u8 = 2;
 pub const BT_ATTACK: u8 = 1;
-pub type Sha1Digest = [Byte; 20];
-#[derive(Copy, Clone)]
-pub struct NetConnectData {
-    pub gamemode: i32,
-    pub gamemission: i32,
-    pub lowres_turn: bool,
-    pub drone: bool,
-    pub max_players: i32,
-    pub is_freedoom: bool,
-    pub wad_sha1sum: Sha1Digest,
-    pub player_class: i32,
-}
-#[derive(Copy, Clone)]
-pub struct NetGamesettings {
-    pub ticdup: i32,
-    pub extratics: i32,
-    pub deathmatch: Byte,
-    pub episode: usize,
-    pub nomonsters: bool,
-    pub fast_monsters: bool,
-    pub respawn_monsters: bool,
-    pub map: usize,
-    pub skill: i32,
-    pub gameversion: i32,
-    pub lowres_turn: bool,
-    pub new_sync: bool,
-    pub timelimit: i32,
-    pub loadgame: Option<i32>,
-    pub num_players: u32,
-    pub consoleplayer: usize,
-    pub player_classes: [i32; 8],
-}
-#[derive(Copy, Clone)]
-pub struct LoopInterface {
-    pub process_events_hook: fn(&mut GameState) -> (),
-    pub build_ticcmd_hook: fn(&mut GameState, &mut Ticcmd, i32) -> (),
-    pub run_tic: fn(&mut GameState, &TiccmdSet) -> (),
-    pub run_menu: fn(&mut GameState) -> (),
-}
-#[derive(Copy, Clone)]
-pub struct TiccmdSet {
-    pub cmds: [Ticcmd; 8],
-    pub ingame: [bool; 8],
-}
 pub const BACKUPTICS: i32 = 128;
 pub const TICRATE: i32 = 35;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
@@ -971,17 +926,6 @@ pub const MAXDRAWSEGS: usize = 256;
 pub const LIGHTSEGSHIFT: i32 = 4;
 pub const SIL_BOTTOM: i32 = 1;
 pub const SIL_TOP: i32 = 2;
-#[derive(Copy, Clone)]
-pub struct Sha1Context {
-    pub h0: u32,
-    pub h1: u32,
-    pub h2: u32,
-    pub h3: u32,
-    pub h4: u32,
-    pub nblocks: u32,
-    pub buf: [Byte; 64],
-    pub count: i32,
-}
 pub const ST_HEIGHT: i32 = 32;
 pub const ST_Y: i32 = SCREENHEIGHT - ST_HEIGHT;
 
