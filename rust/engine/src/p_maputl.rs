@@ -69,36 +69,34 @@ pub fn unset_thing_position(
     if !thinkers[thing].flags.intersects(MobjFlags::NOSECTOR) {
         let mobj = &thinkers[thing];
         let (snext, sprev, subsector) = (mobj.snext, mobj.sprev, mobj.subsector);
-        if thinkers.alive(snext) {
-            thinkers[snext].sprev = sprev;
+        if let Some(next) = thinkers.get_mut(snext) {
+            next.sprev = sprev;
         }
-        if thinkers.alive(sprev) {
-            thinkers[sprev].snext = snext;
+        if let Some(prev) = thinkers.get_mut(sprev) {
+            prev.snext = snext;
         } else {
             let sector = level[subsector].sector;
             level[sector].thinglist = snext;
         }
     }
     if !thinkers[thing].flags.intersects(MobjFlags::NOBLOCKMAP) {
-        let bnext = thinkers[thing].bnext;
-        if thinkers.alive(bnext) {
-            thinkers[bnext].bprev = thinkers[thing].bprev;
+        let mobj = &thinkers[thing];
+        let (bnext, bprev) = (mobj.bnext, mobj.bprev);
+        if let Some(next) = thinkers.get_mut(bnext) {
+            next.bprev = bprev;
         }
-        let bprev = thinkers[thing].bprev;
-        if thinkers.alive(bprev) {
-            thinkers[bprev].bnext = thinkers[thing].bnext;
+        if let Some(prev) = thinkers.get_mut(bprev) {
+            prev.bnext = bnext;
         } else {
             let blockx: i32 = (thinkers[thing].x - level.bmaporgx) >> MAPBLOCKSHIFT;
             let blocky: i32 = (thinkers[thing].y - level.bmaporgy) >> MAPBLOCKSHIFT;
             if blockx >= 0 && blockx < level.bmapwidth && blocky >= 0 && blocky < level.bmapheight {
-                level.blocklinks[(blocky * level.bmapwidth + blockx) as usize] =
-                    thinkers[thing].bnext;
+                level.blocklinks[(blocky * level.bmapwidth + blockx) as usize] = bnext;
             }
         }
     }
 }
 pub fn set_thing_position(g: &mut Sim, thing: MobjRef) {
-    let _link: *mut *mut Mobj = ::core::ptr::null_mut::<*mut Mobj>();
     let ss: SubsectorRef = g
         .world
         .level
@@ -109,12 +107,13 @@ pub fn set_thing_position(g: &mut Sim, thing: MobjRef) {
         .intersects(MobjFlags::NOSECTOR)
     {
         let sec: SectorRef = g.world.level[ss].sector;
-        g.world.thinkers[thing].sprev = MobjRef::NONE;
-        g.world.thinkers[thing].snext = g.world.level[sec].thinglist;
-        if !!g.world.thinkers.alive(g.world.level[sec].thinglist) {
-            g.world.thinkers[g.world.level[sec].thinglist].sprev = thing;
+        let head = g.world.level[sec].thinglist;
+        g.world.thinkers[thing].sprev = None;
+        g.world.thinkers[thing].snext = head;
+        if let Some(head) = g.world.thinkers.get_mut(head) {
+            head.sprev = Some(thing);
         }
-        g.world.level[sec].thinglist = thing;
+        g.world.level[sec].thinglist = Some(thing);
     }
     if !g.world.thinkers[thing]
         .flags
@@ -129,15 +128,15 @@ pub fn set_thing_position(g: &mut Sim, thing: MobjRef) {
         {
             let idx = (blocky * g.world.level.bmapwidth + blockx) as usize;
             let head = g.world.level.blocklinks[idx];
-            g.world.thinkers[thing].bprev = MobjRef::NONE;
-            g.world.thinkers[thing].bnext = g.world.level.blocklinks[idx];
-            if !head.is_none() {
-                g.world.thinkers[head].bprev = thing;
+            g.world.thinkers[thing].bprev = None;
+            g.world.thinkers[thing].bnext = head;
+            if let Some(head) = head {
+                g.world.thinkers[head].bprev = Some(thing);
             }
-            g.world.level.blocklinks[idx] = thing;
+            g.world.level.blocklinks[idx] = Some(thing);
         } else {
-            g.world.thinkers[thing].bprev = MobjRef::NONE;
-            g.world.thinkers[thing].bnext = g.world.thinkers[thing].bprev;
+            g.world.thinkers[thing].bprev = None;
+            g.world.thinkers[thing].bnext = None;
         }
     }
 }
@@ -180,12 +179,13 @@ pub fn block_things_iterator(
     if x < 0 || y < 0 || x >= g.world.level.bmapwidth || y >= g.world.level.bmapheight {
         return true;
     }
-    let mut mobj: MobjRef = g.world.level.blocklinks[(y * g.world.level.bmapwidth + x) as usize];
-    while !mobj.is_none() {
+    let mut next = g.world.level.blocklinks[(y * g.world.level.bmapwidth + x) as usize];
+    while let Some(mobj) = next {
         if !func(g, mobj) {
             return false;
         }
-        mobj = g.world.thinkers[mobj].bnext;
+        // `func` may have moved or removed the mobj
+        next = g.world.thinkers[mobj].bnext;
     }
     true
 }
@@ -404,7 +404,7 @@ fn intercepts_overrun(g: &mut Sim, num_intercepts: i32, intercept: Intercept) {
     let location: i32 = (num_intercepts - MAXINTERCEPTS_ORIGINAL - 1) * 12;
     let (isaline, target) = match intercept.target {
         InterceptTarget::Line(line) => (1, line.0 as i32),
-        InterceptTarget::Thing(thing) => (0, thing.0 as i32),
+        InterceptTarget::Thing(thing) => (0, thing.0.get() as i32),
     };
     intercepts_memory_overrun(g, location, intercept.frac.0);
     intercepts_memory_overrun(g, location + 4, isaline);

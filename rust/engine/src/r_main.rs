@@ -277,11 +277,10 @@ pub fn r_init(g: &mut GameState) {
 pub fn setup_frame(s: &mut Scene, player_num: usize) {
     let player = s.roster.players[player_num];
     s.view.main.viewplayer = player_num;
-    s.view.main.viewx = s.thinkers[player.mo].x;
-    s.view.main.viewy = s.thinkers[player.mo].y;
-    s.view.main.viewangle = s.thinkers[player.mo]
-        .angle
-        .wrapping_add(Angle(VIEWANGLEOFFSET as u32));
+    let mo = &s.thinkers[player.mobj()];
+    s.view.main.viewx = mo.x;
+    s.view.main.viewy = mo.y;
+    s.view.main.viewangle = mo.angle.wrapping_add(Angle(VIEWANGLEOFFSET as u32));
     s.view.main.extralight = player.extralight;
     s.view.main.viewz = player.viewz;
     s.view.main.viewsin = Fixed(s.view.main.viewangle.sin().0);

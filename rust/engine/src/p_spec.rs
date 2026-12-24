@@ -475,39 +475,21 @@ pub fn player_in_special_sector(g: &mut Sim, player: PlayerRef) {
             if g.world.roster[player].powers[PowerType::Ironfeet] == 0
                 && g.world.thinkers.leveltime & 0x1f_i32 == 0
             {
-                damage_mobj(
-                    g,
-                    g.world.roster[player].mo,
-                    MobjRef::NONE,
-                    MobjRef::NONE,
-                    10,
-                );
+                damage_mobj(g, g.world.roster[player].mobj(), None, None, 10);
             }
         }
         SectorSpecial::DAMAGE_5 => {
             if g.world.roster[player].powers[PowerType::Ironfeet] == 0
                 && g.world.thinkers.leveltime & 0x1f_i32 == 0
             {
-                damage_mobj(
-                    g,
-                    g.world.roster[player].mo,
-                    MobjRef::NONE,
-                    MobjRef::NONE,
-                    5,
-                );
+                damage_mobj(g, g.world.roster[player].mobj(), None, None, 5);
             }
         }
         SectorSpecial::DAMAGE_20 | SectorSpecial::STROBE_FAST_DAMAGE_20 => {
             if (g.world.roster[player].powers[PowerType::Ironfeet] == 0 || p_random(g) < 5)
                 && g.world.thinkers.leveltime & 0x1f_i32 == 0
             {
-                damage_mobj(
-                    g,
-                    g.world.roster[player].mo,
-                    MobjRef::NONE,
-                    MobjRef::NONE,
-                    20,
-                );
+                damage_mobj(g, g.world.roster[player].mobj(), None, None, 20);
             }
         }
         SectorSpecial::SECRET => {
@@ -517,13 +499,7 @@ pub fn player_in_special_sector(g: &mut Sim, player: PlayerRef) {
         SectorSpecial::DAMAGE_20_AND_EXIT => {
             g.world.roster[player].cheats.remove(CheatFlags::GODMODE);
             if g.world.thinkers.leveltime & 0x1f_i32 == 0 {
-                damage_mobj(
-                    g,
-                    g.world.roster[player].mo,
-                    MobjRef::NONE,
-                    MobjRef::NONE,
-                    20,
-                );
+                damage_mobj(g, g.world.roster[player].mobj(), None, None, 20);
             }
             if g.world.roster[player].health <= 10 {
                 exit_level(g.requests);

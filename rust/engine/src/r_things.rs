@@ -369,10 +369,10 @@ pub fn add_sprites(s: &mut Scene, sec: SectorRef) {
     let lightnum: i32 = (s.level[sec].lightlevel >> LIGHTSEGSHIFT) + s.view.main.extralight;
     s.view.things.spritelights =
         s.view.main.scalelight[lightnum.clamp(0, LIGHTLEVELS - 1) as usize];
-    let mut thing: MobjRef = s.level[sec].thinglist;
-    while !thing.is_none() {
+    let mut next = s.level[sec].thinglist;
+    while let Some(thing) = next {
         project_sprite(s, thing);
-        thing = s.thinkers[thing].snext;
+        next = s.thinkers[thing].snext;
     }
 }
 pub fn draw_p_sprite(s: &mut Scene, psp: Pspdef, state: State) {
@@ -448,7 +448,7 @@ pub fn draw_p_sprite(s: &mut Scene, psp: Pspdef, state: State) {
     draw_vis_sprite(s, vis);
 }
 pub fn draw_player_sprites(s: &mut Scene) {
-    let mo = s.roster.players[s.view.main.viewplayer].mo;
+    let mo = s.roster.players[s.view.main.viewplayer].mobj();
     let sub = s.thinkers[mo].subsector;
     let sector = s.level[sub].sector;
     let lightnum = (s.level[sector].lightlevel >> LIGHTSEGSHIFT) + s.view.main.extralight;

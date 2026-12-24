@@ -14,6 +14,8 @@ use crate::p_mobj::{
     remove_mobj, set_mobj_state, spawn_missile, spawn_mobj, spawn_puff, subst_null_mobj,
 };
 use crate::p_pspr::action_re_fire;
+use crate::p_tick::Thinkers;
+use crate::prelude::*;
 use crate::sim::Sim;
 use crate::types::LineRef;
 use crate::types::MobjRef;
@@ -33,7 +35,7 @@ pub fn recursive_sound(g: &mut Sim, target: MobjRef, sec: SectorRef, soundblocks
     }
     g.world.level[sec].validcount = g.world.level.validcount;
     g.world.level[sec].soundtraversed = soundblocks + 1;
-    g.world.level[sec].soundtarget = target;
+    g.world.level[sec].soundtarget = Some(target);
     for i in 0..g.world.level[sec].linecount {
         let check: LineRef = sec.line(&g.world.level, i);
         if g.world.level[check].flags.intersects(LineFlags::TWOSIDED) {
@@ -66,24 +68,23 @@ pub fn noise_alert(g: &mut Sim, target: MobjRef, emmiter: MobjRef) {
     );
 }
 pub fn check_melee_range(g: &mut Sim, actor: MobjRef) -> bool {
-    if !g.world.thinkers.alive(g.world.thinkers[actor].target) {
+    let Some(target) = g.world.thinkers.target_of(actor) else {
         return false;
-    }
-    let pl: MobjRef = g.world.thinkers[actor].target;
+    };
     let dist: Fixed = aprox_distance(
-        g.world.thinkers[pl].x - g.world.thinkers[actor].x,
-        g.world.thinkers[pl].y - g.world.thinkers[actor].y,
+        g.world.thinkers[target].x - g.world.thinkers[actor].x,
+        g.world.thinkers[target].y - g.world.thinkers[actor].y,
     );
-    if dist >= MELEERANGE - 20 * FRACUNIT + g.info[g.world.thinkers[pl].info].radius {
+    if dist >= MELEERANGE - 20 * FRACUNIT + g.info[g.world.thinkers[target].info].radius {
         return false;
     }
-    if !check_sight(g, actor, g.world.thinkers[actor].target) {
+    if !check_sight(g, actor, target) {
         return false;
     }
     true
 }
-pub fn check_missile_range(g: &mut Sim, actor: MobjRef) -> bool {
-    if !check_sight(g, actor, g.world.thinkers[actor].target) {
+pub fn check_missile_range(g: &mut Sim, actor: MobjRef, target: MobjRef) -> bool {
+    if !check_sight(g, actor, target) {
         return false;
     }
     if g.world.thinkers[actor].flags.intersects(MobjFlags::JUSTHIT) {
@@ -94,8 +95,8 @@ pub fn check_missile_range(g: &mut Sim, actor: MobjRef) -> bool {
         return false;
     }
     let mut dist: Fixed = (aprox_distance(
-        g.world.thinkers[actor].x - g.world.thinkers[g.world.thinkers[actor].target].x,
-        g.world.thinkers[actor].y - g.world.thinkers[g.world.thinkers[actor].target].y,
+        g.world.thinkers[actor].x - g.world.thinkers[target].x,
+        g.world.thinkers[actor].y - g.world.thinkers[target].y,
     )) - 64 * FRACUNIT;
     if g.info[g.world.thinkers[actor].info].meleestate == 0 {
         dist -= 128 * FRACUNIT;
@@ -173,15 +174,13 @@ pub fn try_walk(g: &mut Sim, actor: MobjRef) -> bool {
 }
 pub fn new_chase_dir(g: &mut Sim, actor: MobjRef) {
     let mut d: [Dirtype; 3] = [Dirtype::East; 3];
-    if !g.world.thinkers.alive(g.world.thinkers[actor].target) {
+    let Some(target) = g.world.thinkers.target_of(actor) else {
         panic!("P_NewChaseDir: called with no target");
-    }
+    };
     let olddir: Dirtype = g.world.thinkers[actor].movedir;
     let turnaround: Dirtype = OPPOSITE[olddir as usize];
-    let deltax: Fixed =
-        g.world.thinkers[g.world.thinkers[actor].target].x - g.world.thinkers[actor].x;
-    let deltay: Fixed =
-        g.world.thinkers[g.world.thinkers[actor].target].y - g.world.thinkers[actor].y;
+    let deltax: Fixed = g.world.thinkers[target].x - g.world.thinkers[actor].x;
+    let deltay: Fixed = g.world.thinkers[target].y - g.world.thinkers[actor].y;
     if deltax > 10 * FRACUNIT {
         d[1_usize] = Dirtype::East;
     } else if deltax < -10 * FRACUNIT {
@@ -261,7 +260,8 @@ pub fn look_for_players(g: &mut Sim, actor: MobjRef, allaround: bool) -> bool {
                 return false;
             }
             let player = PlayerRef(g.world.thinkers[actor].lastlook);
-            if g.world.roster[player].health > 0 && check_sight(g, actor, g.world.roster[player].mo)
+            if g.world.roster[player].health > 0
+                && check_sight(g, actor, g.world.roster[player].mobj())
             {
                 // a player behind the monster goes unnoticed unless very close
                 let mut unnoticed = false;
@@ -283,40 +283,33 @@ pub fn look_for_players(g: &mut Sim, actor: MobjRef, allaround: bool) -> bool {
         g.world.thinkers[actor].lastlook = (g.world.thinkers[actor].lastlook + 1) & 3;
     }
 }
+/// Whether another mobj of the kind of `mo` is still alive.
+fn others_alive(thinkers: &Thinkers, mo: MobjRef) -> bool {
+    let kind = thinkers[mo].type_0;
+    thinkers
+        .live_mobjs()
+        .any(|(r, other)| r != mo && other.type_0 == kind && other.health > 0)
+}
 pub fn action_keen_die(g: &mut Sim, mo: MobjRef) {
     action_fall(&mut g.world.thinkers, mo);
-    let mut ti_th: usize = 0;
-    while ti_th < g.world.thinkers.thinkers.len() {
-        let th: MobjRef = g.world.thinkers.thinker_mobj(ti_th);
-        ti_th += 1;
-        if th.is_none() {
-            continue;
-        }
-        if !th.is_none() {
-            let mo2: MobjRef = th;
-            if mo2 != mo
-                && g.world.thinkers[mo2].type_0 == g.world.thinkers[mo].type_0
-                && g.world.thinkers[mo2].health > 0
-            {
-                return;
-            }
-        }
+    if others_alive(&g.world.thinkers, mo) {
+        return;
     }
     let line = g.world.level.scratch_line(666);
     ev_do_door(g, line, DoorKind::Open);
 }
 pub fn action_look(g: &mut Sim, actor: MobjRef) {
     g.world.thinkers[actor].threshold = 0;
-    let targ: MobjRef =
-        g.world.level[g.world.level[g.world.thinkers[actor].subsector].sector].soundtarget;
+    let targ = g.world.level[g.world.level[g.world.thinkers[actor].subsector].sector].soundtarget;
     // a monster waiting in ambush only reacts to a sound if it also sees who made it
     let mut heard = false;
-    if !targ.is_none()
-        && g.world.thinkers[targ]
+    let targ = targ.filter(|&targ| {
+        g.world.thinkers[targ]
             .flags
             .intersects(MobjFlags::SHOOTABLE)
-    {
-        g.world.thinkers[actor].target = targ;
+    });
+    if let Some(targ) = targ {
+        g.world.thinkers[actor].target = Some(targ);
         heard = !g.world.thinkers[actor].flags.intersects(MobjFlags::AMBUSH)
             || check_sight(g, actor, targ);
     }
@@ -344,12 +337,11 @@ pub fn action_chase(g: &mut Sim, actor: MobjRef) {
         g.world.thinkers[actor].reactiontime -= 1;
     }
     if g.world.thinkers[actor].threshold != 0 {
-        if !g.world.thinkers.alive(g.world.thinkers[actor].target)
-            || g.world.thinkers[g.world.thinkers[actor].target].health <= 0
-        {
-            g.world.thinkers[actor].threshold = 0;
-        } else {
+        let target = g.world.thinkers.get(g.world.thinkers[actor].target);
+        if target.is_some_and(|target| target.health > 0) {
             g.world.thinkers[actor].threshold -= 1;
+        } else {
+            g.world.thinkers[actor].threshold = 0;
         }
     }
     let movedir = g.world.thinkers[actor].movedir;
@@ -365,17 +357,18 @@ pub fn action_chase(g: &mut Sim, actor: MobjRef) {
             g.world.thinkers[actor].angle = g.world.thinkers[actor].angle.wrapping_add(ANG90 / 2);
         }
     }
-    if !g.world.thinkers.alive(g.world.thinkers[actor].target)
-        || !g.world.thinkers[g.world.thinkers[actor].target]
+    let target = g.world.thinkers.target_of(actor).filter(|&target| {
+        g.world.thinkers[target]
             .flags
             .intersects(MobjFlags::SHOOTABLE)
-    {
+    });
+    let Some(target) = target else {
         if look_for_players(g, actor, true) {
             return;
         }
         set_mobj_state(g, actor, g.info[g.world.thinkers[actor].info].spawnstate);
         return;
-    }
+    };
     if g.world.thinkers[actor]
         .flags
         .intersects(MobjFlags::JUSTATTACKED)
@@ -403,7 +396,7 @@ pub fn action_chase(g: &mut Sim, actor: MobjRef) {
         && !(g.rules.gameskill < Skill::Nightmare
             && !g.d_main.fastparm
             && g.world.thinkers[actor].movecount != 0)
-        && !(!check_missile_range(g, actor))
+        && check_missile_range(g, actor, target)
     {
         set_mobj_state(g, actor, g.info[g.world.thinkers[actor].info].missilestate);
         g.world.thinkers[actor].flags |= MobjFlags::JUSTATTACKED;
@@ -411,7 +404,7 @@ pub fn action_chase(g: &mut Sim, actor: MobjRef) {
     }
     if g.rules.netgame
         && g.world.thinkers[actor].threshold == 0
-        && !check_sight(g, actor, g.world.thinkers[actor].target)
+        && !check_sight(g, actor, target)
         && look_for_players(g, actor, true)
     {
         return;
@@ -429,27 +422,24 @@ pub fn action_chase(g: &mut Sim, actor: MobjRef) {
     }
 }
 pub fn action_face_target(g: &mut Sim, actor: MobjRef) {
-    if !g.world.thinkers.alive(g.world.thinkers[actor].target) {
+    let Some(target) = g.world.thinkers.target_of(actor) else {
         return;
-    }
+    };
     g.world.thinkers[actor].flags.remove(MobjFlags::AMBUSH);
     g.world.thinkers[actor].angle = point_to_angle2(
         g.world.thinkers[actor].x,
         g.world.thinkers[actor].y,
-        g.world.thinkers[g.world.thinkers[actor].target].x,
-        g.world.thinkers[g.world.thinkers[actor].target].y,
+        g.world.thinkers[target].x,
+        g.world.thinkers[target].y,
     );
-    if g.world.thinkers[g.world.thinkers[actor].target]
-        .flags
-        .intersects(MobjFlags::SHADOW)
-    {
+    if g.world.thinkers[target].flags.intersects(MobjFlags::SHADOW) {
         g.world.thinkers[actor].angle = g.world.thinkers[actor]
             .angle
             .wrapping_add(Angle(((p_random(g) - p_random(g)) << 21) as u32));
     }
 }
 pub fn action_pos_attack(g: &mut Sim, actor: MobjRef) {
-    if !g.world.thinkers.alive(g.world.thinkers[actor].target) {
+    if g.world.thinkers.target_of(actor).is_none() {
         return;
     }
     action_face_target(g, actor);
@@ -470,7 +460,7 @@ pub fn action_pos_attack(g: &mut Sim, actor: MobjRef) {
     );
 }
 pub fn action_s_pos_attack(g: &mut Sim, actor: MobjRef) {
-    if !g.world.thinkers.alive(g.world.thinkers[actor].target) {
+    if g.world.thinkers.target_of(actor).is_none() {
         return;
     }
     s_start_sound(g, SoundOrigin::Mobj(actor), SFX_SHOTGN);
@@ -493,7 +483,7 @@ pub fn action_s_pos_attack(g: &mut Sim, actor: MobjRef) {
     }
 }
 pub fn action_c_pos_attack(g: &mut Sim, actor: MobjRef) {
-    if !g.world.thinkers.alive(g.world.thinkers[actor].target) {
+    if g.world.thinkers.target_of(actor).is_none() {
         return;
     }
     s_start_sound(g, SoundOrigin::Mobj(actor), SFX_SHOTGN);
@@ -518,10 +508,10 @@ pub fn action_c_pos_refire(g: &mut Sim, actor: MobjRef) {
     if p_random(g) < 40 {
         return;
     }
-    if !g.world.thinkers.alive(g.world.thinkers[actor].target)
-        || g.world.thinkers[g.world.thinkers[actor].target].health <= 0
-        || !check_sight(g, actor, g.world.thinkers[actor].target)
-    {
+    let target = g.world.thinkers.target_of(actor);
+    let fights = target
+        .is_some_and(|target| g.world.thinkers[target].health > 0 && check_sight(g, actor, target));
+    if !fights {
         set_mobj_state(g, actor, g.info[g.world.thinkers[actor].info].seestate);
     }
 }
@@ -530,101 +520,86 @@ pub fn action_spid_refire(g: &mut Sim, actor: MobjRef) {
     if p_random(g) < 10 {
         return;
     }
-    if !g.world.thinkers.alive(g.world.thinkers[actor].target)
-        || g.world.thinkers[g.world.thinkers[actor].target].health <= 0
-        || !check_sight(g, actor, g.world.thinkers[actor].target)
-    {
+    let target = g.world.thinkers.target_of(actor);
+    let fights = target
+        .is_some_and(|target| g.world.thinkers[target].health > 0 && check_sight(g, actor, target));
+    if !fights {
         set_mobj_state(g, actor, g.info[g.world.thinkers[actor].info].seestate);
     }
 }
 pub fn action_bspi_attack(g: &mut Sim, actor: MobjRef) {
-    if !g.world.thinkers.alive(g.world.thinkers[actor].target) {
+    let Some(target) = g.world.thinkers.target_of(actor) else {
         return;
-    }
+    };
     action_face_target(g, actor);
-    spawn_missile(
-        g,
-        actor,
-        g.world.thinkers[actor].target,
-        MobjKind::Arachplaz,
-    );
+    spawn_missile(g, actor, target, MobjKind::Arachplaz);
 }
 pub fn action_troop_attack(g: &mut Sim, actor: MobjRef) {
-    if !g.world.thinkers.alive(g.world.thinkers[actor].target) {
+    let Some(target) = g.world.thinkers.target_of(actor) else {
         return;
-    }
+    };
     action_face_target(g, actor);
     if check_melee_range(g, actor) {
         s_start_sound(g, SoundOrigin::Mobj(actor), SFX_CLAW);
         let damage: i32 = (p_random(g) % 8 + 1) * 3;
-        damage_mobj(g, g.world.thinkers[actor].target, actor, actor, damage);
+        damage_mobj(g, target, Some(actor), Some(actor), damage);
         return;
     }
-    spawn_missile(
-        g,
-        actor,
-        g.world.thinkers[actor].target,
-        MobjKind::Troopshot,
-    );
+    spawn_missile(g, actor, target, MobjKind::Troopshot);
 }
 pub fn action_sarg_attack(g: &mut Sim, actor: MobjRef) {
-    if !g.world.thinkers.alive(g.world.thinkers[actor].target) {
+    let Some(target) = g.world.thinkers.target_of(actor) else {
         return;
-    }
+    };
     action_face_target(g, actor);
     if check_melee_range(g, actor) {
         let damage: i32 = (p_random(g) % 10 + 1) * 4;
-        damage_mobj(g, g.world.thinkers[actor].target, actor, actor, damage);
+        damage_mobj(g, target, Some(actor), Some(actor), damage);
     }
 }
 pub fn action_head_attack(g: &mut Sim, actor: MobjRef) {
-    if !g.world.thinkers.alive(g.world.thinkers[actor].target) {
+    let Some(target) = g.world.thinkers.target_of(actor) else {
         return;
-    }
+    };
     action_face_target(g, actor);
     if check_melee_range(g, actor) {
         let damage: i32 = (p_random(g) % 6 + 1) * 10;
-        damage_mobj(g, g.world.thinkers[actor].target, actor, actor, damage);
+        damage_mobj(g, target, Some(actor), Some(actor), damage);
         return;
     }
-    spawn_missile(g, actor, g.world.thinkers[actor].target, MobjKind::Headshot);
+    spawn_missile(g, actor, target, MobjKind::Headshot);
 }
 pub fn action_cyber_attack(g: &mut Sim, actor: MobjRef) {
-    if !g.world.thinkers.alive(g.world.thinkers[actor].target) {
+    let Some(target) = g.world.thinkers.target_of(actor) else {
         return;
-    }
+    };
     action_face_target(g, actor);
-    spawn_missile(g, actor, g.world.thinkers[actor].target, MobjKind::Rocket);
+    spawn_missile(g, actor, target, MobjKind::Rocket);
 }
 pub fn action_bruis_attack(g: &mut Sim, actor: MobjRef) {
-    if !g.world.thinkers.alive(g.world.thinkers[actor].target) {
+    let Some(target) = g.world.thinkers.target_of(actor) else {
         return;
-    }
+    };
     if check_melee_range(g, actor) {
         s_start_sound(g, SoundOrigin::Mobj(actor), SFX_CLAW);
         let damage: i32 = (p_random(g) % 8 + 1) * 10;
-        damage_mobj(g, g.world.thinkers[actor].target, actor, actor, damage);
+        damage_mobj(g, target, Some(actor), Some(actor), damage);
         return;
     }
-    spawn_missile(
-        g,
-        actor,
-        g.world.thinkers[actor].target,
-        MobjKind::Bruisershot,
-    );
+    spawn_missile(g, actor, target, MobjKind::Bruisershot);
 }
 pub fn action_skel_missile(g: &mut Sim, actor: MobjRef) {
-    if !g.world.thinkers.alive(g.world.thinkers[actor].target) {
+    let Some(target) = g.world.thinkers.target_of(actor) else {
         return;
-    }
+    };
     action_face_target(g, actor);
     g.world.thinkers[actor].z += 16 * FRACUNIT;
-    let mo: MobjRef = spawn_missile(g, actor, g.world.thinkers[actor].target, MobjKind::Tracer);
+    let mo: MobjRef = spawn_missile(g, actor, target, MobjKind::Tracer);
     g.world.thinkers[actor].z -= 16 * FRACUNIT;
     let (momx, momy) = (g.world.thinkers[mo].momx, g.world.thinkers[mo].momy);
     g.world.thinkers[mo].x += momx;
     g.world.thinkers[mo].y += momy;
-    g.world.thinkers[mo].tracer = g.world.thinkers[actor].target;
+    g.world.thinkers[mo].tracer = Some(target);
 }
 pub fn action_tracer(g: &mut Sim, actor: MobjRef) {
     if g.d_loop.gametic & 3 != 0 {
@@ -648,10 +623,10 @@ pub fn action_tracer(g: &mut Sim, actor: MobjRef) {
     if g.world.thinkers[th].tics < 1 {
         g.world.thinkers[th].tics = 1;
     }
-    let dest: MobjRef = g.world.thinkers[actor].tracer;
-    if dest.is_none() || g.world.thinkers[dest].health <= 0 {
+    let tracer = g.world.thinkers[actor].tracer;
+    let Some(dest) = tracer.filter(|&dest| g.world.thinkers[dest].health > 0) else {
         return;
-    }
+    };
     let exact: Angle = point_to_angle2(
         g.world.thinkers[actor].x,
         g.world.thinkers[actor].y,
@@ -695,21 +670,21 @@ pub fn action_tracer(g: &mut Sim, actor: MobjRef) {
     };
 }
 pub fn action_skel_whoosh(g: &mut Sim, actor: MobjRef) {
-    if !g.world.thinkers.alive(g.world.thinkers[actor].target) {
+    if g.world.thinkers.target_of(actor).is_none() {
         return;
     }
     action_face_target(g, actor);
     s_start_sound(g, SoundOrigin::Mobj(actor), SFX_SKESWG);
 }
 pub fn action_skel_fist(g: &mut Sim, actor: MobjRef) {
-    if !g.world.thinkers.alive(g.world.thinkers[actor].target) {
+    let Some(target) = g.world.thinkers.target_of(actor) else {
         return;
-    }
+    };
     action_face_target(g, actor);
     if check_melee_range(g, actor) {
         let damage: i32 = (p_random(g) % 10 + 1) * 6;
         s_start_sound(g, SoundOrigin::Mobj(actor), SFX_SKEPCH);
-        damage_mobj(g, g.world.thinkers[actor].target, actor, actor, damage);
+        damage_mobj(g, target, Some(actor), Some(actor), damage);
     }
 }
 /// Whether an Arch-vile about to step to `(x, y)` can raise the corpse `thing` there.
@@ -766,18 +741,18 @@ pub fn action_vile_chase(g: &mut Sim, actor: MobjRef) {
                     !found
                 });
                 if let Some(corpse) = corpse {
-                    let temp: MobjRef = g.world.thinkers[actor].target;
-                    g.world.thinkers[actor].target = corpse;
+                    let temp = g.world.thinkers[actor].target;
+                    g.world.thinkers[actor].target = Some(corpse);
                     action_face_target(g, actor);
                     g.world.thinkers[actor].target = temp;
                     set_mobj_state(g, actor, S_VILE_HEAL1);
-                    s_start_sound(g, SoundOrigin::mobj(corpse), SFX_SLOP);
+                    s_start_sound(g, SoundOrigin::Mobj(corpse), SFX_SLOP);
                     let info: InfoRef = g.world.thinkers[corpse].info;
                     set_mobj_state(g, corpse, g.info[info].raisestate);
                     g.world.thinkers[corpse].height <<= 2;
                     g.world.thinkers[corpse].flags = g.info[info].flags;
                     g.world.thinkers[corpse].health = g.info[info].spawnhealth;
-                    g.world.thinkers[corpse].target = MobjRef::NONE;
+                    g.world.thinkers[corpse].target = None;
                     return;
                 }
             }
@@ -797,10 +772,9 @@ pub fn action_fire_crackle(g: &mut Sim, actor: MobjRef) {
     action_fire(g, actor);
 }
 pub fn action_fire(g: &mut Sim, actor: MobjRef) {
-    let dest: MobjRef = g.world.thinkers[actor].tracer;
-    if dest.is_none() {
+    let Some(dest) = g.world.thinkers[actor].tracer else {
         return;
-    }
+    };
     let target: MobjRef = subst_null_mobj(g, g.world.thinkers[actor].target);
     if !check_sight(g, target, dest) {
         return;
@@ -813,44 +787,40 @@ pub fn action_fire(g: &mut Sim, actor: MobjRef) {
     set_thing_position(g, actor);
 }
 pub fn action_vile_target(g: &mut Sim, actor: MobjRef) {
-    if !g.world.thinkers.alive(g.world.thinkers[actor].target) {
+    let Some(target) = g.world.thinkers.target_of(actor) else {
         return;
-    }
+    };
     action_face_target(g, actor);
     let fog: MobjRef = spawn_mobj(
         g,
-        g.world.thinkers[g.world.thinkers[actor].target].x,
-        g.world.thinkers[g.world.thinkers[actor].target].x,
-        g.world.thinkers[g.world.thinkers[actor].target].z,
+        g.world.thinkers[target].x,
+        g.world.thinkers[target].x,
+        g.world.thinkers[target].z,
         MobjKind::Fire,
     );
-    g.world.thinkers[actor].tracer = fog;
-    g.world.thinkers[fog].target = actor;
-    g.world.thinkers[fog].tracer = g.world.thinkers[actor].target;
+    g.world.thinkers[actor].tracer = Some(fog);
+    g.world.thinkers[fog].target = Some(actor);
+    g.world.thinkers[fog].tracer = Some(target);
     action_fire(g, fog);
 }
 pub fn action_vile_attack(g: &mut Sim, actor: MobjRef) {
-    if !g.world.thinkers.alive(g.world.thinkers[actor].target) {
+    let Some(target) = g.world.thinkers.target_of(actor) else {
         return;
-    }
+    };
     action_face_target(g, actor);
-    if !check_sight(g, actor, g.world.thinkers[actor].target) {
+    if !check_sight(g, actor, target) {
         return;
     }
     s_start_sound(g, SoundOrigin::Mobj(actor), SFX_BAREXP);
-    damage_mobj(g, g.world.thinkers[actor].target, actor, actor, 20);
-    let target = g.world.thinkers[actor].target;
+    damage_mobj(g, target, Some(actor), Some(actor), 20);
     g.world.thinkers[target].momz = 1000 * FRACUNIT / g.info[g.world.thinkers[target].info].mass;
     let an: Angle = g.world.thinkers[actor].angle;
-    let fire: MobjRef = g.world.thinkers[actor].tracer;
-    if fire.is_none() {
+    let Some(fire) = g.world.thinkers[actor].tracer else {
         return;
-    }
-    g.world.thinkers[fire].x =
-        g.world.thinkers[g.world.thinkers[actor].target].x - ((Fixed(24) * FRACUNIT.0) * an.cos());
-    g.world.thinkers[fire].y =
-        g.world.thinkers[g.world.thinkers[actor].target].y - ((Fixed(24) * FRACUNIT.0) * an.sin());
-    radius_attack(g, fire, actor, 70);
+    };
+    g.world.thinkers[fire].x = g.world.thinkers[target].x - ((Fixed(24) * FRACUNIT.0) * an.cos());
+    g.world.thinkers[fire].y = g.world.thinkers[target].y - ((Fixed(24) * FRACUNIT.0) * an.sin());
+    radius_attack(g, fire, Some(actor), 70);
 }
 pub fn action_fat_raise(g: &mut Sim, actor: MobjRef) {
     action_face_target(g, actor);
@@ -893,10 +863,9 @@ pub fn action_fat_attack3(g: &mut Sim, actor: MobjRef) {
     g.world.thinkers[mo].momy = Fixed(g.info[g.world.thinkers[mo].info].speed) * an.sin();
 }
 pub fn action_skull_attack(g: &mut Sim, actor: MobjRef) {
-    if !g.world.thinkers.alive(g.world.thinkers[actor].target) {
+    let Some(target) = g.world.thinkers.target_of(actor) else {
         return;
-    }
-    let dest: MobjRef = g.world.thinkers[actor].target;
+    };
     g.world.thinkers[actor].flags |= MobjFlags::SKULLFLY;
     s_start_sound(
         g,
@@ -908,32 +877,24 @@ pub fn action_skull_attack(g: &mut Sim, actor: MobjRef) {
     g.world.thinkers[actor].momx = SKULLSPEED * an.cos();
     g.world.thinkers[actor].momy = SKULLSPEED * an.sin();
     let mut dist: i32 = (aprox_distance(
-        g.world.thinkers[dest].x - g.world.thinkers[actor].x,
-        g.world.thinkers[dest].y - g.world.thinkers[actor].y,
+        g.world.thinkers[target].x - g.world.thinkers[actor].x,
+        g.world.thinkers[target].y - g.world.thinkers[actor].y,
     ))
     .0;
     dist /= SKULLSPEED.0;
     if dist < 1 {
         dist = 1;
     }
-    g.world.thinkers[actor].momz = (g.world.thinkers[dest].z
-        + Fixed(g.world.thinkers[dest].height >> 1)
+    g.world.thinkers[actor].momz = (g.world.thinkers[target].z
+        + Fixed(g.world.thinkers[target].height >> 1)
         - g.world.thinkers[actor].z)
         / dist;
 }
 pub fn action_pain_shoot_skull(g: &mut Sim, actor: MobjRef, angle: Angle) {
-    let mut count: i32 = 0;
-    let mut ti_currentthinker: usize = 0;
-    while ti_currentthinker < g.world.thinkers.thinkers.len() {
-        let currentthinker: MobjRef = g.world.thinkers.thinker_mobj(ti_currentthinker);
-        ti_currentthinker += 1;
-        if currentthinker.is_none() {
-            continue;
-        }
-        if g.world.thinkers[currentthinker].type_0 == MobjKind::Skull {
-            count += 1;
-        }
-    }
+    let mobjs = g.world.thinkers.live_mobjs();
+    let count = mobjs
+        .filter(|(_, mobj)| mobj.type_0 == MobjKind::Skull)
+        .count();
     if count > 20 {
         return;
     }
@@ -958,14 +919,14 @@ pub fn action_pain_shoot_skull(g: &mut Sim, actor: MobjRef, angle: Angle) {
     )
     .moved
     {
-        damage_mobj(g, newmobj, actor, actor, 10000);
+        damage_mobj(g, newmobj, Some(actor), Some(actor), 10000);
         return;
     }
     g.world.thinkers[newmobj].target = g.world.thinkers[actor].target;
     action_skull_attack(g, newmobj);
 }
 pub fn action_pain_attack(g: &mut Sim, actor: MobjRef) {
-    if !g.world.thinkers.alive(g.world.thinkers[actor].target) {
+    if g.world.thinkers.target_of(actor).is_none() {
         return;
     }
     action_face_target(g, actor);
@@ -1054,22 +1015,8 @@ pub fn action_boss_death(g: &mut Sim, mo: MobjRef) {
     {
         return;
     }
-    let mut ti_th: usize = 0;
-    while ti_th < g.world.thinkers.thinkers.len() {
-        let th: MobjRef = g.world.thinkers.thinker_mobj(ti_th);
-        ti_th += 1;
-        if th.is_none() {
-            continue;
-        }
-        if !th.is_none() {
-            let mo2: MobjRef = th;
-            if mo2 != mo
-                && g.world.thinkers[mo2].type_0 == g.world.thinkers[mo].type_0
-                && g.world.thinkers[mo2].health > 0
-            {
-                return;
-            }
-        }
+    if others_alive(&g.world.thinkers, mo) {
+        return;
     }
     if g.doomstat.gamemode == GameMode::Commercial {
         if g.rules.gamemap == 7 {
@@ -1122,33 +1069,34 @@ pub fn action_baby_metal(g: &mut Sim, mo: MobjRef) {
     action_chase(g, mo);
 }
 pub fn action_open_shotgun2(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    s_start_sound(g, SoundOrigin::mobj(g.world.roster[player].mo), SFX_DBOPN);
+    s_start_sound(
+        g,
+        SoundOrigin::Mobj(g.world.roster[player].mobj()),
+        SFX_DBOPN,
+    );
 }
 pub fn action_load_shotgun2(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    s_start_sound(g, SoundOrigin::mobj(g.world.roster[player].mo), SFX_DBLOAD);
+    s_start_sound(
+        g,
+        SoundOrigin::Mobj(g.world.roster[player].mobj()),
+        SFX_DBLOAD,
+    );
 }
 pub fn action_close_shotgun2(g: &mut Sim, player: PlayerRef, psp: usize) {
-    s_start_sound(g, SoundOrigin::mobj(g.world.roster[player].mo), SFX_DBCLS);
+    s_start_sound(
+        g,
+        SoundOrigin::Mobj(g.world.roster[player].mobj()),
+        SFX_DBCLS,
+    );
     action_re_fire(g, player, psp);
 }
 pub fn action_brain_awake(g: &mut Sim, _mo: MobjRef) {
-    g.world.monsters.numbraintargets = 0;
+    let mobjs = g.world.thinkers.live_mobjs();
+    g.world.monsters.braintargets = mobjs
+        .filter(|(_, mobj)| mobj.type_0 == MobjKind::Bosstarget)
+        .map(|(r, _)| r)
+        .collect();
     g.world.monsters.braintargeton = 0;
-    let mut ti_thinker: usize = 0;
-    while ti_thinker < g.world.thinkers.thinkers.len() {
-        let thinker: MobjRef = g.world.thinkers.thinker_mobj(ti_thinker);
-        ti_thinker += 1;
-        if thinker.is_none() {
-            continue;
-        }
-        if !thinker.is_none() {
-            let m: MobjRef = thinker;
-            if g.world.thinkers[m].type_0 == MobjKind::Bosstarget {
-                g.world.monsters.braintargets[g.world.monsters.numbraintargets as usize] = m;
-                g.world.monsters.numbraintargets += 1;
-            }
-        }
-    }
     s_start_sound(g, SoundOrigin::None, SFX_BOSSIT);
 }
 pub fn action_brain_pain(g: &mut Sim, _mo: MobjRef) {
@@ -1190,11 +1138,11 @@ pub fn action_brain_spit(g: &mut Sim, mo: MobjRef) {
     if g.rules.gameskill <= Skill::Easy && !g.world.monsters.easy {
         return;
     }
-    let targ: MobjRef = g.world.monsters.braintargets[g.world.monsters.braintargeton as usize];
-    g.world.monsters.braintargeton =
-        (g.world.monsters.braintargeton + 1) % g.world.monsters.numbraintargets;
+    let monsters = &mut g.world.monsters;
+    let targ = monsters.braintargets[monsters.braintargeton];
+    monsters.braintargeton = (monsters.braintargeton + 1) % monsters.braintargets.len();
     let newmobj: MobjRef = spawn_missile(g, mo, targ, MobjKind::Spawnshot);
-    g.world.thinkers[newmobj].target = targ;
+    g.world.thinkers[newmobj].target = Some(targ);
     let state = g.world.thinkers[newmobj]
         .state
         .expect("a missile starts in a state");
@@ -1274,16 +1222,15 @@ pub fn action_player_scream(g: &mut Sim, mo: MobjRef) {
 
 pub struct Monsters {
     pub easy: bool,
-    pub braintargets: [MobjRef; 32],
-    pub numbraintargets: i32,
-    pub braintargeton: i32,
+    /// Where the boss brain spits monsters, and the next one of them.
+    pub braintargets: Vec<MobjRef>,
+    pub braintargeton: usize,
 }
 impl Monsters {
     pub const fn new() -> Self {
         Self {
             easy: false,
-            braintargets: [MobjRef::NONE; 32],
-            numbraintargets: 0,
+            braintargets: Vec::new(),
             braintargeton: 0,
         }
     }

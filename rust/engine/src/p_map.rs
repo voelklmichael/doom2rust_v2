@@ -5,9 +5,7 @@ use crate::p_maputl::{
     aprox_distance, block_lines_iterator, block_things_iterator, path_traverse, set_thing_position,
     unset_thing_position,
 };
-use crate::p_mobj::{
-    remove_mobj, set_mobj_state, spawn_blood, spawn_mobj, spawn_puff, subst_null_mobj,
-};
+use crate::p_mobj::{remove_mobj, set_mobj_state, spawn_blood, spawn_mobj, spawn_puff};
 use crate::prelude::*;
 use crate::sim::Sim;
 use crate::types::LineRef;
@@ -92,7 +90,7 @@ fn stomp_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
     if g.world.thinkers[clip.thing].player.is_none() && g.rules.gamemap != 30 {
         return false;
     }
-    damage_mobj(g, thing, clip.thing, clip.thing, 10000);
+    damage_mobj(g, thing, Some(clip.thing), Some(clip.thing), 10000);
     true
 }
 pub fn teleport_move(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> bool {
@@ -185,7 +183,7 @@ fn check_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
         .intersects(MobjFlags::SKULLFLY)
     {
         damage = (p_random(g) % 8 + 1) * g.info[g.world.thinkers[clip.thing].info].damage;
-        damage_mobj(g, thing, clip.thing, clip.thing, damage);
+        damage_mobj(g, thing, Some(clip.thing), Some(clip.thing), damage);
         g.world.thinkers[clip.thing]
             .flags
             .remove(MobjFlags::SKULLFLY);
@@ -213,20 +211,19 @@ fn check_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
         {
             return true;
         }
-        if !!g.world.thinkers.alive(g.world.thinkers[clip.thing].target)
-            && (g.world.thinkers[g.world.thinkers[clip.thing].target].type_0
-                == g.world.thinkers[thing].type_0
-                || g.world.thinkers[g.world.thinkers[clip.thing].target].type_0 == MobjKind::Knight
-                    && g.world.thinkers[thing].type_0 == MobjKind::Bruiser
-                || g.world.thinkers[g.world.thinkers[clip.thing].target].type_0
-                    == MobjKind::Bruiser
-                    && g.world.thinkers[thing].type_0 == MobjKind::Knight)
-        {
-            if thing == g.world.thinkers[clip.thing].target {
-                return true;
-            }
-            if g.world.thinkers[thing].type_0 != MobjKind::Player && DEH_SPECIES_INFIGHTING == 0 {
-                return false;
+        if let Some(shooter) = g.world.thinkers.target_of(clip.thing) {
+            let kind = g.world.thinkers[thing].type_0;
+            let same_species = matches!(
+                (g.world.thinkers[shooter].type_0, kind),
+                (MobjKind::Knight, MobjKind::Bruiser) | (MobjKind::Bruiser, MobjKind::Knight)
+            ) || g.world.thinkers[shooter].type_0 == kind;
+            if same_species {
+                if thing == shooter {
+                    return true;
+                }
+                if kind != MobjKind::Player && DEH_SPECIES_INFIGHTING == 0 {
+                    return false;
+                }
             }
         }
         if !g.world.thinkers[thing]
@@ -239,7 +236,7 @@ fn check_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
         damage_mobj(
             g,
             thing,
-            clip.thing,
+            Some(clip.thing),
             g.world.thinkers[clip.thing].target,
             damage,
         );
@@ -582,10 +579,10 @@ pub fn slide_move(g: &mut Sim, mo: MobjRef) {
         );
     }
 }
-/// What an autoaim found: the thing and the slope to it (no thing and 0 if nothing is in reach).
+/// What an autoaim found: the thing and the slope to it (0 if nothing is in reach).
 #[derive(Copy, Clone)]
 pub struct AimTarget {
-    pub target: MobjRef,
+    pub target: Option<MobjRef>,
     pub slope: Fixed,
 }
 
@@ -644,7 +641,7 @@ impl Aim {
             return true;
         }
         self.found = AimTarget {
-            target: th,
+            target: Some(th),
             slope: (thing_top.min(self.top_slope) + thing_bottom.max(self.bottom_slope)) / 2,
         };
         false
@@ -740,7 +737,7 @@ impl Shot {
             spawn_puff(g, x, y, z);
         }
         if self.damage != 0 {
-            damage_mobj(g, th, self.shooter, self.shooter, self.damage);
+            damage_mobj(g, th, Some(self.shooter), Some(self.shooter), self.damage);
         }
         false
     }
@@ -749,7 +746,6 @@ impl Shot {
 /// Finds what an attack from `t1` in direction `angle` would autoaim at.
 #[allow(deprecated)]
 pub fn aim_line_attack(g: &mut Sim, t1: MobjRef, angle: Angle, distance: Fixed) -> AimTarget {
-    let t1 = subst_null_mobj(g, t1);
     let mo = &g.world.thinkers[t1];
     let (x, y) = (mo.x, mo.y);
     let mut aim = Aim {
@@ -759,7 +755,7 @@ pub fn aim_line_attack(g: &mut Sim, t1: MobjRef, angle: Angle, distance: Fixed) 
         top_slope: 100 * FRACUNIT / 160,
         bottom_slope: -100 * FRACUNIT / 160,
         found: AimTarget {
-            target: MobjRef::NONE,
+            target: None,
             slope: Fixed(0),
         },
     };
@@ -775,9 +771,6 @@ pub fn aim_line_attack(g: &mut Sim, t1: MobjRef, angle: Angle, distance: Fixed) 
         PathFlags::ADDLINES | PathFlags::ADDTHINGS,
         |g, ic| aim.traverse(g, ic),
     );
-    if !g.world.thinkers.alive(aim.found.target) {
-        aim.found.slope = Fixed(0);
-    }
     aim.found
 }
 
@@ -820,7 +813,7 @@ fn use_traverse(g: &mut Sim, usething: MobjRef, in_0: Intercept) -> bool {
     if g.world.level[line].special == LineSpecial::NONE {
         let open = g.world.level.line_opening(&mut g.world.traversal, line);
         if open.range <= Fixed(0) {
-            s_start_sound(g, SoundOrigin::mobj(usething), SFX_NOWAY);
+            s_start_sound(g, SoundOrigin::Mobj(usething), SFX_NOWAY);
             return false;
         }
         return true;
@@ -838,7 +831,7 @@ fn use_traverse(g: &mut Sim, usething: MobjRef, in_0: Intercept) -> bool {
     false
 }
 pub fn use_lines(g: &mut Sim, player: PlayerRef) {
-    let usething = g.world.roster[player].mo;
+    let usething = g.world.roster[player].mobj();
     let angle: Angle = g.world.player_mobj(player).angle;
     let x1: Fixed = g.world.player_mobj(player).x;
     let y1: Fixed = g.world.player_mobj(player).y;
@@ -853,7 +846,7 @@ fn radius_attack_thing(
     g: &mut Sim,
     thing: MobjRef,
     spot: MobjRef,
-    source: MobjRef,
+    source: Option<MobjRef>,
     damage: i32,
 ) -> bool {
     if !g.world.thinkers[thing]
@@ -878,11 +871,11 @@ fn radius_attack_thing(
         return true;
     }
     if check_sight(g, thing, spot) {
-        damage_mobj(g, thing, spot, source, damage - dist.0);
+        damage_mobj(g, thing, Some(spot), source, damage - dist.0);
     }
     true
 }
-pub fn radius_attack(g: &mut Sim, spot: MobjRef, source: MobjRef, damage: i32) {
+pub fn radius_attack(g: &mut Sim, spot: MobjRef, source: Option<MobjRef>, damage: i32) {
     let dist: Fixed = Fixed((damage + 32 * FRACUNIT.0) << FRACBITS);
     let yh: i32 = (g.world.thinkers[spot].y + dist - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
     let yl: i32 = (g.world.thinkers[spot].y - dist - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
@@ -919,7 +912,7 @@ pub fn visit_change_sector(g: &mut Sim, thing: MobjRef) -> bool {
     }
     g.world.movement.nofit = true;
     if g.world.movement.crushchange && g.world.thinkers.leveltime & 3 == 0 {
-        damage_mobj(g, thing, MobjRef::NONE, MobjRef::NONE, 10);
+        damage_mobj(g, thing, None, None, 10);
         let mo: MobjRef = spawn_mobj(
             g,
             g.world.thinkers[thing].x,

@@ -83,7 +83,7 @@ pub fn move_player(g: &mut Sim, player: PlayerRef) {
         || g.world.roster[player].cmd.sidemove as i32 != 0)
         && g.world.player_mobj(player).state == Some(StateRef(S_PLAY))
     {
-        set_mobj_state(g, g.world.roster[player].mo, S_PLAY_RUN1);
+        set_mobj_state(g, g.world.roster[player].mobj(), S_PLAY_RUN1);
     }
 }
 pub fn death_think(g: &mut Sim, player: PlayerRef) {
@@ -97,15 +97,14 @@ pub fn death_think(g: &mut Sim, player: PlayerRef) {
     g.world.roster[player].deltaviewheight = Fixed(0);
     g.world.user.onground = g.world.player_mobj(player).z <= g.world.player_mobj(player).floorz;
     calc_height(g.world, player);
-    if !!g.world.thinkers.alive(g.world.roster[player].attacker)
-        && g.world.roster[player].attacker.ptr(&g.world.thinkers)
-            != g.world.roster[player].mo.ptr(&g.world.thinkers)
-    {
+    let attacker = g.world.thinkers.current(g.world.roster[player].attacker);
+    let killer = attacker.filter(|&attacker| Some(attacker) != g.world.roster[player].mo);
+    if let Some(killer) = killer {
         let angle: Angle = point_to_angle2(
             g.world.player_mobj(player).x,
             g.world.player_mobj(player).y,
-            g.world.thinkers[g.world.roster[player].attacker].x,
-            g.world.thinkers[g.world.roster[player].attacker].y,
+            g.world.thinkers[killer].x,
+            g.world.thinkers[killer].y,
         );
         let delta: Angle = angle.wrapping_sub(g.world.player_mobj(player).angle);
         if delta < ANG5 || delta > -ANG5 {
