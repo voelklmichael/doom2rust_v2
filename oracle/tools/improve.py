@@ -12,23 +12,25 @@ out = os.path.abspath(sys.argv[1]); opt = dict(a.split('=', 1) for a in sys.argv
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); rnd = random.Random(opt.get('SEED', '0')); lock = threading.Lock()
 SP = {'P_RLOOK': [140, 180, 220, 260, 320], 'P_DIV': [4, 5, 6, 7], 'P_LEDGE': [5, 7, 9, 12], 'P_RELAX': [0, 100, 200, 350, 600], 'P_PLAN': [20, 35, 50, 70, 105, 140], 'P_HOLD': [200, 350, 500, 700, 900],
       'P_KPREF': [.4, .7, 1, 1.5, 2.5], 'P_LOWHP': [25, 35, 45, 60], 'P_SGDIST': [300, 500, 800], 'P_DODGE': [10, 18, 26], 'P_KEEP': [100, 160, 260, 400], 'P_PLASMA': [150, 400, 1000], 'P_BIGROCKET': [150, 200, 300, 99999],
-      'P_EVADEHP': [400, 1000, 1000], 'P_EVADELOW': [0, 35, 50], 'P_BFG': [0, 300, 500, 800], 'P_TAIL': [0, 200, 600, 1500], 'P_NEARI': [100, 250, 500, 900], 'P_NEARK': [300, 700, 1000, 1500, 2500]}
+      'P_EVADEHP': [400, 1000, 1000], 'P_EVADELOW': [0, 35, 50], 'P_BFG': [0, 300, 500, 800], 'P_TAIL': [0, 200, 600, 1500], 'P_NEARI': [100, 250, 500, 900], 'P_NEARK': [300, 700, 1000, 1500, 2500], 'P_TOUCH': [200, 450, 900, 1500]}
 OWED = {'25': 14, '37': 8, '39': 2, '16': 2, '27': 1}      # usable things the first recordings left behind; all others: none
 AMMO = ('bullets', 'shells', 'cells', 'rockets')
+D2 = 'REC0' in opt      # Doom II: REC0=the recording; levels are 11 (MAP01) .. 42 (MAP32)
+def NAME(m): return f'map{int(m) - 10:02d}' if D2 else f'E{m[0]}M{m[1]}'
 def log(*a):
     s = time.strftime('%d %H:%M:%S ') + ' '.join(map(str, a)); print(s, flush=True); open(out + '/log.txt', 'a').write(s + '\n')
 def play(m, rec, frm, end, base, extra):
-    """m '13' = episode 1 map 3; replay rec up to frm, then the bot -> result dict"""
-    e = dict(os.environ, DG_BOT_NOCHEAT='1', DG_BOT_FAST='1', DG_BOT_KILL='1', DG_NORENDER='1', DG_BOT_MAP=m, DG_BOT_REPLAY=rec, DG_BOT_FROM=str(frm), DG_TICS=str(end), DG_BOTOUT=base + '.txt', DG_BOT_EVENTS=base + '.ev', **{k: str(v) for k, v in extra.items()})
-    if m[0] != '1': e['DG_BOT_EPISODE'] = m[0]
-    if m in ('13', '25', '36'): e['DG_BOT_SECRET'] = '1'
+    """m '13' = episode 1 map 3 (Doom II, with REC0: 10 + map); replay rec up to frm, then the bot -> result dict"""
+    e = dict(os.environ, DG_BOT_NOCHEAT='1', DG_BOT_FAST='1', DG_BOT_KILL='1', DG_NORENDER='1', DG_BOT_MAP=str(int(m) - 10) if D2 else m, DG_BOT_REPLAY=rec, DG_BOT_FROM=str(frm), DG_TICS=str(end), DG_BOTOUT=base + '.txt', DG_BOT_EVENTS=base + '.ev', **{k: str(v) for k, v in extra.items()})
+    if not D2 and m[0] != '1': e['DG_BOT_EPISODE'] = m[0]
+    if m in (('25', '41') if D2 else ('13', '25', '36')): e['DG_BOT_SECRET'] = '1'
     for n in ('route_', 'nc_', ''):
-        f = f'{ROOT}/oracle/plans/{n}e{m[0]}m{m[1]}.txt'
+        f = f'{ROOT}/oracle/plans/{n}map{int(m) - 10:02d}.txt' if D2 else f'{ROOT}/oracle/plans/{n}e{m[0]}m{m[1]}.txt'
         if os.path.exists(f):
             e['DG_BOT_PLAN'] = f; q = open(f).read()
             if 'S+@' in q and extra and random.random() < .6: q = re.sub(r'S\+@', lambda _: random.choice(['S@', 'S@', 'S+@']), q); e['DG_BOT_PLAN'] = base + '.plan'; open(base + '.plan', 'w').write(q)      # special routes not only at the very end
             break
-    try: o = subprocess.run(['nice', BOT, '-iwad', os.path.expanduser('~/Downloads/' + ('Doom1.WAD' if m[0] == '1' else 'DOOM.WAD'))], cwd=out, env=e, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace', timeout=900).stdout
+    try: o = subprocess.run(['nice', BOT, '-iwad', os.path.expanduser('~/Downloads/' + ('DOOM2.WAD' if D2 else 'Doom1.WAD' if m[0] == '1' else 'DOOM.WAD'))], cwd=out, env=e, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace', timeout=900).stdout
     except subprocess.TimeoutExpired: return None
     x = re.search(r'nc: (.*)', o)
     if not x: return None
@@ -57,9 +59,10 @@ class Level:
         s.last = s.ev[-1][0] if s.ev else s.start; s.ref = b + '.ref'; open(s.ref, 'w').writelines(f'{t} {n}\n' for t, n, _, _ in s.ev)
     def good(s, r):
         if not r or r['result'] != 'exit' or not int(r['next']) or r['owed'] > s.owed or int(r['next']) >= s.next + 400 * (s.owed - r['owed']): return False      # taking along what was left may cost a little
-        if len({*r['kills'].split('/')}) > 1 or len({*r['items'].split('/')}) > 1: return False
+        if D2 and int(r['untouched']): return False
+        if int(r['kills'].split('/')[0]) < int(r['kills'].split('/')[1]) or len({*r['items'].split('/')}) > 1: return False
         w = s.want
-        return (w['health'] - int(r['health'])) + (w['armor'] - int(r['armor'])) / 2 <= max(5, w['slack'] - 15) and all(int(r[a]) >= .6 * w[a] for a in AMMO) and int(r['rw']) == w['weapon']
+        return (w['health'] - int(r['health'])) + (w['armor'] - int(r['armor'])) / 2 <= max(5, w['slack'] - 15) and all(int(r[a]) >= (.9 if D2 else .6) * w[a] for a in AMMO) and int(r['rw']) == w['weapon']
     def attempt(s):
         with lock:
             s.uid += 1; s.tries += 1; b = f'{s.dir}/t{os.getpid()}_{s.uid}'; rec, nxt, ref = s.base + '.txt', s.next, s.ref; r = rnd
@@ -72,18 +75,18 @@ class Level:
             if s.good(res):
                 n = f'{s.dir}/{s.uid}'; os.replace(b + '.txt', n + '.txt'); os.replace(b + '.ev', n + '.ev'); json.dump({'next': int(res['next']), 'start': s.start, 'owed': res['owed'], 'from': t, 'set': x, 'end': res}, open(n + '.json', 'w'))
                 gain = s.next - int(res['next']); s.load(n); s.hits += 1
-                log(f"E{s.m[0]}M{s.m[1]} -{gain} -> {s.next - s.start} tics (first {s.first - s.start}) health {res['health']} armour {res['armor']} owed {res['owed']} from {t - s.start} try {s.tries}")
+                log(f"{NAME(s.m)} -{gain} -> {s.next - s.start} tics (first {s.first - s.start}) health {res['health']} armour {res['armor']} owed {res['owed']} from {t - s.start} try {s.tries}")
         for f in glob.glob(b + '.*') + glob.glob(b): os.remove(f)
         return res
 def main():
     os.makedirs(out, exist_ok=True); L = []
-    for ep in '123':
+    for ep in '0' if D2 else '123':
         rec = opt.get('REC' + ep)
         if not rec: continue
-        rec = os.path.abspath(rec); play(ep + '1', rec, 10 ** 9, int(open(rec).read().split('\n')[-2].split()[0]) + 60, f'{out}/rec{ep}', {'DG_BOT_EVHP': 1}); st = []
+        rec = os.path.abspath(rec); play('11' if D2 else ep + '1', rec, 10 ** 9, int(open(rec).read().split('\n')[-2].split()[0]) + 60, f'{out}/rec{ep}', {'DG_BOT_EVHP': 1}); st = []
         for l in open(f'{out}/rec{ep}.ev'):
             w = l.split()
-            if w[1] == 'start': st.append((w[2], int(w[0]), {k: int(v) for k, v in (q.split('=') for q in w[4:])} | {'slack': 200}))
+            if w[1] == 'start': st.append((w[2], int(w[0]), {k: int(v, 16) if k == 'owned' else int(v) for k, v in (q.split('=') for q in w[4:])} | {'slack': 200}))
             elif w[1] == 'low': st[-1][2]['slack'] = int(w[2])
         for a, b in zip(st, st[1:]): L.append(Level(a[0], rec, a[1], b[1], b[2]))
     if opt.get('ONLY'): L = [l for l in L if l.m in opt['ONLY'].split(',')]

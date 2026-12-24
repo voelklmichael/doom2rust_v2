@@ -6,12 +6,14 @@ needs, then an order of all stops (counted items, keys, weapons, armour, monster
 Prints the order; with WRITE= the route stops are added to the plan of the level."""
 import json, os, random, re, subprocess, sys, time
 m, rec, S, X, out = sys.argv[1], os.path.abspath(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), os.path.abspath(sys.argv[5]); opt = dict(a.split('=', 1) for a in sys.argv[6:]); BOT = os.path.abspath(opt['BOT']); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-PLAN = next((f for f in (f'{ROOT}/oracle/plans/{n}e{m[0]}m{m[1]}.txt' for n in ('nc_', '')) if os.path.exists(f)), None)
+D2 = m.startswith('map')      # Doom II: MAP is map01 .. map32
+NAME = m if D2 else f'e{m[0]}m{m[1]}'
+PLAN = next((f for f in (f'{ROOT}/oracle/plans/{n}{NAME}.txt' for n in ('nc_', '')) if os.path.exists(f)), None)
 def bot(**x):
-    e = dict(os.environ, DG_BOT_NOCHEAT='1', DG_BOT_FAST='1', DG_BOT_KILL='1', DG_NORENDER='1', DG_BOT_MAP=m, DG_BOT_REPLAY=rec, DG_BOT_FROM='1000000000', DG_TICS=str(X + 2), **x)
-    if m[0] != '1': e['DG_BOT_EPISODE'] = m[0]
+    e = dict(os.environ, DG_BOT_NOCHEAT='1', DG_BOT_FAST='1', DG_BOT_KILL='1', DG_NORENDER='1', DG_BOT_MAP=str(int(m[3:])) if D2 else m, DG_BOT_REPLAY=rec, DG_BOT_FROM='1000000000', DG_TICS=str(X + 2), **x)
+    if not D2 and m[0] != '1': e['DG_BOT_EPISODE'] = m[0]
     if PLAN: e['DG_BOT_PLAN'] = PLAN
-    subprocess.run(['nice', BOT, '-iwad', os.path.expanduser('~/Downloads/' + ('Doom1.WAD' if m[0] == '1' else 'DOOM.WAD'))], env=e, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run(['nice', BOT, '-iwad', os.path.expanduser('~/Downloads/' + ('DOOM2.WAD' if D2 else 'Doom1.WAD' if m[0] == '1' else 'DOOM.WAD'))], env=e, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 bot(DG_BOT_EVENTS=out + '.ev')
 KEYS = {'BKEY', 'YKEY', 'RKEY', 'BSKU', 'YSKU', 'RSKU'}; LIFT = {10, 21, 53, 54, 62, 87, 88, 89, 95, 120, 121, 122, 123}
 SPR = re.findall(r'SPR_(\w+)', open(ROOT + '/doomgeneric/doomgeneric/info.h').read().split('typedef enum')[1])
@@ -63,8 +65,8 @@ HAND = json.load(open(ROOT + '/oracle/plans/hand.json')).get(m, {}) if os.path.e
 def pt(q): return line[int(q[1:])] if q[0] == 'l' and q[1:].isdigit() else next(i for i in P if P[i][0] == 'm' and f'm{P[i][2]},{P[i][3]}' == q) if q[0] == 'm' and ',' in q else next(i for i in P if P[i][0] in 'iu' and f'{name(i)}@{P[i][2]},{P[i][3]}' == q)
 HAND['drop'] = [q for q in HAND.get('drop', []) if not (q[0] == 'l' and q[1:].isdigit() and int(q[1:]) not in line)]      # the run does without this lever already
 glue = [(pt(a), pt(b)) for a, b in HAND.get('glue', [])]; need.update({pt(a): pt(b) for a, b in HAND.get('need', [])}); need = {a: b for a, b in need.items() if b not in {pt(q) for q in HAND.get('drop', [])} and a not in {pt(q) for q in HAND.get('drop', [])}}      # "drop": lines the run only happened to walk over
-WANT = KEYS | {'ARM1', 'ARM2', 'BPAK', 'SOUL', 'MEGA', 'SHOT', 'MGUN', 'LAUN', 'PLAS', 'BFUG', 'CSAW', 'PINV', 'PSTR', 'PINS'}
-st = [i for i in P if (P[i][0] == 'i' or P[i][0] == 'u' and name(i) in WANT) and i in first and i in D]
+WANT = KEYS | {'ARM1', 'ARM2', 'BPAK', 'SOUL', 'MEGA', 'SGN2', 'SHOT', 'MGUN', 'LAUN', 'PLAS', 'BFUG', 'CSAW', 'PINV', 'PSTR', 'PINS'}
+st = [i for i in P if (P[i][0] == 'i' or P[i][0] == 'u' and (name(i) in WANT or D2)) and i in first and i in D]      # Doom II: every item is to be touched
 ex = [i for i in P if P[i][0] == 'x' and i in first]; exi = ex[-1] if ex else None
 if len(ex) > 1: ex.sort(key=lambda i: first[i][0]); lp = [l.split() for l in open(out + '.ev') if ' pos ' in l and S < int(l.split()[0]) < X]; lx, ly = int(lp[-1][2]), int(lp[-1][3]); exi = min(ex, key=lambda i: abs(P[i][2] - lx) + abs(P[i][3] - ly))
 for a in list(D):       # a door that shut again, a teleporter: the way back is taken to be as long as the way there
@@ -114,7 +116,7 @@ for w in its:
     if w[1] == 'pos':
         if pp: walk += ((int(w[2]) - pp[0]) ** 2 + (int(w[3]) - pp[1]) ** 2) ** .5
         pp = int(w[2]), int(w[3])
-print(f'E{m[0]}M{m[1]} run {(X - S) // 2100}:{(X - S) // 35 % 60:02d}, walked {walk:.0f}; order of the run {c0}, best order {c}; {len(o)} stops with {len(mons)} monsters, exit {exi is not None and name(exi)}')
+print(f'{NAME} run {(X - S) // 2100}:{(X - S) // 35 % 60:02d}, walked {walk:.0f}; order of the run {c0}, best order {c}; {len(o)} stops with {len(mons)} monsters, exit {exi is not None and name(exi)}')
 miss = [i for i in P if (P[i][0] == 'i' or name(i) in WANT) and i not in st]; print('  never reachable by walking:', ' '.join(f'{name(i)}@{P[i][2]},{P[i][3]}' for i in miss) or '-', '| placed by hand rule:', ' '.join(f'{name(i)}@{P[i][2]},{P[i][3]}' for i in hidden if i in o) or '-', '| monsters:', ' '.join(f'{P[i][2]},{P[i][3]}' for i in P if P[i][0] == 'm' and i not in first) or '-')
 print('  needs:', ' '.join(f'{name(a)}@{P[a][2]},{P[a][3]}<-' + '/'.join(sorted({name(i) + (f'@{P[i][2]},{P[i][3]}' if P[i][0] != 'l' else '') for i in need if need[i] == a and i in st + [exi]})[:9]) for a in sorted(set(need.values()), key=lambda a: first.get(a, (0,))[0]) if any(need[i] == a for i in st + [exi] if i in need)))
 tok = [('Rl%d' % P[i][5]) if P[i][0] == 'l' else ('Rm%d,%d' if P[i][0] == 'm' else 'Ri%d,%d') % P[i][2:4] for i in o]; print('  route:', ' '.join(f'{a}({name(i)})' for a, i in zip(tok, o)))
@@ -123,4 +125,5 @@ for l, before in HAND.get('insert', []):        # "insert": ["l195", ["m928,800"
     k = min((k for k, i in enumerate(o) if f'{P[i][0]}{P[i][2]},{P[i][3]}' in before), default=None)
     if k is not None: tok.insert(k, 'R' + l); o = list(o); o.insert(k, o[k])
 json.dump({'tokens': tok, 'xy': [P[i][2:4] for i in o], 'names': [name(i) for i in o], 'exit': P[exi][2:4] if exi is not None else None, 'cost': cost(o), 'was': c0, 'walked': walk, 'D': [[min(dd(a, b), 10 ** 6) for b in o] for a in o], 'dexit': [min(dd(a, exi), 10 ** 6) if exi is not None else 0 for a in o]}, open(out + '.json', 'w'))
-if 'WRITE' in opt: open(opt['WRITE'], 'w').write((open(PLAN).read().strip() + ' ' if PLAN else '') + ' '.join(tok) + '\n')
+if 'WRITE' in opt:      # the plan's manoeuvres and levers stay, an older route in it goes
+    keep = [t for t in open(PLAN).read().split() if t[0] != 'R'] if PLAN else []; open(opt['WRITE'], 'w').write(' '.join(keep + tok) + '\n')

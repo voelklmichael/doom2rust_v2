@@ -214,3 +214,21 @@ leaves items where they are, `DG_BOT_WATCH=SECTOR` logs every change of its ceil
 
 What cost the most time: exits the bot stood in front of without using them (40 s on one level), ledges it tried to climb from
 below, and running jumps without enough run-up.
+
+## Doom II (`DOOM2.WAD`, medium, no cheats)
+
+One continuous recording: MAP01..15, secret levels 31 and 32 (secret exits of 15 and 31), then 16..30. Every monster killed,
+every counted item, every other item at least walked over (the bot's end report says `untouched=0`).
+Ammunition is kept: the bot fires only when the game's aim trace finds a monster inside what the weapon can hit at that
+distance (`d2_fire`), and takes the cheapest weapon that does the job (`d2_weapon`).
+
+Per level, in play order:
+
+1. record: `oracle/tools/episode.py d2 OUT BOT=.. FROM=<index> TO=<index+1>`; manoeuvres go into `oracle/plans/nc_mapNN.txt`;
+2. order (when the way is bad): `oracle/tools/route.py mapNN REC START NEXT OUT BOT=.. WRITE=oracle/plans/nc_mapNN.txt`;
+3. improve: `oracle/tools/improve.py OUT BOT=.. REC0=REC ONLY=<10+map>`;
+4. replay in the plain headless binary and look at the path map for detours.
+
+| Level | What needed a manoeuvre |
+|---|---|
+| MAP01 | rocket launcher: walk line 242 on a pillar: ride the lift (126) up and run off onto it |
