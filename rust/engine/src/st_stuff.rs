@@ -875,7 +875,7 @@ pub struct StatusBarState {
     lastcalc: i32,
     pub plyr: usize,
     st_firsttime: bool,
-    lu_palette: i32,
+    lu_palette: usize,
     st_clock: u32,
     st_msgcounter: i32,
     st_chatstate: StChatstateenum,

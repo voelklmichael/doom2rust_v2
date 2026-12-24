@@ -29,7 +29,7 @@ pub fn rd_i32(b: &[u8], at: usize) -> i32 {
 pub struct TexPatch {
     pub originx: i16,
     pub originy: i16,
-    pub patch: i32,
+    pub patch: usize,
 }
 pub struct Texture {
     pub name: [u8; 8],
@@ -70,8 +70,8 @@ fn draw_column_in_cache(col: &[u8], cache: &mut [u8], originy: i32, cacheheight:
     }
 }
 
-pub fn generate_composite(s: &mut Scene, texnum: i32) {
-    let tn = texnum as usize;
+pub fn generate_composite(s: &mut Scene, texnum: usize) {
+    let tn = texnum;
     let size = s.assets.texturecompositesize[tn] as usize;
     // zero-initialised (vanilla: uninitialised zone block; the gaps are never drawn)
     let mut block = vec![0u8; size];
@@ -79,7 +79,7 @@ pub fn generate_composite(s: &mut Scene, texnum: i32) {
     let collump = &s.assets.texturecolumnlump[tn];
     let colofs = &s.assets.texturecolumnofs[tn];
     for patch in texture.patches.iter() {
-        let realpatch = &s.lumps[patch.patch as usize].data;
+        let realpatch = &s.lumps[patch.patch].data;
         let x1 = patch.originx as i32;
         let mut x2 = x1 + rd_i16(realpatch, 0) as i32;
         let mut x = if x1 < 0 { 0 } else { x1 };
@@ -103,19 +103,19 @@ pub fn generate_composite(s: &mut Scene, texnum: i32) {
     s.assets.texturecomposite[tn] = block;
 }
 
-pub fn generate_lookup(g: &mut GameState, texnum: i32) {
-    let tn = texnum as usize;
+pub fn generate_lookup(g: &mut GameState, texnum: usize) {
+    let tn = texnum;
     g.assets.texturecomposite[tn] = Vec::new();
     g.assets.texturecompositesize[tn] = 0;
     let width = g.assets.textures[tn].width as usize;
     let height = g.assets.textures[tn].height as i32;
     let mut patchcount = vec![0u8; width];
-    let mut collump = vec![Some(0i16); width];
+    let mut collump = vec![Some(0); width];
     let mut colofs = vec![0u16; width];
     let mut compositesize = 0i32;
     let patches = g.assets.textures[tn].patches.clone();
     for patch in patches.iter() {
-        let realpatch = &g.w_wad.lumps[patch.patch as usize].data;
+        let realpatch = &g.w_wad.lumps[patch.patch].data;
         let x1 = patch.originx as i32;
         let mut x2 = x1 + rd_i16(realpatch, 0) as i32;
         let mut x = if x1 < 0 { 0 } else { x1 };
@@ -124,7 +124,7 @@ pub fn generate_lookup(g: &mut GameState, texnum: i32) {
         }
         while x < x2 {
             patchcount[x as usize] = patchcount[x as usize].wrapping_add(1);
-            collump[x as usize] = Some(patch.patch as i16);
+            collump[x as usize] = Some(patch.patch);
             colofs[x as usize] = (rd_i32(realpatch, 8 + 4 * (x - x1) as usize) + 3) as u16;
             x += 1;
         }
@@ -161,13 +161,13 @@ pub fn generate_lookup(g: &mut GameState, texnum: i32) {
 
 /// Source and offset of column `col` of texture `tex` (the column's first byte, past the
 /// post header for patch based columns). Out-of-range reads of the source read as 0.
-pub fn get_column(s: &mut Scene, tex: i32, col: i32) -> (Src, usize) {
-    let t = tex as usize;
+pub fn get_column(s: &mut Scene, tex: usize, col: i32) -> (Src, usize) {
+    let t = tex;
     let col = (col & s.assets.texturewidthmask[t]) as usize;
     let lump = s.assets.texturecolumnlump[t][col];
     let ofs = s.assets.texturecolumnofs[t][col] as usize;
     if let Some(lump @ 1..) = lump {
-        return (Src::Lump(lump as usize), ofs);
+        return (Src::Lump(lump), ofs);
     }
     if s.assets.texturecomposite[t].is_empty() && s.assets.texturecompositesize[t] > 0 {
         generate_composite(s, tex);
@@ -178,9 +178,9 @@ pub fn get_column(s: &mut Scene, tex: i32, col: i32) -> (Src, usize) {
 pub fn init_textures(g: &mut GameState) {
     // PNAMES: patch number -> lump
     let pn_lump = get_num_for_name(&g.w_wad, "PNAMES");
-    let pnames = lump_data(&g.w_wad, pn_lump as u32).to_vec();
+    let pnames = lump_data(&g.w_wad, pn_lump).to_vec();
     let nummappatches = rd_i32(&pnames, 0);
-    let mut patchlookup: Vec<Option<i32>> = Vec::with_capacity(nummappatches.max(0) as usize);
+    let mut patchlookup: Vec<Option<usize>> = Vec::with_capacity(nummappatches.max(0) as usize);
     for i in 0..nummappatches.max(0) as usize {
         // PNAMES entries are 8 byte, possibly unterminated names
         let raw: Vec<u8> = (0..8).map(|k| rd_u8(&pnames, 4 + i * 8 + k)).collect();
@@ -189,20 +189,24 @@ pub fn init_textures(g: &mut GameState) {
         patchlookup.push(check_num_for_name(&g.w_wad, &name));
     }
     let l1 = get_num_for_name(&g.w_wad, "TEXTURE1");
-    let maptex1 = lump_data(&g.w_wad, l1 as u32).to_vec();
+    let maptex1 = lump_data(&g.w_wad, l1).to_vec();
     let l2 = check_num_for_name(&g.w_wad, "TEXTURE2");
     let maptex2: Vec<u8> = if let Some(l2) = l2 {
-        lump_data(&g.w_wad, l2 as u32).to_vec()
+        lump_data(&g.w_wad, l2).to_vec()
     } else {
         Vec::new()
     };
-    let numtextures1 = rd_i32(&maptex1, 0);
-    let numtextures2 = if l2.is_some() { rd_i32(&maptex2, 0) } else { 0 };
+    let numtextures1 = rd_i32(&maptex1, 0).max(0) as usize;
+    let numtextures2 = if l2.is_some() {
+        rd_i32(&maptex2, 0).max(0) as usize
+    } else {
+        0
+    };
     let numtextures = numtextures1 + numtextures2;
     g.assets.numtextures = numtextures;
     let temp1 = get_num_for_name(&g.w_wad, "S_START");
     let temp2 = get_num_for_name(&g.w_wad, "S_END") - 1;
-    let temp3 = (temp2 - temp1 + 63) / 64 + (numtextures + 63) / 64;
+    let temp3 = (temp2 - temp1).div_ceil(64) + numtextures.div_ceil(64);
     if console_stdout() {
         host_print!(g, "[");
         for _ in 0..temp3 + 9 {
@@ -213,7 +217,7 @@ pub fn init_textures(g: &mut GameState) {
             host_print!(g, "\x08");
         }
     }
-    let mut textures: Vec<Texture> = Vec::with_capacity(numtextures.max(0) as usize);
+    let mut textures: Vec<Texture> = Vec::with_capacity(numtextures);
     for i in 0..numtextures {
         if i & 63 == 0 {
             host_print!(g, ".");
@@ -223,7 +227,7 @@ pub fn init_textures(g: &mut GameState) {
         } else {
             (&maptex2, maptex2.len() as i32, i - numtextures1)
         };
-        let offset = rd_i32(maptex, 4 + 4 * dir_index as usize);
+        let offset = rd_i32(maptex, 4 + 4 * dir_index);
         if offset > maxoff {
             i_error(g, "R_InitTextures: bad texture directory");
         }
@@ -270,7 +274,7 @@ pub fn init_textures(g: &mut GameState) {
             patches,
         });
     }
-    let n = numtextures.max(0) as usize;
+    let n = numtextures;
     g.assets.textures = textures;
     g.assets.texturecolumnlump = vec![Vec::new(); n];
     g.assets.texturecolumnofs = vec![Vec::new(); n];
@@ -283,7 +287,7 @@ pub fn init_textures(g: &mut GameState) {
     // first texture with a given name wins (vanilla: hash chains in index order)
     let mut h = ::alloc::collections::BTreeMap::new();
     for (i, t) in g.assets.textures.iter().enumerate() {
-        h.entry(name_key(&t.name)).or_insert(i as i32);
+        h.entry(name_key(&t.name)).or_insert(i);
     }
     g.assets.textures_hash = h;
 }
@@ -306,7 +310,7 @@ pub fn init_sprite_lumps(g: &mut GameState) {
         if i & 63 == 0 {
             host_print!(g, ".");
         }
-        let lump = (g.assets.firstspritelump + i) as usize;
+        let lump = g.assets.firstspritelump + i;
         let d = &g.w_wad.lumps[lump].data;
         g.assets.spritewidth.push(Fixed::from_map(rd_i16(d, 0)));
         g.assets.spriteoffset.push(Fixed::from_map(rd_i16(d, 4)));
@@ -316,7 +320,7 @@ pub fn init_sprite_lumps(g: &mut GameState) {
 
 pub fn init_colormaps(g: &mut GameState) {
     let lump = get_num_for_name(&g.w_wad, "COLORMAP");
-    g.assets.colormaps = lump_data(&g.w_wad, lump as u32).to_vec();
+    g.assets.colormaps = lump_data(&g.w_wad, lump).to_vec();
 }
 
 pub fn r_init_data(g: &mut GameState) {
@@ -329,7 +333,7 @@ pub fn r_init_data(g: &mut GameState) {
     init_colormaps(g);
 }
 
-pub fn flat_num_for_name(g: &mut Sim, name: &str) -> i32 {
+pub fn flat_num_for_name(g: &mut Sim, name: &str) -> usize {
     let Some(i) = check_num_for_name(g.w_wad, name) else {
         let shown = &name.as_bytes()[..name.len().min(8)];
         panic!(
@@ -340,42 +344,42 @@ pub fn flat_num_for_name(g: &mut Sim, name: &str) -> i32 {
     i - g.assets.firstflat
 }
 
-pub fn check_texture_num_for_name(g: &mut Sim, name: &str) -> Option<i32> {
+pub fn check_texture_num_for_name(g: &mut Sim, name: &str) -> Option<usize> {
     if name.as_bytes().first() == Some(&b'-') {
         return Some(0);
     }
     let &i = g.assets.textures_hash.get(&name_key(name.as_bytes()))?;
     debug_assert!(lumpname_matches(
-        &g.assets.textures[i as usize].name,
+        &g.assets.textures[i].name,
         name.as_bytes()
     ));
     Some(i)
 }
 
-pub fn texture_num_for_name(g: &mut Sim, name: &str) -> i32 {
+pub fn texture_num_for_name(g: &mut Sim, name: &str) -> usize {
     check_texture_num_for_name(g, name)
         .unwrap_or_else(|| panic!("R_TextureNumForName: {} not found", name))
 }
 
 pub struct Assets {
-    pub firstflat: i32,
-    pub lastflat: i32,
-    pub numflats: i32,
-    pub firstspritelump: i32,
-    pub lastspritelump: i32,
-    pub numspritelumps: i32,
-    pub numtextures: i32,
+    pub firstflat: usize,
+    pub lastflat: usize,
+    pub numflats: usize,
+    pub firstspritelump: usize,
+    pub lastspritelump: usize,
+    pub numspritelumps: usize,
+    pub numtextures: usize,
     pub textures: Vec<Texture>,
-    pub textures_hash: ::alloc::collections::BTreeMap<[u8; 8], i32>,
+    pub textures_hash: ::alloc::collections::BTreeMap<[u8; 8], usize>,
     pub texturewidthmask: Vec<i32>,
     pub textureheight: Vec<Fixed>,
     pub texturecompositesize: Vec<i32>,
     /// The patch a column comes from; `None` for a column put together from several.
-    pub texturecolumnlump: Vec<Vec<Option<i16>>>,
+    pub texturecolumnlump: Vec<Vec<Option<usize>>>,
     pub texturecolumnofs: Vec<Vec<u16>>,
     pub texturecomposite: Vec<Vec<u8>>,
-    pub flattranslation: Vec<i32>,
-    pub texturetranslation: Vec<i32>,
+    pub flattranslation: Vec<usize>,
+    pub texturetranslation: Vec<usize>,
     pub spritewidth: Vec<Fixed>,
     pub spriteoffset: Vec<Fixed>,
     pub spritetopoffset: Vec<Fixed>,

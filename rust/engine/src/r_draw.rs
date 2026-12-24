@@ -256,7 +256,7 @@ pub fn fill_back_screen(g: &mut GameState) {
         name1
     };
     let lump = get_num_for_name(&g.w_wad, name);
-    let flat = &g.w_wad.lumps[lump as usize].data;
+    let flat = &g.w_wad.lumps[lump].data;
     let bg = &mut g.v_video.background;
     let mut dest = 0usize;
     for y in 0..(SCREENHEIGHT - SBARHEIGHT) {

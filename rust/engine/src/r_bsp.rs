@@ -165,7 +165,7 @@ pub fn add_line(s: &mut Scene, line: SegRef) {
                 == s.view.bsp.frontsector.get(s.level).lightlevel
             && (s.view.bsp.curline.get(s.level).sidedef)
                 .get(s.level)
-                .midtexture as i32
+                .midtexture
                 == 0
         {
             return;

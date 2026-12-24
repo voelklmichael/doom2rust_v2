@@ -6,7 +6,7 @@ use crate::sim::Sim;
 use crate::types::*;
 use crate::w_wad::{check_num_for_name, lump_vec};
 /// Lump number of the `DS*` lump of sound `sfxinfo` (following its link), -1 if the WAD has none.
-pub fn get_sfx_lump_num(g: &mut Sim, sfxinfo: usize) -> Option<i32> {
+pub fn get_sfx_lump_num(g: &mut Sim, sfxinfo: usize) -> Option<usize> {
     let src = g.sounds.s_sfx[sfxinfo].link.unwrap_or(sfxinfo);
     let name = g.sounds.s_sfx[src].name;
     let len = name.iter().position(|&c| c == 0).unwrap_or(name.len());

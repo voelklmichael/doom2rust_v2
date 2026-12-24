@@ -34,8 +34,8 @@ use crate::w_wad::check_num_for_name;
 #[derive(Copy, Clone)]
 pub struct Anim {
     pub istexture: bool,
-    pub basepic: i32,
-    pub numpics: i32,
+    pub basepic: usize,
+    pub numpics: usize,
     pub speed: i32,
 }
 /// NUL-terminated byte name -> String.
@@ -66,13 +66,13 @@ pub fn init_pic_anims(g: &mut Sim) {
             picnum = flat_num_for_name(g, &endname);
             basepic = flat_num_for_name(g, &startname);
         }
-        let numpics = picnum - basepic + 1;
-        if numpics < 2 {
+        if picnum <= basepic {
             panic!(
                 "P_InitPicAnims: bad cycle from {} to {}",
                 startname, endname
             );
         }
+        let numpics = picnum - basepic + 1;
         g.world.specials.anims.push(Anim {
             istexture: d.istexture == Some(true),
             basepic,
@@ -593,7 +593,6 @@ pub fn player_in_special_sector(g: &mut Sim, player: PlayerRef) {
     };
 }
 pub fn update_specials(g: &mut Sim) {
-    let mut i: i32;
     if g.world.specials.level_timer {
         g.world.specials.level_time_count -= 1;
         if g.world.specials.level_time_count == 0 {
@@ -602,16 +601,14 @@ pub fn update_specials(g: &mut Sim) {
     }
     for k in 0..g.world.specials.anims.len() {
         let anim = g.world.specials.anims[k];
-        i = anim.basepic;
-        while i < anim.basepic + anim.numpics {
-            let pic: i32 =
-                anim.basepic + (g.world.thinkers.leveltime / anim.speed + i) % anim.numpics;
+        for i in anim.basepic..anim.basepic + anim.numpics {
+            let frame = (g.world.thinkers.leveltime / anim.speed) as usize;
+            let pic = anim.basepic + (frame + i) % anim.numpics;
             if anim.istexture {
-                g.assets.texturetranslation[i as usize] = pic;
+                g.assets.texturetranslation[i] = pic;
             } else {
-                g.assets.flattranslation[i as usize] = pic;
+                g.assets.flattranslation[i] = pic;
             }
-            i += 1;
         }
     }
     for i in 0..g.world.specials.numlinespecials as i32 {
@@ -666,7 +663,7 @@ pub fn update_specials(g: &mut Sim) {
     }
 }
 #[allow(deprecated)]
-fn donut_overrun(g: &mut Sim) -> (Fixed, i32) {
+fn donut_overrun(g: &mut Sim) -> (Fixed, usize) {
     if g.world.specials.first != 0 {
         g.world.specials.first = 0;
         g.world.specials.tmp_s3_floorheight = DONUT_FLOORHEIGHT_DEFAULT;
@@ -701,7 +698,7 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
                 if s3 == s1 {
                     i += 1;
                 } else {
-                    let s3_floorpic: i32;
+                    let s3_floorpic: usize;
                     let s3_floorheight: Fixed;
                     if s3.is_none() {
                         host_eprintln!(g, "EV_DoDonut: WARNING: emulating buffer overrun due to NULL back sector. Unexpected behavior may occur in Vanilla Doom.");
@@ -811,7 +808,7 @@ pub fn spawn_specials(g: &mut Sim) {
 
 pub struct Specials {
     #[deprecated(note = "C compatibility: emulates the donut overrun of vanilla")]
-    pub tmp_s3_floorpic: i32,
+    pub tmp_s3_floorpic: usize,
     #[deprecated(note = "C compatibility: emulates the donut overrun of vanilla")]
     pub tmp_s3_floorheight: i32,
     pub first: i32,
@@ -993,4 +990,4 @@ pub const FASTDARK: i32 = 15;
 pub const MAXLINEANIMS: i32 = 64;
 pub const MAX_ADJOINING_SECTORS: i32 = 20;
 pub const DONUT_FLOORHEIGHT_DEFAULT: i32 = 0;
-pub const DONUT_FLOORPIC_DEFAULT: i32 = 0x16_i32;
+pub const DONUT_FLOORPIC_DEFAULT: usize = 0x16;

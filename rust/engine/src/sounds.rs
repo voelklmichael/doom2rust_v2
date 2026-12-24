@@ -1136,11 +1136,11 @@ pub struct SfxinfoStruct {
     pub link: Option<usize>,
     /// How many channels play it; `None` before it was first started.
     pub usefulness: Option<i32>,
-    pub lumpnum: Option<i32>,
+    pub lumpnum: Option<usize>,
 }
 #[derive(Copy, Clone)]
 pub struct Musicinfo {
     pub name: &'static str,
-    pub lumpnum: i32,
+    pub lumpnum: usize,
     pub handle: usize,
 }

@@ -112,7 +112,7 @@ fn draw_patch<G: Canvas>(cv: &mut G, mut x: i32, mut y: i32, patch: PatchH, flip
     if patch == PatchH::NONE {
         return;
     }
-    let lump = patch.0 as usize;
+    let lump = patch.0;
     let (w, h, lo, to) = patch_header(&wad.lumps[lump].data);
     y -= to;
     x -= lo;
@@ -276,7 +276,7 @@ pub fn v_screen_shot(g: &mut GameState) {
         i_error(g, "V_ScreenShot: Couldn't create a PCX");
     }
     let pl = get_num_for_name(&g.w_wad, "PLAYPAL");
-    let palette = lump_data(&g.w_wad, pl as u32).to_vec();
+    let palette = lump_data(&g.w_wad, pl).to_vec();
     let video = g.i_video.video.clone();
     write_pc_xfile(g, &lbmname, &video, SCREENWIDTH, SCREENHEIGHT, &palette);
 }

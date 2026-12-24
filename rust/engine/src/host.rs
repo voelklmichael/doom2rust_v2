@@ -26,7 +26,7 @@ pub enum SoundCmd<'a> {
     /// number (stable cache key). `vol` is 0..=127, `sep` 0..=254 (128 = centre).
     StartSfx {
         channel: usize,
-        lump: i32,
+        lump: usize,
         data: &'a [u8],
         vol: i32,
         sep: i32,

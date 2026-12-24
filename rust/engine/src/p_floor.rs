@@ -285,24 +285,18 @@ pub fn ev_do_floor(g: &mut Sim, line: LineRef, floortype: FloorKind) -> bool {
                 for i in 0..sec.get(&g.world.level).linecount {
                     if two_sided(g, found, i) != 0 {
                         let mut side: SideRef = get_side(g, found, i, 0);
-                        if side.get(&g.world.level).bottomtexture as i32 >= 0
-                            && g.assets.textureheight
-                                [side.get(&g.world.level).bottomtexture as usize]
-                                < Fixed(minsize)
+                        if g.assets.textureheight[side.get(&g.world.level).bottomtexture]
+                            < Fixed(minsize)
                         {
-                            minsize = g.assets.textureheight
-                                [side.get(&g.world.level).bottomtexture as usize]
-                                .0;
+                            minsize =
+                                g.assets.textureheight[side.get(&g.world.level).bottomtexture].0;
                         }
                         side = get_side(g, found, i, 1);
-                        if side.get(&g.world.level).bottomtexture as i32 >= 0
-                            && g.assets.textureheight
-                                [side.get(&g.world.level).bottomtexture as usize]
-                                < Fixed(minsize)
+                        if g.assets.textureheight[side.get(&g.world.level).bottomtexture]
+                            < Fixed(minsize)
                         {
-                            minsize = g.assets.textureheight
-                                [side.get(&g.world.level).bottomtexture as usize]
-                                .0;
+                            minsize =
+                                g.assets.textureheight[side.get(&g.world.level).bottomtexture].0;
                         }
                     }
                 }
@@ -384,7 +378,7 @@ pub fn ev_build_stairs(g: &mut Sim, line: LineRef, type_0: Stair) -> bool {
         g.world.thinkers.floor_mut(floor).speed = speed;
         let mut height: Fixed = sec.get(&g.world.level).floorheight + stairsize;
         g.world.thinkers.floor_mut(floor).floordestheight = Fixed(height.0);
-        let texture: i32 = sec.get(&g.world.level).floorpic;
+        let texture = sec.get(&g.world.level).floorpic;
         loop {
             let mut ok_0 = false;
             for i in 0..sec.get(&g.world.level).linecount {

@@ -40,7 +40,7 @@ pub fn render_masked_seg_range(s: &mut Scene, ds: usize, x1: i32, x2: i32) {
     let (back_floor, back_ceiling) = (back.floorheight, back.ceilingheight);
     let lightlevel = front.lightlevel;
 
-    let texnum = s.assets.texturetranslation[side.midtexture as usize];
+    let texnum = s.assets.texturetranslation[side.midtexture];
     let lights = wall_lights(s, drawseg.curline, lightlevel);
     let masked_col = drawseg.maskedtexturecol;
     s.view.things.spryscale = drawseg.scale1 + (x1 - drawseg.x1) * drawseg.scalestep;
@@ -49,7 +49,7 @@ pub fn render_masked_seg_range(s: &mut Scene, ds: usize, x1: i32, x2: i32) {
 
     let pegged_bottom = linedef.get(s.level).flags & ML_DONTPEGBOTTOM != 0;
     s.view.draw.dc_texturemid = if pegged_bottom {
-        front_floor.max(back_floor) + s.assets.textureheight[texnum as usize] - s.view.main.viewz
+        front_floor.max(back_floor) + s.assets.textureheight[texnum] - s.view.main.viewz
     } else {
         front_ceiling.min(back_ceiling) - s.view.main.viewz
     };
@@ -89,9 +89,9 @@ struct Wall {
     mark_floor: bool,
     mark_ceiling: bool,
     textured: bool,
-    mid_texture: i32,
-    top_texture: i32,
-    bottom_texture: i32,
+    mid_texture: usize,
+    top_texture: usize,
+    bottom_texture: usize,
     /// Where in `clipmem` the texture columns of a see-through middle texture are kept, minus `x`.
     masked_col: Option<isize>,
     center_angle: Angle,
@@ -113,7 +113,14 @@ struct Wall {
     lights: [usize; 48],
 }
 
-fn draw_wall_column(s: &mut Scene, texture: i32, column: i32, yl: i32, yh: i32, texturemid: Fixed) {
+fn draw_wall_column(
+    s: &mut Scene,
+    texture: usize,
+    column: i32,
+    yl: i32,
+    yh: i32,
+    texturemid: Fixed,
+) {
     s.view.draw.dc_yl = yl;
     s.view.draw.dc_yh = yh;
     s.view.draw.dc_texturemid = texturemid;
@@ -321,11 +328,11 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
     s.view.bsp.drawsegs[ds].maskedtexturecol = CLIP_NULL;
 
     if s.view.bsp.backsector.is_none() {
-        wall.mid_texture = s.assets.texturetranslation[side.midtexture as usize];
+        wall.mid_texture = s.assets.texturetranslation[side.midtexture];
         wall.mark_floor = true;
         wall.mark_ceiling = true;
         wall.mid_texturemid = if flags & ML_DONTPEGBOTTOM != 0 {
-            front_floor + s.assets.textureheight[side.midtexture as usize] - viewz
+            front_floor + s.assets.textureheight[side.midtexture] - viewz
         } else {
             world_top
         };
@@ -390,15 +397,15 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
             wall.mark_ceiling = true;
         }
         if world_high < world_top {
-            wall.top_texture = s.assets.texturetranslation[side.toptexture as usize];
+            wall.top_texture = s.assets.texturetranslation[side.toptexture];
             wall.top_texturemid = if flags & ML_DONTPEGTOP != 0 {
                 world_top
             } else {
-                back_ceiling + s.assets.textureheight[side.toptexture as usize] - viewz
+                back_ceiling + s.assets.textureheight[side.toptexture] - viewz
             };
         }
         if world_low > world_bottom {
-            wall.bottom_texture = s.assets.texturetranslation[side.bottomtexture as usize];
+            wall.bottom_texture = s.assets.texturetranslation[side.bottomtexture];
             wall.bottom_texturemid = if flags & ML_DONTPEGBOTTOM != 0 {
                 world_top
             } else {

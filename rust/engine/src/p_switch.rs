@@ -25,11 +25,11 @@ pub fn init_switch_list(g: &mut Sim) {
     for switch in used {
         for name in [switch.name1, switch.name2] {
             let texture = texture_num_for_name(g, name);
-            g.world.switches.switchlist.push(texture as i16);
+            g.world.switches.switchlist.push(texture);
         }
     }
 }
-pub fn start_button(g: &mut Sim, line: LineRef, w: Bwhere, texture: i16, time: i32) {
+pub fn start_button(g: &mut Sim, line: LineRef, w: Bwhere, texture: usize, time: i32) {
     let buttons = &g.world.switches.buttonlist;
     if buttons.iter().any(|b| b.btimer != 0 && b.line == line) {
         return;
@@ -216,7 +216,7 @@ pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -
 
 pub struct Switches {
     /// The textures of the switches, in pairs: off and on.
-    pub switchlist: Vec<i16>,
+    pub switchlist: Vec<usize>,
     pub buttonlist: [Button; 16],
 }
 impl Switches {
