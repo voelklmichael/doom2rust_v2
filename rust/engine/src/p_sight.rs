@@ -2,8 +2,8 @@
 use crate::p_maputl::intercept_vector;
 use crate::p_setup::Level;
 use crate::sim::Sim;
-use crate::types::LineFlags;
-use crate::types::{Divline, FRACBITS, Fixed, MobjRef, NF_SUBSECTOR, SegRef, SubsectorRef};
+use crate::types::*;
+use core::cmp::Ordering;
 
 /// One line of sight from a looker's eyes to a target, narrowed by the openings it crosses.
 struct SightTrace {
@@ -14,44 +14,51 @@ struct SightTrace {
     bottomslope: Fixed,
     /// From the looker to the target.
     line: Divline,
-    /// Target position.
-    t2x: Fixed,
-    t2y: Fixed,
+    target: (Fixed, Fixed),
     /// Marks lines already checked (`validcount`).
     validcount: i32,
 }
 
-/// Which side of `node` the point is on: 0 front, 1 back, 2 on the line.
-fn divline_side(x: Fixed, y: Fixed, node: Divline) -> i32 {
-    if node.dx == Fixed(0) {
-        if x == node.x {
-            return 2;
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum LineSide {
+    Front,
+    Back,
+    On,
+}
+
+fn side_of((x, y): (Fixed, Fixed), line: Divline) -> LineSide {
+    let zero = Fixed(0);
+    let is_behind = if line.dx == zero {
+        if x == line.x {
+            return LineSide::On;
         }
-        if x <= node.x {
-            return (node.dy > Fixed(0)) as i32;
+        if x < line.x {
+            line.dy > zero
+        } else {
+            line.dy < zero
         }
-        return (node.dy < Fixed(0)) as i32;
-    }
-    if node.dy == Fixed(0) {
+    } else if line.dy == zero {
         // vanilla bug, kept: compares x with the line's y
-        if x == node.y {
-            return 2;
+        if x == line.y {
+            return LineSide::On;
         }
-        if y <= node.y {
-            return (node.dx < Fixed(0)) as i32;
+        if y <= line.y {
+            line.dx < zero
+        } else {
+            line.dx > zero
         }
-        return (node.dx > Fixed(0)) as i32;
-    }
-    let dx = x - node.x;
-    let dy = y - node.y;
-    let left = Fixed((node.dy >> FRACBITS) * (dx >> FRACBITS));
-    let right = Fixed((dy >> FRACBITS) * (node.dx >> FRACBITS));
-    if right < left {
-        0
-    } else if left == right {
-        2
     } else {
-        1
+        let left = (line.dy >> FRACBITS) * ((x - line.x) >> FRACBITS);
+        let right = ((y - line.y) >> FRACBITS) * (line.dx >> FRACBITS);
+        match right.cmp(&left) {
+            Ordering::Equal => return LineSide::On,
+            order => order == Ordering::Greater,
+        }
+    };
+    if is_behind {
+        LineSide::Back
+    } else {
+        LineSide::Front
     }
 }
 
@@ -73,20 +80,12 @@ impl SightTrace {
             }
             level[line].validcount = self.validcount;
 
-            let v1 = level[level[line].v1];
-            let v2 = level[level[line].v2];
-            if divline_side(v1.x, v1.y, self.line) == divline_side(v2.x, v2.y, self.line) {
+            let (v1, v2) = (level[level[line].v1], level[level[line].v2]);
+            if side_of((v1.x, v1.y), self.line) == side_of((v2.x, v2.y), self.line) {
                 continue;
             }
-            let divl = Divline {
-                x: v1.x,
-                y: v1.y,
-                dx: v2.x - v1.x,
-                dy: v2.y - v1.y,
-            };
-            if divline_side(self.line.x, self.line.y, divl)
-                == divline_side(self.t2x, self.t2y, divl)
-            {
+            let wall = level.divline(line);
+            if side_of(self.eye(), wall) == side_of(self.target, wall) {
                 continue;
             }
             if level[line].backsector.is_none()
@@ -107,7 +106,7 @@ impl SightTrace {
             if openbottom >= opentop {
                 return false;
             }
-            let frac = intercept_vector(self.line, divl);
+            let frac = intercept_vector(self.line, wall);
             if front.floorheight != back.floorheight {
                 self.bottomslope = self.bottomslope.max((openbottom - self.zstart) / frac);
             }
@@ -121,34 +120,25 @@ impl SightTrace {
         true
     }
 
-    /// False if something below BSP node `bspnum` blocks the sight.
-    fn cross_bsp_node(&mut self, level: &mut Level, bspnum: usize) -> bool {
-        if bspnum & NF_SUBSECTOR != 0 {
-            let num = if bspnum == usize::MAX {
-                0
-            } else {
-                bspnum & !NF_SUBSECTOR
-            };
-            return self.cross_subsector(level, num);
+    /// False if something below BSP node `number` blocks the sight.
+    fn cross_node(&mut self, level: &mut Level, number: usize) -> bool {
+        if number & NF_SUBSECTOR != 0 {
+            return self.cross_subsector(level, number & !NF_SUBSECTOR);
         }
-        let bsp = level.nodes[bspnum];
-        let partition = Divline {
-            x: bsp.x,
-            y: bsp.y,
-            dx: bsp.dx,
-            dy: bsp.dy,
+        let node = &level.nodes[number];
+        let [front, back] = node.children;
+        let partition = node.partition();
+        let (near, near_side, far) = match side_of(self.eye(), partition) {
+            LineSide::Back => (back, LineSide::Back, front),
+            LineSide::Front | LineSide::On => (front, LineSide::Front, back),
         };
-        let mut side = divline_side(self.line.x, self.line.y, partition);
-        if side == 2 {
-            side = 0;
-        }
-        if !self.cross_bsp_node(level, bsp.children[side as usize]) {
-            return false;
-        }
-        if side == divline_side(self.t2x, self.t2y, partition) {
-            return true;
-        }
-        self.cross_bsp_node(level, bsp.children[(side ^ 1) as usize])
+        self.cross_node(level, near)
+            && (side_of(self.target, partition) == near_side || self.cross_node(level, far))
+    }
+
+    /// Where the looker is.
+    fn eye(&self) -> (Fixed, Fixed) {
+        (self.line.x, self.line.y)
     }
 }
 
@@ -178,10 +168,13 @@ pub fn check_sight(g: &mut Sim, t1: MobjRef, t2: MobjRef) -> bool {
             dx: target.x - looker.x,
             dy: target.y - looker.y,
         },
-        t2x: target.x,
-        t2y: target.y,
+        target: (target.x, target.y),
         validcount: g.world.level.validcount,
     };
-    let root = g.world.level.nodes.len().wrapping_sub(1);
-    trace.cross_bsp_node(&mut g.world.level, root)
+    let level = &mut g.world.level;
+    match level.nodes.len().checked_sub(1) {
+        Some(root) => trace.cross_node(level, root),
+        // a map with a single subsector has no nodes
+        None => trace.cross_subsector(level, 0),
+    }
 }
