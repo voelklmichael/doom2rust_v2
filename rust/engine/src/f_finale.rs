@@ -293,7 +293,7 @@ pub fn cast_drawer(g: &mut GameState) {
         let text = CASTORDER[g.ui.finale.castnum].name;
         cast_print(&mut g.overlay(), text);
     }
-    let sprframe = g.renderer.things.sprites[g.info.states[g.ui.finale.caststate].sprite]
+    let sprframe = g.renderer.things.sprites[g.info.states[g.ui.finale.caststate].sprite as usize]
         .spriteframes[(g.info.states[g.ui.finale.caststate].frame & FF_FRAMEMASK) as usize];
     let lump = sprframe.lump[0];
     let flip = sprframe.flip[0];

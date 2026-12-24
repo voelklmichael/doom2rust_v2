@@ -642,7 +642,7 @@ pub fn mobj_zero() -> Mobj {
         snext: MobjRef::NONE,
         sprev: MobjRef::NONE,
         angle: Angle(0),
-        sprite: SPR_TROO,
+        sprite: SpriteNum::Troo,
         frame: 0,
         bnext: MobjRef::NONE,
         bprev: MobjRef::NONE,
