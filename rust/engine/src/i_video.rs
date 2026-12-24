@@ -1,7 +1,6 @@
 //! Video backend stub: palette and framebuffer blit (C: i_video.c).
 use crate::game::GameState;
 use crate::i_input::get_event;
-use crate::i_system::i_error;
 use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::sim::Sim;
@@ -29,107 +28,53 @@ impl Bgra {
         self.b_g_r_a[3] = v as u8;
     }
 }
-/// Converts `inp` palette indices to framebuffer pixels (each repeated `fb_scaling` times) into `out`;
+/// The frame buffer the picture is scaled up into: pixels of `0x00RRGGBB`.
+const BITS_PER_PIXEL: u32 = 32;
+/// Whole factor by which the picture is scaled up into the frame buffer.
+const FB_SCALING: i32 = {
+    let x = DOOMGENERIC_RESX / SCREENWIDTH;
+    let y = DOOMGENERIC_RESY / SCREENHEIGHT;
+    if x < y {
+        x
+    } else {
+        y
+    }
+};
+/// Converts `inp` palette indices to framebuffer pixels (each repeated `FB_SCALING` times) into `out`;
 /// returns the number of bytes written.
-#[allow(deprecated)]
-pub fn cmap_to_fb(g: &GameState, out: &mut [u8], inp: &[u8]) -> usize {
+fn cmap_to_fb(g: &GameState, out: &mut [u8], inp: &[u8]) -> usize {
     let mut at = 0usize;
     for &px in inp {
         let c = g.i_video.colors[px as usize];
-        if g.i_video.s_fb.bits_per_pixel == 16_u32 {
-            let p: u16 = (((c.r() as i32 & 0xf8) << 8)
-                | ((c.g() as i32 & 0xfc) << 3)
-                | (c.b() as i32 >> 3)) as u16;
-            for _ in 0..g.i_video.fb_scaling {
-                out[at..at + 2].copy_from_slice(&p.to_ne_bytes());
-                at += 2;
-            }
-        } else {
-            let pix: u32 = (((c.r() as i32) << g.i_video.s_fb.red.offset)
-                | ((c.g() as i32) << g.i_video.s_fb.green.offset)
-                | ((c.b() as i32) << g.i_video.s_fb.blue.offset)) as u32;
-            for _ in 0..g.i_video.fb_scaling {
-                out[at..at + 4].copy_from_slice(&pix.to_ne_bytes());
-                at += 4;
-            }
+        let pix: u32 = (c.r() << 16) | (c.g() << 8) | c.b();
+        for _ in 0..FB_SCALING {
+            out[at..at + 4].copy_from_slice(&pix.to_ne_bytes());
+            at += 4;
         }
     }
     at
 }
-#[allow(deprecated)]
 pub fn init_graphics(g: &mut Overlay) {
-    g.i_video.s_fb = FBScreenInfo::default();
-    g.i_video.s_fb.xres = DOOMGENERIC_RESX as u32;
-    g.i_video.s_fb.yres = DOOMGENERIC_RESY as u32;
-    g.i_video.s_fb.xres_virtual = g.i_video.s_fb.xres;
-    g.i_video.s_fb.yres_virtual = g.i_video.s_fb.yres;
-    g.i_video.s_fb.bits_per_pixel = 32_u32;
-    g.i_video.s_fb.blue.length = 8_u32;
-    g.i_video.s_fb.green.length = 8_u32;
-    g.i_video.s_fb.red.length = 8_u32;
-    g.i_video.s_fb.transp.length = 8_u32;
-    g.i_video.s_fb.blue.offset = 0_u32;
-    g.i_video.s_fb.green.offset = 8_u32;
-    g.i_video.s_fb.red.offset = 16_u32;
-    g.i_video.s_fb.transp.offset = 24_u32;
-    host_println!(
-        g,
-        "I_InitGraphics: framebuffer: x_res: {}, y_res: {}, x_virtual: {}, y_virtual: {}, bpp: {}",
-        g.i_video.s_fb.xres,
-        g.i_video.s_fb.yres,
-        g.i_video.s_fb.xres_virtual,
-        g.i_video.s_fb.yres_virtual,
-        g.i_video.s_fb.bits_per_pixel
-    );
-    host_println!(g, "I_InitGraphics: framebuffer: RGBA: {}{}{}{}, red_off: {}, green_off: {}, blue_off: {}, transp_off: {}", g.i_video.s_fb.red.length, g.i_video.s_fb.green.length, g.i_video.s_fb.blue.length, g.i_video.s_fb.transp.length, g.i_video.s_fb.red.offset, g.i_video.s_fb.green.offset, g.i_video.s_fb.blue.offset, g.i_video.s_fb.transp.offset);
     host_println!(
         g,
         "I_InitGraphics: DOOM screen size: w x h: {} x {}",
         SCREENWIDTH,
         SCREENHEIGHT
     );
-    g.i_video.fb_scaling = g.i_video.s_fb.xres.wrapping_div(SCREENWIDTH as u32) as i32;
-    if g.i_video.s_fb.yres.wrapping_div(SCREENHEIGHT as u32) < g.i_video.fb_scaling as u32 {
-        g.i_video.fb_scaling = g.i_video.s_fb.yres.wrapping_div(SCREENHEIGHT as u32) as i32;
-    }
-    host_println!(
-        g,
-        "I_InitGraphics: Auto-scaling factor: {}",
-        g.i_video.fb_scaling
-    );
+    host_println!(g, "I_InitGraphics: Auto-scaling factor: {}", FB_SCALING);
     g.i_video.video = vec![0u8; (SCREENWIDTH * SCREENHEIGHT) as usize];
-    // legacy raw view of the same buffer for code that has not been converted yet
-    // (the Vec is never resized, so the pointer stays valid)
     g.i_video.screenvisible = true;
 }
 pub fn start_tic(g: &mut GameState) {
     get_event(g);
 }
-#[allow(deprecated)]
 pub fn finish_update(g: &mut GameState) {
-    let bpp = g.i_video.s_fb.bits_per_pixel;
-    if bpp != 16 && bpp != 32 {
-        i_error(
-            g,
-            &::alloc::format!("No idea how to convert {} bpp pixels", bpp),
-        );
-    }
-    let x_offset = g
-        .i_video
-        .s_fb
-        .xres
-        .wrapping_sub((SCREENWIDTH * g.i_video.fb_scaling) as u32)
-        .wrapping_mul(bpp)
-        .wrapping_div(8_u32)
-        .wrapping_div(2_u32) as usize;
-    let x_offset_end = g
-        .i_video
-        .s_fb
-        .xres
-        .wrapping_sub((SCREENWIDTH * g.i_video.fb_scaling) as u32)
-        .wrapping_mul(bpp)
-        .wrapping_div(8_u32)
-        .wrapping_sub(x_offset as u32) as usize;
+    // the picture is centred horizontally; `x_offset` and `x_offset_end` are the margins in bytes
+    let bytes_per_pixel = (BITS_PER_PIXEL / 8) as usize;
+    let width = (SCREENWIDTH * FB_SCALING) as usize * bytes_per_pixel;
+    let margin = DOOMGENERIC_RESX as usize * bytes_per_pixel - width;
+    let x_offset = margin / 2;
+    let x_offset_end = margin - x_offset;
     // the frame buffer as bytes (pixels not covered by the scaled picture keep their old value)
     let mut out: Vec<u8> = g
         .doomgeneric
@@ -140,11 +85,10 @@ pub fn finish_update(g: &mut GameState) {
     let mut pos = 0usize;
     for y in 0..SCREENHEIGHT as usize {
         let line = &g.i_video.video[y * SCREENWIDTH as usize..(y + 1) * SCREENWIDTH as usize];
-        for _ in 0..g.i_video.fb_scaling {
+        for _ in 0..FB_SCALING {
             pos += x_offset;
             cmap_to_fb(g, &mut out[pos..], line);
-            pos += ((SCREENWIDTH * g.i_video.fb_scaling) as u32).wrapping_mul(bpp / 8) as usize
-                + x_offset_end;
+            pos += width + x_offset_end;
         }
     }
     for (p, c) in g
@@ -194,10 +138,6 @@ pub fn set_window_title(host: &mut dyn crate::host::Host, title: &str) {
 }
 
 pub struct VideoState {
-    #[deprecated(note = "C compatibility: describes the Linux framebuffer the C port emulated")]
-    pub s_fb: FBScreenInfo,
-    pub fb_scaling: i32,
-
     pub colors: [Bgra; 256],
     pub video: Vec<u8>,
 
@@ -206,34 +146,8 @@ pub struct VideoState {
     pub usegamma: usize,
 }
 impl VideoState {
-    #[allow(deprecated)]
     pub const fn new() -> Self {
         Self {
-            s_fb: FBScreenInfo {
-                xres: 0,
-                yres: 0,
-                xres_virtual: 0,
-                yres_virtual: 0,
-                bits_per_pixel: 0,
-                red: FBBitField {
-                    offset: 0,
-                    length: 0,
-                },
-                green: FBBitField {
-                    offset: 0,
-                    length: 0,
-                },
-                blue: FBBitField {
-                    offset: 0,
-                    length: 0,
-                },
-                transp: FBBitField {
-                    offset: 0,
-                    length: 0,
-                },
-            },
-            fb_scaling: 1,
-
             colors: [Bgra { b_g_r_a: [0; 4] }; 256],
             video: Vec::new(),
 
@@ -250,23 +164,6 @@ pub const MOUSE_ACCELERATION: f32 = 2.0f32;
 pub const MOUSE_THRESHOLD: i32 = 10;
 pub static RGB565_PALETTE: [u16; 256] = [0; 256];
 
-#[derive(Copy, Clone, Default)]
-pub struct FBScreenInfo {
-    pub xres: u32,
-    pub yres: u32,
-    pub xres_virtual: u32,
-    pub yres_virtual: u32,
-    pub bits_per_pixel: u32,
-    pub red: FBBitField,
-    pub green: FBBitField,
-    pub blue: FBBitField,
-    pub transp: FBBitField,
-}
-#[derive(Copy, Clone, Default)]
-pub struct FBBitField {
-    pub offset: u32,
-    pub length: u32,
-}
 #[derive(Copy, Clone)]
 pub struct Bgra {
     // bytes in memory order: b, g, r, a

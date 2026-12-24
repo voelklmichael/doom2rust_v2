@@ -8,7 +8,6 @@ use crate::d_main::StartState;
 use crate::d_net::NetState;
 use crate::doomgeneric::DoomgenericState;
 use crate::doomstat::DoomstatState;
-use crate::dummy::DummyState;
 use crate::g_game::FlowState;
 use crate::i_input::ShiftState;
 use crate::i_system::ExitState;
@@ -35,7 +34,6 @@ pub struct GameState {
     pub d_event: EventQueue,
     pub d_net: NetState,
     pub doomgeneric: DoomgenericState,
-    pub dummy: DummyState,
     pub i_input: ShiftState,
     pub i_timer: TimerState,
     pub m_controls: ControlsState,
@@ -78,7 +76,6 @@ impl GameState {
             d_event: EventQueue::new(),
             d_net: NetState::new(),
             doomgeneric: DoomgenericState::new(),
-            dummy: DummyState::new(),
             i_input: ShiftState::new(),
             i_timer: TimerState::new(),
             m_controls: ControlsState::new(),

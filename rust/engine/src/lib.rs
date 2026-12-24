@@ -25,7 +25,6 @@ mod doomdef;
 mod doomgeneric;
 mod doomstat;
 mod dstrings;
-mod dummy;
 mod engine;
 mod f_finale;
 mod f_wipe;
