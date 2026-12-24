@@ -1,5 +1,5 @@
 //! BSP traversal and wall/sector clipping for rendering (C: r_bsp.c).
-use crate::r_main::{point_on_side, point_to_angle};
+use crate::r_main::point_on_side;
 use crate::r_plane::{find_plane, NOPLANE};
 use crate::r_segs::store_wall_range;
 use crate::r_things::add_sprites;
@@ -108,13 +108,11 @@ pub fn clear_clip_segs(s: &mut Scene) {
 }
 pub fn add_line(s: &mut Scene, line: SegRef) {
     s.view.bsp.curline = line;
-    let mut angle1: Angle = point_to_angle(
-        &s.view.main,
+    let mut angle1: Angle = s.view.main.point_to_angle(
         line.get(s.level).v1.get(s.level).x,
         line.get(s.level).v1.get(s.level).y,
     );
-    let mut angle2: Angle = point_to_angle(
-        &s.view.main,
+    let mut angle2: Angle = s.view.main.point_to_angle(
         line.get(s.level).v2.get(s.level).x,
         line.get(s.level).v2.get(s.level).y,
     );
@@ -198,10 +196,16 @@ pub fn check_b_box(s: &mut Scene, bspcoord: [Fixed; 4]) -> bool {
     let y1: Fixed = bspcoord[(CHECKCOORD[boxpos as usize][1_usize]) as usize];
     let x2: Fixed = bspcoord[(CHECKCOORD[boxpos as usize][2_usize]) as usize];
     let y2: Fixed = bspcoord[(CHECKCOORD[boxpos as usize][3_usize]) as usize];
-    let mut angle1: Angle =
-        point_to_angle(&s.view.main, x1, y1).wrapping_sub(s.view.main.viewangle);
-    let mut angle2: Angle =
-        point_to_angle(&s.view.main, x2, y2).wrapping_sub(s.view.main.viewangle);
+    let mut angle1: Angle = s
+        .view
+        .main
+        .point_to_angle(x1, y1)
+        .wrapping_sub(s.view.main.viewangle);
+    let mut angle2: Angle = s
+        .view
+        .main
+        .point_to_angle(x2, y2)
+        .wrapping_sub(s.view.main.viewangle);
     let span: Angle = angle1.wrapping_sub(angle2);
     if span >= ANG180 {
         return true;

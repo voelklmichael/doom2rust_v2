@@ -17,7 +17,7 @@ use crate::i_system::{at_exit, i_error, print_banner, print_divider, print_start
 use crate::i_timer::{get_time, i_sleep, init_timer};
 use crate::i_video::{
     check_is_screensaver, enable_loading_disk, finish_update, graphics_check_command_line,
-    init_graphics, set_palette_bytes, set_window_title, start_frame, update_no_blit,
+    init_graphics, set_window_title, start_frame, update_no_blit,
 };
 use crate::m_menu::{m_drawer, m_init, m_responder};
 use crate::prelude::*;
@@ -108,7 +108,7 @@ pub fn d_display(g: &mut GameState) {
         hu_drawer(&mut g.overlay());
     }
     if g.g_game.gamestate != g.d_main.oldgamestate && g.g_game.gamestate != GameStateKind::Level {
-        set_palette_bytes(&mut g.i_video, &(g.w_wad.lump_vec_name("PLAYPAL")));
+        g.i_video.set_palette(&(g.w_wad.lump_vec_name("PLAYPAL")));
     }
     if g.g_game.gamestate == GameStateKind::Level && g.d_main.oldgamestate != GameStateKind::Level {
         g.d_main.viewactivestate = false;

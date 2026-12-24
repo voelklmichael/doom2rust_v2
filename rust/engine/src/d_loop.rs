@@ -143,14 +143,6 @@ fn players_in_game(g: &mut GameState) -> bool {
     }
     result
 }
-fn ticdup_squash(set: &mut TiccmdSet) {
-    for cmd in set.cmds.iter_mut().take(NET_MAXPLAYERS as usize) {
-        cmd.chatchar = 0;
-        if cmd.buttons & BT_SPECIAL != 0 {
-            cmd.buttons = 0;
-        }
-    }
-}
 fn single_player_clear(localplayer: i32, set: &mut TiccmdSet) {
     for (i, ingame) in set
         .ingame
@@ -229,7 +221,7 @@ pub fn try_run_tics(g: &mut GameState) {
                 .expect("loop interface not registered");
             (li.run_tic)(g, &set);
             g.d_loop.gametic += 1;
-            ticdup_squash(&mut g.d_loop.ticdata[set_idx]);
+            g.d_loop.ticdata[set_idx].ticdup_squash();
         }
         net_update(g);
     }
@@ -295,3 +287,14 @@ impl LoopState {
 
 pub type NetgameStartupCallback = Option<fn(&mut GameState, i32, i32) -> bool>;
 pub const NET_MAXPLAYERS: i32 = 8;
+
+impl TiccmdSet {
+    fn ticdup_squash(&mut self) {
+        for cmd in self.cmds.iter_mut().take(NET_MAXPLAYERS as usize) {
+            cmd.chatchar = 0;
+            if cmd.buttons & BT_SPECIAL != 0 {
+                cmd.buttons = 0;
+            }
+        }
+    }
+}

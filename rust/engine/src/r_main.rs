@@ -46,10 +46,6 @@ pub fn point_on_side(x: Fixed, y: Fixed, node: &Node) -> i32 {
     }
     1
 }
-/// Angle from the view point to `(x, y)`.
-pub fn point_to_angle(view: &ViewState, x: Fixed, y: Fixed) -> Angle {
-    vector_angle(x - view.viewx, y - view.viewy)
-}
 /// Angle of the vector `(x, y)`.
 fn vector_angle(mut x: Fixed, mut y: Fixed) -> Angle {
     if x == Fixed(0) && y == Fixed(0) {
@@ -103,17 +99,6 @@ fn vector_angle(mut x: Fixed, mut y: Fixed) -> Angle {
 /// Angle from `(x1, y1)` to `(x2, y2)`.
 pub fn point_to_angle2(x1: Fixed, y1: Fixed, x2: Fixed, y2: Fixed) -> Angle {
     vector_angle(x2 - x1, y2 - y1)
-}
-pub fn point_to_dist(view: &ViewState, x: Fixed, y: Fixed) -> Fixed {
-    let mut dx: Fixed = (x - view.viewx).wrapping_abs();
-    let mut dy: Fixed = (y - view.viewy).wrapping_abs();
-    if dy > dx {
-        core::mem::swap(&mut dx, &mut dy);
-    }
-    let frac: Fixed = if dx != Fixed(0) { dy / dx } else { Fixed(0) };
-    let angle: Angle = crate::tables::TANTOANGLE[(frac >> DBITS) as usize].wrapping_add(ANG90);
-    let dist: Fixed = dx / angle.sin();
-    dist
 }
 pub fn init_point_to_angle() {}
 pub fn scale_from_global_angle(
@@ -443,5 +428,23 @@ impl Level {
             nodenum = node.children[side as usize];
         }
         SubsectorRef(nodenum & !NF_SUBSECTOR)
+    }
+}
+
+impl ViewState {
+    /// Angle from the view point to `(x, y)`.
+    pub fn point_to_angle(&self, x: Fixed, y: Fixed) -> Angle {
+        vector_angle(x - self.viewx, y - self.viewy)
+    }
+    pub fn point_to_dist(&self, x: Fixed, y: Fixed) -> Fixed {
+        let mut dx: Fixed = (x - self.viewx).wrapping_abs();
+        let mut dy: Fixed = (y - self.viewy).wrapping_abs();
+        if dy > dx {
+            core::mem::swap(&mut dx, &mut dy);
+        }
+        let frac: Fixed = if dx != Fixed(0) { dy / dx } else { Fixed(0) };
+        let angle: Angle = crate::tables::TANTOANGLE[(frac >> DBITS) as usize].wrapping_add(ANG90);
+        let dist: Fixed = dx / angle.sin();
+        dist
     }
 }
