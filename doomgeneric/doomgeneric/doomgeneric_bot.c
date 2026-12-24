@@ -657,7 +657,7 @@ static int stand_cell_for_line(line_t *l, double *fx, double *fy)
     double nx = dy / len, ny = -dx / len;       // front side normal
     int best = -1, bd = 1 << 30;
     for (int side = 0; side < 2; side++) {
-        if (side == 1 && l->sidenum[1] == -1) break;
+        if (side == 1 && (l->sidenum[1] == -1 || (nocheat() && !walk_line(l->special)))) break;      // a switch works from its front only
         double sx = side ? -nx : nx, sy = side ? -ny : ny;
         for (double off = fast_mode() ? 16 : 20; off <= (fast_mode() && !walk_line(l->special) ? 34 : 44); off += fast_mode() ? 4 : 6)      // use reaches 64 units
             for (double al = -0.5; al <= 0.5; al += 0.25) {
