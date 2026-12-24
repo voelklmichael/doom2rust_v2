@@ -50,6 +50,7 @@ pub enum Event {
         y: i32,
         strafe: i32,
     },
+    #[allow(dead_code)] // no front end reports it yet
     /// The window was closed.
     Quit,
 }

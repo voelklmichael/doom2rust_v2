@@ -9,7 +9,6 @@ use crate::game::GameState;
 use crate::host::Host;
 use crate::hu_lib::Font;
 use crate::i_system::i_quit;
-use crate::i_timer::get_time;
 use crate::m_controls::{
     JOYBMENU, KEY_MENU_ABORT, KEY_MENU_ACTIVATE, KEY_MENU_BACK, KEY_MENU_CONFIRM,
     KEY_MENU_DECSCREEN, KEY_MENU_DETAIL, KEY_MENU_DOWN, KEY_MENU_ENDGAME, KEY_MENU_FORWARD,
@@ -1253,7 +1252,7 @@ pub fn menu_responder(g: &mut GameState, event: &Event) -> bool {
         }
         return quits;
     }
-    let now = get_time(&mut *g.host, &mut g.i_timer);
+    let now = g.time();
     let menu = &mut g.ui.menu;
     let mut around = Surroundings {
         rules: &g.rules,

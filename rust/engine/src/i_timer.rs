@@ -1,32 +1,16 @@
-//! Timer: tic counter and sleeping (C: i_timer.c).
-use crate::types::*;
-pub fn get_ticks(host: &mut dyn crate::host::Host) -> i32 {
-    host.ticks_ms() as i32
-}
-pub fn get_time(host: &mut dyn crate::host::Host, i_timer: &mut TimerState) -> i32 {
-    let mut ticks: u32 = get_ticks(&mut *host) as u32;
-    if i_timer.basetime == 0_u32 {
-        i_timer.basetime = ticks;
-    }
-    ticks = ticks.wrapping_sub(i_timer.basetime);
-    ticks.wrapping_mul(TICRATE as u32).wrapping_div(1000_u32) as i32
-}
-pub fn get_time_ms(host: &mut dyn crate::host::Host, i_timer: &mut TimerState) -> i32 {
-    let ticks: u32 = get_ticks(&mut *host) as u32;
-    if i_timer.basetime == 0_u32 {
-        i_timer.basetime = ticks;
-    }
-    ticks.wrapping_sub(i_timer.basetime) as i32
-}
-pub fn i_sleep(host: &mut dyn crate::host::Host, ms: i32) {
-    host.sleep_ms(ms as u32);
-}
+//! The clock of the game (C: i_timer.c).
+use crate::game::GameState;
+use crate::types::TICRATE;
 
-pub struct TimerState {
-    pub basetime: u32,
-}
-impl TimerState {
-    pub const fn new() -> Self {
-        Self { basetime: 0_u32 }
+impl GameState {
+    /// Milliseconds since the clock was read for the first time.
+    pub fn time_ms(&mut self) -> i32 {
+        let now = self.host.ticks_ms();
+        let start = *self.clock_start.get_or_insert(now);
+        now.wrapping_sub(start) as i32
+    }
+    /// The same in tics.
+    pub fn time(&mut self) -> i32 {
+        ((self.time_ms() as u32).wrapping_mul(TICRATE as u32) / 1000) as i32
     }
 }

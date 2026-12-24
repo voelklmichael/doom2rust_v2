@@ -3,8 +3,6 @@
 use crate::d_main::process_events;
 use crate::d_net::{NetGameSettings, run_tic};
 use crate::game::GameState;
-use crate::i_timer::{get_time, get_time_ms, i_sleep};
-use crate::i_video::start_tic;
 use crate::input::build_ticcmd;
 use crate::s_sound::play_cues;
 use crate::types::*;
@@ -67,10 +65,10 @@ fn tics_run(g: &GameState) -> i32 {
     g.world.gametic / g.d_loop.ticdup
 }
 fn loop_time(g: &mut GameState) -> i32 {
-    get_time(&mut *g.host, &mut g.i_timer) / g.d_loop.ticdup
+    g.time() / g.d_loop.ticdup
 }
 fn command_time(g: &mut GameState) -> i32 {
-    get_time_ms(&mut *g.host, &mut g.i_timer) * TICRATE / 1000 / g.d_loop.ticdup
+    g.time_ms() * TICRATE / 1000 / g.d_loop.ticdup
 }
 
 pub fn start_game_loop(g: &mut GameState) {
@@ -79,7 +77,6 @@ pub fn start_game_loop(g: &mut GameState) {
 
 /// Handles the input and builds the command of the next tic; false if enough are waiting already.
 fn build_new_tic(g: &mut GameState) -> bool {
-    start_tic(g);
     process_events(g);
     g.ui.menu.tick();
     play_cues(g);
@@ -139,7 +136,7 @@ pub fn try_run_tics(g: &mut GameState) {
             // lets the screen and the menu go on
             return;
         }
-        i_sleep(&mut *g.host, 1);
+        g.host.sleep_ms(1);
     }
     for _ in 0..due {
         let number = (tics_run(g) % BACKUPTICS) as usize;
