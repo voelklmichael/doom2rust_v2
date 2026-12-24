@@ -35,8 +35,8 @@ pub fn s_shutdown(_g: &mut GameState) {
 fn stop_channel(g: &mut Sim, cnum: usize) {
     let c = g.s_sound.channels[cnum];
     if c.sfxinfo.is_some() {
-        if sound_is_playing(g, c.handle) {
-            i_stop_sound(g, c.handle);
+        if sound_is_playing(g.host.as_mut(), c.handle) {
+            i_stop_sound(g.host.as_mut(), c.handle);
         }
         g.s_sound.channels[cnum].sfxinfo = None;
     }
@@ -228,7 +228,7 @@ pub fn s_start_sound(g: &mut Sim, origin: SoundOrigin, sfx_id: SfxId) {
     if g.sounds.sfx_lumps[sfx].is_none() {
         g.sounds.sfx_lumps[sfx] = get_sfx_lump_num(g.w_wad, sfx);
     }
-    let h = i_start_sound(g, sfx, cnum, volume, sep);
+    let h = i_start_sound(g.sounds, g.w_wad, g.host.as_mut(), sfx, cnum, volume, sep);
     g.s_sound.channels[cnum].handle = h;
 }
 pub fn pause_sound(s_sound: &mut crate::s_sound::ChannelState, host: &mut dyn crate::host::Host) {
@@ -239,7 +239,7 @@ pub fn pause_sound(s_sound: &mut crate::s_sound::ChannelState, host: &mut dyn cr
 }
 pub fn resume_sound(g: &mut Sim) {
     if g.s_sound.mus_playing.is_some() && g.s_sound.mus_paused {
-        resume_song(&mut g.sim());
+        resume_song(g.sim().host.as_mut());
         g.s_sound.mus_paused = false;
     }
 }
@@ -251,7 +251,7 @@ pub fn update_sounds(g: &mut GameState, listener_ref: MobjRef) {
             Some(s) => s,
             None => continue,
         };
-        if sound_is_playing(&mut g.sim(), c.handle) {
+        if sound_is_playing(g.sim().host.as_mut(), c.handle) {
             let mut volume = g.s_sound.snd_sfx_volume;
             let mut sep = NORM_SEP;
             // A linked sound is dropped at volume 0 instead of playing silently.
@@ -313,16 +313,16 @@ pub fn change_music<T: AsSim>(game: &mut T, mut musicnum: usize, looping: bool) 
     let lumpnum = g.w_wad.get_num_for_name(&name);
     let data = g.w_wad.lump_vec(lumpnum);
     register_song(g.i_sound, &data);
-    play_song(g, looping);
+    play_song(g.i_sound, g.host.as_mut(), looping);
     g.s_sound.mus_playing = Some(music);
 }
 pub fn stop_music<T: AsSim>(game: &mut T) {
     let g = &mut game.sim();
     if g.s_sound.mus_playing.is_some() {
         if g.s_sound.mus_paused {
-            resume_song(g);
+            resume_song(g.host.as_mut());
         }
-        stop_song(g);
+        stop_song(g.host.as_mut());
         un_register_song(g.i_sound);
         g.s_sound.mus_playing = None;
     }
