@@ -801,7 +801,6 @@ pub enum ResultKind {
     Crushed = 1,
     Pastdest = 2,
 }
-pub const MAXCEILINGS: usize = 30;
 #[derive(
     Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
 )]

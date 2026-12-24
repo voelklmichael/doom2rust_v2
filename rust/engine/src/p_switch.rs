@@ -188,12 +188,14 @@ pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -
             (ev_do_floor(g, line, FloorKind::LowerFloorToLowest), false)
         }
         LineSpecial::S1_DOOR_NORMAL => (ev_do_door(g, line, DoorKind::Normal), false),
-        LineSpecial::S1_CEILING_LOWER_TO_FLOOR => {
-            (ev_do_ceiling(g, line, CeilingKind::LowerToFloor), false)
-        }
-        LineSpecial::S1_CEILING_CRUSH_AND_RAISE => {
-            (ev_do_ceiling(g, line, CeilingKind::CrushAndRaise), false)
-        }
+        LineSpecial::S1_CEILING_LOWER_TO_FLOOR => (
+            ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::LowerToFloor),
+            false,
+        ),
+        LineSpecial::S1_CEILING_CRUSH_AND_RAISE => (
+            ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::CrushAndRaise),
+            false,
+        ),
         LineSpecial::S1_DOOR_CLOSE => (ev_do_door(g, line, DoorKind::Close), false),
         LineSpecial::S1_FLOOR_RAISE_CRUSH => {
             (ev_do_floor(g, line, FloorKind::RaiseFloorCrush), false)
@@ -213,9 +215,10 @@ pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -
         LineSpecial::S1_FLOOR_RAISE_512 => (ev_do_floor(g, line, FloorKind::RaiseFloor512), false),
         // buttons
         LineSpecial::SR_DOOR_CLOSE => (ev_do_door(g, line, DoorKind::Close), true),
-        LineSpecial::SR_CEILING_LOWER_TO_FLOOR => {
-            (ev_do_ceiling(g, line, CeilingKind::LowerToFloor), true)
-        }
+        LineSpecial::SR_CEILING_LOWER_TO_FLOOR => (
+            ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::LowerToFloor),
+            true,
+        ),
         LineSpecial::SR_FLOOR_LOWER => (ev_do_floor(g, line, FloorKind::LowerFloor), true),
         LineSpecial::SR_FLOOR_LOWER_TO_LOWEST => {
             (ev_do_floor(g, line, FloorKind::LowerFloorToLowest), true)
