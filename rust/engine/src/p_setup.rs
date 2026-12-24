@@ -65,7 +65,7 @@ fn null_sector() -> Sector {
         floorpic: 0,
         ceilingpic: 0,
         lightlevel: 0,
-        special: 0,
+        special: SectorSpecial::NONE,
         tag: 0,
         soundtraversed: 0,
         soundtarget: MobjRef::NONE,
@@ -138,7 +138,7 @@ pub fn load_sectors(g: &mut Sim, lump: usize) {
         ss.floorpic = flat_num_for_name(g, &rdname(&d, o + 4));
         ss.ceilingpic = flat_num_for_name(g, &rdname(&d, o + 12));
         ss.lightlevel = rd16i(&d, o + 20);
-        ss.special = rd16i(&d, o + 22);
+        ss.special = SectorSpecial(rd16i(&d, o + 22));
         ss.tag = rd16i(&d, o + 24);
         ss.thinglist = MobjRef::NONE;
     }
@@ -194,7 +194,7 @@ pub fn load_line_defs(g: &mut Sim, lump: usize) {
     for (i, ld) in v.iter_mut().enumerate() {
         let o = i * 14;
         ld.flags = rd16i(&d, o + 4);
-        ld.special = rd16i(&d, o + 6);
+        ld.special = LineSpecial(rd16i(&d, o + 6));
         ld.tag = rd16i(&d, o + 8);
         ld.v1 = VertexRef(rd16(&d, o) as usize);
         ld.v2 = VertexRef(rd16(&d, o + 2) as usize);
@@ -626,7 +626,7 @@ pub struct Sector {
     pub floorpic: usize,
     pub ceilingpic: usize,
     pub lightlevel: i32,
-    pub special: i32,
+    pub special: SectorSpecial,
     pub tag: i32,
     pub soundtraversed: i32,
     pub soundtarget: MobjRef,

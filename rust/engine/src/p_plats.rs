@@ -138,7 +138,7 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -
                     find_next_highest_floor(g, sec, sec.get(&g.world.level).floorheight.0);
                 g.world.thinkers.plat_mut(plat).wait = 0;
                 g.world.thinkers.plat_mut(plat).status = PlatKind::Up;
-                sec.get_mut(&mut g.world.level).special = 0;
+                sec.get_mut(&mut g.world.level).special = SectorSpecial::NONE;
                 s_start_sound(g, SoundOrigin::sector(sec), SFX_STNMOV);
             }
             PlatAction::RaiseAndChange => {

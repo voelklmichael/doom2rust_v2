@@ -637,7 +637,7 @@ pub fn damage_mobj(
             .sector
             .get(&g.world.level)
             .special
-            == 11
+            == SectorSpecial::DAMAGE_20_AND_EXIT
             && damage >= g.world.thinkers.mobj(target).health
         {
             damage = g.world.thinkers.mobj(target).health - 1;
