@@ -2,7 +2,7 @@
 use crate::p_floor::think_move_plane;
 use crate::p_setup::Level;
 use crate::p_spec::{TaggedSectors, find_lowest_ceiling_surrounding};
-use crate::p_tick::{Sched, SpecialKind};
+use crate::p_tick::{Sched, Thinker};
 use crate::prelude::*;
 use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::sim::Sim;
@@ -281,39 +281,48 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
 /// The special may be of any kind, and vanilla reads and writes it as a door. The word it takes for
 /// the direction is `count` of a plat and `speed` of a ceiling; in a floor it is padding.
 fn turn_round(g: &mut Sim, r: SpecialRef, thing: MobjRef) {
-    let (kind, sched) = g.world.thinkers.special_kind(r);
-    let thinkers = &mut g.world.thinkers;
-    let closing = match kind {
-        SpecialKind::Door => thinkers.door(r).direction == Direction::Down,
-        SpecialKind::Plat => thinkers.plat(r).count == -1,
-        SpecialKind::Ceiling => thinkers.ceiling(r).speed.0 == -1,
-        SpecialKind::Floor | SpecialKind::Other => false,
-    };
-    if !closing && thinkers[thing].player.is_none() {
+    let is_player = g.world[thing].player.is_some();
+    let Some(slot) = g.world.thinkers.special(r) else {
         return;
-    }
-    match kind {
-        SpecialKind::Door => {
-            thinkers.door_mut(r).direction = if closing {
-                Direction::Up
-            } else {
-                Direction::Down
-            };
+    };
+    let is_paused = slot.sched == Sched::Stasis;
+    let opens_again = match &mut slot.kind {
+        Thinker::Door(door) => {
+            if door.direction == Direction::Down {
+                door.direction = Direction::Up;
+            } else if is_player {
+                door.direction = Direction::Down;
+            }
             return;
         }
-        SpecialKind::Plat if closing => thinkers.plat_mut(r).count = 1,
-        SpecialKind::Plat if sched != Sched::Stasis => {
-            thinkers.plat_mut(r).wait = -1;
+        Thinker::Plat(plat) if plat.count == -1 => {
+            plat.count = 1;
+            true
+        }
+        Thinker::Ceiling(ceiling) if ceiling.speed == Fixed(-1) => {
+            ceiling.speed = Fixed(1);
+            true
+        }
+        _ if !is_player => return,
+        Thinker::Plat(plat) if is_paused => {
+            plat.count = -1;
+            false
+        }
+        Thinker::Plat(plat) => {
+            plat.wait = -1;
             return;
         }
-        SpecialKind::Plat => thinkers.plat_mut(r).count = -1,
-        SpecialKind::Ceiling => {
-            thinkers.ceiling_mut(r).speed = Fixed(if closing { 1 } else { -1 });
+        Thinker::Ceiling(ceiling) => {
+            ceiling.speed = Fixed(-1);
+            false
         }
-        SpecialKind::Floor => thinkers.floor_mut(r).texture = -1_i32 as usize,
-        SpecialKind::Other => {}
-    }
-    if !closing {
+        Thinker::Floor(floor) => {
+            floor.texture = usize::MAX;
+            false
+        }
+        _ => false,
+    };
+    if !opens_again {
         g.requests
             .warnings
             .push("EV_VerticalDoor: Tried to close something that wasn't a door.".to_string());

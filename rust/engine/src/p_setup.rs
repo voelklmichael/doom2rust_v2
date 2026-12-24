@@ -6,7 +6,6 @@ use crate::i_system::memory_value;
 use crate::m_bbox::{add_to_box, clear_box};
 use crate::p_mobj::spawn_map_thing;
 use crate::p_spec::spawn_specials;
-use crate::p_tick::init_thinkers;
 use crate::prelude::*;
 use crate::r_data::Assets;
 use crate::s_sound::music_of_level;
@@ -341,7 +340,7 @@ pub fn setup_level(g: &mut GameState) -> Result<(), DoomError> {
     roster.players[g.rules.consoleplayer].viewz = Fixed(1);
     g.cues
         .level_music(music_of_level(&g.rules, g.doomstat.gamemode));
-    init_thinkers(&mut g.world.thinkers);
+    g.world.thinkers.clear();
     g.world.thinkers.leveltime = 0;
 
     let (episode, map) = (g.rules.gameepisode, g.rules.gamemap);

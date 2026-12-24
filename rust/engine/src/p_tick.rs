@@ -13,20 +13,23 @@ use crate::prelude::*;
 use crate::sim::AsSim;
 use crate::sim::Sim;
 use crate::types::*;
-use crate::world::World;
 use core::num::NonZeroU32;
 
-/// Handle of a mobj in `g.world.thinkers.mobjs`: 1 + (generation << 24 | index). Indices are never reused within a
-/// level and a removed mobj stays readable until the level ends. A handle of an earlier level is stale: it has
-/// another generation, `Thinkers::get` finds nothing for it and indexing with it panics.
+/// Handle of a mobj in `Thinkers`: 1 + (generation << 24 | index). Indices are never reused within
+/// a level and a removed mobj stays readable until the level ends. A handle of an earlier level is
+/// stale: it has another generation, `Thinkers::get` finds nothing for it and indexing with it
+/// panics.
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
-pub struct MobjRef(pub NonZeroU32);
-pub struct MobjEntry {
-    pub mobj: Box<Mobj>,
+pub struct MobjRef(NonZeroU32);
+impl MobjRef {
+    /// A number that no other mobj of the level has.
+    pub fn number(self) -> i32 {
+        self.0.get() as i32
+    }
 }
 /// One entry of the thinker list. Specials own their data; mobjs are kept in the arena.
 pub enum Thinker {
-    /// Slot freed during `run_thinkers` (compacted away at the end of the run).
+    /// Freed during `run_thinkers`, which takes these out at its end.
     None,
     Mobj(MobjRef),
     Door(Box<Door>),
@@ -109,30 +112,29 @@ special_access!(LightFlash, LightFlash, flash_mut);
 special_access!(Strobe, Strobe, strobe_mut);
 special_access!(Glow, Glow, glow_mut);
 
-#[allow(deprecated)]
-pub fn init_thinkers(thinkers: &mut Thinkers) {
-    thinkers.thinkers.clear();
-    thinkers.prev_mobjs = ::core::mem::take(&mut thinkers.mobjs);
-    thinkers.mobj_gen = (thinkers.mobj_gen + 1) & 0xff;
-}
-/// Stores a new mobj, which is not yet in the thinker list (see `add_thinker`).
-pub fn new_mobj(world: &mut World, mobj: Mobj) -> MobjRef {
-    let thinkers = &mut world.thinkers;
-    let id = (thinkers.mobj_gen << 24) | thinkers.mobjs.len() as u32;
-    thinkers.mobjs.push(MobjEntry {
-        mobj: Box::new(mobj),
-    });
-    MobjRef(NonZeroU32::MIN.saturating_add(id))
-}
-/// Puts a mobj created by `new_mobj` at the end of the thinker list.
-pub fn add_thinker(g: &mut Sim, mobj: MobjRef) {
-    g.world.thinkers.thinkers.push(ThinkerSlot {
-        serial: 0,
-        kind: Thinker::Mobj(mobj),
-        sched: Sched::Active,
-    });
-}
 impl Thinkers {
+    /// Takes out everything; mobj handles from before become stale.
+    pub fn clear(&mut self) {
+        self.thinkers.clear();
+        self.mobjs.clear();
+        self.generation = (self.generation + 1) & 0xff;
+    }
+    /// Stores a mobj that does not think.
+    pub fn store_mobj(&mut self, mobj: Mobj) -> MobjRef {
+        let id = (self.generation << 24) | self.mobjs.len() as u32;
+        self.mobjs.push(mobj);
+        MobjRef(NonZeroU32::MIN.saturating_add(id))
+    }
+    /// Adds a mobj at the end of the thinker list.
+    pub fn add_mobj(&mut self, mobj: Mobj) -> MobjRef {
+        let mobj = self.store_mobj(mobj);
+        self.thinkers.push(ThinkerSlot {
+            serial: 0,
+            kind: Thinker::Mobj(mobj),
+            sched: Sched::Active,
+        });
+        mobj
+    }
     /// Adds a special at the end of the thinker list.
     pub fn add_special<T: Special>(&mut self, special: T) -> SpecialRef {
         self.next_serial += 1;
@@ -145,100 +147,58 @@ impl Thinkers {
     }
     /// Marks a special for removal: it is freed when `run_thinkers` reaches it, never run again.
     pub fn remove_special(&mut self, r: SpecialRef) {
-        if let Some(slot) = self.special_slot(r) {
+        if let Some(slot) = self.special(r) {
             slot.sched = Sched::Removed;
         }
     }
     /// Pauses or resumes a special without removing it.
     pub fn set_stasis(&mut self, r: SpecialRef, stasis: bool) {
-        if let Some(slot) = self.special_slot(r) {
+        if let Some(slot) = self.special(r) {
             slot.sched = if stasis { Sched::Stasis } else { Sched::Active };
         }
     }
-    /// Kind and schedule state of a special; a freed one is `Other` and `Removed`.
-    pub fn special_kind(&mut self, r: SpecialRef) -> (SpecialKind, Sched) {
-        let Some(slot) = self.special_slot(r) else {
-            return (SpecialKind::Other, Sched::Removed);
-        };
-        let kind = match slot.kind {
-            Thinker::Door(_) => SpecialKind::Door,
-            Thinker::Floor(_) => SpecialKind::Floor,
-            Thinker::Ceiling(_) => SpecialKind::Ceiling,
-            Thinker::Plat(_) => SpecialKind::Plat,
-            _ => SpecialKind::Other,
-        };
-        (kind, slot.sched)
-    }
 }
-#[derive(Copy, Clone, PartialEq, Eq)]
-pub enum SpecialKind {
-    Door,
-    Floor,
-    Ceiling,
-    Plat,
-    Other,
-}
-pub fn run_thinkers(g: &mut Sim) {
-    // Thinkers added while running are appended and run in the same pass (as in the linked list).
-    enum Run {
-        Skip,
-        Free,
-        Mobj(MobjRef),
-        Door(SpecialRef),
-        Floor(SpecialRef),
-        Ceiling(SpecialRef),
-        Plat(SpecialRef),
-        FireFlicker(SpecialRef),
-        LightFlash(SpecialRef),
-        Strobe(SpecialRef),
-        Glow(SpecialRef),
-    }
-    // not a `for` loop: thinkers added while running must run in the same pass
+/// Lets everything act once, in the order it was added.
+fn run_thinkers(g: &mut Sim) {
     let mut i = 0;
+    // not a `for` loop: thinkers added while running must run in the same pass
     while i < g.world.thinkers.thinkers.len() {
         let slot = &mut g.world.thinkers.thinkers[i];
-        let run = match &mut slot.kind {
-            Thinker::None => Run::Skip,
-            Thinker::Mobj(mobj) => Run::Mobj(*mobj),
-            _ if slot.sched == Sched::Removed => Run::Free,
-            _ if slot.sched == Sched::Stasis => Run::Skip,
-            Thinker::Door(_) => Run::Door(SpecialRef(slot.serial)),
-            Thinker::Floor(_) => Run::Floor(SpecialRef(slot.serial)),
-            Thinker::Ceiling(_) => Run::Ceiling(SpecialRef(slot.serial)),
-            Thinker::Plat(_) => Run::Plat(SpecialRef(slot.serial)),
-            Thinker::FireFlicker(_) => Run::FireFlicker(SpecialRef(slot.serial)),
-            Thinker::LightFlash(_) => Run::LightFlash(SpecialRef(slot.serial)),
-            Thinker::Strobe(_) => Run::Strobe(SpecialRef(slot.serial)),
-            Thinker::Glow(_) => Run::Glow(SpecialRef(slot.serial)),
-        };
-        match run {
-            Run::Skip => {}
-            Run::Free => {
-                slot.kind = Thinker::None;
-            }
-            Run::Mobj(mobj) => {
-                if g.world.thinkers[mobj].removed {
-                    g.world.thinkers.thinkers[i].kind = Thinker::None;
-                } else {
-                    mobj_thinker(g, mobj);
-                }
-            }
-            Run::Door(p) => think_vertical_door(g, p),
-            Run::Floor(p) => think_move_floor(g, p),
-            Run::Ceiling(p) => think_move_ceiling(g, p),
-            Run::Plat(p) => think_plat_raise(g, p),
-            Run::FireFlicker(p) => think_fire_flicker(g, p),
-            Run::LightFlash(p) => think_light_flash(g, p),
-            Run::Strobe(p) => think_strobe_flash(&mut g.world.thinkers, &mut g.world.level, p),
-            Run::Glow(p) => think_glow(&mut g.world.thinkers, &mut g.world.level, p),
-        }
         i += 1;
+        if let Thinker::Mobj(mobj) = slot.kind {
+            if g.world[mobj].removed {
+                g.world.thinkers.thinkers[i - 1].kind = Thinker::None;
+            } else {
+                mobj_thinker(g, mobj);
+            }
+            continue;
+        }
+        match slot.sched {
+            Sched::Active => {}
+            Sched::Stasis => continue,
+            Sched::Removed => {
+                slot.kind = Thinker::None;
+                continue;
+            }
+        }
+        let special = SpecialRef(slot.serial);
+        let think = match slot.kind {
+            Thinker::None | Thinker::Mobj(_) => continue,
+            Thinker::Door(_) => think_vertical_door,
+            Thinker::Floor(_) => think_move_floor,
+            Thinker::Ceiling(_) => think_move_ceiling,
+            Thinker::Plat(_) => think_plat_raise,
+            Thinker::FireFlicker(_) => think_fire_flicker,
+            Thinker::LightFlash(_) => think_light_flash,
+            Thinker::Strobe(_) => think_strobe_flash,
+            Thinker::Glow(_) => think_glow,
+        };
+        think(g, special);
     }
-    g.world
-        .thinkers
-        .thinkers
-        .retain(|t| !matches!(t.kind, Thinker::None));
+    let thinkers = &mut g.world.thinkers.thinkers;
+    thinkers.retain(|slot| !matches!(slot.kind, Thinker::None));
 }
+/// One tic of the level; nothing happens while the game is paused or, without a net game, in the menu.
 pub fn p_ticker(g: &mut GameState) {
     if g.g_game.paused {
         return;
@@ -250,36 +210,35 @@ pub fn p_ticker(g: &mut GameState) {
     {
         return;
     }
+    let mut g = g.sim();
     for i in 0..MAXPLAYERS {
         if g.world.roster.playeringame[i] {
-            player_think(&mut g.sim(), PlayerRef(i));
+            player_think(&mut g, PlayerRef(i));
         }
     }
-    run_thinkers(&mut g.sim());
-    update_specials(&mut g.sim());
-    respawn_specials(&mut g.sim());
+    run_thinkers(&mut g);
+    update_specials(&mut g);
+    respawn_specials(&mut g);
     g.world.thinkers.leveltime += 1;
 }
 
+/// Everything that acts in a level: its things, and the specials that move or light sectors.
 pub struct Thinkers {
     pub leveltime: i32,
+    /// In the order they act in.
     pub thinkers: Vec<ThinkerSlot>,
-    pub mobjs: Vec<MobjEntry>,
-    #[deprecated(
-        note = "C compatibility: keeps the last level's mobjs readable, as C's stale pointers were"
-    )]
-    pub prev_mobjs: Vec<MobjEntry>,
+    mobjs: Vec<Mobj>,
     #[deprecated(note = "C compatibility: stands in for vanilla's static `dummy_mobj`")]
     pub dummy_mobj: Option<MobjRef>,
     /// Generation of the mobjs of this level (the upper 8 bits of the number in a `MobjRef`).
-    pub mobj_gen: u32,
-    pub next_serial: u64,
+    generation: u32,
+    next_serial: u64,
 }
 impl Thinkers {
     fn mobj_slot(&self, r: MobjRef) -> Option<usize> {
         let id = r.0.get() - 1;
         let index = (id & 0xff_ffff) as usize;
-        (id >> 24 == self.mobj_gen && index < self.mobjs.len()).then_some(index)
+        (id >> 24 == self.generation && index < self.mobjs.len()).then_some(index)
     }
     /// `r`, unless it is of an earlier level.
     pub fn current(&self, r: Option<MobjRef>) -> Option<MobjRef> {
@@ -306,7 +265,8 @@ impl Thinkers {
             })
             .filter(|(_, mobj)| !mobj.removed)
     }
-    fn special_slot(&mut self, r: SpecialRef) -> Option<&mut ThinkerSlot> {
+    /// A special with its state, unless it is freed already.
+    pub fn special(&mut self, r: SpecialRef) -> Option<&mut ThinkerSlot> {
         self.thinkers.iter_mut().rev().find(|s| s.serial == r.0)
     }
     fn special_idx(&self, r: SpecialRef) -> usize {
@@ -321,9 +281,8 @@ impl Thinkers {
             leveltime: 0,
             thinkers: Vec::new(),
             mobjs: Vec::new(),
-            prev_mobjs: Vec::new(),
             dummy_mobj: None,
-            mobj_gen: 0,
+            generation: 0,
             next_serial: 0,
         }
     }
@@ -333,12 +292,12 @@ impl Thinkers {
 impl core::ops::Index<MobjRef> for Thinkers {
     type Output = Mobj;
     fn index(&self, r: MobjRef) -> &Mobj {
-        &self.mobjs[self.mobj_slot(r).expect("mobj of an earlier level")].mobj
+        &self.mobjs[self.mobj_slot(r).expect("mobj of an earlier level")]
     }
 }
 impl core::ops::IndexMut<MobjRef> for Thinkers {
     fn index_mut(&mut self, r: MobjRef) -> &mut Mobj {
         let i = self.mobj_slot(r).expect("mobj of an earlier level");
-        &mut self.mobjs[i].mobj
+        &mut self.mobjs[i]
     }
 }

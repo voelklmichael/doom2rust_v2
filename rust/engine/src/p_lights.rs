@@ -1,8 +1,6 @@
 //! Light effects: flicker, strobe, glow (C: p_lights.c).
 use crate::m_random::p_random;
-use crate::p_setup::Level;
 use crate::p_spec::{TaggedSectors, find_min_surrounding_light, surrounding};
-use crate::p_tick::Thinkers;
 use crate::sim::Sim;
 use crate::types::*;
 
@@ -81,13 +79,13 @@ pub fn spawn_light_flash(g: &mut Sim, sector: SectorRef) {
 }
 
 /// Runs a strobe light for one tic.
-pub fn think_strobe_flash(thinkers: &mut Thinkers, level: &mut Level, r: SpecialRef) {
-    let strobe = thinkers.strobe_mut(r);
+pub fn think_strobe_flash(g: &mut Sim, r: SpecialRef) {
+    let strobe = g.world.thinkers.strobe_mut(r);
     strobe.count -= 1;
     if strobe.count != 0 {
         return;
     }
-    let sector = &mut level[strobe.sector];
+    let sector = &mut g.world.level[strobe.sector];
     (sector.lightlevel, strobe.count) = if sector.lightlevel == strobe.minlight {
         (strobe.maxlight, strobe.brighttime)
     } else {
@@ -148,9 +146,9 @@ pub fn ev_light_turn_on(g: &mut Sim, tag: i32, mut bright: i32) {
 }
 
 /// Runs a glowing light for one tic.
-pub fn think_glow(thinkers: &mut Thinkers, level: &mut Level, r: SpecialRef) {
-    let glow = thinkers.glow_mut(r);
-    let light = &mut level[glow.sector].lightlevel;
+pub fn think_glow(g: &mut Sim, r: SpecialRef) {
+    let glow = g.world.thinkers.glow_mut(r);
+    let light = &mut g.world.level[glow.sector].lightlevel;
     match glow.direction {
         Direction::Down => {
             *light -= GLOWSPEED;

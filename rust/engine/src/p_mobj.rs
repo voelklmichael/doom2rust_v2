@@ -8,7 +8,6 @@ use crate::p_enemy::Heading;
 use crate::p_map::{aim_line_attack, check_position, slide_move, try_move};
 use crate::p_maputl::aprox_distance;
 use crate::p_pspr::setup_psprites;
-use crate::p_tick::{add_thinker, new_mobj};
 use crate::prelude::*;
 use crate::r_main::point_to_angle2;
 use crate::s_sound::{SoundOrigin, s_start_sound};
@@ -380,30 +379,27 @@ pub fn spawn_on_floor(g: &mut Sim, x: Fixed, y: Fixed, kind: MobjKind) -> MobjRe
 fn spawn_at(g: &mut Sim, x: Fixed, y: Fixed, height: SpawnHeight, kind: MobjKind) -> MobjRef {
     let info = kind.info();
     let state = info.spawnstate;
-    let mo = new_mobj(
-        g.world,
-        Mobj {
-            kind,
-            x,
-            y,
-            radius: info.radius,
-            height: info.height,
-            flags: info.flags,
-            health: info.spawnhealth,
-            reactiontime: if g.rules.gameskill == Skill::Nightmare {
-                0
-            } else {
-                info.reactiontime
-            },
-            lastlook: g.m_random.p_random() as usize % MAXPLAYERS,
-            movedir: Some(Heading::East),
-            state,
-            tics: state.map_or(-1, |state| state.tics(g.rules.fast_monsters)),
-            sprite: state.map_or(SpriteNum::default(), |state| state.info().sprite),
-            frame: state.map_or(0, |state| state.info().frame),
-            ..Mobj::default()
+    let mo = g.world.thinkers.add_mobj(Mobj {
+        kind,
+        x,
+        y,
+        radius: info.radius,
+        height: info.height,
+        flags: info.flags,
+        health: info.spawnhealth,
+        reactiontime: if g.rules.gameskill == Skill::Nightmare {
+            0
+        } else {
+            info.reactiontime
         },
-    );
+        lastlook: g.m_random.p_random() as usize % MAXPLAYERS,
+        movedir: Some(Heading::East),
+        state,
+        tics: state.map_or(-1, |state| state.tics(g.rules.fast_monsters)),
+        sprite: state.map_or(SpriteNum::default(), |state| state.info().sprite),
+        frame: state.map_or(0, |state| state.info().frame),
+        ..Mobj::default()
+    });
     g.world.link_mobj(mo);
     let sector = g.world.level.sector_at(g.world[mo].subsector);
     let (floorz, ceilingz) = (sector.floorheight, sector.ceilingheight);
@@ -415,7 +411,6 @@ fn spawn_at(g: &mut Sim, x: Fixed, y: Fixed, height: SpawnHeight, kind: MobjKind
         SpawnHeight::OnFloor => floorz,
         SpawnHeight::OnCeiling => ceilingz - info.height,
     };
-    add_thinker(g, mo);
     mo
 }
 
@@ -615,7 +610,7 @@ pub fn subst_null_mobj(g: &mut Sim, mo: Option<MobjRef>) -> MobjRef {
         return mo;
     }
     let dummy = g.world.thinkers.current(g.world.thinkers.dummy_mobj);
-    let dummy = dummy.unwrap_or_else(|| new_mobj(g.world, Mobj::default()));
+    let dummy = dummy.unwrap_or_else(|| g.world.thinkers.store_mobj(Mobj::default()));
     g.world.thinkers.dummy_mobj = Some(dummy);
     let thing = &mut g.world[dummy];
     thing.x = Fixed(0);
