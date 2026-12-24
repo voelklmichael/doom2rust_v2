@@ -167,7 +167,7 @@ pub fn find_min_surrounding_light(level: &Level, sector: SectorRef, max: i32) ->
 /// Projectiles trigger nothing and other monsters only teleports, lifts and doors.
 fn may_cross(thinkers: &crate::p_tick::Thinkers, special: LineSpecial, thing: MobjRef) -> bool {
     let mobj = &thinkers[thing];
-    if !mobj.player.is_none() {
+    if mobj.player.is_some() {
         return true;
     }
     !matches!(

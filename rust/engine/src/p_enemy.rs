@@ -260,7 +260,7 @@ pub fn look_for_players(g: &mut Sim, actor: MobjRef, allaround: bool) -> bool {
             if c - 1 == 2 || g.world.thinkers[actor].lastlook == stop {
                 return false;
             }
-            let player: PlayerRef = PlayerRef::from_index(g.world.thinkers[actor].lastlook);
+            let player = PlayerRef(g.world.thinkers[actor].lastlook);
             if g.world.roster[player].health > 0 && check_sight(g, actor, g.world.roster[player].mo)
             {
                 // a player behind the monster goes unnoticed unless very close

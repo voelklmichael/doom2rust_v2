@@ -664,7 +664,8 @@ pub struct Mobj {
     pub target: MobjRef,
     pub reactiontime: i32,
     pub threshold: i32,
-    pub player: PlayerRef,
+    /// Whose body this is.
+    pub player: Option<PlayerRef>,
     pub lastlook: usize,
     pub spawnpoint: Mapthing,
     #[serde(skip)]

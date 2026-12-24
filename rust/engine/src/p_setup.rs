@@ -15,7 +15,6 @@ use crate::sim::AsSim;
 use crate::sim::Sim;
 use crate::types::MobjRef;
 use crate::types::*;
-use serde::{Deserialize, Serialize};
 /// Little-endian i16 at byte offset `o` of a lump (0 past the end).
 fn rd16(d: &[u8], o: usize) -> i16 {
     match d.get(o..o + 2) {
@@ -511,7 +510,9 @@ impl Level {
 #[macro_export]
 macro_rules! index_ref {
     ($name:ident, $ty:ty, $owner:ty, $array:ident) => {
-        #[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+        #[derive(
+            Copy, Clone, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize,
+        )]
         pub struct $name(pub usize);
         impl core::ops::Index<$name> for $owner {
             type Output = $ty;

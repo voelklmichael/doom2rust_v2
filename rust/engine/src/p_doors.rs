@@ -140,10 +140,9 @@ fn refuse(g: &mut Sim, player: PlayerRef, message: &'static str) {
 
 /// Opens the doors with the tag of a locked switch, if `thing` is a player with the key.
 pub fn ev_do_locked_door(g: &mut Sim, line: LineRef, kind: DoorKind, thing: MobjRef) -> bool {
-    let player = g.world.thinkers[thing].player;
-    if player.is_none() {
+    let Some(player) = g.world.thinkers[thing].player else {
         return false;
-    }
+    };
     if let Some(key) = lock_of(g.world.level[line].special) {
         if !g.world.roster[player].has_key(key) {
             let message = match key {
@@ -223,10 +222,9 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, kind: DoorKind) -> bool {
 pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
     let special = g.world.level[line].special;
     if let Some(key) = lock_of(special) {
-        let player = g.world.thinkers[thing].player;
-        if player.is_none() {
+        let Some(player) = g.world.thinkers[thing].player else {
             return;
-        }
+        };
         if !g.world.roster[player].has_key(key) {
             let message = match key {
                 KeyColor::Blue => "You need a blue key to open this door",

@@ -71,7 +71,7 @@ pub fn xy_movement(g: &mut Sim, mo: MobjRef) {
         }
         return;
     }
-    let player: PlayerRef = g.world.thinkers[mo].player;
+    let player = g.world.thinkers[mo].player;
     if g.world.thinkers[mo].momx > MAXMOVE {
         g.world.thinkers[mo].momx = MAXMOVE;
     } else if g.world.thinkers[mo].momx < Fixed((-MAXMOVE).0) {
@@ -100,7 +100,7 @@ pub fn xy_movement(g: &mut Sim, mo: MobjRef) {
         }
         let attempt = try_move(g, mo, ptryx, ptryy);
         if !attempt.moved {
-            if !g.world.thinkers[mo].player.is_none() {
+            if g.world.thinkers[mo].player.is_some() {
                 slide_move(g, mo);
             } else if g.world.thinkers[mo].flags.intersects(MobjFlags::MISSILE) {
                 let level = &g.world.level;
@@ -122,11 +122,7 @@ pub fn xy_movement(g: &mut Sim, mo: MobjRef) {
             break;
         }
     }
-    if !player.is_none()
-        && g.world.roster[player]
-            .cheats
-            .intersects(CheatFlags::NOMOMENTUM)
-    {
+    if player.is_some_and(|p| g.world.roster[p].cheats.intersects(CheatFlags::NOMOMENTUM)) {
         g.world.thinkers[mo].momy = Fixed(0);
         g.world.thinkers[mo].momx = g.world.thinkers[mo].momy;
         return;
@@ -154,20 +150,16 @@ pub fn xy_movement(g: &mut Sim, mo: MobjRef) {
         && g.world.thinkers[mo].momx < Fixed(STOPSPEED)
         && g.world.thinkers[mo].momy > Fixed(-STOPSPEED)
         && g.world.thinkers[mo].momy < Fixed(STOPSPEED)
-        && (player.is_none()
-            || g.world.roster[player].cmd.forwardmove as i32 == 0
-                && g.world.roster[player].cmd.sidemove as i32 == 0)
+        && player.is_none_or(|p| {
+            let cmd = &g.world.roster[p].cmd;
+            cmd.forwardmove == 0 && cmd.sidemove == 0
+        })
     {
-        if !player.is_none()
-            && (g
-                .world
-                .player_mobj(player)
-                .state
-                .index()
-                .wrapping_sub(S_PLAY_RUN1))
-                < 4
-        {
-            set_mobj_state(g, g.world.roster[player].mo, S_PLAY);
+        if let Some(player) = player {
+            let state = g.world.player_mobj(player).state.index();
+            if state.wrapping_sub(S_PLAY_RUN1) < 4 {
+                set_mobj_state(g, g.world.roster[player].mo, S_PLAY);
+            }
         }
         g.world.thinkers[mo].momx = Fixed(0);
         g.world.thinkers[mo].momy = Fixed(0);
@@ -177,13 +169,11 @@ pub fn xy_movement(g: &mut Sim, mo: MobjRef) {
     };
 }
 pub fn z_movement(g: &mut Sim, mo: MobjRef) {
-    if !g.world.thinkers[mo].player.is_none()
-        && g.world.thinkers[mo].z < g.world.thinkers[mo].floorz
-    {
-        g.world.roster[g.world.thinkers[mo].player].viewheight -=
-            g.world.thinkers[mo].floorz - g.world.thinkers[mo].z;
-        g.world.roster[g.world.thinkers[mo].player].deltaviewheight =
-            Fixed((VIEWHEIGHT - g.world.roster[g.world.thinkers[mo].player].viewheight) >> 3);
+    let mobj = &g.world.thinkers[mo];
+    if let Some(player) = mobj.player.filter(|_| mobj.z < mobj.floorz) {
+        let player = &mut g.world.roster[player];
+        player.viewheight -= mobj.floorz - mobj.z;
+        player.deltaviewheight = Fixed((VIEWHEIGHT - player.viewheight) >> 3);
     }
     let momz = g.world.thinkers[mo].momz;
     g.world.thinkers[mo].z += momz;
@@ -211,11 +201,9 @@ pub fn z_movement(g: &mut Sim, mo: MobjRef) {
             g.world.thinkers[mo].momz = -g.world.thinkers[mo].momz;
         }
         if g.world.thinkers[mo].momz < Fixed(0) {
-            if !g.world.thinkers[mo].player.is_none()
-                && g.world.thinkers[mo].momz < Fixed(-GRAVITY * 8)
-            {
-                g.world.roster[g.world.thinkers[mo].player].deltaviewheight =
-                    Fixed(g.world.thinkers[mo].momz >> 3);
+            let mobj = &g.world.thinkers[mo];
+            if let Some(player) = mobj.player.filter(|_| mobj.momz < Fixed(-GRAVITY * 8)) {
+                g.world.roster[player].deltaviewheight = Fixed(mobj.momz >> 3);
                 s_start_sound(g, SoundOrigin::Mobj(mo), SFX_OOF);
             }
             g.world.thinkers[mo].momz = Fixed(0);
@@ -444,7 +432,7 @@ pub fn spawn_player(g: &mut GameState, mthing: Mapthing) {
     if !g.world.roster.playeringame[n] {
         return;
     }
-    let p: PlayerRef = PlayerRef::from_index(n);
+    let p = PlayerRef(n);
     if g.world.roster[p].playerstate == PlayerState::Reborn {
         player_reborn(&mut g.world.roster, n);
     }
@@ -457,7 +445,7 @@ pub fn spawn_player(g: &mut GameState, mthing: Mapthing) {
             MobjFlags::from_bits_retain((mthing.type_0 - 1) << MF_TRANSSHIFT);
     }
     g.world.thinkers[mobj].angle = ANG45 * ((mthing.angle / 45) as u32);
-    g.world.thinkers[mobj].player = p;
+    g.world.thinkers[mobj].player = Some(p);
     g.world.thinkers[mobj].health = g.world.roster[p].health;
     g.world.roster[p].mo = mobj;
     g.world.roster[p].playerstate = PlayerState::Live;
@@ -643,7 +631,7 @@ pub fn mobj_zero() -> Mobj {
         target: MobjRef::NONE,
         reactiontime: 0,
         threshold: 0,
-        player: PlayerRef::NONE,
+        player: None,
         lastlook: 0,
         spawnpoint: Mapthing {
             x: 0,
