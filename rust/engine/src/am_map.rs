@@ -697,13 +697,16 @@ pub fn draw_walls(g: &mut Overlay) {
         l.a.y = (g.world.level.lines[i].v1).get(&g.world.level).y;
         l.b.x = (g.world.level.lines[i].v2).get(&g.world.level).x;
         l.b.y = (g.world.level.lines[i].v2).get(&g.world.level).y;
-        if g.ui.automap.cheating != 0 || g.world.level.lines[i].flags & ML_MAPPED != 0 {
-            if !(g.world.level.lines[i].flags & LINE_NEVERSEE != 0 && g.ui.automap.cheating == 0) {
+        if g.ui.automap.cheating != 0 || g.world.level.lines[i].flags.intersects(LineFlags::MAPPED)
+        {
+            if !(g.world.level.lines[i].flags.intersects(LINE_NEVERSEE)
+                && g.ui.automap.cheating == 0)
+            {
                 if g.world.level.lines[i].backsector.is_none() {
                     draw_mline(g, &l, WALLCOLORS + g.ui.automap.lightlev);
                 } else if g.world.level.lines[i].special == LineSpecial::W1_TELEPORT {
                     draw_mline(g, &l, WALLCOLORS + WALLRANGE / 2);
-                } else if g.world.level.lines[i].flags & ML_SECRET != 0 {
+                } else if g.world.level.lines[i].flags.intersects(LineFlags::SECRET) {
                     if g.ui.automap.cheating != 0 {
                         draw_mline(g, &l, SECRETWALLCOLORS + g.ui.automap.lightlev);
                     } else {
@@ -730,7 +733,7 @@ pub fn draw_walls(g: &mut Overlay) {
                 }
             }
         } else if g.world.roster.players[g.ui.automap.plr].powers[PowerType::Allmap] != 0
-            && g.world.level.lines[i].flags & LINE_NEVERSEE == 0
+            && !g.world.level.lines[i].flags.intersects(LINE_NEVERSEE)
         {
             draw_mline(g, &l, GRAYS + 3);
         }
@@ -1307,7 +1310,6 @@ pub struct Fpoint {
     pub x: i32,
     pub y: i32,
 }
-pub const ML_DONTDRAW: i32 = 128;
 pub const REDS: i32 = 256 - 5 * 16;
 pub const REDRANGE: i32 = 16;
 pub const GREENS: i32 = 7 * 16;
@@ -1331,7 +1333,7 @@ pub const AM_NUMMARKPOINTS: usize = 10;
 pub const INITSCALEMTOF: f64 = 0.2f64 * FRACUNIT.0 as f64;
 pub const M_ZOOMIN: i32 = (1.02f64 * FRACUNIT.0 as f64) as i32;
 pub const M_ZOOMOUT: i32 = (FRACUNIT.0 as f64 / 1.02f64) as i32;
-pub const LINE_NEVERSEE: i32 = ML_DONTDRAW;
+pub const LINE_NEVERSEE: LineFlags = LineFlags::DONTDRAW;
 pub const R_0: i32 = 8 * 16 * (1 << FRACBITS) / 7;
 pub const R_1: i32 = 8 * 16 * (1 << FRACBITS) / 7;
 pub const R: i32 = 1 << FRACBITS;

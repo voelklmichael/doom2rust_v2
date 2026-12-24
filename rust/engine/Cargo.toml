@@ -10,5 +10,6 @@ path = "src/lib.rs"
 
 [dependencies]
 # savegames
+bitflags = { version = "2", features = ["serde"] }
 postcard = { version = "1", default-features = false, features = ["alloc"] }
 serde = { version = "1", default-features = false, features = ["alloc", "derive"] }

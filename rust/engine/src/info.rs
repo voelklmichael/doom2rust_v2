@@ -8739,7 +8739,11 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_DROPOFF | MF_PICKUP | MF_NOTDMATCH,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SHOOTABLE)
+                        .union(MobjFlags::DROPOFF)
+                        .union(MobjFlags::PICKUP)
+                        .union(MobjFlags::NOTDMATCH),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -8764,7 +8768,9 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_POSACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SHOOTABLE)
+                        .union(MobjFlags::COUNTKILL),
                     raisestate: S_POSS_RAISE1,
                 },
                 MobjInfo {
@@ -8789,7 +8795,9 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_POSACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SHOOTABLE)
+                        .union(MobjFlags::COUNTKILL),
                     raisestate: S_SPOS_RAISE1,
                 },
                 MobjInfo {
@@ -8814,7 +8822,9 @@ impl InfoState {
                     mass: 500,
                     damage: 0,
                     activesound: SFX_VILACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SHOOTABLE)
+                        .union(MobjFlags::COUNTKILL),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -8839,7 +8849,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
+                    flags: MobjFlags::NOBLOCKMAP.union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -8864,7 +8874,9 @@ impl InfoState {
                     mass: 500,
                     damage: 0,
                     activesound: SFX_SKEACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SHOOTABLE)
+                        .union(MobjFlags::COUNTKILL),
                     raisestate: S_SKEL_RAISE1,
                 },
                 MobjInfo {
@@ -8889,7 +8901,10 @@ impl InfoState {
                     mass: 100,
                     damage: 10,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
+                    flags: MobjFlags::NOBLOCKMAP
+                        .union(MobjFlags::MISSILE)
+                        .union(MobjFlags::DROPOFF)
+                        .union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -8914,7 +8929,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
+                    flags: MobjFlags::NOBLOCKMAP.union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -8939,7 +8954,9 @@ impl InfoState {
                     mass: 1000,
                     damage: 0,
                     activesound: SFX_POSACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SHOOTABLE)
+                        .union(MobjFlags::COUNTKILL),
                     raisestate: S_FATT_RAISE1,
                 },
                 MobjInfo {
@@ -8964,7 +8981,10 @@ impl InfoState {
                     mass: 100,
                     damage: 8,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
+                    flags: MobjFlags::NOBLOCKMAP
+                        .union(MobjFlags::MISSILE)
+                        .union(MobjFlags::DROPOFF)
+                        .union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -8989,7 +9009,9 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_POSACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SHOOTABLE)
+                        .union(MobjFlags::COUNTKILL),
                     raisestate: S_CPOS_RAISE1,
                 },
                 MobjInfo {
@@ -9014,7 +9036,9 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_BGACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SHOOTABLE)
+                        .union(MobjFlags::COUNTKILL),
                     raisestate: S_TROO_RAISE1,
                 },
                 MobjInfo {
@@ -9039,7 +9063,9 @@ impl InfoState {
                     mass: 400,
                     damage: 0,
                     activesound: SFX_DMACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SHOOTABLE)
+                        .union(MobjFlags::COUNTKILL),
                     raisestate: S_SARG_RAISE1,
                 },
                 MobjInfo {
@@ -9064,7 +9090,10 @@ impl InfoState {
                     mass: 400,
                     damage: 0,
                     activesound: SFX_DMACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_SHADOW | MF_COUNTKILL,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SHOOTABLE)
+                        .union(MobjFlags::SHADOW)
+                        .union(MobjFlags::COUNTKILL),
                     raisestate: S_SARG_RAISE1,
                 },
                 MobjInfo {
@@ -9089,7 +9118,11 @@ impl InfoState {
                     mass: 400,
                     damage: 0,
                     activesound: SFX_DMACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_FLOAT | MF_NOGRAVITY | MF_COUNTKILL,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SHOOTABLE)
+                        .union(MobjFlags::FLOAT)
+                        .union(MobjFlags::NOGRAVITY)
+                        .union(MobjFlags::COUNTKILL),
                     raisestate: S_HEAD_RAISE1,
                 },
                 MobjInfo {
@@ -9114,7 +9147,9 @@ impl InfoState {
                     mass: 1000,
                     damage: 0,
                     activesound: SFX_DMACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SHOOTABLE)
+                        .union(MobjFlags::COUNTKILL),
                     raisestate: S_BOSS_RAISE1,
                 },
                 MobjInfo {
@@ -9139,7 +9174,10 @@ impl InfoState {
                     mass: 100,
                     damage: 8,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
+                    flags: MobjFlags::NOBLOCKMAP
+                        .union(MobjFlags::MISSILE)
+                        .union(MobjFlags::DROPOFF)
+                        .union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9164,7 +9202,9 @@ impl InfoState {
                     mass: 1000,
                     damage: 0,
                     activesound: SFX_DMACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SHOOTABLE)
+                        .union(MobjFlags::COUNTKILL),
                     raisestate: S_BOS2_RAISE1,
                 },
                 MobjInfo {
@@ -9189,7 +9229,10 @@ impl InfoState {
                     mass: 50,
                     damage: 3,
                     activesound: SFX_DMACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_FLOAT | MF_NOGRAVITY,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SHOOTABLE)
+                        .union(MobjFlags::FLOAT)
+                        .union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9214,7 +9257,9 @@ impl InfoState {
                     mass: 1000,
                     damage: 0,
                     activesound: SFX_DMACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SHOOTABLE)
+                        .union(MobjFlags::COUNTKILL),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9239,7 +9284,9 @@ impl InfoState {
                     mass: 600,
                     damage: 0,
                     activesound: SFX_BSPACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SHOOTABLE)
+                        .union(MobjFlags::COUNTKILL),
                     raisestate: S_BSPI_RAISE1,
                 },
                 MobjInfo {
@@ -9264,7 +9311,9 @@ impl InfoState {
                     mass: 1000,
                     damage: 0,
                     activesound: SFX_DMACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SHOOTABLE)
+                        .union(MobjFlags::COUNTKILL),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9289,7 +9338,11 @@ impl InfoState {
                     mass: 400,
                     damage: 0,
                     activesound: SFX_DMACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_FLOAT | MF_NOGRAVITY | MF_COUNTKILL,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SHOOTABLE)
+                        .union(MobjFlags::FLOAT)
+                        .union(MobjFlags::NOGRAVITY)
+                        .union(MobjFlags::COUNTKILL),
                     raisestate: S_PAIN_RAISE1,
                 },
                 MobjInfo {
@@ -9314,7 +9367,9 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_POSACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SHOOTABLE)
+                        .union(MobjFlags::COUNTKILL),
                     raisestate: S_SSWV_RAISE1,
                 },
                 MobjInfo {
@@ -9339,7 +9394,11 @@ impl InfoState {
                     mass: 10000000,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY | MF_SHOOTABLE | MF_COUNTKILL,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SPAWNCEILING)
+                        .union(MobjFlags::NOGRAVITY)
+                        .union(MobjFlags::SHOOTABLE)
+                        .union(MobjFlags::COUNTKILL),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9364,7 +9423,7 @@ impl InfoState {
                     mass: 10000000,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SHOOTABLE,
+                    flags: MobjFlags::SOLID.union(MobjFlags::SHOOTABLE),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9389,7 +9448,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_NOSECTOR,
+                    flags: MobjFlags::NOBLOCKMAP.union(MobjFlags::NOSECTOR),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9414,7 +9473,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_NOSECTOR,
+                    flags: MobjFlags::NOBLOCKMAP.union(MobjFlags::NOSECTOR),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9439,7 +9498,11 @@ impl InfoState {
                     mass: 100,
                     damage: 3,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY | MF_NOCLIP,
+                    flags: MobjFlags::NOBLOCKMAP
+                        .union(MobjFlags::MISSILE)
+                        .union(MobjFlags::DROPOFF)
+                        .union(MobjFlags::NOGRAVITY)
+                        .union(MobjFlags::NOCLIP),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9464,7 +9527,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
+                    flags: MobjFlags::NOBLOCKMAP.union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9489,7 +9552,9 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_NOBLOOD,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SHOOTABLE)
+                        .union(MobjFlags::NOBLOOD),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9514,7 +9579,10 @@ impl InfoState {
                     mass: 100,
                     damage: 3,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
+                    flags: MobjFlags::NOBLOCKMAP
+                        .union(MobjFlags::MISSILE)
+                        .union(MobjFlags::DROPOFF)
+                        .union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9539,7 +9607,10 @@ impl InfoState {
                     mass: 100,
                     damage: 5,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
+                    flags: MobjFlags::NOBLOCKMAP
+                        .union(MobjFlags::MISSILE)
+                        .union(MobjFlags::DROPOFF)
+                        .union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9564,7 +9635,10 @@ impl InfoState {
                     mass: 100,
                     damage: 20,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
+                    flags: MobjFlags::NOBLOCKMAP
+                        .union(MobjFlags::MISSILE)
+                        .union(MobjFlags::DROPOFF)
+                        .union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9589,7 +9663,10 @@ impl InfoState {
                     mass: 100,
                     damage: 5,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
+                    flags: MobjFlags::NOBLOCKMAP
+                        .union(MobjFlags::MISSILE)
+                        .union(MobjFlags::DROPOFF)
+                        .union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9614,7 +9691,10 @@ impl InfoState {
                     mass: 100,
                     damage: 100,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
+                    flags: MobjFlags::NOBLOCKMAP
+                        .union(MobjFlags::MISSILE)
+                        .union(MobjFlags::DROPOFF)
+                        .union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9639,7 +9719,10 @@ impl InfoState {
                     mass: 100,
                     damage: 5,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
+                    flags: MobjFlags::NOBLOCKMAP
+                        .union(MobjFlags::MISSILE)
+                        .union(MobjFlags::DROPOFF)
+                        .union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9664,7 +9747,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
+                    flags: MobjFlags::NOBLOCKMAP.union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9689,7 +9772,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP,
+                    flags: MobjFlags::NOBLOCKMAP,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9714,7 +9797,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
+                    flags: MobjFlags::NOBLOCKMAP.union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9739,7 +9822,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
+                    flags: MobjFlags::NOBLOCKMAP.union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9764,7 +9847,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_NOSECTOR,
+                    flags: MobjFlags::NOBLOCKMAP.union(MobjFlags::NOSECTOR),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9789,7 +9872,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
+                    flags: MobjFlags::NOBLOCKMAP.union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9814,7 +9897,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
+                    flags: MobjFlags::SPECIAL,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9839,7 +9922,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
+                    flags: MobjFlags::SPECIAL,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9864,7 +9947,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_COUNTITEM,
+                    flags: MobjFlags::SPECIAL.union(MobjFlags::COUNTITEM),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9889,7 +9972,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_COUNTITEM,
+                    flags: MobjFlags::SPECIAL.union(MobjFlags::COUNTITEM),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9914,7 +9997,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_NOTDMATCH,
+                    flags: MobjFlags::SPECIAL.union(MobjFlags::NOTDMATCH),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9939,7 +10022,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_NOTDMATCH,
+                    flags: MobjFlags::SPECIAL.union(MobjFlags::NOTDMATCH),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9964,7 +10047,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_NOTDMATCH,
+                    flags: MobjFlags::SPECIAL.union(MobjFlags::NOTDMATCH),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -9989,7 +10072,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_NOTDMATCH,
+                    flags: MobjFlags::SPECIAL.union(MobjFlags::NOTDMATCH),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10014,7 +10097,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_NOTDMATCH,
+                    flags: MobjFlags::SPECIAL.union(MobjFlags::NOTDMATCH),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10039,7 +10122,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_NOTDMATCH,
+                    flags: MobjFlags::SPECIAL.union(MobjFlags::NOTDMATCH),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10064,7 +10147,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
+                    flags: MobjFlags::SPECIAL,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10089,7 +10172,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
+                    flags: MobjFlags::SPECIAL,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10114,7 +10197,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_COUNTITEM,
+                    flags: MobjFlags::SPECIAL.union(MobjFlags::COUNTITEM),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10139,7 +10222,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_COUNTITEM,
+                    flags: MobjFlags::SPECIAL.union(MobjFlags::COUNTITEM),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10164,7 +10247,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_COUNTITEM,
+                    flags: MobjFlags::SPECIAL.union(MobjFlags::COUNTITEM),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10189,7 +10272,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_COUNTITEM,
+                    flags: MobjFlags::SPECIAL.union(MobjFlags::COUNTITEM),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10214,7 +10297,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
+                    flags: MobjFlags::SPECIAL,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10239,7 +10322,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_COUNTITEM,
+                    flags: MobjFlags::SPECIAL.union(MobjFlags::COUNTITEM),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10264,7 +10347,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_COUNTITEM,
+                    flags: MobjFlags::SPECIAL.union(MobjFlags::COUNTITEM),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10289,7 +10372,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_COUNTITEM,
+                    flags: MobjFlags::SPECIAL.union(MobjFlags::COUNTITEM),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10314,7 +10397,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
+                    flags: MobjFlags::SPECIAL,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10339,7 +10422,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
+                    flags: MobjFlags::SPECIAL,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10364,7 +10447,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
+                    flags: MobjFlags::SPECIAL,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10389,7 +10472,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
+                    flags: MobjFlags::SPECIAL,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10414,7 +10497,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
+                    flags: MobjFlags::SPECIAL,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10439,7 +10522,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
+                    flags: MobjFlags::SPECIAL,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10464,7 +10547,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
+                    flags: MobjFlags::SPECIAL,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10489,7 +10572,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
+                    flags: MobjFlags::SPECIAL,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10514,7 +10597,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
+                    flags: MobjFlags::SPECIAL,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10539,7 +10622,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
+                    flags: MobjFlags::SPECIAL,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10564,7 +10647,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
+                    flags: MobjFlags::SPECIAL,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10589,7 +10672,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
+                    flags: MobjFlags::SPECIAL,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10614,7 +10697,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
+                    flags: MobjFlags::SPECIAL,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10639,7 +10722,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
+                    flags: MobjFlags::SPECIAL,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10664,7 +10747,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
+                    flags: MobjFlags::SPECIAL,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10689,7 +10772,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
+                    flags: MobjFlags::SPECIAL,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10714,7 +10797,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10739,7 +10822,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10764,7 +10847,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10789,7 +10872,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10814,7 +10897,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10839,7 +10922,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10864,7 +10947,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10889,7 +10972,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10914,7 +10997,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10939,7 +11022,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10964,7 +11047,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -10989,7 +11072,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11014,7 +11097,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11039,7 +11122,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11064,7 +11147,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11089,7 +11172,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11114,7 +11197,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11139,7 +11222,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11164,7 +11247,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11189,7 +11272,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11214,7 +11297,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: 0,
+                    flags: MobjFlags::empty(),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11239,7 +11322,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11264,7 +11347,9 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SPAWNCEILING)
+                        .union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11289,7 +11374,9 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SPAWNCEILING)
+                        .union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11314,7 +11401,9 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SPAWNCEILING)
+                        .union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11339,7 +11428,9 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SPAWNCEILING)
+                        .union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11364,7 +11455,9 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SPAWNCEILING)
+                        .union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11389,7 +11482,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPAWNCEILING | MF_NOGRAVITY,
+                    flags: MobjFlags::SPAWNCEILING.union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11414,7 +11507,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPAWNCEILING | MF_NOGRAVITY,
+                    flags: MobjFlags::SPAWNCEILING.union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11439,7 +11532,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPAWNCEILING | MF_NOGRAVITY,
+                    flags: MobjFlags::SPAWNCEILING.union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11464,7 +11557,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPAWNCEILING | MF_NOGRAVITY,
+                    flags: MobjFlags::SPAWNCEILING.union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11489,7 +11582,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SPAWNCEILING | MF_NOGRAVITY,
+                    flags: MobjFlags::SPAWNCEILING.union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11514,7 +11607,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: 0,
+                    flags: MobjFlags::empty(),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11539,7 +11632,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: 0,
+                    flags: MobjFlags::empty(),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11564,7 +11657,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: 0,
+                    flags: MobjFlags::empty(),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11589,7 +11682,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: 0,
+                    flags: MobjFlags::empty(),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11614,7 +11707,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: 0,
+                    flags: MobjFlags::empty(),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11639,7 +11732,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: 0,
+                    flags: MobjFlags::empty(),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11664,7 +11757,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: 0,
+                    flags: MobjFlags::empty(),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11689,7 +11782,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: 0,
+                    flags: MobjFlags::empty(),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11714,7 +11807,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: 0,
+                    flags: MobjFlags::empty(),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11739,7 +11832,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11764,7 +11857,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: 0,
+                    flags: MobjFlags::empty(),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11789,7 +11882,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11814,7 +11907,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11839,7 +11932,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11864,7 +11957,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11889,7 +11982,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11914,7 +12007,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID,
+                    flags: MobjFlags::SOLID,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11939,7 +12032,9 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SPAWNCEILING)
+                        .union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11964,7 +12059,9 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SPAWNCEILING)
+                        .union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -11989,7 +12086,9 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SPAWNCEILING)
+                        .union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -12014,7 +12113,9 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SPAWNCEILING)
+                        .union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -12039,7 +12140,9 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SPAWNCEILING)
+                        .union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -12064,7 +12167,9 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
+                    flags: MobjFlags::SOLID
+                        .union(MobjFlags::SPAWNCEILING)
+                        .union(MobjFlags::NOGRAVITY),
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -12089,7 +12194,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP,
+                    flags: MobjFlags::NOBLOCKMAP,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -12114,7 +12219,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP,
+                    flags: MobjFlags::NOBLOCKMAP,
                     raisestate: S_NULL,
                 },
                 MobjInfo {
@@ -12139,7 +12244,7 @@ impl InfoState {
                     mass: 100,
                     damage: 0,
                     activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP,
+                    flags: MobjFlags::NOBLOCKMAP,
                     raisestate: S_NULL,
                 },
             ]),

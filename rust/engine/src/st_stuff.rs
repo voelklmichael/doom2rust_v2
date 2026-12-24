@@ -42,8 +42,11 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
     } else if let Event::KeyDown { typed, .. } = *ev {
         if !g.rules.netgame && g.rules.gameskill != Skill::Nightmare {
             if g.ui.status_bar.cheat_god.check(typed) {
-                g.world.roster.players[g.ui.status_bar.plyr].cheats ^= CF_GODMODE;
-                if g.world.roster.players[g.ui.status_bar.plyr].cheats & CF_GODMODE != 0 {
+                g.world.roster.players[g.ui.status_bar.plyr].cheats ^= CheatFlags::GODMODE;
+                if g.world.roster.players[g.ui.status_bar.plyr]
+                    .cheats
+                    .intersects(CheatFlags::GODMODE)
+                {
                     if !g.world.roster.players[g.ui.status_bar.plyr]
                         .mo
                         .ptr(&g.world.thinkers)
@@ -123,8 +126,11 @@ pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
                 }) != GameMission::Doom
                     && g.ui.status_bar.cheat_commercial_noclip.check(typed)
             {
-                g.world.roster.players[g.ui.status_bar.plyr].cheats ^= CF_NOCLIP;
-                if g.world.roster.players[g.ui.status_bar.plyr].cheats & CF_NOCLIP != 0 {
+                g.world.roster.players[g.ui.status_bar.plyr].cheats ^= CheatFlags::NOCLIP;
+                if g.world.roster.players[g.ui.status_bar.plyr]
+                    .cheats
+                    .intersects(CheatFlags::NOCLIP)
+                {
                     g.world.roster.players[g.ui.status_bar.plyr].message =
                         Some("No Clipping Mode ON");
                 } else {
@@ -364,7 +370,9 @@ pub fn update_face_widget(g: &mut Overlay) {
         }
     }
     if g.ui.status_bar.priority < 5
-        && (g.world.roster.players[g.ui.status_bar.plyr].cheats & CF_GODMODE != 0
+        && (g.world.roster.players[g.ui.status_bar.plyr]
+            .cheats
+            .intersects(CheatFlags::GODMODE)
             || g.world.roster.players[g.ui.status_bar.plyr].powers[PowerType::Invulnerability] != 0)
     {
         g.ui.status_bar.priority = 4;

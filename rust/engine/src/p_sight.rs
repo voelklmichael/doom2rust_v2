@@ -1,9 +1,8 @@
 //! Line-of-sight checks (C: p_sight.c).
 use crate::p_setup::Level;
 use crate::sim::Sim;
-use crate::types::{
-    Divline, Fixed, MobjRef, SegRef, SubsectorRef, FRACBITS, ML_TWOSIDED, NF_SUBSECTOR,
-};
+use crate::types::LineFlags;
+use crate::types::{Divline, Fixed, MobjRef, SegRef, SubsectorRef, FRACBITS, NF_SUBSECTOR};
 
 /// One line of sight from a looker's eyes to a target, narrowed by the openings it crosses.
 struct SightTrace {
@@ -99,7 +98,9 @@ impl SightTrace {
             {
                 continue;
             }
-            if line.get(level).backsector.is_none() || line.get(level).flags & ML_TWOSIDED == 0 {
+            if line.get(level).backsector.is_none()
+                || !line.get(level).flags.intersects(LineFlags::TWOSIDED)
+            {
                 return false;
             }
             let front = seg.get(level).frontsector.get(level);

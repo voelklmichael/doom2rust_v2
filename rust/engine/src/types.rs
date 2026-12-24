@@ -620,7 +620,7 @@ pub struct MobjInfo {
     pub mass: i32,
     pub damage: i32,
     pub activesound: SfxId,
-    pub flags: i32,
+    pub flags: MobjFlags,
     pub raisestate: StateId,
 }
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
@@ -656,7 +656,7 @@ pub struct Mobj {
     pub info: InfoRef,
     pub tics: i32,
     pub state: StateRef,
-    pub flags: i32,
+    pub flags: MobjFlags,
     pub health: i32,
     pub movedir: crate::p_enemy::Dirtype,
     pub movecount: i32,
@@ -694,7 +694,7 @@ pub struct Player {
     pub maxammo: [i32; 4],
     pub attackdown: bool,
     pub usedown: bool,
-    pub cheats: i32,
+    pub cheats: CheatFlags,
     pub refire: i32,
     pub killcount: i32,
     pub itemcount: i32,
@@ -742,7 +742,7 @@ impl Player {
             maxammo: [0; 4],
             attackdown: false,
             usedown: false,
-            cheats: 0,
+            cheats: CheatFlags::empty(),
             refire: 0,
             killcount: 0,
             itemcount: 0,
@@ -805,7 +805,7 @@ pub struct Line {
     pub v2: VertexRef,
     pub dx: Fixed,
     pub dy: Fixed,
-    pub flags: i32,
+    pub flags: LineFlags,
     pub special: LineSpecial,
     pub tag: i32,
     /// Front and back side.
@@ -815,6 +815,71 @@ pub struct Line {
     pub frontsector: crate::p_setup::SectorRef,
     pub backsector: crate::p_setup::SectorRef,
     pub validcount: i32,
+}
+bitflags::bitflags! {
+    /// What a thing is and does (C: mobjflag_t).
+    #[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+    pub struct MobjFlags: i32 {
+        const SPECIAL = 1;
+        const SOLID = 2;
+        const SHOOTABLE = 4;
+        const NOSECTOR = 8;
+        const NOBLOCKMAP = 16;
+        const AMBUSH = 32;
+        const JUSTHIT = 64;
+        const JUSTATTACKED = 128;
+        const SPAWNCEILING = 256;
+        const NOGRAVITY = 512;
+        const DROPOFF = 1024;
+        const PICKUP = 2048;
+        const NOCLIP = 4096;
+        const FLOAT = 16384;
+        const TELEPORT = 32768;
+        const MISSILE = 65536;
+        const DROPPED = 131072;
+        const SHADOW = 262144;
+        const NOBLOOD = 524288;
+        const CORPSE = 1048576;
+        const INFLOAT = 2097152;
+        const COUNTKILL = 4194304;
+        const COUNTITEM = 8388608;
+        const SKULLFLY = 16777216;
+        const NOTDMATCH = 33554432;
+        const TRANSLATION = 201326592;
+    }
+}
+bitflags::bitflags! {
+    /// Attributes of a map line.
+    #[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+    pub struct LineFlags: i32 {
+        const BLOCKING = 1;
+        const BLOCKMONSTERS = 2;
+        const TWOSIDED = 4;
+        const DONTPEGTOP = 8;
+        const DONTPEGBOTTOM = 16;
+        const SECRET = 32;
+        const SOUNDBLOCK = 64;
+        const DONTDRAW = 128;
+        const MAPPED = 256;
+    }
+}
+bitflags::bitflags! {
+    /// A player's cheats.
+    #[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+    pub struct CheatFlags: i32 {
+        const NOCLIP = 1;
+        const GODMODE = 2;
+        const NOMOMENTUM = 4;
+    }
+}
+bitflags::bitflags! {
+    /// What a path traversal looks for.
+    #[derive(Copy, Clone, PartialEq, Eq, Debug)]
+    pub struct PathFlags: i32 {
+        const ADDLINES = 1;
+        const ADDTHINGS = 2;
+        const EARLYOUT = 4;
+    }
 }
 /// What a line does: W walk over, S switch, G shoot, D door; 1 once, R repeatable. Maps may hold other numbers, which do nothing or are rejected where used.
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -1000,8 +1065,6 @@ impl Line {
 pub const INT_MAX: i32 = __INT_MAX__;
 pub const MAXPLAYERS: usize = 4;
 pub const ANGLETOFINESHIFT: i32 = 19;
-pub const ML_SECRET: i32 = 32;
-pub const ML_MAPPED: i32 = 256;
 pub const SCREENWIDTH: i32 = 320;
 pub const SCREENHEIGHT: i32 = 200;
 pub const MAPBLOCKUNITS: i32 = 128;
@@ -1279,30 +1342,6 @@ pub const HU_FONTSTART: i32 = '!' as i32;
 pub const HU_FONTEND: i32 = '_' as i32;
 pub const HU_FONTSIZE: i32 = HU_FONTEND - HU_FONTSTART + 1;
 pub const MF_TRANSSHIFT: i32 = 26;
-pub const MF_NOTDMATCH: i32 = 33554432;
-pub const MF_SKULLFLY: i32 = 16777216;
-pub const MF_COUNTITEM: i32 = 8388608;
-pub const MF_COUNTKILL: i32 = 4194304;
-pub const MF_INFLOAT: i32 = 2097152;
-pub const MF_CORPSE: i32 = 1048576;
-pub const MF_NOBLOOD: i32 = 524288;
-pub const MF_SHADOW: i32 = 262144;
-pub const MF_DROPPED: i32 = 131072;
-pub const MF_MISSILE: i32 = 65536;
-pub const MF_FLOAT: i32 = 16384;
-pub const MF_NOCLIP: i32 = 4096;
-pub const MF_PICKUP: i32 = 2048;
-pub const MF_DROPOFF: i32 = 1024;
-pub const MF_NOGRAVITY: i32 = 512;
-pub const MF_SPAWNCEILING: i32 = 256;
-pub const MF_JUSTATTACKED: i32 = 128;
-pub const MF_JUSTHIT: i32 = 64;
-pub const MF_AMBUSH: i32 = 32;
-pub const MF_NOBLOCKMAP: i32 = 16;
-pub const MF_NOSECTOR: i32 = 8;
-pub const MF_SHOOTABLE: i32 = 4;
-pub const MF_SOLID: i32 = 2;
-pub const MF_SPECIAL: i32 = 1;
 pub const ANG45: Angle = Angle(0x20000000);
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum Snddevice {
@@ -1483,7 +1522,6 @@ pub enum FloorKind {
 }
 impl FloorKind {}
 pub const ANG180: Angle = Angle(0x80000000);
-pub const ML_TWOSIDED: i32 = 4;
 pub const FLOATSPEED: Fixed = Fixed::from_int(4);
 pub const MAPBLOCKSHIFT: i32 = FRACBITS + 7;
 pub const MELEERANGE: Fixed = Fixed::from_int(64);
@@ -1506,9 +1544,6 @@ pub struct FloorMover {
     pub speed: Fixed,
 }
 pub const FLOORSPEED: i32 = FRACUNIT.0;
-pub const CF_NOMOMENTUM: i32 = 4;
-pub const CF_GODMODE: i32 = 2;
-pub const CF_NOCLIP: i32 = 1;
 pub const ONFLOORZ: i32 = INT_MIN;
 #[derive(Copy, Clone, Default)]
 pub struct Fireflicker {
@@ -1561,8 +1596,6 @@ pub struct InterceptTarget {
     pub thing: MobjRef,
     pub line: LineRef,
 }
-pub const PT_ADDLINES: i32 = 1;
-pub const PT_ADDTHINGS: i32 = 2;
 pub const VIEWHEIGHT: Fixed = Fixed::from_int(41);
 pub const MAXPLATS: usize = 30;
 pub const NUMPSPRITES: usize = 2;

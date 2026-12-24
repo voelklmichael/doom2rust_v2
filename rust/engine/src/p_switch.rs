@@ -122,7 +122,7 @@ pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -
     }
     // monsters only open plain and keyed doors, never secret ones
     if g.world.thinkers.mobj(thing).player.is_none()
-        && (line.get(&g.world.level).flags & ML_SECRET != 0
+        && (line.get(&g.world.level).flags.intersects(LineFlags::SECRET)
             || !matches!(
                 special,
                 LineSpecial::DR_DOOR

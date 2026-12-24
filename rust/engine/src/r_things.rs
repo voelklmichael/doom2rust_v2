@@ -228,10 +228,11 @@ pub fn draw_vis_sprite(s: &mut Scene, vis: Vissprite) {
     s.view.draw.dc_colormap = vis.colormap;
     if s.view.draw.dc_colormap == CM_NULL {
         s.view.main.column_style = ColumnStyle::Fuzz;
-    } else if vis.mobjflags & MF_TRANSLATION != 0 {
+    } else if vis.mobjflags.intersects(MobjFlags::TRANSLATION) {
         s.view.main.column_style = ColumnStyle::Translated;
-        s.view.draw.dc_translation =
-            (((vis.mobjflags & MF_TRANSLATION) >> (MF_TRANSSHIFT - 8)) as isize - 256) as usize;
+        s.view.draw.dc_translation = (((vis.mobjflags.bits() & MobjFlags::TRANSLATION.bits())
+            >> (MF_TRANSSHIFT - 8)) as isize
+            - 256) as usize;
     }
     s.view.draw.dc_iscale = Fixed(vis.xiscale.wrapping_abs() >> s.view.main.detailshift);
     s.view.draw.dc_texturemid = vis.texturemid;
@@ -341,7 +342,7 @@ pub fn project_sprite(s: &mut Scene, thing_ref: MobjRef) {
             s.view.things.vissprites[vis].xiscale * (s.view.things.vissprites[vis].x1 - x1);
     }
     s.view.things.vissprites[vis].patch = lump;
-    if thing.flags & MF_SHADOW != 0 {
+    if thing.flags.intersects(MobjFlags::SHADOW) {
         s.view.things.vissprites[vis].colormap = CM_NULL;
     } else if s.view.main.fixedcolormap != CM_NULL {
         s.view.things.vissprites[vis].colormap = s.view.main.fixedcolormap;
@@ -385,7 +386,7 @@ pub fn draw_p_sprite(s: &mut Scene, psp_index: usize) {
         texturemid: Fixed(0),
         patch: 0,
         colormap: CM_NULL,
-        mobjflags: 0,
+        mobjflags: MobjFlags::empty(),
     };
     let sprdef = &s.view.things.sprites[psp.state.get(s.info).sprite as usize];
     if (psp.state.get(s.info).frame & FF_FRAMEMASK) as usize >= sprdef.spriteframes.len() {
@@ -409,7 +410,7 @@ pub fn draw_p_sprite(s: &mut Scene, psp_index: usize) {
     if x2 < 0 {
         return;
     }
-    vis.mobjflags = 0;
+    vis.mobjflags = MobjFlags::empty();
     vis.texturemid =
         Fixed(BASEYCENTER << FRACBITS) + FRACUNIT / 2 - (psp.sy - s.assets.spritetopoffset[lump]);
     vis.x1 = if x1 < 0 { 0 } else { x1 };
@@ -630,7 +631,7 @@ impl SpriteState {
                 texturemid: Fixed(0),
                 patch: 0,
                 colormap: CM_NULL,
-                mobjflags: 0,
+                mobjflags: MobjFlags::empty(),
             }; 129],
             vissprite_p: 0,
             mfloorclip: CLIP_NULL,
@@ -654,7 +655,6 @@ pub struct Spriteframe {
 pub struct Spritedef {
     pub spriteframes: Vec<Spriteframe>,
 }
-pub const MF_TRANSLATION: i32 = 201326592;
 #[derive(Copy, Clone)]
 pub struct Vissprite {
     pub x1: i32,
@@ -669,7 +669,7 @@ pub struct Vissprite {
     pub texturemid: Fixed,
     pub patch: usize,
     pub colormap: usize,
-    pub mobjflags: i32,
+    pub mobjflags: MobjFlags,
 }
 pub const FF_FULLBRIGHT: i32 = 0x8000_i32;
 pub const MAXVISSPRITES: usize = 128;

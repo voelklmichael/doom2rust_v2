@@ -51,7 +51,11 @@ pub fn explode_missile(g: &mut Sim, mo: MobjRef) {
     if g.world.thinkers.mobj(mo).tics < 1 {
         g.world.thinkers.mobj_mut(mo).tics = 1;
     }
-    g.world.thinkers.mobj_mut(mo).flags &= !(MF_MISSILE);
+    g.world
+        .thinkers
+        .mobj_mut(mo)
+        .flags
+        .remove(MobjFlags::MISSILE);
     if g.world.thinkers.mobj(mo).info.get(g.info).deathsound != 0 {
         s_start_sound(
             g,
@@ -62,8 +66,17 @@ pub fn explode_missile(g: &mut Sim, mo: MobjRef) {
 }
 pub fn xy_movement(g: &mut Sim, mo: MobjRef) {
     if g.world.thinkers.mobj(mo).momx == Fixed(0) && g.world.thinkers.mobj(mo).momy == Fixed(0) {
-        if g.world.thinkers.mobj(mo).flags & MF_SKULLFLY != 0 {
-            g.world.thinkers.mobj_mut(mo).flags &= !(MF_SKULLFLY);
+        if g.world
+            .thinkers
+            .mobj(mo)
+            .flags
+            .intersects(MobjFlags::SKULLFLY)
+        {
+            g.world
+                .thinkers
+                .mobj_mut(mo)
+                .flags
+                .remove(MobjFlags::SKULLFLY);
             g.world.thinkers.mobj_mut(mo).momz = Fixed(0);
             g.world.thinkers.mobj_mut(mo).momy = g.world.thinkers.mobj(mo).momz;
             g.world.thinkers.mobj_mut(mo).momx = g.world.thinkers.mobj(mo).momy;
@@ -102,7 +115,13 @@ pub fn xy_movement(g: &mut Sim, mo: MobjRef) {
         if !attempt.moved {
             if !g.world.thinkers.mobj(mo).player.is_none() {
                 slide_move(g, mo);
-            } else if g.world.thinkers.mobj(mo).flags & MF_MISSILE != 0 {
+            } else if g
+                .world
+                .thinkers
+                .mobj(mo)
+                .flags
+                .intersects(MobjFlags::MISSILE)
+            {
                 if !attempt.clip.ceilingline.is_none()
                     && !attempt
                         .clip
@@ -128,18 +147,32 @@ pub fn xy_movement(g: &mut Sim, mo: MobjRef) {
             break;
         }
     }
-    if !player.is_none() && player.get(&g.world.roster).cheats & CF_NOMOMENTUM != 0 {
+    if !player.is_none()
+        && player
+            .get(&g.world.roster)
+            .cheats
+            .intersects(CheatFlags::NOMOMENTUM)
+    {
         g.world.thinkers.mobj_mut(mo).momy = Fixed(0);
         g.world.thinkers.mobj_mut(mo).momx = g.world.thinkers.mobj(mo).momy;
         return;
     }
-    if g.world.thinkers.mobj(mo).flags & (MF_MISSILE | MF_SKULLFLY) != 0 {
+    if g.world
+        .thinkers
+        .mobj(mo)
+        .flags
+        .intersects(MobjFlags::MISSILE | MobjFlags::SKULLFLY)
+    {
         return;
     }
     if g.world.thinkers.mobj(mo).z > g.world.thinkers.mobj(mo).floorz {
         return;
     }
-    if g.world.thinkers.mobj(mo).flags & MF_CORPSE != 0
+    if g.world
+        .thinkers
+        .mobj(mo)
+        .flags
+        .intersects(MobjFlags::CORPSE)
         && (g.world.thinkers.mobj(mo).momx > FRACUNIT / 4
             || g.world.thinkers.mobj(mo).momx < -FRACUNIT / 4
             || g.world.thinkers.mobj(mo).momy > FRACUNIT / 4
@@ -199,10 +232,20 @@ pub fn z_movement(g: &mut Sim, mo: MobjRef) {
     }
     let momz = g.world.thinkers.mobj(mo).momz;
     g.world.thinkers.mobj_mut(mo).z += momz;
-    if g.world.thinkers.mobj(mo).flags & MF_FLOAT != 0
+    if g.world.thinkers.mobj(mo).flags.intersects(MobjFlags::FLOAT)
         && !!g.world.thinkers.alive(g.world.thinkers.mobj(mo).target)
-        && g.world.thinkers.mobj(mo).flags & MF_SKULLFLY == 0
-        && g.world.thinkers.mobj(mo).flags & MF_INFLOAT == 0
+        && !g
+            .world
+            .thinkers
+            .mobj(mo)
+            .flags
+            .intersects(MobjFlags::SKULLFLY)
+        && !g
+            .world
+            .thinkers
+            .mobj(mo)
+            .flags
+            .intersects(MobjFlags::INFLOAT)
     {
         let dist: Fixed = aprox_distance(
             g.world.thinkers.mobj(mo).x - g.world.thinkers.mobj(g.world.thinkers.mobj(mo).target).x,
@@ -220,7 +263,13 @@ pub fn z_movement(g: &mut Sim, mo: MobjRef) {
     if g.world.thinkers.mobj(mo).z <= g.world.thinkers.mobj(mo).floorz {
         let correct_lost_soul_bounce: i32 =
             (g.doomstat.gameversion >= GameVersion::Ultimate) as i32;
-        if correct_lost_soul_bounce != 0 && g.world.thinkers.mobj(mo).flags & MF_SKULLFLY != 0 {
+        if correct_lost_soul_bounce != 0
+            && g.world
+                .thinkers
+                .mobj(mo)
+                .flags
+                .intersects(MobjFlags::SKULLFLY)
+        {
             g.world.thinkers.mobj_mut(mo).momz = -g.world.thinkers.mobj(mo).momz;
         }
         if g.world.thinkers.mobj(mo).momz < Fixed(0) {
@@ -235,16 +284,37 @@ pub fn z_movement(g: &mut Sim, mo: MobjRef) {
             g.world.thinkers.mobj_mut(mo).momz = Fixed(0);
         }
         g.world.thinkers.mobj_mut(mo).z = g.world.thinkers.mobj(mo).floorz;
-        if correct_lost_soul_bounce == 0 && g.world.thinkers.mobj(mo).flags & MF_SKULLFLY != 0 {
+        if correct_lost_soul_bounce == 0
+            && g.world
+                .thinkers
+                .mobj(mo)
+                .flags
+                .intersects(MobjFlags::SKULLFLY)
+        {
             g.world.thinkers.mobj_mut(mo).momz = -g.world.thinkers.mobj(mo).momz;
         }
-        if g.world.thinkers.mobj(mo).flags & MF_MISSILE != 0
-            && g.world.thinkers.mobj(mo).flags & MF_NOCLIP == 0
+        if g.world
+            .thinkers
+            .mobj(mo)
+            .flags
+            .intersects(MobjFlags::MISSILE)
+            && !g
+                .world
+                .thinkers
+                .mobj(mo)
+                .flags
+                .intersects(MobjFlags::NOCLIP)
         {
             explode_missile(g, mo);
             return;
         }
-    } else if g.world.thinkers.mobj(mo).flags & MF_NOGRAVITY == 0 {
+    } else if !g
+        .world
+        .thinkers
+        .mobj(mo)
+        .flags
+        .intersects(MobjFlags::NOGRAVITY)
+    {
         if g.world.thinkers.mobj(mo).momz == Fixed(0) {
             g.world.thinkers.mobj_mut(mo).momz = Fixed(-GRAVITY * 2);
         } else {
@@ -259,11 +329,25 @@ pub fn z_movement(g: &mut Sim, mo: MobjRef) {
         }
         g.world.thinkers.mobj_mut(mo).z =
             g.world.thinkers.mobj(mo).ceilingz - g.world.thinkers.mobj(mo).height;
-        if g.world.thinkers.mobj(mo).flags & MF_SKULLFLY != 0 {
+        if g.world
+            .thinkers
+            .mobj(mo)
+            .flags
+            .intersects(MobjFlags::SKULLFLY)
+        {
             g.world.thinkers.mobj_mut(mo).momz = -g.world.thinkers.mobj(mo).momz;
         }
-        if g.world.thinkers.mobj(mo).flags & MF_MISSILE != 0
-            && g.world.thinkers.mobj(mo).flags & MF_NOCLIP == 0
+        if g.world
+            .thinkers
+            .mobj(mo)
+            .flags
+            .intersects(MobjFlags::MISSILE)
+            && !g
+                .world
+                .thinkers
+                .mobj(mo)
+                .flags
+                .intersects(MobjFlags::NOCLIP)
         {
             explode_missile(g, mo);
         }
@@ -299,7 +383,15 @@ pub fn nightmare_respawn(g: &mut Sim, mobj: MobjRef) {
     );
     s_start_sound(g, SoundOrigin::Mobj(mo), SFX_TELEPT);
     let mthing: Mapthing = g.world.thinkers.mobj(mobj).spawnpoint;
-    let z: Fixed = if g.world.thinkers.mobj(mobj).info.get(g.info).flags & MF_SPAWNCEILING != 0 {
+    let z: Fixed = if g
+        .world
+        .thinkers
+        .mobj(mobj)
+        .info
+        .get(g.info)
+        .flags
+        .intersects(MobjFlags::SPAWNCEILING)
+    {
         Fixed(ONCEILINGZ)
     } else {
         Fixed(ONFLOORZ)
@@ -308,7 +400,7 @@ pub fn nightmare_respawn(g: &mut Sim, mobj: MobjRef) {
     g.world.thinkers.mobj_mut(mo).spawnpoint = g.world.thinkers.mobj(mobj).spawnpoint;
     g.world.thinkers.mobj_mut(mo).angle = ANG45 * ((mthing.angle / 45) as u32);
     if mthing.options & MTF_AMBUSH != 0 {
-        g.world.thinkers.mobj_mut(mo).flags |= MF_AMBUSH;
+        g.world.thinkers.mobj_mut(mo).flags |= MobjFlags::AMBUSH;
     }
     g.world.thinkers.mobj_mut(mo).reactiontime = 18;
     remove_mobj(g, mobj);
@@ -316,7 +408,11 @@ pub fn nightmare_respawn(g: &mut Sim, mobj: MobjRef) {
 pub fn mobj_thinker(g: &mut Sim, mobj: MobjRef) {
     if g.world.thinkers.mobj(mobj).momx != Fixed(0)
         || g.world.thinkers.mobj(mobj).momy != Fixed(0)
-        || g.world.thinkers.mobj(mobj).flags & MF_SKULLFLY != 0
+        || g.world
+            .thinkers
+            .mobj(mobj)
+            .flags
+            .intersects(MobjFlags::SKULLFLY)
     {
         xy_movement(g, mobj);
         if g.world.thinkers.mobj(mobj).thinker.removed != 0 {
@@ -341,7 +437,13 @@ pub fn mobj_thinker(g: &mut Sim, mobj: MobjRef) {
             )
         {}
     } else {
-        if g.world.thinkers.mobj(mobj).flags & MF_COUNTKILL == 0 {
+        if !g
+            .world
+            .thinkers
+            .mobj(mobj)
+            .flags
+            .intersects(MobjFlags::COUNTKILL)
+        {
             return;
         }
         if !g.rules.respawnmonsters {
@@ -403,8 +505,17 @@ pub fn spawn_mobj(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, type_0: MobjKind) -
     mobj
 }
 pub fn remove_mobj(g: &mut Sim, mobj: MobjRef) {
-    if g.world.thinkers.mobj(mobj).flags & MF_SPECIAL != 0
-        && g.world.thinkers.mobj(mobj).flags & MF_DROPPED == 0
+    if g.world
+        .thinkers
+        .mobj(mobj)
+        .flags
+        .intersects(MobjFlags::SPECIAL)
+        && !g
+            .world
+            .thinkers
+            .mobj(mobj)
+            .flags
+            .intersects(MobjFlags::DROPPED)
         && g.world.thinkers.mobj(mobj).type_0 != MobjKind::Inv
         && g.world.thinkers.mobj(mobj).type_0 != MobjKind::Ins
     {
@@ -452,7 +563,10 @@ pub fn respawn_specials(g: &mut Sim) {
         .into_iter()
         .find(|&k| g.info.mobjinfo[k].doomednum == mthing.type_0)
         .expect("P_RespawnSpecials: unknown thing type");
-    let z: Fixed = if g.info.mobjinfo[kind].flags & MF_SPAWNCEILING != 0 {
+    let z: Fixed = if g.info.mobjinfo[kind]
+        .flags
+        .intersects(MobjFlags::SPAWNCEILING)
+    {
         Fixed(ONCEILINGZ)
     } else {
         Fixed(ONFLOORZ)
@@ -479,7 +593,8 @@ pub fn spawn_player(g: &mut GameState, mthing: Mapthing) {
     let z: Fixed = Fixed(ONFLOORZ);
     let mobj: MobjRef = spawn_mobj(&mut g.sim(), x, y, z, MobjKind::Player);
     if mthing.type_0 > 1 {
-        g.world.thinkers.mobj_mut(mobj).flags |= (mthing.type_0 - 1) << MF_TRANSSHIFT;
+        g.world.thinkers.mobj_mut(mobj).flags |=
+            MobjFlags::from_bits_retain((mthing.type_0 - 1) << MF_TRANSSHIFT);
     }
     g.world.thinkers.mobj_mut(mobj).angle = ANG45 * ((mthing.angle / 45) as u32);
     g.world.thinkers.mobj_mut(mobj).player = p;
@@ -549,17 +664,20 @@ pub fn spawn_map_thing(g: &mut GameState, mthing: Mapthing) {
             ),
         );
     };
-    if g.rules.deathmatch != 0 && g.info.mobjinfo[kind].flags & MF_NOTDMATCH != 0 {
+    if g.rules.deathmatch != 0 && g.info.mobjinfo[kind].flags.intersects(MobjFlags::NOTDMATCH) {
         return;
     }
     if g.d_main.nomonsters
-        && (kind == MobjKind::Skull || g.info.mobjinfo[kind].flags & MF_COUNTKILL != 0)
+        && (kind == MobjKind::Skull || g.info.mobjinfo[kind].flags.intersects(MobjFlags::COUNTKILL))
     {
         return;
     }
     let x: Fixed = Fixed::from_map(mthing.x);
     let y: Fixed = Fixed::from_map(mthing.y);
-    let z: Fixed = if g.info.mobjinfo[kind].flags & MF_SPAWNCEILING != 0 {
+    let z: Fixed = if g.info.mobjinfo[kind]
+        .flags
+        .intersects(MobjFlags::SPAWNCEILING)
+    {
         Fixed(ONCEILINGZ)
     } else {
         Fixed(ONFLOORZ)
@@ -570,15 +688,25 @@ pub fn spawn_map_thing(g: &mut GameState, mthing: Mapthing) {
         g.world.thinkers.mobj_mut(mobj).tics =
             1 + p_random(&mut g.sim()) % g.world.thinkers.mobj(mobj).tics;
     }
-    if g.world.thinkers.mobj(mobj).flags & MF_COUNTKILL != 0 {
+    if g.world
+        .thinkers
+        .mobj(mobj)
+        .flags
+        .intersects(MobjFlags::COUNTKILL)
+    {
         g.world.roster.totalkills += 1;
     }
-    if g.world.thinkers.mobj(mobj).flags & MF_COUNTITEM != 0 {
+    if g.world
+        .thinkers
+        .mobj(mobj)
+        .flags
+        .intersects(MobjFlags::COUNTITEM)
+    {
         g.world.roster.totalitems += 1;
     }
     g.world.thinkers.mobj_mut(mobj).angle = ANG45 * ((mthing.angle / 45) as u32);
     if mthing.options & MTF_AMBUSH != 0 {
-        g.world.thinkers.mobj_mut(mobj).flags |= MF_AMBUSH;
+        g.world.thinkers.mobj_mut(mobj).flags |= MobjFlags::AMBUSH;
     }
 }
 #[allow(deprecated)]
@@ -659,7 +787,7 @@ pub fn mobj_zero() -> Mobj {
         info: InfoRef::NONE,
         tics: 0,
         state: StateRef::NONE,
-        flags: 0,
+        flags: MobjFlags::empty(),
         health: 0,
         movedir: Dirtype::East,
         movecount: 0,
@@ -696,7 +824,7 @@ pub fn subst_null_mobj(g: &mut Sim, mobj: MobjRef) -> MobjRef {
     dm.x = Fixed(0);
     dm.y = Fixed(0);
     dm.z = Fixed(0);
-    dm.flags = 0;
+    dm.flags = MobjFlags::empty();
     d
 }
 pub fn spawn_missile(g: &mut Sim, source: MobjRef, dest: MobjRef, type_0: MobjKind) -> MobjRef {
@@ -721,7 +849,12 @@ pub fn spawn_missile(g: &mut Sim, source: MobjRef, dest: MobjRef, type_0: MobjKi
         g.world.thinkers.mobj(dest).x,
         g.world.thinkers.mobj(dest).y,
     );
-    if g.world.thinkers.mobj(dest).flags & MF_SHADOW != 0 {
+    if g.world
+        .thinkers
+        .mobj(dest)
+        .flags
+        .intersects(MobjFlags::SHADOW)
+    {
         an = an.wrapping_add(Angle(((p_random(g) - p_random(g)) << 20) as u32));
     }
     g.world.thinkers.mobj_mut(th).angle = an;

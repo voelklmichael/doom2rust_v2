@@ -585,7 +585,11 @@ pub fn player_finish_level(g: &mut GameState, player: usize) {
     let p = &mut g.world.roster.players[player];
     p.powers.fill(0);
     p.cards.fill(false);
-    g.world.thinkers.mobj_mut(p.mo).flags &= !(MF_SHADOW);
+    g.world
+        .thinkers
+        .mobj_mut(p.mo)
+        .flags
+        .remove(MobjFlags::SHADOW);
     p.extralight = 0;
     p.fixedcolormap = 0;
     p.damagecount = 0;

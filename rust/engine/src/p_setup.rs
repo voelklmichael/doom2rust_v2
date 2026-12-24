@@ -99,7 +99,7 @@ pub fn load_segs(g: &mut Sim, lump: usize) {
         li.linedef = LineRef(linedef);
         li.sidedef = SideRef(ldef.side(side as usize));
         li.frontsector = g.world.level.sides[ldef.side(side as usize)].sector;
-        if ldef.flags & ML_TWOSIDED != 0 {
+        if ldef.flags.intersects(LineFlags::TWOSIDED) {
             let back = ldef.sidenum[(side ^ 1) as usize].filter(|&n| n < g.world.level.numsides);
             if let Some(back) = back {
                 li.backsector = g.world.level.sides[back].sector;
@@ -193,7 +193,7 @@ pub fn load_line_defs(g: &mut Sim, lump: usize) {
     let mut v: Vec<Line> = vec![Line::default(); n];
     for (i, ld) in v.iter_mut().enumerate() {
         let o = i * 14;
-        ld.flags = rd16i(&d, o + 4);
+        ld.flags = LineFlags::from_bits_retain(rd16i(&d, o + 4));
         ld.special = LineSpecial(rd16i(&d, o + 6));
         ld.tag = rd16i(&d, o + 8);
         ld.v1 = VertexRef(rd16(&d, o) as usize);
