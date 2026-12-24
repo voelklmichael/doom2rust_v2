@@ -1,6 +1,5 @@
 //! What the UI layers (status bar, HUD, automap, intermission, finale, wipe) work on: no
 //! renderer, demo, input or game flow state.
-use crate::d_loop::LoopState;
 use crate::d_main::StartState;
 use crate::doomstat::DoomstatState;
 use crate::game::GameState;
@@ -27,7 +26,6 @@ pub struct Overlay<'a> {
     pub m_random: &'a mut RandomState,
     pub assets: &'a mut Assets,
     pub d_main: &'a mut StartState,
-    pub d_loop: &'a mut LoopState,
 }
 
 impl GameState {
@@ -46,7 +44,6 @@ impl GameState {
             m_random: &mut self.m_random,
             assets: &mut self.assets,
             d_main: &mut self.d_main,
-            d_loop: &mut self.d_loop,
         }
     }
 }
@@ -61,10 +58,6 @@ impl AsSim for Overlay<'_> {
             doomstat: self.doomstat,
             assets: self.assets,
             cues: self.cues,
-            host: self.host,
-            w_wad: self.w_wad,
-            d_main: self.d_main,
-            d_loop: self.d_loop,
         }
     }
 }

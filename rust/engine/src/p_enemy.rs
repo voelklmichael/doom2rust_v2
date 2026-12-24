@@ -595,7 +595,7 @@ pub fn action_skel_missile(g: &mut Sim, actor: MobjRef) {
     g.world.thinkers[mo].tracer = Some(target);
 }
 pub fn action_tracer(g: &mut Sim, actor: MobjRef) {
-    if g.d_loop.gametic & 3 != 0 {
+    if g.world.gametic & 3 != 0 {
         return;
     }
     spawn_puff(

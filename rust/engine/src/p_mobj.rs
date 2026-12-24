@@ -494,7 +494,7 @@ pub fn spawn_map_thing(g: &mut GameState, mthing: Mapthing) -> Result<(), DoomEr
     if g.rules.deathmatch != 0 && kind.info().flags.intersects(MobjFlags::NOTDMATCH) {
         return Ok(());
     }
-    if g.d_main.nomonsters
+    if g.rules.no_monsters
         && (kind == MobjKind::Skull || kind.info().flags.intersects(MobjFlags::COUNTKILL))
     {
         return Ok(());

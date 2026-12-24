@@ -1,33 +1,31 @@
 //! System services: error and quit handling (C: i_system.c).
 use crate::game::GameState;
 use crate::prelude::*;
-use crate::sim::AsSim;
-use crate::sim::Sim;
 pub fn at_exit(i_system: &mut ExitState, func: AtexitFunc, run_on_error: bool) {
     i_system.exit_funcs.push((func, run_on_error));
 }
-pub fn print_banner(g: &mut Sim, msg: &str) {
+pub fn print_banner(g: &mut GameState, msg: &str) {
     let spaces: i32 = 35_usize.wrapping_sub(msg.len().wrapping_div(2_usize)) as i32;
     for _ in 0..spaces {
         host_print!(g, " ");
     }
     host_println!(g, "{}", msg);
 }
-pub fn print_divider(g: &mut Sim) {
+pub fn print_divider(g: &mut GameState) {
     for _ in 0..75 {
         host_print!(g, "=");
     }
     host_println!(g);
 }
 pub fn print_startup_banner(g: &mut GameState, gamedescription: &str) {
-    print_divider(&mut g.sim());
-    print_banner(&mut g.sim(), gamedescription);
-    print_divider(&mut g.sim());
+    print_divider(g);
+    print_banner(g, gamedescription);
+    print_divider(g);
     host_print!(
         g,
         " Doom Generic is free software, covered by the GNU General Public\n License. There is NO warranty; not even for MERCHANTABILITY or FITNESS\n FOR A PARTICULAR PURPOSE. You are welcome to change and distribute\n copies under certain conditions. See the source for more information.\n"
     );
-    print_divider(&mut g.sim());
+    print_divider(g);
 }
 pub fn console_stdout() -> bool {
     false

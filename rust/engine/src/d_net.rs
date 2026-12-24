@@ -37,9 +37,9 @@ fn load_game_settings(g: &mut GameState, settings: &mut NetGamesettings) {
     g.d_main.startskill = Skill::from_i32(settings.skill);
     g.d_main.startloadgame = settings.loadgame;
     g.demo.lowres_turn = settings.lowres_turn;
-    g.d_main.nomonsters = settings.nomonsters;
-    g.d_main.fastparm = settings.fast_monsters;
-    g.d_main.respawnparm = settings.respawn_monsters;
+    g.rules.no_monsters = settings.nomonsters;
+    g.rules.fast_option = settings.fast_monsters;
+    g.rules.respawn_option = settings.respawn_monsters;
     g.rules.timelimit = settings.timelimit;
     g.rules.consoleplayer = settings.consoleplayer;
     if g.demo.lowres_turn {
@@ -65,9 +65,9 @@ fn save_game_settings(
     settings.skill = d_main.startskill as i32;
     settings.loadgame = d_main.startloadgame;
     settings.gameversion = doomstat.gameversion as i32;
-    settings.nomonsters = d_main.nomonsters;
-    settings.fast_monsters = d_main.fastparm;
-    settings.respawn_monsters = d_main.respawnparm;
+    settings.nomonsters = rules.no_monsters;
+    settings.fast_monsters = rules.fast_option;
+    settings.respawn_monsters = rules.respawn_option;
     settings.timelimit = rules.timelimit;
     settings.lowres_turn = config.record.is_some() && !config.longtics;
 }

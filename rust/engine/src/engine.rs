@@ -22,7 +22,7 @@ impl Engine {
     }
     /// Game tics run so far.
     pub fn gametic(&self) -> i32 {
-        self.g.d_loop.gametic
+        self.g.world.gametic
     }
     /// The last frame, `DOOMGENERIC_RESX * DOOMGENERIC_RESY` pixels as `0x00RRGGBB`.
     pub fn screen(&self) -> &[Pixel] {

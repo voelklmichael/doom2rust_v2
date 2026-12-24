@@ -5,8 +5,6 @@ use crate::i_system::{console_stdout, i_error};
 use crate::prelude::*;
 use crate::r_draw::Src;
 use crate::renderer::Scene;
-use crate::sim::AsSim;
-use crate::sim::Sim;
 use crate::types::*;
 use crate::w_wad::{Wad, name_key};
 
@@ -302,7 +300,7 @@ pub fn init_flats(assets: &mut Assets, w_wad: &Wad) {
     assets.flattranslation = (0..=assets.numflats).collect();
 }
 
-pub fn init_sprite_lumps(g: &mut Sim) {
+pub fn init_sprite_lumps(g: &mut GameState) {
     g.assets.firstspritelump = g.w_wad.get_num_for_name("S_START") + 1;
     g.assets.lastspritelump = g.w_wad.get_num_for_name("S_END") - 1;
     g.assets.numspritelumps = g.assets.lastspritelump - g.assets.firstspritelump + 1;
@@ -331,7 +329,7 @@ pub fn r_init_data(g: &mut GameState) {
     host_print!(g, ".");
     init_flats(&mut g.assets, &g.w_wad);
     host_print!(g, ".");
-    init_sprite_lumps(&mut g.sim());
+    init_sprite_lumps(g);
     host_print!(g, ".");
     init_colormaps(&g.w_wad, &mut g.assets);
 }

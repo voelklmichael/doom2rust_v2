@@ -3,7 +3,6 @@ use crate::game::GameState;
 use crate::i_input::get_event;
 use crate::overlay::Overlay;
 use crate::prelude::*;
-use crate::sim::Sim;
 use crate::types::*;
 impl Bgra {
     pub fn b(&self) -> u32 {
@@ -100,14 +99,14 @@ pub fn finish_update(g: &mut GameState) {
     } else {
         0
     };
-    let tic = g.d_loop.gametic;
+    let tic = g.world.gametic;
     g.host.present(&crate::host::Frame {
         tic,
         pixels: &g.doomgeneric.dg_screen_buffer,
         state_hash,
     });
 }
-pub fn get_palette_index(g: &mut Sim, r: i32, gl: i32, b: i32) -> i32 {
+pub fn get_palette_index(g: &mut GameState, r: i32, gl: i32, b: i32) -> i32 {
     let mut color: Col = Col { r: 0, g: 0, b: 0 };
     host_println!(g, "I_GetPaletteIndex");
     let mut best: i32 = 0;

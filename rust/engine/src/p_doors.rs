@@ -3,6 +3,7 @@ use crate::p_floor::think_move_plane;
 use crate::p_setup::Level;
 use crate::p_spec::{find_lowest_ceiling_surrounding, find_sector_from_line_tag};
 use crate::p_tick::{Sched, SpecialKind, remove_special, special_kind};
+use crate::prelude::*;
 use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::sim::Sim;
 use crate::types::*;
@@ -317,10 +318,9 @@ fn turn_round(g: &mut Sim, r: SpecialRef, thing: MobjRef) {
         SpecialKind::Other => {}
     }
     if !closing {
-        host_eprintln!(
-            g,
-            "EV_VerticalDoor: Tried to close something that wasn't a door."
-        );
+        g.requests
+            .warnings
+            .push("EV_VerticalDoor: Tried to close something that wasn't a door.".to_string());
     }
 }
 

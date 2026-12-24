@@ -141,7 +141,7 @@ pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -
         }
         LineSpecial::S1_SECRET_EXIT => {
             change_switch_texture(g, line, false);
-            secret_exit_level(g.requests, g.doomstat, g.w_wad);
+            secret_exit_level(g.requests);
             return true;
         }
         LineSpecial::SR_LIGHTS_TO_255 => {
