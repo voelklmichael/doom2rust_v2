@@ -2,7 +2,7 @@
 use crate::game::GameState;
 use crate::p_setup::Level;
 use crate::p_tick::Thinkers;
-use crate::r_bsp::BspState;
+use crate::r_bsp::{BspState, SolidColumns};
 use crate::r_data::Assets;
 use crate::r_draw::Light;
 use crate::r_main::{ViewSize, ViewWindow, Viewpoint};
@@ -46,6 +46,7 @@ pub struct Renderer {
     pub pov: Viewpoint,
     /// The next row of the pattern of the fuzz. It goes on from column to column and frame to frame.
     pub fuzz: usize,
+    pub solid: SolidColumns,
     pub bsp: BspState,
     pub plane: PlaneState,
     pub things: SpriteState,
@@ -58,6 +59,7 @@ impl Renderer {
             sky_texture: 0,
             pov: Viewpoint::default(),
             fuzz: 0,
+            solid: SolidColumns::default(),
             bsp: BspState::new(),
             plane: PlaneState::new(),
             things: SpriteState::new(),
