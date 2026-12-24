@@ -16,7 +16,7 @@ use crate::hu_stuff::{hu_drawer, hu_erase};
 use crate::i_system::{at_exit, i_error, print_banner, print_divider, print_startup_banner};
 use crate::i_timer::{get_time, i_sleep};
 use crate::i_video::{finish_update, init_graphics, set_window_title};
-use crate::m_menu::{m_drawer, m_init, m_responder};
+use crate::m_menu::{draw_menu, menu_responder};
 use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::types::*;
@@ -37,7 +37,7 @@ pub fn process_events(g: &mut GameState) {
         return;
     }
     while let Some(ev) = pop_event(&mut g.d_event) {
-        if m_responder(g, &ev) {
+        if menu_responder(g, &ev) {
             continue;
         }
         g_responder(g, &ev);
@@ -72,7 +72,7 @@ pub fn d_display(g: &mut GameState) {
                 if wipe || g.renderer.draw.viewheight != 200 && g.d_main.fullscreen {
                     redrawsbar = true;
                 }
-                if g.d_main.inhelpscreensstate && !g.ui.menu.inhelpscreens {
+                if g.d_main.inhelpscreensstate && !g.ui.menu.help_drawn() {
                     redrawsbar = true;
                 }
                 {
@@ -113,7 +113,7 @@ pub fn d_display(g: &mut GameState) {
         && !g.ui.automap.automapactive
         && g.renderer.draw.scaledviewwidth != 320
     {
-        if g.ui.menu.menuactive || g.d_main.menuactivestate || !g.d_main.viewactivestate {
+        if g.ui.menu.is_open() || g.d_main.menuactivestate || !g.d_main.viewactivestate {
             g.d_main.borderdrawcount = 3;
         }
         if g.d_main.borderdrawcount != 0 {
@@ -124,9 +124,9 @@ pub fn d_display(g: &mut GameState) {
     if g.g_game.testcontrols {
         draw_mouse_speed_box(g, g.g_game.testcontrols_mousespeed);
     }
-    g.d_main.menuactivestate = g.ui.menu.menuactive;
+    g.d_main.menuactivestate = g.ui.menu.is_open();
     g.d_main.viewactivestate = g.g_game.viewactive;
-    g.d_main.inhelpscreensstate = g.ui.menu.inhelpscreens;
+    g.d_main.inhelpscreensstate = g.ui.menu.help_drawn();
     g.d_main.wipegamestate = g.g_game.gamestate;
     g.d_main.oldgamestate = g.d_main.wipegamestate;
     if g.g_game.paused {
@@ -142,7 +142,7 @@ pub fn d_display(g: &mut GameState) {
             g.w_wad.patch("M_PAUSE"),
         );
     }
-    m_drawer(g);
+    draw_menu(g);
     net_update(g);
     if !wipe {
         finish_update(g);
@@ -164,7 +164,7 @@ pub fn d_display(g: &mut GameState) {
         wipestart = nowtime;
         let done: bool =
             wipe_screen_wipe(&mut g.overlay(), WIPE_MELT, SCREENWIDTH, SCREENHEIGHT, tics);
-        m_drawer(g);
+        draw_menu(g);
         finish_update(g);
         if !(!done) {
             break;
@@ -565,14 +565,12 @@ fn start(g: &mut GameState) -> Result<(), DoomError> {
     connect_net_game(g);
     apply_start_options(g);
     host_println!(g, "M_Init: Init miscellaneous info.");
-    m_init(&mut g.ui.menu, &mut g.doomstat);
     host_print!(g, "R_Init: Init DOOM refresh daemon - ");
     r_init(g)?;
     host_print!(g, "\nP_Init: Init Playloop state.\n");
     p_init(g)?;
     host_println!(g, "S_Init: Setting up sound.");
-    g.cues.set_sfx_volume(g.ui.menu.sfx_volume * 8);
-    g.cues.set_music_volume(g.ui.menu.music_volume * 8);
+    g.ui.menu.cue_volumes(&mut g.cues);
     play_cues(g);
     host_println!(g, "D_CheckNetGame: Checking network game status.");
     check_net_game(g);

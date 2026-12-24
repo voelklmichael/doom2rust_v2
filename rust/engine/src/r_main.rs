@@ -254,8 +254,8 @@ pub fn r_init(g: &mut GameState) -> Result<(), DoomError> {
     g.renderer.plane.init_clip_arrays();
     set_view_size(
         &mut g.renderer.main,
-        g.ui.menu.screenblocks,
-        g.ui.menu.detail_level,
+        g.ui.menu.view_blocks(),
+        g.ui.menu.low_detail() as i32,
     );
     init_light_tables(&mut g.renderer.main);
     init_sky_map(&mut g.renderer.sky);
