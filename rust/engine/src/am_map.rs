@@ -701,7 +701,7 @@ pub fn draw_walls(g: &mut Overlay) {
             if !(g.world.level.lines[i].flags & LINE_NEVERSEE != 0 && g.ui.automap.cheating == 0) {
                 if g.world.level.lines[i].backsector.is_none() {
                     draw_mline(g, &l, WALLCOLORS + g.ui.automap.lightlev);
-                } else if g.world.level.lines[i].special == 39 {
+                } else if g.world.level.lines[i].special == LineSpecial::W1_TELEPORT {
                     draw_mline(g, &l, WALLCOLORS + WALLRANGE / 2);
                 } else if g.world.level.lines[i].flags & ML_SECRET != 0 {
                     if g.ui.automap.cheating != 0 {

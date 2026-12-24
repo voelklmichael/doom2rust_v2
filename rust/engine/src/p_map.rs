@@ -151,7 +151,7 @@ fn check_line(g: &mut Sim, clip: &mut Clip, ld: LineRef) -> bool {
     if open.lowfloor < clip.dropoffz {
         clip.dropoffz = open.lowfloor;
     }
-    if ld.get(&g.world.level).special != 0 {
+    if ld.get(&g.world.level).special != LineSpecial::NONE {
         clip.spechit[clip.numspechit as usize] = ld;
         clip.numspechit += 1;
         if clip.numspechit > MAXSPECIALCROSS_ORIGINAL {
@@ -359,7 +359,7 @@ pub fn try_move(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> Move {
                 ld,
             );
             let oldside: i32 = g.world.level.point_on_line_side(oldx, oldy, ld);
-            if side != oldside && ld.get(&g.world.level).special != 0 {
+            if side != oldside && ld.get(&g.world.level).special != LineSpecial::NONE {
                 cross_special_line(g, ld.0 as i32, oldside, thing);
             }
         }
@@ -691,7 +691,7 @@ impl Shot {
     fn traverse(&mut self, g: &mut Sim, in_0: Intercept) -> bool {
         if in_0.isaline {
             let li = in_0.d.line;
-            if li.get(&g.world.level).special != 0 {
+            if li.get(&g.world.level).special != LineSpecial::NONE {
                 shoot_special_line(g, self.shooter, li);
             }
             if li.get(&g.world.level).flags & ML_TWOSIDED != 0 && !self.blocked_by(g, li, in_0.frac)
@@ -802,7 +802,7 @@ pub fn line_attack(
     });
 }
 fn use_traverse(g: &mut Sim, usething: MobjRef, in_0: Intercept) -> bool {
-    if in_0.d.line.get(&g.world.level).special == 0 {
+    if in_0.d.line.get(&g.world.level).special == LineSpecial::NONE {
         let open = g
             .world
             .level

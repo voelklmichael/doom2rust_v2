@@ -29,7 +29,7 @@ pub fn think_fire_flicker(g: &mut Sim, flick: SpecialRef) {
     g.world.thinkers.flicker_mut(flick).count = 4;
 }
 pub fn spawn_fire_flicker(g: &mut Sim, sector: SectorRef) {
-    sector.get_mut(&mut g.world.level).special = 0;
+    sector.get_mut(&mut g.world.level).special = SectorSpecial::NONE;
     let flick: SpecialRef = add_special::<Fireflicker>(g);
     g.world.thinkers.flicker_mut(flick).sector = sector;
     g.world.thinkers.flicker_mut(flick).maxlight = sector.get(&g.world.level).lightlevel;
@@ -61,7 +61,7 @@ pub fn think_light_flash(g: &mut Sim, flash: SpecialRef) {
     };
 }
 pub fn spawn_light_flash(g: &mut Sim, sector: SectorRef) {
-    sector.get_mut(&mut g.world.level).special = 0;
+    sector.get_mut(&mut g.world.level).special = SectorSpecial::NONE;
     let flash: SpecialRef = add_special::<LightFlash>(g);
     g.world.thinkers.flash_mut(flash).sector = sector;
     g.world.thinkers.flash_mut(flash).maxlight = sector.get(&g.world.level).lightlevel;
@@ -104,7 +104,7 @@ pub fn spawn_strobe_flash(g: &mut Sim, sector: SectorRef, fast_or_slow: i32, in_
     if g.world.thinkers.strobe(flash).minlight == g.world.thinkers.strobe(flash).maxlight {
         g.world.thinkers.strobe_mut(flash).minlight = 0;
     }
-    sector.get_mut(&mut g.world.level).special = 0;
+    sector.get_mut(&mut g.world.level).special = SectorSpecial::NONE;
     if in_sync == 0 {
         g.world.thinkers.strobe_mut(flash).count = (p_random(g) & 7) + 1;
     } else {
@@ -218,7 +218,7 @@ pub fn spawn_glowing_light(g: &mut Sim, sector: SectorRef) {
         find_min_surrounding_light(g, sector, sector.get(&g.world.level).lightlevel);
     g.world.thinkers.glow_mut(gl).maxlight = sector.get(&g.world.level).lightlevel;
     g.world.thinkers.glow_mut(gl).direction = Direction::Down;
-    sector.get_mut(&mut g.world.level).special = 0;
+    sector.get_mut(&mut g.world.level).special = SectorSpecial::NONE;
 }
 
 pub const GLOWSPEED: i32 = 8;

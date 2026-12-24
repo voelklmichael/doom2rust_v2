@@ -245,7 +245,7 @@ pub fn player_think(g: &mut Sim, player: PlayerRef) {
         .sector
         .get(&g.world.level)
         .special
-        != 0
+        != SectorSpecial::NONE
     {
         player_in_special_sector(g, player);
     }

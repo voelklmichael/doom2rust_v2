@@ -18,6 +18,7 @@ use crate::p_tick::{
 use crate::prelude::*;
 use crate::sim::{AsSim, Sim};
 use crate::types::*;
+use crate::types::{LineSpecial, SectorSpecial};
 use serde::{Deserialize, Serialize};
 
 const MAGIC: [u8; 4] = *b"D2RS";
@@ -61,14 +62,14 @@ struct SavedSector {
     floorpic: usize,
     ceilingpic: usize,
     lightlevel: i32,
-    special: i32,
+    special: SectorSpecial,
     tag: i32,
 }
 
 #[derive(Serialize, Deserialize)]
 struct SavedLine {
     flags: i32,
-    special: i32,
+    special: LineSpecial,
     tag: i32,
     sides: [Option<SavedSide>; 2],
 }
