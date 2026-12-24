@@ -66,7 +66,7 @@ pub fn hu_drawer(g: &mut Overlay) {
     let (hud, font) = (&g.ui.hud, &g.ui.font);
     draw_s_text(&mut canvas, font, &hud.w_message, hud.message_on);
     draw_i_text(&mut canvas, font, &hud.w_chat, hud.chat_on);
-    if g.ui.automap.automapactive {
+    if g.ui.automap.is_active() {
         draw_text_line(&mut canvas, font, &hud.w_title, false);
     }
 }
