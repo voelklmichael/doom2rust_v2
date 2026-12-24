@@ -263,7 +263,7 @@ pub fn nightmare_respawn(g: &mut Sim, mobj: MobjRef) {
     } else {
         Fixed(ONFLOORZ)
     };
-    mo = spawn_mobj(g, x, y, z, g.world.thinkers[mobj].type_0);
+    mo = spawn_mobj(g, x, y, z, g.world.thinkers[mobj].kind);
     g.world.thinkers[mo].spawnpoint = g.world.thinkers[mobj].spawnpoint;
     g.world.thinkers[mo].angle = ANG45 * ((mthing.angle / 45) as u32);
     if mthing.options & MTF_AMBUSH != 0 {
@@ -321,10 +321,10 @@ pub fn mobj_thinker(g: &mut Sim, mobj: MobjRef) {
         nightmare_respawn(g, mobj);
     }
 }
-pub fn spawn_mobj(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, type_0: MobjKind) -> MobjRef {
+pub fn spawn_mobj(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, kind: MobjKind) -> MobjRef {
     let mobj: MobjRef = new_mobj(g);
-    let info = type_0.info();
-    g.world.thinkers[mobj].type_0 = type_0;
+    let info = kind.info();
+    g.world.thinkers[mobj].kind = kind;
     g.world.thinkers[mobj].x = x;
     g.world.thinkers[mobj].y = y;
     g.world.thinkers[mobj].radius = Fixed(info.radius.0);
@@ -362,8 +362,8 @@ pub fn spawn_mobj(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, type_0: MobjKind) -
 pub fn remove_mobj(g: &mut Sim, mobj: MobjRef) {
     if g.world.thinkers[mobj].flags.intersects(MobjFlags::SPECIAL)
         && !g.world.thinkers[mobj].flags.intersects(MobjFlags::DROPPED)
-        && g.world.thinkers[mobj].type_0 != MobjKind::Inv
-        && g.world.thinkers[mobj].type_0 != MobjKind::Ins
+        && g.world.thinkers[mobj].kind != MobjKind::Inv
+        && g.world.thinkers[mobj].kind != MobjKind::Ins
     {
         g.world.respawn.itemrespawnque[g.world.respawn.iquehead as usize] =
             g.world.thinkers[mobj].spawnpoint;
@@ -404,7 +404,7 @@ pub fn respawn_specials(g: &mut Sim) {
     );
     s_start_sound(g, SoundOrigin::Mobj(mo), Sfx::Itmbk);
     let kind =
-        MobjKind::from_doomednum(mthing.type_0).expect("P_RespawnSpecials: unknown thing type");
+        MobjKind::from_doomednum(mthing.kind).expect("P_RespawnSpecials: unknown thing type");
     let z: Fixed = if kind.info().flags.intersects(MobjFlags::SPAWNCEILING) {
         Fixed(ONCEILINGZ)
     } else {
@@ -416,10 +416,10 @@ pub fn respawn_specials(g: &mut Sim) {
     g.world.respawn.iquetail = (g.world.respawn.iquetail + 1) & (ITEMQUESIZE - 1);
 }
 pub fn spawn_player(g: &mut GameState, mthing: Mapthing) {
-    if mthing.type_0 == 0 {
+    if mthing.kind == 0 {
         return;
     }
-    let n = mthing.type_0 as usize - 1;
+    let n = mthing.kind as usize - 1;
     if !g.world.roster.playeringame[n] {
         return;
     }
@@ -431,9 +431,9 @@ pub fn spawn_player(g: &mut GameState, mthing: Mapthing) {
     let y: Fixed = Fixed::from_map(mthing.y);
     let z: Fixed = Fixed(ONFLOORZ);
     let mobj: MobjRef = spawn_mobj(&mut g.sim(), x, y, z, MobjKind::Player);
-    if mthing.type_0 > 1 {
+    if mthing.kind > 1 {
         g.world.thinkers[mobj].flags |=
-            MobjFlags::from_bits_retain((mthing.type_0 - 1) << MF_TRANSSHIFT);
+            MobjFlags::from_bits_retain((mthing.kind - 1) << MF_TRANSSHIFT);
     }
     g.world.thinkers[mobj].angle = ANG45 * ((mthing.angle / 45) as u32);
     g.world.thinkers[mobj].player = Some(p);
@@ -451,24 +451,24 @@ pub fn spawn_player(g: &mut GameState, mthing: Mapthing) {
     if g.rules.deathmatch != 0 {
         g.world.roster[p].cards.fill(true);
     }
-    if mthing.type_0 as usize == g.rules.consoleplayer + 1 {
+    if mthing.kind as usize == g.rules.consoleplayer + 1 {
         st_start(&mut g.overlay());
         hu_start(&mut g.overlay());
     }
 }
 pub fn spawn_map_thing(g: &mut GameState, mthing: Mapthing) {
-    if mthing.type_0 == 11 {
+    if mthing.kind == 11 {
         if g.world.level.deathmatch_n < 10 {
             g.world.level.deathmatchstarts[g.world.level.deathmatch_n] = mthing;
             g.world.level.deathmatch_n += 1;
         }
         return;
     }
-    if mthing.type_0 <= 0 {
+    if mthing.kind <= 0 {
         return;
     }
-    if mthing.type_0 <= 4 {
-        g.world.level.playerstarts[(mthing.type_0 - 1) as usize] = mthing;
+    if mthing.kind <= 4 {
+        g.world.level.playerstarts[(mthing.kind - 1) as usize] = mthing;
         if g.rules.deathmatch == 0 {
             spawn_player(g, mthing);
         }
@@ -487,12 +487,12 @@ pub fn spawn_map_thing(g: &mut GameState, mthing: Mapthing) {
     if mthing.options & bit == 0 {
         return;
     }
-    let Some(kind) = MobjKind::from_doomednum(mthing.type_0) else {
+    let Some(kind) = MobjKind::from_doomednum(mthing.kind) else {
         i_error(
             g,
             &::alloc::format!(
                 "P_SpawnMapThing: Unknown type {} at ({}, {})",
-                mthing.type_0,
+                mthing.kind,
                 mthing.x,
                 mthing.y
             ),
@@ -602,7 +602,7 @@ pub fn mobj_zero() -> Mobj {
         momy: Fixed(0),
         momz: Fixed(0),
         validcount: 0,
-        type_0: MobjKind::Player,
+        kind: MobjKind::Player,
         tics: 0,
         state: None,
         flags: MobjFlags::empty(),
@@ -618,7 +618,7 @@ pub fn mobj_zero() -> Mobj {
             x: 0,
             y: 0,
             angle: 0,
-            type_0: 0,
+            kind: 0,
             options: 0,
         },
         tracer: None,
@@ -640,13 +640,13 @@ pub fn subst_null_mobj(g: &mut Sim, mobj: Option<MobjRef>) -> MobjRef {
     dm.flags = MobjFlags::empty();
     d
 }
-pub fn spawn_missile(g: &mut Sim, source: MobjRef, dest: MobjRef, type_0: MobjKind) -> MobjRef {
+pub fn spawn_missile(g: &mut Sim, source: MobjRef, dest: MobjRef, kind: MobjKind) -> MobjRef {
     let th: MobjRef = spawn_mobj(
         g,
         g.world.thinkers[source].x,
         g.world.thinkers[source].y,
         g.world.thinkers[source].z + 4 * 8 * FRACUNIT,
-        type_0,
+        kind,
     );
     if let Some(sound) = g.world.thinkers[th].info().seesound {
         s_start_sound(g, SoundOrigin::Mobj(th), sound);
@@ -662,7 +662,7 @@ pub fn spawn_missile(g: &mut Sim, source: MobjRef, dest: MobjRef, type_0: MobjKi
         an = an.wrapping_add(Angle(((p_random(g) - p_random(g)) << 20) as u32));
     }
     g.world.thinkers[th].angle = an;
-    let speed = type_0.missile_speed(g.rules.fast_monsters);
+    let speed = kind.missile_speed(g.rules.fast_monsters);
     g.world.thinkers[th].momx = speed * an.cos();
     g.world.thinkers[th].momy = speed * an.sin();
     let mut dist: i32 = (aprox_distance(
@@ -678,7 +678,7 @@ pub fn spawn_missile(g: &mut Sim, source: MobjRef, dest: MobjRef, type_0: MobjKi
     check_missile_spawn(g, th);
     th
 }
-pub fn spawn_player_missile(g: &mut Sim, source: MobjRef, type_0: MobjKind) {
+pub fn spawn_player_missile(g: &mut Sim, source: MobjRef, kind: MobjKind) {
     let mut an: Angle = g.world.thinkers[source].angle;
     let mut aim: AimTarget = aim_line_attack(g, source, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
     if aim.target.is_none() {
@@ -697,7 +697,7 @@ pub fn spawn_player_missile(g: &mut Sim, source: MobjRef, type_0: MobjKind) {
     let x: Fixed = g.world.thinkers[source].x;
     let y: Fixed = g.world.thinkers[source].y;
     let z: Fixed = g.world.thinkers[source].z + 4 * 8 * FRACUNIT;
-    let th: MobjRef = spawn_mobj(g, x, y, z, type_0);
+    let th: MobjRef = spawn_mobj(g, x, y, z, kind);
     if let Some(sound) = g.world.thinkers[th].info().seesound {
         s_start_sound(g, SoundOrigin::Mobj(th), sound);
     }
@@ -722,7 +722,7 @@ impl Respawn {
                 x: 0,
                 y: 0,
                 angle: 0,
-                type_0: 0,
+                kind: 0,
                 options: 0,
             }; 128],
             itemrespawntime: [0; 128],

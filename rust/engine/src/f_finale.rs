@@ -181,12 +181,12 @@ fn cast_sound(state: StateId) -> Option<Sfx> {
 }
 /// The state a cast member walks in.
 fn cast_walk(castnum: usize) -> StateId {
-    let kind = CASTORDER[castnum].type_0;
+    let kind = CASTORDER[castnum].kind;
     kind.info().seestate.expect("all of the cast can walk")
 }
 /// The state a cast member attacks in, with its fists if it can and `melee` is set.
 fn cast_attack(castnum: usize, melee: bool) -> StateId {
-    let info = CASTORDER[castnum].type_0.info();
+    let info = CASTORDER[castnum].kind.info();
     let state = if melee {
         info.meleestate.or(info.missilestate)
     } else {
@@ -209,7 +209,7 @@ pub fn cast_ticker(g: &mut Overlay) {
         if CASTORDER[g.ui.finale.castnum].name.is_empty() {
             g.ui.finale.castnum = 0;
         }
-        if let Some(sound) = CASTORDER[g.ui.finale.castnum].type_0.info().seesound {
+        if let Some(sound) = CASTORDER[g.ui.finale.castnum].kind.info().seesound {
             g.cues.start(sound);
         }
         g.ui.finale.caststate = cast_walk(g.ui.finale.castnum);
@@ -253,14 +253,14 @@ pub fn cast_responder(g: &mut Overlay, ev: &Event) -> bool {
     }
     g.ui.finale.castdeath = true;
     g.ui.finale.caststate = CASTORDER[g.ui.finale.castnum]
-        .type_0
+        .kind
         .info()
         .deathstate
         .expect("all of the cast can die");
     g.ui.finale.casttics = g.ui.finale.caststate.tics(g.rules.fast_monsters);
     g.ui.finale.castframes = 0;
     g.ui.finale.castattacking = false;
-    if let Some(sound) = CASTORDER[g.ui.finale.castnum].type_0.info().deathsound {
+    if let Some(sound) = CASTORDER[g.ui.finale.castnum].kind.info().deathsound {
         g.cues.start(sound);
     }
     true
@@ -602,75 +602,75 @@ impl FinaleState {
 pub static CASTORDER: [Castinfo; 18] = [
     Castinfo {
         name: CC_ZOMBIE,
-        type_0: MobjKind::Possessed,
+        kind: MobjKind::Possessed,
     },
     Castinfo {
         name: CC_SHOTGUN,
-        type_0: MobjKind::Shotguy,
+        kind: MobjKind::Shotguy,
     },
     Castinfo {
         name: CC_HEAVY,
-        type_0: MobjKind::Chainguy,
+        kind: MobjKind::Chainguy,
     },
     Castinfo {
         name: CC_IMP,
-        type_0: MobjKind::Troop,
+        kind: MobjKind::Troop,
     },
     Castinfo {
         name: CC_DEMON,
-        type_0: MobjKind::Sergeant,
+        kind: MobjKind::Sergeant,
     },
     Castinfo {
         name: CC_LOST,
-        type_0: MobjKind::Skull,
+        kind: MobjKind::Skull,
     },
     Castinfo {
         name: CC_CACO,
-        type_0: MobjKind::Head,
+        kind: MobjKind::Head,
     },
     Castinfo {
         name: CC_HELL,
-        type_0: MobjKind::Knight,
+        kind: MobjKind::Knight,
     },
     Castinfo {
         name: CC_BARON,
-        type_0: MobjKind::Bruiser,
+        kind: MobjKind::Bruiser,
     },
     Castinfo {
         name: CC_ARACH,
-        type_0: MobjKind::Baby,
+        kind: MobjKind::Baby,
     },
     Castinfo {
         name: CC_PAIN,
-        type_0: MobjKind::Pain,
+        kind: MobjKind::Pain,
     },
     Castinfo {
         name: CC_REVEN,
-        type_0: MobjKind::Undead,
+        kind: MobjKind::Undead,
     },
     Castinfo {
         name: CC_MANCU,
-        type_0: MobjKind::Fatso,
+        kind: MobjKind::Fatso,
     },
     Castinfo {
         name: CC_ARCH,
-        type_0: MobjKind::Vile,
+        kind: MobjKind::Vile,
     },
     Castinfo {
         name: CC_SPIDER,
-        type_0: MobjKind::Spider,
+        kind: MobjKind::Spider,
     },
     Castinfo {
         name: CC_CYBER,
-        type_0: MobjKind::Cyborg,
+        kind: MobjKind::Cyborg,
     },
     Castinfo {
         name: CC_HERO,
-        type_0: MobjKind::Player,
+        kind: MobjKind::Player,
     },
     Castinfo {
         name: "",
-        type_0: MobjKind::Player,
+        kind: MobjKind::Player,
     },
 ];
 
@@ -692,7 +692,7 @@ pub struct Textscreen {
 #[derive(Copy, Clone)]
 pub struct Castinfo {
     pub name: &'static str,
-    pub type_0: MobjKind,
+    pub kind: MobjKind,
 }
 pub const E1TEXT: &str = "Once you beat the big badasses and\nclean out the moon base you're supposed\nto win, aren't you? Aren't you? Where's\nyour fat reward and ticket home? What\nthe hell is this? It's not supposed to\nend this way!\n\nIt stinks like rotten meat, but looks\nlike the lost Deimos base.  Looks like\nyou're stuck on The Shores of Hell.\nThe only way out is through.\n\nTo continue the DOOM experience, play\nThe Shores of Hell and its amazing\nsequel, Inferno!\n";
 pub const E2TEXT: &str = "You've done it! The hideous cyber-\ndemon lord that ruled the lost Deimos\nmoon base has been slain and you\nare triumphant! But ... where are\nyou? You clamber to the edge of the\nmoon and look down to see the awful\ntruth.\n\nDeimos floats above Hell itself!\nYou've never heard of anyone escaping\nfrom Hell, but you'll make the bastards\nsorry they ever heard of you! Quickly,\nyou rappel down to  the surface of\nHell.\n\nNow, it's on to the final chapter of\nDOOM! -- Inferno.";

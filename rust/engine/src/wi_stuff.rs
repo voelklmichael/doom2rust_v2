@@ -11,7 +11,7 @@ use crate::types::{GameMode, BT_ATTACK, BT_USE, MAXPLAYERS, SCREENHEIGHT, SCREEN
 use crate::v_video::v_draw_patch;
 #[derive(Copy, Clone)]
 pub struct Anim {
-    pub type_0: Animenum,
+    pub kind: Animenum,
     pub period: i32,
     pub nanims: i32,
     pub loc: Point,
@@ -23,7 +23,7 @@ pub struct Anim {
 }
 const EPSD0ANIMINFO: [Anim; 10] = [
     Anim {
-        type_0: Animenum::Always,
+        kind: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 224, y: 104 },
@@ -34,7 +34,7 @@ const EPSD0ANIMINFO: [Anim; 10] = [
         ctr: 0,
     },
     Anim {
-        type_0: Animenum::Always,
+        kind: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 184, y: 160 },
@@ -45,7 +45,7 @@ const EPSD0ANIMINFO: [Anim; 10] = [
         ctr: 0,
     },
     Anim {
-        type_0: Animenum::Always,
+        kind: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 112, y: 136 },
@@ -56,7 +56,7 @@ const EPSD0ANIMINFO: [Anim; 10] = [
         ctr: 0,
     },
     Anim {
-        type_0: Animenum::Always,
+        kind: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 72, y: 112 },
@@ -67,7 +67,7 @@ const EPSD0ANIMINFO: [Anim; 10] = [
         ctr: 0,
     },
     Anim {
-        type_0: Animenum::Always,
+        kind: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 88, y: 96 },
@@ -78,7 +78,7 @@ const EPSD0ANIMINFO: [Anim; 10] = [
         ctr: 0,
     },
     Anim {
-        type_0: Animenum::Always,
+        kind: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 64, y: 48 },
@@ -89,7 +89,7 @@ const EPSD0ANIMINFO: [Anim; 10] = [
         ctr: 0,
     },
     Anim {
-        type_0: Animenum::Always,
+        kind: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 192, y: 40 },
@@ -100,7 +100,7 @@ const EPSD0ANIMINFO: [Anim; 10] = [
         ctr: 0,
     },
     Anim {
-        type_0: Animenum::Always,
+        kind: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 136, y: 16 },
@@ -111,7 +111,7 @@ const EPSD0ANIMINFO: [Anim; 10] = [
         ctr: 0,
     },
     Anim {
-        type_0: Animenum::Always,
+        kind: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 80, y: 16 },
@@ -122,7 +122,7 @@ const EPSD0ANIMINFO: [Anim; 10] = [
         ctr: 0,
     },
     Anim {
-        type_0: Animenum::Always,
+        kind: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 64, y: 24 },
@@ -135,7 +135,7 @@ const EPSD0ANIMINFO: [Anim; 10] = [
 ];
 const EPSD1ANIMINFO: [Anim; 9] = [
     Anim {
-        type_0: Animenum::Level,
+        kind: Animenum::Level,
         period: 35 / 3,
         nanims: 1,
         loc: Point { x: 128, y: 136 },
@@ -146,7 +146,7 @@ const EPSD1ANIMINFO: [Anim; 9] = [
         ctr: 0,
     },
     Anim {
-        type_0: Animenum::Level,
+        kind: Animenum::Level,
         period: 35 / 3,
         nanims: 1,
         loc: Point { x: 128, y: 136 },
@@ -157,7 +157,7 @@ const EPSD1ANIMINFO: [Anim; 9] = [
         ctr: 0,
     },
     Anim {
-        type_0: Animenum::Level,
+        kind: Animenum::Level,
         period: 35 / 3,
         nanims: 1,
         loc: Point { x: 128, y: 136 },
@@ -168,7 +168,7 @@ const EPSD1ANIMINFO: [Anim; 9] = [
         ctr: 0,
     },
     Anim {
-        type_0: Animenum::Level,
+        kind: Animenum::Level,
         period: 35 / 3,
         nanims: 1,
         loc: Point { x: 128, y: 136 },
@@ -179,7 +179,7 @@ const EPSD1ANIMINFO: [Anim; 9] = [
         ctr: 0,
     },
     Anim {
-        type_0: Animenum::Level,
+        kind: Animenum::Level,
         period: 35 / 3,
         nanims: 1,
         loc: Point { x: 128, y: 136 },
@@ -190,7 +190,7 @@ const EPSD1ANIMINFO: [Anim; 9] = [
         ctr: 0,
     },
     Anim {
-        type_0: Animenum::Level,
+        kind: Animenum::Level,
         period: 35 / 3,
         nanims: 1,
         loc: Point { x: 128, y: 136 },
@@ -201,7 +201,7 @@ const EPSD1ANIMINFO: [Anim; 9] = [
         ctr: 0,
     },
     Anim {
-        type_0: Animenum::Level,
+        kind: Animenum::Level,
         period: 35 / 3,
         nanims: 1,
         loc: Point { x: 128, y: 136 },
@@ -212,7 +212,7 @@ const EPSD1ANIMINFO: [Anim; 9] = [
         ctr: 0,
     },
     Anim {
-        type_0: Animenum::Level,
+        kind: Animenum::Level,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 192, y: 144 },
@@ -223,7 +223,7 @@ const EPSD1ANIMINFO: [Anim; 9] = [
         ctr: 0,
     },
     Anim {
-        type_0: Animenum::Level,
+        kind: Animenum::Level,
         period: 35 / 3,
         nanims: 1,
         loc: Point { x: 128, y: 136 },
@@ -236,7 +236,7 @@ const EPSD1ANIMINFO: [Anim; 9] = [
 ];
 const EPSD2ANIMINFO: [Anim; 6] = [
     Anim {
-        type_0: Animenum::Always,
+        kind: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 104, y: 168 },
@@ -247,7 +247,7 @@ const EPSD2ANIMINFO: [Anim; 6] = [
         ctr: 0,
     },
     Anim {
-        type_0: Animenum::Always,
+        kind: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 40, y: 136 },
@@ -258,7 +258,7 @@ const EPSD2ANIMINFO: [Anim; 6] = [
         ctr: 0,
     },
     Anim {
-        type_0: Animenum::Always,
+        kind: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 160, y: 96 },
@@ -269,7 +269,7 @@ const EPSD2ANIMINFO: [Anim; 6] = [
         ctr: 0,
     },
     Anim {
-        type_0: Animenum::Always,
+        kind: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 104, y: 80 },
@@ -280,7 +280,7 @@ const EPSD2ANIMINFO: [Anim; 6] = [
         ctr: 0,
     },
     Anim {
-        type_0: Animenum::Always,
+        kind: Animenum::Always,
         period: 35 / 3,
         nanims: 3,
         loc: Point { x: 120, y: 32 },
@@ -291,7 +291,7 @@ const EPSD2ANIMINFO: [Anim; 6] = [
         ctr: 0,
     },
     Anim {
-        type_0: Animenum::Always,
+        kind: Animenum::Always,
         period: 35 / 4,
         nanims: 3,
         loc: Point { x: 40, y: 0 },
@@ -395,11 +395,11 @@ pub fn init_animated_back(g: &mut Overlay) {
     for i in 0..g.ui.intermission.numanims[g.world.roster.wminfo.epsd] {
         let mut a: Anim = g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize];
         a.ctr = -1;
-        if a.type_0 == Animenum::Always {
+        if a.kind == Animenum::Always {
             a.nexttic = g.ui.intermission.bcnt + 1 + g.m_random.random_2() % a.period;
-        } else if a.type_0 == Animenum::Random {
+        } else if a.kind == Animenum::Random {
             a.nexttic = g.ui.intermission.bcnt + 1 + a.data2 + g.m_random.random_2() % a.data1;
-        } else if a.type_0 == Animenum::Level {
+        } else if a.kind == Animenum::Level {
             a.nexttic = g.ui.intermission.bcnt + 1;
         }
         g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize] = a;
@@ -415,7 +415,7 @@ pub fn update_animated_back(g: &mut Overlay) {
     for i in 0..g.ui.intermission.numanims[g.world.roster.wminfo.epsd] {
         let mut a: Anim = g.ui.intermission.anims[g.world.roster.wminfo.epsd][i as usize];
         if g.ui.intermission.bcnt == a.nexttic {
-            match a.type_0 {
+            match a.kind {
                 Animenum::Always => {
                     a.ctr += 1;
                     if a.ctr >= a.nanims {

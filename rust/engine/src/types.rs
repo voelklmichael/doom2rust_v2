@@ -109,7 +109,7 @@ pub struct Mapthing {
     pub x: i16,
     pub y: i16,
     pub angle: i32,
-    pub type_0: i32,
+    pub kind: i32,
     pub options: i32,
 }
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
@@ -141,7 +141,7 @@ pub struct Mobj {
     pub momy: Fixed,
     pub momz: Fixed,
     pub validcount: i32,
-    pub type_0: MobjKind,
+    pub kind: MobjKind,
     pub tics: i32,
     /// None once the mobj is removed.
     pub state: Option<StateId>,
@@ -205,7 +205,7 @@ pub struct Player {
 }
 impl Mobj {
     pub fn info(&self) -> &'static MobjInfo {
-        self.type_0.info()
+        self.kind.info()
     }
 }
 impl Player {
@@ -880,7 +880,7 @@ pub enum Plane {
 }
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct Ceiling {
-    pub type_0: CeilingKind,
+    pub kind: CeilingKind,
     pub sector: SectorRef,
     pub bottomheight: Fixed,
     pub topheight: Fixed,
@@ -943,7 +943,7 @@ pub struct Plat {
     pub oldstatus: PlatKind,
     pub crush: bool,
     pub tag: i32,
-    pub type_0: PlatAction,
+    pub kind: PlatAction,
 }
 #[derive(
     Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
@@ -962,7 +962,7 @@ pub enum DoorKind {
 impl DoorKind {}
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct Door {
-    pub type_0: DoorKind,
+    pub kind: DoorKind,
     pub sector: SectorRef,
     pub topheight: Fixed,
     pub speed: Fixed,
@@ -1003,7 +1003,7 @@ pub enum Stair {
 impl Stair {}
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct FloorMover {
-    pub type_0: FloorKind,
+    pub kind: FloorKind,
     pub crush: bool,
     pub sector: SectorRef,
     pub direction: Direction,

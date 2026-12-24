@@ -733,7 +733,7 @@ pub fn death_match_spawn_player(g: &mut GameState, playernum: usize) {
         let i = p_random(&mut g.sim()) as usize % selections;
         let start = g.world.level.deathmatchstarts[i];
         if check_spot(g, playernum, start) {
-            g.world.level.deathmatchstarts[i].type_0 = (playernum + 1) as i32;
+            g.world.level.deathmatchstarts[i].kind = (playernum + 1) as i32;
             spawn_player(g, g.world.level.deathmatchstarts[i]);
             return;
         }
@@ -755,9 +755,9 @@ pub fn do_reborn(g: &mut GameState, playernum: usize) {
         }
         for i in 0..MAXPLAYERS {
             if check_spot(g, playernum, g.world.level.playerstarts[i]) {
-                g.world.level.playerstarts[i].type_0 = (playernum + 1) as i32;
+                g.world.level.playerstarts[i].kind = (playernum + 1) as i32;
                 spawn_player(g, g.world.level.playerstarts[i]);
-                g.world.level.playerstarts[i].type_0 = (i + 1) as i32;
+                g.world.level.playerstarts[i].kind = (i + 1) as i32;
                 return;
             }
         }

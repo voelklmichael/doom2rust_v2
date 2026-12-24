@@ -21,7 +21,7 @@ pub fn think_move_ceiling(g: &mut Sim, ceiling: SpecialRef) {
                 g.world.thinkers.ceiling(ceiling).direction,
             );
             if g.world.thinkers.leveltime & 7 == 0 {
-                match g.world.thinkers.ceiling(ceiling).type_0 {
+                match g.world.thinkers.ceiling(ceiling).kind {
                     CeilingKind::SilentCrushAndRaise => {}
                     _ => {
                         s_start_sound(
@@ -33,7 +33,7 @@ pub fn think_move_ceiling(g: &mut Sim, ceiling: SpecialRef) {
                 }
             }
             if res == ResultKind::Pastdest {
-                match g.world.thinkers.ceiling(ceiling).type_0 {
+                match g.world.thinkers.ceiling(ceiling).kind {
                     CeilingKind::RaiseToHighest => remove_active_ceiling(g, ceiling),
                     CeilingKind::SilentCrushAndRaise => {
                         s_start_sound(
@@ -61,7 +61,7 @@ pub fn think_move_ceiling(g: &mut Sim, ceiling: SpecialRef) {
                 g.world.thinkers.ceiling(ceiling).direction,
             );
             if g.world.thinkers.leveltime & 7 == 0 {
-                match g.world.thinkers.ceiling(ceiling).type_0 {
+                match g.world.thinkers.ceiling(ceiling).kind {
                     CeilingKind::SilentCrushAndRaise => {}
                     _ => {
                         s_start_sound(
@@ -73,7 +73,7 @@ pub fn think_move_ceiling(g: &mut Sim, ceiling: SpecialRef) {
                 }
             }
             if res == ResultKind::Pastdest {
-                let kind = g.world.thinkers.ceiling(ceiling).type_0;
+                let kind = g.world.thinkers.ceiling(ceiling).kind;
                 if kind == CeilingKind::SilentCrushAndRaise {
                     s_start_sound(
                         g,
@@ -97,7 +97,7 @@ pub fn think_move_ceiling(g: &mut Sim, ceiling: SpecialRef) {
                     _ => {}
                 }
             } else if res == ResultKind::Crushed {
-                match g.world.thinkers.ceiling(ceiling).type_0 {
+                match g.world.thinkers.ceiling(ceiling).kind {
                     CeilingKind::SilentCrushAndRaise
                     | CeilingKind::CrushAndRaise
                     | CeilingKind::LowerAndCrush => {
@@ -110,11 +110,11 @@ pub fn think_move_ceiling(g: &mut Sim, ceiling: SpecialRef) {
         _ => {}
     };
 }
-pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> bool {
+pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, kind: CeilingKind) -> bool {
     let mut secnum: Option<SectorRef> = None;
     let mut rtn = false;
     if matches!(
-        type_0,
+        kind,
         CeilingKind::CrushAndRaise
             | CeilingKind::FastCrushAndRaise
             | CeilingKind::SilentCrushAndRaise
@@ -136,7 +136,7 @@ pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> bool {
         g.world.thinkers.ceiling_mut(ceiling).sector = sec;
         g.world.thinkers.ceiling_mut(ceiling).crush = false;
 
-        match type_0 {
+        match kind {
             CeilingKind::FastCrushAndRaise => {
                 g.world.thinkers.ceiling_mut(ceiling).crush = true;
                 g.world.thinkers.ceiling_mut(ceiling).topheight = g.world.level[sec].ceilingheight;
@@ -150,7 +150,7 @@ pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> bool {
             | CeilingKind::LowerAndCrush
             | CeilingKind::LowerToFloor => {
                 if matches!(
-                    type_0,
+                    kind,
                     CeilingKind::SilentCrushAndRaise | CeilingKind::CrushAndRaise
                 ) {
                     g.world.thinkers.ceiling_mut(ceiling).crush = true;
@@ -158,7 +158,7 @@ pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> bool {
                         g.world.level[sec].ceilingheight;
                 }
                 g.world.thinkers.ceiling_mut(ceiling).bottomheight = g.world.level[sec].floorheight;
-                if type_0 != CeilingKind::LowerToFloor {
+                if kind != CeilingKind::LowerToFloor {
                     g.world.thinkers.ceiling_mut(ceiling).bottomheight += 8 * FRACUNIT;
                 }
                 g.world.thinkers.ceiling_mut(ceiling).direction = Direction::Down;
@@ -173,7 +173,7 @@ pub fn ev_do_ceiling(g: &mut Sim, line: LineRef, type_0: CeilingKind) -> bool {
         };
 
         g.world.thinkers.ceiling_mut(ceiling).tag = g.world.level[sec].tag;
-        g.world.thinkers.ceiling_mut(ceiling).type_0 = type_0;
+        g.world.thinkers.ceiling_mut(ceiling).kind = kind;
         add_active_ceiling(&mut g.world.ceilings, ceiling);
     }
     rtn

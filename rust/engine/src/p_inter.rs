@@ -402,7 +402,7 @@ pub fn kill_mobj(g: &mut Sim, source: Option<MobjRef>, target: MobjRef) {
     g.world.thinkers[target]
         .flags
         .remove(MobjFlags::SHOOTABLE | MobjFlags::FLOAT | MobjFlags::SKULLFLY);
-    if g.world.thinkers[target].type_0 != MobjKind::Skull {
+    if g.world.thinkers[target].kind != MobjKind::Skull {
         g.world.thinkers[target].flags.remove(MobjFlags::NOGRAVITY);
     }
     g.world.thinkers[target].flags |= MobjFlags::CORPSE | MobjFlags::DROPOFF;
@@ -448,7 +448,7 @@ pub fn kill_mobj(g: &mut Sim, source: Option<MobjRef>, target: MobjRef) {
     if g.doomstat.gameversion == GameVersion::Chex {
         return;
     }
-    let item: MobjKind = match g.world.thinkers[target].type_0 {
+    let item: MobjKind = match g.world.thinkers[target].kind {
         MobjKind::Wolfss | MobjKind::Possessed => MobjKind::Clip,
         MobjKind::Shotguy => MobjKind::Shotgun,
         MobjKind::Chainguy => MobjKind::Chaingun,
@@ -570,10 +570,10 @@ pub fn damage_mobj(
         set_mobj_state(g, target, g.world.thinkers[target].info().painstate);
     }
     g.world.thinkers[target].reactiontime = 0;
-    let turns = g.world.thinkers[target].threshold == 0
-        || g.world.thinkers[target].type_0 == MobjKind::Vile;
+    let turns =
+        g.world.thinkers[target].threshold == 0 || g.world.thinkers[target].kind == MobjKind::Vile;
     let foe = source.filter(|&source| {
-        turns && source != target && g.world.thinkers[source].type_0 != MobjKind::Vile
+        turns && source != target && g.world.thinkers[source].kind != MobjKind::Vile
     });
     if foe.is_some() {
         g.world.thinkers[target].target = foe;

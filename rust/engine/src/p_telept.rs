@@ -16,7 +16,7 @@ pub fn ev_teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> boo
     while i < g.world.level.numsectors {
         if g.world.level.sectors[i].tag == tag {
             let exit = g.world.thinkers.live_mobjs().find(|(_, mobj)| {
-                mobj.type_0 == MobjKind::Teleportman && g.world.level[mobj.subsector].sector.0 == i
+                mobj.kind == MobjKind::Teleportman && g.world.level[mobj.subsector].sector.0 == i
             });
             if let Some((m, _)) = exit {
                 let oldx: Fixed = g.world.thinkers[thing].x;

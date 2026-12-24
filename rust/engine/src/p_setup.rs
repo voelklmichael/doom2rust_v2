@@ -166,13 +166,13 @@ pub fn load_things(g: &mut GameState, lump: usize) {
             x: rd16(&d, o),
             y: rd16(&d, o + 2),
             angle: rd16i(&d, o + 4),
-            type_0: rd16i(&d, o + 6),
+            kind: rd16i(&d, o + 6),
             options: rd16i(&d, o + 8),
         };
         // Doom 1 (non-commercial): Doom 2 only monsters are not spawned, and loading stops there.
         if g.doomstat.gamemode != GameMode::Commercial
             && matches!(
-                spawnthing.type_0,
+                spawnthing.kind,
                 64 | 88 | 89 | 69 | 67 | 71 | 65 | 66 | 68 | 84
             )
         {
@@ -465,7 +465,7 @@ impl Level {
                 x: 0,
                 y: 0,
                 angle: 0,
-                type_0: 0,
+                kind: 0,
                 options: 0,
             }; 4],
             numvertexes: 0,
@@ -490,7 +490,7 @@ impl Level {
                 x: 0,
                 y: 0,
                 angle: 0,
-                type_0: 0,
+                kind: 0,
                 options: 0,
             }; 10],
             deathmatch_n: 0,
