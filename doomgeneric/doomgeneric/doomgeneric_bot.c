@@ -1860,6 +1860,15 @@ fast_goal:
         static int exact0; int exact = P_PointOnLineSide(mo->x, mo->y, l);
         if (!walking) { walking = 1; walk_s0 = side >= 0 ? 1 : -1; exact0 = exact; }
         if (walk_s0 * side < -10 || (exact != exact0 && plan_rush_next())) { forced_line = -1; line_tried[goal_idx] = 1; walking = 0; goal_kind = G_NONE; next_plan = 0; wait_until = tic + 2; return; }
+        if (fast_mode()) {      // a shut door right in front of the line (E3M5: line 663): open it like on any other way
+            int shut = 0;
+            for (int d = 16; d <= 40; d += 8) {
+                int qx = (int)(px - walk_s0 * nx * d), qy = (int)(py - walk_s0 * ny * d), c = cell_of(qx, qy); if (c < 0 || !(doorc[c] & 1)) continue;
+                sector_t *sc = sector_at(qx, qy); if (FI(sc->ceilingheight - sc->floorheight) < 56) shut = 1;
+            }
+            if (shut && tic - last_use_tic > 40) { if (use_ok()) emit(tic, 1, KEY_USE); last_use_tic = tic; }
+            else if (tic - last_use_tic >= 2) emit(tic, 0, KEY_USE);
+        }
         steer(tic, mx - walk_s0 * nx * 30, my - walk_s0 * ny * 30, 0, 1);
         return;
     }
@@ -2074,6 +2083,8 @@ static void log_events(long tic)
     { static int low = 999; if (leveltime <= 1) low = 999; if (p->health < low && p->health > 0 && getenv("DG_BOT_EVHP")) { low = p->health; fprintf(f, "%ld low %d\n", tic, low); } }      // lowest health of the level so far
     if (p->killcount != lk) { lk = p->killcount; fprintf(f, "%ld kill %d at %d %d\n", tic, lk, px, py); }
     { static int lc; int c = 0; for (int i = 0; i < NUMCARDS; i++) c += p->cards[i]; if (c != lc) { lc = c; fprintf(f, "%ld card %d at %d %d\n", tic, c, px, py); } }
+    { static int ws = -2, wc; if (ws == -2) ws = getenv("DG_BOT_WATCH") ? atoi(getenv("DG_BOT_WATCH")) : -1;      // DG_BOT_WATCH=SECTOR: every change of its ceiling, for doors that do not open
+      if (ws >= 0 && ws < numsectors && (FI(sectors[ws].ceilingheight) != wc || held[KEY_USE])) { wc = FI(sectors[ws].ceilingheight); vldoor_t *d = sectors[ws].specialdata; fprintf(f, "%ld watch %d ceil=%d dir=%d use=%d at %d %d ang=%d\n", tic, ws, wc, d ? d->direction : 9, held[KEY_USE], px, py, (int)(p->mo->angle / 11930465.0)); } }
     if (tic % 35 == 0) fprintf(f, "%ld pos %d %d %d %d\n", tic, px, py, p->health, p->armorpoints);
     if (p->itemcount != li) { li = p->itemcount; fprintf(f, "%ld item %d at %d %d\n", tic, li, px, py); }
     for (int i = 0; i < numsectors && i < 4096; i++) {
