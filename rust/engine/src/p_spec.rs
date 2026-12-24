@@ -499,27 +499,24 @@ pub fn cross_special_line(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) 
     }
 }
 pub fn shoot_special_line(g: &mut Sim, thing: MobjRef, line: LineRef) {
-    if g.world.thinkers.mobj(thing).player.is_none() {
-        let mut ok: i32 = 0;
-        if line.get(&g.world.level).special == LineSpecial::GR_DOOR_OPEN {
-            ok = 1;
-        }
-        if ok == 0 {
-            return;
-        }
+    // monsters can only shoot doors open
+    if g.world.thinkers.mobj(thing).player.is_none()
+        && line.get(&g.world.level).special != LineSpecial::GR_DOOR_OPEN
+    {
+        return;
     }
     match line.get(&g.world.level).special {
         LineSpecial::G1_FLOOR_RAISE => {
             ev_do_floor(g, line, FloorKind::RaiseFloor);
-            change_switch_texture(g, line, 0);
+            change_switch_texture(g, line, false);
         }
         LineSpecial::GR_DOOR_OPEN => {
             ev_do_door(g, line, DoorKind::Open);
-            change_switch_texture(g, line, 1);
+            change_switch_texture(g, line, true);
         }
         LineSpecial::G1_PLAT_RAISE_TO_NEAREST_AND_CHANGE => {
             ev_do_plat(g, line, PlatAction::RaiseToNearestAndChange, 0);
-            change_switch_texture(g, line, 0);
+            change_switch_texture(g, line, false);
         }
         _ => {}
     };

@@ -261,9 +261,8 @@ pub fn z_movement(g: &mut Sim, mo: MobjRef) {
         }
     }
     if g.world.thinkers.mobj(mo).z <= g.world.thinkers.mobj(mo).floorz {
-        let correct_lost_soul_bounce: i32 =
-            (g.doomstat.gameversion >= GameVersion::Ultimate) as i32;
-        if correct_lost_soul_bounce != 0
+        let correct_lost_soul_bounce = g.doomstat.gameversion >= GameVersion::Ultimate;
+        if correct_lost_soul_bounce
             && g.world
                 .thinkers
                 .mobj(mo)
@@ -284,7 +283,7 @@ pub fn z_movement(g: &mut Sim, mo: MobjRef) {
             g.world.thinkers.mobj_mut(mo).momz = Fixed(0);
         }
         g.world.thinkers.mobj_mut(mo).z = g.world.thinkers.mobj(mo).floorz;
-        if correct_lost_soul_bounce == 0
+        if !correct_lost_soul_bounce
             && g.world
                 .thinkers
                 .mobj(mo)
@@ -415,7 +414,7 @@ pub fn mobj_thinker(g: &mut Sim, mobj: MobjRef) {
             .intersects(MobjFlags::SKULLFLY)
     {
         xy_movement(g, mobj);
-        if g.world.thinkers.mobj(mobj).thinker.removed != 0 {
+        if g.world.thinkers.mobj(mobj).thinker.removed {
             return;
         }
     }
@@ -423,7 +422,7 @@ pub fn mobj_thinker(g: &mut Sim, mobj: MobjRef) {
         || g.world.thinkers.mobj(mobj).momz != Fixed(0)
     {
         z_movement(g, mobj);
-        if g.world.thinkers.mobj(mobj).thinker.removed != 0 {
+        if g.world.thinkers.mobj(mobj).thinker.removed {
             return;
         }
     }
@@ -530,7 +529,7 @@ pub fn remove_mobj(g: &mut Sim, mobj: MobjRef) {
     }
     unset_thing_position(g, mobj);
     s_stop_sound(g, SoundOrigin::Mobj(mobj));
-    g.world.thinkers.mobj_mut(mobj).thinker.removed = 1;
+    g.world.thinkers.mobj_mut(mobj).thinker.removed = true;
 }
 pub fn respawn_specials(g: &mut Sim) {
     if g.rules.deathmatch != 2 {
@@ -763,7 +762,10 @@ pub fn check_missile_spawn(g: &mut Sim, th: MobjRef) {
 /// All-zero mobj (what a freshly allocated zone block was).
 pub fn mobj_zero() -> Mobj {
     Mobj {
-        thinker: ThinkerHeader { removed: 0, id: 0 },
+        thinker: ThinkerHeader {
+            removed: false,
+            id: 0,
+        },
         x: Fixed(0),
         y: Fixed(0),
         z: Fixed(0),

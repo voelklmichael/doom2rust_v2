@@ -110,7 +110,7 @@ pub fn hu_ticker(g: &mut Overlay) {
         g.ui.hud.message_on = false;
         g.ui.hud.message_nottobefuckedwith = false;
     }
-    if (g.ui.menu.show_messages != 0 || g.ui.hud.message_dontfuckwithme)
+    if (g.ui.menu.show_messages || g.ui.hud.message_dontfuckwithme)
         && (g.world.roster.players[g.ui.hud.plr].message.is_some()
             && !g.ui.hud.message_nottobefuckedwith
             || g.world.roster.players[g.ui.hud.plr].message.is_some()

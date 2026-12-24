@@ -36,8 +36,8 @@ fn load_game_settings(g: &mut GameState, settings: &mut NetGamesettings) {
     g.d_main.startmap = settings.map;
     g.d_main.startskill = Skill::from_i32(settings.skill);
     g.d_main.startloadgame = settings.loadgame;
-    g.demo.lowres_turn = (settings.lowres_turn) != 0;
-    g.d_main.nomonsters = (settings.nomonsters) != 0;
+    g.demo.lowres_turn = settings.lowres_turn;
+    g.d_main.nomonsters = settings.nomonsters;
     g.d_main.fastparm = settings.fast_monsters;
     g.d_main.respawnparm = settings.respawn_monsters;
     g.rules.timelimit = settings.timelimit;
@@ -56,18 +56,18 @@ fn save_game_settings(g: &mut GameState, settings: &mut NetGamesettings) {
     settings.skill = g.d_main.startskill as i32;
     settings.loadgame = g.d_main.startloadgame;
     settings.gameversion = g.doomstat.gameversion as i32;
-    settings.nomonsters = g.d_main.nomonsters as i32;
+    settings.nomonsters = g.d_main.nomonsters;
     settings.fast_monsters = g.d_main.fastparm;
     settings.respawn_monsters = g.d_main.respawnparm;
     settings.timelimit = g.rules.timelimit;
-    settings.lowres_turn = (g.config.record.is_some() && !g.config.longtics) as i32;
+    settings.lowres_turn = g.config.record.is_some() && !g.config.longtics;
 }
 fn init_connect_data(g: &mut GameState, connect_data: &mut NetConnectData) {
     connect_data.max_players = MAXPLAYERS as i32;
     connect_data.drone = false;
     connect_data.gamemode = g.doomstat.gamemode as i32;
     connect_data.gamemission = g.doomstat.gamemission as i32;
-    connect_data.lowres_turn = (g.config.record.is_some() && !g.config.longtics) as i32;
+    connect_data.lowres_turn = g.config.record.is_some() && !g.config.longtics;
     connect_data.wad_sha1sum = checksum_2(&g.w_wad);
     connect_data.is_freedoom = g.w_wad.check_num_for_name("FREEDOOM").is_some();
 }
@@ -75,7 +75,7 @@ pub fn connect_net_game(g: &mut GameState) {
     let mut connect_data: NetConnectData = NetConnectData {
         gamemode: 0,
         gamemission: 0,
-        lowres_turn: 0,
+        lowres_turn: false,
         drone: false,
         max_players: 0,
         is_freedoom: false,
@@ -91,14 +91,14 @@ pub fn check_net_game(g: &mut GameState) {
         extratics: 0,
         deathmatch: 0,
         episode: 0,
-        nomonsters: 0,
+        nomonsters: false,
         fast_monsters: false,
         respawn_monsters: false,
         map: 0,
         skill: 0,
         gameversion: 0,
-        lowres_turn: 0,
-        new_sync: 0,
+        lowres_turn: false,
+        new_sync: false,
         timelimit: 0,
         loadgame: None,
         num_players: 0,
