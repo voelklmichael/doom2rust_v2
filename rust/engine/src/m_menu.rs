@@ -18,7 +18,7 @@ use crate::types::*;
 use crate::game::GameState;
 use crate::r_main::set_view_size;
 use crate::savegame::{self, save_game_file};
-use crate::v_video::draw_patch_direct;
+use crate::v_video::{Canvas, draw_patch_direct};
 pub const MENU_MAIN: usize = 0;
 pub const MENU_EPI: usize = 1;
 pub const MENU_NEW: usize = 2;
@@ -482,9 +482,8 @@ pub fn draw_save(g: &mut GameState) {
         );
     }
     if g.ui.menu.save_string_enter {
-        i = string_width(
+        i = g.ui.font.text_width(
             &g.w_wad,
-            &g.ui.hud,
             &g.ui.menu.savegamestrings[g.ui.menu.save_slot].clone(),
         );
         write_text(
@@ -956,53 +955,12 @@ pub fn start_message(
     menu.message_needs_input = input;
     menu.menuactive = true;
 }
-pub fn string_width(
-    w_wad: &crate::w_wad::Wad,
-    hud: &crate::hu_stuff::HudState,
-    string: &str,
-) -> i32 {
-    let mut w: i32 = 0;
-    for b in string.bytes() {
-        let c = b.to_ascii_uppercase() as i32 - HU_FONTSTART;
-        if !(0..HU_FONTSIZE).contains(&c) {
-            w += 4;
-        } else {
-            w += w_wad.patch_width(hud.hu_font[c as usize]);
-        }
-    }
-    w
-}
-pub fn string_height(
-    w_wad: &crate::w_wad::Wad,
-    hud: &crate::hu_stuff::HudState,
-    string: &str,
-) -> i32 {
-    let height = w_wad.patch_height(hud.hu_font[0_usize]);
-    let newlines = string.bytes().filter(|&b| b == b'\n').count() as i32;
-    height + height * newlines
-}
 pub fn write_text(g: &mut GameState, x: i32, y: i32, string: &str) {
-    let mut cx = x;
-    let mut cy = y;
-    for b in string.bytes() {
-        let mut c = b.to_ascii_uppercase() as i32;
-        if c == '\n' as i32 {
-            cx = x;
-            cy += 12;
-        } else {
-            c -= HU_FONTSTART;
-            if !(0..HU_FONTSIZE).contains(&c) {
-                cx += 4;
-            } else {
-                let w = g.w_wad.patch_width(g.ui.hud.hu_font[c as usize]);
-                if cx + w > SCREENWIDTH {
-                    break;
-                }
-                draw_patch_direct(g, cx, cy, g.ui.hud.hu_font[c as usize]);
-                cx += w;
-            }
-        }
-    }
+    let mut canvas = Canvas {
+        pixels: &mut g.i_video.video,
+        wad: &g.w_wad,
+    };
+    g.ui.font.draw(&mut canvas, (x, y), 12, string.bytes());
 }
 fn is_null_key(key: u8) -> bool {
     key == KEY_PAUSE || key == KEY_CAPSLOCK || key == KEY_SCRLCK || key == KEY_NUMLOCK
@@ -1105,9 +1063,8 @@ fn edit_save_name(g: &mut GameState, key: u8, mut ch: u8) {
             // space or a character of the HUD font
             if (b' '..=b'_').contains(&ch)
                 && g.ui.menu.save_char_index < SAVESTRINGSIZE - 1
-                && string_width(
+                && g.ui.font.text_width(
                     &g.w_wad,
-                    &g.ui.hud,
                     &g.ui.menu.savegamestrings[g.ui.menu.save_slot].clone(),
                 ) < (SAVESTRINGSIZE - 2) * 8
             {
@@ -1404,13 +1361,13 @@ pub fn m_drawer(g: &mut GameState) {
     g.ui.menu.inhelpscreens = false;
     if g.ui.menu.message_to_print {
         let message = g.ui.menu.message_string.clone();
-        y = SCREENHEIGHT / 2 - string_height(&g.w_wad, &g.ui.hud, &message) / 2;
+        y = SCREENHEIGHT / 2 - g.ui.font.text_height(&g.w_wad, &message) / 2;
         for line in message.split_terminator('\n') {
             // vanilla copied each line into an 80 byte buffer
             let line = &line[..line.len().min(79)];
-            x = SCREENWIDTH / 2 - string_width(&g.w_wad, &g.ui.hud, line) / 2;
+            x = SCREENWIDTH / 2 - g.ui.font.text_width(&g.w_wad, line) / 2;
             write_text(g, x, y, line);
-            y += g.w_wad.patch_height(g.ui.hud.hu_font[0_usize]);
+            y += g.ui.font.line_height(&g.w_wad);
         }
         return;
     }

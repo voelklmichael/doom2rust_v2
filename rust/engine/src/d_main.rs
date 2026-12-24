@@ -11,7 +11,8 @@ use crate::g_game::{
     begin_recording, check_demo_status, defered_play_demo, g_load_game, g_responder, init_new,
     record_demo, time_demo,
 };
-use crate::hu_stuff::{hu_drawer, hu_erase, hu_init};
+use crate::hu_lib::Font;
+use crate::hu_stuff::{hu_drawer, hu_erase};
 use crate::i_system::{at_exit, i_error, print_banner, print_divider, print_startup_banner};
 use crate::i_timer::{get_time, i_sleep};
 use crate::i_video::{finish_update, init_graphics, set_window_title};
@@ -577,7 +578,7 @@ fn start(g: &mut GameState) -> Result<(), DoomError> {
     check_net_game(g);
     print_game_version(g);
     host_println!(g, "HU_Init: Setting up heads up display.");
-    hu_init(&mut g.overlay());
+    g.ui.font = Font::load(&g.w_wad);
     host_println!(g, "ST_Init: Init status bar.");
     st_init(&mut g.overlay());
     if g.doomstat.gamemode == GameMode::Commercial && g.w_wad.check_num_for_name("map01").is_none()

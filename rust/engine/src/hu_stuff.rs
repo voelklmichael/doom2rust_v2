@@ -6,15 +6,9 @@ use crate::hu_lib::{
 use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::types::*;
-use crate::w_wad::PatchH;
+use crate::v_video::Canvas;
 
 use crate::game::GameState;
-pub fn hu_init(g: &mut Overlay) {
-    for (j, font) in (HU_FONTSTART..).zip(g.ui.hud.hu_font.iter_mut()) {
-        let buffer_s: String = ::alloc::format!("STCFN{:03}", j);
-        *font = g.w_wad.patch(&buffer_s);
-    }
-}
 pub fn hu_stop(hud: &mut HudState) {
     hud.headsupactive = false;
 }
@@ -28,11 +22,11 @@ pub fn hu_start(g: &mut Overlay) {
     g.ui.hud.message_dontfuckwithme = false;
     g.ui.hud.message_nottobefuckedwith = false;
     g.ui.hud.chat_on = false;
-    let font_h = g.w_wad.patch_height(g.ui.hud.hu_font[0]);
+    let font_h = g.ui.font.line_height(g.w_wad);
     g.ui.hud
         .w_message
-        .init(HU_MSGX, HU_MSGY, HU_MSGHEIGHT, font_h, HU_FONTSTART);
-    g.ui.hud.w_title.init(HU_TITLEX, 167 - font_h, HU_FONTSTART);
+        .init(HU_MSGX, HU_MSGY, HU_MSGHEIGHT, font_h);
+    g.ui.hud.w_title.init(HU_TITLEX, 167 - font_h);
     match g.doomstat.gamemission.base() {
         GameMission::Doom => {
             s = MAPNAMES[(g.rules.gameepisode - 1) * 9 + g.rules.gamemap - 1];
@@ -56,29 +50,24 @@ pub fn hu_start(g: &mut Overlay) {
     for b in s.bytes() {
         g.ui.hud.w_title.add_char(b);
     }
-    g.ui.hud.w_chat.init(
-        HU_INPUTX,
-        HU_MSGY + HU_MSGHEIGHT * (font_h + 1),
-        HU_FONTSTART,
-    );
+    g.ui.hud
+        .w_chat
+        .init(HU_INPUTX, HU_MSGY + HU_MSGHEIGHT * (font_h + 1));
     for w in g.ui.hud.w_inputbuffer.iter_mut().take(MAXPLAYERS) {
-        w.init(0, 0, 0);
+        w.init(0, 0);
     }
     g.ui.hud.headsupactive = true;
 }
 pub fn hu_drawer(g: &mut Overlay) {
-    let msg_on = g.ui.hud.message_on;
-    let chat_on = g.ui.hud.chat_on;
-    let w = ::core::mem::take(&mut g.ui.hud.w_message);
-    draw_s_text(g, &w, msg_on);
-    g.ui.hud.w_message = w;
-    let w = ::core::mem::take(&mut g.ui.hud.w_chat);
-    draw_i_text(g, &w, chat_on);
-    g.ui.hud.w_chat = w;
+    let mut canvas = Canvas {
+        pixels: &mut g.i_video.video,
+        wad: g.w_wad,
+    };
+    let (hud, font) = (&g.ui.hud, &g.ui.font);
+    draw_s_text(&mut canvas, font, &hud.w_message, hud.message_on);
+    draw_i_text(&mut canvas, font, &hud.w_chat, hud.chat_on);
     if g.ui.automap.automapactive {
-        let w = ::core::mem::take(&mut g.ui.hud.w_title);
-        draw_text_line(g, &w, false);
-        g.ui.hud.w_title = w;
+        draw_text_line(&mut canvas, font, &hud.w_title, false);
     }
 }
 pub fn hu_erase(g: &mut GameState) {
@@ -276,7 +265,6 @@ pub struct HudState {
     #[allow(dead_code)] // multiplayer chat, not wired up yet
     chat_char: i8,
     plr: usize,
-    pub hu_font: [PatchH; 63],
     w_title: HuTextline,
     pub chat_on: bool,
     w_chat: HuItext,
@@ -302,7 +290,6 @@ impl HudState {
 
             chat_char: 0,
             plr: 0,
-            hu_font: [PatchH::NONE; 63],
             w_title: HuTextline::new(),
             chat_on: false,
             w_chat: HuItext::new(),
