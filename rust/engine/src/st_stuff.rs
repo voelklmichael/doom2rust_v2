@@ -49,9 +49,9 @@ fn toggle_god_mode(g: &mut GameState) {
         }
         let player = status_player(g);
         player.health = DEH_GOD_MODE_HEALTH;
-        player.message = Some("Degreelessness Mode On");
+        player.message = Some("Degreelessness Mode On".into());
     } else {
-        player.message = Some("Degreelessness Mode Off");
+        player.message = Some("Degreelessness Mode Off".into());
     }
 }
 
@@ -65,7 +65,7 @@ fn give_arsenal(player: &mut Player, armorpoints: i32, armortype: i32) {
 
 fn change_music_cheat(g: &mut Overlay) {
     let mut buf: [u8; 3] = [0; 3];
-    g.world.roster.players[g.ui.status_bar.plyr].message = Some("Music Change");
+    g.world.roster.players[g.ui.status_bar.plyr].message = Some("Music Change".into());
     g.ui.status_bar.cheat_mus.get_param(&mut buf);
     // the digits count from 0 in Doom II, and from episode 1, map 1 in Doom
     let digit = |i: usize, first: u8| buf[i] as i32 - first as i32;
@@ -82,16 +82,16 @@ fn change_music_cheat(g: &mut Overlay) {
     if let Some(music) = music.flatten() {
         g.cues.music(music, true);
     } else {
-        g.world.roster.players[g.ui.status_bar.plyr].message = Some("IMPOSSIBLE SELECTION");
+        g.world.roster.players[g.ui.status_bar.plyr].message = Some("IMPOSSIBLE SELECTION".into());
     }
 }
 
 fn toggle_noclip(player: &mut Player) {
     player.cheats ^= CheatFlags::NOCLIP;
     player.message = Some(if player.cheats.intersects(CheatFlags::NOCLIP) {
-        "No Clipping Mode ON"
+        "No Clipping Mode ON".into()
     } else {
-        "No Clipping Mode OFF"
+        "No Clipping Mode OFF".into()
     });
 }
 
@@ -114,7 +114,7 @@ fn power_cheats(g: &mut GameState, typed: u8) {
             } else {
                 status_player(g).powers[power] = 0;
             }
-            status_player(g).message = Some("Power-up Toggled");
+            status_player(g).message = Some("Power-up Toggled".into());
         }
     }
 }
@@ -131,12 +131,12 @@ fn cheat_codes(g: &mut GameState, typed: u8) {
         toggle_god_mode(g);
     } else if g.ui.status_bar.cheat_ammonokey.check(typed) {
         give_arsenal(status_player(g), DEH_IDFA_ARMOR, DEH_IDFA_ARMOR_CLASS);
-        status_player(g).message = Some("Ammo (no keys) Added");
+        status_player(g).message = Some("Ammo (no keys) Added".into());
     } else if g.ui.status_bar.cheat_ammo.check(typed) {
         give_arsenal(status_player(g), DEH_IDKFA_ARMOR, DEH_IDKFA_ARMOR_CLASS);
         let player = status_player(g);
         player.cards.fill(true);
-        player.message = Some("Very Happy Ammo Added");
+        player.message = Some("Very Happy Ammo Added".into());
     } else if g.ui.status_bar.cheat_mus.check(typed) {
         change_music_cheat(&mut g.overlay());
     } else if doom && g.ui.status_bar.cheat_noclip.check(typed)
@@ -146,16 +146,16 @@ fn cheat_codes(g: &mut GameState, typed: u8) {
     }
     power_cheats(g, typed);
     if g.ui.status_bar.cheat_powerup[6_usize].check(typed) {
-        status_player(g).message = Some("inVuln, Str, Inviso, Rad, Allmap, or Lite-amp");
+        status_player(g).message = Some("inVuln, Str, Inviso, Rad, Allmap, or Lite-amp".into());
     } else if g.ui.status_bar.cheat_choppers.check(typed) {
         status_player(g).weaponowned[WeaponType::Chainsaw] = true;
         status_player(g).powers[PowerType::Invulnerability] = 1;
-        status_player(g).message = Some("... doesn't suck - GM");
+        status_player(g).message = Some("... doesn't suck - GM".into());
     } else if g.ui.status_bar.cheat_mypos.check(typed) {
         let console = PlayerRef(g.rules.consoleplayer);
         let mo = g.world.player_mobj(console);
         let buf_0 = ::alloc::format!("ang=0x{:x};x,y=(0x{:x},0x{:x})", mo.angle.0, mo.x, mo.y);
-        status_player(g).message = Some(crate::cstr::intern(g, &buf_0));
+        status_player(g).message = Some(buf_0.into());
     }
 }
 
@@ -193,7 +193,7 @@ fn warp_cheat(g: &mut GameState) {
     if g.doomstat.gamemode == GameMode::Commercial && (epsd > 1 || map > 40) {
         return;
     }
-    g.world.roster.players[g.ui.status_bar.plyr].message = Some("Changing Level...");
+    g.world.roster.players[g.ui.status_bar.plyr].message = Some("Changing Level...".into());
     defered_init_new(
         &mut g.g_game,
         &mut g.requests,
@@ -575,7 +575,7 @@ pub fn create_widgets(
     roster: &mut crate::roster::RosterState,
     status_bar: &mut crate::st_stuff::StatusBarState,
 ) {
-    let plr = roster.players[status_bar.plyr];
+    let plr = &roster.players[status_bar.plyr];
     let ready_ammo = crate::d_items::WEAPONINFO[plr.readyweapon].ammo as usize;
     status_bar.w_ready.init(
         ST_AMMOX,

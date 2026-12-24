@@ -270,7 +270,7 @@ pub fn r_init(g: &mut GameState) {
     g.renderer.main.framecount = 0;
 }
 pub fn setup_frame(s: &mut Scene, player_num: usize) {
-    let player = s.roster.players[player_num];
+    let player = &s.roster.players[player_num];
     s.view.main.viewplayer = player_num;
     let mo = &s.thinkers[player.mobj()];
     s.view.main.viewx = mo.x;

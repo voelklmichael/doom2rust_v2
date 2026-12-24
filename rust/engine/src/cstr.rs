@@ -11,17 +11,6 @@ pub fn toupper(c: i32) -> i32 {
 }
 
 // ---- minimal sscanf/strtod replacements used by the config code ----
-/// Return a `&'static str` equal to `s`; each distinct string is leaked at most once
-/// (used for the rare dynamic player messages, which `player_t.message` stores by reference).
-pub fn intern(g: &mut crate::game::GameState, s: &str) -> &'static str {
-    if let Some(&e) = g.interned.get(s) {
-        return e;
-    }
-    let e: &'static str = Box::leak(s.to_string().into_boxed_str());
-    g.interned.insert(e);
-    e
-}
-
 /// `s` truncated to at most `n` bytes (on a char boundary).
 pub fn trunc(s: &str, n: usize) -> &str {
     let mut k = s.len().min(n);

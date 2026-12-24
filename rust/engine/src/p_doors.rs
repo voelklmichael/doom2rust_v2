@@ -134,7 +134,7 @@ fn lock_of(special: LineSpecial) -> Option<KeyColor> {
 
 /// Tells the player that they need a key.
 fn refuse(g: &mut Sim, player: PlayerRef, message: &'static str) {
-    g.world.roster[player].message = Some(message);
+    g.world.roster[player].message = Some(message.into());
     s_start_sound(g, SoundOrigin::None, Sfx::Oof);
 }
 
