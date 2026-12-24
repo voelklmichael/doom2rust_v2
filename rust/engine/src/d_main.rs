@@ -5,7 +5,7 @@ use crate::d_iwad::{check_correct_iwad, identify_iwad_by_maps, identify_iwad_by_
 use crate::d_loop::{net_update, start_game_loop, try_run_tics};
 use crate::d_net::{check_net_game, connect_net_game};
 use crate::f_finale::draw_finale;
-use crate::f_wipe::{wipe_end_screen, wipe_screen_wipe, wipe_start_screen};
+use crate::f_wipe::Melt;
 use crate::g_game::{
     begin_recording, check_demo_status, defered_play_demo, g_load_game, g_responder, init_new,
     record_demo, time_demo,
@@ -41,7 +41,6 @@ pub fn process_events(g: &mut GameState) {
     }
 }
 pub fn d_display(g: &mut GameState) {
-    let wipe: bool;
     if g.demo.nodrawers {
         return;
     }
@@ -51,12 +50,9 @@ pub fn d_display(g: &mut GameState) {
         g.d_main.oldgamestate = GameStateKind::ForceWipe;
         g.d_main.borderdrawcount = 3;
     }
-    if g.g_game.gamestate != g.d_main.wipegamestate {
-        wipe = true;
-        wipe_start_screen(&mut g.overlay());
-    } else {
-        wipe = false;
-    }
+    // The old picture, if it melts into the new one.
+    let wipe = g.g_game.gamestate != g.d_main.wipegamestate;
+    let old = wipe.then(|| g.i_video.video.clone());
     if g.g_game.gamestate == GameStateKind::Level && g.world.gametic != 0 {
         erase_hud(g);
     }
@@ -153,11 +149,12 @@ pub fn d_display(g: &mut GameState) {
     }
     draw_menu(g);
     net_update(g);
-    if !wipe {
+    let Some(old) = old else {
         finish_update(g);
         return;
-    }
-    wipe_end_screen(&mut g.overlay());
+    };
+    let new = core::mem::replace(&mut g.i_video.video, old.clone());
+    let mut melt = Melt::new(old, new, &mut g.m_random);
     let mut wipestart: i32 = get_time(&mut *g.host, &mut g.i_timer) - 1;
     loop {
         let mut tics: i32;
@@ -171,11 +168,10 @@ pub fn d_display(g: &mut GameState) {
             }
         }
         wipestart = nowtime;
-        let done: bool =
-            wipe_screen_wipe(&mut g.overlay(), WIPE_MELT, SCREENWIDTH, SCREENHEIGHT, tics);
+        let done = melt.advance(tics, &mut g.i_video.video);
         draw_menu(g);
         finish_update(g);
-        if !(!done) {
+        if done {
             break;
         }
     }
@@ -681,6 +677,5 @@ impl StartState {
 
 pub const SHOW_ENDOOM: i32 = 1;
 
-pub const WIPE_MELT: i32 = 1;
 pub const PACKAGE_STRING: &str = "Doom Generic 0.1";
 pub const D_DEVSTR: &str = "Development mode ON.\n";
