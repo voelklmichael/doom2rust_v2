@@ -59,7 +59,7 @@ for k in range(1, len(evs)):        # two levers shortly after each other: proba
     if evs[k][1] == evs[k - 1][1] == 'l' and evs[k][0] - evs[k - 1][0] < 525 and None not in (stop[k], stop[k - 1]) and stop[k] != stop[k - 1]: need[stop[k]] = stop[k - 1]
 HAND = json.load(open(ROOT + '/oracle/plans/hand.json')).get(m, {}) if os.path.exists(ROOT + '/oracle/plans/hand.json') else {}      # rules made by hand: "add" stops, "need" [a, b]: a needs b, "glue" [a, b]: b directly after a
 def pt(q): return line[int(q[1:])] if q[0] == 'l' and q[1:].isdigit() else next(i for i in P if P[i][0] in 'iu' and f'{name(i)}@{P[i][2]},{P[i][3]}' == q)
-glue = [(pt(a), pt(b)) for a, b in HAND.get('glue', [])]; need.update({pt(a): pt(b) for a, b in HAND.get('need', [])})
+glue = [(pt(a), pt(b)) for a, b in HAND.get('glue', [])]; need.update({pt(a): pt(b) for a, b in HAND.get('need', [])}); need = {a: b for a, b in need.items() if b not in {pt(q) for q in HAND.get('drop', [])} and a not in {pt(q) for q in HAND.get('drop', [])}}      # "drop": lines the run only happened to walk over
 WANT = KEYS | {'ARM1', 'ARM2', 'BPAK', 'SOUL', 'MEGA', 'SHOT', 'MGUN', 'LAUN', 'PLAS', 'BFUG', 'CSAW', 'PINV', 'PSTR', 'PINS'}
 st = [i for i in P if (P[i][0] == 'i' or P[i][0] == 'u' and name(i) in WANT) and i in first and i in D]
 ex = [i for i in P if P[i][0] == 'x' and i in first]; exi = ex[-1] if ex else None
