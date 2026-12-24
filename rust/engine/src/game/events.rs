@@ -24,8 +24,8 @@ fn shifted(key: u8) -> u8 {
 /// What happened since the last call, up to the first key that was released.
 pub fn poll_events(g: &mut GameState) -> Vec<Event> {
     let mut events = Vec::new();
-    let maketic = g.d_loop.maketic();
-    while let Some((is_pressed, key)) = g.host.poll_key(maketic) {
+    let make_tic = g.main_loop.make_tic();
+    while let Some((is_pressed, key)) = g.host.poll_key(make_tic) {
         if key == KEY_RSHIFT {
             g.is_shift_down = is_pressed;
         }

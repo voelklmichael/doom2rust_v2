@@ -2,36 +2,36 @@
 use crate::types::*;
 
 pub struct GameRules {
-    pub gameskill: Skill,
-    pub respawnmonsters: bool,
+    pub skill: Skill,
+    pub respawn_monsters: bool,
     /// Demons, some missiles and the decision to attack are faster (nightmare, or `-fast`).
     pub fast_monsters: bool,
     /// `-fast` and `-respawn`: as in nightmare, whatever the skill.
     pub fast_option: bool,
     pub respawn_option: bool,
     pub no_monsters: bool,
-    pub gameepisode: usize,
-    pub gamemap: usize,
+    pub episode: usize,
+    pub map: usize,
     pub netgame: bool,
-    pub deathmatch: Byte,
-    pub timelimit: i32,
-    pub consoleplayer: usize,
+    pub deathmatch: u8,
+    pub time_limit: i32,
+    pub console_player: usize,
 }
 impl GameRules {
     pub const fn new() -> Self {
         Self {
-            gameskill: Skill::Baby,
-            respawnmonsters: false,
+            skill: Skill::Baby,
+            respawn_monsters: false,
             fast_monsters: false,
             fast_option: false,
             respawn_option: false,
             no_monsters: false,
-            gameepisode: 0,
-            gamemap: 0,
+            episode: 0,
+            map: 0,
             netgame: false,
             deathmatch: 0,
-            timelimit: 0,
-            consoleplayer: 0,
+            time_limit: 0,
+            console_player: 0,
         }
     }
 }

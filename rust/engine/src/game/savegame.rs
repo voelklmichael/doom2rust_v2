@@ -38,8 +38,8 @@ pub struct SaveHeader {
     pub skill: Skill,
     pub episode: usize,
     pub map: usize,
-    pub playeringame: [bool; 4],
-    pub leveltime: i32,
+    pub in_game: [bool; 4],
+    pub level_time: i32,
 }
 
 /// Everything that changed since the level was loaded.
@@ -57,9 +57,9 @@ pub struct SaveBody {
 struct SavedSector {
     floor: i16,
     ceiling: i16,
-    floorpic: usize,
-    ceilingpic: usize,
-    lightlevel: i32,
+    floor_flat: usize,
+    ceiling_flat: usize,
+    light_level: i32,
     special: SectorSpecial,
     tag: i32,
 }
@@ -74,11 +74,11 @@ struct SavedLine {
 
 #[derive(Serialize, Deserialize)]
 struct SavedSide {
-    textureoffset: i16,
-    rowoffset: i16,
-    toptexture: usize,
-    bottomtexture: usize,
-    midtexture: usize,
+    column_offset: i16,
+    row_offset: i16,
+    top_texture: usize,
+    bottom_texture: usize,
+    middle_texture: usize,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -127,11 +127,11 @@ pub fn write(g: &mut GameState, description: &str) -> Result<Vec<u8>, DoomError>
         magic: MAGIC,
         format: FORMAT,
         description: description.to_string(),
-        skill: g.rules.gameskill,
-        episode: g.rules.gameepisode,
-        map: g.rules.gamemap,
-        playeringame: g.world.roster.playeringame,
-        leveltime: g.world.thinkers.leveltime,
+        skill: g.rules.skill,
+        episode: g.rules.episode,
+        map: g.rules.map,
+        in_game: g.world.roster.in_game,
+        level_time: g.world.thinkers.level_time,
     };
     let body = snapshot(&g.sim());
     let data = postcard::to_allocvec(&header).map_err(DoomError::BadSavegame)?;
@@ -141,14 +141,14 @@ pub fn write(g: &mut GameState, description: &str) -> Result<Vec<u8>, DoomError>
 fn snapshot(g: &Sim) -> SaveBody {
     let level = &g.world.level;
     let roster = &g.world.roster;
-    let sectors = level.sectors[..level.numsectors]
+    let sectors = level.sectors[..level.sector_count]
         .iter()
         .map(|sector| SavedSector {
-            floor: whole(sector.floorheight),
-            ceiling: whole(sector.ceilingheight),
-            floorpic: sector.floorpic,
-            ceilingpic: sector.ceilingpic,
-            lightlevel: sector.lightlevel,
+            floor: whole(sector.floor_height),
+            ceiling: whole(sector.ceiling_height),
+            floor_flat: sector.floor_flat,
+            ceiling_flat: sector.ceiling_flat,
+            light_level: sector.light_level,
             special: sector.special,
             tag: sector.tag,
         })
@@ -160,15 +160,15 @@ fn snapshot(g: &Sim) -> SaveBody {
             flags: line.flags,
             special: line.special,
             tag: line.tag,
-            sides: line.sidenum.map(|side| {
+            sides: line.sides.map(|side| {
                 side.map(|side| {
                     let side = &level.sides[side];
                     SavedSide {
-                        textureoffset: whole(side.textureoffset),
-                        rowoffset: whole(side.rowoffset),
-                        toptexture: side.toptexture,
-                        bottomtexture: side.bottomtexture,
-                        midtexture: side.midtexture,
+                        column_offset: whole(side.column_offset),
+                        row_offset: whole(side.row_offset),
+                        top_texture: side.top_texture,
+                        bottom_texture: side.bottom_texture,
+                        middle_texture: side.middle_texture,
                     }
                 })
             }),
@@ -202,9 +202,7 @@ fn snapshot(g: &Sim) -> SaveBody {
         .collect();
 
     SaveBody {
-        players: core::array::from_fn(|i| {
-            roster.playeringame[i].then(|| roster.players[i].clone())
-        }),
+        players: core::array::from_fn(|i| roster.in_game[i].then(|| roster.players[i].clone())),
         sectors,
         lines,
         mobjs,
@@ -214,7 +212,7 @@ fn snapshot(g: &Sim) -> SaveBody {
 
 /// Puts a saved state onto the freshly loaded level it was taken from.
 pub fn restore(g: &mut GameState, save: SaveBody) -> Result<(), DoomError> {
-    if save.sectors.len() != g.world.level.numsectors
+    if save.sectors.len() != g.world.level.sector_count
         || save.lines.len() != g.world.level.lines.len()
     {
         return Err(DoomError::SavegameOfOtherMap);
@@ -242,30 +240,30 @@ fn restore_level(
 ) {
     let level = world_level;
     for (sector, saved) in level.sectors.iter_mut().zip(sectors) {
-        sector.floorheight = Fixed::from_map(saved.floor);
-        sector.ceilingheight = Fixed::from_map(saved.ceiling);
-        sector.floorpic = saved.floorpic;
-        sector.ceilingpic = saved.ceilingpic;
-        sector.lightlevel = saved.lightlevel;
+        sector.floor_height = Fixed::from_map(saved.floor);
+        sector.ceiling_height = Fixed::from_map(saved.ceiling);
+        sector.floor_flat = saved.floor_flat;
+        sector.ceiling_flat = saved.ceiling_flat;
+        sector.light_level = saved.light_level;
         sector.special = saved.special;
         sector.tag = saved.tag;
-        sector.specialdata = None;
-        sector.soundtarget = None;
+        sector.special_data = None;
+        sector.sound_target = None;
     }
     for (line, saved) in level.lines.iter_mut().zip(lines) {
         line.flags = saved.flags;
         line.special = saved.special;
         line.tag = saved.tag;
-        for (side, saved) in line.sidenum.into_iter().zip(saved.sides) {
+        for (side, saved) in line.sides.into_iter().zip(saved.sides) {
             let (Some(side), Some(saved)) = (side, saved) else {
                 continue;
             };
             let side = &mut level.sides[side];
-            side.textureoffset = Fixed::from_map(saved.textureoffset);
-            side.rowoffset = Fixed::from_map(saved.rowoffset);
-            side.toptexture = saved.toptexture;
-            side.bottomtexture = saved.bottomtexture;
-            side.midtexture = saved.midtexture;
+            side.column_offset = Fixed::from_map(saved.column_offset);
+            side.row_offset = Fixed::from_map(saved.row_offset);
+            side.top_texture = saved.top_texture;
+            side.bottom_texture = saved.bottom_texture;
+            side.middle_texture = saved.middle_texture;
         }
     }
 }
@@ -285,10 +283,10 @@ fn restore_mobjs(g: &mut Sim, mobjs: Vec<Mobj>) {
         }
         g.world.link_mobj(mo);
         let sector = g.world.level.sector_at(g.world[mo].subsector);
-        let (floorz, ceilingz) = (sector.floorheight, sector.ceilingheight);
+        let (floor_z, ceiling_z) = (sector.floor_height, sector.ceiling_height);
         let thing = &mut g.world[mo];
-        thing.floorz = floorz;
-        thing.ceilingz = ceilingz;
+        thing.floor_z = floor_z;
+        thing.ceiling_z = ceiling_z;
     }
 }
 
@@ -301,18 +299,18 @@ fn restore_specials(g: &mut Sim, specials: Vec<SavedSpecial>) {
                 if !running {
                     thinkers.set_stasis(handle, true);
                 }
-                g.world.level[ceiling.sector].specialdata = Some(handle);
+                g.world.level[ceiling.sector].special_data = Some(handle);
                 g.world.ceilings.add(handle);
             }
             SavedSpecial::Door(door) => {
-                g.world.level[door.sector].specialdata = Some(thinkers.add_special(door));
+                g.world.level[door.sector].special_data = Some(thinkers.add_special(door));
             }
             SavedSpecial::Floor(floor) => {
-                g.world.level[floor.sector].specialdata = Some(thinkers.add_special(floor));
+                g.world.level[floor.sector].special_data = Some(thinkers.add_special(floor));
             }
             SavedSpecial::Plat(plat) => {
                 let handle = thinkers.add_special(plat);
-                g.world.level[plat.sector].specialdata = Some(handle);
+                g.world.level[plat.sector].special_data = Some(handle);
                 g.world.plats.add(handle);
             }
             SavedSpecial::LightFlash(flash) => {

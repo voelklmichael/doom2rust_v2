@@ -28,22 +28,23 @@ pub struct LineOpening {
     pub bottom: Fixed,
     pub range: Fixed,
     /// The lower of the two floors.
-    pub lowfloor: Fixed,
+    pub low_floor: Fixed,
 }
 
 impl Level {
     /// The column of the blockmap that holds `x`, which may be outside of it.
     pub fn block_column(&self, x: Fixed) -> i32 {
-        (x - self.bmaporgx) >> MAPBLOCKSHIFT
+        (x - self.blockmap_x) >> MAPBLOCKSHIFT
     }
     /// The row of the blockmap that holds `y`, which may be outside of it.
     pub fn block_row(&self, y: Fixed) -> i32 {
-        (y - self.bmaporgy) >> MAPBLOCKSHIFT
+        (y - self.blockmap_y) >> MAPBLOCKSHIFT
     }
     /// Where the block is in the lists, if it is in the map.
     fn block_index(&self, column: i32, row: i32) -> Option<usize> {
-        let inside = (0..self.bmapwidth).contains(&column) && (0..self.bmapheight).contains(&row);
-        inside.then_some((row * self.bmapwidth + column) as usize)
+        let inside =
+            (0..self.blockmap_width).contains(&column) && (0..self.blockmap_height).contains(&row);
+        inside.then_some((row * self.blockmap_width + column) as usize)
     }
     /// The columns and rows of the blocks that `bounds` touches if it is made larger by `margin`.
     pub fn blocks_around(
@@ -76,11 +77,11 @@ impl Level {
             right,
         } = bounds;
         let side = |x, y| self.is_behind_line(x, y, line);
-        match self[line].slopetype {
-            Slopetype::Horizontal => (top > start.y) != (bottom > start.y),
-            Slopetype::Vertical => (right < start.x) != (left < start.x),
-            Slopetype::Positive => side(left, top) != side(right, bottom),
-            Slopetype::Negative => side(right, top) != side(left, bottom),
+        match self[line].slope {
+            Slope::Horizontal => (top > start.y) != (bottom > start.y),
+            Slope::Vertical => (right < start.x) != (left < start.x),
+            Slope::Positive => side(left, top) != side(right, bottom),
+            Slope::Negative => side(right, top) != side(left, bottom),
         }
     }
     pub fn divline(&self, line: LineRef) -> Divline {
@@ -102,15 +103,15 @@ impl World {
     pub fn line_opening(&mut self, line: LineRef) -> LineOpening {
         let open = &mut self.traversal.opening;
         let line = &self.level[line];
-        let Some(back) = line.backsector else {
+        let Some(back) = line.back_sector else {
             open.range = Fixed(0);
             return *open;
         };
-        let front = &self.level[line.frontsector];
+        let front = &self.level[line.front_sector];
         let back = &self.level[back];
-        open.top = front.ceilingheight.min(back.ceilingheight);
-        open.bottom = front.floorheight.max(back.floorheight);
-        open.lowfloor = front.floorheight.min(back.floorheight);
+        open.top = front.ceiling_height.min(back.ceiling_height);
+        open.bottom = front.floor_height.max(back.floor_height);
+        open.low_floor = front.floor_height.min(back.floor_height);
         open.range = open.top - open.bottom;
         *open
     }
@@ -127,7 +128,7 @@ impl World {
                 prev.snext = thing.snext;
             } else {
                 let sector = level[thing.subsector].sector;
-                level[sector].thinglist = thing.snext;
+                level[sector].things = thing.snext;
             }
         }
         if !thing.has(MobjFlags::NOBLOCKMAP) {
@@ -139,7 +140,7 @@ impl World {
             } else {
                 let (column, row) = (level.block_column(thing.x), level.block_row(thing.y));
                 if let Some(block) = level.block_index(column, row) {
-                    level.blocklinks[block] = thing.bnext;
+                    level.block_things[block] = thing.bnext;
                 }
             }
         }
@@ -153,7 +154,7 @@ impl World {
         thing.subsector = subsector;
         if !flags.intersects(MobjFlags::NOSECTOR) {
             let sector = level[subsector].sector;
-            let head = level[sector].thinglist.replace(mo);
+            let head = level[sector].things.replace(mo);
             thing.sprev = None;
             thing.snext = head;
             if let Some(head) = thinkers.get_mut(head) {
@@ -162,7 +163,7 @@ impl World {
         }
         if !flags.intersects(MobjFlags::NOBLOCKMAP) {
             let block = level.block_index(level.block_column(x), level.block_row(y));
-            let head = block.and_then(|block| level.blocklinks[block].replace(mo));
+            let head = block.and_then(|block| level.block_things[block].replace(mo));
             let thing = &mut thinkers[mo];
             thing.bprev = None;
             thing.bnext = head;
@@ -173,7 +174,7 @@ impl World {
     }
 }
 
-/// Calls `func` for the lines in a block that were not visited since `validcount` was raised.
+/// Calls `func` for the lines in a block that were not visited since `valid_count` was raised.
 /// It stops and returns false when `func` returns false.
 pub fn block_lines_iterator(
     g: &mut Sim,
@@ -185,7 +186,7 @@ pub fn block_lines_iterator(
         return true;
     };
     // the lump starts with four numbers about the map, then the start of each block's list
-    let entry = |g: &Sim, i: usize| g.world.level.blockmaplump.get(i).copied().unwrap_or(-1);
+    let entry = |g: &Sim, i: usize| g.world.level.block_lists.get(i).copied().unwrap_or(-1);
     let mut next = entry(g, 4 + block) as usize;
     loop {
         let number = entry(g, next);
@@ -195,9 +196,9 @@ pub fn block_lines_iterator(
         next += 1;
         let line = LineRef(number as usize);
         let level = &mut g.world.level;
-        let validcount = level.validcount;
-        if level[line].validcount != validcount {
-            level[line].validcount = validcount;
+        let valid_count = level.valid_count;
+        if level[line].valid_count != valid_count {
+            level[line].valid_count = valid_count;
             if !func(g, line) {
                 return false;
             }
@@ -214,7 +215,7 @@ pub fn block_things_iterator(
     let Some(block) = g.world.level.block_index(column, row) else {
         return true;
     };
-    let mut next = g.world.level.blocklinks[block];
+    let mut next = g.world.level.block_things[block];
     while let Some(mo) = next {
         if !func(g, mo) {
             return false;
@@ -349,20 +350,20 @@ fn overwrite(g: &mut Sim, address: usize, value: i32) {
     let opening = &mut world.traversal.opening;
     match variable {
         Overrun::Unused => {}
-        Overrun::LowFloor => opening.lowfloor = Fixed(value),
+        Overrun::LowFloor => opening.low_floor = Fixed(value),
         Overrun::OpenBottom => opening.bottom = Fixed(value),
         Overrun::OpenTop => opening.top = Fixed(value),
         Overrun::OpenRange => opening.range = Fixed(value),
-        Overrun::BulletSlope => world.weapons.bulletslope = Fixed(value),
-        Overrun::BmapWidth => world.level.bmapwidth = value,
-        Overrun::BmapOrgX => world.level.bmaporgx = Fixed(value),
-        Overrun::BmapOrgY => world.level.bmaporgy = Fixed(value),
-        Overrun::BmapHeight => world.level.bmapheight = value,
+        Overrun::BulletSlope => world.weapons.bullet_slope = Fixed(value),
+        Overrun::BmapWidth => world.level.blockmap_width = value,
+        Overrun::BmapOrgX => world.level.blockmap_x = Fixed(value),
+        Overrun::BmapOrgY => world.level.blockmap_y = Fixed(value),
+        Overrun::BmapHeight => world.level.blockmap_height = value,
         Overrun::PlayerStarts => {
             // each start is five numbers of 16 bits
             let number = offset / 2;
             for (number, value) in [(number, value as i16), (number + 1, (value >> 16) as i16)] {
-                let Some(start) = world.level.playerstarts.get_mut(number / 5) else {
+                let Some(start) = world.level.player_starts.get_mut(number / 5) else {
                     continue;
                 };
                 match number % 5 {
@@ -431,13 +432,13 @@ pub fn path_traverse(
     func: impl FnMut(&mut Sim, Intercept) -> bool,
 ) {
     let level = &mut g.world.level;
-    level.validcount += 1;
+    level.valid_count += 1;
     // a path along the border of two blocks would miss one of them
     let on_border = |distance: Fixed| distance.0 & ((1 << MAPBLOCKSHIFT) - 1) == 0;
-    if on_border(x1 - level.bmaporgx) {
+    if on_border(x1 - level.blockmap_x) {
         x1 += FRACUNIT;
     }
-    if on_border(y1 - level.bmaporgy) {
+    if on_border(y1 - level.blockmap_y) {
         y1 += FRACUNIT;
     }
     let trace = Divline {
@@ -446,8 +447,8 @@ pub fn path_traverse(
         dx: x2 - x1,
         dy: y2 - y1,
     };
-    let (x1, y1) = (x1 - level.bmaporgx, y1 - level.bmaporgy);
-    let (x2, y2) = (x2 - level.bmaporgx, y2 - level.bmaporgy);
+    let (x1, y1) = (x1 - level.blockmap_x, y1 - level.blockmap_y);
+    let (x2, y2) = (x2 - level.blockmap_x, y2 - level.blockmap_y);
     g.world.traversal.trace = trace;
     g.world.traversal.intercepts.clear();
 
@@ -528,7 +529,7 @@ impl Traversal {
                 top: Fixed(0),
                 bottom: Fixed(0),
                 range: Fixed(0),
-                lowfloor: Fixed(0),
+                low_floor: Fixed(0),
             },
             intercepts: Vec::new(),
             trace: Divline {

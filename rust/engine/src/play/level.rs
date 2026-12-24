@@ -58,11 +58,11 @@ fn load_sectors(lump: &[u8], wad: &Wad, assets: &Assets) -> Result<Vec<Sector>, 
     records(lump, 26)
         .map(|r| {
             Ok(Sector {
-                floorheight: r.fixed(0),
-                ceilingheight: r.fixed(2),
-                floorpic: assets.flat(wad, &r.name(4))?,
-                ceilingpic: assets.flat(wad, &r.name(12))?,
-                lightlevel: r.int(20),
+                floor_height: r.fixed(0),
+                ceiling_height: r.fixed(2),
+                floor_flat: assets.flat(wad, &r.name(4))?,
+                ceiling_flat: assets.flat(wad, &r.name(12))?,
+                light_level: r.int(20),
                 special: SectorSpecial(r.int(22)),
                 tag: r.int(24),
                 ..Sector::default()
@@ -75,11 +75,11 @@ fn load_sides(lump: &[u8], assets: &Assets) -> Result<Vec<Side>, DoomError> {
     records(lump, 30)
         .map(|r| {
             Ok(Side {
-                textureoffset: r.fixed(0),
-                rowoffset: r.fixed(2),
-                toptexture: assets.texture(&r.name(4))?,
-                bottomtexture: assets.texture(&r.name(12))?,
-                midtexture: assets.texture(&r.name(20))?,
+                column_offset: r.fixed(0),
+                row_offset: r.fixed(2),
+                top_texture: assets.texture(&r.name(4))?,
+                bottom_texture: assets.texture(&r.name(12))?,
+                middle_texture: assets.texture(&r.name(20))?,
                 sector: SectorRef(r.index(28)),
             })
         })
@@ -109,8 +109,8 @@ fn load_nodes(lump: &[u8]) -> Vec<Node> {
 /// The sector vanilla Doom read from the (emulated DOS) memory at address 0 when a seg's back side was out of range.
 fn null_sector() -> Sector {
     Sector {
-        floorheight: Fixed(0x0019_9257),
-        ceilingheight: Fixed(0x0070_06f4),
+        floor_height: Fixed(0x0019_9257),
+        ceiling_height: Fixed(0x0070_06f4),
         ..Sector::default()
     }
 }
@@ -126,9 +126,9 @@ impl Level {
     ) -> Result<Level, DoomError> {
         let mut level = Level::new();
         level.load_block_map(wad.read(map + ML_BLOCKMAP)?);
-        level.vertexes = load_vertexes(wad.read(map + ML_VERTEXES)?);
+        level.vertices = load_vertexes(wad.read(map + ML_VERTEXES)?);
         level.sectors = load_sectors(wad.read(map + ML_SECTORS)?, wad, assets)?;
-        level.numsectors = level.sectors.len();
+        level.sector_count = level.sectors.len();
         level.sides = load_sides(wad.read(map + ML_SIDEDEFS)?, assets)?;
         level.load_lines(wad.read(map + ML_LINEDEFS)?)?;
         level.nodes = load_nodes(wad.read(map + ML_NODES)?);
@@ -140,35 +140,36 @@ impl Level {
     }
 
     fn load_block_map(&mut self, lump: &[u8]) {
-        self.blockmaplump = records(lump, 2).map(|r| r.short(0)).collect();
-        let word = |i: usize| self.blockmaplump.get(i).copied().unwrap_or(0);
-        self.bmaporgx = Fixed::from_map(word(0));
-        self.bmaporgy = Fixed::from_map(word(1));
-        self.bmapwidth = word(2) as i32;
-        self.bmapheight = word(3) as i32;
-        self.blocklinks = vec![None; self.bmapwidth as usize * self.bmapheight as usize];
+        self.block_lists = records(lump, 2).map(|r| r.short(0)).collect();
+        let word = |i: usize| self.block_lists.get(i).copied().unwrap_or(0);
+        self.blockmap_x = Fixed::from_map(word(0));
+        self.blockmap_y = Fixed::from_map(word(1));
+        self.blockmap_width = word(2) as i32;
+        self.blockmap_height = word(3) as i32;
+        self.block_things =
+            vec![None; self.blockmap_width as usize * self.blockmap_height as usize];
     }
 
     fn load_lines(&mut self, lump: &[u8]) -> Result<(), DoomError> {
         for (i, r) in records(lump, 14).enumerate() {
             let (v1, v2) = (r.index(0), r.index(2));
-            let a = *part(&self.vertexes, v1, "vertex")?;
-            let b = *part(&self.vertexes, v2, "vertex")?;
+            let a = *part(&self.vertices, v1, "vertex")?;
+            let b = *part(&self.vertices, v2, "vertex")?;
             let (dx, dy) = (b.x - a.x, b.y - a.y);
-            let slopetype = if dx == Fixed(0) {
-                Slopetype::Vertical
+            let slope = if dx == Fixed(0) {
+                Slope::Vertical
             } else if dy == Fixed(0) {
-                Slopetype::Horizontal
+                Slope::Horizontal
             } else if (dy / dx) > Fixed(0) {
-                Slopetype::Positive
+                Slope::Positive
             } else {
-                Slopetype::Negative
+                Slope::Negative
             };
 
             // -1: nothing there
-            let sidenum = [10, 12].map(|at| (r.short(at) >= 0).then(|| r.index(at)));
-            let front = sidenum[0].ok_or(DoomError::OneSidedLine(i))?;
-            let backsector = match sidenum[1] {
+            let sides = [10, 12].map(|at| (r.short(at) >= 0).then(|| r.index(at)));
+            let front = sides[0].ok_or(DoomError::OneSidedLine(i))?;
+            let back_sector = match sides[1] {
                 Some(back) => Some(self.sector_of_side(back)?),
                 None => None,
             };
@@ -180,12 +181,12 @@ impl Level {
                 flags: LineFlags::from_bits_retain(r.int(4)),
                 special: LineSpecial(r.int(6)),
                 tag: r.int(8),
-                sidenum,
+                sides,
                 bounds: Bounds::between((a.x, a.y), (b.x, b.y)),
-                slopetype,
-                frontsector: self.sector_of_side(front)?,
-                backsector,
-                validcount: 0,
+                slope,
+                front_sector: self.sector_of_side(front)?,
+                back_sector,
+                valid_count: 0,
             };
             self.lines.push(line);
         }
@@ -203,21 +204,21 @@ impl Level {
             let linedef = r.index(6);
             let line = part(&self.lines, linedef, "line")?;
             let side = r.index(8) & 1;
-            let sidedef = line.sidenum[side].ok_or(DoomError::BadMapReference {
+            let sidedef = line.sides[side].ok_or(DoomError::BadMapReference {
                 what: "the back side of line",
                 index: linedef,
             })?;
-            let back = line.sidenum[side ^ 1].filter(|&back| back < self.sides.len());
-            let backsector = if !line.flags.intersects(LineFlags::TWOSIDED) {
+            let back = line.sides[side ^ 1].filter(|&back| back < self.sides.len());
+            let back_sector = if !line.flags.intersects(LineFlags::TWOSIDED) {
                 None
             } else if let Some(back) = back {
                 Some(self.sides[back].sector)
             } else {
                 // the "null sector" lives one past the level's sectors
-                if self.sectors.len() == self.numsectors {
+                if self.sectors.len() == self.sector_count {
                     self.sectors.push(null_sector());
                 }
-                Some(SectorRef(self.numsectors))
+                Some(SectorRef(self.sector_count))
             };
             let seg = Seg {
                 v1: VertexRef(r.index(0)),
@@ -226,8 +227,8 @@ impl Level {
                 offset: r.fixed(10),
                 linedef: LineRef(linedef),
                 sidedef: SideRef(sidedef),
-                frontsector: self.sector_of_side(sidedef)?,
-                backsector,
+                front_sector: self.sector_of_side(sidedef)?,
+                back_sector,
             };
             self.segs.push(seg);
         }
@@ -239,8 +240,8 @@ impl Level {
             let first = part(&self.segs, r.index(2), "seg")?;
             self.subsectors.push(Subsector {
                 sector: self[first.sidedef].sector,
-                numlines: r.short(0),
-                firstline: r.short(2),
+                line_count: r.short(0),
+                first_line: r.short(2),
             });
         }
         Ok(())
@@ -248,28 +249,28 @@ impl Level {
 
     /// Finds the lines around each sector, and from them its middle and the blocks it covers.
     fn group_lines(&mut self) {
-        self.sector_lines = vec![Vec::new(); self.numsectors];
+        self.sector_lines = vec![Vec::new(); self.sector_count];
         for (i, line) in self.lines.iter().enumerate() {
-            self.sector_lines[line.frontsector.0].push(LineRef(i));
-            if let Some(back) = line.backsector.filter(|&back| back != line.frontsector) {
+            self.sector_lines[line.front_sector.0].push(LineRef(i));
+            if let Some(back) = line.back_sector.filter(|&back| back != line.front_sector) {
                 self.sector_lines[back.0].push(LineRef(i));
             }
         }
-        for i in 0..self.numsectors {
+        for i in 0..self.sector_count {
             let ends = |&line: &LineRef| [self[line].v1, self[line].v2];
             let vertices = self.sector_lines[i].iter().flat_map(ends);
             let bounds = Bounds::of_points(vertices.map(|v| (self[v].x, self[v].y)));
             let (columns, rows) = self.blocks_around(&bounds, MAXRADIUS);
             let blocks = Bounds {
-                top: *rows.end().min(&(self.bmapheight - 1)),
+                top: *rows.end().min(&(self.blockmap_height - 1)),
                 bottom: *rows.start().max(&0),
                 left: *columns.start().max(&0),
-                right: *columns.end().min(&(self.bmapwidth - 1)),
+                right: *columns.end().min(&(self.blockmap_width - 1)),
             };
 
             let sector = &mut self.sectors[i];
             sector.blocks = blocks;
-            sector.soundorg = SoundPoint {
+            sector.sound_origin = SoundPoint {
                 x: (bounds.right + bounds.left) / 2,
                 y: (bounds.top + bounds.bottom) / 2,
             };
@@ -277,8 +278,8 @@ impl Level {
     }
 
     fn load_reject(&mut self, lump: &[u8], host: &mut dyn crate::host::Host) {
-        self.rejectmatrix = lump.to_vec();
-        let size = (self.numsectors * self.numsectors).div_ceil(8);
+        self.reject = lump.to_vec();
+        let size = (self.sector_count * self.sector_count).div_ceil(8);
         if lump.len() >= size {
             return;
         }
@@ -287,8 +288,8 @@ impl Level {
         let header = [((totallines * 4 + 3) & !3) + 24, 0, 50, 0x1d4a11];
         let header = header.iter().flat_map(|&word| (word as u32).to_le_bytes());
         let missing = size - lump.len();
-        self.rejectmatrix.extend(header.take(missing));
-        self.rejectmatrix.resize(size, 0);
+        self.reject.extend(header.take(missing));
+        self.reject.resize(size, 0);
         if missing > 16 {
             host.eprint(&::alloc::format!(
                 "PadRejectArray: REJECT lump too short to pad! ({missing} > 16)\n"
@@ -298,9 +299,9 @@ impl Level {
 }
 
 fn load_things(g: &mut GameState, map: usize) -> Result<(), DoomError> {
-    let lump = g.w_wad.read(map + ML_THINGS)?.to_vec();
+    let lump = g.wad.read(map + ML_THINGS)?.to_vec();
     for r in records(&lump, 10) {
-        let thing = Mapthing {
+        let thing = MapThing {
             x: r.short(0),
             y: r.short(2),
             angle: r.int(4),
@@ -321,36 +322,36 @@ fn load_things(g: &mut GameState, map: usize) -> Result<(), DoomError> {
 /// Loads the level that the rules name, and puts everything in it.
 pub fn setup_level(g: &mut GameState) -> Result<(), DoomError> {
     let roster = &mut g.world.roster;
-    roster.totalkills = 0;
-    roster.totalitems = 0;
-    roster.totalsecret = 0;
+    roster.total_kills = 0;
+    roster.total_items = 0;
+    roster.total_secrets = 0;
     for player in &mut roster.players {
-        player.killcount = 0;
-        player.itemcount = 0;
-        player.secretcount = 0;
+        player.kill_count = 0;
+        player.item_count = 0;
+        player.secret_count = 0;
     }
-    roster.players[g.rules.consoleplayer].viewz = Fixed(1);
+    roster.players[g.rules.console_player].view_z = Fixed(1);
     g.cues.level_music(music_of_level(&g.rules, g.edition.mode));
     g.world.thinkers.clear();
-    g.world.thinkers.leveltime = 0;
+    g.world.thinkers.level_time = 0;
 
-    let (episode, map) = (g.rules.gameepisode, g.rules.gamemap);
+    let (episode, map) = (g.rules.episode, g.rules.map);
     let name = if g.edition.mode == GameMode::Commercial {
         ::alloc::format!("map{map:02}")
     } else {
         ::alloc::format!("E{episode}M{map}")
     };
-    let map = g.w_wad.find(&name)?;
-    let mut level = Level::load(&g.w_wad, &g.assets, g.host.as_mut(), map)?;
+    let map = g.wad.find(&name)?;
+    let mut level = Level::load(&g.wad, &g.assets, g.host.as_mut(), map)?;
     // vanilla never forgets a start; it is used if this map lacks one
-    level.playerstarts = g.world.level.playerstarts;
+    level.player_starts = g.world.level.player_starts;
     g.world.level = level;
 
-    g.world.roster.bodyque.clear();
+    g.world.roster.bodies.clear();
     load_things(g, map)?;
     if g.rules.deathmatch != 0 {
         for i in 0..MAXPLAYERS {
-            if g.world.roster.playeringame[i] {
+            if g.world.roster.in_game[i] {
                 g.world.roster.players[i].mo = None;
                 spawn_deathmatch_player(g, i)?;
             }
@@ -361,19 +362,19 @@ pub fn setup_level(g: &mut GameState) -> Result<(), DoomError> {
     Ok(())
 }
 
-pub fn p_init(g: &mut GameState) -> Result<(), DoomError> {
+pub fn init_play(g: &mut GameState) -> Result<(), DoomError> {
     g.world.switches.load(&g.assets, g.edition.mode)?;
-    g.world.specials.load_anims(&g.assets, &g.w_wad)?;
+    g.world.specials.load_anims(&g.assets, &g.wad)?;
     Ok(())
 }
 
 pub struct Level {
     /// Marks lines and sectors already visited by the current traversal.
-    pub validcount: i32,
-    pub vertexes: Vec<Vertex>,
+    pub valid_count: i32,
+    pub vertices: Vec<Vertex>,
     pub segs: Vec<Seg>,
     /// Without the "null sector" that may follow them.
-    pub numsectors: usize,
+    pub sector_count: usize,
     pub sectors: Vec<Sector>,
     /// Lines touching each sector.
     pub sector_lines: Vec<Vec<LineRef>>,
@@ -381,40 +382,40 @@ pub struct Level {
     pub nodes: Vec<Node>,
     pub lines: Vec<Line>,
     pub sides: Vec<Side>,
-    pub blockmaplump: Vec<i16>,
+    pub block_lists: Vec<i16>,
     /// The first mobj in each block of the map; `bnext` leads to the others.
-    pub blocklinks: Vec<Option<MobjRef>>,
+    pub block_things: Vec<Option<MobjRef>>,
     /// Pairs of sectors that cannot see each other, one bit each.
-    pub rejectmatrix: Vec<u8>,
-    pub deathmatchstarts: Vec<Mapthing>,
-    pub playerstarts: [Mapthing; 4],
-    pub bmapwidth: i32,
-    pub bmapheight: i32,
-    pub bmaporgx: Fixed,
-    pub bmaporgy: Fixed,
+    pub reject: Vec<u8>,
+    pub deathmatch_starts: Vec<MapThing>,
+    pub player_starts: [MapThing; 4],
+    pub blockmap_width: i32,
+    pub blockmap_height: i32,
+    pub blockmap_x: Fixed,
+    pub blockmap_y: Fixed,
 }
 impl Level {
     pub const fn new() -> Self {
         Self {
-            validcount: 1,
-            vertexes: Vec::new(),
+            valid_count: 1,
+            vertices: Vec::new(),
             segs: Vec::new(),
-            numsectors: 0,
+            sector_count: 0,
             sectors: Vec::new(),
             sector_lines: Vec::new(),
             subsectors: Vec::new(),
             nodes: Vec::new(),
             lines: Vec::new(),
             sides: Vec::new(),
-            blockmaplump: Vec::new(),
-            blocklinks: Vec::new(),
-            rejectmatrix: Vec::new(),
-            deathmatchstarts: Vec::new(),
-            playerstarts: [Mapthing::NONE; 4],
-            bmapwidth: 0,
-            bmapheight: 0,
-            bmaporgx: Fixed(0),
-            bmaporgy: Fixed(0),
+            block_lists: Vec::new(),
+            block_things: Vec::new(),
+            reject: Vec::new(),
+            deathmatch_starts: Vec::new(),
+            player_starts: [MapThing::NONE; 4],
+            blockmap_width: 0,
+            blockmap_height: 0,
+            blockmap_x: Fixed(0),
+            blockmap_y: Fixed(0),
         }
     }
     pub fn sector_at(&self, subsector: SubsectorRef) -> &Sector {
@@ -448,7 +449,7 @@ macro_rules! index_ref {
     };
 }
 index_ref!(SectorRef, Sector, Level, sectors);
-index_ref!(VertexRef, Vertex, Level, vertexes);
+index_ref!(VertexRef, Vertex, Level, vertices);
 index_ref!(LineRef, Line, Level, lines);
 index_ref!(SideRef, Side, Level, sides);
 index_ref!(SubsectorRef, Subsector, Level, subsectors);
@@ -462,28 +463,28 @@ impl SectorRef {
 #[derive(Copy, Clone, Default)]
 pub struct Subsector {
     pub sector: SectorRef,
-    pub numlines: i16,
-    pub firstline: i16,
+    pub line_count: i16,
+    pub first_line: i16,
 }
 #[derive(Copy, Clone, Default)]
 pub struct Sector {
-    pub floorheight: Fixed,
-    pub ceilingheight: Fixed,
-    pub floorpic: usize,
-    pub ceilingpic: usize,
-    pub lightlevel: i32,
+    pub floor_height: Fixed,
+    pub ceiling_height: Fixed,
+    pub floor_flat: usize,
+    pub ceiling_flat: usize,
+    pub light_level: i32,
     pub special: SectorSpecial,
     pub tag: i32,
-    pub soundtraversed: i32,
+    pub sound_traversed: i32,
     /// Who made the last noise heard here.
-    pub soundtarget: Option<MobjRef>,
+    pub sound_target: Option<MobjRef>,
     pub blocks: Bounds<i32>,
-    pub soundorg: SoundPoint,
-    pub validcount: i32,
+    pub sound_origin: SoundPoint,
+    pub valid_count: i32,
     /// The first mobj in the sector; `snext` leads to the others.
-    pub thinglist: Option<MobjRef>,
+    pub things: Option<MobjRef>,
     /// The mover running in this sector.
-    pub specialdata: Option<SpecialRef>,
+    pub special_data: Option<SpecialRef>,
 }
 #[derive(Copy, Clone)]
 pub struct Vertex {
@@ -497,11 +498,11 @@ pub struct SoundPoint {
 }
 #[derive(Copy, Clone, Default)]
 pub struct Side {
-    pub textureoffset: Fixed,
-    pub rowoffset: Fixed,
-    pub toptexture: usize,
-    pub bottomtexture: usize,
-    pub midtexture: usize,
+    pub column_offset: Fixed,
+    pub row_offset: Fixed,
+    pub top_texture: usize,
+    pub bottom_texture: usize,
+    pub middle_texture: usize,
     pub sector: SectorRef,
 }
 pub const ML_BLOCKMAP: usize = 10;
@@ -522,7 +523,7 @@ pub struct Seg {
     pub angle: Angle,
     pub sidedef: SideRef,
     pub linedef: LineRef,
-    pub frontsector: SectorRef,
+    pub front_sector: SectorRef,
     /// None behind a one-sided line.
-    pub backsector: Option<SectorRef>,
+    pub back_sector: Option<SectorRef>,
 }

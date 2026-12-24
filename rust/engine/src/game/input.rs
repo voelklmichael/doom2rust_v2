@@ -272,13 +272,13 @@ impl InputState {
             side += turn * pace.side + mouse_x * 2;
         } else {
             let turn = (turn as i16).wrapping_mul(turn_speed);
-            command.angleturn = 0_i16.wrapping_sub(turn).wrapping_sub((mouse_x * 8) as i16);
+            command.angle_turn = 0_i16.wrapping_sub(turn).wrapping_sub((mouse_x * 8) as i16);
         }
 
         // Nobody is faster than running straight ahead.
         let limit = self.run.forward;
-        command.forwardmove = forward.min(limit).max(-limit) as i8;
-        command.sidemove = side.min(limit).max(-limit) as i8;
+        command.forward_move = forward.min(limit).max(-limit) as i8;
+        command.side_move = side.min(limit).max(-limit) as i8;
     }
 
     /// Fire, use, and what the number keys stand for.
@@ -312,9 +312,9 @@ impl InputState {
 
     /// Lets a command turn only as far as a demo can store, and keeps the rest for the next one.
     fn turn_in_steps(&mut self, command: &mut Ticcmd) {
-        let wanted = command.angleturn.wrapping_add(self.turn_remainder);
-        command.angleturn = wanted.wrapping_add(128) & !0xff;
-        self.turn_remainder = wanted.wrapping_sub(command.angleturn);
+        let wanted = command.angle_turn.wrapping_add(self.turn_remainder);
+        command.angle_turn = wanted.wrapping_add(128) & !0xff;
+        self.turn_remainder = wanted.wrapping_sub(command.angle_turn);
     }
 }
 
@@ -326,11 +326,11 @@ fn is_selectable(player: &Player, edition: &Edition, weapon: WeaponType) -> bool
         }
         // The key for the fist selects the chainsaw, except for a berserk player.
         WeaponType::Fist => {
-            !player.weaponowned[WeaponType::Chainsaw] || player.powers[PowerType::Strength] != 0
+            !player.owned_weapons[WeaponType::Chainsaw] || player.powers[PowerType::Strength] != 0
         }
         _ => true,
     };
-    is_in_game && player.weaponowned[weapon]
+    is_in_game && player.owned_weapons[weapon]
 }
 
 /// The weapon key for the weapon before or after the current one.
@@ -340,8 +340,8 @@ fn changed_weapon(
     edition: &Edition,
     change: WeaponChange,
 ) -> WeaponType {
-    let player = &roster.players[rules.consoleplayer];
-    let current = player.pendingweapon.unwrap_or(player.readyweapon);
+    let player = &roster.players[rules.console_player];
+    let current = player.pending_weapon.unwrap_or(player.ready_weapon);
     let start = WEAPON_ORDER
         .iter()
         .position(|&(weapon, _)| weapon == current)
@@ -357,12 +357,12 @@ fn changed_weapon(
     key
 }
 
-/// The command of this player for the tic with number `maketic`.
-pub fn build_ticcmd(g: &mut GameState, maketic: i32) -> Ticcmd {
-    let tics = g.d_loop.ticdup;
+/// The command of this player for the tic with number `make_tic`.
+pub fn build_ticcmd(g: &mut GameState, make_tic: i32) -> Ticcmd {
+    let tics = g.main_loop.ticdup;
     let mut command = Ticcmd {
-        consistency: g.g_game.consistency[g.rules.consoleplayer][(maketic % BACKUPTICS) as usize],
-        chatchar: g.ui.hud.next_chat_character(),
+        consistency: g.flow.consistency[g.rules.console_player][(make_tic % BACKUPTICS) as usize],
+        chat_char: g.ui.hud.next_chat_character(),
         ..Ticcmd::zeroed()
     };
     g.input.add_movement(&mut command, tics);
@@ -370,7 +370,7 @@ pub fn build_ticcmd(g: &mut GameState, maketic: i32) -> Ticcmd {
 
     let change = g.input.weapon_change.take();
     let weapon = match change {
-        Some(change) if g.g_game.gamestate == GameStateKind::Level => {
+        Some(change) if g.flow.state == GameStateKind::Level => {
             Some(changed_weapon(&g.world.roster, &g.rules, &g.edition, change) as u8)
         }
         _ => g.input.weapon_key(),
@@ -379,7 +379,7 @@ pub fn build_ticcmd(g: &mut GameState, maketic: i32) -> Ticcmd {
         command.buttons |= BT_CHANGE | weapon << BT_WEAPONSHIFT;
     }
 
-    if let Some(buttons) = g.g_game.take_special_buttons() {
+    if let Some(buttons) = g.flow.take_special_buttons() {
         command.buttons = buttons;
     }
     if g.demo.turns_in_steps {

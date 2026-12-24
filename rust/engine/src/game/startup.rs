@@ -4,15 +4,15 @@ use crate::error::DoomError;
 use crate::game::GameState;
 use crate::game::demo::start_recording;
 use crate::game::edition::Edition;
-use crate::game::exit::i_error;
+use crate::game::exit::fail;
 use crate::game::flow::init_new;
 use crate::game::main_loop::{start_game_loop, try_run_tics};
 use crate::game::net::{check_net_game, connect_net_game};
 use crate::game::savegame::{SAVEGAME_DIR, save_game_file};
-use crate::play::level::p_init;
+use crate::play::level::init_play;
 use crate::play::requests::GameAction;
 use crate::prelude::*;
-use crate::render::view::r_init;
+use crate::render::view::init_render;
 use crate::sound::channels::{init_music, play_cues, update_sounds};
 use crate::types::*;
 use crate::ui::display::show_frame;
@@ -69,7 +69,7 @@ impl StartOptions {
                 (episode, map) = (first, second);
             }
         }
-        if config.testcontrols {
+        if config.test_controls {
             (episode, map) = (1, 1);
         }
         Self {
@@ -79,7 +79,7 @@ impl StartOptions {
             is_level: config.skill.is_some()
                 || config.episode.is_some()
                 || config.warp.is_some()
-                || config.testcontrols
+                || config.test_controls
                 || config.record.is_some(),
             savegame: config.loadgame,
         }
@@ -89,7 +89,7 @@ impl StartOptions {
 /// Starts the game as `g.config` says, and runs the first frame.
 pub fn start(g: &mut GameState) {
     if let Err(e) = load_and_begin(g) {
-        i_error(g, &e.to_string());
+        fail(g, &e.to_string());
     }
     play_cues(g);
     let is_shared = g.config.record.is_some()
@@ -116,8 +116,8 @@ pub fn start(g: &mut GameState) {
     );
     g.renderer.apply_new_size();
     start_game_loop(g);
-    if g.config.testcontrols {
-        g.display.skip_melting(g.g_game.gamestate);
+    if g.config.test_controls {
+        g.display.skip_melting(g.flow.state);
     }
     run_frame(g);
 }
@@ -137,19 +137,19 @@ fn load_and_begin(g: &mut GameState) -> Result<(), DoomError> {
     host_println!(g, "V_Init: allocate screens.");
     load_wads(g)?;
     let demo = load_demo(g)?;
-    g.edition.look_at_wads(&g.w_wad);
+    g.edition.look_at_wads(&g.wad);
     g.host.create_dir(SAVEGAME_DIR);
     host_println!(g, "Using {SAVEGAME_DIR} for savegames");
-    g.edition.check_modified(&g.w_wad)?;
+    g.edition.check_modified(&g.wad)?;
     print_notices(g);
     host_println!(g, "I_Init: Setting up machine state.");
-    init_music(&g.w_wad, &mut *g.host);
+    init_music(&g.wad, &mut *g.host);
     connect_net_game(g);
     host_println!(g, "M_Init: Init miscellaneous info.");
     host_print!(g, "R_Init: Init DOOM refresh daemon - ");
-    r_init(g)?;
+    init_render(g)?;
     host_print!(g, "\nP_Init: Init Playloop state.\n");
-    p_init(g)?;
+    init_play(g)?;
     host_println!(g, "S_Init: Setting up sound.");
     g.ui.menu.cue_volumes(&mut g.cues);
     play_cues(g);
@@ -161,9 +161,9 @@ fn load_and_begin(g: &mut GameState) -> Result<(), DoomError> {
         g.edition.program()
     );
     host_println!(g, "HU_Init: Setting up heads up display.");
-    g.ui.font = Font::load(&g.w_wad);
+    g.ui.font = Font::load(&g.wad);
     host_println!(g, "ST_Init: Init status bar.");
-    g.ui.status_bar.load(&g.w_wad, g.rules.consoleplayer);
+    g.ui.status_bar.load(&g.wad, g.rules.console_player);
 
     if let Some(lump) = demo {
         g.requests.play_demo(&lump);
@@ -179,12 +179,12 @@ fn load_and_begin(g: &mut GameState) -> Result<(), DoomError> {
 
 /// Takes over the rules from the configuration.
 fn apply_rules(g: &mut GameState) {
-    g.rules.no_monsters = g.config.nomonsters;
+    g.rules.no_monsters = g.config.no_monsters;
     g.rules.respawn_option = g.config.respawn;
     g.rules.fast_option = g.config.fast;
     g.rules.deathmatch = g.config.deathmatch;
-    g.rules.timelimit = g.config.timelimit;
-    if g.config.devparm {
+    g.rules.time_limit = g.config.time_limit;
+    if g.config.is_devparm {
         host_println!(g, "Development mode ON.");
     }
     if let Some(scale) = g.config.turbo {
@@ -196,14 +196,14 @@ fn apply_rules(g: &mut GameState) {
 
 fn add_file(g: &mut GameState, file: &WadFile) -> Result<(), DoomError> {
     host_println!(g, " adding {}", file.name);
-    g.w_wad.add(&file.name, &file.data)
+    g.wad.add(&file.name, &file.data)
 }
 
 /// Loads the IWAD and the other WADs, and works out what game they are.
 fn load_wads(g: &mut GameState) -> Result<(), DoomError> {
     host_println!(g, "W_Init: Init WADfiles.");
     add_file(g, &g.config.iwad.clone())?;
-    g.edition = Edition::identify(&g.w_wad, &g.config)?;
+    g.edition = Edition::identify(&g.wad, &g.config)?;
     if g.edition.is_bfg {
         host_println!(g, "BFG Edition: Using workarounds as needed.");
     }
@@ -222,14 +222,14 @@ fn load_demo(g: &mut GameState) -> Result<Option<String>, DoomError> {
     add_file(g, &demo.file)?;
     g.demo.is_timed = demo.timedemo;
     g.demo.is_single = !demo.timedemo;
-    g.d_loop.singletics = demo.timedemo;
-    let lump = g.w_wad.lumps.last();
+    g.main_loop.single_tics = demo.timedemo;
+    let lump = g.wad.lumps.last();
     Ok(Some(lump.map_or(String::new(), |lump| name8(&lump.name))))
 }
 
 /// The title of the game, the license and what may go wrong with these WADs.
 fn print_notices(g: &mut GameState) {
-    let has = |lump| g.w_wad.has(lump);
+    let has = |lump| g.wad.has(lump);
     let has_graphics = has("SS_START") || has("FF_END");
     let is_freedoom = has("FREEDOOM") && !has("FREEDM");
     if has_graphics {

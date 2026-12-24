@@ -17,7 +17,7 @@ pub struct Spriteframe {
 }
 
 pub struct Spritedef {
-    pub spriteframes: Vec<Spriteframe>,
+    pub sprite_frames: Vec<Spriteframe>,
 }
 
 /// A frame while its lumps are being collected.
@@ -96,7 +96,7 @@ impl SpriteBuilder {
 
     /// The finished sprite; every frame up to the highest must be complete.
     fn finish(&self) -> Result<Spritedef, DoomError> {
-        let mut spriteframes = Vec::with_capacity(self.count);
+        let mut sprite_frames = Vec::with_capacity(self.count);
         for (frame, entry) in self.frames[..self.count].iter().enumerate() {
             let rotate = entry
                 .rotates
@@ -105,13 +105,13 @@ impl SpriteBuilder {
             for (to, from) in lump.iter_mut().zip(entry.lump) {
                 *to = from.ok_or_else(|| self.error(frame, "is missing rotations"))?;
             }
-            spriteframes.push(Spriteframe {
+            sprite_frames.push(Spriteframe {
                 rotate,
                 lump,
                 flip: entry.flip,
             });
         }
-        Ok(Spritedef { spriteframes })
+        Ok(Spritedef { sprite_frames })
     }
 }
 

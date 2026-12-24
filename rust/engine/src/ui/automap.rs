@@ -176,7 +176,7 @@ impl Bounds {
                 *high = value;
             }
         };
-        for vertex in &level.vertexes {
+        for vertex in &level.vertices {
             extend(vertex.x, &mut bounds.low.x, &mut bounds.high.x);
             extend(vertex.y, &mut bounds.low.y, &mut bounds.high.y);
         }
@@ -291,7 +291,7 @@ impl Automap {
 
     fn open(&mut self, world: &World, rules: &GameRules) {
         self.needs_close = true;
-        let level = (rules.gameepisode, rules.gamemap);
+        let level = (rules.episode, rules.map);
         if self.level != Some(level) {
             self.level = Some(level);
             self.set_up_level(&world.level);
@@ -300,9 +300,9 @@ impl Automap {
         self.followed_to = None;
         self.pan = Point::ZERO;
         self.zoom = FRACUNIT;
-        let in_game = &world.roster.playeringame;
-        self.player = if in_game[rules.consoleplayer] {
-            rules.consoleplayer
+        let in_game = &world.roster.in_game;
+        self.player = if in_game[rules.console_player] {
+            rules.console_player
         } else {
             in_game.iter().position(|&playing| playing).unwrap_or(0)
         };
@@ -518,7 +518,7 @@ pub fn automap_responder(g: &mut GameState, event: &Event) -> bool {
     if !automap.active {
         if key == KEY_MAP_TOGGLE {
             open(g);
-            g.g_game.viewactive = false;
+            g.flow.is_view_active = false;
         }
         return key == KEY_MAP_TOGGLE;
     }
@@ -530,7 +530,7 @@ pub fn automap_responder(g: &mut GameState, event: &Event) -> bool {
             g.world.roster.players[automap.player].message = Some(message);
         }
         KeyUse::Closes => {
-            g.g_game.viewactive = true;
+            g.flow.is_view_active = true;
             close(g);
         }
     }
@@ -736,13 +736,13 @@ impl Automap {
         };
         let view = &self.view;
         let (right, top) = (view.x + view.width, view.y + view.height);
-        let mut x = first(view.x, level.bmaporgx);
+        let mut x = first(view.x, level.blockmap_x);
         while x < right {
             let line = line(x.0, view.y.0, x.0, top.0);
             self.draw_map_line(canvas, line, GRID_COLOR);
             x += GRID_STEP;
         }
-        let mut y = first(view.y, level.bmaporgy);
+        let mut y = first(view.y, level.blockmap_y);
         while y < top {
             let line = line(view.x.0, y.0, right.0, y.0);
             self.draw_map_line(canvas, line, GRID_COLOR);
@@ -778,17 +778,17 @@ impl Automap {
                 return computer_map.then_some(COMPUTER_MAP_COLOR);
             }
         }
-        let Some(back) = wall.backsector else {
+        let Some(back) = wall.back_sector else {
             return Some(WALL_COLOR);
         };
-        let (front, back) = (&level[wall.frontsector], &level[back]);
+        let (front, back) = (&level[wall.front_sector], &level[back]);
         if wall.special == LineSpecial::W1_TELEPORT {
             Some(TELEPORTER_COLOR)
         } else if wall.flags.intersects(LineFlags::SECRET) {
             Some(WALL_COLOR)
-        } else if back.floorheight != front.floorheight {
+        } else if back.floor_height != front.floor_height {
             Some(FLOOR_STEP_COLOR)
-        } else if back.ceilingheight != front.ceilingheight {
+        } else if back.ceiling_height != front.ceiling_height {
             Some(CEILING_STEP_COLOR)
         } else {
             cheating.then_some(FLAT_LINE_COLOR)
@@ -846,7 +846,7 @@ impl Automap {
         }
         let only_own = rules.deathmatch != 0 && !single_demo;
         for (i, player) in world.roster.players.iter().enumerate() {
-            if !world.roster.playeringame[i] || only_own && i != self.player {
+            if !world.roster.in_game[i] || only_own && i != self.player {
                 continue;
             }
             let color = if player.powers[PowerType::Invisibility] != 0 {
@@ -861,7 +861,7 @@ impl Automap {
 
     fn draw_things(&self, canvas: &mut Canvas, world: &World) {
         for sector in &world.level.sectors {
-            let mut next: Option<MobjRef> = sector.thinglist;
+            let mut next: Option<MobjRef> = sector.things;
             while let Some(thing) = next {
                 let mobj = &world.thinkers[thing];
                 self.draw_figure(canvas, &THING_TRIANGLE, THING_SCALE, mobj, THING_COLOR);

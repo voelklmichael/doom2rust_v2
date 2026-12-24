@@ -165,7 +165,7 @@ impl Playing {
         self.frame = None;
         self.next_tic = tic + 1;
         if self.animation.level.is_none() {
-            self.next_tic += random.m_random() % self.animation.period;
+            self.next_tic += random.show_random() % self.animation.period;
         }
     }
 
@@ -851,13 +851,13 @@ impl Intermission {
 /// Has a player just pressed fire or use?
 fn key_pressed(roster: &mut RosterState) -> bool {
     let mut pressed = false;
-    for (player, in_game) in roster.players.iter_mut().zip(roster.playeringame) {
+    for (player, in_game) in roster.players.iter_mut().zip(roster.in_game) {
         if in_game {
             let attack = player.cmd.buttons & BT_ATTACK != 0;
             let using = player.cmd.buttons & BT_USE != 0;
-            pressed |= attack && !player.attackdown || using && !player.usedown;
-            player.attackdown = attack;
-            player.usedown = using;
+            pressed |= attack && !player.attack_down || using && !player.use_down;
+            player.attack_down = attack;
+            player.use_down = using;
         }
     }
     pressed
@@ -866,9 +866,9 @@ fn key_pressed(roster: &mut RosterState) -> bool {
 /// Starts the intermission for the level that is finished.
 pub fn start_intermission(g: &mut GameState) {
     let marked = g.ui.intermission.as_ref().is_some_and(|old| old.marked);
-    let level = &g.g_game.finished;
+    let level = &g.flow.finished;
     let gamemode = g.edition.mode;
-    let random = &mut g.m_random;
-    let new = Intermission::new(level, &g.rules, gamemode, &g.w_wad, random, marked);
+    let random = &mut g.random;
+    let new = Intermission::new(level, &g.rules, gamemode, &g.wad, random, marked);
     g.ui.intermission = Some(new);
 }

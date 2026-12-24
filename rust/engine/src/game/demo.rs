@@ -2,7 +2,7 @@
 use crate::error::DoomError;
 use crate::game::GameState;
 use crate::game::controls::KEY_DEMO_QUIT;
-use crate::game::exit::{i_error, i_quit};
+use crate::game::exit::{fail, quit};
 use crate::game::flow::{back_to_one_player, init_new};
 use crate::prelude::*;
 use crate::types::*;
@@ -79,9 +79,9 @@ impl Playback {
 }
 
 fn encode(command: &Ticcmd, long_turns: bool) -> Vec<u8> {
-    let forward = command.forwardmove.cast_unsigned();
-    let side = command.sidemove.cast_unsigned();
-    let [low, high] = command.angleturn.to_le_bytes();
+    let forward = command.forward_move.cast_unsigned();
+    let side = command.side_move.cast_unsigned();
+    let [low, high] = command.angle_turn.to_le_bytes();
     if long_turns {
         vec![forward, side, low, high, command.buttons]
     } else {
@@ -94,9 +94,9 @@ fn decode(bytes: &[u8], command: &mut Ticcmd) {
         [forward, side, low, high, buttons] => (forward, side, [low, high], buttons),
         _ => return,
     };
-    command.forwardmove = forward.cast_signed();
-    command.sidemove = side.cast_signed();
-    command.angleturn = i16::from_le_bytes(turn);
+    command.forward_move = forward.cast_signed();
+    command.side_move = side.cast_signed();
+    command.angle_turn = i16::from_le_bytes(turn);
     command.buttons = buttons;
 }
 
@@ -125,7 +125,7 @@ fn version_description(version: u8) -> String {
 
 /// Records the game from now on.
 pub fn start_recording(g: &mut GameState, name: &str) {
-    let long_turns = g.config.longtics;
+    let long_turns = g.config.long_turns;
     let version = if long_turns {
         LONG_TURNS_VERSION
     } else {
@@ -134,16 +134,16 @@ pub fn start_recording(g: &mut GameState, name: &str) {
     let rules = &g.rules;
     let mut data = vec![
         version,
-        rules.gameskill as u8,
-        rules.gameepisode as u8,
-        rules.gamemap as u8,
+        rules.skill as u8,
+        rules.episode as u8,
+        rules.map as u8,
         rules.deathmatch,
         rules.respawn_option as u8,
         rules.fast_option as u8,
         rules.no_monsters as u8,
-        rules.consoleplayer as u8,
+        rules.console_player as u8,
     ];
-    data.extend(g.world.roster.playeringame.map(|in_game| in_game as u8));
+    data.extend(g.world.roster.in_game.map(|in_game| in_game as u8));
     g.demo.long_turns = long_turns;
     g.demo.turns_in_steps = !long_turns;
     g.demo.recording = Some(Recording {
@@ -173,7 +173,7 @@ pub fn record_command(g: &mut GameState, player: usize) {
 
 /// Starts the game of a demo.
 pub fn play_demo(g: &mut GameState, lump: &str) -> Result<(), DoomError> {
-    let data = g.w_wad.data_of(lump).to_vec();
+    let data = g.wad.data_of(lump).to_vec();
     let Some(&header) = data.first_chunk::<HEADER_LENGTH>() else {
         return Err(DoomError::BadDemo(lump.to_string()));
     };
@@ -210,15 +210,15 @@ pub fn play_demo(g: &mut GameState, lump: &str) -> Result<(), DoomError> {
     g.rules.respawn_option = respawn != 0;
     g.rules.fast_option = fast != 0;
     g.rules.no_monsters = no_monsters != 0;
-    g.rules.consoleplayer = player as usize;
-    g.world.roster.playeringame = in_game.map(|b| b != 0);
-    if g.world.roster.playeringame[1] {
+    g.rules.console_player = player as usize;
+    g.world.roster.in_game = in_game.map(|b| b != 0);
+    if g.world.roster.in_game[1] {
         g.rules.netgame = true;
         g.demo.is_net_game = true;
     }
     init_new(g, skill, episode as usize, map as usize)?;
     g.demo.start_time = g.time();
-    g.g_game.usergame = false;
+    g.flow.is_user_game = false;
     g.demo.playback = Some(Playback {
         data,
         position: HEADER_LENGTH,
@@ -245,7 +245,7 @@ pub fn stop_demo(g: &mut GameState) {
         let real_tics = g.time() - g.demo.start_time;
         let fps = (tics as f32 * TICRATE as f32 / real_tics as f32) as f64;
         g.demo.stop_playing();
-        i_error(
+        fail(
             g,
             &format!("timed {tics} gametics in {real_tics} realtics ({fps:.6} fps)"),
         );
@@ -253,12 +253,12 @@ pub fn stop_demo(g: &mut GameState) {
     if g.demo.is_playing() {
         back_to_one_player(g);
         if g.demo.is_single {
-            i_quit(g);
+            quit(g);
         }
         g.title.go_on();
     } else if let Some(mut recording) = g.demo.recording.take() {
         recording.data.push(MARKER);
         g.host.write_file(&recording.file, &recording.data);
-        i_error(g, &format!("Demo {} recorded", recording.file));
+        fail(g, &format!("Demo {} recorded", recording.file));
     }
 }

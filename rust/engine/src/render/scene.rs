@@ -33,8 +33,8 @@ pub fn scene(g: &mut GameState) -> Scene<'_> {
         view: &mut g.renderer,
         level: &mut g.world.level,
         assets: &mut g.assets,
-        lumps: &g.w_wad.lumps,
-        video: &mut g.i_video.video,
+        lumps: &g.wad.lumps,
+        video: &mut g.video.pixels,
         thinkers: &g.world.thinkers,
         roster: &g.world.roster,
     }

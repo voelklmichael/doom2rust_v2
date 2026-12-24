@@ -5,7 +5,7 @@ use crate::play::sim::Sim;
 use crate::play::specials::{TaggedSectors, find_lowest_ceiling_surrounding};
 use crate::play::thinkers::{Sched, Thinker};
 use crate::prelude::*;
-use crate::sound::channels::{SoundOrigin, s_start_sound};
+use crate::sound::channels::{SoundOrigin, start_sound};
 use crate::types::*;
 
 const DOOR_SPEED: Fixed = Fixed(FRACUNIT.0 * 2);
@@ -18,8 +18,8 @@ pub fn think_vertical_door(g: &mut Sim, r: SpecialRef) {
     let door = g.world.thinkers.door_mut(r);
     match door.direction {
         Direction::Still => {
-            door.topcountdown -= 1;
-            if door.topcountdown != 0 {
+            door.countdown -= 1;
+            if door.countdown != 0 {
                 return;
             }
             let (direction, sound) = match door.kind {
@@ -30,15 +30,15 @@ pub fn think_vertical_door(g: &mut Sim, r: SpecialRef) {
             };
             door.direction = direction;
             let sector = door.sector;
-            s_start_sound(g, SoundOrigin::sector(sector), sound);
+            start_sound(g, SoundOrigin::sector(sector), sound);
         }
         Direction::InitialWait => {
-            door.topcountdown -= 1;
-            if door.topcountdown == 0 && door.kind == DoorKind::RaiseIn5mins {
+            door.countdown -= 1;
+            if door.countdown == 0 && door.kind == DoorKind::RaiseIn5mins {
                 door.direction = Direction::Up;
                 door.kind = DoorKind::Normal;
                 let sector = door.sector;
-                s_start_sound(g, SoundOrigin::sector(sector), Sfx::Doropn);
+                start_sound(g, SoundOrigin::sector(sector), Sfx::Doropn);
             }
         }
         Direction::Down => close(g, r),
@@ -49,7 +49,7 @@ pub fn think_vertical_door(g: &mut Sim, r: SpecialRef) {
 /// Moves a closing door down, and does what its kind does at the floor or on something in the way.
 fn close(g: &mut Sim, r: SpecialRef) {
     let door = *g.world.thinkers.door(r);
-    let floor = g.world.level[door.sector].floorheight;
+    let floor = g.world.level[door.sector].floor_height;
     let moved = think_move_plane(
         g,
         door.sector,
@@ -62,20 +62,20 @@ fn close(g: &mut Sim, r: SpecialRef) {
     match (moved, door.kind) {
         (ResultKind::Pastdest, DoorKind::BlazeRaise | DoorKind::BlazeClose) => {
             finish(g, r);
-            s_start_sound(g, SoundOrigin::sector(door.sector), Sfx::Bdcls);
+            start_sound(g, SoundOrigin::sector(door.sector), Sfx::Bdcls);
         }
         (ResultKind::Pastdest, DoorKind::Normal | DoorKind::Close) => finish(g, r),
         (ResultKind::Pastdest, DoorKind::Close30thenOpen) => {
             let door = g.world.thinkers.door_mut(r);
             door.direction = Direction::Still;
-            door.topcountdown = TICRATE * 30;
+            door.countdown = TICRATE * 30;
         }
         (ResultKind::Pastdest, _) => {}
         // these stay down on what they hit
         (ResultKind::Crushed, DoorKind::BlazeClose | DoorKind::Close) => {}
         (ResultKind::Crushed, _) => {
             g.world.thinkers.door_mut(r).direction = Direction::Up;
-            s_start_sound(g, SoundOrigin::sector(door.sector), Sfx::Doropn);
+            start_sound(g, SoundOrigin::sector(door.sector), Sfx::Doropn);
         }
         (ResultKind::Moved, _) => {}
     }
@@ -88,7 +88,7 @@ fn open(g: &mut Sim, r: SpecialRef) {
         g,
         door.sector,
         door.speed,
-        door.topheight,
+        door.top_height,
         false,
         Plane::Ceiling,
         Direction::Up,
@@ -100,7 +100,7 @@ fn open(g: &mut Sim, r: SpecialRef) {
         DoorKind::BlazeRaise | DoorKind::Normal => {
             let door = g.world.thinkers.door_mut(r);
             door.direction = Direction::Still;
-            door.topcountdown = door.topwait;
+            door.countdown = door.top_wait;
         }
         DoorKind::Close30thenOpen | DoorKind::BlazeOpen | DoorKind::Open => finish(g, r),
         _ => {}
@@ -110,7 +110,7 @@ fn open(g: &mut Sim, r: SpecialRef) {
 /// The door is done: its sector is free for another special.
 fn finish(g: &mut Sim, r: SpecialRef) {
     let sector = g.world.thinkers.door(r).sector;
-    g.world.level[sector].specialdata = None;
+    g.world.level[sector].special_data = None;
     g.world.thinkers.remove_special(r);
 }
 
@@ -136,11 +136,11 @@ fn lock_of(special: LineSpecial) -> Option<KeyColor> {
 /// Tells the player that they need a key.
 fn refuse(g: &mut Sim, player: PlayerRef, message: &'static str) {
     g.world.roster[player].message = Some(message.into());
-    s_start_sound(g, SoundOrigin::None, Sfx::Oof);
+    start_sound(g, SoundOrigin::None, Sfx::Oof);
 }
 
 /// Opens the doors with the tag of a locked switch, if `thing` is a player with the key.
-pub fn ev_do_locked_door(g: &mut Sim, line: LineRef, kind: DoorKind, thing: MobjRef) -> bool {
+pub fn start_locked_doors(g: &mut Sim, line: LineRef, kind: DoorKind, thing: MobjRef) -> bool {
     let Some(player) = g.world.thinkers[thing].player else {
         return false;
     };
@@ -155,7 +155,7 @@ pub fn ev_do_locked_door(g: &mut Sim, line: LineRef, kind: DoorKind, thing: Mobj
         refuse(g, player, message);
         return false;
     }
-    ev_do_door(g, g.world.level[line].tag, kind)
+    start_doors(g, g.world.level[line].tag, kind)
 }
 
 /// The height an open door stops at: a bit below the lowest ceiling around it.
@@ -166,21 +166,21 @@ fn open_height(level: &Level, sector: SectorRef) -> Fixed {
 /// Adds a door to the thinkers and to its sector.
 fn add_door(g: &mut Sim, door: Door) {
     let sector = door.sector;
-    g.world.level[sector].specialdata = Some(g.world.thinkers.add_special(door));
+    g.world.level[sector].special_data = Some(g.world.thinkers.add_special(door));
 }
 
 /// Starts a door in every sector with `tag` that has no special running; false if there was
 /// none.
-pub fn ev_do_door(g: &mut Sim, tag: i32, kind: DoorKind) -> bool {
+pub fn start_doors(g: &mut Sim, tag: i32, kind: DoorKind) -> bool {
     let mut tagged = TaggedSectors::new(tag);
     let mut started = false;
     while let Some(sector) = tagged.next_idle(&g.world.level) {
         started = true;
-        let ceiling = g.world.level[sector].ceilingheight;
+        let ceiling = g.world.level[sector].ceiling_height;
         let open_height = open_height(&g.world.level, sector);
         // An opening door that is open already makes no sound.
         let opens = ceiling != open_height;
-        let (direction, topheight, sound) = match kind {
+        let (direction, top_height, sound) = match kind {
             DoorKind::BlazeClose => (Direction::Down, open_height, Some(Sfx::Bdcls)),
             DoorKind::Close => (Direction::Down, open_height, Some(Sfx::Dorcls)),
             DoorKind::Close30thenOpen => (Direction::Down, ceiling, Some(Sfx::Dorcls)),
@@ -201,22 +201,22 @@ pub fn ev_do_door(g: &mut Sim, tag: i32, kind: DoorKind) -> bool {
             Door {
                 kind,
                 sector,
-                topheight,
+                top_height,
                 speed: if blaze { BLAZE_SPEED } else { DOOR_SPEED },
                 direction,
-                topwait: DOOR_WAIT,
-                topcountdown: 0,
+                top_wait: DOOR_WAIT,
+                countdown: 0,
             },
         );
         if let Some(sound) = sound {
-            s_start_sound(g, SoundOrigin::sector(sector), sound);
+            start_sound(g, SoundOrigin::sector(sector), sound);
         }
     }
     started
 }
 
 /// Opens the door behind `line` by hand, or turns it round if it is moving.
-pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
+pub fn use_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
     let special = g.world.level[line].special;
     if let Some(key) = lock_of(special) {
         let Some(player) = g.world.thinkers[thing].player else {
@@ -233,7 +233,7 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
         }
     }
     let sector = g.world.level.sides[g.world.level[line].side(1)].sector;
-    if let Some(running) = g.world.level[sector].specialdata
+    if let Some(running) = g.world.level[sector].special_data
         && matches!(
             special,
             LineSpecial::DR_DOOR
@@ -255,22 +255,22 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
         LineSpecial::D1_BLAZE_DOOR_OPEN => (DoorKind::BlazeOpen, BLAZE_SPEED, Sfx::Bdopn),
         _ => (DoorKind::Normal, DOOR_SPEED, Sfx::Doropn),
     };
-    s_start_sound(g, SoundOrigin::sector(sector), sound);
+    start_sound(g, SoundOrigin::sector(sector), sound);
     if matches!(kind, DoorKind::Open | DoorKind::BlazeOpen) {
         // works only once
         g.world.level[line].special = LineSpecial::NONE;
     }
-    let topheight = open_height(&g.world.level, sector);
+    let top_height = open_height(&g.world.level, sector);
     add_door(
         g,
         Door {
             kind,
             sector,
-            topheight,
+            top_height,
             speed,
             direction: Direction::Up,
-            topwait: DOOR_WAIT,
-            topcountdown: 0,
+            top_wait: DOOR_WAIT,
+            countdown: 0,
         },
     );
 }
@@ -337,11 +337,11 @@ pub fn spawn_door_close_in30(g: &mut Sim, sector: SectorRef) {
         Door {
             kind: DoorKind::Normal,
             sector,
-            topheight: Fixed(0),
+            top_height: Fixed(0),
             speed: DOOR_SPEED,
             direction: Direction::Still,
-            topwait: 0,
-            topcountdown: 30 * TICRATE,
+            top_wait: 0,
+            countdown: 30 * TICRATE,
         },
     );
 }
@@ -349,17 +349,17 @@ pub fn spawn_door_close_in30(g: &mut Sim, sector: SectorRef) {
 /// A door that opens 5 minutes into the level.
 pub fn spawn_door_raise_in5_mins(g: &mut Sim, sector: SectorRef) {
     g.world.level[sector].special = SectorSpecial::NONE;
-    let topheight = open_height(&g.world.level, sector);
+    let top_height = open_height(&g.world.level, sector);
     add_door(
         g,
         Door {
             kind: DoorKind::RaiseIn5mins,
             sector,
-            topheight,
+            top_height,
             speed: DOOR_SPEED,
             direction: Direction::InitialWait,
-            topwait: DOOR_WAIT,
-            topcountdown: 5 * 60 * TICRATE,
+            top_wait: DOOR_WAIT,
+            countdown: 5 * 60 * TICRATE,
         },
     );
 }

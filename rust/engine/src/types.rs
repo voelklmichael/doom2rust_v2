@@ -6,7 +6,6 @@ use crate::play::monsters::Heading;
 use crate::render::draw::Light;
 use alloc::borrow::Cow;
 use serde::{Deserialize, Serialize};
-pub type Byte = u8;
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
 pub enum WeaponType {
     Fist = 0,
@@ -62,15 +61,15 @@ pub use crate::play::roster::PlayerRef;
 pub use crate::play::thinkers::{MobjRef, SpecialRef};
 pub use crate::sound::list::{Music, Sfx};
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
-pub struct Mapthing {
+pub struct MapThing {
     pub x: i16,
     pub y: i16,
     pub angle: i32,
     pub kind: i32,
     pub options: i32,
 }
-impl Mapthing {
-    pub const NONE: Mapthing = Mapthing {
+impl MapThing {
+    pub const NONE: MapThing = MapThing {
         x: 0,
         y: 0,
         angle: 0,
@@ -99,13 +98,13 @@ pub struct Mobj {
     pub bprev: Option<MobjRef>,
     #[serde(skip)]
     pub subsector: SubsectorRef,
-    pub floorz: Fixed,
-    pub ceilingz: Fixed,
+    pub floor_z: Fixed,
+    pub ceiling_z: Fixed,
     pub radius: Fixed,
     pub height: Fixed,
-    pub momx: Fixed,
-    pub momy: Fixed,
-    pub momz: Fixed,
+    pub mom_x: Fixed,
+    pub mom_y: Fixed,
+    pub mom_z: Fixed,
     pub kind: MobjKind,
     pub tics: i32,
     /// None once the mobj is removed.
@@ -113,16 +112,16 @@ pub struct Mobj {
     pub flags: MobjFlags,
     pub health: i32,
     /// Where a monster walks, if it does.
-    pub movedir: Option<Heading>,
-    pub movecount: i32,
+    pub move_dir: Option<Heading>,
+    pub move_count: i32,
     #[serde(skip)]
     pub target: Option<MobjRef>,
-    pub reactiontime: i32,
+    pub reaction_time: i32,
     pub threshold: i32,
     /// Whose body this is.
     pub player: Option<PlayerRef>,
-    pub lastlook: usize,
-    pub spawnpoint: Mapthing,
+    pub last_look: usize,
+    pub spawn_point: MapThing,
     #[serde(skip)]
     pub tracer: Option<MobjRef>,
 }
@@ -131,45 +130,45 @@ pub struct Player {
     /// The player's body, none until it is spawned. See `mobj`.
     #[serde(skip)]
     pub mo: Option<MobjRef>,
-    pub playerstate: PlayerState,
+    pub player_state: PlayerState,
     pub cmd: Ticcmd,
-    pub viewz: Fixed,
-    pub viewheight: Fixed,
-    pub deltaviewheight: Fixed,
+    pub view_z: Fixed,
+    pub view_height: Fixed,
+    pub view_height_change: Fixed,
     pub bob: Fixed,
     pub health: i32,
-    pub armorpoints: i32,
+    pub armor_points: i32,
     /// None without armor.
     pub armor: Option<Armor>,
     pub powers: [i32; 6],
     pub cards: [bool; 6],
     pub backpack: bool,
     pub frags: [i32; 4],
-    pub readyweapon: WeaponType,
+    pub ready_weapon: WeaponType,
     /// The weapon the player changes to.
-    pub pendingweapon: Option<WeaponType>,
-    pub weaponowned: [bool; 9],
+    pub pending_weapon: Option<WeaponType>,
+    pub owned_weapons: [bool; 9],
     pub ammo: [i32; 4],
-    pub maxammo: [i32; 4],
-    pub attackdown: bool,
-    pub usedown: bool,
+    pub max_ammo: [i32; 4],
+    pub attack_down: bool,
+    pub use_down: bool,
     pub cheats: CheatFlags,
     pub refire: i32,
-    pub killcount: i32,
-    pub itemcount: i32,
-    pub secretcount: i32,
+    pub kill_count: i32,
+    pub item_count: i32,
+    pub secret_count: i32,
     #[serde(skip)]
     pub message: Option<Cow<'static, str>>,
-    pub damagecount: i32,
-    pub bonuscount: i32,
+    pub damage_count: i32,
+    pub bonus_count: i32,
     /// Who did the last damage. It may be of an earlier level.
     #[serde(skip)]
     pub attacker: Option<MobjRef>,
-    pub extralight: i32,
+    pub extra_light: i32,
     /// The light in which the player sees everything, because of a power.
     pub fixed_light: Option<Light>,
-    pub psprites: [Pspdef; 2],
-    pub didsecret: bool,
+    pub sprites: [PlayerSprite; 2],
+    pub did_secret: bool,
 }
 impl Player {
     /// The player's body. Only for a player in the level.
@@ -188,51 +187,51 @@ impl Player {
     pub const fn zeroed() -> Self {
         Player {
             mo: None,
-            playerstate: PlayerState::Live,
+            player_state: PlayerState::Live,
             cmd: Ticcmd {
-                forwardmove: 0,
-                sidemove: 0,
-                angleturn: 0,
-                chatchar: 0,
+                forward_move: 0,
+                side_move: 0,
+                angle_turn: 0,
+                chat_char: 0,
                 buttons: 0,
                 consistency: 0,
             },
-            viewz: Fixed(0),
-            viewheight: Fixed(0),
-            deltaviewheight: Fixed(0),
+            view_z: Fixed(0),
+            view_height: Fixed(0),
+            view_height_change: Fixed(0),
             bob: Fixed(0),
             health: 0,
-            armorpoints: 0,
+            armor_points: 0,
             armor: None,
             powers: [0; 6],
             cards: [false; 6],
             backpack: false,
             frags: [0; 4],
-            readyweapon: WeaponType::Fist,
-            pendingweapon: Some(WeaponType::Fist),
-            weaponowned: [false; 9],
+            ready_weapon: WeaponType::Fist,
+            pending_weapon: Some(WeaponType::Fist),
+            owned_weapons: [false; 9],
             ammo: [0; 4],
-            maxammo: [0; 4],
-            attackdown: false,
-            usedown: false,
+            max_ammo: [0; 4],
+            attack_down: false,
+            use_down: false,
             cheats: CheatFlags::empty(),
             refire: 0,
-            killcount: 0,
-            itemcount: 0,
-            secretcount: 0,
+            kill_count: 0,
+            item_count: 0,
+            secret_count: 0,
             message: None,
-            damagecount: 0,
-            bonuscount: 0,
+            damage_count: 0,
+            bonus_count: 0,
             attacker: None,
-            extralight: 0,
+            extra_light: 0,
             fixed_light: None,
-            psprites: [Pspdef {
+            sprites: [PlayerSprite {
                 state: None,
                 tics: 0,
                 sx: Fixed(0),
                 sy: Fixed(0),
             }; 2],
-            didsecret: false,
+            did_secret: false,
         }
     }
 }
@@ -252,12 +251,12 @@ impl Armor {
 }
 /// What is drawn in front of the view: the weapon, and the flash when it fires.
 #[derive(Copy, Clone)]
-pub enum PspriteSlot {
+pub enum PlayerSpriteSlot {
     Weapon,
     Flash,
 }
 #[derive(Copy, Clone, Serialize, Deserialize)]
-pub struct Pspdef {
+pub struct PlayerSprite {
     /// None while nothing is shown.
     pub state: Option<StateId>,
     pub tics: i32,
@@ -266,20 +265,20 @@ pub struct Pspdef {
 }
 #[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct Ticcmd {
-    pub forwardmove: i8,
-    pub sidemove: i8,
-    pub angleturn: i16,
-    pub chatchar: Byte,
-    pub buttons: Byte,
-    pub consistency: Byte,
+    pub forward_move: i8,
+    pub side_move: i8,
+    pub angle_turn: i16,
+    pub chat_char: u8,
+    pub buttons: u8,
+    pub consistency: u8,
 }
 impl Ticcmd {
     pub const fn zeroed() -> Self {
         Self {
-            forwardmove: 0,
-            sidemove: 0,
-            angleturn: 0,
-            chatchar: 0,
+            forward_move: 0,
+            side_move: 0,
+            angle_turn: 0,
+            chat_char: 0,
             buttons: 0,
             consistency: 0,
         }
@@ -301,13 +300,13 @@ pub struct Line {
     pub special: LineSpecial,
     pub tag: i32,
     /// Front and back side.
-    pub sidenum: [Option<usize>; 2],
+    pub sides: [Option<usize>; 2],
     pub bounds: Bounds,
-    pub slopetype: Slopetype,
-    pub frontsector: SectorRef,
+    pub slope: Slope,
+    pub front_sector: SectorRef,
     /// None for a one-sided line.
-    pub backsector: Option<SectorRef>,
-    pub validcount: i32,
+    pub back_sector: Option<SectorRef>,
+    pub valid_count: i32,
 }
 bitflags::bitflags! {
     /// What a thing is and does.
@@ -532,7 +531,7 @@ impl SectorSpecial {
     pub const FIRE_FLICKER: Self = Self(17);
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default)]
-pub enum Slopetype {
+pub enum Slope {
     #[default]
     Horizontal = 0,
     Vertical = 1,
@@ -542,7 +541,7 @@ pub enum Slopetype {
 impl Line {
     /// Index of the front (0) or back (1) side, which must exist.
     pub fn side(&self, i: usize) -> usize {
-        self.sidenum[i].expect("line has no such side")
+        self.sides[i].expect("line has no such side")
     }
 }
 pub const MAXPLAYERS: usize = 4;
@@ -718,13 +717,13 @@ pub enum Plane {
 pub struct Ceiling {
     pub kind: CeilingKind,
     pub sector: SectorRef,
-    pub bottomheight: Fixed,
-    pub topheight: Fixed,
+    pub bottom_height: Fixed,
+    pub top_height: Fixed,
     pub speed: Fixed,
     pub crush: bool,
     pub direction: Direction,
     pub tag: i32,
-    pub olddirection: Direction,
+    pub old_direction: Direction,
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum ResultKind {
@@ -762,7 +761,7 @@ pub struct Plat {
     pub wait: i32,
     pub count: i32,
     pub status: PlatKind,
-    pub oldstatus: PlatKind,
+    pub old_status: PlatKind,
     pub crush: bool,
     pub tag: i32,
     pub kind: PlatAction,
@@ -785,11 +784,11 @@ pub enum DoorKind {
 pub struct Door {
     pub kind: DoorKind,
     pub sector: SectorRef,
-    pub topheight: Fixed,
+    pub top_height: Fixed,
     pub speed: Fixed,
     pub direction: Direction,
-    pub topwait: i32,
-    pub topcountdown: i32,
+    pub top_wait: i32,
+    pub countdown: i32,
 }
 #[derive(
     Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
@@ -825,41 +824,41 @@ pub struct FloorMover {
     pub crush: bool,
     pub sector: SectorRef,
     pub direction: Direction,
-    pub newspecial: SectorSpecial,
+    pub new_special: SectorSpecial,
     pub texture: usize,
-    pub floordestheight: Fixed,
+    pub target_height: Fixed,
     pub speed: Fixed,
 }
 #[derive(Copy, Clone)]
 pub struct Fireflicker {
     pub sector: SectorRef,
     pub count: i32,
-    pub maxlight: i32,
-    pub minlight: i32,
+    pub max_light: i32,
+    pub min_light: i32,
 }
 #[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct LightFlash {
     pub sector: SectorRef,
     pub count: i32,
-    pub maxlight: i32,
-    pub minlight: i32,
-    pub maxtime: i32,
-    pub mintime: i32,
+    pub max_light: i32,
+    pub min_light: i32,
+    pub max_time: i32,
+    pub min_time: i32,
 }
 #[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct Strobe {
     pub sector: SectorRef,
     pub count: i32,
-    pub minlight: i32,
-    pub maxlight: i32,
-    pub darktime: i32,
-    pub brighttime: i32,
+    pub min_light: i32,
+    pub max_light: i32,
+    pub dark_time: i32,
+    pub bright_time: i32,
 }
 #[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct Glow {
     pub sector: SectorRef,
-    pub minlight: i32,
-    pub maxlight: i32,
+    pub min_light: i32,
+    pub max_light: i32,
     pub direction: Direction,
 }
 #[derive(Copy, Clone)]
@@ -908,7 +907,7 @@ index_by_enum!(WeaponType, 9);
 index_by_enum!(PowerType, 6);
 index_by_enum!(Card, 6);
 index_by_enum!(AmmoType, 4);
-index_by_enum!(PspriteSlot, 2);
+index_by_enum!(PlayerSpriteSlot, 2);
 pub const AMMO_COUNT: usize = 4;
 pub const WEAPON_COUNT: usize = 9;
 pub const CARD_COUNT: usize = 6;

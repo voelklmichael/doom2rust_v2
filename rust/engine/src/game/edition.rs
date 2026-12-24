@@ -112,7 +112,7 @@ impl Edition {
             GameMode::Shareware
         };
         let version = config
-            .gameversion
+            .version
             .unwrap_or_else(|| usual_version(mission, mode));
         // Older releases do not know the fourth episode and the mission packs.
         if version < GameVersion::Ultimate && mode == GameMode::Retail {

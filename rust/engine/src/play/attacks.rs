@@ -1,5 +1,5 @@
 //! The attacks of monsters (C: p_enemy.c).
-use crate::game::random::{p_random, random_difference};
+use crate::game::random::{play_random, random_difference};
 use crate::play::blockmap::{aprox_distance, block_things_iterator};
 use crate::play::interaction::damage_mobj;
 use crate::play::mobj::{set_mobj_state, spawn_missile, spawn_mobj, spawn_puff, subst_null_mobj};
@@ -26,12 +26,12 @@ const FIRE_DISTANCE: Fixed = Fixed::from_int(24);
 /// Fires a bullet, not quite in the direction of `angle`.
 fn shoot(g: &mut Sim, mo: MobjRef, angle: Angle, slope: Fixed) {
     let angle = angle + Angle((random_difference(g) << 20) as u32);
-    let damage = (p_random(g) % 5 + 1) * 3;
+    let damage = (play_random(g) % 5 + 1) * 3;
     line_attack(g, mo, angle, MISSILERANGE, slope, damage);
 }
 /// Bites or hits: a throw of a die with so many sides, times `strength`.
 fn hit(g: &mut Sim, mo: MobjRef, target: MobjRef, sides: i32, strength: i32) {
-    let damage = (p_random(g) % sides + 1) * strength;
+    let damage = (play_random(g) % sides + 1) * strength;
     damage_mobj(g, target, Some(mo), Some(mo), damage);
 }
 /// Turns to the target and fires a missile at it.
@@ -69,12 +69,12 @@ pub fn shotgun_attack(g: &mut Sim, mo: MobjRef, bullets: usize) {
 /// Goes on shooting while the target can be seen, and with a chance of `chance` in 256 anyway.
 pub fn refire(g: &mut Sim, mo: MobjRef, chance: i32) {
     face_target(g, mo);
-    if p_random(g) < chance {
+    if play_random(g) < chance {
         return;
     }
     let target = g.world.thinkers.target_of(mo);
     if !target.is_some_and(|target| g.world[target].health > 0 && check_sight(g, mo, target)) {
-        set_mobj_state(g, mo, g.world[mo].info().seestate);
+        set_mobj_state(g, mo, g.world[mo].info().see_state);
     }
 }
 
@@ -133,8 +133,8 @@ pub fn skel_missile(g: &mut Sim, mo: MobjRef) {
     let missile = spawn_missile(g, mo, target, MobjKind::Tracer);
     g.world[mo].z -= raise;
     let missile = &mut g.world[missile];
-    missile.x += missile.momx;
-    missile.y += missile.momy;
+    missile.x += missile.mom_x;
+    missile.y += missile.mom_y;
     missile.tracer = Some(target);
 }
 /// A Revenant's missile leaves smoke, and turns after its target.
@@ -144,11 +144,11 @@ pub fn trace(g: &mut Sim, mo: MobjRef) {
     }
     let missile = g.world[mo];
     spawn_puff(g, missile.x, missile.y, missile.z);
-    let (x, y) = (missile.x - missile.momx, missile.y - missile.momy);
+    let (x, y) = (missile.x - missile.mom_x, missile.y - missile.mom_y);
     let smoke = spawn_mobj(g, x, y, missile.z, MobjKind::Smoke);
-    let tics = p_random(g) & 3;
+    let tics = play_random(g) & 3;
     let smoke = &mut g.world[smoke];
-    smoke.momz = FRACUNIT;
+    smoke.mom_z = FRACUNIT;
     smoke.shorten_state(tics);
 
     let Some(target) = missile.tracer.map(|target| g.world[target]) else {
@@ -179,10 +179,10 @@ pub fn trace(g: &mut Sim, mo: MobjRef) {
     let missile = &mut g.world[mo];
     missile.angle = angle;
     missile.thrust_to(angle, Fixed(speed));
-    if slope < missile.momz {
-        missile.momz -= FRACUNIT / 8;
+    if slope < missile.mom_z {
+        missile.mom_z -= FRACUNIT / 8;
     } else {
-        missile.momz += FRACUNIT / 8;
+        missile.mom_z += FRACUNIT / 8;
     }
 }
 pub fn skel_whoosh(g: &mut Sim, mo: MobjRef) {
@@ -206,7 +206,7 @@ pub fn skel_fist(g: &mut Sim, mo: MobjRef) {
 fn can_raise(g: &mut Sim, mo: MobjRef, x: Fixed, y: Fixed) -> bool {
     let corpse = &mut g.world[mo];
     let info = corpse.info();
-    if !corpse.has(MobjFlags::CORPSE) || corpse.tics != -1 || info.raisestate.is_none() {
+    if !corpse.has(MobjFlags::CORPSE) || corpse.tics != -1 || info.raise_state.is_none() {
         return false;
     }
     let reach = info.radius + MobjKind::Vile.info().radius;
@@ -244,7 +244,7 @@ fn find_corpse(g: &mut Sim, x: Fixed, y: Fixed) -> Option<MobjRef> {
 /// Chases, but stops to raise the dead.
 pub fn vile_chase(g: &mut Sim, mo: MobjRef) {
     let thing = g.world[mo];
-    let corpse = thing.movedir.and_then(|direction| {
+    let corpse = thing.move_dir.and_then(|direction| {
         let (dx, dy) = direction.step(thing.info().speed);
         let (x, y) = (thing.x + dx, thing.y + dy);
         find_corpse(g, x, y)
@@ -257,11 +257,11 @@ pub fn vile_chase(g: &mut Sim, mo: MobjRef) {
     set_mobj_state(g, mo, Some(StateId::VileHeal1));
     mobj_sound(g, corpse, Sfx::Slop);
     let info = g.world[corpse].info();
-    set_mobj_state(g, corpse, info.raisestate);
+    set_mobj_state(g, corpse, info.raise_state);
     let monster = &mut g.world[corpse];
     monster.height <<= 2;
     monster.flags = info.flags;
-    monster.health = info.spawnhealth;
+    monster.health = info.spawn_health;
     monster.target = None;
 }
 /// The Arch-vile's fire, with its sound.
@@ -310,7 +310,7 @@ pub fn vile_attack(g: &mut Sim, mo: MobjRef) {
     mobj_sound(g, mo, Sfx::Barexp);
     damage_mobj(g, target, Some(mo), Some(mo), 20);
     let victim = &mut g.world[target];
-    victim.momz = Fixed::from_int(1000) / victim.info().mass;
+    victim.mom_z = Fixed::from_int(1000) / victim.info().mass;
     let (x, y) = (victim.x, victim.y);
     let Mobj { angle, tracer, .. } = g.world[mo];
     let Some(flame) = tracer else {
@@ -364,7 +364,7 @@ pub fn skull_attack(g: &mut Sim, mo: MobjRef) {
     };
     let skull = &mut g.world[mo];
     skull.flags |= MobjFlags::SKULLFLY;
-    if let Some(sound) = skull.info().attacksound {
+    if let Some(sound) = skull.info().attack_sound {
         mobj_sound(g, mo, sound);
     }
     face(g, mo, target);
@@ -373,7 +373,7 @@ pub fn skull_attack(g: &mut Sim, mo: MobjRef) {
     skull.thrust_to(skull.angle, SKULLSPEED);
     let distance = aprox_distance(target.x - skull.x, target.y - skull.y);
     let tics = (distance.0 / SKULLSPEED.0).max(1);
-    skull.momz = (target.z + target.height.sar(1) - skull.z) / tics;
+    skull.mom_z = (target.z + target.height.sar(1) - skull.z) / tics;
 }
 /// A Pain Elemental spits a skull, which dies at once if there is no room for it.
 fn spit_skull(g: &mut Sim, mo: MobjRef, angle: Angle) {

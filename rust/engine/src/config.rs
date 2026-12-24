@@ -40,20 +40,20 @@ pub struct Config {
     pub loadgame: Option<usize>,
     /// Doom II mission pack to emulate (`-pack`): `doom2`, `pack_tnt` or `pack_plut`.
     pub pack: Option<GameMission>,
-    pub gameversion: Option<GameVersion>,
-    pub nomonsters: bool,
+    pub version: Option<GameVersion>,
+    pub no_monsters: bool,
     pub respawn: bool,
     pub fast: bool,
-    pub devparm: bool,
+    pub is_devparm: bool,
     /// 0 = coop, 1 = deathmatch, 2 = altdeath.
-    pub deathmatch: Byte,
+    pub deathmatch: u8,
     /// Movement speed in percent (`-turbo`), clamped to 10..=400.
     pub turbo: Option<i32>,
     /// Level time limit in minutes.
-    pub timelimit: i32,
-    pub longtics: bool,
-    pub nodraw: bool,
-    pub testcontrols: bool,
+    pub time_limit: i32,
+    pub long_turns: bool,
+    pub no_draw: bool,
+    pub test_controls: bool,
 }
 
 impl Config {
@@ -69,17 +69,17 @@ impl Config {
             warp: None,
             loadgame: None,
             pack: None,
-            gameversion: None,
-            nomonsters: false,
+            version: None,
+            no_monsters: false,
             respawn: false,
             fast: false,
-            devparm: false,
+            is_devparm: false,
             deathmatch: 0,
             turbo: None,
-            timelimit: 0,
-            longtics: false,
-            nodraw: false,
-            testcontrols: false,
+            time_limit: 0,
+            long_turns: false,
+            no_draw: false,
+            test_controls: false,
         }
     }
 }

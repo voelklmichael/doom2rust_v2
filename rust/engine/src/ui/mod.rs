@@ -53,7 +53,7 @@ impl Ui {
 
 /// Sets up the status bar and the HUD for the console player, who was just spawned.
 pub fn start_level(g: &mut GameState) {
-    let player = &g.world.roster.players[g.rules.consoleplayer];
+    let player = &g.world.roster.players[g.rules.console_player];
     g.ui.status_bar.start(player);
     start_hud(g);
 }

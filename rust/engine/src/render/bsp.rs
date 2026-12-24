@@ -167,19 +167,20 @@ impl Scene<'_> {
         let subsector = self.level.subsectors[number];
         let sector = self.level[subsector.sector];
         let eye = self.view.pov.z;
-        let floor = (sector.floorheight < eye).then(|| {
+        let floor = (sector.floor_height < eye).then(|| {
             self.find_plane(Surface {
-                height: sector.floorheight,
-                flat: sector.floorpic,
-                sector_light: sector.lightlevel,
+                height: sector.floor_height,
+                flat: sector.floor_flat,
+                sector_light: sector.light_level,
             })
         });
-        let has_ceiling = sector.ceilingheight > eye || sector.ceilingpic == self.assets.sky_flat;
+        let has_ceiling =
+            sector.ceiling_height > eye || sector.ceiling_flat == self.assets.sky_flat;
         let ceiling = has_ceiling.then(|| {
             self.find_plane(Surface {
-                height: sector.ceilingheight,
-                flat: sector.ceilingpic,
-                sector_light: sector.lightlevel,
+                height: sector.ceiling_height,
+                flat: sector.ceiling_flat,
+                sector_light: sector.light_level,
             })
         });
         let mut front = Front {
@@ -188,8 +189,8 @@ impl Scene<'_> {
             ceiling,
         };
         self.add_sprites(subsector.sector);
-        let first = subsector.firstline as usize;
-        for seg in first..first + subsector.numlines as usize {
+        let first = subsector.first_line as usize;
+        for seg in first..first + subsector.line_count as usize {
             self.draw_seg(&mut front, SegRef(seg));
         }
     }
@@ -208,20 +209,20 @@ impl Scene<'_> {
         let Some((mut first, last)) = self.view.columns_between(start, end) else {
             return;
         };
-        let is_solid = match seg.backsector {
+        let is_solid = match seg.back_sector {
             None => true,
             Some(back) => {
                 let (near, far) = (&level[front.sector], &level[back]);
-                let is_closed =
-                    far.ceilingheight <= near.floorheight || far.floorheight >= near.ceilingheight;
+                let is_closed = far.ceiling_height <= near.floor_height
+                    || far.floor_height >= near.ceiling_height;
                 // nothing to draw on a line between equal sectors, such as a trigger
                 if !is_closed
-                    && far.ceilingheight == near.ceilingheight
-                    && far.floorheight == near.floorheight
-                    && far.ceilingpic == near.ceilingpic
-                    && far.floorpic == near.floorpic
-                    && far.lightlevel == near.lightlevel
-                    && level[seg.sidedef].midtexture == 0
+                    && far.ceiling_height == near.ceiling_height
+                    && far.floor_height == near.floor_height
+                    && far.ceiling_flat == near.ceiling_flat
+                    && far.floor_flat == near.floor_flat
+                    && far.light_level == near.light_level
+                    && level[seg.sidedef].middle_texture == 0
                 {
                     return;
                 }

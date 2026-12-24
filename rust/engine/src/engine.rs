@@ -27,6 +27,6 @@ impl Engine {
     }
     /// The last frame, `DOOMGENERIC_RESX * DOOMGENERIC_RESY` pixels as `0x00RRGGBB`.
     pub fn screen(&self) -> &[Pixel] {
-        &self.g.i_video.frame
+        &self.g.video.frame
     }
 }

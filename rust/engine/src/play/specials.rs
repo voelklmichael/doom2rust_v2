@@ -1,21 +1,21 @@
 //! Sector/line specials, animated textures, scrollers (C: p_spec.c).
 use crate::error::DoomError;
-use crate::game::random::p_random;
-use crate::play::ceilings::{ev_ceiling_crush_stop, ev_do_ceiling};
+use crate::game::random::play_random;
+use crate::play::ceilings::{start_ceilings, stop_crushers};
 use crate::play::doors::{
-    ev_do_door, ev_do_locked_door, spawn_door_close_in30, spawn_door_raise_in5_mins,
+    spawn_door_close_in30, spawn_door_raise_in5_mins, start_doors, start_locked_doors,
 };
-use crate::play::floors::{FLOOR_SPEED, add_floor, ev_build_stairs, ev_do_floor};
+use crate::play::floors::{FLOOR_SPEED, add_floor, build_stairs, start_floors};
 use crate::play::interaction::damage_mobj;
 use crate::play::level::{Level, Sector};
 use crate::play::lights::{
-    FASTDARK, SLOWDARK, ev_light_turn_on, ev_start_light_strobing, ev_turn_tag_lights_off,
-    spawn_fire_flicker, spawn_glowing_light, spawn_light_flash, spawn_strobe_flash,
+    FASTDARK, SLOWDARK, spawn_fire_flicker, spawn_glowing_light, spawn_light_flash,
+    spawn_strobe_flash, start_strobes, turn_lights_off, turn_lights_on,
 };
-use crate::play::platforms::{ev_do_plat, ev_stop_plat};
+use crate::play::platforms::{start_platforms, stop_platforms};
 use crate::play::sim::Sim;
 use crate::play::switches::{change_switch_texture, update_buttons};
-use crate::play::teleport::ev_teleport;
+use crate::play::teleport::teleport;
 use crate::prelude::*;
 use crate::render::assets::Assets;
 use crate::types::*;
@@ -33,10 +33,10 @@ fn get_next_sector(level: &Level, line: LineRef, sec: SectorRef) -> Option<Secto
     if !line.flags.intersects(LineFlags::TWOSIDED) {
         return None;
     }
-    if line.frontsector == sec {
-        return line.backsector;
+    if line.front_sector == sec {
+        return line.back_sector;
     }
-    Some(line.frontsector)
+    Some(line.front_sector)
 }
 /// The sectors around `sec`, once for every line between them.
 pub fn surrounding(level: &Level, sec: SectorRef) -> impl Iterator<Item = &Sector> {
@@ -48,31 +48,31 @@ pub fn surrounding(level: &Level, sec: SectorRef) -> impl Iterator<Item = &Secto
 /// The lowest floor of `sec` and the sectors around it.
 pub fn find_lowest_floor_surrounding(level: &Level, sec: SectorRef) -> Fixed {
     surrounding(level, sec)
-        .map(|other| other.floorheight)
-        .fold(level[sec].floorheight, Fixed::min)
+        .map(|other| other.floor_height)
+        .fold(level[sec].floor_height, Fixed::min)
 }
 /// The highest floor around `sec`, at least -500.
 pub fn find_highest_floor_surrounding(level: &Level, sec: SectorRef) -> Fixed {
     surrounding(level, sec)
-        .map(|other| other.floorheight)
+        .map(|other| other.floor_height)
         .fold(-Fixed(500) * FRACUNIT.0, Fixed::max)
 }
 /// The lowest floor around `sec` that is higher than its own, which stays if there is none.
 pub fn find_next_highest_floor(level: &Level, sec: SectorRef) -> Fixed {
-    let current = level[sec].floorheight;
+    let current = level[sec].floor_height;
     // vanilla keeps the higher floors in an array of 20
     let mut above = current;
     let mut lowest: Option<Fixed> = None;
     let mut found = 0;
     for other in surrounding(level, sec) {
-        if other.floorheight > above {
+        if other.floor_height > above {
             // vanilla bug, kept: the 22nd overwrites the height compared with
             if found == MAX_ADJOINING_SECTORS + 1 {
-                above = other.floorheight;
+                above = other.floor_height;
             } else if found == MAX_ADJOINING_SECTORS + 2 {
                 panic!("Sector with more than 22 adjoining sectors. Vanilla will crash here");
             }
-            lowest = Some(lowest.map_or(other.floorheight, |low| low.min(other.floorheight)));
+            lowest = Some(lowest.map_or(other.floor_height, |low| low.min(other.floor_height)));
             found += 1;
         }
     }
@@ -81,13 +81,13 @@ pub fn find_next_highest_floor(level: &Level, sec: SectorRef) -> Fixed {
 /// The lowest ceiling around `sec`.
 pub fn find_lowest_ceiling_surrounding(level: &Level, sec: SectorRef) -> Fixed {
     surrounding(level, sec)
-        .map(|other| other.ceilingheight)
+        .map(|other| other.ceiling_height)
         .fold(Fixed::MAX, Fixed::min)
 }
 /// The highest ceiling around `sec`, at least 0.
 pub fn find_highest_ceiling_surrounding(level: &Level, sec: SectorRef) -> Fixed {
     surrounding(level, sec)
-        .map(|other| other.ceilingheight)
+        .map(|other| other.ceiling_height)
         .fold(Fixed(0), Fixed::max)
 }
 /// The sectors with one tag, in order. It does not borrow the level, so that specials can be
@@ -102,7 +102,7 @@ impl TaggedSectors {
         Self { tag, start: 0 }
     }
     pub fn next(&mut self, level: &Level) -> Option<SectorRef> {
-        let found = (self.start..level.numsectors).find(|&i| level.sectors[i].tag == self.tag)?;
+        let found = (self.start..level.sector_count).find(|&i| level.sectors[i].tag == self.tag)?;
         self.start = found + 1;
         Some(SectorRef(found))
     }
@@ -113,7 +113,7 @@ impl TaggedSectors {
     /// The next one that has no special running.
     pub fn next_idle(&mut self, level: &Level) -> Option<SectorRef> {
         while let Some(sector) = self.next(level) {
-            if level[sector].specialdata.is_none() {
+            if level[sector].special_data.is_none() {
                 return Some(sector);
             }
         }
@@ -123,7 +123,7 @@ impl TaggedSectors {
 /// The lowest light level around `sector`, at most `max`.
 pub fn find_min_surrounding_light(level: &Level, sector: SectorRef, max: i32) -> i32 {
     surrounding(level, sector)
-        .map(|other| other.lightlevel)
+        .map(|other| other.light_level)
         .fold(max, i32::min)
 }
 /// Projectiles trigger nothing and other monsters only teleports, lifts and doors.
@@ -193,38 +193,36 @@ pub fn perform(
 ) -> bool {
     let tag = g.world.level[line].tag;
     match action {
-        LineAction::Door(kind) => ev_do_door(g, tag, kind),
-        LineAction::LockedDoor(kind) => ev_do_locked_door(g, line, kind, thing),
-        LineAction::Floor(kind) => ev_do_floor(g, line, kind),
-        LineAction::Ceiling(kind) => ev_do_ceiling(g, tag, kind),
+        LineAction::Door(kind) => start_doors(g, tag, kind),
+        LineAction::LockedDoor(kind) => start_locked_doors(g, line, kind, thing),
+        LineAction::Floor(kind) => start_floors(g, line, kind),
+        LineAction::Ceiling(kind) => start_ceilings(g, tag, kind),
         LineAction::RaiseCeilingLowerFloor => {
-            let raised = ev_do_ceiling(g, tag, CeilingKind::RaiseToHighest);
-            let lowered = ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
+            let raised = start_ceilings(g, tag, CeilingKind::RaiseToHighest);
+            let lowered = start_floors(g, line, FloorKind::LowerFloorToLowest);
             raised || lowered
         }
-        LineAction::Plat(kind, amount) => ev_do_plat(g, line, kind, amount),
+        LineAction::Plat(kind, amount) => start_platforms(g, line, kind, amount),
         LineAction::StopPlats => {
-            ev_stop_plat(g, tag);
+            stop_platforms(g, tag);
             true
         }
-        LineAction::StopCrushers => ev_ceiling_crush_stop(g, tag),
-        LineAction::Stairs(kind) => ev_build_stairs(g, tag, kind),
-        LineAction::Donut => ev_do_donut(g, tag),
+        LineAction::StopCrushers => stop_crushers(g, tag),
+        LineAction::Stairs(kind) => build_stairs(g, tag, kind),
+        LineAction::Donut => start_donuts(g, tag),
         LineAction::LightsOn(bright) => {
-            ev_light_turn_on(g, tag, bright);
+            turn_lights_on(g, tag, bright);
             true
         }
         LineAction::LightsOff => {
-            ev_turn_tag_lights_off(g, tag);
+            turn_lights_off(g, tag);
             true
         }
         LineAction::Strobe => {
-            ev_start_light_strobing(g, tag);
+            start_strobes(g, tag);
             true
         }
-        LineAction::Teleport | LineAction::MonsterTeleport => {
-            ev_teleport(g, tag, from_behind, thing)
-        }
+        LineAction::Teleport | LineAction::MonsterTeleport => teleport(g, tag, from_behind, thing),
         LineAction::Exit => {
             g.requests.exit_level();
             true
@@ -373,11 +371,11 @@ pub fn shoot_special_line(g: &mut Sim, thing: MobjRef, line: LineRef) {
 pub fn player_in_special_sector(g: &mut Sim, player: PlayerRef) {
     let mobj = g.world.player_mobj(player);
     let (sector, z) = (g.world.level[mobj.subsector].sector, mobj.z);
-    if z != g.world.level[sector].floorheight {
+    if z != g.world.level[sector].floor_height {
         return;
     }
     let suit = g.world.roster[player].powers[PowerType::Ironfeet] != 0;
-    let hurts = g.world.thinkers.leveltime & 0x1f == 0;
+    let hurts = g.world.thinkers.level_time & 0x1f == 0;
     match g.world.level[sector].special {
         SectorSpecial::DAMAGE_10 => {
             if !suit && hurts {
@@ -391,12 +389,12 @@ pub fn player_in_special_sector(g: &mut Sim, player: PlayerRef) {
         }
         // the suit leaks now and then
         SectorSpecial::DAMAGE_20 | SectorSpecial::STROBE_FAST_DAMAGE_20 => {
-            if (!suit || p_random(g) < 5) && hurts {
+            if (!suit || play_random(g) < 5) && hurts {
                 burn(g, player, 20);
             }
         }
         SectorSpecial::SECRET => {
-            g.world.roster[player].secretcount += 1;
+            g.world.roster[player].secret_count += 1;
             g.world.level[sector].special = SectorSpecial::NONE;
         }
         SectorSpecial::DAMAGE_20_AND_EXIT => {
@@ -427,19 +425,19 @@ pub fn update_specials(g: &mut Sim) {
     }
     for anim in &g.world.specials.anims {
         for i in anim.basepic..anim.basepic + anim.numpics {
-            let frame = (g.world.thinkers.leveltime / ANIM_SPEED) as usize;
+            let frame = (g.world.thinkers.level_time / ANIM_SPEED) as usize;
             let pic = anim.basepic + (frame + i) % anim.numpics;
             if anim.istexture {
-                g.assets.texturetranslation[i] = pic;
+                g.assets.texture_translation[i] = pic;
             } else {
-                g.assets.flattranslation[i] = pic;
+                g.assets.flat_translation[i] = pic;
             }
         }
     }
     for &line in &g.world.specials.scrollers {
         if g.world.level[line].special == LineSpecial::SCROLL_LEFT {
             let side = g.world.level[line].side(0);
-            g.world.level.sides[side].textureoffset += FRACUNIT;
+            g.world.level.sides[side].column_offset += FRACUNIT;
         }
     }
     update_buttons(g);
@@ -447,7 +445,7 @@ pub fn update_specials(g: &mut Sim) {
 /// Starts a donut around every sector with `tag` that has no special running: the ring around it
 /// rises to the floor outside and takes its flat, and the hole in the middle lowers to the same
 /// height. False if there was no such sector.
-pub fn ev_do_donut(g: &mut Sim, tag: i32) -> bool {
+pub fn start_donuts(g: &mut Sim, tag: i32) -> bool {
     let mut tagged = TaggedSectors::new(tag);
     let mut started = false;
     while let Some(hole) = tagged.next_idle(&g.world.level) {
@@ -461,13 +459,13 @@ pub fn ev_do_donut(g: &mut Sim, tag: i32) -> bool {
         let outside = level
             .lines_of(ring)
             .iter()
-            .map(|&line| level[line].backsector)
+            .map(|&line| level[line].back_sector)
             .find(|&back| back != Some(hole));
         let Some(outside) = outside else {
             continue;
         };
-        let (floordestheight, texture) = match outside {
-            Some(outside) => (level[outside].floorheight, level[outside].floorpic),
+        let (target_height, texture) = match outside {
+            Some(outside) => (level[outside].floor_height, level[outside].floor_flat),
             None => {
                 g.requests.warnings.push("EV_DoDonut: WARNING: emulating buffer overrun due to NULL back sector. Unexpected behavior may occur in Vanilla Doom.".to_string());
                 (DONUT_OVERRUN_HEIGHT, DONUT_OVERRUN_FLAT)
@@ -480,9 +478,9 @@ pub fn ev_do_donut(g: &mut Sim, tag: i32) -> bool {
                 crush: false,
                 sector: ring,
                 direction: Direction::Up,
-                newspecial: SectorSpecial::NONE,
+                new_special: SectorSpecial::NONE,
                 texture,
-                floordestheight,
+                target_height,
                 speed: FLOOR_SPEED / 2,
             },
         );
@@ -493,9 +491,9 @@ pub fn ev_do_donut(g: &mut Sim, tag: i32) -> bool {
                 crush: false,
                 sector: hole,
                 direction: Direction::Down,
-                newspecial: SectorSpecial::NONE,
+                new_special: SectorSpecial::NONE,
                 texture: 0,
-                floordestheight,
+                target_height,
                 speed: FLOOR_SPEED / 2,
             },
         );
@@ -505,9 +503,9 @@ pub fn ev_do_donut(g: &mut Sim, tag: i32) -> bool {
 
 /// Starts what the sectors and lines of a new level do by themselves.
 pub fn spawn_specials(g: &mut Sim) {
-    let timed = g.rules.timelimit > 0 && g.rules.deathmatch != 0;
-    g.world.specials.time_left = timed.then(|| g.rules.timelimit * 60 * TICRATE);
-    for sector in (0..g.world.level.numsectors).map(SectorRef) {
+    let timed = g.rules.time_limit > 0 && g.rules.deathmatch != 0;
+    g.world.specials.time_left = timed.then(|| g.rules.time_limit * 60 * TICRATE);
+    for sector in (0..g.world.level.sector_count).map(SectorRef) {
         match g.world.level[sector].special {
             SectorSpecial::LIGHT_BLINK_RANDOM => spawn_light_flash(g, sector),
             SectorSpecial::STROBE_FAST => spawn_strobe_flash(g, sector, FASTDARK, false),
@@ -517,7 +515,7 @@ pub fn spawn_specials(g: &mut Sim) {
                 g.world.level[sector].special = SectorSpecial::STROBE_FAST_DAMAGE_20;
             }
             SectorSpecial::GLOW => spawn_glowing_light(g, sector),
-            SectorSpecial::SECRET => g.world.roster.totalsecret += 1,
+            SectorSpecial::SECRET => g.world.roster.total_secrets += 1,
             SectorSpecial::DOOR_CLOSE_IN_30S => spawn_door_close_in30(g, sector),
             SectorSpecial::STROBE_SLOW_SYNC => spawn_strobe_flash(g, sector, SLOWDARK, true),
             SectorSpecial::STROBE_FAST_SYNC => spawn_strobe_flash(g, sector, FASTDARK, true),

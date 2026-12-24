@@ -19,24 +19,24 @@ impl RandomState {
         Self { play: 0, show: 0 }
     }
     /// A number from 0 to 255 that decides what happens in the game.
-    pub fn p_random(&mut self) -> i32 {
+    pub fn play_random(&mut self) -> i32 {
         next(&mut self.play)
     }
     /// A number from 0 to 255 for what is only shown or heard.
-    pub fn m_random(&mut self) -> i32 {
+    pub fn show_random(&mut self) -> i32 {
         next(&mut self.show)
     }
 }
 
 /// A number from 0 to 255, the next of the sequence that decides what happens in the game.
-pub fn p_random(g: &mut Sim) -> i32 {
-    g.m_random.p_random()
+pub fn play_random(g: &mut Sim) -> i32 {
+    g.random.play_random()
 }
 
 /// The difference of two random numbers: mostly near 0.
 pub fn random_difference(g: &mut Sim) -> i32 {
-    let first = p_random(g);
-    first - p_random(g)
+    let first = play_random(g);
+    first - play_random(g)
 }
 
 #[rustfmt::skip]

@@ -1,14 +1,14 @@
-//! Bringing players into the level at their starts, again and again if they die (C: g_game.c).
+//! Bringing players into the level at their starts, again and again if they die (C: flow.c).
 use crate::error::DoomError;
 use crate::game::GameState;
-use crate::game::random::p_random;
+use crate::game::random::play_random;
 use crate::math::tables::{FINESINE, FINETANGENT};
 use crate::play::interaction::MAXAMMO;
 use crate::play::mobj::{remove_mobj, spawn_mobj, spawn_player};
 use crate::play::movement::check_position;
 use crate::play::requests::GameAction;
 use crate::play::sim::AsSim;
-use crate::sound::channels::{SoundOrigin, s_start_sound};
+use crate::sound::channels::{SoundOrigin, start_sound};
 use crate::types::*;
 
 /// How many bodies of players lie around before the oldest one vanishes.
@@ -27,21 +27,21 @@ impl Player {
     pub fn start_new_life(&mut self) {
         let mut new = Self {
             frags: self.frags,
-            killcount: self.killcount,
-            itemcount: self.itemcount,
-            secretcount: self.secretcount,
+            kill_count: self.kill_count,
+            item_count: self.item_count,
+            secret_count: self.secret_count,
             // a button that is still held does nothing
-            attackdown: true,
-            usedown: true,
-            playerstate: PlayerState::Live,
+            attack_down: true,
+            use_down: true,
+            player_state: PlayerState::Live,
             health: INITIAL_HEALTH,
-            readyweapon: WeaponType::Pistol,
-            pendingweapon: Some(WeaponType::Pistol),
-            maxammo: MAXAMMO,
+            ready_weapon: WeaponType::Pistol,
+            pending_weapon: Some(WeaponType::Pistol),
+            max_ammo: MAXAMMO,
             ..Self::zeroed()
         };
-        new.weaponowned[WeaponType::Fist] = true;
-        new.weaponowned[WeaponType::Pistol] = true;
+        new.owned_weapons[WeaponType::Fist] = true;
+        new.owned_weapons[WeaponType::Pistol] = true;
         new.ammo[AmmoType::Clip] = INITIAL_BULLETS;
         *self = new;
     }
@@ -64,7 +64,7 @@ fn fog_direction(angle: i32) -> Option<(Fixed, Fixed)> {
 }
 
 /// Whether the player can appear at this start. If so, the old body is left behind, and there is fog.
-fn clear_start(g: &mut GameState, player: usize, start: Mapthing) -> Result<bool, DoomError> {
+fn clear_start(g: &mut GameState, player: usize, start: MapThing) -> Result<bool, DoomError> {
     let (x, y) = start.position();
     let roster = &g.world.roster;
     let Some(body) = g.world.thinkers.current(roster.players[player].mo) else {
@@ -79,7 +79,7 @@ fn clear_start(g: &mut GameState, player: usize, start: Mapthing) -> Result<bool
         return Ok(false);
     }
 
-    let bodies = &mut g.world.roster.bodyque;
+    let bodies = &mut g.world.roster.bodies;
     bodies.push_back(body);
     if bodies.len() > MAX_BODIES
         && let Some(oldest) = bodies.pop_front()
@@ -89,26 +89,26 @@ fn clear_start(g: &mut GameState, player: usize, start: Mapthing) -> Result<bool
 
     let (dx, dy) = fog_direction(start.angle / 45).ok_or(DoomError::BadStartAngle(start.angle))?;
     let subsector = g.world.level.point_in_subsector(x, y);
-    let floor = g.world[g.world[subsector].sector].floorheight;
+    let floor = g.world[g.world[subsector].sector].floor_height;
     let (x, y) = (x + FOG_DISTANCE * dx, y + FOG_DISTANCE * dy);
     let fog = spawn_mobj(&mut g.sim(), x, y, floor, MobjKind::Tfog);
     // no sound in the first tic of a level
-    if g.world.roster.players[g.rules.consoleplayer].viewz != Fixed(1) {
-        s_start_sound(&mut g.sim(), SoundOrigin::Mobj(fog), Sfx::Telept);
+    if g.world.roster.players[g.rules.console_player].view_z != Fixed(1) {
+        start_sound(&mut g.sim(), SoundOrigin::Mobj(fog), Sfx::Telept);
     }
     Ok(true)
 }
 
 /// Puts the player at a random start of a deathmatch.
 pub fn spawn_deathmatch_player(g: &mut GameState, player: usize) -> Result<(), DoomError> {
-    let count = g.world.level.deathmatchstarts.len();
+    let count = g.world.level.deathmatch_starts.len();
     if count < MIN_DEATHMATCH_STARTS {
         return Err(DoomError::FewDeathmatchStarts(count));
     }
-    let mut chosen = g.world.level.playerstarts[player];
+    let mut chosen = g.world.level.player_starts[player];
     for _ in 0..DEATHMATCH_TRIES {
-        let number = p_random(&mut g.sim()) as usize % count;
-        let start = g.world.level.deathmatchstarts[number];
+        let number = play_random(&mut g.sim()) as usize % count;
+        let start = g.world.level.deathmatch_starts[number];
         if clear_start(g, player, start)? {
             chosen = start.of_player(player);
             break;
@@ -129,7 +129,7 @@ pub fn revive_player(g: &mut GameState, player: usize) -> Result<(), DoomError> 
     if g.rules.deathmatch != 0 {
         return spawn_deathmatch_player(g, player);
     }
-    let starts = g.world.level.playerstarts;
+    let starts = g.world.level.player_starts;
     let own = starts[player];
     let mut chosen = own;
     // if the own start is taken, the one of another player will do

@@ -3,23 +3,23 @@ use crate::prelude::VecDeque;
 use crate::types::{MobjRef, Player};
 
 pub struct RosterState {
-    pub playeringame: [bool; 4],
+    pub in_game: [bool; 4],
     pub players: [Player; 4],
-    pub totalkills: i32,
-    pub totalitems: i32,
-    pub totalsecret: i32,
+    pub total_kills: i32,
+    pub total_items: i32,
+    pub total_secrets: i32,
     /// The bodies left by players who were reborn, oldest first.
-    pub bodyque: VecDeque<MobjRef>,
+    pub bodies: VecDeque<MobjRef>,
 }
 impl RosterState {
     pub const fn new() -> Self {
         Self {
-            playeringame: [false; 4],
+            in_game: [false; 4],
             players: [const { Player::zeroed() }; 4],
-            totalkills: 0,
-            totalitems: 0,
-            totalsecret: 0,
-            bodyque: VecDeque::new(),
+            total_kills: 0,
+            total_items: 0,
+            total_secrets: 0,
+            bodies: VecDeque::new(),
         }
     }
 }
