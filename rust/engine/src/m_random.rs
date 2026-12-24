@@ -1,22 +1,22 @@
 //! Deterministic random number tables: p_random/random_2 (C: m_random.c).
-use crate::game::GameState;
 use crate::sim::Sim;
+/// A number from 0 to 255, the next of the sequence that decides what happens in the game.
 pub fn p_random(g: &mut Sim) -> i32 {
-    g.m_random.prndindex = (g.m_random.prndindex + 1) & 0xff_i32;
-    RNDTABLE[g.m_random.prndindex as usize] as i32
+    g.m_random.p_random()
 }
-pub fn random_2(random: &mut RandomState) -> i32 {
-    random.rndindex = (random.rndindex + 1) & 0xff_i32;
-    RNDTABLE[random.rndindex as usize] as i32
+/// The difference of two random numbers: mostly near 0.
+pub fn random_difference(g: &mut Sim) -> i32 {
+    let first = p_random(g);
+    first - p_random(g)
 }
-pub fn clear_random(g: &mut GameState) {
-    g.m_random.prndindex = 0;
-    g.m_random.rndindex = g.m_random.prndindex;
+pub fn clear_random(m_random: &mut RandomState) {
+    m_random.prndindex = 0;
+    m_random.rndindex = m_random.prndindex;
 }
 
 pub struct RandomState {
-    pub rndindex: i32,
-    pub prndindex: i32,
+    pub rndindex: usize,
+    pub prndindex: usize,
 }
 impl RandomState {
     pub const fn new() -> Self {
@@ -51,3 +51,14 @@ pub static RNDTABLE: [u8; 256] = [
     175_u8, 254_u8, 145_u8, 190_u8, 84_u8, 118_u8, 222_u8, 187_u8, 136_u8, 120_u8, 163_u8, 236_u8,
     249_u8,
 ];
+
+impl RandomState {
+    pub fn p_random(&mut self) -> i32 {
+        self.prndindex = (self.prndindex + 1) & 0xff;
+        RNDTABLE[self.prndindex] as i32
+    }
+    pub fn random_2(&mut self) -> i32 {
+        self.rndindex = (self.rndindex + 1) & 0xff;
+        RNDTABLE[self.rndindex] as i32
+    }
+}

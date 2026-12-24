@@ -2,7 +2,10 @@
 name = "doom-cli"
 version = "0.0.0"
 publish = false
-edition = "2021"
+edition.workspace = true
 
 [dependencies]
 doom-engine = { path = "../engine" }
+
+[lints]
+workspace = true

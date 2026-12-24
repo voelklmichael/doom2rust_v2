@@ -1,6 +1,5 @@
 //! Hashes of game state used by the oracle test harness (no C counterpart).
 use crate::game::GameState;
-use crate::p_tick::Thinker;
 use crate::types::*;
 fn mix(h: &mut u64, v: u32) {
     for i in 0..4 {
@@ -20,16 +19,7 @@ pub extern "C" fn oracle_state_hash(g: &mut GameState) -> u64 {
         return h;
     }
     // Number of live mobjs only (not the walk over them).
-    let nmobj = g
-        .world
-        .thinkers
-        .thinkers
-        .iter()
-        .filter(|slot| match slot.kind {
-            Thinker::Mobj(id) => g.world.thinkers.mobjs[id.0 as usize].mobj.thinker.removed == 0,
-            _ => false,
-        })
-        .count();
+    let nmobj = g.world.thinkers.live_mobjs().count();
     mix(&mut h, nmobj as u32);
     for i in 0..MAXPLAYERS {
         if !g.world.roster.playeringame[i] {
@@ -37,8 +27,7 @@ pub extern "C" fn oracle_state_hash(g: &mut GameState) -> u64 {
         }
         let p = &g.world.roster.players[i];
         mix(&mut h, p.playerstate as u32);
-        if g.world.thinkers.alive(p.mo) {
-            let m = g.world.thinkers.mobj(p.mo);
+        if let Some(m) = g.world.thinkers.get(p.mo) {
             mix(&mut h, m.x.0 as u32);
             mix(&mut h, m.y.0 as u32);
             mix(&mut h, m.z.0 as u32);
@@ -51,7 +40,7 @@ pub extern "C" fn oracle_state_hash(g: &mut GameState) -> u64 {
         mix(&mut h, p.armorpoints as u32);
         mix(&mut h, p.armortype as u32);
         mix(&mut h, p.readyweapon as u32);
-        mix(&mut h, p.pendingweapon as u32);
+        mix(&mut h, p.pendingweapon.map_or(10, |weapon| weapon as u32));
         mix(&mut h, p.killcount as u32);
         mix(&mut h, p.itemcount as u32);
         mix(&mut h, p.secretcount as u32);

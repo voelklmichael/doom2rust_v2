@@ -1,21 +1,32 @@
-//! Sky texture setup (C: r_sky.c).
-use crate::game::GameState;
-use crate::types::*;
-pub fn init_sky_map(g: &mut GameState) {
-    g.renderer.sky.skytexturemid = (100 * FRACUNIT).0;
-}
+//! The sky (C: r_sky.c).
+use crate::r_draw::{Column, ColumnStyle, Light};
+use crate::r_plane::Visplane;
+use crate::renderer::Scene;
+use crate::types::Fixed;
 
-pub struct SkyState {
-    pub skyflatnum: i32,
-    pub skytexture: i32,
-    pub skytexturemid: i32,
-}
-impl SkyState {
-    pub const fn new() -> Self {
-        Self {
-            skyflatnum: 0,
-            skytexture: 0,
-            skytexturemid: 0,
+impl Scene<'_> {
+    /// Draws the sky in the visible parts of a plane.
+    pub fn draw_sky(&mut self, plane: &Visplane) {
+        let window = &self.view.window;
+        let step = window.weapon_step().sar(window.detail_shift);
+        for (x, rows) in plane.columns() {
+            // 1024 columns make a full circle
+            let angle = self.view.pov.angle + self.view.window.x_to_angle[x as usize];
+            let column = (angle >> 22) as i32;
+            let (source, start) =
+                self.assets
+                    .texture_column(self.lumps, self.view.sky_texture, column);
+            self.draw_column(Column {
+                x,
+                top: rows.top as i32,
+                bottom: rows.bottom as i32,
+                source,
+                start,
+                texture_mid: Fixed::from_int(100),
+                step,
+                // as in vanilla, not even invulnerability changes its colors
+                style: ColumnStyle::Lit(Light::FULL),
+            });
         }
     }
 }

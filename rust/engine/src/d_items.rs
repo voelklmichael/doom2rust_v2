@@ -1,102 +1,93 @@
 //! Weapon info table: ammo type and state indices per weapon (C: d_items.c).
 use crate::types::*;
 
-pub static WEAPONINFO: [Weaponinfo; 9] = [
+static WEAPONINFO: [Weaponinfo; 9] = [
     Weaponinfo {
-        ammo: AmmoType::Noammo,
-        upstate: S_PUNCHUP,
-        downstate: S_PUNCHDOWN,
-        readystate: S_PUNCH,
-        atkstate: S_PUNCH1,
-        flashstate: S_NULL,
+        ammo: None,
+        upstate: StateId::Punchup,
+        downstate: StateId::Punchdown,
+        readystate: StateId::Punch,
+        atkstate: StateId::Punch1,
+        flashstate: None,
     },
     Weaponinfo {
-        ammo: AmmoType::Clip,
-        upstate: S_PISTOLUP,
-        downstate: S_PISTOLDOWN,
-        readystate: S_PISTOL,
-        atkstate: S_PISTOL1,
-        flashstate: S_PISTOLFLASH,
+        ammo: Some(AmmoType::Clip),
+        upstate: StateId::Pistolup,
+        downstate: StateId::Pistoldown,
+        readystate: StateId::Pistol,
+        atkstate: StateId::Pistol1,
+        flashstate: Some(StateId::Pistolflash),
     },
     Weaponinfo {
-        ammo: AmmoType::Shell,
-        upstate: S_SGUNUP,
-        downstate: S_SGUNDOWN,
-        readystate: S_SGUN,
-        atkstate: S_SGUN1,
-        flashstate: S_SGUNFLASH1,
+        ammo: Some(AmmoType::Shell),
+        upstate: StateId::Sgunup,
+        downstate: StateId::Sgundown,
+        readystate: StateId::Sgun,
+        atkstate: StateId::Sgun1,
+        flashstate: Some(StateId::Sgunflash1),
     },
     Weaponinfo {
-        ammo: AmmoType::Clip,
-        upstate: S_CHAINUP,
-        downstate: S_CHAINDOWN,
-        readystate: S_CHAIN,
-        atkstate: S_CHAIN1,
-        flashstate: S_CHAINFLASH1,
+        ammo: Some(AmmoType::Clip),
+        upstate: StateId::Chainup,
+        downstate: StateId::Chaindown,
+        readystate: StateId::Chain,
+        atkstate: StateId::Chain1,
+        flashstate: Some(StateId::Chainflash1),
     },
     Weaponinfo {
-        ammo: AmmoType::Misl,
-        upstate: S_MISSILEUP,
-        downstate: S_MISSILEDOWN,
-        readystate: S_MISSILE,
-        atkstate: S_MISSILE1,
-        flashstate: S_MISSILEFLASH1,
+        ammo: Some(AmmoType::Misl),
+        upstate: StateId::Missileup,
+        downstate: StateId::Missiledown,
+        readystate: StateId::Missile,
+        atkstate: StateId::Missile1,
+        flashstate: Some(StateId::Missileflash1),
     },
     Weaponinfo {
-        ammo: AmmoType::Cell,
-        upstate: S_PLASMAUP,
-        downstate: S_PLASMADOWN,
-        readystate: S_PLASMA,
-        atkstate: S_PLASMA1,
-        flashstate: S_PLASMAFLASH1,
+        ammo: Some(AmmoType::Cell),
+        upstate: StateId::Plasmaup,
+        downstate: StateId::Plasmadown,
+        readystate: StateId::Plasma,
+        atkstate: StateId::Plasma1,
+        flashstate: Some(StateId::Plasmaflash1),
     },
     Weaponinfo {
-        ammo: AmmoType::Cell,
-        upstate: S_BFGUP,
-        downstate: S_BFGDOWN,
-        readystate: S_BFG,
-        atkstate: S_BFG1,
-        flashstate: S_BFGFLASH1,
+        ammo: Some(AmmoType::Cell),
+        upstate: StateId::Bfgup,
+        downstate: StateId::Bfgdown,
+        readystate: StateId::Bfg,
+        atkstate: StateId::Bfg1,
+        flashstate: Some(StateId::Bfgflash1),
     },
     Weaponinfo {
-        ammo: AmmoType::Noammo,
-        upstate: S_SAWUP,
-        downstate: S_SAWDOWN,
-        readystate: S_SAW,
-        atkstate: S_SAW1,
-        flashstate: S_NULL,
+        ammo: None,
+        upstate: StateId::Sawup,
+        downstate: StateId::Sawdown,
+        readystate: StateId::Saw,
+        atkstate: StateId::Saw1,
+        flashstate: None,
     },
     Weaponinfo {
-        ammo: AmmoType::Shell,
-        upstate: S_DSGUNUP,
-        downstate: S_DSGUNDOWN,
-        readystate: S_DSGUN,
-        atkstate: S_DSGUN1,
-        flashstate: S_DSGUNFLASH1,
+        ammo: Some(AmmoType::Shell),
+        upstate: StateId::Dsgunup,
+        downstate: StateId::Dsgundown,
+        readystate: StateId::Dsgun,
+        atkstate: StateId::Dsgun1,
+        flashstate: Some(StateId::Dsgunflash1),
     },
 ];
 
-pub const S_BFGFLASH1: StateId = 88;
-pub const S_BFG1: StateId = 84;
-pub const S_PLASMAFLASH1: StateId = 79;
-pub const S_PLASMA1: StateId = 77;
-pub const S_SAW1: StateId = 71;
-pub const S_MISSILEFLASH1: StateId = 63;
-pub const S_MISSILE1: StateId = 60;
-pub const S_CHAINFLASH1: StateId = 55;
-pub const S_DSGUNFLASH1: StateId = 47;
-pub const S_DSGUN1: StateId = 35;
-pub const S_SGUNFLASH1: StateId = 30;
-pub const S_SGUN1: StateId = 21;
-pub const S_PISTOLFLASH: StateId = 17;
-pub const S_PISTOL1: StateId = 13;
-pub const S_PUNCH1: StateId = 5;
 #[derive(Copy, Clone)]
 pub struct Weaponinfo {
-    pub ammo: AmmoType,
+    /// None for the fist and the chainsaw.
+    pub ammo: Option<AmmoType>,
     pub upstate: StateId,
     pub downstate: StateId,
     pub readystate: StateId,
     pub atkstate: StateId,
-    pub flashstate: StateId,
+    pub flashstate: Option<StateId>,
+}
+impl WeaponType {
+    pub fn info(self) -> &'static Weaponinfo {
+        &WEAPONINFO[self]
+    }
 }

@@ -1,123 +1,63 @@
-//! Map geometry utilities: blockmap iteration, line sides, intercepts (C: p_maputl.c).
+//! Map geometry utilities: the blockmap, line sides, and what a path crosses (C: p_maputl.c).
 use crate::p_setup::Level;
 use crate::prelude::*;
 use crate::sim::Sim;
-use crate::types::LineRef;
-use crate::types::MobjRef;
-use crate::types::SubsectorRef;
 use crate::types::*;
+use crate::world::World;
+use core::ops::RangeInclusive;
 
-use crate::r_main::point_in_subsector;
-pub fn aprox_distance(mut dx: Fixed, mut dy: Fixed) -> Fixed {
-    dx = dx.wrapping_abs();
-    dy = dy.wrapping_abs();
-    if dx < dy {
-        return dx + dy - Fixed(dx >> 1);
-    }
-    dx + dy - Fixed(dy >> 1)
+/// Turns a position in the blockmap into one in blocks, as a fixed-point number.
+const MAPBTOFRAC: i32 = MAPBLOCKSHIFT - FRACBITS;
+/// How many intercepts fit into vanilla's array.
+const MAXINTERCEPTS_ORIGINAL: usize = 128;
+/// A path is followed through this many blocks at most.
+const MAX_PATH_BLOCKS: usize = 64;
+/// Longer paths are compared with lines at a lower precision, to avoid overflows.
+const LONG_PATH: Fixed = Fixed::from_int(16);
+
+/// About the length of the vector, without a square root.
+pub fn aprox_distance(dx: Fixed, dy: Fixed) -> Fixed {
+    let (dx, dy) = (dx.wrapping_abs(), dy.wrapping_abs());
+    dx + dy - dx.min(dy).sar(1)
 }
-pub fn point_on_line_side(ps: &Level, x: Fixed, y: Fixed, line: LineRef) -> i32 {
-    if line.get(ps).dx == Fixed(0) {
-        if x <= line.get(ps).v1.get(ps).x {
-            return (line.get(ps).dy > Fixed(0)) as i32;
-        }
-        return (line.get(ps).dy < Fixed(0)) as i32;
-    }
-    if line.get(ps).dy == Fixed(0) {
-        if y <= line.get(ps).v1.get(ps).y {
-            return (line.get(ps).dx < Fixed(0)) as i32;
-        }
-        return (line.get(ps).dx > Fixed(0)) as i32;
-    }
-    let dx: Fixed = x - line.get(ps).v1.get(ps).x;
-    let dy: Fixed = y - line.get(ps).v1.get(ps).y;
-    let left: Fixed = Fixed(line.get(ps).dy >> FRACBITS) * dx;
-    let right: Fixed = dy * Fixed(line.get(ps).dx >> FRACBITS);
-    if right < left {
-        return 0;
-    }
-    1
+
+/// The side of a line that goes along one axis: 1 if `ahead`, seen in the direction of the line, else 0.
+fn side_of_axis(ahead: bool, direction: Fixed) -> i32 {
+    let is_back = if ahead {
+        direction > Fixed(0)
+    } else {
+        direction < Fixed(0)
+    };
+    is_back as i32
 }
-pub fn box_on_line_side(ps: &Level, tmbox: &[Fixed; 4], ld: LineRef) -> i32 {
-    let mut p1: i32;
-    let mut p2: i32;
-    match ld.get(ps).slopetype {
-        Slopetype::Horizontal => {
-            p1 = (tmbox[BOXTOP] > ld.get(ps).v1.get(ps).y) as i32;
-            p2 = (tmbox[BOXBOTTOM] > ld.get(ps).v1.get(ps).y) as i32;
-            if ld.get(ps).dx < Fixed(0) {
-                p1 ^= 1;
-                p2 ^= 1;
-            }
-        }
-        Slopetype::Vertical => {
-            p1 = (tmbox[BOXRIGHT] < ld.get(ps).v1.get(ps).x) as i32;
-            p2 = (tmbox[BOXLEFT] < ld.get(ps).v1.get(ps).x) as i32;
-            if ld.get(ps).dy < Fixed(0) {
-                p1 ^= 1;
-                p2 ^= 1;
-            }
-        }
-        Slopetype::Positive => {
-            p1 = point_on_line_side(ps, tmbox[BOXLEFT], tmbox[BOXTOP], ld);
-            p2 = point_on_line_side(ps, tmbox[BOXRIGHT], tmbox[BOXBOTTOM], ld);
-        }
-        Slopetype::Negative => {
-            p1 = point_on_line_side(ps, tmbox[BOXRIGHT], tmbox[BOXTOP], ld);
-            p2 = point_on_line_side(ps, tmbox[BOXLEFT], tmbox[BOXBOTTOM], ld);
-        }
-    }
-    if p1 == p2 {
-        return p1;
-    }
-    -1
-}
-pub fn point_on_divline_side(x: Fixed, y: Fixed, line: Divline) -> i32 {
+/// The side of `line` the point is on: 0 front, 1 back.
+fn point_on_divline_side(x: Fixed, y: Fixed, line: Divline) -> i32 {
     if line.dx == Fixed(0) {
-        if x <= line.x {
-            return (line.dy > Fixed(0)) as i32;
-        }
-        return (line.dy < Fixed(0)) as i32;
+        return side_of_axis(x <= line.x, line.dy);
     }
     if line.dy == Fixed(0) {
-        if y <= line.y {
-            return (line.dx < Fixed(0)) as i32;
-        }
-        return (line.dx > Fixed(0)) as i32;
+        return side_of_axis(y <= line.y, -line.dx);
     }
-    let dx: Fixed = x - line.x;
-    let dy: Fixed = y - line.y;
-    if (line.dy ^ line.dx ^ dx ^ dy).0 as u32 & 0x80000000_u32 != 0 {
-        if (line.dy ^ dx).0 as u32 & 0x80000000_u32 != 0 {
-            return 1;
-        }
-        return 0;
+    let dx = x - line.x;
+    let dy = y - line.y;
+    if line.dy ^ line.dx ^ dx ^ dy < Fixed(0) {
+        // the signs are enough to tell
+        return (line.dy ^ dx < Fixed(0)) as i32;
     }
-    let left: Fixed = Fixed(line.dy >> 8) * Fixed(dx >> 8);
-    let right: Fixed = Fixed(dy >> 8) * Fixed(line.dx >> 8);
-    if right < left {
-        return 0;
-    }
-    1
+    let left = line.dy.sar(8) * dx.sar(8);
+    let right = dy.sar(8) * line.dx.sar(8);
+    (right >= left) as i32
 }
-pub fn make_divline(ps: &Level, li: LineRef) -> Divline {
-    let v1 = li.get(ps).v1.get(ps);
-    Divline {
-        x: v1.x,
-        y: v1.y,
-        dx: li.get(ps).dx,
-        dy: li.get(ps).dy,
-    }
-}
-pub fn p_intercept_vector(v2: Divline, v1: Divline) -> Fixed {
-    let den: Fixed = (Fixed(v1.dy >> 8) * v2.dx) - (Fixed(v1.dx >> 8) * v2.dy);
+/// How far along `path` it crosses `line`, as a fraction of its length; 0 if they are parallel.
+pub fn intercept_vector(path: Divline, line: Divline) -> Fixed {
+    let den = line.dy.sar(8) * path.dx - line.dx.sar(8) * path.dy;
     if den == Fixed(0) {
         return Fixed(0);
     }
-    let num: Fixed = (Fixed((v1.x - v2.x) >> 8) * v1.dy) + (Fixed((v2.y - v1.y) >> 8) * v1.dx);
-    let frac: Fixed = num / den;
-    frac
+    let num = (line.x - path.x).sar(8) * line.dy + (path.y - line.y).sar(8) * line.dx;
+    num / den
 }
+
 /// The vertical gap a two-sided line leaves between its sectors.
 #[derive(Copy, Clone)]
 pub struct LineOpening {
@@ -127,305 +67,264 @@ pub struct LineOpening {
     /// The lower of the two floors.
     pub lowfloor: Fixed,
 }
-/// The opening of `linedef`. A one-sided line only closes the range: like C, the other
-/// values are then those of the line looked at before.
-#[allow(deprecated)]
-pub fn line_opening(level: &Level, mu: &mut Traversal, linedef: LineRef) -> LineOpening {
-    let open = &mut mu.opening;
-    let line = linedef.get(level);
-    if line.sidenum[1].is_none() {
-        open.range = Fixed(0);
-        return *open;
+
+impl Level {
+    /// The column of the blockmap that holds `x`, which may be outside of it.
+    pub fn block_column(&self, x: Fixed) -> i32 {
+        (x - self.bmaporgx) >> MAPBLOCKSHIFT
     }
-    let front = line.frontsector.get(level);
-    let back = line.backsector.get(level);
-    open.top = front.ceilingheight.min(back.ceilingheight);
-    open.bottom = front.floorheight.max(back.floorheight);
-    open.lowfloor = front.floorheight.min(back.floorheight);
-    open.range = open.top - open.bottom;
-    *open
+    /// The row of the blockmap that holds `y`, which may be outside of it.
+    pub fn block_row(&self, y: Fixed) -> i32 {
+        (y - self.bmaporgy) >> MAPBLOCKSHIFT
+    }
+    /// Where the block is in the lists, if it is in the map.
+    fn block_index(&self, column: i32, row: i32) -> Option<usize> {
+        let inside = (0..self.bmapwidth).contains(&column) && (0..self.bmapheight).contains(&row);
+        inside.then_some((row * self.bmapwidth + column) as usize)
+    }
+    /// The columns and rows of the blocks that `bbox` touches if it is made larger by `margin`.
+    pub fn blocks_around(
+        &self,
+        bbox: &[Fixed; 4],
+        margin: Fixed,
+    ) -> (RangeInclusive<i32>, RangeInclusive<i32>) {
+        let columns =
+            self.block_column(bbox[BOXLEFT] - margin)..=self.block_column(bbox[BOXRIGHT] + margin);
+        let rows = self.block_row(bbox[BOXBOTTOM] - margin)..=self.block_row(bbox[BOXTOP] + margin);
+        (columns, rows)
+    }
+
+    /// The side of `line` the point is on: 0 front, 1 back.
+    pub fn point_on_line_side(&self, x: Fixed, y: Fixed, line: LineRef) -> i32 {
+        let line = &self[line];
+        let start = &self[line.v1];
+        if line.dx == Fixed(0) {
+            return side_of_axis(x <= start.x, line.dy);
+        }
+        if line.dy == Fixed(0) {
+            return side_of_axis(y <= start.y, -line.dx);
+        }
+        let left = Fixed(line.dy >> FRACBITS) * (x - start.x);
+        let right = (y - start.y) * Fixed(line.dx >> FRACBITS);
+        (right >= left) as i32
+    }
+    /// Whether the box has parts on both sides of the endless line through `line`.
+    pub fn box_crosses_line(&self, bbox: &[Fixed; 4], line: LineRef) -> bool {
+        let start = &self[self[line].v1];
+        let (left, right) = (bbox[BOXLEFT], bbox[BOXRIGHT]);
+        let (top, bottom) = (bbox[BOXTOP], bbox[BOXBOTTOM]);
+        let side = |x, y| self.point_on_line_side(x, y, line);
+        match self[line].slopetype {
+            Slopetype::Horizontal => (top > start.y) != (bottom > start.y),
+            Slopetype::Vertical => (right < start.x) != (left < start.x),
+            Slopetype::Positive => side(left, top) != side(right, bottom),
+            Slopetype::Negative => side(right, top) != side(left, bottom),
+        }
+    }
+    pub fn divline(&self, line: LineRef) -> Divline {
+        let line = &self[line];
+        let start = &self[line.v1];
+        Divline {
+            x: start.x,
+            y: start.y,
+            dx: line.dx,
+            dy: line.dy,
+        }
+    }
 }
-pub fn unset_thing_position(g: &mut Sim, thing: MobjRef) {
-    if g.world.thinkers.mobj(thing).flags & MF_NOSECTOR == 0 {
-        if !!g.world.thinkers.alive(g.world.thinkers.mobj(thing).snext) {
-            g.world
-                .thinkers
-                .mobj_mut(g.world.thinkers.mobj(thing).snext)
-                .sprev = g.world.thinkers.mobj(thing).sprev;
+
+impl World {
+    /// The opening of `line`. A one-sided line only closes the range: like vanilla, the other
+    /// values are then those of the line looked at before.
+    #[allow(deprecated)]
+    pub fn line_opening(&mut self, line: LineRef) -> LineOpening {
+        let open = &mut self.traversal.opening;
+        let line = &self.level[line];
+        let Some(back) = line.backsector else {
+            open.range = Fixed(0);
+            return *open;
+        };
+        let front = &self.level[line.frontsector];
+        let back = &self.level[back];
+        open.top = front.ceilingheight.min(back.ceilingheight);
+        open.bottom = front.floorheight.max(back.floorheight);
+        open.lowfloor = front.floorheight.min(back.floorheight);
+        open.range = open.top - open.bottom;
+        *open
+    }
+
+    /// Takes a thing out of the lists of its sector and its block, before it moves.
+    pub fn unlink_mobj(&mut self, mo: MobjRef) {
+        let (thinkers, level) = (&mut self.thinkers, &mut self.level);
+        let thing = thinkers[mo];
+        if !thing.has(MobjFlags::NOSECTOR) {
+            if let Some(next) = thinkers.get_mut(thing.snext) {
+                next.sprev = thing.sprev;
+            }
+            if let Some(prev) = thinkers.get_mut(thing.sprev) {
+                prev.snext = thing.snext;
+            } else {
+                let sector = level[thing.subsector].sector;
+                level[sector].thinglist = thing.snext;
+            }
         }
-        if !!g.world.thinkers.alive(g.world.thinkers.mobj(thing).sprev) {
-            g.world
-                .thinkers
-                .mobj_mut(g.world.thinkers.mobj(thing).sprev)
-                .snext = g.world.thinkers.mobj(thing).snext;
-        } else {
-            ((g.world.thinkers.mobj(thing).subsector)
-                .get(&g.world.level)
-                .sector)
-                .get_mut(&mut g.world.level)
-                .thinglist = g.world.thinkers.mobj(thing).snext;
+        if !thing.has(MobjFlags::NOBLOCKMAP) {
+            if let Some(next) = thinkers.get_mut(thing.bnext) {
+                next.bprev = thing.bprev;
+            }
+            if let Some(prev) = thinkers.get_mut(thing.bprev) {
+                prev.bnext = thing.bnext;
+            } else {
+                let (column, row) = (level.block_column(thing.x), level.block_row(thing.y));
+                if let Some(block) = level.block_index(column, row) {
+                    level.blocklinks[block] = thing.bnext;
+                }
+            }
         }
     }
-    if g.world.thinkers.mobj(thing).flags & MF_NOBLOCKMAP == 0 {
-        if !!g.world.thinkers.alive(g.world.thinkers.mobj(thing).bnext) {
-            g.world
-                .thinkers
-                .mobj_mut(g.world.thinkers.mobj(thing).bnext)
-                .bprev = g.world.thinkers.mobj(thing).bprev;
+    /// Finds out where a thing is, and puts it into the lists of its sector and its block.
+    pub fn link_mobj(&mut self, mo: MobjRef) {
+        let (thinkers, level) = (&mut self.thinkers, &mut self.level);
+        let thing = &mut thinkers[mo];
+        let (x, y, flags) = (thing.x, thing.y, thing.flags);
+        let subsector = level.point_in_subsector(x, y);
+        thing.subsector = subsector;
+        if !flags.intersects(MobjFlags::NOSECTOR) {
+            let sector = level[subsector].sector;
+            let head = level[sector].thinglist.replace(mo);
+            thing.sprev = None;
+            thing.snext = head;
+            if let Some(head) = thinkers.get_mut(head) {
+                head.sprev = Some(mo);
+            }
         }
-        if !!g.world.thinkers.alive(g.world.thinkers.mobj(thing).bprev) {
-            g.world
-                .thinkers
-                .mobj_mut(g.world.thinkers.mobj(thing).bprev)
-                .bnext = g.world.thinkers.mobj(thing).bnext;
-        } else {
-            let blockx: i32 =
-                (g.world.thinkers.mobj(thing).x - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
-            let blocky: i32 =
-                (g.world.thinkers.mobj(thing).y - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
-            if blockx >= 0
-                && blockx < g.world.level.bmapwidth
-                && blocky >= 0
-                && blocky < g.world.level.bmapheight
-            {
-                g.world.level.blocklinks[(blocky * g.world.level.bmapwidth + blockx) as usize] =
-                    g.world.thinkers.mobj(thing).bnext;
+        if !flags.intersects(MobjFlags::NOBLOCKMAP) {
+            let block = level.block_index(level.block_column(x), level.block_row(y));
+            let head = block.and_then(|block| level.blocklinks[block].replace(mo));
+            let thing = &mut thinkers[mo];
+            thing.bprev = None;
+            thing.bnext = head;
+            if let Some(head) = head {
+                thinkers[head].bprev = Some(mo);
             }
         }
     }
 }
-pub fn set_thing_position(g: &mut Sim, thing: MobjRef) {
-    let _link: *mut *mut Mobj = ::core::ptr::null_mut::<*mut Mobj>();
-    let ss: SubsectorRef = point_in_subsector(
-        &g.world.level,
-        g.world.thinkers.mobj(thing).x,
-        g.world.thinkers.mobj(thing).y,
-    );
-    g.world.thinkers.mobj_mut(thing).subsector = ss;
-    if g.world.thinkers.mobj(thing).flags & MF_NOSECTOR == 0 {
-        let sec: SectorRef = ss.get(&g.world.level).sector;
-        g.world.thinkers.mobj_mut(thing).sprev = MobjRef::NONE;
-        g.world.thinkers.mobj_mut(thing).snext = sec.get(&g.world.level).thinglist;
-        if !!g.world.thinkers.alive(sec.get(&g.world.level).thinglist) {
-            g.world
-                .thinkers
-                .mobj_mut(sec.get(&g.world.level).thinglist)
-                .sprev = thing;
-        }
-        sec.get_mut(&mut g.world.level).thinglist = thing;
-    }
-    if g.world.thinkers.mobj(thing).flags & MF_NOBLOCKMAP == 0 {
-        let blockx: i32 =
-            (g.world.thinkers.mobj(thing).x - g.world.level.bmaporgx) >> MAPBLOCKSHIFT;
-        let blocky: i32 =
-            (g.world.thinkers.mobj(thing).y - g.world.level.bmaporgy) >> MAPBLOCKSHIFT;
-        if blockx >= 0
-            && blockx < g.world.level.bmapwidth
-            && blocky >= 0
-            && blocky < g.world.level.bmapheight
-        {
-            let idx = (blocky * g.world.level.bmapwidth + blockx) as usize;
-            let head = g.world.level.blocklinks[idx];
-            g.world.thinkers.mobj_mut(thing).bprev = MobjRef::NONE;
-            g.world.thinkers.mobj_mut(thing).bnext = g.world.level.blocklinks[idx];
-            if !head.is_none() {
-                g.world.thinkers.mobj_mut(head).bprev = thing;
-            }
-            g.world.level.blocklinks[idx] = thing;
-        } else {
-            g.world.thinkers.mobj_mut(thing).bprev = MobjRef::NONE;
-            g.world.thinkers.mobj_mut(thing).bnext = g.world.thinkers.mobj(thing).bprev;
-        }
-    }
-}
+
+/// Calls `func` for the lines in a block that were not visited since `validcount` was raised.
+/// It stops and returns false when `func` returns false.
 pub fn block_lines_iterator(
     g: &mut Sim,
-    x: i32,
-    y: i32,
+    column: i32,
+    row: i32,
     mut func: impl FnMut(&mut Sim, LineRef) -> bool,
 ) -> bool {
-    if x < 0 || y < 0 || x >= g.world.level.bmapwidth || y >= g.world.level.bmapheight {
+    let Some(block) = g.world.level.block_index(column, row) else {
         return true;
-    }
-    let mut offset: i32 = y * g.world.level.bmapwidth + x;
-    offset = g
-        .world
-        .level
-        .blockmaplump
-        .get(4 + offset as usize)
-        .copied()
-        .unwrap_or(-1) as i32;
-    let mut list = offset as usize;
-    while g.world.level.blockmaplump.get(list).copied().unwrap_or(-1) != -1 {
-        let ld: LineRef = LineRef((g.world.level.blockmaplump[list]) as usize);
-        if ld.get(&g.world.level).validcount != g.world.level.validcount {
-            ld.get_mut(&mut g.world.level).validcount = g.world.level.validcount;
-            if !func(g, ld) {
+    };
+    // the lump starts with four numbers about the map, then the start of each block's list
+    let entry = |g: &Sim, i: usize| g.world.level.blockmaplump.get(i).copied().unwrap_or(-1);
+    let mut next = entry(g, 4 + block) as usize;
+    loop {
+        let number = entry(g, next);
+        if number == -1 {
+            return true;
+        }
+        next += 1;
+        let line = LineRef(number as usize);
+        let level = &mut g.world.level;
+        let validcount = level.validcount;
+        if level[line].validcount != validcount {
+            level[line].validcount = validcount;
+            if !func(g, line) {
                 return false;
             }
         }
-        list += 1;
     }
-    true
 }
+/// Calls `func` for the things in a block. It stops and returns false when `func` returns false.
 pub fn block_things_iterator(
     g: &mut Sim,
-    x: i32,
-    y: i32,
+    column: i32,
+    row: i32,
     mut func: impl FnMut(&mut Sim, MobjRef) -> bool,
 ) -> bool {
-    if x < 0 || y < 0 || x >= g.world.level.bmapwidth || y >= g.world.level.bmapheight {
+    let Some(block) = g.world.level.block_index(column, row) else {
         return true;
-    }
-    let mut mobj: MobjRef = g.world.level.blocklinks[(y * g.world.level.bmapwidth + x) as usize];
-    while !mobj.is_none() {
-        if !func(g, mobj) {
+    };
+    let mut next = g.world.level.blocklinks[block];
+    while let Some(mo) = next {
+        if !func(g, mo) {
             return false;
         }
-        mobj = g.world.thinkers.mobj(mobj).bnext;
+        // `func` may have moved or removed the thing
+        next = g.world[mo].bnext;
     }
     true
 }
-pub fn visit_add_line_intercepts(g: &mut Sim, ld: LineRef) -> bool {
-    let s1: i32;
-    let s2: i32;
 
-    if g.world.traversal.trace.dx > FRACUNIT * 16
-        || g.world.traversal.trace.dy > FRACUNIT * 16
-        || g.world.traversal.trace.dx < -FRACUNIT * 16
-        || g.world.traversal.trace.dy < -FRACUNIT * 16
-    {
-        s1 = point_on_divline_side(
-            ld.get(&g.world.level).v1.get(&g.world.level).x,
-            ld.get(&g.world.level).v1.get(&g.world.level).y,
-            g.world.traversal.trace,
-        );
-        s2 = point_on_divline_side(
-            ld.get(&g.world.level).v2.get(&g.world.level).x,
-            ld.get(&g.world.level).v2.get(&g.world.level).y,
-            g.world.traversal.trace,
-        );
+/// Notes the line if the path crosses it.
+fn add_line_intercept(g: &mut Sim, line: LineRef) {
+    let trace = g.world.traversal.trace;
+    let level = &g.world.level;
+    let is_long = |d: Fixed| d > LONG_PATH || d < -LONG_PATH;
+    let (start_side, end_side) = if is_long(trace.dx) || is_long(trace.dy) {
+        let (v1, v2) = (level[level[line].v1], level[level[line].v2]);
+        (
+            point_on_divline_side(v1.x, v1.y, trace),
+            point_on_divline_side(v2.x, v2.y, trace),
+        )
     } else {
-        s1 = point_on_line_side(
-            &g.world.level,
-            g.world.traversal.trace.x,
-            g.world.traversal.trace.y,
-            ld,
-        );
-        s2 = point_on_line_side(
-            &g.world.level,
-            g.world.traversal.trace.x + g.world.traversal.trace.dx,
-            g.world.traversal.trace.y + g.world.traversal.trace.dy,
-            ld,
-        );
-    }
-    if s1 == s2 {
-        return true;
-    }
-    let dl: Divline = make_divline(&g.world.level, ld);
-    let frac: Fixed = p_intercept_vector(g.world.traversal.trace, dl);
-    if frac < Fixed(0) {
-        return true;
-    }
-    if g.world.traversal.earlyout && frac < FRACUNIT && ld.get(&g.world.level).backsector.is_none()
-    {
-        return false;
-    }
-    let n = g.world.traversal.intercepts.len() as i32;
-    let ic = Intercept {
-        frac,
-        isaline: true,
-        d: InterceptTarget {
-            thing: MobjRef::NONE,
-            line: ld,
-        },
+        (
+            level.point_on_line_side(trace.x, trace.y, line),
+            level.point_on_line_side(trace.x + trace.dx, trace.y + trace.dy, line),
+        )
     };
-    g.world.traversal.intercepts.push(ic);
-    intercepts_overrun(g, n, ic);
-    true
+    if start_side != end_side {
+        let frac = intercept_vector(trace, level.divline(line));
+        add_intercept(g, frac, InterceptTarget::Line(line));
+    }
 }
-pub fn visit_add_thing_intercepts(g: &mut Sim, thing: MobjRef) -> bool {
-    let x1: Fixed;
-    let y1: Fixed;
-    let x2: Fixed;
-    let y2: Fixed;
-
-    let mut dl: Divline = Divline {
-        x: Fixed(0),
-        y: Fixed(0),
-        dx: Fixed(0),
-        dy: Fixed(0),
-    };
-
-    let tracepositive: bool = g.world.traversal.trace.dx ^ g.world.traversal.trace.dy > Fixed(0);
-    if tracepositive {
-        x1 = g.world.thinkers.mobj(thing).x - g.world.thinkers.mobj(thing).radius;
-        y1 = g.world.thinkers.mobj(thing).y + g.world.thinkers.mobj(thing).radius;
-        x2 = g.world.thinkers.mobj(thing).x + g.world.thinkers.mobj(thing).radius;
-        y2 = g.world.thinkers.mobj(thing).y - g.world.thinkers.mobj(thing).radius;
+/// Notes the thing if the path crosses that diagonal of its box that lies more across the path.
+fn add_thing_intercept(g: &mut Sim, mo: MobjRef) {
+    let trace = g.world.traversal.trace;
+    let Mobj { x, y, radius, .. } = g.world[mo];
+    let rise = if trace.dx ^ trace.dy > Fixed(0) {
+        -radius
     } else {
-        x1 = g.world.thinkers.mobj(thing).x - g.world.thinkers.mobj(thing).radius;
-        y1 = g.world.thinkers.mobj(thing).y - g.world.thinkers.mobj(thing).radius;
-        x2 = g.world.thinkers.mobj(thing).x + g.world.thinkers.mobj(thing).radius;
-        y2 = g.world.thinkers.mobj(thing).y + g.world.thinkers.mobj(thing).radius;
-    }
-    let s1: i32 = point_on_divline_side(x1, y1, g.world.traversal.trace);
-    let s2: i32 = point_on_divline_side(x2, y2, g.world.traversal.trace);
-    if s1 == s2 {
-        return true;
-    }
-    dl.x = x1;
-    dl.y = y1;
-    dl.dx = x2 - x1;
-    dl.dy = y2 - y1;
-    let frac: Fixed = p_intercept_vector(g.world.traversal.trace, dl);
-    if frac < Fixed(0) {
-        return true;
-    }
-    let n = g.world.traversal.intercepts.len() as i32;
-    let ic = Intercept {
-        frac,
-        isaline: false,
-        d: InterceptTarget {
-            thing,
-            line: LineRef::NONE,
-        },
+        radius
     };
-    g.world.traversal.intercepts.push(ic);
-    intercepts_overrun(g, n, ic);
-    true
-}
-pub fn traverse_intercepts(
-    g: &mut Sim,
-    mut func: impl FnMut(&mut Sim, Intercept) -> bool,
-    maxfrac: Fixed,
-) -> bool {
-    let _count: i32 = 0;
-    let mut in_0: usize = 0;
-    let mut count = g.world.traversal.intercepts.len() as i32;
-    while count != 0 {
-        count -= 1;
-        let mut dist: Fixed = Fixed(INT_MAX);
-        for (k, sc) in g.world.traversal.intercepts.iter().enumerate() {
-            if sc.frac < dist {
-                dist = sc.frac;
-                in_0 = k;
-            }
-        }
-        if dist > maxfrac {
-            return true;
-        }
-        let ic = g.world.traversal.intercepts[in_0];
-        if !func(g, ic) {
-            return false;
-        }
-        g.world.traversal.intercepts[in_0].frac = Fixed(INT_MAX);
+    let diagonal = Divline {
+        x: x - radius,
+        y: y - rise,
+        dx: radius * 2,
+        dy: rise * 2,
+    };
+    let start_side = point_on_divline_side(diagonal.x, diagonal.y, trace);
+    let end_side = point_on_divline_side(x + radius, y + rise, trace);
+    if start_side != end_side {
+        let frac = intercept_vector(trace, diagonal);
+        add_intercept(g, frac, InterceptTarget::Thing(mo));
     }
-    true
 }
+fn add_intercept(g: &mut Sim, frac: Fixed, target: InterceptTarget) {
+    if frac < Fixed(0) {
+        // behind the start
+        return;
+    }
+    let intercept = Intercept { frac, target };
+    let number = g.world.traversal.intercepts.len();
+    g.world.traversal.intercepts.push(intercept);
+    if number > MAXINTERCEPTS_ORIGINAL {
+        intercepts_overrun(g, number - MAXINTERCEPTS_ORIGINAL - 1, intercept);
+    }
+}
+
+/// A variable that vanilla overwrites when there are too many intercepts.
 #[derive(Copy, Clone)]
-enum Ovr {
-    None,
+enum Overrun {
+    /// Nothing that matters.
+    Unused,
     LowFloor,
     OpenBottom,
     OpenTop,
@@ -437,190 +336,227 @@ enum Ovr {
     BmapOrgY,
     BmapHeight,
 }
-/// Memory that follows `intercepts[]` in vanilla's data segment: (length in bytes, variable) pairs.
-const INTERCEPTS_OVERRUN: [(i32, Ovr); 23] = [
-    (4, Ovr::None),
-    (4, Ovr::None),
-    (4, Ovr::None),
-    (4, Ovr::LowFloor),
-    (4, Ovr::OpenBottom),
-    (4, Ovr::OpenTop),
-    (4, Ovr::OpenRange),
-    (4, Ovr::None),
-    (120, Ovr::None),
-    (8, Ovr::None),
-    (4, Ovr::BulletSlope),
-    (4, Ovr::None),
-    (4, Ovr::None),
-    (4, Ovr::None),
-    (40, Ovr::PlayerStarts),
-    (4, Ovr::None),
-    (4, Ovr::BmapWidth),
-    (4, Ovr::None),
-    (4, Ovr::BmapOrgX),
-    (4, Ovr::BmapOrgY),
-    (4, Ovr::None),
-    (4, Ovr::BmapHeight),
-    (0, Ovr::None),
+/// What follows `intercepts[]` in vanilla's memory, with the length in bytes.
+const INTERCEPTS_OVERRUN: [(usize, Overrun); 22] = [
+    (4, Overrun::Unused),
+    (4, Overrun::Unused),
+    (4, Overrun::Unused),
+    (4, Overrun::LowFloor),
+    (4, Overrun::OpenBottom),
+    (4, Overrun::OpenTop),
+    (4, Overrun::OpenRange),
+    (4, Overrun::Unused),
+    (120, Overrun::Unused),
+    (8, Overrun::Unused),
+    (4, Overrun::BulletSlope),
+    (4, Overrun::Unused),
+    (4, Overrun::Unused),
+    (4, Overrun::Unused),
+    (40, Overrun::PlayerStarts),
+    (4, Overrun::Unused),
+    (4, Overrun::BmapWidth),
+    (4, Overrun::Unused),
+    (4, Overrun::BmapOrgX),
+    (4, Overrun::BmapOrgY),
+    (4, Overrun::Unused),
+    (4, Overrun::BmapHeight),
 ];
+/// Does what vanilla does when it writes an intercept behind the end of its array.
+fn intercepts_overrun(g: &mut Sim, number: usize, intercept: Intercept) {
+    let (is_line, target) = match intercept.target {
+        InterceptTarget::Line(line) => (1, line.0 as i32),
+        InterceptTarget::Thing(thing) => (0, thing.number()),
+    };
+    let address = number * 12;
+    overwrite(g, address, intercept.frac.0);
+    overwrite(g, address + 4, is_line);
+    overwrite(g, address + 8, target);
+}
 #[allow(deprecated)]
-fn intercepts_memory_overrun(g: &mut Sim, location: i32, value: i32) {
-    let mut i = 0usize;
-    let mut offset = 0;
-    while INTERCEPTS_OVERRUN[i].0 != 0 {
-        let (len, t) = INTERCEPTS_OVERRUN[i];
-        if offset + len > location {
-            match t {
-                Ovr::None => {}
-                Ovr::LowFloor => g.world.traversal.opening.lowfloor = Fixed(value),
-                Ovr::OpenBottom => g.world.traversal.opening.bottom = Fixed(value),
-                Ovr::OpenTop => g.world.traversal.opening.top = Fixed(value),
-                Ovr::OpenRange => g.world.traversal.opening.range = Fixed(value),
-                Ovr::BulletSlope => g.world.weapons.bulletslope = Fixed(value),
-                Ovr::BmapWidth => g.world.level.bmapwidth = value,
-                Ovr::BmapOrgX => g.world.level.bmaporgx = Fixed(value),
-                Ovr::BmapOrgY => g.world.level.bmaporgy = Fixed(value),
-                Ovr::BmapHeight => g.world.level.bmapheight = value,
-                Ovr::PlayerStarts => {
-                    let index = ((location - offset) / 2) as usize;
-                    let set = |g: &mut Sim, k: usize, v: i16| {
-                        if let Some(p) = g.world.level.playerstarts.get_mut(k / 5) {
-                            match k % 5 {
-                                0 => p.x = v,
-                                1 => p.y = v,
-                                2 => p.angle = v,
-                                3 => p.type_0 = v,
-                                _ => p.options = v,
-                            }
-                        }
-                    };
-                    set(g, index, (value & 0xffff) as i16);
-                    set(g, index + 1, ((value >> 16) & 0xffff) as i16);
+fn overwrite(g: &mut Sim, address: usize, value: i32) {
+    let mut start = 0;
+    let hit = INTERCEPTS_OVERRUN.iter().find_map(|&(length, variable)| {
+        let offset = address - start;
+        start += length;
+        (address < start).then_some((variable, offset))
+    });
+    let Some((variable, offset)) = hit else {
+        return;
+    };
+    let world = &mut *g.world;
+    let opening = &mut world.traversal.opening;
+    match variable {
+        Overrun::Unused => {}
+        Overrun::LowFloor => opening.lowfloor = Fixed(value),
+        Overrun::OpenBottom => opening.bottom = Fixed(value),
+        Overrun::OpenTop => opening.top = Fixed(value),
+        Overrun::OpenRange => opening.range = Fixed(value),
+        Overrun::BulletSlope => world.weapons.bulletslope = Fixed(value),
+        Overrun::BmapWidth => world.level.bmapwidth = value,
+        Overrun::BmapOrgX => world.level.bmaporgx = Fixed(value),
+        Overrun::BmapOrgY => world.level.bmaporgy = Fixed(value),
+        Overrun::BmapHeight => world.level.bmapheight = value,
+        Overrun::PlayerStarts => {
+            // each start is five numbers of 16 bits
+            let number = offset / 2;
+            for (number, value) in [(number, value as i16), (number + 1, (value >> 16) as i16)] {
+                let Some(start) = world.level.playerstarts.get_mut(number / 5) else {
+                    continue;
+                };
+                match number % 5 {
+                    0 => start.x = value,
+                    1 => start.y = value,
+                    2 => start.angle = value as i32,
+                    3 => start.kind = value as i32,
+                    _ => start.options = value as i32,
                 }
             }
-            break;
-        } else {
-            offset += len;
-            i += 1;
         }
     }
-}
-fn intercepts_overrun(g: &mut Sim, num_intercepts: i32, intercept: Intercept) {
-    if num_intercepts <= MAXINTERCEPTS_ORIGINAL {
-        return;
-    }
-    let location: i32 = (num_intercepts - MAXINTERCEPTS_ORIGINAL - 1) * 12;
-    intercepts_memory_overrun(g, location, intercept.frac.0);
-    intercepts_memory_overrun(g, location + 4, intercept.isaline as i32);
-    intercepts_memory_overrun(
-        g,
-        location + 8,
-        if intercept.isaline {
-            intercept.d.line.0 as i32
-        } else {
-            intercept.d.thing.0 as i32
-        },
-    );
-}
-pub fn path_traverse(
-    g: &mut Sim,
-    mut x1: Fixed,
-    mut y1: Fixed,
-    mut x2: Fixed,
-    mut y2: Fixed,
-    flags: i32,
-    trav: impl FnMut(&mut Sim, Intercept) -> bool,
-) -> bool {
-    let xstep: Fixed;
-    let ystep: Fixed;
-    let mut partial: Fixed;
-    let mapxstep: i32;
-    let mapystep: i32;
-    g.world.traversal.earlyout = (flags & PT_EARLYOUT) != 0;
-    g.world.level.validcount += 1;
-    g.world.traversal.intercepts.clear();
-    if (x1 - g.world.level.bmaporgx) & (MAPBLOCKSIZE - Fixed(1)) == Fixed(0) {
-        x1 += FRACUNIT;
-    }
-    if (y1 - g.world.level.bmaporgy) & (MAPBLOCKSIZE - Fixed(1)) == Fixed(0) {
-        y1 += FRACUNIT;
-    }
-    g.world.traversal.trace.x = x1;
-    g.world.traversal.trace.y = y1;
-    g.world.traversal.trace.dx = x2 - x1;
-    g.world.traversal.trace.dy = y2 - y1;
-    x1 -= g.world.level.bmaporgx;
-    y1 -= g.world.level.bmaporgy;
-    let xt1: Fixed = Fixed(x1 >> MAPBLOCKSHIFT);
-    let yt1: Fixed = Fixed(y1 >> MAPBLOCKSHIFT);
-    x2 -= g.world.level.bmaporgx;
-    y2 -= g.world.level.bmaporgy;
-    let xt2: Fixed = Fixed(x2 >> MAPBLOCKSHIFT);
-    let yt2: Fixed = Fixed(y2 >> MAPBLOCKSHIFT);
-    if xt2 > xt1 {
-        mapxstep = 1;
-        partial = FRACUNIT - (x1.sar(MAPBTOFRAC) & (FRACUNIT - Fixed(1)));
-        ystep = (y2 - y1) / ((x2 - x1).wrapping_abs());
-    } else if xt2 < xt1 {
-        mapxstep = -1;
-        partial = x1.sar(MAPBTOFRAC) & (FRACUNIT - Fixed(1));
-        ystep = (y2 - y1) / ((x2 - x1).wrapping_abs());
-    } else {
-        mapxstep = 0;
-        partial = FRACUNIT;
-        ystep = 256 * FRACUNIT;
-    }
-    let mut yintercept: Fixed = y1.sar(MAPBTOFRAC) + (partial * ystep);
-    if yt2 > yt1 {
-        mapystep = 1;
-        partial = FRACUNIT - (y1.sar(MAPBTOFRAC) & (FRACUNIT - Fixed(1)));
-        xstep = (x2 - x1) / ((y2 - y1).wrapping_abs());
-    } else if yt2 < yt1 {
-        mapystep = -1;
-        partial = y1.sar(MAPBTOFRAC) & (FRACUNIT - Fixed(1));
-        xstep = (x2 - x1) / ((y2 - y1).wrapping_abs());
-    } else {
-        mapystep = 0;
-        partial = FRACUNIT;
-        xstep = 256 * FRACUNIT;
-    }
-    let mut xintercept: Fixed = x1.sar(MAPBTOFRAC) + (partial * xstep);
-    let mut mapx: i32 = xt1.0;
-    let mut mapy: i32 = yt1.0;
-    for _ in 0..64 {
-        if flags & PT_ADDLINES != 0
-            && !block_lines_iterator(g, mapx, mapy, visit_add_line_intercepts)
-        {
-            return false;
-        }
-        if flags & PT_ADDTHINGS != 0
-            && !block_things_iterator(g, mapx, mapy, visit_add_thing_intercepts)
-        {
-            return false;
-        }
-        if mapx == xt2.0 && mapy == yt2.0 {
-            break;
-        }
-        if yintercept >> FRACBITS == Fixed(mapy).0 {
-            yintercept += ystep;
-            mapx += mapxstep;
-        } else if xintercept >> FRACBITS == Fixed(mapx).0 {
-            xintercept += xstep;
-            mapy += mapystep;
-        }
-    }
-    traverse_intercepts(g, trav, FRACUNIT)
 }
 
+/// How a path goes on from block to block along one axis.
+struct PathAxis {
+    /// The first and the last block.
+    block: i32,
+    last_block: i32,
+    /// 1, 0 or -1 blocks.
+    step: i32,
+    /// The part of a block up to the first border.
+    partial: Fixed,
+    /// How far the path goes along the other axis for each block of this one.
+    slope: Fixed,
+}
+impl PathAxis {
+    /// The path goes from `from` to `to`, and by `other` along the other axis.
+    fn new(from: Fixed, to: Fixed, other: Fixed) -> Self {
+        let block = from >> MAPBLOCKSHIFT;
+        let last_block = to >> MAPBLOCKSHIFT;
+        let step = (last_block - block).signum();
+        let in_block = from.sar(MAPBTOFRAC) & (FRACUNIT - Fixed(1));
+        let partial = match step {
+            1 => FRACUNIT - in_block,
+            -1 => in_block,
+            _ => FRACUNIT,
+        };
+        let slope = if step == 0 {
+            256 * FRACUNIT
+        } else {
+            other / (to - from).wrapping_abs()
+        };
+        Self {
+            block,
+            last_block,
+            step,
+            partial,
+            slope,
+        }
+    }
+}
+
+/// What a path looks for.
+#[derive(Copy, Clone, PartialEq, Eq)]
+pub enum PathTargets {
+    Lines,
+    LinesAndThings,
+}
+/// Calls `func` for what the path crosses, from near to far, until it returns false.
+pub fn path_traverse(
+    g: &mut Sim,
+    (mut x1, mut y1): (Fixed, Fixed),
+    (x2, y2): (Fixed, Fixed),
+    targets: PathTargets,
+    func: impl FnMut(&mut Sim, Intercept) -> bool,
+) {
+    let level = &mut g.world.level;
+    level.validcount += 1;
+    // a path along the border of two blocks would miss one of them
+    let on_border = |distance: Fixed| distance.0 & ((1 << MAPBLOCKSHIFT) - 1) == 0;
+    if on_border(x1 - level.bmaporgx) {
+        x1 += FRACUNIT;
+    }
+    if on_border(y1 - level.bmaporgy) {
+        y1 += FRACUNIT;
+    }
+    let trace = Divline {
+        x: x1,
+        y: y1,
+        dx: x2 - x1,
+        dy: y2 - y1,
+    };
+    let (x1, y1) = (x1 - level.bmaporgx, y1 - level.bmaporgy);
+    let (x2, y2) = (x2 - level.bmaporgx, y2 - level.bmaporgy);
+    g.world.traversal.trace = trace;
+    g.world.traversal.intercepts.clear();
+
+    let columns = PathAxis::new(x1, x2, trace.dy);
+    let rows = PathAxis::new(y1, y2, trace.dx);
+    // where the path crosses the next border of a column and of a row
+    let mut yintercept = y1.sar(MAPBTOFRAC) + columns.partial * columns.slope;
+    let mut xintercept = x1.sar(MAPBTOFRAC) + rows.partial * rows.slope;
+    let (mut column, mut row) = (columns.block, rows.block);
+    for _ in 0..MAX_PATH_BLOCKS {
+        block_lines_iterator(g, column, row, |g, line| {
+            add_line_intercept(g, line);
+            true
+        });
+        if targets == PathTargets::LinesAndThings {
+            block_things_iterator(g, column, row, |g, mo| {
+                add_thing_intercept(g, mo);
+                true
+            });
+        }
+        if column == columns.last_block && row == rows.last_block {
+            break;
+        }
+        if yintercept >> FRACBITS == row {
+            yintercept += columns.slope;
+            column += columns.step;
+        } else if xintercept >> FRACBITS == column {
+            xintercept += rows.slope;
+            row += rows.step;
+        }
+    }
+    traverse_intercepts(g, func);
+}
+/// Calls `func` for the intercepts up to the end of the path, the nearest first.
+fn traverse_intercepts(g: &mut Sim, mut func: impl FnMut(&mut Sim, Intercept) -> bool) {
+    for _ in 0..g.world.traversal.intercepts.len() {
+        let intercepts = &mut g.world.traversal.intercepts;
+        let Some(nearest) = intercepts.iter_mut().min_by_key(|i| i.frac) else {
+            return;
+        };
+        if nearest.frac > FRACUNIT {
+            return;
+        }
+        let intercept = *nearest;
+        // done with this one
+        nearest.frac = Fixed::MAX;
+        if !func(g, intercept) {
+            return;
+        }
+    }
+}
+
+impl Intercept {
+    /// The line, for a path that looks only for lines.
+    pub fn line(self) -> LineRef {
+        match self.target {
+            InterceptTarget::Line(line) => line,
+            InterceptTarget::Thing(_) => unreachable!("only lines were asked for"),
+        }
+    }
+}
+
+/// The path that is followed at the moment.
 pub struct Traversal {
-    pub intercepts: Vec<Intercept>,
+    intercepts: Vec<Intercept>,
     pub trace: Divline,
-    pub earlyout: bool,
     /// The last line opening; use the value `line_opening` returns instead.
     #[deprecated(
         note = "C compatibility: one-sided lines and the intercepts overrun see the previous values"
     )]
-    pub opening: LineOpening,
+    opening: LineOpening,
 }
 impl Traversal {
     #[allow(deprecated)]
@@ -639,12 +575,6 @@ impl Traversal {
                 dx: Fixed(0),
                 dy: Fixed(0),
             },
-            earlyout: false,
         }
     }
 }
-
-pub const MAPBLOCKSIZE: Fixed = Fixed::from_int(MAPBLOCKUNITS);
-pub const MAPBTOFRAC: i32 = MAPBLOCKSHIFT - FRACBITS;
-pub const MAXINTERCEPTS_ORIGINAL: i32 = 128;
-pub const PT_EARLYOUT: i32 = 4;

@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Playable Doom: SDL2 window, keyboard, sound effects and OPL music.
 //!
 //!     cargo run --release -p doom-sdl -- -iwad Doom1.WAD
@@ -6,13 +5,13 @@ use doom_audio::Audio;
 use doom_engine::host::SoundCmd;
 use doom_engine::*;
 use doom_engine::{Engine, Frame, Host};
+use sdl2::EventPump;
 use sdl2::audio::{AudioCallback, AudioSpecDesired};
 use sdl2::event::Event;
 use sdl2::keyboard::{Keycode, Scancode};
 use sdl2::pixels::PixelFormatEnum;
 use sdl2::render::{Canvas, Texture};
 use sdl2::video::Window;
-use sdl2::EventPump;
 use std::collections::VecDeque;
 use std::io::Write;
 use std::sync::{Arc, Mutex};

@@ -6,28 +6,24 @@
 //! the WAD.
 //!
 //! The encoding has no field names, so bump `FORMAT` whenever a stored type changes.
+use crate::error::DoomError;
 use crate::game::GameState;
-use crate::i_system::i_error;
-use crate::p_ceilng::add_active_ceiling;
-use crate::p_maputl::set_thing_position;
 use crate::p_mobj::remove_mobj;
-use crate::p_plats::add_active_plat;
-use crate::p_tick::{
-    add_special, add_thinker, init_thinkers, new_mobj, set_stasis, Sched, Thinker,
-};
+use crate::p_tick::{Sched, Thinker};
 use crate::prelude::*;
 use crate::sim::{AsSim, Sim};
 use crate::types::*;
+use crate::types::{LineSpecial, SectorSpecial};
 use serde::{Deserialize, Serialize};
 
 const MAGIC: [u8; 4] = *b"D2RS";
-const FORMAT: u16 = 1;
+const FORMAT: u16 = 11;
 
-pub fn temp_save_game_file(g: &mut Sim) -> String {
-    ::alloc::format!("{}temp.dsg", g.d_main.savegamedir)
+pub fn temp_save_game_file(d_main: &crate::d_main::StartState) -> String {
+    ::alloc::format!("{}temp.dsg", d_main.savegamedir)
 }
-pub fn save_game_file(g: &mut Sim, slot: usize) -> String {
-    ::alloc::format!("{}doomsav{}.dsg", g.d_main.savegamedir, slot)
+pub fn save_game_file(d_main: &crate::d_main::StartState, slot: usize) -> String {
+    ::alloc::format!("{}doomsav{}.dsg", d_main.savegamedir, slot)
 }
 
 /// What is needed to list a savegame and to start its level.
@@ -58,17 +54,17 @@ pub struct SaveBody {
 struct SavedSector {
     floor: i16,
     ceiling: i16,
-    floorpic: i32,
-    ceilingpic: i32,
+    floorpic: usize,
+    ceilingpic: usize,
     lightlevel: i32,
-    special: i32,
+    special: SectorSpecial,
     tag: i32,
 }
 
 #[derive(Serialize, Deserialize)]
 struct SavedLine {
-    flags: i32,
-    special: i32,
+    flags: LineFlags,
+    special: LineSpecial,
     tag: i32,
     sides: [Option<SavedSide>; 2],
 }
@@ -77,9 +73,9 @@ struct SavedLine {
 struct SavedSide {
     textureoffset: i16,
     rowoffset: i16,
-    toptexture: i16,
-    bottomtexture: i16,
-    midtexture: i16,
+    toptexture: usize,
+    bottomtexture: usize,
+    midtexture: usize,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -101,9 +97,6 @@ enum SavedSpecial {
 fn whole(x: Fixed) -> i16 {
     (x >> FRACBITS) as i16
 }
-fn from_whole(x: i16) -> Fixed {
-    Fixed(i32::from(x) << FRACBITS)
-}
 
 /// Splits a savegame into its header and the rest; `None` if it is not one of ours.
 fn read_header(data: &[u8]) -> Option<(SaveHeader, &[u8])> {
@@ -117,15 +110,16 @@ pub fn read_description(data: &[u8]) -> Option<String> {
 }
 
 /// Parses a savegame file. `Ok(None)` if it is not one this version can load.
-pub fn parse(data: &[u8]) -> Result<Option<(SaveHeader, SaveBody)>, postcard::Error> {
+pub fn parse(data: &[u8]) -> Result<Option<(SaveHeader, SaveBody)>, DoomError> {
     let Some((header, rest)) = read_header(data) else {
         return Ok(None);
     };
-    Ok(Some((header, postcard::from_bytes(rest)?)))
+    let body = postcard::from_bytes(rest).map_err(DoomError::BadSavegame)?;
+    Ok(Some((header, body)))
 }
 
 /// The current game as a savegame file.
-pub fn write(g: &mut GameState, description: &str) -> Vec<u8> {
+pub fn write(g: &mut GameState, description: &str) -> Result<Vec<u8>, DoomError> {
     let header = SaveHeader {
         magic: MAGIC,
         format: FORMAT,
@@ -136,15 +130,12 @@ pub fn write(g: &mut GameState, description: &str) -> Vec<u8> {
         playeringame: g.world.roster.playeringame,
         leveltime: g.world.thinkers.leveltime,
     };
-    let body = snapshot(g);
-    let data = postcard::to_allocvec(&header).and_then(|mut data| {
-        data.extend(postcard::to_allocvec(&body)?);
-        Ok(data)
-    });
-    data.unwrap_or_else(|e| i_error(g, &::alloc::format!("Failed to encode savegame: {e}")))
+    let body = snapshot(&g.sim());
+    let data = postcard::to_allocvec(&header).map_err(DoomError::BadSavegame)?;
+    postcard::to_extend(&body, data).map_err(DoomError::BadSavegame)
 }
 
-fn snapshot(g: &GameState) -> SaveBody {
+fn snapshot(g: &Sim) -> SaveBody {
     let level = &g.world.level;
     let roster = &g.world.roster;
     let sectors = level.sectors[..level.numsectors]
@@ -159,7 +150,8 @@ fn snapshot(g: &GameState) -> SaveBody {
             tag: sector.tag,
         })
         .collect();
-    let lines = level.lines[..level.numlines]
+    let lines = level
+        .lines
         .iter()
         .map(|line| SavedLine {
             flags: line.flags,
@@ -181,11 +173,7 @@ fn snapshot(g: &GameState) -> SaveBody {
         .collect();
 
     let thinkers = &g.world.thinkers;
-    let mobjs = (0..thinkers.thinkers.len())
-        .map(|i| thinkers.thinker_mobj(i))
-        .filter(|mobj| !mobj.is_none())
-        .map(|mobj| *thinkers.mobj(mobj))
-        .collect();
+    let mobjs = thinkers.live_mobjs().map(|(_, mobj)| *mobj).collect();
     let specials = thinkers
         .thinkers
         .iter()
@@ -211,7 +199,9 @@ fn snapshot(g: &GameState) -> SaveBody {
         .collect();
 
     SaveBody {
-        players: core::array::from_fn(|i| roster.playeringame[i].then(|| roster.players[i])),
+        players: core::array::from_fn(|i| {
+            roster.playeringame[i].then(|| roster.players[i].clone())
+        }),
         sectors,
         lines,
         mobjs,
@@ -220,38 +210,44 @@ fn snapshot(g: &GameState) -> SaveBody {
 }
 
 /// Puts a saved state onto the freshly loaded level it was taken from.
-pub fn restore(g: &mut GameState, save: SaveBody) {
-    if save.sectors.len() != g.world.level.numsectors || save.lines.len() != g.world.level.numlines
+pub fn restore(g: &mut GameState, save: SaveBody) -> Result<(), DoomError> {
+    if save.sectors.len() != g.world.level.numsectors
+        || save.lines.len() != g.world.level.lines.len()
     {
-        i_error(g, "Bad savegame: it was made on a different map");
+        return Err(DoomError::SavegameOfOtherMap);
     }
-    restore_players(g, save.players);
-    restore_level(g, save.sectors, save.lines);
-    restore_mobjs(g, save.mobjs);
+    restore_players(&mut g.world.roster, save.players);
+    restore_level(&mut g.world.level, save.sectors, save.lines);
+    restore_mobjs(&mut g.sim(), save.mobjs);
     restore_specials(&mut g.sim(), save.specials);
+    Ok(())
 }
 
-fn restore_players(g: &mut GameState, players: [Option<Player>; 4]) {
+fn restore_players(roster: &mut crate::roster::RosterState, players: [Option<Player>; 4]) {
     for (i, player) in players.into_iter().enumerate() {
         if let Some(player) = player {
             // the thing, message and attacker are unset; loading the things sets `mo`
-            g.world.roster.players[i] = player;
+            roster.players[i] = player;
         }
     }
 }
 
-fn restore_level(g: &mut GameState, sectors: Vec<SavedSector>, lines: Vec<SavedLine>) {
-    let level = &mut g.world.level;
+fn restore_level(
+    world_level: &mut crate::p_setup::Level,
+    sectors: Vec<SavedSector>,
+    lines: Vec<SavedLine>,
+) {
+    let level = world_level;
     for (sector, saved) in level.sectors.iter_mut().zip(sectors) {
-        sector.floorheight = from_whole(saved.floor);
-        sector.ceilingheight = from_whole(saved.ceiling);
+        sector.floorheight = Fixed::from_map(saved.floor);
+        sector.ceilingheight = Fixed::from_map(saved.ceiling);
         sector.floorpic = saved.floorpic;
         sector.ceilingpic = saved.ceilingpic;
         sector.lightlevel = saved.lightlevel;
         sector.special = saved.special;
         sector.tag = saved.tag;
-        sector.specialdata = SpecialRef::NONE;
-        sector.soundtarget = MobjRef::NONE;
+        sector.specialdata = None;
+        sector.soundtarget = None;
     }
     for (line, saved) in level.lines.iter_mut().zip(lines) {
         line.flags = saved.flags;
@@ -262,8 +258,8 @@ fn restore_level(g: &mut GameState, sectors: Vec<SavedSector>, lines: Vec<SavedL
                 continue;
             };
             let side = &mut level.sides[side];
-            side.textureoffset = from_whole(saved.textureoffset);
-            side.rowoffset = from_whole(saved.rowoffset);
+            side.textureoffset = Fixed::from_map(saved.textureoffset);
+            side.rowoffset = Fixed::from_map(saved.rowoffset);
             side.toptexture = saved.toptexture;
             side.bottomtexture = saved.bottomtexture;
             side.midtexture = saved.midtexture;
@@ -271,83 +267,59 @@ fn restore_level(g: &mut GameState, sectors: Vec<SavedSector>, lines: Vec<SavedL
     }
 }
 
-fn restore_mobjs(g: &mut GameState, mobjs: Vec<Mobj>) {
+fn restore_mobjs(g: &mut Sim, mobjs: Vec<Mobj>) {
     // drop the things the level started with
-    for i in 0..g.world.thinkers.thinkers.len() {
-        let mobj = g.world.thinkers.thinker_mobj(i);
-        if !mobj.is_none() {
-            remove_mobj(&mut g.sim(), mobj);
-        }
+    let old: Vec<MobjRef> = g.world.thinkers.live_mobjs().map(|(r, _)| r).collect();
+    for mobj in old {
+        remove_mobj(&mut g.sim(), mobj);
     }
-    init_thinkers(&mut g.sim());
+    g.world.thinkers.clear();
 
     for saved in mobjs {
-        let mobj = new_mobj(&mut g.sim());
-        let slot = g.world.thinkers.mobj_mut(mobj);
-        let thinker = slot.thinker;
-        *slot = saved;
-        slot.thinker = thinker;
-        slot.info = InfoRef::from_index(slot.type_0 as usize);
-        let player = slot.player;
-        if !player.is_none() {
-            player.get_mut(&mut g.world.roster).mo = mobj;
+        let mo = g.world.thinkers.add_mobj(saved);
+        if let Some(player) = saved.player {
+            g.world.roster[player].mo = Some(mo);
         }
-        set_thing_position(&mut g.sim(), mobj);
-        let sector = g
-            .world
-            .thinkers
-            .mobj(mobj)
-            .subsector
-            .get(&g.world.level)
-            .sector
-            .get(&g.world.level);
+        g.world.link_mobj(mo);
+        let sector = g.world.level.sector_at(g.world[mo].subsector);
         let (floorz, ceilingz) = (sector.floorheight, sector.ceilingheight);
-        let slot = g.world.thinkers.mobj_mut(mobj);
-        slot.floorz = floorz;
-        slot.ceilingz = ceilingz;
-        add_thinker(&mut g.sim(), mobj);
+        let thing = &mut g.world[mo];
+        thing.floorz = floorz;
+        thing.ceilingz = ceilingz;
     }
 }
 
 fn restore_specials(g: &mut Sim, specials: Vec<SavedSpecial>) {
     for special in specials {
+        let thinkers = &mut g.world.thinkers;
         match special {
             SavedSpecial::Ceiling { ceiling, running } => {
-                let handle = add_special::<Ceiling>(g);
-                *g.world.thinkers.ceiling_mut(handle) = ceiling;
-                ceiling.sector.get_mut(&mut g.world.level).specialdata = handle;
+                let handle = thinkers.add_special(ceiling);
                 if !running {
-                    set_stasis(g, handle, true);
+                    thinkers.set_stasis(handle, true);
                 }
-                add_active_ceiling(g, handle);
+                g.world.level[ceiling.sector].specialdata = Some(handle);
+                g.world.ceilings.add(handle);
             }
             SavedSpecial::Door(door) => {
-                let handle = add_special::<Door>(g);
-                *g.world.thinkers.door_mut(handle) = door;
-                door.sector.get_mut(&mut g.world.level).specialdata = handle;
+                g.world.level[door.sector].specialdata = Some(thinkers.add_special(door));
             }
             SavedSpecial::Floor(floor) => {
-                let handle = add_special::<FloorMover>(g);
-                *g.world.thinkers.floor_mut(handle) = floor;
-                floor.sector.get_mut(&mut g.world.level).specialdata = handle;
+                g.world.level[floor.sector].specialdata = Some(thinkers.add_special(floor));
             }
             SavedSpecial::Plat(plat) => {
-                let handle = add_special::<Plat>(g);
-                *g.world.thinkers.plat_mut(handle) = plat;
-                plat.sector.get_mut(&mut g.world.level).specialdata = handle;
-                add_active_plat(g, handle);
+                let handle = thinkers.add_special(plat);
+                g.world.level[plat.sector].specialdata = Some(handle);
+                g.world.plats.add(handle);
             }
             SavedSpecial::LightFlash(flash) => {
-                let handle = add_special::<LightFlash>(g);
-                *g.world.thinkers.flash_mut(handle) = flash;
+                thinkers.add_special(flash);
             }
             SavedSpecial::Strobe(strobe) => {
-                let handle = add_special::<Strobe>(g);
-                *g.world.thinkers.strobe_mut(handle) = strobe;
+                thinkers.add_special(strobe);
             }
             SavedSpecial::Glow(glow) => {
-                let handle = add_special::<Glow>(g);
-                *g.world.thinkers.glow_mut(handle) = glow;
+                thinkers.add_special(glow);
             }
         }
     }

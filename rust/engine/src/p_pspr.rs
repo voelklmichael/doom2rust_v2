@@ -1,622 +1,405 @@
 //! Player weapon sprites and weapon actions (C: p_pspr.c).
-use crate::g_game::PlayerRef;
-use crate::m_random::p_random;
+use crate::m_random::{p_random, random_difference};
 use crate::p_enemy::noise_alert;
 use crate::p_inter::damage_mobj;
 use crate::p_map::{aim_line_attack, line_attack};
-use crate::p_mobj::{set_mobj_state, spawn_mobj, spawn_player_missile};
+use crate::p_mobj::{
+    AIM_RANGE, aim_angles, set_mobj_state, spawn_mobj, spawn_player_missile, subst_null_mobj,
+};
 use crate::r_main::point_to_angle2;
-use crate::s_sound::{s_start_sound, SoundOrigin};
+use crate::s_sound::mobj_sound;
 use crate::sim::Sim;
-use crate::types::MobjRef;
+use crate::tables::FINESINE;
 use crate::types::*;
-pub fn set_psprite(g: &mut Sim, player: PlayerRef, position: usize, mut stnum: StateId) {
-    let psp = position;
+
+/// The height of a weapon that is up, and of one that is out of sight.
+const WEAPONTOP: Fixed = Fixed::from_int(32);
+const WEAPONBOTTOM: Fixed = Fixed::from_int(128);
+/// How fast weapons go up and down.
+const WEAPONSPEED: Fixed = Fixed::from_int(6);
+const BFG_CELLS_PER_SHOT: i32 = 40;
+
+/// Shows a state of a weapon or its flash and runs its action, and goes on at once from states without
+/// a duration.
+fn set_psprite(g: &mut Sim, player: PlayerRef, slot: PspriteSlot, mut state: Option<StateId>) {
     loop {
-        if stnum == S_NULL {
-            player.get_mut(&mut g.world.roster).psprites[psp].state = StateRef::NONE;
-            break;
-        } else {
-            let state: State = g.info.states[stnum];
-            player.get_mut(&mut g.world.roster).psprites[psp].state = StateRef::from_index(stnum);
-            player.get_mut(&mut g.world.roster).psprites[psp].tics = state.tics;
-            if state.misc1 != 0 {
-                player.get_mut(&mut g.world.roster).psprites[psp].sx =
-                    Fixed(state.misc1 << FRACBITS);
-                player.get_mut(&mut g.world.roster).psprites[psp].sy =
-                    Fixed(state.misc2 << FRACBITS);
-            }
-            if state.action != crate::action::Action::None {
-                state.action.call_weapon(g, player, psp);
-                if player.get(&g.world.roster).psprites[psp].state.is_none() {
-                    break;
-                }
-            }
-            stnum = player.get(&g.world.roster).psprites[psp]
-                .state
-                .get(g.info)
-                .nextstate;
-            if player.get(&g.world.roster).psprites[psp].tics != 0 {
-                break;
-            }
+        let sprite = &mut g.world[player].psprites[slot];
+        sprite.state = state;
+        let Some(info) = state.map(StateId::info) else {
+            return;
+        };
+        sprite.tics = info.tics;
+        info.action.call_weapon(g, player);
+        // the action may have changed or ended the state
+        let sprite = &g.world[player].psprites[slot];
+        let Some(now) = sprite.state else {
+            return;
+        };
+        if sprite.tics != 0 {
+            return;
         }
+        state = now.info().next;
     }
 }
-pub fn bring_up_weapon(g: &mut Sim, player: PlayerRef) {
-    if player.get(&g.world.roster).pendingweapon == WeaponType::Nochange {
-        player.get_mut(&mut g.world.roster).pendingweapon = player.get(&g.world.roster).readyweapon;
-    }
-    if player.get(&g.world.roster).pendingweapon == WeaponType::Chainsaw {
-        s_start_sound(
-            g,
-            SoundOrigin::mobj(player.get(&g.world.roster).mo),
-            SFX_SAWUP,
-        );
-    }
-    let newstate: StateId =
-        crate::d_items::WEAPONINFO[player.get(&g.world.roster).pendingweapon].upstate;
-    player.get_mut(&mut g.world.roster).pendingweapon = WeaponType::Nochange;
-    player.get_mut(&mut g.world.roster).psprites[PS_WEAPON].sy = 128 * FRACUNIT;
-    set_psprite(g, player, PS_WEAPON, newstate);
+fn set_weapon_state(g: &mut Sim, player: PlayerRef, state: StateId) {
+    set_psprite(g, player, PspriteSlot::Weapon, Some(state));
 }
-pub fn check_ammo(g: &mut Sim, player: PlayerRef) -> bool {
-    let ammo: AmmoType = crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].ammo;
-    let count: i32 = if player.get(&g.world.roster).readyweapon == WeaponType::Bfg {
-        DEH_BFG_CELLS_PER_SHOT
-    } else if player.get(&g.world.roster).readyweapon == WeaponType::Supershotgun {
-        2
+/// Raises the weapon the player changes to, or the one they had.
+fn bring_up_weapon(g: &mut Sim, player: PlayerRef) {
+    let p = &mut g.world[player];
+    let weapon = p.pendingweapon.take().unwrap_or(p.readyweapon);
+    p.psprites[PspriteSlot::Weapon].sy = WEAPONBOTTOM;
+    if weapon == WeaponType::Chainsaw {
+        let body = p.mobj();
+        mobj_sound(g, body, Sfx::Sawup);
+    }
+    set_weapon_state(g, player, weapon.info().upstate);
+}
+/// Lowers the weapon, to change it or because the player is dead.
+pub fn drop_weapon(g: &mut Sim, player: PlayerRef) {
+    let weapon = g.world[player].readyweapon;
+    set_weapon_state(g, player, weapon.info().downstate);
+}
+
+/// The best weapon there is ammo for.
+fn best_weapon(player: &Player, gamemode: GameMode) -> WeaponType {
+    let has = |weapon, ammo, more_than| player.weaponowned[weapon] && player.ammo[ammo] > more_than;
+    let has_cell_weapons = gamemode != GameMode::Shareware;
+    if has_cell_weapons && has(WeaponType::Plasma, AmmoType::Cell, 0) {
+        WeaponType::Plasma
+    } else if gamemode == GameMode::Commercial && has(WeaponType::Supershotgun, AmmoType::Shell, 2)
+    {
+        WeaponType::Supershotgun
+    } else if has(WeaponType::Chaingun, AmmoType::Clip, 0) {
+        WeaponType::Chaingun
+    } else if has(WeaponType::Shotgun, AmmoType::Shell, 0) {
+        WeaponType::Shotgun
+    } else if player.ammo[AmmoType::Clip] != 0 {
+        WeaponType::Pistol
+    } else if player.weaponowned[WeaponType::Chainsaw] {
+        WeaponType::Chainsaw
+    } else if has(WeaponType::Missile, AmmoType::Misl, 0) {
+        WeaponType::Missile
+    } else if has_cell_weapons && has(WeaponType::Bfg, AmmoType::Cell, 40) {
+        WeaponType::Bfg
     } else {
-        1
+        WeaponType::Fist
+    }
+}
+/// Whether there is enough ammo for a shot. If not, the player changes to another weapon.
+pub fn check_ammo(g: &mut Sim, player: PlayerRef) -> bool {
+    let p = &mut g.world[player];
+    let needed = match p.readyweapon {
+        WeaponType::Bfg => BFG_CELLS_PER_SHOT,
+        WeaponType::Supershotgun => 2,
+        _ => 1,
     };
-    if ammo == AmmoType::Noammo || player.get(&g.world.roster).ammo[ammo] >= count {
+    let ammo = p.readyweapon.info().ammo;
+    if ammo.is_none_or(|ammo| p.ammo[ammo] >= needed) {
         return true;
     }
-    loop {
-        if player.get(&g.world.roster).weaponowned[WeaponType::Plasma]
-            && player.get(&g.world.roster).ammo[AmmoType::Cell] != 0
-            && g.doomstat.gamemode != GameMode::Shareware
-        {
-            player.get_mut(&mut g.world.roster).pendingweapon = WeaponType::Plasma;
-        } else if player.get(&g.world.roster).weaponowned[WeaponType::Supershotgun]
-            && player.get(&g.world.roster).ammo[AmmoType::Shell] > 2
-            && g.doomstat.gamemode == GameMode::Commercial
-        {
-            player.get_mut(&mut g.world.roster).pendingweapon = WeaponType::Supershotgun;
-        } else if player.get(&g.world.roster).weaponowned[WeaponType::Chaingun]
-            && player.get(&g.world.roster).ammo[AmmoType::Clip] != 0
-        {
-            player.get_mut(&mut g.world.roster).pendingweapon = WeaponType::Chaingun;
-        } else if player.get(&g.world.roster).weaponowned[WeaponType::Shotgun]
-            && player.get(&g.world.roster).ammo[AmmoType::Shell] != 0
-        {
-            player.get_mut(&mut g.world.roster).pendingweapon = WeaponType::Shotgun;
-        } else if player.get(&g.world.roster).ammo[AmmoType::Clip] != 0 {
-            player.get_mut(&mut g.world.roster).pendingweapon = WeaponType::Pistol;
-        } else if player.get(&g.world.roster).weaponowned[WeaponType::Chainsaw] {
-            player.get_mut(&mut g.world.roster).pendingweapon = WeaponType::Chainsaw;
-        } else if player.get(&g.world.roster).weaponowned[WeaponType::Missile]
-            && player.get(&g.world.roster).ammo[AmmoType::Misl] != 0
-        {
-            player.get_mut(&mut g.world.roster).pendingweapon = WeaponType::Missile;
-        } else if player.get(&g.world.roster).weaponowned[WeaponType::Bfg]
-            && player.get(&g.world.roster).ammo[AmmoType::Cell] > 40
-            && g.doomstat.gamemode != GameMode::Shareware
-        {
-            player.get_mut(&mut g.world.roster).pendingweapon = WeaponType::Bfg;
-        } else {
-            player.get_mut(&mut g.world.roster).pendingweapon = WeaponType::Fist;
-        }
-        if player.get(&g.world.roster).pendingweapon != WeaponType::Nochange {
-            break;
-        }
-    }
-    set_psprite(
-        g,
-        player,
-        PS_WEAPON,
-        crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].downstate,
-    );
+    p.pendingweapon = Some(best_weapon(p, g.doomstat.gamemode));
+    drop_weapon(g, player);
     false
 }
-pub fn fire_weapon(g: &mut Sim, player: PlayerRef) {
+fn fire_weapon(g: &mut Sim, player: PlayerRef) {
     if !check_ammo(g, player) {
         return;
     }
-    set_mobj_state(g, player.get(&g.world.roster).mo, S_PLAY_ATK1);
-    let newstate: StateId =
-        crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].atkstate;
-    set_psprite(g, player, PS_WEAPON, newstate);
-    noise_alert(
-        g,
-        player.get(&g.world.roster).mo,
-        player.get(&g.world.roster).mo,
-    );
+    let p = &g.world[player];
+    let (body, weapon) = (p.mobj(), p.readyweapon);
+    set_mobj_state(g, body, Some(StateId::PlayAtk1));
+    set_weapon_state(g, player, weapon.info().atkstate);
+    noise_alert(g, body, body);
 }
-pub fn drop_weapon(g: &mut Sim, player: PlayerRef) {
-    set_psprite(
-        g,
-        player,
-        PS_WEAPON,
-        crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].downstate,
-    );
-}
-pub fn action_weapon_ready(g: &mut Sim, player: PlayerRef, psp: usize) {
-    if g.world.thinkers.mobj(player.get(&g.world.roster).mo).state
-        == StateRef::from_index(S_PLAY_ATK1)
-        || g.world.thinkers.mobj(player.get(&g.world.roster).mo).state
-            == StateRef::from_index(S_PLAY_ATK2)
-    {
-        set_mobj_state(g, player.get(&g.world.roster).mo, S_PLAY);
+
+/// The weapon is up: it can be fired or changed, and bobs while the player walks.
+pub fn weapon_ready(g: &mut Sim, player: PlayerRef) {
+    let body = g.world[player].mobj();
+    if matches!(
+        g.world[body].state,
+        Some(StateId::PlayAtk1 | StateId::PlayAtk2)
+    ) {
+        set_mobj_state(g, body, Some(StateId::Play));
     }
-    if player.get(&g.world.roster).readyweapon == WeaponType::Chainsaw
-        && player.get(&g.world.roster).psprites[psp].state == StateRef::from_index(S_SAW)
+    let p = &g.world[player];
+    if p.readyweapon == WeaponType::Chainsaw
+        && p.psprites[PspriteSlot::Weapon].state == Some(StateId::Saw)
     {
-        s_start_sound(
-            g,
-            SoundOrigin::mobj(player.get(&g.world.roster).mo),
-            SFX_SAWIDL,
-        );
+        mobj_sound(g, body, Sfx::Sawidl);
     }
-    if player.get(&g.world.roster).pendingweapon != WeaponType::Nochange
-        || player.get(&g.world.roster).health == 0
-    {
-        let newstate: StateId =
-            crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].downstate;
-        set_psprite(g, player, PS_WEAPON, newstate);
+    let p = &mut g.world[player];
+    if p.pendingweapon.is_some() || p.health == 0 {
+        drop_weapon(g, player);
         return;
     }
-    if player.get(&g.world.roster).cmd.buttons & BT_ATTACK != 0 {
-        if !player.get(&g.world.roster).attackdown
-            || player.get(&g.world.roster).readyweapon != WeaponType::Missile
-                && player.get(&g.world.roster).readyweapon != WeaponType::Bfg
-        {
-            player.get_mut(&mut g.world.roster).attackdown = true;
-            fire_weapon(g, player);
-            return;
-        }
-    } else {
-        player.get_mut(&mut g.world.roster).attackdown = false;
+    if p.cmd.buttons & BT_ATTACK == 0 {
+        p.attackdown = false;
+    } else if !p.attackdown || !matches!(p.readyweapon, WeaponType::Missile | WeaponType::Bfg) {
+        // these two do not fire again while the button is held down
+        p.attackdown = true;
+        fire_weapon(g, player);
+        return;
     }
-    let mut angle: i32 = (128 * g.world.thinkers.leveltime) & FINEMASK;
-    player.get_mut(&mut g.world.roster).psprites[psp].sx = FRACUNIT
-        + (player.get(&g.world.roster).bob * crate::tables::FINESINE[2048 + (angle) as usize]);
-    angle &= FINEANGLES / 2 - 1;
-    player.get_mut(&mut g.world.roster).psprites[psp].sy = Fixed(32) * FRACUNIT.0
-        + (player.get(&g.world.roster).bob * crate::tables::FINESINE[angle as usize]);
+    let angle = ((128 * g.world.thinkers.leveltime) & FINEMASK) as usize;
+    let p = &mut g.world[player];
+    let bob = p.bob;
+    let weapon = &mut p.psprites[PspriteSlot::Weapon];
+    weapon.sx = FRACUNIT + bob * FINESINE[2048 + angle];
+    weapon.sy = WEAPONTOP + bob * FINESINE[angle % (FINEANGLES as usize / 2)];
 }
-pub fn action_re_fire(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    if player.get(&g.world.roster).cmd.buttons & BT_ATTACK != 0
-        && player.get(&g.world.roster).pendingweapon == WeaponType::Nochange
-        && player.get(&g.world.roster).health != 0
-    {
-        player.get_mut(&mut g.world.roster).refire += 1;
+/// Fires again if the button is still held down.
+pub fn refire(g: &mut Sim, player: PlayerRef) {
+    let p = &mut g.world[player];
+    if p.cmd.buttons & BT_ATTACK != 0 && p.pendingweapon.is_none() && p.health != 0 {
+        p.refire += 1;
         fire_weapon(g, player);
     } else {
-        player.get_mut(&mut g.world.roster).refire = 0;
+        p.refire = 0;
         check_ammo(g, player);
-    };
+    }
 }
-pub fn action_check_reload(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    check_ammo(g, player);
-}
-pub fn action_lower(g: &mut Sim, player: PlayerRef, psp: usize) {
-    player.get_mut(&mut g.world.roster).psprites[psp].sy += FRACUNIT * 6;
-    if player.get(&g.world.roster).psprites[psp].sy < 128 * FRACUNIT {
+/// The weapon goes down; the next one comes up when it is out of sight.
+pub fn lower(g: &mut Sim, player: PlayerRef) {
+    let p = &mut g.world[player];
+    let weapon = &mut p.psprites[PspriteSlot::Weapon];
+    weapon.sy += WEAPONSPEED;
+    if weapon.sy < WEAPONBOTTOM {
         return;
     }
-    if player.get(&g.world.roster).playerstate == PlayerState::Dead {
-        player.get_mut(&mut g.world.roster).psprites[psp].sy = 128 * FRACUNIT;
+    if p.playerstate == PlayerState::Dead {
+        weapon.sy = WEAPONBOTTOM;
+    } else if p.health == 0 {
+        set_psprite(g, player, PspriteSlot::Weapon, None);
+    } else {
+        p.readyweapon = p.pendingweapon.unwrap_or(p.readyweapon);
+        bring_up_weapon(g, player);
+    }
+}
+pub fn raise(g: &mut Sim, player: PlayerRef) {
+    let p = &mut g.world[player];
+    let weapon = &mut p.psprites[PspriteSlot::Weapon];
+    weapon.sy -= WEAPONSPEED;
+    if weapon.sy > WEAPONTOP {
         return;
     }
-    if player.get(&g.world.roster).health == 0 {
-        set_psprite(g, player, PS_WEAPON, S_NULL);
-        return;
-    }
-    player.get_mut(&mut g.world.roster).readyweapon = player.get(&g.world.roster).pendingweapon;
-    bring_up_weapon(g, player);
+    weapon.sy = WEAPONTOP;
+    let ready = p.readyweapon.info().readystate;
+    set_weapon_state(g, player, ready);
 }
-pub fn action_raise(g: &mut Sim, player: PlayerRef, psp: usize) {
-    player.get_mut(&mut g.world.roster).psprites[psp].sy -= FRACUNIT * 6;
-    if player.get(&g.world.roster).psprites[psp].sy > 32 * FRACUNIT {
-        return;
-    }
-    player.get_mut(&mut g.world.roster).psprites[psp].sy = 32 * FRACUNIT;
-    let newstate: StateId =
-        crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].readystate;
-    set_psprite(g, player, PS_WEAPON, newstate);
+pub fn gun_flash(g: &mut Sim, player: PlayerRef) {
+    let p = &g.world[player];
+    let (body, flash) = (p.mobj(), p.readyweapon.info().flashstate);
+    set_mobj_state(g, body, Some(StateId::PlayAtk2));
+    set_psprite(g, player, PspriteSlot::Flash, flash);
 }
-pub fn action_gun_flash(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    set_mobj_state(g, player.get(&g.world.roster).mo, S_PLAY_ATK2);
-    set_psprite(
-        g,
-        player,
-        PS_FLASH,
-        crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].flashstate,
-    );
+/// A sound of the player.
+pub fn sound(g: &mut Sim, player: PlayerRef, sfx: Sfx) {
+    mobj_sound(g, g.world[player].mobj(), sfx);
 }
-pub fn action_punch(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    let mut damage: i32 = (p_random(g) % 10 + 1) << 1;
-    if player.get(&g.world.roster).powers[PowerType::Strength] != 0 {
+
+/// An attack at close range, at somewhat random angles. Returns who was hit.
+fn melee_attack(g: &mut Sim, body: MobjRef, range: Fixed, damage: i32) -> Option<MobjRef> {
+    let angle = g.world[body].angle + Angle((random_difference(g) << 18) as u32);
+    let aim = aim_line_attack(g, body, angle, range);
+    line_attack(g, body, angle, range, aim.slope, damage);
+    aim.target
+}
+fn angle_between(g: &Sim, from: MobjRef, to: MobjRef) -> Angle {
+    let (from, to) = (&g.world[from], &g.world[to]);
+    point_to_angle2(from.x, from.y, to.x, to.y)
+}
+pub fn punch(g: &mut Sim, player: PlayerRef) {
+    let mut damage = (p_random(g) % 10 + 1) * 2;
+    let p = &g.world[player];
+    if p.powers[PowerType::Strength] != 0 {
         damage *= 10;
     }
-    let mut angle: Angle = g.world.thinkers.mobj(player.get(&g.world.roster).mo).angle;
-    angle = angle.wrapping_add(Angle(((p_random(g) - p_random(g)) << 18) as u32));
-    let aim = aim_line_attack(g, player.get(&g.world.roster).mo, angle, MELEERANGE);
-    line_attack(
-        g,
-        player.get(&g.world.roster).mo,
-        angle,
-        MELEERANGE,
-        aim.slope,
-        damage,
-    );
-    if !!g.world.thinkers.alive(aim.target) {
-        s_start_sound(
-            g,
-            SoundOrigin::mobj(player.get(&g.world.roster).mo),
-            SFX_PUNCH,
-        );
-        let (x1, y1, x2, y2) = (
-            g.world.thinkers.mobj(player.get(&g.world.roster).mo).x,
-            g.world.thinkers.mobj(player.get(&g.world.roster).mo).y,
-            g.world.thinkers.mobj(aim.target).x,
-            g.world.thinkers.mobj(aim.target).y,
-        );
-        let angle_to_target = point_to_angle2(x1, y1, x2, y2);
-        g.world
-            .thinkers
-            .mobj_mut(player.get(&g.world.roster).mo)
-            .angle = angle_to_target;
+    let body = p.mobj();
+    if let Some(target) = melee_attack(g, body, MELEERANGE, damage) {
+        mobj_sound(g, body, Sfx::Punch);
+        g.world[body].angle = angle_between(g, body, target);
     }
 }
-pub fn action_saw(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    let damage: i32 = 2 * (p_random(g) % 10 + 1);
-    let mut angle: Angle = g.world.thinkers.mobj(player.get(&g.world.roster).mo).angle;
-    angle = angle.wrapping_add(Angle(((p_random(g) - p_random(g)) << 18) as u32));
-    let aim = aim_line_attack(
-        g,
-        player.get(&g.world.roster).mo,
-        angle,
-        MELEERANGE + Fixed(1),
-    );
-    line_attack(
-        g,
-        player.get(&g.world.roster).mo,
-        angle,
-        Fixed((MELEERANGE + Fixed(1)).0),
-        aim.slope,
-        damage,
-    );
-    if !g.world.thinkers.alive(aim.target) {
-        s_start_sound(
-            g,
-            SoundOrigin::mobj(player.get(&g.world.roster).mo),
-            SFX_SAWFUL,
-        );
+pub fn saw(g: &mut Sim, player: PlayerRef) {
+    /// How far the saw turns towards its victim, and how far it stays beside it.
+    const TURN: Angle = Angle(ANG90.0 / 20);
+    const BESIDE: Angle = Angle(ANG90.0 / 21);
+    let damage = 2 * (p_random(g) % 10 + 1);
+    let body = g.world[player].mobj();
+    // a bit more than for a punch, so that the puff makes sparks
+    let range = MELEERANGE + Fixed(1);
+    let Some(target) = melee_attack(g, body, range, damage) else {
+        mobj_sound(g, body, Sfx::Sawful);
         return;
-    }
-    s_start_sound(
-        g,
-        SoundOrigin::mobj(player.get(&g.world.roster).mo),
-        SFX_SAWHIT,
-    );
-    angle = point_to_angle2(
-        g.world.thinkers.mobj(player.get(&g.world.roster).mo).x,
-        g.world.thinkers.mobj(player.get(&g.world.roster).mo).y,
-        g.world.thinkers.mobj(aim.target).x,
-        g.world.thinkers.mobj(aim.target).y,
-    );
-    if angle.wrapping_sub(g.world.thinkers.mobj(player.get(&g.world.roster).mo).angle) > ANG180 {
-        if angle
-            .wrapping_sub(g.world.thinkers.mobj(player.get(&g.world.roster).mo).angle)
-            .signed()
-            < -ANG90.signed() / 20
-        {
-            g.world
-                .thinkers
-                .mobj_mut(player.get(&g.world.roster).mo)
-                .angle = angle.wrapping_add(ANG90 / 21);
-        } else {
-            g.world
-                .thinkers
-                .mobj_mut(player.get(&g.world.roster).mo)
-                .angle = g
-                .world
-                .thinkers
-                .mobj(player.get(&g.world.roster).mo)
-                .angle
-                .wrapping_sub(ANG90 / 20);
-        }
-    } else if angle.wrapping_sub(g.world.thinkers.mobj(player.get(&g.world.roster).mo).angle)
-        > (ANG90 / 20)
-    {
-        g.world
-            .thinkers
-            .mobj_mut(player.get(&g.world.roster).mo)
-            .angle = angle.wrapping_sub(ANG90 / 21);
-    } else {
-        g.world
-            .thinkers
-            .mobj_mut(player.get(&g.world.roster).mo)
-            .angle = g
-            .world
-            .thinkers
-            .mobj(player.get(&g.world.roster).mo)
-            .angle
-            .wrapping_add(ANG90 / 20);
-    }
-    g.world
-        .thinkers
-        .mobj_mut(player.get(&g.world.roster).mo)
-        .flags |= MF_JUSTATTACKED;
-}
-fn decrease_ammo(g: &mut Sim, player: PlayerRef, ammonum: AmmoType, amount: i32) {
-    if ammonum != AmmoType::Noammo {
-        player.get_mut(&mut g.world.roster).ammo[ammonum] -= amount;
-    } else {
-        // C indexes maxammo[am_noammo - NUMAMMO], which is the shell slot.
-        player.get_mut(&mut g.world.roster).maxammo[AmmoType::Shell] -= amount;
     };
+    mobj_sound(g, body, Sfx::Sawhit);
+    let exact = angle_between(g, body, target);
+    let thing = &mut g.world[body];
+    let delta = exact - thing.angle;
+    thing.angle = if delta > ANG180 {
+        if delta.signed() < -TURN.signed() {
+            exact + BESIDE
+        } else {
+            thing.angle - TURN
+        }
+    } else if delta > TURN {
+        exact - BESIDE
+    } else {
+        thing.angle + TURN
+    };
+    // the saw pulls the player forward
+    thing.flags |= MobjFlags::JUSTATTACKED;
 }
-pub fn action_fire_missile(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    decrease_ammo(
-        g,
-        player,
-        crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].ammo,
-        1,
-    );
-    spawn_player_missile(g, player.get(&g.world.roster).mo, MobjKind::Rocket);
-}
-pub fn action_fire_bfg(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    decrease_ammo(
-        g,
-        player,
-        crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].ammo,
-        DEH_BFG_CELLS_PER_SHOT,
-    );
-    spawn_player_missile(g, player.get(&g.world.roster).mo, MobjKind::Bfg);
-}
-pub fn action_fire_plasma(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    decrease_ammo(
-        g,
-        player,
-        crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].ammo,
-        1,
-    );
-    {
-        let stnum = crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].flashstate
-            + (p_random(g) & 1) as StateId;
-        set_psprite(g, player, PS_FLASH, stnum);
+
+fn decrease_ammo(player: &mut Player, amount: i32) {
+    if let Some(ammo) = player.readyweapon.info().ammo {
+        player.ammo[ammo] -= amount;
+    } else {
+        // vanilla bug, kept: writes behind the array, which hits the next one
+        player.maxammo[AmmoType::Shell] -= amount;
     }
-    spawn_player_missile(g, player.get(&g.world.roster).mo, MobjKind::Plasma);
 }
-pub fn bullet_slope(g: &mut Sim, mo: MobjRef) {
-    let mut an: Angle = g.world.thinkers.mobj(mo).angle;
-    let mut aim = aim_line_attack(g, mo, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
-    g.world.weapons.bulletslope = aim.slope;
-    if !g.world.thinkers.alive(aim.target) {
-        an = an.wrapping_add(Angle((1 << 26) as u32));
-        aim = aim_line_attack(g, mo, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
+fn launch(g: &mut Sim, player: PlayerRef, kind: MobjKind, ammo: i32) {
+    let p = &mut g.world[player];
+    decrease_ammo(p, ammo);
+    let body = p.mobj();
+    spawn_player_missile(g, body, kind);
+}
+pub fn fire_missile(g: &mut Sim, player: PlayerRef) {
+    launch(g, player, MobjKind::Rocket, 1);
+}
+pub fn fire_bfg(g: &mut Sim, player: PlayerRef) {
+    launch(g, player, MobjKind::Bfg, BFG_CELLS_PER_SHOT);
+}
+pub fn fire_plasma(g: &mut Sim, player: PlayerRef) {
+    let flash = g.world[player].readyweapon.info().flashstate;
+    let n = p_random(g) as usize & 1;
+    set_psprite(
+        g,
+        player,
+        PspriteSlot::Flash,
+        flash.map(|flash| flash.plus(n)),
+    );
+    launch(g, player, MobjKind::Plasma, 1);
+}
+
+/// Aims at what is ahead or a bit to the side.
+fn aim_bullets(g: &mut Sim, body: MobjRef) {
+    for angle in aim_angles(g.world[body].angle) {
+        let aim = aim_line_attack(g, body, angle, AIM_RANGE);
         g.world.weapons.bulletslope = aim.slope;
-        if !g.world.thinkers.alive(aim.target) {
-            an = an.wrapping_sub(Angle((2 << 26) as u32));
-            aim = aim_line_attack(g, mo, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
-            g.world.weapons.bulletslope = aim.slope;
+        if aim.target.is_some() {
+            return;
         }
     }
 }
-pub fn gun_shot(g: &mut Sim, mo: MobjRef, accurate: bool) {
-    let damage: i32 = 5 * (p_random(g) % 3 + 1);
-    let mut angle: Angle = g.world.thinkers.mobj(mo).angle;
+/// What all guns do before their bullets fly. Returns the player's body.
+fn prepare_shot(g: &mut Sim, player: PlayerRef, ammo: i32, flash: Option<StateId>) -> MobjRef {
+    let body = g.world[player].mobj();
+    set_mobj_state(g, body, Some(StateId::PlayAtk2));
+    decrease_ammo(&mut g.world[player], ammo);
+    set_psprite(g, player, PspriteSlot::Flash, flash);
+    aim_bullets(g, body);
+    body
+}
+/// Fires a bullet; its direction varies unless it is `accurate`.
+fn gun_shot(g: &mut Sim, body: MobjRef, accurate: bool) {
+    let damage = 5 * (p_random(g) % 3 + 1);
+    let mut angle = g.world[body].angle;
     if !accurate {
-        angle = angle.wrapping_add(Angle(((p_random(g) - p_random(g)) << 18) as u32));
+        angle = angle + Angle((random_difference(g) << 18) as u32);
     }
-    line_attack(
-        g,
-        mo,
-        angle,
-        MISSILERANGE,
-        g.world.weapons.bulletslope,
-        damage,
-    );
+    let slope = g.world.weapons.bulletslope;
+    line_attack(g, body, angle, MISSILERANGE, slope, damage);
 }
-pub fn action_fire_pistol(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    s_start_sound(
-        g,
-        SoundOrigin::mobj(player.get(&g.world.roster).mo),
-        SFX_PISTOL,
-    );
-    set_mobj_state(g, player.get(&g.world.roster).mo, S_PLAY_ATK2);
-    decrease_ammo(
-        g,
-        player,
-        crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].ammo,
-        1,
-    );
-    set_psprite(
-        g,
-        player,
-        PS_FLASH,
-        crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].flashstate,
-    );
-    bullet_slope(g, player.get(&g.world.roster).mo);
-    gun_shot(
-        g,
-        player.get(&g.world.roster).mo,
-        player.get(&g.world.roster).refire == 0,
-    );
+pub fn fire_pistol(g: &mut Sim, player: PlayerRef) {
+    sound(g, player, Sfx::Pistol);
+    let flash = g.world[player].readyweapon.info().flashstate;
+    let body = prepare_shot(g, player, 1, flash);
+    let is_first = g.world[player].refire == 0;
+    gun_shot(g, body, is_first);
 }
-pub fn action_fire_shotgun(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    s_start_sound(
-        g,
-        SoundOrigin::mobj(player.get(&g.world.roster).mo),
-        SFX_SHOTGN,
-    );
-    set_mobj_state(g, player.get(&g.world.roster).mo, S_PLAY_ATK2);
-    decrease_ammo(
-        g,
-        player,
-        crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].ammo,
-        1,
-    );
-    set_psprite(
-        g,
-        player,
-        PS_FLASH,
-        crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].flashstate,
-    );
-    bullet_slope(g, player.get(&g.world.roster).mo);
+pub fn fire_shotgun(g: &mut Sim, player: PlayerRef) {
+    sound(g, player, Sfx::Shotgn);
+    let flash = g.world[player].readyweapon.info().flashstate;
+    let body = prepare_shot(g, player, 1, flash);
     for _ in 0..7 {
-        gun_shot(g, player.get(&g.world.roster).mo, false);
+        gun_shot(g, body, false);
     }
 }
-pub fn action_fire_shotgun2(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    s_start_sound(
-        g,
-        SoundOrigin::mobj(player.get(&g.world.roster).mo),
-        SFX_DSHTGN,
-    );
-    set_mobj_state(g, player.get(&g.world.roster).mo, S_PLAY_ATK2);
-    decrease_ammo(
-        g,
-        player,
-        crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].ammo,
-        2,
-    );
-    set_psprite(
-        g,
-        player,
-        PS_FLASH,
-        crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].flashstate,
-    );
-    bullet_slope(g, player.get(&g.world.roster).mo);
+pub fn fire_shotgun2(g: &mut Sim, player: PlayerRef) {
+    sound(g, player, Sfx::Dshtgn);
+    let flash = g.world[player].readyweapon.info().flashstate;
+    let body = prepare_shot(g, player, 2, flash);
     for _ in 0..20 {
-        let damage: i32 = 5 * (p_random(g) % 3 + 1);
-        let mut angle: Angle = g.world.thinkers.mobj(player.get(&g.world.roster).mo).angle;
-        angle = angle.wrapping_add(Angle(((p_random(g) - p_random(g)) << 19) as u32));
-        {
-            let t1 = player.get(&g.world.roster).mo;
-            let slope = g.world.weapons.bulletslope + Fixed((p_random(g) - p_random(g)) << 5);
-            line_attack(g, t1, angle, MISSILERANGE, slope, damage);
-        }
+        let damage = 5 * (p_random(g) % 3 + 1);
+        let angle = g.world[body].angle + Angle((random_difference(g) << 19) as u32);
+        let slope = g.world.weapons.bulletslope + Fixed(random_difference(g) << 5);
+        line_attack(g, body, angle, MISSILERANGE, slope, damage);
     }
 }
-pub fn action_fire_c_gun(g: &mut Sim, player: PlayerRef, psp: usize) {
-    s_start_sound(
-        g,
-        SoundOrigin::mobj(player.get(&g.world.roster).mo),
-        SFX_PISTOL,
-    );
-    if player.get(&g.world.roster).ammo
-        [crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].ammo as usize]
-        == 0
-    {
+pub fn fire_chaingun(g: &mut Sim, player: PlayerRef) {
+    sound(g, player, Sfx::Pistol);
+    let p = &g.world[player];
+    let info = p.readyweapon.info();
+    if info.ammo.is_some_and(|ammo| p.ammo[ammo] == 0) {
         return;
     }
-    set_mobj_state(g, player.get(&g.world.roster).mo, S_PLAY_ATK2);
-    decrease_ammo(
-        g,
-        player,
-        crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].ammo,
-        1,
-    );
-    set_psprite(
-        g,
-        player,
-        PS_FLASH,
-        player.get(&g.world.roster).psprites[psp].state.index()
-            + crate::d_items::WEAPONINFO[player.get(&g.world.roster).readyweapon].flashstate
-            - S_CHAIN1,
-    );
-    bullet_slope(g, player.get(&g.world.roster).mo);
-    gun_shot(
-        g,
-        player.get(&g.world.roster).mo,
-        player.get(&g.world.roster).refire == 0,
-    );
+    // the two barrels have different flashes
+    let second = p.psprites[PspriteSlot::Weapon].state != Some(StateId::Chain1);
+    let flash = info.flashstate.map(|flash| flash.plus(second as usize));
+    let body = prepare_shot(g, player, 1, flash);
+    let is_first = g.world[player].refire == 0;
+    gun_shot(g, body, is_first);
 }
-pub fn action_light0(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    player.get_mut(&mut g.world.roster).extralight = 0;
-}
-pub fn action_light1(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    player.get_mut(&mut g.world.roster).extralight = 1;
-}
-pub fn action_light2(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    player.get_mut(&mut g.world.roster).extralight = 2;
-}
-pub fn action_bfg_spray(g: &mut Sim, mo: MobjRef) {
+/// When the BFG's ball explodes, its shooter hits all they see with 40 rays.
+pub fn bfg_spray(g: &mut Sim, mo: MobjRef) {
+    let Mobj { angle, target, .. } = g.world[mo];
     for i in 0..40 {
-        let an: Angle = g
-            .world
-            .thinkers
-            .mobj(mo)
-            .angle
-            .wrapping_sub(ANG90 / 2)
-            .wrapping_add(ANG90 / 40 * (i as u32));
-        let aim = aim_line_attack(g, g.world.thinkers.mobj(mo).target, an, 16 * 64 * FRACUNIT);
-        if !!g.world.thinkers.alive(aim.target) {
-            spawn_mobj(
-                g,
-                g.world.thinkers.mobj(aim.target).x,
-                g.world.thinkers.mobj(aim.target).y,
-                g.world.thinkers.mobj(aim.target).z
-                    + Fixed(g.world.thinkers.mobj(aim.target).height >> 2),
-                MobjKind::Extrabfg,
-            );
-            let mut damage: i32 = 0;
-            for _ in 0..15 {
-                damage += (p_random(g) & 7) + 1;
-            }
-            damage_mobj(
-                g,
-                aim.target,
-                g.world.thinkers.mobj(mo).target,
-                g.world.thinkers.mobj(mo).target,
-                damage,
-            );
-        }
+        let angle = angle - ANG90 / 2 + ANG90 / 40 * i;
+        let shooter = subst_null_mobj(g, target);
+        let Some(victim) = aim_line_attack(g, shooter, angle, AIM_RANGE).target else {
+            continue;
+        };
+        let Mobj {
+            x, y, z, height, ..
+        } = g.world[victim];
+        spawn_mobj(g, x, y, z + height.sar(2), MobjKind::Extrabfg);
+        let damage: i32 = (0..15).map(|_| (p_random(g) & 7) + 1).sum();
+        damage_mobj(g, victim, target, target, damage);
     }
 }
-pub fn action_bf_gsound(g: &mut Sim, player: PlayerRef, _psp: usize) {
-    s_start_sound(
-        g,
-        SoundOrigin::mobj(player.get(&g.world.roster).mo),
-        SFX_BFG,
-    );
-}
+
+/// Gives a player who enters a level the weapon in hand.
 pub fn setup_psprites(g: &mut Sim, player: PlayerRef) {
-    for i in 0..NUMPSPRITES {
-        player.get_mut(&mut g.world.roster).psprites[i].state = StateRef::NONE;
+    let p = &mut g.world[player];
+    for sprite in &mut p.psprites {
+        sprite.state = None;
     }
-    player.get_mut(&mut g.world.roster).pendingweapon = player.get(&g.world.roster).readyweapon;
+    p.pendingweapon = Some(p.readyweapon);
     bring_up_weapon(g, player);
 }
+/// Runs the weapon and its flash for one tic.
 pub fn move_psprites(g: &mut Sim, player: PlayerRef) {
-    for psp in 0..NUMPSPRITES {
-        if !player.get(&g.world.roster).psprites[psp].state.is_none()
-            && player.get(&g.world.roster).psprites[psp].tics != -1
-        {
-            player.get_mut(&mut g.world.roster).psprites[psp].tics -= 1;
-            if player.get(&g.world.roster).psprites[psp].tics == 0 {
-                set_psprite(
-                    g,
-                    player,
-                    psp,
-                    player.get(&g.world.roster).psprites[psp]
-                        .state
-                        .get(g.info)
-                        .nextstate,
-                );
+    for slot in [PspriteSlot::Weapon, PspriteSlot::Flash] {
+        let sprite = &mut g.world[player].psprites[slot];
+        if let Some(state) = sprite.state.filter(|_| sprite.tics != -1) {
+            sprite.tics -= 1;
+            if sprite.tics == 0 {
+                set_psprite(g, player, slot, state.info().next);
             }
         }
     }
-    player.get_mut(&mut g.world.roster).psprites[PS_FLASH].sx =
-        player.get(&g.world.roster).psprites[PS_WEAPON].sx;
-    player.get_mut(&mut g.world.roster).psprites[PS_FLASH].sy =
-        player.get(&g.world.roster).psprites[PS_WEAPON].sy;
+    let sprites = &mut g.world[player].psprites;
+    let Pspdef { sx, sy, .. } = sprites[PspriteSlot::Weapon];
+    let flash = &mut sprites[PspriteSlot::Flash];
+    flash.sx = sx;
+    flash.sy = sy;
 }
 
 pub struct Weapons {
+    /// The slope of the bullets that are fired at the moment.
     pub bulletslope: Fixed,
 }
 impl Weapons {
@@ -626,15 +409,3 @@ impl Weapons {
         }
     }
 }
-
-pub const S_PLAY_ATK2: StateId = 155;
-pub const SFX_PUNCH: SfxId = 83;
-pub const SFX_SAWHIT: SfxId = 13;
-pub const SFX_SAWFUL: SfxId = 12;
-pub const SFX_SAWIDL: SfxId = 11;
-pub const SFX_SAWUP: SfxId = 10;
-pub const SFX_BFG: SfxId = 9;
-pub const PS_FLASH: usize = 1;
-pub const PS_WEAPON: usize = 0;
-pub const DEH_DEFAULT_BFG_CELLS_PER_SHOT: i32 = 40;
-pub const DEH_BFG_CELLS_PER_SHOT: i32 = DEH_DEFAULT_BFG_CELLS_PER_SHOT;

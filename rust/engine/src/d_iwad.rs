@@ -1,117 +1,52 @@
-//! IWAD discovery and game mission/mode detection (C: d_iwad.c).
-use crate::types::*;
+//! Which game an IWAD belongs to (C: d_iwad.c).
+use crate::error::DoomError;
+use crate::types::GameMission;
+use crate::w_wad::{Wad, name_key};
 
-struct IwadInfo {
-    name: &'static str,
-    mission: GameMission,
-    mode: GameMode,
-    description: &'static str,
-}
-static IWADS: [IwadInfo; 14] = [
-    IwadInfo {
-        name: "doom2.wad",
-        mission: GameMission::Doom2,
-        mode: GameMode::Commercial,
-        description: "Doom II",
-    },
-    IwadInfo {
-        name: "plutonia.wad",
-        mission: GameMission::PackPlut,
-        mode: GameMode::Commercial,
-        description: "Final Doom: Plutonia Experiment",
-    },
-    IwadInfo {
-        name: "tnt.wad",
-        mission: GameMission::PackTnt,
-        mode: GameMode::Commercial,
-        description: "Final Doom: TNT: Evilution",
-    },
-    IwadInfo {
-        name: "doom.wad",
-        mission: GameMission::Doom,
-        mode: GameMode::Retail,
-        description: "Doom",
-    },
-    IwadInfo {
-        name: "doom1.wad",
-        mission: GameMission::Doom,
-        mode: GameMode::Shareware,
-        description: "Doom Shareware",
-    },
-    IwadInfo {
-        name: "chex.wad",
-        mission: GameMission::PackChex,
-        mode: GameMode::Shareware,
-        description: "Chex Quest",
-    },
-    IwadInfo {
-        name: "hacx.wad",
-        mission: GameMission::PackHacx,
-        mode: GameMode::Commercial,
-        description: "Hacx",
-    },
-    IwadInfo {
-        name: "freedm.wad",
-        mission: GameMission::Doom2,
-        mode: GameMode::Commercial,
-        description: "FreeDM",
-    },
-    IwadInfo {
-        name: "freedoom2.wad",
-        mission: GameMission::Doom2,
-        mode: GameMode::Commercial,
-        description: "Freedoom: Phase 2",
-    },
-    IwadInfo {
-        name: "freedoom1.wad",
-        mission: GameMission::Doom,
-        mode: GameMode::Retail,
-        description: "Freedoom: Phase 1",
-    },
-    IwadInfo {
-        name: "heretic.wad",
-        mission: GameMission::Heretic,
-        mode: GameMode::Retail,
-        description: "Heretic",
-    },
-    IwadInfo {
-        name: "heretic1.wad",
-        mission: GameMission::Heretic,
-        mode: GameMode::Shareware,
-        description: "Heretic Shareware",
-    },
-    IwadInfo {
-        name: "hexen.wad",
-        mission: GameMission::Hexen,
-        mode: GameMode::Commercial,
-        description: "Hexen",
-    },
-    IwadInfo {
-        name: "strife1.wad",
-        mission: GameMission::Strife,
-        mode: GameMode::Commercial,
-        description: "Strife",
-    },
+const IWADS: [(&str, GameMission); 10] = [
+    ("doom2.wad", GameMission::Doom2),
+    ("plutonia.wad", GameMission::PackPlut),
+    ("tnt.wad", GameMission::PackTnt),
+    ("doom.wad", GameMission::Doom),
+    ("doom1.wad", GameMission::Doom),
+    ("chex.wad", GameMission::PackChex),
+    ("hacx.wad", GameMission::PackHacx),
+    ("freedm.wad", GameMission::Doom2),
+    ("freedoom2.wad", GameMission::Doom2),
+    ("freedoom1.wad", GameMission::Doom),
 ];
-/// The mission a known IWAD file name stands for (`none` if the name is not recognised).
-pub fn identify_iwad_by_name(name: &str) -> GameMission {
-    let name = name.rsplit('/').next().unwrap_or(name);
-    let mask = 1 << GameMission::Doom as i32
-        | 1 << GameMission::Doom2 as i32
-        | 1 << GameMission::PackTnt as i32
-        | 1 << GameMission::PackPlut as i32
-        | 1 << GameMission::PackChex as i32
-        | 1 << GameMission::PackHacx as i32;
-    for w in IWADS.iter() {
-        if 1 << w.mission as i32 & mask != 0 && name.eq_ignore_ascii_case(w.name) {
-            return w.mission;
-        }
-    }
-    GameMission::None_
-}
-pub fn suggest_game_name(mission: GameMission, mode: GameMode) -> &'static str {
+
+/// Lumps that only the other games made with this engine have.
+const OTHER_GAMES: [(&str, &str); 3] = [
+    ("IMPXA1", "Heretic"),
+    ("ETTNA1", "Hexen"),
+    ("AGRDA1", "Strife"),
+];
+
+/// The game a known IWAD file name stands for.
+pub fn identify_iwad_by_name(path: &str) -> Option<GameMission> {
+    let name = path.rsplit('/').next().unwrap_or(path);
     IWADS
         .iter()
-        .find(|w| w.mission == mission && (mode == GameMode::Indetermined || w.mode == mode))
-        .map_or("Unknown game?", |w| w.description)
+        .find(|(iwad, _)| name.eq_ignore_ascii_case(iwad))
+        .map(|&(_, mission)| mission)
+}
+
+/// The game an IWAD with an unknown name is for, going by the first map in it.
+pub fn identify_iwad_by_maps(wad: &Wad) -> Option<GameMission> {
+    wad.lumps
+        .iter()
+        .find_map(|lump| match &name_key(&lump.name) {
+            b"MAP01\0\0\0" => Some(GameMission::Doom2),
+            b"E1M1\0\0\0\0" => Some(GameMission::Doom),
+            _ => None,
+        })
+}
+
+/// Refuses the IWADs of Heretic, Hexen and Strife.
+pub fn check_correct_iwad(wad: &Wad) -> Result<(), DoomError> {
+    OTHER_GAMES
+        .into_iter()
+        .find(|(lump, _)| wad.check_num_for_name(lump).is_some())
+        .map_or(Ok(()), |(_, game)| Err(DoomError::OtherGame(game)))
 }

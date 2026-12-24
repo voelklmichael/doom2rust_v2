@@ -2,7 +2,7 @@
 name = "doom-headless"
 version = "0.0.0"
 publish = false
-edition = "2021"
+edition.workspace = true
 
 [[bin]]
 name = "doomgeneric_headless"
@@ -11,3 +11,6 @@ path = "src/main.rs"
 [dependencies]
 doom-engine = { path = "../engine" }
 doom-cli = { path = "../cli" }
+
+[lints]
+workspace = true

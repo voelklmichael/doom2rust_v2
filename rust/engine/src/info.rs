@@ -1,13269 +1,2230 @@
-//! Static tables of sprite names, mobj states and mobj type info (C: info.c).
+//! What things look like and how they behave: the states of things and weapons, and the kinds of things
+//! (C: info.c).
 use crate::action::Action;
+use crate::sounds::Sfx;
 use crate::types::*;
+use serde::{Deserialize, Serialize};
 
-pub struct InfoState {
-    pub states: [State; 967],
-    pub mobjinfo: MobjInfos,
+/// One step of an animation, and what happens when it starts.
+pub struct State {
+    pub sprite: SpriteNum,
+    /// Frame of the sprite, plus [`BRIGHT`].
+    pub frame: i32,
+    /// How long the step lasts; -1 is forever.
+    pub tics: i32,
+    pub action: Action,
+    /// The step after this one; without one the thing disappears.
+    pub next: Option<StateId>,
 }
-impl InfoState {
-    pub const fn new() -> Self {
-        Self {
-            states: {
-                [
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHTG,
-                        frame: 4,
-                        tics: 0,
-                        action: Action::Light0,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PUNG,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::WeaponReady,
-                        nextstate: S_PUNCH,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PUNG,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::Lower,
-                        nextstate: S_PUNCHDOWN,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PUNG,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::Raise,
-                        nextstate: S_PUNCHUP,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PUNG,
-                        frame: 1,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_PUNCH2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PUNG,
-                        frame: 2,
-                        tics: 4,
-                        action: Action::Punch,
-                        nextstate: S_PUNCH3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PUNG,
-                        frame: 3,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_PUNCH4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PUNG,
-                        frame: 2,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_PUNCH5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PUNG,
-                        frame: 1,
-                        tics: 5,
-                        action: Action::ReFire,
-                        nextstate: S_PUNCH,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PISG,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::WeaponReady,
-                        nextstate: S_PISTOL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PISG,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::Lower,
-                        nextstate: S_PISTOLDOWN,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PISG,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::Raise,
-                        nextstate: S_PISTOLUP,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PISG,
-                        frame: 0,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_PISTOL2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PISG,
-                        frame: 1,
-                        tics: 6,
-                        action: Action::FirePistol,
-                        nextstate: S_PISTOL3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PISG,
-                        frame: 2,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_PISTOL4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PISG,
-                        frame: 1,
-                        tics: 5,
-                        action: Action::ReFire,
-                        nextstate: S_PISTOL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PISF,
-                        frame: 32768,
-                        tics: 7,
-                        action: Action::Light1,
-                        nextstate: S_LIGHTDONE,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHTG,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::WeaponReady,
-                        nextstate: S_SGUN,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHTG,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::Lower,
-                        nextstate: S_SGUNDOWN,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHTG,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::Raise,
-                        nextstate: S_SGUNUP,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHTG,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::None,
-                        nextstate: S_SGUN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHTG,
-                        frame: 0,
-                        tics: 7,
-                        action: Action::FireShotgun,
-                        nextstate: S_SGUN3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHTG,
-                        frame: 1,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SGUN4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHTG,
-                        frame: 2,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SGUN5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHTG,
-                        frame: 3,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_SGUN6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHTG,
-                        frame: 2,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SGUN7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHTG,
-                        frame: 1,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SGUN8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHTG,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::None,
-                        nextstate: S_SGUN9,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHTG,
-                        frame: 0,
-                        tics: 7,
-                        action: Action::ReFire,
-                        nextstate: S_SGUN,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHTF,
-                        frame: 32768,
-                        tics: 4,
-                        action: Action::Light1,
-                        nextstate: S_SGUNFLASH2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHTF,
-                        frame: 32769,
-                        tics: 3,
-                        action: Action::Light2,
-                        nextstate: S_LIGHTDONE,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHT2,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::WeaponReady,
-                        nextstate: S_DSGUN,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHT2,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::Lower,
-                        nextstate: S_DSGUNDOWN,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHT2,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::Raise,
-                        nextstate: S_DSGUNUP,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHT2,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::None,
-                        nextstate: S_DSGUN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHT2,
-                        frame: 0,
-                        tics: 7,
-                        action: Action::FireShotgun2,
-                        nextstate: S_DSGUN3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHT2,
-                        frame: 1,
-                        tics: 7,
-                        action: Action::None,
-                        nextstate: S_DSGUN4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHT2,
-                        frame: 2,
-                        tics: 7,
-                        action: Action::CheckReload,
-                        nextstate: S_DSGUN5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHT2,
-                        frame: 3,
-                        tics: 7,
-                        action: Action::OpenShotgun2,
-                        nextstate: S_DSGUN6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHT2,
-                        frame: 4,
-                        tics: 7,
-                        action: Action::None,
-                        nextstate: S_DSGUN7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHT2,
-                        frame: 5,
-                        tics: 7,
-                        action: Action::LoadShotgun2,
-                        nextstate: S_DSGUN8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHT2,
-                        frame: 6,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_DSGUN9,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHT2,
-                        frame: 7,
-                        tics: 6,
-                        action: Action::CloseShotgun2,
-                        nextstate: S_DSGUN10,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHT2,
-                        frame: 0,
-                        tics: 5,
-                        action: Action::ReFire,
-                        nextstate: S_DSGUN,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHT2,
-                        frame: 1,
-                        tics: 7,
-                        action: Action::None,
-                        nextstate: S_DSNR2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHT2,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::None,
-                        nextstate: S_DSGUNDOWN,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHT2,
-                        frame: 32776,
-                        tics: 5,
-                        action: Action::Light1,
-                        nextstate: S_DSGUNFLASH2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHT2,
-                        frame: 32777,
-                        tics: 4,
-                        action: Action::Light2,
-                        nextstate: S_LIGHTDONE,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CHGG,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::WeaponReady,
-                        nextstate: S_CHAIN,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CHGG,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::Lower,
-                        nextstate: S_CHAINDOWN,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CHGG,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::Raise,
-                        nextstate: S_CHAINUP,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CHGG,
-                        frame: 0,
-                        tics: 4,
-                        action: Action::FireCGun,
-                        nextstate: S_CHAIN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CHGG,
-                        frame: 1,
-                        tics: 4,
-                        action: Action::FireCGun,
-                        nextstate: S_CHAIN3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CHGG,
-                        frame: 1,
-                        tics: 0,
-                        action: Action::ReFire,
-                        nextstate: S_CHAIN,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CHGF,
-                        frame: 32768,
-                        tics: 5,
-                        action: Action::Light1,
-                        nextstate: S_LIGHTDONE,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CHGF,
-                        frame: 32769,
-                        tics: 5,
-                        action: Action::Light2,
-                        nextstate: S_LIGHTDONE,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MISG,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::WeaponReady,
-                        nextstate: S_MISSILE,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MISG,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::Lower,
-                        nextstate: S_MISSILEDOWN,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MISG,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::Raise,
-                        nextstate: S_MISSILEUP,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MISG,
-                        frame: 1,
-                        tics: 8,
-                        action: Action::GunFlash,
-                        nextstate: S_MISSILE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MISG,
-                        frame: 1,
-                        tics: 12,
-                        action: Action::FireMissile,
-                        nextstate: S_MISSILE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MISG,
-                        frame: 1,
-                        tics: 0,
-                        action: Action::ReFire,
-                        nextstate: S_MISSILE,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MISF,
-                        frame: 32768,
-                        tics: 3,
-                        action: Action::Light1,
-                        nextstate: S_MISSILEFLASH2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MISF,
-                        frame: 32769,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_MISSILEFLASH3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MISF,
-                        frame: 32770,
-                        tics: 4,
-                        action: Action::Light2,
-                        nextstate: S_MISSILEFLASH4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MISF,
-                        frame: 32771,
-                        tics: 4,
-                        action: Action::Light2,
-                        nextstate: S_LIGHTDONE,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SAWG,
-                        frame: 2,
-                        tics: 4,
-                        action: Action::WeaponReady,
-                        nextstate: S_SAWB,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SAWG,
-                        frame: 3,
-                        tics: 4,
-                        action: Action::WeaponReady,
-                        nextstate: S_SAW,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SAWG,
-                        frame: 2,
-                        tics: 1,
-                        action: Action::Lower,
-                        nextstate: S_SAWDOWN,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SAWG,
-                        frame: 2,
-                        tics: 1,
-                        action: Action::Raise,
-                        nextstate: S_SAWUP,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SAWG,
-                        frame: 0,
-                        tics: 4,
-                        action: Action::Saw,
-                        nextstate: S_SAW2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SAWG,
-                        frame: 1,
-                        tics: 4,
-                        action: Action::Saw,
-                        nextstate: S_SAW3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SAWG,
-                        frame: 1,
-                        tics: 0,
-                        action: Action::ReFire,
-                        nextstate: S_SAW,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLSG,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::WeaponReady,
-                        nextstate: S_PLASMA,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLSG,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::Lower,
-                        nextstate: S_PLASMADOWN,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLSG,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::Raise,
-                        nextstate: S_PLASMAUP,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLSG,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::FirePlasma,
-                        nextstate: S_PLASMA2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLSG,
-                        frame: 1,
-                        tics: 20,
-                        action: Action::ReFire,
-                        nextstate: S_PLASMA,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLSF,
-                        frame: 32768,
-                        tics: 4,
-                        action: Action::Light1,
-                        nextstate: S_LIGHTDONE,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLSF,
-                        frame: 32769,
-                        tics: 4,
-                        action: Action::Light1,
-                        nextstate: S_LIGHTDONE,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BFGG,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::WeaponReady,
-                        nextstate: S_BFG,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BFGG,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::Lower,
-                        nextstate: S_BFGDOWN,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BFGG,
-                        frame: 0,
-                        tics: 1,
-                        action: Action::Raise,
-                        nextstate: S_BFGUP,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BFGG,
-                        frame: 0,
-                        tics: 20,
-                        action: Action::BFGsound,
-                        nextstate: S_BFG2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BFGG,
-                        frame: 1,
-                        tics: 10,
-                        action: Action::GunFlash,
-                        nextstate: S_BFG3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BFGG,
-                        frame: 1,
-                        tics: 10,
-                        action: Action::FireBFG,
-                        nextstate: S_BFG4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BFGG,
-                        frame: 1,
-                        tics: 20,
-                        action: Action::ReFire,
-                        nextstate: S_BFG,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BFGF,
-                        frame: 32768,
-                        tics: 11,
-                        action: Action::Light1,
-                        nextstate: S_BFGFLASH2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BFGF,
-                        frame: 32769,
-                        tics: 6,
-                        action: Action::Light2,
-                        nextstate: S_LIGHTDONE,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BLUD,
-                        frame: 2,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BLOOD2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BLUD,
-                        frame: 1,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BLOOD3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BLUD,
-                        frame: 0,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PUFF,
-                        frame: 32768,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_PUFF2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PUFF,
-                        frame: 1,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_PUFF3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PUFF,
-                        frame: 2,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_PUFF4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PUFF,
-                        frame: 3,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BAL1,
-                        frame: 32768,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_TBALL2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BAL1,
-                        frame: 32769,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_TBALL1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BAL1,
-                        frame: 32770,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_TBALLX2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BAL1,
-                        frame: 32771,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_TBALLX3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BAL1,
-                        frame: 32772,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BAL2,
-                        frame: 32768,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_RBALL2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BAL2,
-                        frame: 32769,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_RBALL1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BAL2,
-                        frame: 32770,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_RBALLX2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BAL2,
-                        frame: 32771,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_RBALLX3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BAL2,
-                        frame: 32772,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLSS,
-                        frame: 32768,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_PLASBALL2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLSS,
-                        frame: 32769,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_PLASBALL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLSE,
-                        frame: 32768,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_PLASEXP2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLSE,
-                        frame: 32769,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_PLASEXP3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLSE,
-                        frame: 32770,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_PLASEXP4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLSE,
-                        frame: 32771,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_PLASEXP5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLSE,
-                        frame: 32772,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MISL,
-                        frame: 32768,
-                        tics: 1,
-                        action: Action::None,
-                        nextstate: S_ROCKET,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BFS1,
-                        frame: 32768,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_BFGSHOT2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BFS1,
-                        frame: 32769,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_BFGSHOT,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BFE1,
-                        frame: 32768,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BFGLAND2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BFE1,
-                        frame: 32769,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BFGLAND3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BFE1,
-                        frame: 32770,
-                        tics: 8,
-                        action: Action::BFGSpray,
-                        nextstate: S_BFGLAND4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BFE1,
-                        frame: 32771,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BFGLAND5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BFE1,
-                        frame: 32772,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BFGLAND6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BFE1,
-                        frame: 32773,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BFE2,
-                        frame: 32768,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BFGEXP2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BFE2,
-                        frame: 32769,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BFGEXP3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BFE2,
-                        frame: 32770,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BFGEXP4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BFE2,
-                        frame: 32771,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MISL,
-                        frame: 32769,
-                        tics: 8,
-                        action: Action::Explode,
-                        nextstate: S_EXPLODE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MISL,
-                        frame: 32770,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_EXPLODE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MISL,
-                        frame: 32771,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TFOG,
-                        frame: 32768,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_TFOG01,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TFOG,
-                        frame: 32769,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_TFOG02,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TFOG,
-                        frame: 32768,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_TFOG2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TFOG,
-                        frame: 32769,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_TFOG3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TFOG,
-                        frame: 32770,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_TFOG4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TFOG,
-                        frame: 32771,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_TFOG5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TFOG,
-                        frame: 32772,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_TFOG6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TFOG,
-                        frame: 32773,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_TFOG7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TFOG,
-                        frame: 32774,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_TFOG8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TFOG,
-                        frame: 32775,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_TFOG9,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TFOG,
-                        frame: 32776,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_TFOG10,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TFOG,
-                        frame: 32777,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_IFOG,
-                        frame: 32768,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_IFOG01,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_IFOG,
-                        frame: 32769,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_IFOG02,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_IFOG,
-                        frame: 32768,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_IFOG2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_IFOG,
-                        frame: 32769,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_IFOG3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_IFOG,
-                        frame: 32770,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_IFOG4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_IFOG,
-                        frame: 32771,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_IFOG5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_IFOG,
-                        frame: 32772,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 0,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_PLAY_RUN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 1,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_PLAY_RUN3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 2,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_PLAY_RUN4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 3,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_PLAY_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 4,
-                        tics: 12,
-                        action: Action::None,
-                        nextstate: S_PLAY,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 32773,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_PLAY_ATK1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 6,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_PLAY_PAIN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 6,
-                        tics: 4,
-                        action: Action::Pain,
-                        nextstate: S_PLAY,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 7,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_PLAY_DIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 8,
-                        tics: 10,
-                        action: Action::PlayerScream,
-                        nextstate: S_PLAY_DIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 9,
-                        tics: 10,
-                        action: Action::Fall,
-                        nextstate: S_PLAY_DIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 10,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_PLAY_DIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 11,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_PLAY_DIE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 12,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_PLAY_DIE7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 13,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 14,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_PLAY_XDIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 15,
-                        tics: 5,
-                        action: Action::XScream,
-                        nextstate: S_PLAY_XDIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 16,
-                        tics: 5,
-                        action: Action::Fall,
-                        nextstate: S_PLAY_XDIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 17,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_PLAY_XDIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 18,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_PLAY_XDIE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 19,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_PLAY_XDIE7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 20,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_PLAY_XDIE8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 21,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_PLAY_XDIE9,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 22,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_POSS_STND2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 1,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_POSS_STND,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 0,
-                        tics: 4,
-                        action: Action::Chase,
-                        nextstate: S_POSS_RUN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 0,
-                        tics: 4,
-                        action: Action::Chase,
-                        nextstate: S_POSS_RUN3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 1,
-                        tics: 4,
-                        action: Action::Chase,
-                        nextstate: S_POSS_RUN4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 1,
-                        tics: 4,
-                        action: Action::Chase,
-                        nextstate: S_POSS_RUN5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 2,
-                        tics: 4,
-                        action: Action::Chase,
-                        nextstate: S_POSS_RUN6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 2,
-                        tics: 4,
-                        action: Action::Chase,
-                        nextstate: S_POSS_RUN7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 3,
-                        tics: 4,
-                        action: Action::Chase,
-                        nextstate: S_POSS_RUN8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 3,
-                        tics: 4,
-                        action: Action::Chase,
-                        nextstate: S_POSS_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 4,
-                        tics: 10,
-                        action: Action::FaceTarget,
-                        nextstate: S_POSS_ATK2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 5,
-                        tics: 8,
-                        action: Action::PosAttack,
-                        nextstate: S_POSS_ATK3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 4,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_POSS_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 6,
-                        tics: 3,
-                        action: Action::None,
-                        nextstate: S_POSS_PAIN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 6,
-                        tics: 3,
-                        action: Action::Pain,
-                        nextstate: S_POSS_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 7,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_POSS_DIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 8,
-                        tics: 5,
-                        action: Action::Scream,
-                        nextstate: S_POSS_DIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 9,
-                        tics: 5,
-                        action: Action::Fall,
-                        nextstate: S_POSS_DIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 10,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_POSS_DIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 11,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 12,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_POSS_XDIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 13,
-                        tics: 5,
-                        action: Action::XScream,
-                        nextstate: S_POSS_XDIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 14,
-                        tics: 5,
-                        action: Action::Fall,
-                        nextstate: S_POSS_XDIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 15,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_POSS_XDIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 16,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_POSS_XDIE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 17,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_POSS_XDIE7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 18,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_POSS_XDIE8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 19,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_POSS_XDIE9,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 20,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 10,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_POSS_RAISE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 9,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_POSS_RAISE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 8,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_POSS_RAISE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POSS,
-                        frame: 7,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_POSS_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_SPOS_STND2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 1,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_SPOS_STND,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SPOS_RUN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SPOS_RUN3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 1,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SPOS_RUN4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 1,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SPOS_RUN5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 2,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SPOS_RUN6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 2,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SPOS_RUN7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 3,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SPOS_RUN8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 3,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SPOS_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 4,
-                        tics: 10,
-                        action: Action::FaceTarget,
-                        nextstate: S_SPOS_ATK2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 32773,
-                        tics: 10,
-                        action: Action::SPosAttack,
-                        nextstate: S_SPOS_ATK3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 4,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_SPOS_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 6,
-                        tics: 3,
-                        action: Action::None,
-                        nextstate: S_SPOS_PAIN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 6,
-                        tics: 3,
-                        action: Action::Pain,
-                        nextstate: S_SPOS_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 7,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SPOS_DIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 8,
-                        tics: 5,
-                        action: Action::Scream,
-                        nextstate: S_SPOS_DIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 9,
-                        tics: 5,
-                        action: Action::Fall,
-                        nextstate: S_SPOS_DIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 10,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SPOS_DIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 11,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 12,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SPOS_XDIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 13,
-                        tics: 5,
-                        action: Action::XScream,
-                        nextstate: S_SPOS_XDIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 14,
-                        tics: 5,
-                        action: Action::Fall,
-                        nextstate: S_SPOS_XDIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 15,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SPOS_XDIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 16,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SPOS_XDIE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 17,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SPOS_XDIE7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 18,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SPOS_XDIE8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 19,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SPOS_XDIE9,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 20,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 11,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SPOS_RAISE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 10,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SPOS_RAISE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 9,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SPOS_RAISE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 8,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SPOS_RAISE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPOS,
-                        frame: 7,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SPOS_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_VILE_STND2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 1,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_VILE_STND,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 0,
-                        tics: 2,
-                        action: Action::VileChase,
-                        nextstate: S_VILE_RUN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 0,
-                        tics: 2,
-                        action: Action::VileChase,
-                        nextstate: S_VILE_RUN3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 1,
-                        tics: 2,
-                        action: Action::VileChase,
-                        nextstate: S_VILE_RUN4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 1,
-                        tics: 2,
-                        action: Action::VileChase,
-                        nextstate: S_VILE_RUN5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 2,
-                        tics: 2,
-                        action: Action::VileChase,
-                        nextstate: S_VILE_RUN6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 2,
-                        tics: 2,
-                        action: Action::VileChase,
-                        nextstate: S_VILE_RUN7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 3,
-                        tics: 2,
-                        action: Action::VileChase,
-                        nextstate: S_VILE_RUN8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 3,
-                        tics: 2,
-                        action: Action::VileChase,
-                        nextstate: S_VILE_RUN9,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 4,
-                        tics: 2,
-                        action: Action::VileChase,
-                        nextstate: S_VILE_RUN10,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 4,
-                        tics: 2,
-                        action: Action::VileChase,
-                        nextstate: S_VILE_RUN11,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 5,
-                        tics: 2,
-                        action: Action::VileChase,
-                        nextstate: S_VILE_RUN12,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 5,
-                        tics: 2,
-                        action: Action::VileChase,
-                        nextstate: S_VILE_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 32774,
-                        tics: 0,
-                        action: Action::VileStart,
-                        nextstate: S_VILE_ATK2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 32774,
-                        tics: 10,
-                        action: Action::FaceTarget,
-                        nextstate: S_VILE_ATK3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 32775,
-                        tics: 8,
-                        action: Action::VileTarget,
-                        nextstate: S_VILE_ATK4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 32776,
-                        tics: 8,
-                        action: Action::FaceTarget,
-                        nextstate: S_VILE_ATK5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 32777,
-                        tics: 8,
-                        action: Action::FaceTarget,
-                        nextstate: S_VILE_ATK6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 32778,
-                        tics: 8,
-                        action: Action::FaceTarget,
-                        nextstate: S_VILE_ATK7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 32779,
-                        tics: 8,
-                        action: Action::FaceTarget,
-                        nextstate: S_VILE_ATK8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 32780,
-                        tics: 8,
-                        action: Action::FaceTarget,
-                        nextstate: S_VILE_ATK9,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 32781,
-                        tics: 8,
-                        action: Action::FaceTarget,
-                        nextstate: S_VILE_ATK10,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 32782,
-                        tics: 8,
-                        action: Action::VileAttack,
-                        nextstate: S_VILE_ATK11,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 32783,
-                        tics: 20,
-                        action: Action::None,
-                        nextstate: S_VILE_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 32794,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_VILE_HEAL2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 32795,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_VILE_HEAL3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 32796,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_VILE_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 16,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_VILE_PAIN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 16,
-                        tics: 5,
-                        action: Action::Pain,
-                        nextstate: S_VILE_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 16,
-                        tics: 7,
-                        action: Action::None,
-                        nextstate: S_VILE_DIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 17,
-                        tics: 7,
-                        action: Action::Scream,
-                        nextstate: S_VILE_DIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 18,
-                        tics: 7,
-                        action: Action::Fall,
-                        nextstate: S_VILE_DIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 19,
-                        tics: 7,
-                        action: Action::None,
-                        nextstate: S_VILE_DIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 20,
-                        tics: 7,
-                        action: Action::None,
-                        nextstate: S_VILE_DIE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 21,
-                        tics: 7,
-                        action: Action::None,
-                        nextstate: S_VILE_DIE7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 22,
-                        tics: 7,
-                        action: Action::None,
-                        nextstate: S_VILE_DIE8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 23,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_VILE_DIE9,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 24,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_VILE_DIE10,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_VILE,
-                        frame: 25,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32768,
-                        tics: 2,
-                        action: Action::StartFire,
-                        nextstate: S_FIRE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32769,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32768,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32769,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32770,
-                        tics: 2,
-                        action: Action::FireCrackle,
-                        nextstate: S_FIRE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32769,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32770,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32769,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE9,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32770,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE10,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32771,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE11,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32770,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE12,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32771,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE13,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32770,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE14,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32771,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE15,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32772,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE16,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32771,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE17,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32772,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE18,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32771,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE19,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32772,
-                        tics: 2,
-                        action: Action::FireCrackle,
-                        nextstate: S_FIRE20,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32773,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE21,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32772,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE22,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32773,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE23,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32772,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE24,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32773,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE25,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32774,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE26,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32775,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE27,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32774,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE28,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32775,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE29,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32774,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_FIRE30,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32775,
-                        tics: 2,
-                        action: Action::Fire,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PUFF,
-                        frame: 1,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_SMOKE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PUFF,
-                        frame: 2,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_SMOKE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PUFF,
-                        frame: 1,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_SMOKE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PUFF,
-                        frame: 2,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_SMOKE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PUFF,
-                        frame: 3,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATB,
-                        frame: 32768,
-                        tics: 2,
-                        action: Action::Tracer,
-                        nextstate: S_TRACER2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATB,
-                        frame: 32769,
-                        tics: 2,
-                        action: Action::Tracer,
-                        nextstate: S_TRACER,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FBXP,
-                        frame: 32768,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_TRACEEXP2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FBXP,
-                        frame: 32769,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_TRACEEXP3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FBXP,
-                        frame: 32770,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_SKEL_STND2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 1,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_SKEL_STND,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 0,
-                        tics: 2,
-                        action: Action::Chase,
-                        nextstate: S_SKEL_RUN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 0,
-                        tics: 2,
-                        action: Action::Chase,
-                        nextstate: S_SKEL_RUN3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 1,
-                        tics: 2,
-                        action: Action::Chase,
-                        nextstate: S_SKEL_RUN4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 1,
-                        tics: 2,
-                        action: Action::Chase,
-                        nextstate: S_SKEL_RUN5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 2,
-                        tics: 2,
-                        action: Action::Chase,
-                        nextstate: S_SKEL_RUN6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 2,
-                        tics: 2,
-                        action: Action::Chase,
-                        nextstate: S_SKEL_RUN7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 3,
-                        tics: 2,
-                        action: Action::Chase,
-                        nextstate: S_SKEL_RUN8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 3,
-                        tics: 2,
-                        action: Action::Chase,
-                        nextstate: S_SKEL_RUN9,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 4,
-                        tics: 2,
-                        action: Action::Chase,
-                        nextstate: S_SKEL_RUN10,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 4,
-                        tics: 2,
-                        action: Action::Chase,
-                        nextstate: S_SKEL_RUN11,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 5,
-                        tics: 2,
-                        action: Action::Chase,
-                        nextstate: S_SKEL_RUN12,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 5,
-                        tics: 2,
-                        action: Action::Chase,
-                        nextstate: S_SKEL_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 6,
-                        tics: 0,
-                        action: Action::FaceTarget,
-                        nextstate: S_SKEL_FIST2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 6,
-                        tics: 6,
-                        action: Action::SkelWhoosh,
-                        nextstate: S_SKEL_FIST3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 7,
-                        tics: 6,
-                        action: Action::FaceTarget,
-                        nextstate: S_SKEL_FIST4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 8,
-                        tics: 6,
-                        action: Action::SkelFist,
-                        nextstate: S_SKEL_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 32777,
-                        tics: 0,
-                        action: Action::FaceTarget,
-                        nextstate: S_SKEL_MISS2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 32777,
-                        tics: 10,
-                        action: Action::FaceTarget,
-                        nextstate: S_SKEL_MISS3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 10,
-                        tics: 10,
-                        action: Action::SkelMissile,
-                        nextstate: S_SKEL_MISS4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 10,
-                        tics: 10,
-                        action: Action::FaceTarget,
-                        nextstate: S_SKEL_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 11,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SKEL_PAIN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 11,
-                        tics: 5,
-                        action: Action::Pain,
-                        nextstate: S_SKEL_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 11,
-                        tics: 7,
-                        action: Action::None,
-                        nextstate: S_SKEL_DIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 12,
-                        tics: 7,
-                        action: Action::None,
-                        nextstate: S_SKEL_DIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 13,
-                        tics: 7,
-                        action: Action::Scream,
-                        nextstate: S_SKEL_DIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 14,
-                        tics: 7,
-                        action: Action::Fall,
-                        nextstate: S_SKEL_DIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 15,
-                        tics: 7,
-                        action: Action::None,
-                        nextstate: S_SKEL_DIE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 16,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 16,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SKEL_RAISE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 15,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SKEL_RAISE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 14,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SKEL_RAISE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 13,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SKEL_RAISE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 12,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SKEL_RAISE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKEL,
-                        frame: 11,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SKEL_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MANF,
-                        frame: 32768,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_FATSHOT2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MANF,
-                        frame: 32769,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_FATSHOT1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MISL,
-                        frame: 32769,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_FATSHOTX2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MISL,
-                        frame: 32770,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_FATSHOTX3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MISL,
-                        frame: 32771,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 0,
-                        tics: 15,
-                        action: Action::Look,
-                        nextstate: S_FATT_STND2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 1,
-                        tics: 15,
-                        action: Action::Look,
-                        nextstate: S_FATT_STND,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 0,
-                        tics: 4,
-                        action: Action::Chase,
-                        nextstate: S_FATT_RUN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 0,
-                        tics: 4,
-                        action: Action::Chase,
-                        nextstate: S_FATT_RUN3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 1,
-                        tics: 4,
-                        action: Action::Chase,
-                        nextstate: S_FATT_RUN4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 1,
-                        tics: 4,
-                        action: Action::Chase,
-                        nextstate: S_FATT_RUN5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 2,
-                        tics: 4,
-                        action: Action::Chase,
-                        nextstate: S_FATT_RUN6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 2,
-                        tics: 4,
-                        action: Action::Chase,
-                        nextstate: S_FATT_RUN7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 3,
-                        tics: 4,
-                        action: Action::Chase,
-                        nextstate: S_FATT_RUN8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 3,
-                        tics: 4,
-                        action: Action::Chase,
-                        nextstate: S_FATT_RUN9,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 4,
-                        tics: 4,
-                        action: Action::Chase,
-                        nextstate: S_FATT_RUN10,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 4,
-                        tics: 4,
-                        action: Action::Chase,
-                        nextstate: S_FATT_RUN11,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 5,
-                        tics: 4,
-                        action: Action::Chase,
-                        nextstate: S_FATT_RUN12,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 5,
-                        tics: 4,
-                        action: Action::Chase,
-                        nextstate: S_FATT_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 6,
-                        tics: 20,
-                        action: Action::FatRaise,
-                        nextstate: S_FATT_ATK2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 32775,
-                        tics: 10,
-                        action: Action::FatAttack1,
-                        nextstate: S_FATT_ATK3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 8,
-                        tics: 5,
-                        action: Action::FaceTarget,
-                        nextstate: S_FATT_ATK4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 6,
-                        tics: 5,
-                        action: Action::FaceTarget,
-                        nextstate: S_FATT_ATK5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 32775,
-                        tics: 10,
-                        action: Action::FatAttack2,
-                        nextstate: S_FATT_ATK6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 8,
-                        tics: 5,
-                        action: Action::FaceTarget,
-                        nextstate: S_FATT_ATK7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 6,
-                        tics: 5,
-                        action: Action::FaceTarget,
-                        nextstate: S_FATT_ATK8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 32775,
-                        tics: 10,
-                        action: Action::FatAttack3,
-                        nextstate: S_FATT_ATK9,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 8,
-                        tics: 5,
-                        action: Action::FaceTarget,
-                        nextstate: S_FATT_ATK10,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 6,
-                        tics: 5,
-                        action: Action::FaceTarget,
-                        nextstate: S_FATT_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 9,
-                        tics: 3,
-                        action: Action::None,
-                        nextstate: S_FATT_PAIN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 9,
-                        tics: 3,
-                        action: Action::Pain,
-                        nextstate: S_FATT_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 10,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_FATT_DIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 11,
-                        tics: 6,
-                        action: Action::Scream,
-                        nextstate: S_FATT_DIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 12,
-                        tics: 6,
-                        action: Action::Fall,
-                        nextstate: S_FATT_DIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 13,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_FATT_DIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 14,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_FATT_DIE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 15,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_FATT_DIE7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 16,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_FATT_DIE8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 17,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_FATT_DIE9,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 18,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_FATT_DIE10,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 19,
-                        tics: -1,
-                        action: Action::BossDeath,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 17,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_FATT_RAISE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 16,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_FATT_RAISE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 15,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_FATT_RAISE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 14,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_FATT_RAISE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 13,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_FATT_RAISE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 12,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_FATT_RAISE7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 11,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_FATT_RAISE8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FATT,
-                        frame: 10,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_FATT_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_CPOS_STND2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 1,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_CPOS_STND,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_CPOS_RUN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_CPOS_RUN3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 1,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_CPOS_RUN4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 1,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_CPOS_RUN5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 2,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_CPOS_RUN6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 2,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_CPOS_RUN7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 3,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_CPOS_RUN8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 3,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_CPOS_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 4,
-                        tics: 10,
-                        action: Action::FaceTarget,
-                        nextstate: S_CPOS_ATK2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 32773,
-                        tics: 4,
-                        action: Action::CPosAttack,
-                        nextstate: S_CPOS_ATK3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 32772,
-                        tics: 4,
-                        action: Action::CPosAttack,
-                        nextstate: S_CPOS_ATK4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 5,
-                        tics: 1,
-                        action: Action::CPosRefire,
-                        nextstate: S_CPOS_ATK2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 6,
-                        tics: 3,
-                        action: Action::None,
-                        nextstate: S_CPOS_PAIN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 6,
-                        tics: 3,
-                        action: Action::Pain,
-                        nextstate: S_CPOS_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 7,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_CPOS_DIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 8,
-                        tics: 5,
-                        action: Action::Scream,
-                        nextstate: S_CPOS_DIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 9,
-                        tics: 5,
-                        action: Action::Fall,
-                        nextstate: S_CPOS_DIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 10,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_CPOS_DIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 11,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_CPOS_DIE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 12,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_CPOS_DIE7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 13,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 14,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_CPOS_XDIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 15,
-                        tics: 5,
-                        action: Action::XScream,
-                        nextstate: S_CPOS_XDIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 16,
-                        tics: 5,
-                        action: Action::Fall,
-                        nextstate: S_CPOS_XDIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 17,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_CPOS_XDIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 18,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_CPOS_XDIE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 19,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 13,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_CPOS_RAISE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 12,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_CPOS_RAISE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 11,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_CPOS_RAISE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 10,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_CPOS_RAISE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 9,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_CPOS_RAISE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 8,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_CPOS_RAISE7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CPOS,
-                        frame: 7,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_CPOS_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_TROO_STND2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 1,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_TROO_STND,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_TROO_RUN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_TROO_RUN3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 1,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_TROO_RUN4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 1,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_TROO_RUN5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 2,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_TROO_RUN6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 2,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_TROO_RUN7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 3,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_TROO_RUN8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 3,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_TROO_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 4,
-                        tics: 8,
-                        action: Action::FaceTarget,
-                        nextstate: S_TROO_ATK2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 5,
-                        tics: 8,
-                        action: Action::FaceTarget,
-                        nextstate: S_TROO_ATK3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 6,
-                        tics: 6,
-                        action: Action::TroopAttack,
-                        nextstate: S_TROO_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 7,
-                        tics: 2,
-                        action: Action::None,
-                        nextstate: S_TROO_PAIN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 7,
-                        tics: 2,
-                        action: Action::Pain,
-                        nextstate: S_TROO_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 8,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_TROO_DIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 9,
-                        tics: 8,
-                        action: Action::Scream,
-                        nextstate: S_TROO_DIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 10,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_TROO_DIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 11,
-                        tics: 6,
-                        action: Action::Fall,
-                        nextstate: S_TROO_DIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 12,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 13,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_TROO_XDIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 14,
-                        tics: 5,
-                        action: Action::XScream,
-                        nextstate: S_TROO_XDIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 15,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_TROO_XDIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 16,
-                        tics: 5,
-                        action: Action::Fall,
-                        nextstate: S_TROO_XDIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 17,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_TROO_XDIE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 18,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_TROO_XDIE7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 19,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_TROO_XDIE8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 20,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 12,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_TROO_RAISE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 11,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_TROO_RAISE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 10,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_TROO_RAISE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 9,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_TROO_RAISE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TROO,
-                        frame: 8,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_TROO_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_SARG_STND2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 1,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_SARG_STND,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 0,
-                        tics: 2,
-                        action: Action::Chase,
-                        nextstate: S_SARG_RUN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 0,
-                        tics: 2,
-                        action: Action::Chase,
-                        nextstate: S_SARG_RUN3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 1,
-                        tics: 2,
-                        action: Action::Chase,
-                        nextstate: S_SARG_RUN4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 1,
-                        tics: 2,
-                        action: Action::Chase,
-                        nextstate: S_SARG_RUN5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 2,
-                        tics: 2,
-                        action: Action::Chase,
-                        nextstate: S_SARG_RUN6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 2,
-                        tics: 2,
-                        action: Action::Chase,
-                        nextstate: S_SARG_RUN7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 3,
-                        tics: 2,
-                        action: Action::Chase,
-                        nextstate: S_SARG_RUN8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 3,
-                        tics: 2,
-                        action: Action::Chase,
-                        nextstate: S_SARG_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 4,
-                        tics: 8,
-                        action: Action::FaceTarget,
-                        nextstate: S_SARG_ATK2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 5,
-                        tics: 8,
-                        action: Action::FaceTarget,
-                        nextstate: S_SARG_ATK3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 6,
-                        tics: 8,
-                        action: Action::SargAttack,
-                        nextstate: S_SARG_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 7,
-                        tics: 2,
-                        action: Action::None,
-                        nextstate: S_SARG_PAIN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 7,
-                        tics: 2,
-                        action: Action::Pain,
-                        nextstate: S_SARG_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 8,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_SARG_DIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 9,
-                        tics: 8,
-                        action: Action::Scream,
-                        nextstate: S_SARG_DIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 10,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_SARG_DIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 11,
-                        tics: 4,
-                        action: Action::Fall,
-                        nextstate: S_SARG_DIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 12,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_SARG_DIE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 13,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 13,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SARG_RAISE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 12,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SARG_RAISE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 11,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SARG_RAISE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 10,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SARG_RAISE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 9,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SARG_RAISE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SARG,
-                        frame: 8,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SARG_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HEAD,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_HEAD_STND,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HEAD,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_HEAD_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HEAD,
-                        frame: 1,
-                        tics: 5,
-                        action: Action::FaceTarget,
-                        nextstate: S_HEAD_ATK2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HEAD,
-                        frame: 2,
-                        tics: 5,
-                        action: Action::FaceTarget,
-                        nextstate: S_HEAD_ATK3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HEAD,
-                        frame: 32771,
-                        tics: 5,
-                        action: Action::HeadAttack,
-                        nextstate: S_HEAD_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HEAD,
-                        frame: 4,
-                        tics: 3,
-                        action: Action::None,
-                        nextstate: S_HEAD_PAIN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HEAD,
-                        frame: 4,
-                        tics: 3,
-                        action: Action::Pain,
-                        nextstate: S_HEAD_PAIN3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HEAD,
-                        frame: 5,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_HEAD_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HEAD,
-                        frame: 6,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_HEAD_DIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HEAD,
-                        frame: 7,
-                        tics: 8,
-                        action: Action::Scream,
-                        nextstate: S_HEAD_DIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HEAD,
-                        frame: 8,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_HEAD_DIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HEAD,
-                        frame: 9,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_HEAD_DIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HEAD,
-                        frame: 10,
-                        tics: 8,
-                        action: Action::Fall,
-                        nextstate: S_HEAD_DIE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HEAD,
-                        frame: 11,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HEAD,
-                        frame: 11,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_HEAD_RAISE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HEAD,
-                        frame: 10,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_HEAD_RAISE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HEAD,
-                        frame: 9,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_HEAD_RAISE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HEAD,
-                        frame: 8,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_HEAD_RAISE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HEAD,
-                        frame: 7,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_HEAD_RAISE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HEAD,
-                        frame: 6,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_HEAD_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BAL7,
-                        frame: 32768,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_BRBALL2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BAL7,
-                        frame: 32769,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_BRBALL1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BAL7,
-                        frame: 32770,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_BRBALLX2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BAL7,
-                        frame: 32771,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_BRBALLX3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BAL7,
-                        frame: 32772,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_BOSS_STND2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 1,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_BOSS_STND,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BOSS_RUN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BOSS_RUN3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 1,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BOSS_RUN4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 1,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BOSS_RUN5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 2,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BOSS_RUN6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 2,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BOSS_RUN7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 3,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BOSS_RUN8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 3,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BOSS_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 4,
-                        tics: 8,
-                        action: Action::FaceTarget,
-                        nextstate: S_BOSS_ATK2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 5,
-                        tics: 8,
-                        action: Action::FaceTarget,
-                        nextstate: S_BOSS_ATK3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 6,
-                        tics: 8,
-                        action: Action::BruisAttack,
-                        nextstate: S_BOSS_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 7,
-                        tics: 2,
-                        action: Action::None,
-                        nextstate: S_BOSS_PAIN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 7,
-                        tics: 2,
-                        action: Action::Pain,
-                        nextstate: S_BOSS_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 8,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BOSS_DIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 9,
-                        tics: 8,
-                        action: Action::Scream,
-                        nextstate: S_BOSS_DIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 10,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BOSS_DIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 11,
-                        tics: 8,
-                        action: Action::Fall,
-                        nextstate: S_BOSS_DIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 12,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BOSS_DIE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 13,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BOSS_DIE7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 14,
-                        tics: -1,
-                        action: Action::BossDeath,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 14,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BOSS_RAISE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 13,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BOSS_RAISE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 12,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BOSS_RAISE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 11,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BOSS_RAISE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 10,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BOSS_RAISE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 9,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BOSS_RAISE7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSS,
-                        frame: 8,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BOSS_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_BOS2_STND2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 1,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_BOS2_STND,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BOS2_RUN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BOS2_RUN3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 1,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BOS2_RUN4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 1,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BOS2_RUN5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 2,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BOS2_RUN6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 2,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BOS2_RUN7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 3,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BOS2_RUN8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 3,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BOS2_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 4,
-                        tics: 8,
-                        action: Action::FaceTarget,
-                        nextstate: S_BOS2_ATK2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 5,
-                        tics: 8,
-                        action: Action::FaceTarget,
-                        nextstate: S_BOS2_ATK3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 6,
-                        tics: 8,
-                        action: Action::BruisAttack,
-                        nextstate: S_BOS2_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 7,
-                        tics: 2,
-                        action: Action::None,
-                        nextstate: S_BOS2_PAIN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 7,
-                        tics: 2,
-                        action: Action::Pain,
-                        nextstate: S_BOS2_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 8,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BOS2_DIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 9,
-                        tics: 8,
-                        action: Action::Scream,
-                        nextstate: S_BOS2_DIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 10,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BOS2_DIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 11,
-                        tics: 8,
-                        action: Action::Fall,
-                        nextstate: S_BOS2_DIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 12,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BOS2_DIE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 13,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BOS2_DIE7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 14,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 14,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BOS2_RAISE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 13,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BOS2_RAISE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 12,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BOS2_RAISE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 11,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BOS2_RAISE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 10,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BOS2_RAISE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 9,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BOS2_RAISE7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOS2,
-                        frame: 8,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BOS2_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKUL,
-                        frame: 32768,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_SKULL_STND2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKUL,
-                        frame: 32769,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_SKULL_STND,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKUL,
-                        frame: 32768,
-                        tics: 6,
-                        action: Action::Chase,
-                        nextstate: S_SKULL_RUN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKUL,
-                        frame: 32769,
-                        tics: 6,
-                        action: Action::Chase,
-                        nextstate: S_SKULL_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKUL,
-                        frame: 32770,
-                        tics: 10,
-                        action: Action::FaceTarget,
-                        nextstate: S_SKULL_ATK2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKUL,
-                        frame: 32771,
-                        tics: 4,
-                        action: Action::SkullAttack,
-                        nextstate: S_SKULL_ATK3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKUL,
-                        frame: 32770,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_SKULL_ATK4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKUL,
-                        frame: 32771,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_SKULL_ATK3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKUL,
-                        frame: 32772,
-                        tics: 3,
-                        action: Action::None,
-                        nextstate: S_SKULL_PAIN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKUL,
-                        frame: 32772,
-                        tics: 3,
-                        action: Action::Pain,
-                        nextstate: S_SKULL_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKUL,
-                        frame: 32773,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_SKULL_DIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKUL,
-                        frame: 32774,
-                        tics: 6,
-                        action: Action::Scream,
-                        nextstate: S_SKULL_DIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKUL,
-                        frame: 32775,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_SKULL_DIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKUL,
-                        frame: 32776,
-                        tics: 6,
-                        action: Action::Fall,
-                        nextstate: S_SKULL_DIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKUL,
-                        frame: 9,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_SKULL_DIE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SKUL,
-                        frame: 10,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_SPID_STND2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 1,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_SPID_STND,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::Metal,
-                        nextstate: S_SPID_RUN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SPID_RUN3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 1,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SPID_RUN4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 1,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SPID_RUN5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 2,
-                        tics: 3,
-                        action: Action::Metal,
-                        nextstate: S_SPID_RUN6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 2,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SPID_RUN7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 3,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SPID_RUN8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 3,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SPID_RUN9,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 4,
-                        tics: 3,
-                        action: Action::Metal,
-                        nextstate: S_SPID_RUN10,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 4,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SPID_RUN11,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 5,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SPID_RUN12,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 5,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SPID_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 32768,
-                        tics: 20,
-                        action: Action::FaceTarget,
-                        nextstate: S_SPID_ATK2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 32774,
-                        tics: 4,
-                        action: Action::SPosAttack,
-                        nextstate: S_SPID_ATK3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 32775,
-                        tics: 4,
-                        action: Action::SPosAttack,
-                        nextstate: S_SPID_ATK4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 32775,
-                        tics: 1,
-                        action: Action::SpidRefire,
-                        nextstate: S_SPID_ATK2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 8,
-                        tics: 3,
-                        action: Action::None,
-                        nextstate: S_SPID_PAIN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 8,
-                        tics: 3,
-                        action: Action::Pain,
-                        nextstate: S_SPID_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 9,
-                        tics: 20,
-                        action: Action::Scream,
-                        nextstate: S_SPID_DIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 10,
-                        tics: 10,
-                        action: Action::Fall,
-                        nextstate: S_SPID_DIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 11,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_SPID_DIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 12,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_SPID_DIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 13,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_SPID_DIE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 14,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_SPID_DIE7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 15,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_SPID_DIE8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 16,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_SPID_DIE9,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 17,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_SPID_DIE10,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 18,
-                        tics: 30,
-                        action: Action::None,
-                        nextstate: S_SPID_DIE11,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SPID,
-                        frame: 18,
-                        tics: -1,
-                        action: Action::BossDeath,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_BSPI_STND2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 1,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_BSPI_STND,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 0,
-                        tics: 20,
-                        action: Action::None,
-                        nextstate: S_BSPI_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::BabyMetal,
-                        nextstate: S_BSPI_RUN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BSPI_RUN3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 1,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BSPI_RUN4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 1,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BSPI_RUN5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 2,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BSPI_RUN6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 2,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BSPI_RUN7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 3,
-                        tics: 3,
-                        action: Action::BabyMetal,
-                        nextstate: S_BSPI_RUN8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 3,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BSPI_RUN9,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 4,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BSPI_RUN10,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 4,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BSPI_RUN11,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 5,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BSPI_RUN12,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 5,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_BSPI_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 32768,
-                        tics: 20,
-                        action: Action::FaceTarget,
-                        nextstate: S_BSPI_ATK2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 32774,
-                        tics: 4,
-                        action: Action::BspiAttack,
-                        nextstate: S_BSPI_ATK3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 32775,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_BSPI_ATK4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 32775,
-                        tics: 1,
-                        action: Action::SpidRefire,
-                        nextstate: S_BSPI_ATK2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 8,
-                        tics: 3,
-                        action: Action::None,
-                        nextstate: S_BSPI_PAIN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 8,
-                        tics: 3,
-                        action: Action::Pain,
-                        nextstate: S_BSPI_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 9,
-                        tics: 20,
-                        action: Action::Scream,
-                        nextstate: S_BSPI_DIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 10,
-                        tics: 7,
-                        action: Action::Fall,
-                        nextstate: S_BSPI_DIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 11,
-                        tics: 7,
-                        action: Action::None,
-                        nextstate: S_BSPI_DIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 12,
-                        tics: 7,
-                        action: Action::None,
-                        nextstate: S_BSPI_DIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 13,
-                        tics: 7,
-                        action: Action::None,
-                        nextstate: S_BSPI_DIE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 14,
-                        tics: 7,
-                        action: Action::None,
-                        nextstate: S_BSPI_DIE7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 15,
-                        tics: -1,
-                        action: Action::BossDeath,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 15,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_BSPI_RAISE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 14,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_BSPI_RAISE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 13,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_BSPI_RAISE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 12,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_BSPI_RAISE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 11,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_BSPI_RAISE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 10,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_BSPI_RAISE7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSPI,
-                        frame: 9,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_BSPI_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_APLS,
-                        frame: 32768,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_ARACH_PLAZ2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_APLS,
-                        frame: 32769,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_ARACH_PLAZ,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_APBX,
-                        frame: 32768,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_ARACH_PLEX2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_APBX,
-                        frame: 32769,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_ARACH_PLEX3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_APBX,
-                        frame: 32770,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_ARACH_PLEX4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_APBX,
-                        frame: 32771,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_ARACH_PLEX5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_APBX,
-                        frame: 32772,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_CYBER_STND2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 1,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_CYBER_STND,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::Hoof,
-                        nextstate: S_CYBER_RUN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_CYBER_RUN3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 1,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_CYBER_RUN4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 1,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_CYBER_RUN5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 2,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_CYBER_RUN6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 2,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_CYBER_RUN7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 3,
-                        tics: 3,
-                        action: Action::Metal,
-                        nextstate: S_CYBER_RUN8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 3,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_CYBER_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 4,
-                        tics: 6,
-                        action: Action::FaceTarget,
-                        nextstate: S_CYBER_ATK2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 5,
-                        tics: 12,
-                        action: Action::CyberAttack,
-                        nextstate: S_CYBER_ATK3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 4,
-                        tics: 12,
-                        action: Action::FaceTarget,
-                        nextstate: S_CYBER_ATK4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 5,
-                        tics: 12,
-                        action: Action::CyberAttack,
-                        nextstate: S_CYBER_ATK5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 4,
-                        tics: 12,
-                        action: Action::FaceTarget,
-                        nextstate: S_CYBER_ATK6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 5,
-                        tics: 12,
-                        action: Action::CyberAttack,
-                        nextstate: S_CYBER_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 6,
-                        tics: 10,
-                        action: Action::Pain,
-                        nextstate: S_CYBER_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 7,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_CYBER_DIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 8,
-                        tics: 10,
-                        action: Action::Scream,
-                        nextstate: S_CYBER_DIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 9,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_CYBER_DIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 10,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_CYBER_DIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 11,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_CYBER_DIE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 12,
-                        tics: 10,
-                        action: Action::Fall,
-                        nextstate: S_CYBER_DIE7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 13,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_CYBER_DIE8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 14,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_CYBER_DIE9,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 15,
-                        tics: 30,
-                        action: Action::None,
-                        nextstate: S_CYBER_DIE10,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CYBR,
-                        frame: 15,
-                        tics: -1,
-                        action: Action::BossDeath,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_PAIN_STND,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_PAIN_RUN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_PAIN_RUN3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 1,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_PAIN_RUN4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 1,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_PAIN_RUN5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 2,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_PAIN_RUN6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 2,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_PAIN_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 3,
-                        tics: 5,
-                        action: Action::FaceTarget,
-                        nextstate: S_PAIN_ATK2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 4,
-                        tics: 5,
-                        action: Action::FaceTarget,
-                        nextstate: S_PAIN_ATK3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 32773,
-                        tics: 5,
-                        action: Action::FaceTarget,
-                        nextstate: S_PAIN_ATK4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 32773,
-                        tics: 0,
-                        action: Action::PainAttack,
-                        nextstate: S_PAIN_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 6,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_PAIN_PAIN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 6,
-                        tics: 6,
-                        action: Action::Pain,
-                        nextstate: S_PAIN_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 32775,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_PAIN_DIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 32776,
-                        tics: 8,
-                        action: Action::Scream,
-                        nextstate: S_PAIN_DIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 32777,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_PAIN_DIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 32778,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_PAIN_DIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 32779,
-                        tics: 8,
-                        action: Action::PainDie,
-                        nextstate: S_PAIN_DIE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 32780,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 12,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_PAIN_RAISE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 11,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_PAIN_RAISE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 10,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_PAIN_RAISE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 9,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_PAIN_RAISE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 8,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_PAIN_RAISE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PAIN,
-                        frame: 7,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_PAIN_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_SSWV_STND2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 1,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_SSWV_STND,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SSWV_RUN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 0,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SSWV_RUN3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 1,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SSWV_RUN4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 1,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SSWV_RUN5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 2,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SSWV_RUN6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 2,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SSWV_RUN7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 3,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SSWV_RUN8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 3,
-                        tics: 3,
-                        action: Action::Chase,
-                        nextstate: S_SSWV_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 4,
-                        tics: 10,
-                        action: Action::FaceTarget,
-                        nextstate: S_SSWV_ATK2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 5,
-                        tics: 10,
-                        action: Action::FaceTarget,
-                        nextstate: S_SSWV_ATK3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 32774,
-                        tics: 4,
-                        action: Action::CPosAttack,
-                        nextstate: S_SSWV_ATK4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 5,
-                        tics: 6,
-                        action: Action::FaceTarget,
-                        nextstate: S_SSWV_ATK5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 32774,
-                        tics: 4,
-                        action: Action::CPosAttack,
-                        nextstate: S_SSWV_ATK6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 5,
-                        tics: 1,
-                        action: Action::CPosRefire,
-                        nextstate: S_SSWV_ATK2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 7,
-                        tics: 3,
-                        action: Action::None,
-                        nextstate: S_SSWV_PAIN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 7,
-                        tics: 3,
-                        action: Action::Pain,
-                        nextstate: S_SSWV_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 8,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SSWV_DIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 9,
-                        tics: 5,
-                        action: Action::Scream,
-                        nextstate: S_SSWV_DIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 10,
-                        tics: 5,
-                        action: Action::Fall,
-                        nextstate: S_SSWV_DIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 11,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SSWV_DIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 12,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 13,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SSWV_XDIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 14,
-                        tics: 5,
-                        action: Action::XScream,
-                        nextstate: S_SSWV_XDIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 15,
-                        tics: 5,
-                        action: Action::Fall,
-                        nextstate: S_SSWV_XDIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 16,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SSWV_XDIE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 17,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SSWV_XDIE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 18,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SSWV_XDIE7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 19,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SSWV_XDIE8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 20,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SSWV_XDIE9,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 21,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 12,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SSWV_RAISE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 11,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SSWV_RAISE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 10,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SSWV_RAISE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 9,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SSWV_RAISE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 8,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_SSWV_RUN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_KEEN,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_KEENSTND,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_KEEN,
-                        frame: 0,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_COMMKEEN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_KEEN,
-                        frame: 1,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_COMMKEEN3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_KEEN,
-                        frame: 2,
-                        tics: 6,
-                        action: Action::Scream,
-                        nextstate: S_COMMKEEN4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_KEEN,
-                        frame: 3,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_COMMKEEN5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_KEEN,
-                        frame: 4,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_COMMKEEN6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_KEEN,
-                        frame: 5,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_COMMKEEN7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_KEEN,
-                        frame: 6,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_COMMKEEN8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_KEEN,
-                        frame: 7,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_COMMKEEN9,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_KEEN,
-                        frame: 8,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_COMMKEEN10,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_KEEN,
-                        frame: 9,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_COMMKEEN11,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_KEEN,
-                        frame: 10,
-                        tics: 6,
-                        action: Action::KeenDie,
-                        nextstate: S_COMMKEEN12,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_KEEN,
-                        frame: 11,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_KEEN,
-                        frame: 12,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_KEENPAIN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_KEEN,
-                        frame: 12,
-                        tics: 8,
-                        action: Action::Pain,
-                        nextstate: S_KEENSTND,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BBRN,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BBRN,
-                        frame: 1,
-                        tics: 36,
-                        action: Action::BrainPain,
-                        nextstate: S_BRAIN,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BBRN,
-                        frame: 0,
-                        tics: 100,
-                        action: Action::BrainScream,
-                        nextstate: S_BRAIN_DIE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BBRN,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_BRAIN_DIE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BBRN,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_BRAIN_DIE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BBRN,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::BrainDie,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::Look,
-                        nextstate: S_BRAINEYE,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 0,
-                        tics: 181,
-                        action: Action::BrainAwake,
-                        nextstate: S_BRAINEYE1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SSWV,
-                        frame: 0,
-                        tics: 150,
-                        action: Action::BrainSpit,
-                        nextstate: S_BRAINEYE1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSF,
-                        frame: 32768,
-                        tics: 3,
-                        action: Action::SpawnSound,
-                        nextstate: S_SPAWN2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSF,
-                        frame: 32769,
-                        tics: 3,
-                        action: Action::SpawnFly,
-                        nextstate: S_SPAWN3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSF,
-                        frame: 32770,
-                        tics: 3,
-                        action: Action::SpawnFly,
-                        nextstate: S_SPAWN4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BOSF,
-                        frame: 32771,
-                        tics: 3,
-                        action: Action::SpawnFly,
-                        nextstate: S_SPAWN1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32768,
-                        tics: 4,
-                        action: Action::Fire,
-                        nextstate: S_SPAWNFIRE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32769,
-                        tics: 4,
-                        action: Action::Fire,
-                        nextstate: S_SPAWNFIRE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32770,
-                        tics: 4,
-                        action: Action::Fire,
-                        nextstate: S_SPAWNFIRE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32771,
-                        tics: 4,
-                        action: Action::Fire,
-                        nextstate: S_SPAWNFIRE5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32772,
-                        tics: 4,
-                        action: Action::Fire,
-                        nextstate: S_SPAWNFIRE6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32773,
-                        tics: 4,
-                        action: Action::Fire,
-                        nextstate: S_SPAWNFIRE7,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32774,
-                        tics: 4,
-                        action: Action::Fire,
-                        nextstate: S_SPAWNFIRE8,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FIRE,
-                        frame: 32775,
-                        tics: 4,
-                        action: Action::Fire,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MISL,
-                        frame: 32769,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_BRAINEXPLODE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MISL,
-                        frame: 32770,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_BRAINEXPLODE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MISL,
-                        frame: 32771,
-                        tics: 10,
-                        action: Action::BrainExplode,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_ARM1,
-                        frame: 0,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_ARM1A,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_ARM1,
-                        frame: 32769,
-                        tics: 7,
-                        action: Action::None,
-                        nextstate: S_ARM1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_ARM2,
-                        frame: 0,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_ARM2A,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_ARM2,
-                        frame: 32769,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_ARM2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BAR1,
-                        frame: 0,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_BAR2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BAR1,
-                        frame: 1,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_BAR1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BEXP,
-                        frame: 32768,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_BEXP2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BEXP,
-                        frame: 32769,
-                        tics: 5,
-                        action: Action::Scream,
-                        nextstate: S_BEXP3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BEXP,
-                        frame: 32770,
-                        tics: 5,
-                        action: Action::None,
-                        nextstate: S_BEXP4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BEXP,
-                        frame: 32771,
-                        tics: 10,
-                        action: Action::Explode,
-                        nextstate: S_BEXP5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BEXP,
-                        frame: 32772,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FCAN,
-                        frame: 32768,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_BBAR2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FCAN,
-                        frame: 32769,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_BBAR3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FCAN,
-                        frame: 32770,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_BBAR1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BON1,
-                        frame: 0,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_BON1A,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BON1,
-                        frame: 1,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_BON1B,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BON1,
-                        frame: 2,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_BON1C,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BON1,
-                        frame: 3,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_BON1D,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BON1,
-                        frame: 2,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_BON1E,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BON1,
-                        frame: 1,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_BON1,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BON2,
-                        frame: 0,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_BON2A,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BON2,
-                        frame: 1,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_BON2B,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BON2,
-                        frame: 2,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_BON2C,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BON2,
-                        frame: 3,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_BON2D,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BON2,
-                        frame: 2,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_BON2E,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BON2,
-                        frame: 1,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_BON2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BKEY,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_BKEY2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BKEY,
-                        frame: 32769,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_BKEY,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_RKEY,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_RKEY2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_RKEY,
-                        frame: 32769,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_RKEY,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_YKEY,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_YKEY2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_YKEY,
-                        frame: 32769,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_YKEY,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSKU,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_BSKULL2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BSKU,
-                        frame: 32769,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_BSKULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_RSKU,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_RSKULL2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_RSKU,
-                        frame: 32769,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_RSKULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_YSKU,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_YSKULL2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_YSKU,
-                        frame: 32769,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_YSKULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_STIM,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MEDI,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SOUL,
-                        frame: 32768,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_SOUL2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SOUL,
-                        frame: 32769,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_SOUL3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SOUL,
-                        frame: 32770,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_SOUL4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SOUL,
-                        frame: 32771,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_SOUL5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SOUL,
-                        frame: 32770,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_SOUL6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SOUL,
-                        frame: 32769,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_SOUL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PINV,
-                        frame: 32768,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_PINV2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PINV,
-                        frame: 32769,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_PINV3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PINV,
-                        frame: 32770,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_PINV4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PINV,
-                        frame: 32771,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_PINV,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PSTR,
-                        frame: 32768,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PINS,
-                        frame: 32768,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_PINS2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PINS,
-                        frame: 32769,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_PINS3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PINS,
-                        frame: 32770,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_PINS4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PINS,
-                        frame: 32771,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_PINS,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MEGA,
-                        frame: 32768,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_MEGA2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MEGA,
-                        frame: 32769,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_MEGA3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MEGA,
-                        frame: 32770,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_MEGA4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MEGA,
-                        frame: 32771,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_MEGA,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SUIT,
-                        frame: 32768,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PMAP,
-                        frame: 32768,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_PMAP2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PMAP,
-                        frame: 32769,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_PMAP3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PMAP,
-                        frame: 32770,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_PMAP4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PMAP,
-                        frame: 32771,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_PMAP5,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PMAP,
-                        frame: 32770,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_PMAP6,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PMAP,
-                        frame: 32769,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_PMAP,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PVIS,
-                        frame: 32768,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_PVIS2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PVIS,
-                        frame: 1,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_PVIS,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CLIP,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_AMMO,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_ROCK,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BROK,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CELL,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CELP,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHEL,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SBOX,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BPAK,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BFUG,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_MGUN,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CSAW,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_LAUN,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAS,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SHOT,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SGN2,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_COLU,
-                        frame: 32768,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SMT2,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_GOR1,
-                        frame: 0,
-                        tics: 10,
-                        action: Action::None,
-                        nextstate: S_BLOODYTWITCH2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_GOR1,
-                        frame: 1,
-                        tics: 15,
-                        action: Action::None,
-                        nextstate: S_BLOODYTWITCH3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_GOR1,
-                        frame: 2,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_BLOODYTWITCH4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_GOR1,
-                        frame: 1,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_BLOODYTWITCH,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 13,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_PLAY,
-                        frame: 18,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POL2,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POL5,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POL4,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POL3,
-                        frame: 32768,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_HEADCANDLES2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POL3,
-                        frame: 32769,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_HEADCANDLES,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POL1,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POL6,
-                        frame: 0,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_LIVESTICK2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POL6,
-                        frame: 1,
-                        tics: 8,
-                        action: Action::None,
-                        nextstate: S_LIVESTICK,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_GOR2,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_GOR3,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_GOR4,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_GOR5,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SMIT,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_COL1,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_COL2,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_COL3,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_COL4,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CAND,
-                        frame: 32768,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CBRA,
-                        frame: 32768,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_COL6,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TRE1,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TRE2,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_ELEC,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CEYE,
-                        frame: 32768,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_EVILEYE2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CEYE,
-                        frame: 32769,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_EVILEYE3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CEYE,
-                        frame: 32770,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_EVILEYE4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_CEYE,
-                        frame: 32769,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_EVILEYE,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FSKU,
-                        frame: 32768,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_FLOATSKULL2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FSKU,
-                        frame: 32769,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_FLOATSKULL3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_FSKU,
-                        frame: 32770,
-                        tics: 6,
-                        action: Action::None,
-                        nextstate: S_FLOATSKULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_COL5,
-                        frame: 0,
-                        tics: 14,
-                        action: Action::None,
-                        nextstate: S_HEARTCOL2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_COL5,
-                        frame: 1,
-                        tics: 14,
-                        action: Action::None,
-                        nextstate: S_HEARTCOL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TBLU,
-                        frame: 32768,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_BLUETORCH2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TBLU,
-                        frame: 32769,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_BLUETORCH3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TBLU,
-                        frame: 32770,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_BLUETORCH4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TBLU,
-                        frame: 32771,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_BLUETORCH,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TGRN,
-                        frame: 32768,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_GREENTORCH2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TGRN,
-                        frame: 32769,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_GREENTORCH3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TGRN,
-                        frame: 32770,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_GREENTORCH4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TGRN,
-                        frame: 32771,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_GREENTORCH,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TRED,
-                        frame: 32768,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_REDTORCH2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TRED,
-                        frame: 32769,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_REDTORCH3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TRED,
-                        frame: 32770,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_REDTORCH4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TRED,
-                        frame: 32771,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_REDTORCH,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SMBT,
-                        frame: 32768,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_BTORCHSHRT2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SMBT,
-                        frame: 32769,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_BTORCHSHRT3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SMBT,
-                        frame: 32770,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_BTORCHSHRT4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SMBT,
-                        frame: 32771,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_BTORCHSHRT,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SMGT,
-                        frame: 32768,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_GTORCHSHRT2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SMGT,
-                        frame: 32769,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_GTORCHSHRT3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SMGT,
-                        frame: 32770,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_GTORCHSHRT4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SMGT,
-                        frame: 32771,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_GTORCHSHRT,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SMRT,
-                        frame: 32768,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_RTORCHSHRT2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SMRT,
-                        frame: 32769,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_RTORCHSHRT3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SMRT,
-                        frame: 32770,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_RTORCHSHRT4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_SMRT,
-                        frame: 32771,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_RTORCHSHRT,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HDB1,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HDB2,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HDB3,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HDB4,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HDB5,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_HDB6,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POB1,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_POB2,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_BRS1,
-                        frame: 0,
-                        tics: -1,
-                        action: Action::None,
-                        nextstate: S_NULL,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TLMP,
-                        frame: 32768,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_TECHLAMP2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TLMP,
-                        frame: 32769,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_TECHLAMP3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TLMP,
-                        frame: 32770,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_TECHLAMP4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TLMP,
-                        frame: 32771,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_TECHLAMP,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TLP2,
-                        frame: 32768,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_TECH2LAMP2,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TLP2,
-                        frame: 32769,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_TECH2LAMP3,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TLP2,
-                        frame: 32770,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_TECH2LAMP4,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                    State {
-                        sprite: SPR_TLP2,
-                        frame: 32771,
-                        tics: 4,
-                        action: Action::None,
-                        nextstate: S_TECH2LAMP,
-                        misc1: 0,
-                        misc2: 0,
-                    },
-                ]
-            },
-            mobjinfo: MobjInfos([
-                MobjInfo {
-                    doomednum: -1,
-                    spawnstate: S_PLAY,
-                    spawnhealth: 100,
-                    seestate: S_PLAY_RUN1,
-                    seesound: SFX_NONE,
-                    reactiontime: 0,
-                    attacksound: SFX_NONE,
-                    painstate: S_PLAY_PAIN,
-                    painchance: 255,
-                    painsound: SFX_PLPAIN,
-                    meleestate: S_NULL,
-                    missilestate: S_PLAY_ATK1,
-                    deathstate: S_PLAY_DIE1,
-                    xdeathstate: S_PLAY_XDIE1,
-                    deathsound: SFX_PLDETH,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(56),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_DROPOFF | MF_PICKUP | MF_NOTDMATCH,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 3004,
-                    spawnstate: S_POSS_STND,
-                    spawnhealth: 20,
-                    seestate: S_POSS_RUN1,
-                    seesound: SFX_POSIT1,
-                    reactiontime: 8,
-                    attacksound: SFX_PISTOL,
-                    painstate: S_POSS_PAIN,
-                    painchance: 200,
-                    painsound: SFX_POPAIN,
-                    meleestate: 0,
-                    missilestate: S_POSS_ATK1,
-                    deathstate: S_POSS_DIE1,
-                    xdeathstate: S_POSS_XDIE1,
-                    deathsound: SFX_PODTH1,
-                    speed: 8,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(56),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_POSACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
-                    raisestate: S_POSS_RAISE1,
-                },
-                MobjInfo {
-                    doomednum: 9,
-                    spawnstate: S_SPOS_STND,
-                    spawnhealth: 30,
-                    seestate: S_SPOS_RUN1,
-                    seesound: SFX_POSIT2,
-                    reactiontime: 8,
-                    attacksound: 0,
-                    painstate: S_SPOS_PAIN,
-                    painchance: 170,
-                    painsound: SFX_POPAIN,
-                    meleestate: 0,
-                    missilestate: S_SPOS_ATK1,
-                    deathstate: S_SPOS_DIE1,
-                    xdeathstate: S_SPOS_XDIE1,
-                    deathsound: SFX_PODTH2,
-                    speed: 8,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(56),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_POSACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
-                    raisestate: S_SPOS_RAISE1,
-                },
-                MobjInfo {
-                    doomednum: 64,
-                    spawnstate: S_VILE_STND,
-                    spawnhealth: 700,
-                    seestate: S_VILE_RUN1,
-                    seesound: SFX_VILSIT,
-                    reactiontime: 8,
-                    attacksound: 0,
-                    painstate: S_VILE_PAIN,
-                    painchance: 10,
-                    painsound: SFX_VIPAIN,
-                    meleestate: 0,
-                    missilestate: S_VILE_ATK1,
-                    deathstate: S_VILE_DIE1,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_VILDTH,
-                    speed: 15,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(56),
-                    mass: 500,
-                    damage: 0,
-                    activesound: SFX_VILACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: -1,
-                    spawnstate: S_FIRE1,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 66,
-                    spawnstate: S_SKEL_STND,
-                    spawnhealth: 300,
-                    seestate: S_SKEL_RUN1,
-                    seesound: SFX_SKESIT,
-                    reactiontime: 8,
-                    attacksound: 0,
-                    painstate: S_SKEL_PAIN,
-                    painchance: 100,
-                    painsound: SFX_POPAIN,
-                    meleestate: S_SKEL_FIST1,
-                    missilestate: S_SKEL_MISS1,
-                    deathstate: S_SKEL_DIE1,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_SKEDTH,
-                    speed: 10,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(56),
-                    mass: 500,
-                    damage: 0,
-                    activesound: SFX_SKEACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
-                    raisestate: S_SKEL_RAISE1,
-                },
-                MobjInfo {
-                    doomednum: -1,
-                    spawnstate: S_TRACER,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_SKEATK,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_TRACEEXP1,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_BAREXP,
-                    speed: Fixed::from_int(10).0,
-                    radius: Fixed::from_int(11),
-                    height: Fixed::from_int(8),
-                    mass: 100,
-                    damage: 10,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: -1,
-                    spawnstate: S_SMOKE1,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 67,
-                    spawnstate: S_FATT_STND,
-                    spawnhealth: 600,
-                    seestate: S_FATT_RUN1,
-                    seesound: SFX_MANSIT,
-                    reactiontime: 8,
-                    attacksound: 0,
-                    painstate: S_FATT_PAIN,
-                    painchance: 80,
-                    painsound: SFX_MNPAIN,
-                    meleestate: 0,
-                    missilestate: S_FATT_ATK1,
-                    deathstate: S_FATT_DIE1,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_MANDTH,
-                    speed: 8,
-                    radius: Fixed::from_int(48),
-                    height: Fixed::from_int(64),
-                    mass: 1000,
-                    damage: 0,
-                    activesound: SFX_POSACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
-                    raisestate: S_FATT_RAISE1,
-                },
-                MobjInfo {
-                    doomednum: -1,
-                    spawnstate: S_FATSHOT1,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_FIRSHT,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_FATSHOTX1,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_FIRXPL,
-                    speed: Fixed::from_int(20).0,
-                    radius: Fixed::from_int(6),
-                    height: Fixed::from_int(8),
-                    mass: 100,
-                    damage: 8,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 65,
-                    spawnstate: S_CPOS_STND,
-                    spawnhealth: 70,
-                    seestate: S_CPOS_RUN1,
-                    seesound: SFX_POSIT2,
-                    reactiontime: 8,
-                    attacksound: 0,
-                    painstate: S_CPOS_PAIN,
-                    painchance: 170,
-                    painsound: SFX_POPAIN,
-                    meleestate: 0,
-                    missilestate: S_CPOS_ATK1,
-                    deathstate: S_CPOS_DIE1,
-                    xdeathstate: S_CPOS_XDIE1,
-                    deathsound: SFX_PODTH2,
-                    speed: 8,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(56),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_POSACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
-                    raisestate: S_CPOS_RAISE1,
-                },
-                MobjInfo {
-                    doomednum: 3001,
-                    spawnstate: S_TROO_STND,
-                    spawnhealth: 60,
-                    seestate: S_TROO_RUN1,
-                    seesound: SFX_BGSIT1,
-                    reactiontime: 8,
-                    attacksound: 0,
-                    painstate: S_TROO_PAIN,
-                    painchance: 200,
-                    painsound: SFX_POPAIN,
-                    meleestate: S_TROO_ATK1,
-                    missilestate: S_TROO_ATK1,
-                    deathstate: S_TROO_DIE1,
-                    xdeathstate: S_TROO_XDIE1,
-                    deathsound: SFX_BGDTH1,
-                    speed: 8,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(56),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_BGACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
-                    raisestate: S_TROO_RAISE1,
-                },
-                MobjInfo {
-                    doomednum: 3002,
-                    spawnstate: S_SARG_STND,
-                    spawnhealth: 150,
-                    seestate: S_SARG_RUN1,
-                    seesound: SFX_SGTSIT,
-                    reactiontime: 8,
-                    attacksound: SFX_SGTATK,
-                    painstate: S_SARG_PAIN,
-                    painchance: 180,
-                    painsound: SFX_DMPAIN,
-                    meleestate: S_SARG_ATK1,
-                    missilestate: 0,
-                    deathstate: S_SARG_DIE1,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_SGTDTH,
-                    speed: 10,
-                    radius: Fixed::from_int(30),
-                    height: Fixed::from_int(56),
-                    mass: 400,
-                    damage: 0,
-                    activesound: SFX_DMACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
-                    raisestate: S_SARG_RAISE1,
-                },
-                MobjInfo {
-                    doomednum: 58,
-                    spawnstate: S_SARG_STND,
-                    spawnhealth: 150,
-                    seestate: S_SARG_RUN1,
-                    seesound: SFX_SGTSIT,
-                    reactiontime: 8,
-                    attacksound: SFX_SGTATK,
-                    painstate: S_SARG_PAIN,
-                    painchance: 180,
-                    painsound: SFX_DMPAIN,
-                    meleestate: S_SARG_ATK1,
-                    missilestate: 0,
-                    deathstate: S_SARG_DIE1,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_SGTDTH,
-                    speed: 10,
-                    radius: Fixed::from_int(30),
-                    height: Fixed::from_int(56),
-                    mass: 400,
-                    damage: 0,
-                    activesound: SFX_DMACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_SHADOW | MF_COUNTKILL,
-                    raisestate: S_SARG_RAISE1,
-                },
-                MobjInfo {
-                    doomednum: 3005,
-                    spawnstate: S_HEAD_STND,
-                    spawnhealth: 400,
-                    seestate: S_HEAD_RUN1,
-                    seesound: SFX_CACSIT,
-                    reactiontime: 8,
-                    attacksound: 0,
-                    painstate: S_HEAD_PAIN,
-                    painchance: 128,
-                    painsound: SFX_DMPAIN,
-                    meleestate: 0,
-                    missilestate: S_HEAD_ATK1,
-                    deathstate: S_HEAD_DIE1,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_CACDTH,
-                    speed: 8,
-                    radius: Fixed::from_int(31),
-                    height: Fixed::from_int(56),
-                    mass: 400,
-                    damage: 0,
-                    activesound: SFX_DMACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_FLOAT | MF_NOGRAVITY | MF_COUNTKILL,
-                    raisestate: S_HEAD_RAISE1,
-                },
-                MobjInfo {
-                    doomednum: 3003,
-                    spawnstate: S_BOSS_STND,
-                    spawnhealth: 1000,
-                    seestate: S_BOSS_RUN1,
-                    seesound: SFX_BRSSIT,
-                    reactiontime: 8,
-                    attacksound: 0,
-                    painstate: S_BOSS_PAIN,
-                    painchance: 50,
-                    painsound: SFX_DMPAIN,
-                    meleestate: S_BOSS_ATK1,
-                    missilestate: S_BOSS_ATK1,
-                    deathstate: S_BOSS_DIE1,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_BRSDTH,
-                    speed: 8,
-                    radius: Fixed::from_int(24),
-                    height: Fixed::from_int(64),
-                    mass: 1000,
-                    damage: 0,
-                    activesound: SFX_DMACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
-                    raisestate: S_BOSS_RAISE1,
-                },
-                MobjInfo {
-                    doomednum: -1,
-                    spawnstate: S_BRBALL1,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_FIRSHT,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_BRBALLX1,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_FIRXPL,
-                    speed: Fixed::from_int(15).0,
-                    radius: Fixed::from_int(6),
-                    height: Fixed::from_int(8),
-                    mass: 100,
-                    damage: 8,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 69,
-                    spawnstate: S_BOS2_STND,
-                    spawnhealth: 500,
-                    seestate: S_BOS2_RUN1,
-                    seesound: SFX_KNTSIT,
-                    reactiontime: 8,
-                    attacksound: 0,
-                    painstate: S_BOS2_PAIN,
-                    painchance: 50,
-                    painsound: SFX_DMPAIN,
-                    meleestate: S_BOS2_ATK1,
-                    missilestate: S_BOS2_ATK1,
-                    deathstate: S_BOS2_DIE1,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_KNTDTH,
-                    speed: 8,
-                    radius: Fixed::from_int(24),
-                    height: Fixed::from_int(64),
-                    mass: 1000,
-                    damage: 0,
-                    activesound: SFX_DMACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
-                    raisestate: S_BOS2_RAISE1,
-                },
-                MobjInfo {
-                    doomednum: 3006,
-                    spawnstate: S_SKULL_STND,
-                    spawnhealth: 100,
-                    seestate: S_SKULL_RUN1,
-                    seesound: 0,
-                    reactiontime: 8,
-                    attacksound: SFX_SKLATK,
-                    painstate: S_SKULL_PAIN,
-                    painchance: 256,
-                    painsound: SFX_DMPAIN,
-                    meleestate: 0,
-                    missilestate: S_SKULL_ATK1,
-                    deathstate: S_SKULL_DIE1,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_FIRXPL,
-                    speed: 8,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(56),
-                    mass: 50,
-                    damage: 3,
-                    activesound: SFX_DMACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_FLOAT | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 7,
-                    spawnstate: S_SPID_STND,
-                    spawnhealth: 3000,
-                    seestate: S_SPID_RUN1,
-                    seesound: SFX_SPISIT,
-                    reactiontime: 8,
-                    attacksound: SFX_SHOTGN,
-                    painstate: S_SPID_PAIN,
-                    painchance: 40,
-                    painsound: SFX_DMPAIN,
-                    meleestate: 0,
-                    missilestate: S_SPID_ATK1,
-                    deathstate: S_SPID_DIE1,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_SPIDTH,
-                    speed: 12,
-                    radius: Fixed::from_int(128),
-                    height: Fixed::from_int(100),
-                    mass: 1000,
-                    damage: 0,
-                    activesound: SFX_DMACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 68,
-                    spawnstate: S_BSPI_STND,
-                    spawnhealth: 500,
-                    seestate: S_BSPI_SIGHT,
-                    seesound: SFX_BSPSIT,
-                    reactiontime: 8,
-                    attacksound: 0,
-                    painstate: S_BSPI_PAIN,
-                    painchance: 128,
-                    painsound: SFX_DMPAIN,
-                    meleestate: 0,
-                    missilestate: S_BSPI_ATK1,
-                    deathstate: S_BSPI_DIE1,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_BSPDTH,
-                    speed: 12,
-                    radius: Fixed::from_int(64),
-                    height: Fixed::from_int(64),
-                    mass: 600,
-                    damage: 0,
-                    activesound: SFX_BSPACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
-                    raisestate: S_BSPI_RAISE1,
-                },
-                MobjInfo {
-                    doomednum: 16,
-                    spawnstate: S_CYBER_STND,
-                    spawnhealth: 4000,
-                    seestate: S_CYBER_RUN1,
-                    seesound: SFX_CYBSIT,
-                    reactiontime: 8,
-                    attacksound: 0,
-                    painstate: S_CYBER_PAIN,
-                    painchance: 20,
-                    painsound: SFX_DMPAIN,
-                    meleestate: 0,
-                    missilestate: S_CYBER_ATK1,
-                    deathstate: S_CYBER_DIE1,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_CYBDTH,
-                    speed: 16,
-                    radius: Fixed::from_int(40),
-                    height: Fixed::from_int(110),
-                    mass: 1000,
-                    damage: 0,
-                    activesound: SFX_DMACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 71,
-                    spawnstate: S_PAIN_STND,
-                    spawnhealth: 400,
-                    seestate: S_PAIN_RUN1,
-                    seesound: SFX_PESIT,
-                    reactiontime: 8,
-                    attacksound: 0,
-                    painstate: S_PAIN_PAIN,
-                    painchance: 128,
-                    painsound: SFX_PEPAIN,
-                    meleestate: 0,
-                    missilestate: S_PAIN_ATK1,
-                    deathstate: S_PAIN_DIE1,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_PEDTH,
-                    speed: 8,
-                    radius: Fixed::from_int(31),
-                    height: Fixed::from_int(56),
-                    mass: 400,
-                    damage: 0,
-                    activesound: SFX_DMACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_FLOAT | MF_NOGRAVITY | MF_COUNTKILL,
-                    raisestate: S_PAIN_RAISE1,
-                },
-                MobjInfo {
-                    doomednum: 84,
-                    spawnstate: S_SSWV_STND,
-                    spawnhealth: 50,
-                    seestate: S_SSWV_RUN1,
-                    seesound: SFX_SSSIT,
-                    reactiontime: 8,
-                    attacksound: 0,
-                    painstate: S_SSWV_PAIN,
-                    painchance: 170,
-                    painsound: SFX_POPAIN,
-                    meleestate: 0,
-                    missilestate: S_SSWV_ATK1,
-                    deathstate: S_SSWV_DIE1,
-                    xdeathstate: S_SSWV_XDIE1,
-                    deathsound: SFX_SSDTH,
-                    speed: 8,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(56),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_POSACT,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_COUNTKILL,
-                    raisestate: S_SSWV_RAISE1,
-                },
-                MobjInfo {
-                    doomednum: 72,
-                    spawnstate: S_KEENSTND,
-                    spawnhealth: 100,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_KEENPAIN,
-                    painchance: 256,
-                    painsound: SFX_KEENPN,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_COMMKEEN,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_KEENDT,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(72),
-                    mass: 10000000,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY | MF_SHOOTABLE | MF_COUNTKILL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 88,
-                    spawnstate: S_BRAIN,
-                    spawnhealth: 250,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_BRAIN_PAIN,
-                    painchance: 255,
-                    painsound: SFX_BOSPN,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_BRAIN_DIE1,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_BOSDTH,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 10000000,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SHOOTABLE,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 89,
-                    spawnstate: S_BRAINEYE,
-                    spawnhealth: 1000,
-                    seestate: S_BRAINEYESEE,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(32),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_NOSECTOR,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 87,
-                    spawnstate: S_NULL,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(32),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_NOSECTOR,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: -1,
-                    spawnstate: S_SPAWN1,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_BOSPIT,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_FIRXPL,
-                    speed: Fixed::from_int(10).0,
-                    radius: Fixed::from_int(6),
-                    height: Fixed::from_int(32),
-                    mass: 100,
-                    damage: 3,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY | MF_NOCLIP,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: -1,
-                    spawnstate: S_SPAWNFIRE1,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2035,
-                    spawnstate: S_BAR1,
-                    spawnhealth: 20,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_BEXP,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_BAREXP,
-                    speed: 0,
-                    radius: Fixed::from_int(10),
-                    height: Fixed::from_int(42),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SHOOTABLE | MF_NOBLOOD,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: -1,
-                    spawnstate: S_TBALL1,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_FIRSHT,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_TBALLX1,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_FIRXPL,
-                    speed: Fixed::from_int(10).0,
-                    radius: Fixed::from_int(6),
-                    height: Fixed::from_int(8),
-                    mass: 100,
-                    damage: 3,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: -1,
-                    spawnstate: S_RBALL1,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_FIRSHT,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_RBALLX1,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_FIRXPL,
-                    speed: Fixed::from_int(10).0,
-                    radius: Fixed::from_int(6),
-                    height: Fixed::from_int(8),
-                    mass: 100,
-                    damage: 5,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: -1,
-                    spawnstate: S_ROCKET,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_RLAUNC,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_EXPLODE1,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_BAREXP,
-                    speed: Fixed::from_int(20).0,
-                    radius: Fixed::from_int(11),
-                    height: Fixed::from_int(8),
-                    mass: 100,
-                    damage: 20,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: -1,
-                    spawnstate: S_PLASBALL,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_PLASMA,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_PLASEXP,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_FIRXPL,
-                    speed: Fixed::from_int(25).0,
-                    radius: Fixed::from_int(13),
-                    height: Fixed::from_int(8),
-                    mass: 100,
-                    damage: 5,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: -1,
-                    spawnstate: S_BFGSHOT,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: 0,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_BFGLAND,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_RXPLOD,
-                    speed: Fixed::from_int(25).0,
-                    radius: Fixed::from_int(13),
-                    height: Fixed::from_int(8),
-                    mass: 100,
-                    damage: 100,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: -1,
-                    spawnstate: S_ARACH_PLAZ,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_PLASMA,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_ARACH_PLEX,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_FIRXPL,
-                    speed: Fixed::from_int(25).0,
-                    radius: Fixed::from_int(13),
-                    height: Fixed::from_int(8),
-                    mass: 100,
-                    damage: 5,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_MISSILE | MF_DROPOFF | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: -1,
-                    spawnstate: S_PUFF1,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: -1,
-                    spawnstate: S_BLOOD1,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: -1,
-                    spawnstate: S_TFOG,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: -1,
-                    spawnstate: S_IFOG,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 14,
-                    spawnstate: S_NULL,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_NOSECTOR,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: -1,
-                    spawnstate: S_BFGEXP,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2018,
-                    spawnstate: S_ARM1,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2019,
-                    spawnstate: S_ARM2,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2014,
-                    spawnstate: S_BON1,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_COUNTITEM,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2015,
-                    spawnstate: S_BON2,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_COUNTITEM,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 5,
-                    spawnstate: S_BKEY,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_NOTDMATCH,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 13,
-                    spawnstate: S_RKEY,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_NOTDMATCH,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 6,
-                    spawnstate: S_YKEY,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_NOTDMATCH,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 39,
-                    spawnstate: S_YSKULL,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_NOTDMATCH,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 38,
-                    spawnstate: S_RSKULL,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_NOTDMATCH,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 40,
-                    spawnstate: S_BSKULL,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_NOTDMATCH,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2011,
-                    spawnstate: S_STIM,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2012,
-                    spawnstate: S_MEDI,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2013,
-                    spawnstate: S_SOUL,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_COUNTITEM,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2022,
-                    spawnstate: S_PINV,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_COUNTITEM,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2023,
-                    spawnstate: S_PSTR,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_COUNTITEM,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2024,
-                    spawnstate: S_PINS,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_COUNTITEM,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2025,
-                    spawnstate: S_SUIT,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2026,
-                    spawnstate: S_PMAP,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_COUNTITEM,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2045,
-                    spawnstate: S_PVIS,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_COUNTITEM,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 83,
-                    spawnstate: S_MEGA,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL | MF_COUNTITEM,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2007,
-                    spawnstate: S_CLIP,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2048,
-                    spawnstate: S_AMMO,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2010,
-                    spawnstate: S_ROCK,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2046,
-                    spawnstate: S_BROK,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2047,
-                    spawnstate: S_CELL,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 17,
-                    spawnstate: S_CELP,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2008,
-                    spawnstate: S_SHEL,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2049,
-                    spawnstate: S_SBOX,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 8,
-                    spawnstate: S_BPAK,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2006,
-                    spawnstate: S_BFUG,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2002,
-                    spawnstate: S_MGUN,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2005,
-                    spawnstate: S_CSAW,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2003,
-                    spawnstate: S_LAUN,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2004,
-                    spawnstate: S_PLAS,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2001,
-                    spawnstate: S_SHOT,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 82,
-                    spawnstate: S_SHOT2,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPECIAL,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 85,
-                    spawnstate: S_TECHLAMP,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 86,
-                    spawnstate: S_TECH2LAMP,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 2028,
-                    spawnstate: S_COLU,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 30,
-                    spawnstate: S_TALLGRNCOL,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 31,
-                    spawnstate: S_SHRTGRNCOL,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 32,
-                    spawnstate: S_TALLREDCOL,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 33,
-                    spawnstate: S_SHRTREDCOL,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 37,
-                    spawnstate: S_SKULLCOL,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 36,
-                    spawnstate: S_HEARTCOL,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 41,
-                    spawnstate: S_EVILEYE,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 42,
-                    spawnstate: S_FLOATSKULL,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 43,
-                    spawnstate: S_TORCHTREE,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 44,
-                    spawnstate: S_BLUETORCH,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 45,
-                    spawnstate: S_GREENTORCH,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 46,
-                    spawnstate: S_REDTORCH,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 55,
-                    spawnstate: S_BTORCHSHRT,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 56,
-                    spawnstate: S_GTORCHSHRT,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 57,
-                    spawnstate: S_RTORCHSHRT,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 47,
-                    spawnstate: S_STALAGTITE,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 48,
-                    spawnstate: S_TECHPILLAR,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 34,
-                    spawnstate: S_CANDLESTIK,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: 0,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 35,
-                    spawnstate: S_CANDELABRA,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 49,
-                    spawnstate: S_BLOODYTWITCH,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(68),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 50,
-                    spawnstate: S_MEAT2,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(84),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 51,
-                    spawnstate: S_MEAT3,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(84),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 52,
-                    spawnstate: S_MEAT4,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(68),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 53,
-                    spawnstate: S_MEAT5,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(52),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 59,
-                    spawnstate: S_MEAT2,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(84),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPAWNCEILING | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 60,
-                    spawnstate: S_MEAT4,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(68),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPAWNCEILING | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 61,
-                    spawnstate: S_MEAT3,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(52),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPAWNCEILING | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 62,
-                    spawnstate: S_MEAT5,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(52),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPAWNCEILING | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 63,
-                    spawnstate: S_BLOODYTWITCH,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(68),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SPAWNCEILING | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 22,
-                    spawnstate: S_HEAD_DIE6,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: 0,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 15,
-                    spawnstate: S_PLAY_DIE7,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: 0,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 18,
-                    spawnstate: S_POSS_DIE5,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: 0,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 21,
-                    spawnstate: S_SARG_DIE6,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: 0,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 23,
-                    spawnstate: S_SKULL_DIE6,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: 0,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 20,
-                    spawnstate: S_TROO_DIE5,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: 0,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 19,
-                    spawnstate: S_SPOS_DIE5,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: 0,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 10,
-                    spawnstate: S_PLAY_XDIE9,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: 0,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 12,
-                    spawnstate: S_PLAY_XDIE9,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: 0,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 28,
-                    spawnstate: S_HEADSONSTICK,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 24,
-                    spawnstate: S_GIBS,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: 0,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 27,
-                    spawnstate: S_HEADONASTICK,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 29,
-                    spawnstate: S_HEADCANDLES,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 25,
-                    spawnstate: S_DEADSTICK,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 26,
-                    spawnstate: S_LIVESTICK,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 54,
-                    spawnstate: S_BIGTREE,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(32),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 70,
-                    spawnstate: S_BBAR1,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 73,
-                    spawnstate: S_HANGNOGUTS,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(88),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 74,
-                    spawnstate: S_HANGBNOBRAIN,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(88),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 75,
-                    spawnstate: S_HANGTLOOKDN,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(64),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 76,
-                    spawnstate: S_HANGTSKULL,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(64),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 77,
-                    spawnstate: S_HANGTLOOKUP,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(64),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 78,
-                    spawnstate: S_HANGTNOBRAIN,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(16),
-                    height: Fixed::from_int(64),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_SOLID | MF_SPAWNCEILING | MF_NOGRAVITY,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 79,
-                    spawnstate: S_COLONGIBS,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 80,
-                    spawnstate: S_SMALLPOOL,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP,
-                    raisestate: S_NULL,
-                },
-                MobjInfo {
-                    doomednum: 81,
-                    spawnstate: S_BRAINSTEM,
-                    spawnhealth: 1000,
-                    seestate: S_NULL,
-                    seesound: SFX_NONE,
-                    reactiontime: 8,
-                    attacksound: SFX_NONE,
-                    painstate: S_NULL,
-                    painchance: 0,
-                    painsound: SFX_NONE,
-                    meleestate: S_NULL,
-                    missilestate: S_NULL,
-                    deathstate: S_NULL,
-                    xdeathstate: S_NULL,
-                    deathsound: SFX_NONE,
-                    speed: 0,
-                    radius: Fixed::from_int(20),
-                    height: Fixed::from_int(16),
-                    mass: 100,
-                    damage: 0,
-                    activesound: SFX_NONE,
-                    flags: MF_NOBLOCKMAP,
-                    raisestate: S_NULL,
-                },
-            ]),
+/// Added to the frame of a state that is drawn at full brightness.
+pub const BRIGHT: i32 = 0x8000;
+
+/// What all things of a kind have in common.
+pub struct MobjInfo {
+    /// Number of the kind in maps, -1 if maps cannot contain it.
+    pub doomednum: i32,
+    pub spawnstate: Option<StateId>,
+    pub spawnhealth: i32,
+    pub seestate: Option<StateId>,
+    pub seesound: Option<Sfx>,
+    pub reactiontime: i32,
+    pub attacksound: Option<Sfx>,
+    pub painstate: Option<StateId>,
+    /// Out of 256.
+    pub painchance: i32,
+    pub painsound: Option<Sfx>,
+    pub meleestate: Option<StateId>,
+    pub missilestate: Option<StateId>,
+    pub deathstate: Option<StateId>,
+    pub xdeathstate: Option<StateId>,
+    pub deathsound: Option<Sfx>,
+    /// Map units per step of a monster, or the [`Fixed`] speed of a missile as its raw value.
+    pub speed: i32,
+    pub radius: Fixed,
+    pub height: Fixed,
+    pub mass: i32,
+    pub damage: i32,
+    pub activesound: Option<Sfx>,
+    pub flags: MobjFlags,
+    pub raisestate: Option<StateId>,
+}
+/// The values that most kinds share.
+const COMMON: MobjInfo = MobjInfo {
+    doomednum: -1,
+    spawnstate: None,
+    spawnhealth: 1000,
+    seestate: None,
+    seesound: None,
+    reactiontime: 8,
+    attacksound: None,
+    painstate: None,
+    painchance: 0,
+    painsound: None,
+    meleestate: None,
+    missilestate: None,
+    deathstate: None,
+    xdeathstate: None,
+    deathsound: None,
+    speed: 0,
+    radius: Fixed::from_int(20),
+    height: Fixed::from_int(16),
+    mass: 100,
+    damage: 0,
+    activesound: None,
+    flags: MobjFlags::empty(),
+    raisestate: None,
+};
+
+/// `Name: sprite, frame, tics, action => next;` defines [`StateId`] and its table together.
+macro_rules! states {
+    ($($id:ident: $sprite:ident, $frame:expr, $tics:expr, $action:ident => $next:expr;)*) => {
+        #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+        pub enum StateId {
+            $($id),*
         }
-    }
+        impl StateId {
+            const ALL: &[StateId] = &[$(StateId::$id),*];
+            /// The state `n` places after this one in the table.
+            pub fn plus(self, n: usize) -> StateId {
+                Self::ALL[self as usize + n]
+            }
+            pub fn info(self) -> &'static State {
+                &STATES[self as usize]
+            }
+            /// How long the state lasts; demons are twice as fast with fast monsters.
+            pub fn tics(self, fast_monsters: bool) -> i32 {
+                let tics = self.info().tics;
+                let demon = (StateId::SargRun1..=StateId::SargPain2).contains(&self);
+                if demon && fast_monsters { tics >> 1 } else { tics }
+            }
+        }
+        static STATES: [State; StateId::ALL.len()] = {
+            use StateId::*;
+            [$(State {
+                sprite: SpriteNum::$sprite,
+                frame: $frame,
+                tics: $tics,
+                action: Action::$action,
+                next: $next,
+            }),*]
+        };
+    };
+}
+/// `Name { fields that are not common }` defines [`MobjKind`] and its table together.
+macro_rules! kinds {
+    ($($(#[$default:meta])? $id:ident { $($field:ident: $value:expr,)* })*) => {
+        #[derive(Copy, Clone, PartialEq, Eq, Hash, Debug, Default, Serialize, Deserialize)]
+        pub enum MobjKind {
+            $($(#[$default])? $id),*
+        }
+        impl MobjKind {
+            /// All kinds in table order.
+            const ALL: &[MobjKind] = &[$(MobjKind::$id),*];
+            pub fn info(self) -> &'static MobjInfo {
+                &KINDS[self as usize]
+            }
+            /// The kind with this number in maps.
+            pub fn from_doomednum(doomednum: i32) -> Option<MobjKind> {
+                Self::ALL.iter().copied().find(|kind| kind.info().doomednum == doomednum)
+            }
+            /// Speed of a missile; some are faster with fast monsters.
+            pub fn missile_speed(self, fast_monsters: bool) -> Fixed {
+                match self {
+                    MobjKind::Bruisershot | MobjKind::Headshot | MobjKind::Troopshot
+                        if fast_monsters =>
+                    {
+                        Fixed::from_int(20)
+                    }
+                    _ => Fixed(self.info().speed),
+                }
+            }
+        }
+        static KINDS: [MobjInfo; MobjKind::ALL.len()] = [
+            $(MobjInfo { $($field: $value,)* ..COMMON }),*
+        ];
+    };
+}
+macro_rules! flags {
+    ($first:ident $(| $flag:ident)*) => {
+        MobjFlags::$first$(.union(MobjFlags::$flag))*
+    };
 }
 
-crate::arr_ref!(StateRef, State, InfoState, states, crate::types::StateId);
-crate::arr_ref!(InfoRef, MobjInfo, InfoState, mobjinfo, usize);
-impl InfoRef {
-    pub fn get(self, s: &InfoState) -> &MobjInfo {
-        &s.mobjinfo[MobjKind::ALL[self.index()]]
-    }
+/// The pictures of things. The names of their lumps start with the variant's name in capitals.
+macro_rules! sprites {
+    ($first:ident $($id:ident)*) => {
+        #[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+        pub enum SpriteNum {
+            #[default]
+            $first,
+            $($id),*
+        }
+        impl SpriteNum {
+            pub const NAMES: &[&str] = &[stringify!($first), $(stringify!($id)),*];
+        }
+    };
 }
-impl StateRef {
-    pub fn get(self, s: &InfoState) -> &State {
-        &s.states[self.index()]
-    }
-}
-
-pub static SPRNAMES: [&str; 139] = [
-    "TROO", "SHTG", "PUNG", "PISG", "PISF", "SHTF", "SHT2", "CHGG", "CHGF", "MISG", "MISF", "SAWG",
-    "PLSG", "PLSF", "BFGG", "BFGF", "BLUD", "PUFF", "BAL1", "BAL2", "PLSS", "PLSE", "MISL", "BFS1",
-    "BFE1", "BFE2", "TFOG", "IFOG", "PLAY", "POSS", "SPOS", "VILE", "FIRE", "FATB", "FBXP", "SKEL",
-    "MANF", "FATT", "CPOS", "SARG", "HEAD", "BAL7", "BOSS", "BOS2", "SKUL", "SPID", "BSPI", "APLS",
-    "APBX", "CYBR", "PAIN", "SSWV", "KEEN", "BBRN", "BOSF", "ARM1", "ARM2", "BAR1", "BEXP", "FCAN",
-    "BON1", "BON2", "BKEY", "RKEY", "YKEY", "BSKU", "RSKU", "YSKU", "STIM", "MEDI", "SOUL", "PINV",
-    "PSTR", "PINS", "MEGA", "SUIT", "PMAP", "PVIS", "CLIP", "AMMO", "ROCK", "BROK", "CELL", "CELP",
-    "SHEL", "SBOX", "BPAK", "BFUG", "MGUN", "CSAW", "LAUN", "PLAS", "SHOT", "SGN2", "COLU", "SMT2",
-    "GOR1", "POL2", "POL5", "POL4", "POL3", "POL1", "POL6", "GOR2", "GOR3", "GOR4", "GOR5", "SMIT",
-    "COL1", "COL2", "COL3", "COL4", "CAND", "CBRA", "COL6", "TRE1", "TRE2", "ELEC", "CEYE", "FSKU",
-    "COL5", "TBLU", "TGRN", "TRED", "SMBT", "SMGT", "SMRT", "HDB1", "HDB2", "HDB3", "HDB4", "HDB5",
-    "HDB6", "POB1", "POB2", "BRS1", "TLMP", "TLP2", "",
-];
-
-/// Per-kind data, indexed by the kind.
-pub struct MobjInfos([MobjInfo; NUMMOBJTYPES]);
-impl core::ops::Index<MobjKind> for MobjInfos {
-    type Output = MobjInfo;
-    fn index(&self, kind: MobjKind) -> &MobjInfo {
-        &self.0[kind as usize]
-    }
-}
-impl core::ops::IndexMut<MobjKind> for MobjInfos {
-    fn index_mut(&mut self, kind: MobjKind) -> &mut MobjInfo {
-        &mut self.0[kind as usize]
-    }
+sprites! {
+    Troo Shtg Pung Pisg Pisf Shtf Sht2 Chgg Chgf Misg Misf Sawg Plsg Plsf Bfgg Bfgf
+    Blud Puff Bal1 Bal2 Plss Plse Misl Bfs1 Bfe1 Bfe2 Tfog Ifog Play Poss Spos Vile
+    Fire Fatb Fbxp Skel Manf Fatt Cpos Sarg Head Bal7 Boss Bos2 Skul Spid Bspi Apls
+    Apbx Cybr Pain Sswv Keen Bbrn Bosf Arm1 Arm2 Bar1 Bexp Fcan Bon1 Bon2 Bkey Rkey
+    Ykey Bsku Rsku Ysku Stim Medi Soul Pinv Pstr Pins Mega Suit Pmap Pvis Clip Ammo
+    Rock Brok Cell Celp Shel Sbox Bpak Bfug Mgun Csaw Laun Plas Shot Sgn2 Colu Smt2
+    Gor1 Pol2 Pol5 Pol4 Pol3 Pol1 Pol6 Gor2 Gor3 Gor4 Gor5 Smit Col1 Col2 Col3 Col4
+    Cand Cbra Col6 Tre1 Tre2 Elec Ceye Fsku Col5 Tblu Tgrn Tred Smbt Smgt Smrt Hdb1
+    Hdb2 Hdb3 Hdb4 Hdb5 Hdb6 Pob1 Pob2 Brs1 Tlmp Tlp2
 }
 
-pub const SPR_TLP2: SpriteId = 137;
-pub const SPR_TLMP: SpriteId = 136;
-pub const SPR_BRS1: SpriteId = 135;
-pub const SPR_POB2: SpriteId = 134;
-pub const SPR_POB1: SpriteId = 133;
-pub const SPR_HDB6: SpriteId = 132;
-pub const SPR_HDB5: SpriteId = 131;
-pub const SPR_HDB4: SpriteId = 130;
-pub const SPR_HDB3: SpriteId = 129;
-pub const SPR_HDB2: SpriteId = 128;
-pub const SPR_HDB1: SpriteId = 127;
-pub const SPR_SMRT: SpriteId = 126;
-pub const SPR_SMGT: SpriteId = 125;
-pub const SPR_SMBT: SpriteId = 124;
-pub const SPR_TRED: SpriteId = 123;
-pub const SPR_TGRN: SpriteId = 122;
-pub const SPR_TBLU: SpriteId = 121;
-pub const SPR_COL5: SpriteId = 120;
-pub const SPR_FSKU: SpriteId = 119;
-pub const SPR_CEYE: SpriteId = 118;
-pub const SPR_ELEC: SpriteId = 117;
-pub const SPR_TRE2: SpriteId = 116;
-pub const SPR_TRE1: SpriteId = 115;
-pub const SPR_COL6: SpriteId = 114;
-pub const SPR_CBRA: SpriteId = 113;
-pub const SPR_CAND: SpriteId = 112;
-pub const SPR_COL4: SpriteId = 111;
-pub const SPR_COL3: SpriteId = 110;
-pub const SPR_COL2: SpriteId = 109;
-pub const SPR_COL1: SpriteId = 108;
-pub const SPR_SMIT: SpriteId = 107;
-pub const SPR_GOR5: SpriteId = 106;
-pub const SPR_GOR4: SpriteId = 105;
-pub const SPR_GOR3: SpriteId = 104;
-pub const SPR_GOR2: SpriteId = 103;
-pub const SPR_POL6: SpriteId = 102;
-pub const SPR_POL1: SpriteId = 101;
-pub const SPR_POL3: SpriteId = 100;
-pub const SPR_POL4: SpriteId = 99;
-pub const SPR_POL5: SpriteId = 98;
-pub const SPR_POL2: SpriteId = 97;
-pub const SPR_GOR1: SpriteId = 96;
-pub const SPR_SMT2: SpriteId = 95;
-pub const SPR_COLU: SpriteId = 94;
-pub const SPR_SGN2: SpriteId = 93;
-pub const SPR_SHOT: SpriteId = 92;
-pub const SPR_PLAS: SpriteId = 91;
-pub const SPR_LAUN: SpriteId = 90;
-pub const SPR_CSAW: SpriteId = 89;
-pub const SPR_MGUN: SpriteId = 88;
-pub const SPR_BFUG: SpriteId = 87;
-pub const SPR_BPAK: SpriteId = 86;
-pub const SPR_SBOX: SpriteId = 85;
-pub const SPR_SHEL: SpriteId = 84;
-pub const SPR_CELP: SpriteId = 83;
-pub const SPR_CELL: SpriteId = 82;
-pub const SPR_BROK: SpriteId = 81;
-pub const SPR_ROCK: SpriteId = 80;
-pub const SPR_AMMO: SpriteId = 79;
-pub const SPR_CLIP: SpriteId = 78;
-pub const SPR_PVIS: SpriteId = 77;
-pub const SPR_PMAP: SpriteId = 76;
-pub const SPR_SUIT: SpriteId = 75;
-pub const SPR_MEGA: SpriteId = 74;
-pub const SPR_PINS: SpriteId = 73;
-pub const SPR_PSTR: SpriteId = 72;
-pub const SPR_PINV: SpriteId = 71;
-pub const SPR_SOUL: SpriteId = 70;
-pub const SPR_MEDI: SpriteId = 69;
-pub const SPR_STIM: SpriteId = 68;
-pub const SPR_YSKU: SpriteId = 67;
-pub const SPR_RSKU: SpriteId = 66;
-pub const SPR_BSKU: SpriteId = 65;
-pub const SPR_YKEY: SpriteId = 64;
-pub const SPR_RKEY: SpriteId = 63;
-pub const SPR_BKEY: SpriteId = 62;
-pub const SPR_BON2: SpriteId = 61;
-pub const SPR_BON1: SpriteId = 60;
-pub const SPR_FCAN: SpriteId = 59;
-pub const SPR_BEXP: SpriteId = 58;
-pub const SPR_BAR1: SpriteId = 57;
-pub const SPR_ARM2: SpriteId = 56;
-pub const SPR_ARM1: SpriteId = 55;
-pub const SPR_BOSF: SpriteId = 54;
-pub const SPR_BBRN: SpriteId = 53;
-pub const SPR_KEEN: SpriteId = 52;
-pub const SPR_SSWV: SpriteId = 51;
-pub const SPR_PAIN: SpriteId = 50;
-pub const SPR_CYBR: SpriteId = 49;
-pub const SPR_APBX: SpriteId = 48;
-pub const SPR_APLS: SpriteId = 47;
-pub const SPR_BSPI: SpriteId = 46;
-pub const SPR_SPID: SpriteId = 45;
-pub const SPR_SKUL: SpriteId = 44;
-pub const SPR_BOS2: SpriteId = 43;
-pub const SPR_BOSS: SpriteId = 42;
-pub const SPR_BAL7: SpriteId = 41;
-pub const SPR_HEAD: SpriteId = 40;
-pub const SPR_SARG: SpriteId = 39;
-pub const SPR_CPOS: SpriteId = 38;
-pub const SPR_FATT: SpriteId = 37;
-pub const SPR_MANF: SpriteId = 36;
-pub const SPR_SKEL: SpriteId = 35;
-pub const SPR_FBXP: SpriteId = 34;
-pub const SPR_FATB: SpriteId = 33;
-pub const SPR_FIRE: SpriteId = 32;
-pub const SPR_VILE: SpriteId = 31;
-pub const SPR_SPOS: SpriteId = 30;
-pub const SPR_POSS: SpriteId = 29;
-pub const SPR_PLAY: SpriteId = 28;
-pub const SPR_IFOG: SpriteId = 27;
-pub const SPR_TFOG: SpriteId = 26;
-pub const SPR_BFE2: SpriteId = 25;
-pub const SPR_BFE1: SpriteId = 24;
-pub const SPR_BFS1: SpriteId = 23;
-pub const SPR_MISL: SpriteId = 22;
-pub const SPR_PLSE: SpriteId = 21;
-pub const SPR_PLSS: SpriteId = 20;
-pub const SPR_BAL2: SpriteId = 19;
-pub const SPR_BAL1: SpriteId = 18;
-pub const SPR_PUFF: SpriteId = 17;
-pub const SPR_BLUD: SpriteId = 16;
-pub const SPR_BFGF: SpriteId = 15;
-pub const SPR_BFGG: SpriteId = 14;
-pub const SPR_PLSF: SpriteId = 13;
-pub const SPR_PLSG: SpriteId = 12;
-pub const SPR_SAWG: SpriteId = 11;
-pub const SPR_MISF: SpriteId = 10;
-pub const SPR_MISG: SpriteId = 9;
-pub const SPR_CHGF: SpriteId = 8;
-pub const SPR_CHGG: SpriteId = 7;
-pub const SPR_SHT2: SpriteId = 6;
-pub const SPR_SHTF: SpriteId = 5;
-pub const SPR_PISF: SpriteId = 4;
-pub const SPR_PISG: SpriteId = 3;
-pub const SPR_PUNG: SpriteId = 2;
-pub const SPR_SHTG: SpriteId = 1;
-pub const S_TECH2LAMP4: StateId = 966;
-pub const S_TECH2LAMP3: StateId = 965;
-pub const S_TECH2LAMP2: StateId = 964;
-pub const S_TECH2LAMP: StateId = 963;
-pub const S_TECHLAMP4: StateId = 962;
-pub const S_TECHLAMP3: StateId = 961;
-pub const S_TECHLAMP2: StateId = 960;
-pub const S_TECHLAMP: StateId = 959;
-pub const S_BRAINSTEM: StateId = 958;
-pub const S_SMALLPOOL: StateId = 957;
-pub const S_COLONGIBS: StateId = 956;
-pub const S_HANGTNOBRAIN: StateId = 955;
-pub const S_HANGTLOOKUP: StateId = 954;
-pub const S_HANGTSKULL: StateId = 953;
-pub const S_HANGTLOOKDN: StateId = 952;
-pub const S_HANGBNOBRAIN: StateId = 951;
-pub const S_HANGNOGUTS: StateId = 950;
-pub const S_RTORCHSHRT4: StateId = 949;
-pub const S_RTORCHSHRT3: StateId = 948;
-pub const S_RTORCHSHRT2: StateId = 947;
-pub const S_RTORCHSHRT: StateId = 946;
-pub const S_GTORCHSHRT4: StateId = 945;
-pub const S_GTORCHSHRT3: StateId = 944;
-pub const S_GTORCHSHRT2: StateId = 943;
-pub const S_GTORCHSHRT: StateId = 942;
-pub const S_BTORCHSHRT4: StateId = 941;
-pub const S_BTORCHSHRT3: StateId = 940;
-pub const S_BTORCHSHRT2: StateId = 939;
-pub const S_BTORCHSHRT: StateId = 938;
-pub const S_REDTORCH4: StateId = 937;
-pub const S_REDTORCH3: StateId = 936;
-pub const S_REDTORCH2: StateId = 935;
-pub const S_REDTORCH: StateId = 934;
-pub const S_GREENTORCH4: StateId = 933;
-pub const S_GREENTORCH3: StateId = 932;
-pub const S_GREENTORCH2: StateId = 931;
-pub const S_GREENTORCH: StateId = 930;
-pub const S_BLUETORCH4: StateId = 929;
-pub const S_BLUETORCH3: StateId = 928;
-pub const S_BLUETORCH2: StateId = 927;
-pub const S_BLUETORCH: StateId = 926;
-pub const S_HEARTCOL2: StateId = 925;
-pub const S_HEARTCOL: StateId = 924;
-pub const S_FLOATSKULL3: StateId = 923;
-pub const S_FLOATSKULL2: StateId = 922;
-pub const S_FLOATSKULL: StateId = 921;
-pub const S_EVILEYE4: StateId = 920;
-pub const S_EVILEYE3: StateId = 919;
-pub const S_EVILEYE2: StateId = 918;
-pub const S_EVILEYE: StateId = 917;
-pub const S_TECHPILLAR: StateId = 916;
-pub const S_BIGTREE: StateId = 915;
-pub const S_TORCHTREE: StateId = 914;
-pub const S_SKULLCOL: StateId = 913;
-pub const S_CANDELABRA: StateId = 912;
-pub const S_CANDLESTIK: StateId = 911;
-pub const S_SHRTREDCOL: StateId = 910;
-pub const S_TALLREDCOL: StateId = 909;
-pub const S_SHRTGRNCOL: StateId = 908;
-pub const S_TALLGRNCOL: StateId = 907;
-pub const S_STALAGTITE: StateId = 906;
-pub const S_MEAT5: StateId = 905;
-pub const S_MEAT4: StateId = 904;
-pub const S_MEAT3: StateId = 903;
-pub const S_MEAT2: StateId = 902;
-pub const S_LIVESTICK2: StateId = 901;
-pub const S_LIVESTICK: StateId = 900;
-pub const S_DEADSTICK: StateId = 899;
-pub const S_HEADCANDLES2: StateId = 898;
-pub const S_HEADCANDLES: StateId = 897;
-pub const S_HEADONASTICK: StateId = 896;
-pub const S_HEADSONSTICK: StateId = 894;
-pub const S_BLOODYTWITCH4: StateId = 891;
-pub const S_BLOODYTWITCH3: StateId = 890;
-pub const S_BLOODYTWITCH2: StateId = 889;
-pub const S_BLOODYTWITCH: StateId = 888;
-pub const S_COLU: StateId = 886;
-pub const S_SHOT2: StateId = 885;
-pub const S_SHOT: StateId = 884;
-pub const S_PLAS: StateId = 883;
-pub const S_LAUN: StateId = 882;
-pub const S_CSAW: StateId = 881;
-pub const S_MGUN: StateId = 880;
-pub const S_BFUG: StateId = 879;
-pub const S_BPAK: StateId = 878;
-pub const S_SBOX: StateId = 877;
-pub const S_SHEL: StateId = 876;
-pub const S_CELP: StateId = 875;
-pub const S_CELL: StateId = 874;
-pub const S_BROK: StateId = 873;
-pub const S_ROCK: StateId = 872;
-pub const S_AMMO: StateId = 871;
-pub const S_CLIP: StateId = 870;
-pub const S_PVIS2: StateId = 869;
-pub const S_PVIS: StateId = 868;
-pub const S_PMAP6: StateId = 867;
-pub const S_PMAP5: StateId = 866;
-pub const S_PMAP4: StateId = 865;
-pub const S_PMAP3: StateId = 864;
-pub const S_PMAP2: StateId = 863;
-pub const S_PMAP: StateId = 862;
-pub const S_SUIT: StateId = 861;
-pub const S_MEGA4: StateId = 860;
-pub const S_MEGA3: StateId = 859;
-pub const S_MEGA2: StateId = 858;
-pub const S_MEGA: StateId = 857;
-pub const S_PINS4: StateId = 856;
-pub const S_PINS3: StateId = 855;
-pub const S_PINS2: StateId = 854;
-pub const S_PINS: StateId = 853;
-pub const S_PSTR: StateId = 852;
-pub const S_PINV4: StateId = 851;
-pub const S_PINV3: StateId = 850;
-pub const S_PINV2: StateId = 849;
-pub const S_PINV: StateId = 848;
-pub const S_SOUL6: StateId = 847;
-pub const S_SOUL5: StateId = 846;
-pub const S_SOUL4: StateId = 845;
-pub const S_SOUL3: StateId = 844;
-pub const S_SOUL2: StateId = 843;
-pub const S_SOUL: StateId = 842;
-pub const S_MEDI: StateId = 841;
-pub const S_STIM: StateId = 840;
-pub const S_YSKULL2: StateId = 839;
-pub const S_YSKULL: StateId = 838;
-pub const S_RSKULL2: StateId = 837;
-pub const S_RSKULL: StateId = 836;
-pub const S_BSKULL2: StateId = 835;
-pub const S_BSKULL: StateId = 834;
-pub const S_YKEY2: StateId = 833;
-pub const S_YKEY: StateId = 832;
-pub const S_RKEY2: StateId = 831;
-pub const S_RKEY: StateId = 830;
-pub const S_BKEY2: StateId = 829;
-pub const S_BKEY: StateId = 828;
-pub const S_BON2E: StateId = 827;
-pub const S_BON2D: StateId = 826;
-pub const S_BON2C: StateId = 825;
-pub const S_BON2B: StateId = 824;
-pub const S_BON2A: StateId = 823;
-pub const S_BON2: StateId = 822;
-pub const S_BON1E: StateId = 821;
-pub const S_BON1D: StateId = 820;
-pub const S_BON1C: StateId = 819;
-pub const S_BON1B: StateId = 818;
-pub const S_BON1A: StateId = 817;
-pub const S_BON1: StateId = 816;
-pub const S_BBAR3: StateId = 815;
-pub const S_BBAR2: StateId = 814;
-pub const S_BBAR1: StateId = 813;
-pub const S_BEXP5: StateId = 812;
-pub const S_BEXP4: StateId = 811;
-pub const S_BEXP3: StateId = 810;
-pub const S_BEXP2: StateId = 809;
-pub const S_BEXP: StateId = 808;
-pub const S_BAR2: StateId = 807;
-pub const S_BAR1: StateId = 806;
-pub const S_ARM2A: StateId = 805;
-pub const S_ARM2: StateId = 804;
-pub const S_ARM1A: StateId = 803;
-pub const S_ARM1: StateId = 802;
-pub const S_BRAINEXPLODE3: StateId = 801;
-pub const S_BRAINEXPLODE2: StateId = 800;
-pub const S_SPAWNFIRE8: StateId = 798;
-pub const S_SPAWNFIRE7: StateId = 797;
-pub const S_SPAWNFIRE6: StateId = 796;
-pub const S_SPAWNFIRE5: StateId = 795;
-pub const S_SPAWNFIRE4: StateId = 794;
-pub const S_SPAWNFIRE3: StateId = 793;
-pub const S_SPAWNFIRE2: StateId = 792;
-pub const S_SPAWNFIRE1: StateId = 791;
-pub const S_SPAWN4: StateId = 790;
-pub const S_SPAWN3: StateId = 789;
-pub const S_SPAWN2: StateId = 788;
-pub const S_SPAWN1: StateId = 787;
-pub const S_BRAINEYE1: StateId = 786;
-pub const S_BRAINEYESEE: StateId = 785;
-pub const S_BRAINEYE: StateId = 784;
-pub const S_BRAIN_DIE4: StateId = 783;
-pub const S_BRAIN_DIE3: StateId = 782;
-pub const S_BRAIN_DIE2: StateId = 781;
-pub const S_BRAIN_DIE1: StateId = 780;
-pub const S_BRAIN_PAIN: StateId = 779;
-pub const S_BRAIN: StateId = 778;
-pub const S_KEENPAIN2: StateId = 777;
-pub const S_KEENPAIN: StateId = 776;
-pub const S_COMMKEEN12: StateId = 775;
-pub const S_COMMKEEN11: StateId = 774;
-pub const S_COMMKEEN10: StateId = 773;
-pub const S_COMMKEEN9: StateId = 772;
-pub const S_COMMKEEN8: StateId = 771;
-pub const S_COMMKEEN7: StateId = 770;
-pub const S_COMMKEEN6: StateId = 769;
-pub const S_COMMKEEN5: StateId = 768;
-pub const S_COMMKEEN4: StateId = 767;
-pub const S_COMMKEEN3: StateId = 766;
-pub const S_COMMKEEN2: StateId = 765;
-pub const S_COMMKEEN: StateId = 764;
-pub const S_KEENSTND: StateId = 763;
-pub const S_SSWV_RAISE5: StateId = 762;
-pub const S_SSWV_RAISE4: StateId = 761;
-pub const S_SSWV_RAISE3: StateId = 760;
-pub const S_SSWV_RAISE2: StateId = 759;
-pub const S_SSWV_RAISE1: StateId = 758;
-pub const S_SSWV_XDIE9: StateId = 757;
-pub const S_SSWV_XDIE8: StateId = 756;
-pub const S_SSWV_XDIE7: StateId = 755;
-pub const S_SSWV_XDIE6: StateId = 754;
-pub const S_SSWV_XDIE5: StateId = 753;
-pub const S_SSWV_XDIE4: StateId = 752;
-pub const S_SSWV_XDIE3: StateId = 751;
-pub const S_SSWV_XDIE2: StateId = 750;
-pub const S_SSWV_XDIE1: StateId = 749;
-pub const S_SSWV_DIE5: StateId = 748;
-pub const S_SSWV_DIE4: StateId = 747;
-pub const S_SSWV_DIE3: StateId = 746;
-pub const S_SSWV_DIE2: StateId = 745;
-pub const S_SSWV_DIE1: StateId = 744;
-pub const S_SSWV_PAIN2: StateId = 743;
-pub const S_SSWV_PAIN: StateId = 742;
-pub const S_SSWV_ATK6: StateId = 741;
-pub const S_SSWV_ATK5: StateId = 740;
-pub const S_SSWV_ATK4: StateId = 739;
-pub const S_SSWV_ATK3: StateId = 738;
-pub const S_SSWV_ATK2: StateId = 737;
-pub const S_SSWV_ATK1: StateId = 736;
-pub const S_SSWV_RUN8: StateId = 735;
-pub const S_SSWV_RUN7: StateId = 734;
-pub const S_SSWV_RUN6: StateId = 733;
-pub const S_SSWV_RUN5: StateId = 732;
-pub const S_SSWV_RUN4: StateId = 731;
-pub const S_SSWV_RUN3: StateId = 730;
-pub const S_SSWV_RUN2: StateId = 729;
-pub const S_SSWV_RUN1: StateId = 728;
-pub const S_SSWV_STND2: StateId = 727;
-pub const S_SSWV_STND: StateId = 726;
-pub const S_PAIN_RAISE6: StateId = 725;
-pub const S_PAIN_RAISE5: StateId = 724;
-pub const S_PAIN_RAISE4: StateId = 723;
-pub const S_PAIN_RAISE3: StateId = 722;
-pub const S_PAIN_RAISE2: StateId = 721;
-pub const S_PAIN_RAISE1: StateId = 720;
-pub const S_PAIN_DIE6: StateId = 719;
-pub const S_PAIN_DIE5: StateId = 718;
-pub const S_PAIN_DIE4: StateId = 717;
-pub const S_PAIN_DIE3: StateId = 716;
-pub const S_PAIN_DIE2: StateId = 715;
-pub const S_PAIN_DIE1: StateId = 714;
-pub const S_PAIN_PAIN2: StateId = 713;
-pub const S_PAIN_PAIN: StateId = 712;
-pub const S_PAIN_ATK4: StateId = 711;
-pub const S_PAIN_ATK3: StateId = 710;
-pub const S_PAIN_ATK2: StateId = 709;
-pub const S_PAIN_ATK1: StateId = 708;
-pub const S_PAIN_RUN6: StateId = 707;
-pub const S_PAIN_RUN5: StateId = 706;
-pub const S_PAIN_RUN4: StateId = 705;
-pub const S_PAIN_RUN3: StateId = 704;
-pub const S_PAIN_RUN2: StateId = 703;
-pub const S_PAIN_RUN1: StateId = 702;
-pub const S_PAIN_STND: StateId = 701;
-pub const S_CYBER_DIE10: StateId = 700;
-pub const S_CYBER_DIE9: StateId = 699;
-pub const S_CYBER_DIE8: StateId = 698;
-pub const S_CYBER_DIE7: StateId = 697;
-pub const S_CYBER_DIE6: StateId = 696;
-pub const S_CYBER_DIE5: StateId = 695;
-pub const S_CYBER_DIE4: StateId = 694;
-pub const S_CYBER_DIE3: StateId = 693;
-pub const S_CYBER_DIE2: StateId = 692;
-pub const S_CYBER_DIE1: StateId = 691;
-pub const S_CYBER_PAIN: StateId = 690;
-pub const S_CYBER_ATK6: StateId = 689;
-pub const S_CYBER_ATK5: StateId = 688;
-pub const S_CYBER_ATK4: StateId = 687;
-pub const S_CYBER_ATK3: StateId = 686;
-pub const S_CYBER_ATK2: StateId = 685;
-pub const S_CYBER_ATK1: StateId = 684;
-pub const S_CYBER_RUN8: StateId = 683;
-pub const S_CYBER_RUN7: StateId = 682;
-pub const S_CYBER_RUN6: StateId = 681;
-pub const S_CYBER_RUN5: StateId = 680;
-pub const S_CYBER_RUN4: StateId = 679;
-pub const S_CYBER_RUN3: StateId = 678;
-pub const S_CYBER_RUN2: StateId = 677;
-pub const S_CYBER_RUN1: StateId = 676;
-pub const S_CYBER_STND2: StateId = 675;
-pub const S_CYBER_STND: StateId = 674;
-pub const S_ARACH_PLEX5: StateId = 673;
-pub const S_ARACH_PLEX4: StateId = 672;
-pub const S_ARACH_PLEX3: StateId = 671;
-pub const S_ARACH_PLEX2: StateId = 670;
-pub const S_ARACH_PLEX: StateId = 669;
-pub const S_ARACH_PLAZ2: StateId = 668;
-pub const S_ARACH_PLAZ: StateId = 667;
-pub const S_BSPI_RAISE7: StateId = 666;
-pub const S_BSPI_RAISE6: StateId = 665;
-pub const S_BSPI_RAISE5: StateId = 664;
-pub const S_BSPI_RAISE4: StateId = 663;
-pub const S_BSPI_RAISE3: StateId = 662;
-pub const S_BSPI_RAISE2: StateId = 661;
-pub const S_BSPI_RAISE1: StateId = 660;
-pub const S_BSPI_DIE7: StateId = 659;
-pub const S_BSPI_DIE6: StateId = 658;
-pub const S_BSPI_DIE5: StateId = 657;
-pub const S_BSPI_DIE4: StateId = 656;
-pub const S_BSPI_DIE3: StateId = 655;
-pub const S_BSPI_DIE2: StateId = 654;
-pub const S_BSPI_DIE1: StateId = 653;
-pub const S_BSPI_PAIN2: StateId = 652;
-pub const S_BSPI_PAIN: StateId = 651;
-pub const S_BSPI_ATK4: StateId = 650;
-pub const S_BSPI_ATK3: StateId = 649;
-pub const S_BSPI_ATK2: StateId = 648;
-pub const S_BSPI_ATK1: StateId = 647;
-pub const S_BSPI_RUN12: StateId = 646;
-pub const S_BSPI_RUN11: StateId = 645;
-pub const S_BSPI_RUN10: StateId = 644;
-pub const S_BSPI_RUN9: StateId = 643;
-pub const S_BSPI_RUN8: StateId = 642;
-pub const S_BSPI_RUN7: StateId = 641;
-pub const S_BSPI_RUN6: StateId = 640;
-pub const S_BSPI_RUN5: StateId = 639;
-pub const S_BSPI_RUN4: StateId = 638;
-pub const S_BSPI_RUN3: StateId = 637;
-pub const S_BSPI_RUN2: StateId = 636;
-pub const S_BSPI_RUN1: StateId = 635;
-pub const S_BSPI_SIGHT: StateId = 634;
-pub const S_BSPI_STND2: StateId = 633;
-pub const S_BSPI_STND: StateId = 632;
-pub const S_SPID_DIE11: StateId = 631;
-pub const S_SPID_DIE10: StateId = 630;
-pub const S_SPID_DIE9: StateId = 629;
-pub const S_SPID_DIE8: StateId = 628;
-pub const S_SPID_DIE7: StateId = 627;
-pub const S_SPID_DIE6: StateId = 626;
-pub const S_SPID_DIE5: StateId = 625;
-pub const S_SPID_DIE4: StateId = 624;
-pub const S_SPID_DIE3: StateId = 623;
-pub const S_SPID_DIE2: StateId = 622;
-pub const S_SPID_DIE1: StateId = 621;
-pub const S_SPID_PAIN2: StateId = 620;
-pub const S_SPID_PAIN: StateId = 619;
-pub const S_SPID_ATK4: StateId = 618;
-pub const S_SPID_ATK3: StateId = 617;
-pub const S_SPID_ATK2: StateId = 616;
-pub const S_SPID_ATK1: StateId = 615;
-pub const S_SPID_RUN12: StateId = 614;
-pub const S_SPID_RUN11: StateId = 613;
-pub const S_SPID_RUN10: StateId = 612;
-pub const S_SPID_RUN9: StateId = 611;
-pub const S_SPID_RUN8: StateId = 610;
-pub const S_SPID_RUN7: StateId = 609;
-pub const S_SPID_RUN6: StateId = 608;
-pub const S_SPID_RUN5: StateId = 607;
-pub const S_SPID_RUN4: StateId = 606;
-pub const S_SPID_RUN3: StateId = 605;
-pub const S_SPID_RUN2: StateId = 604;
-pub const S_SPID_RUN1: StateId = 603;
-pub const S_SPID_STND2: StateId = 602;
-pub const S_SPID_STND: StateId = 601;
-pub const S_SKULL_DIE6: StateId = 600;
-pub const S_SKULL_DIE5: StateId = 599;
-pub const S_SKULL_DIE4: StateId = 598;
-pub const S_SKULL_DIE3: StateId = 597;
-pub const S_SKULL_DIE2: StateId = 596;
-pub const S_SKULL_DIE1: StateId = 595;
-pub const S_SKULL_PAIN2: StateId = 594;
-pub const S_SKULL_PAIN: StateId = 593;
-pub const S_SKULL_ATK4: StateId = 592;
-pub const S_SKULL_ATK3: StateId = 591;
-pub const S_SKULL_ATK2: StateId = 590;
-pub const S_SKULL_ATK1: StateId = 589;
-pub const S_SKULL_RUN2: StateId = 588;
-pub const S_SKULL_RUN1: StateId = 587;
-pub const S_SKULL_STND2: StateId = 586;
-pub const S_SKULL_STND: StateId = 585;
-pub const S_BOS2_RAISE7: StateId = 584;
-pub const S_BOS2_RAISE6: StateId = 583;
-pub const S_BOS2_RAISE5: StateId = 582;
-pub const S_BOS2_RAISE4: StateId = 581;
-pub const S_BOS2_RAISE3: StateId = 580;
-pub const S_BOS2_RAISE2: StateId = 579;
-pub const S_BOS2_RAISE1: StateId = 578;
-pub const S_BOS2_DIE7: StateId = 577;
-pub const S_BOS2_DIE6: StateId = 576;
-pub const S_BOS2_DIE5: StateId = 575;
-pub const S_BOS2_DIE4: StateId = 574;
-pub const S_BOS2_DIE3: StateId = 573;
-pub const S_BOS2_DIE2: StateId = 572;
-pub const S_BOS2_DIE1: StateId = 571;
-pub const S_BOS2_PAIN2: StateId = 570;
-pub const S_BOS2_PAIN: StateId = 569;
-pub const S_BOS2_ATK3: StateId = 568;
-pub const S_BOS2_ATK2: StateId = 567;
-pub const S_BOS2_ATK1: StateId = 566;
-pub const S_BOS2_RUN8: StateId = 565;
-pub const S_BOS2_RUN7: StateId = 564;
-pub const S_BOS2_RUN6: StateId = 563;
-pub const S_BOS2_RUN5: StateId = 562;
-pub const S_BOS2_RUN4: StateId = 561;
-pub const S_BOS2_RUN3: StateId = 560;
-pub const S_BOS2_RUN2: StateId = 559;
-pub const S_BOS2_RUN1: StateId = 558;
-pub const S_BOS2_STND2: StateId = 557;
-pub const S_BOS2_STND: StateId = 556;
-pub const S_BOSS_RAISE7: StateId = 555;
-pub const S_BOSS_RAISE6: StateId = 554;
-pub const S_BOSS_RAISE5: StateId = 553;
-pub const S_BOSS_RAISE4: StateId = 552;
-pub const S_BOSS_RAISE3: StateId = 551;
-pub const S_BOSS_RAISE2: StateId = 550;
-pub const S_BOSS_RAISE1: StateId = 549;
-pub const S_BOSS_DIE7: StateId = 548;
-pub const S_BOSS_DIE6: StateId = 547;
-pub const S_BOSS_DIE5: StateId = 546;
-pub const S_BOSS_DIE4: StateId = 545;
-pub const S_BOSS_DIE3: StateId = 544;
-pub const S_BOSS_DIE2: StateId = 543;
-pub const S_BOSS_DIE1: StateId = 542;
-pub const S_BOSS_PAIN2: StateId = 541;
-pub const S_BOSS_PAIN: StateId = 540;
-pub const S_BOSS_ATK3: StateId = 539;
-pub const S_BOSS_ATK2: StateId = 538;
-pub const S_BOSS_ATK1: StateId = 537;
-pub const S_BOSS_RUN8: StateId = 536;
-pub const S_BOSS_RUN7: StateId = 535;
-pub const S_BOSS_RUN6: StateId = 534;
-pub const S_BOSS_RUN5: StateId = 533;
-pub const S_BOSS_RUN4: StateId = 532;
-pub const S_BOSS_RUN3: StateId = 531;
-pub const S_BOSS_RUN2: StateId = 530;
-pub const S_BOSS_RUN1: StateId = 529;
-pub const S_BOSS_STND2: StateId = 528;
-pub const S_BOSS_STND: StateId = 527;
-pub const S_BRBALLX3: StateId = 526;
-pub const S_BRBALLX2: StateId = 525;
-pub const S_BRBALLX1: StateId = 524;
-pub const S_BRBALL2: StateId = 523;
-pub const S_BRBALL1: StateId = 522;
-pub const S_HEAD_RAISE6: StateId = 521;
-pub const S_HEAD_RAISE5: StateId = 520;
-pub const S_HEAD_RAISE4: StateId = 519;
-pub const S_HEAD_RAISE3: StateId = 518;
-pub const S_HEAD_RAISE2: StateId = 517;
-pub const S_HEAD_RAISE1: StateId = 516;
-pub const S_HEAD_DIE6: StateId = 515;
-pub const S_HEAD_DIE5: StateId = 514;
-pub const S_HEAD_DIE4: StateId = 513;
-pub const S_HEAD_DIE3: StateId = 512;
-pub const S_HEAD_DIE2: StateId = 511;
-pub const S_HEAD_DIE1: StateId = 510;
-pub const S_HEAD_PAIN3: StateId = 509;
-pub const S_HEAD_PAIN2: StateId = 508;
-pub const S_HEAD_PAIN: StateId = 507;
-pub const S_HEAD_ATK3: StateId = 506;
-pub const S_HEAD_ATK2: StateId = 505;
-pub const S_HEAD_ATK1: StateId = 504;
-pub const S_HEAD_RUN1: StateId = 503;
-pub const S_HEAD_STND: StateId = 502;
-pub const S_SARG_RAISE6: StateId = 501;
-pub const S_SARG_RAISE5: StateId = 500;
-pub const S_SARG_RAISE4: StateId = 499;
-pub const S_SARG_RAISE3: StateId = 498;
-pub const S_SARG_RAISE2: StateId = 497;
-pub const S_SARG_RAISE1: StateId = 496;
-pub const S_SARG_DIE6: StateId = 495;
-pub const S_SARG_DIE5: StateId = 494;
-pub const S_SARG_DIE4: StateId = 493;
-pub const S_SARG_DIE3: StateId = 492;
-pub const S_SARG_DIE2: StateId = 491;
-pub const S_SARG_DIE1: StateId = 490;
-pub const S_SARG_PAIN: StateId = 488;
-pub const S_SARG_ATK3: StateId = 487;
-pub const S_SARG_ATK2: StateId = 486;
-pub const S_SARG_ATK1: StateId = 485;
-pub const S_SARG_RUN8: StateId = 484;
-pub const S_SARG_RUN7: StateId = 483;
-pub const S_SARG_RUN6: StateId = 482;
-pub const S_SARG_RUN5: StateId = 481;
-pub const S_SARG_RUN4: StateId = 480;
-pub const S_SARG_RUN3: StateId = 479;
-pub const S_SARG_RUN2: StateId = 478;
-pub const S_SARG_STND2: StateId = 476;
-pub const S_SARG_STND: StateId = 475;
-pub const S_TROO_RAISE5: StateId = 474;
-pub const S_TROO_RAISE4: StateId = 473;
-pub const S_TROO_RAISE3: StateId = 472;
-pub const S_TROO_RAISE2: StateId = 471;
-pub const S_TROO_RAISE1: StateId = 470;
-pub const S_TROO_XDIE8: StateId = 469;
-pub const S_TROO_XDIE7: StateId = 468;
-pub const S_TROO_XDIE6: StateId = 467;
-pub const S_TROO_XDIE5: StateId = 466;
-pub const S_TROO_XDIE4: StateId = 465;
-pub const S_TROO_XDIE3: StateId = 464;
-pub const S_TROO_XDIE2: StateId = 463;
-pub const S_TROO_XDIE1: StateId = 462;
-pub const S_TROO_DIE5: StateId = 461;
-pub const S_TROO_DIE4: StateId = 460;
-pub const S_TROO_DIE3: StateId = 459;
-pub const S_TROO_DIE2: StateId = 458;
-pub const S_TROO_DIE1: StateId = 457;
-pub const S_TROO_PAIN2: StateId = 456;
-pub const S_TROO_PAIN: StateId = 455;
-pub const S_TROO_ATK3: StateId = 454;
-pub const S_TROO_ATK2: StateId = 453;
-pub const S_TROO_ATK1: StateId = 452;
-pub const S_TROO_RUN8: StateId = 451;
-pub const S_TROO_RUN7: StateId = 450;
-pub const S_TROO_RUN6: StateId = 449;
-pub const S_TROO_RUN5: StateId = 448;
-pub const S_TROO_RUN4: StateId = 447;
-pub const S_TROO_RUN3: StateId = 446;
-pub const S_TROO_RUN2: StateId = 445;
-pub const S_TROO_RUN1: StateId = 444;
-pub const S_TROO_STND2: StateId = 443;
-pub const S_TROO_STND: StateId = 442;
-pub const S_CPOS_RAISE7: StateId = 441;
-pub const S_CPOS_RAISE6: StateId = 440;
-pub const S_CPOS_RAISE5: StateId = 439;
-pub const S_CPOS_RAISE4: StateId = 438;
-pub const S_CPOS_RAISE3: StateId = 437;
-pub const S_CPOS_RAISE2: StateId = 436;
-pub const S_CPOS_RAISE1: StateId = 435;
-pub const S_CPOS_XDIE6: StateId = 434;
-pub const S_CPOS_XDIE5: StateId = 433;
-pub const S_CPOS_XDIE4: StateId = 432;
-pub const S_CPOS_XDIE3: StateId = 431;
-pub const S_CPOS_XDIE2: StateId = 430;
-pub const S_CPOS_XDIE1: StateId = 429;
-pub const S_CPOS_DIE7: StateId = 428;
-pub const S_CPOS_DIE6: StateId = 427;
-pub const S_CPOS_DIE5: StateId = 426;
-pub const S_CPOS_DIE4: StateId = 425;
-pub const S_CPOS_DIE3: StateId = 424;
-pub const S_CPOS_DIE2: StateId = 423;
-pub const S_CPOS_DIE1: StateId = 422;
-pub const S_CPOS_PAIN2: StateId = 421;
-pub const S_CPOS_PAIN: StateId = 420;
-pub const S_CPOS_ATK4: StateId = 419;
-pub const S_CPOS_ATK3: StateId = 418;
-pub const S_CPOS_ATK2: StateId = 417;
-pub const S_CPOS_ATK1: StateId = 416;
-pub const S_CPOS_RUN8: StateId = 415;
-pub const S_CPOS_RUN7: StateId = 414;
-pub const S_CPOS_RUN6: StateId = 413;
-pub const S_CPOS_RUN5: StateId = 412;
-pub const S_CPOS_RUN4: StateId = 411;
-pub const S_CPOS_RUN3: StateId = 410;
-pub const S_CPOS_RUN2: StateId = 409;
-pub const S_CPOS_RUN1: StateId = 408;
-pub const S_CPOS_STND2: StateId = 407;
-pub const S_CPOS_STND: StateId = 406;
-pub const S_FATT_RAISE8: StateId = 405;
-pub const S_FATT_RAISE7: StateId = 404;
-pub const S_FATT_RAISE6: StateId = 403;
-pub const S_FATT_RAISE5: StateId = 402;
-pub const S_FATT_RAISE4: StateId = 401;
-pub const S_FATT_RAISE3: StateId = 400;
-pub const S_FATT_RAISE2: StateId = 399;
-pub const S_FATT_RAISE1: StateId = 398;
-pub const S_FATT_DIE10: StateId = 397;
-pub const S_FATT_DIE9: StateId = 396;
-pub const S_FATT_DIE8: StateId = 395;
-pub const S_FATT_DIE7: StateId = 394;
-pub const S_FATT_DIE6: StateId = 393;
-pub const S_FATT_DIE5: StateId = 392;
-pub const S_FATT_DIE4: StateId = 391;
-pub const S_FATT_DIE3: StateId = 390;
-pub const S_FATT_DIE2: StateId = 389;
-pub const S_FATT_DIE1: StateId = 388;
-pub const S_FATT_PAIN2: StateId = 387;
-pub const S_FATT_PAIN: StateId = 386;
-pub const S_FATT_ATK10: StateId = 385;
-pub const S_FATT_ATK9: StateId = 384;
-pub const S_FATT_ATK8: StateId = 383;
-pub const S_FATT_ATK7: StateId = 382;
-pub const S_FATT_ATK6: StateId = 381;
-pub const S_FATT_ATK5: StateId = 380;
-pub const S_FATT_ATK4: StateId = 379;
-pub const S_FATT_ATK3: StateId = 378;
-pub const S_FATT_ATK2: StateId = 377;
-pub const S_FATT_ATK1: StateId = 376;
-pub const S_FATT_RUN12: StateId = 375;
-pub const S_FATT_RUN11: StateId = 374;
-pub const S_FATT_RUN10: StateId = 373;
-pub const S_FATT_RUN9: StateId = 372;
-pub const S_FATT_RUN8: StateId = 371;
-pub const S_FATT_RUN7: StateId = 370;
-pub const S_FATT_RUN6: StateId = 369;
-pub const S_FATT_RUN5: StateId = 368;
-pub const S_FATT_RUN4: StateId = 367;
-pub const S_FATT_RUN3: StateId = 366;
-pub const S_FATT_RUN2: StateId = 365;
-pub const S_FATT_RUN1: StateId = 364;
-pub const S_FATT_STND2: StateId = 363;
-pub const S_FATT_STND: StateId = 362;
-pub const S_FATSHOTX3: StateId = 361;
-pub const S_FATSHOTX2: StateId = 360;
-pub const S_FATSHOTX1: StateId = 359;
-pub const S_FATSHOT2: StateId = 358;
-pub const S_FATSHOT1: StateId = 357;
-pub const S_SKEL_RAISE6: StateId = 356;
-pub const S_SKEL_RAISE5: StateId = 355;
-pub const S_SKEL_RAISE4: StateId = 354;
-pub const S_SKEL_RAISE3: StateId = 353;
-pub const S_SKEL_RAISE2: StateId = 352;
-pub const S_SKEL_RAISE1: StateId = 351;
-pub const S_SKEL_DIE6: StateId = 350;
-pub const S_SKEL_DIE5: StateId = 349;
-pub const S_SKEL_DIE4: StateId = 348;
-pub const S_SKEL_DIE3: StateId = 347;
-pub const S_SKEL_DIE2: StateId = 346;
-pub const S_SKEL_DIE1: StateId = 345;
-pub const S_SKEL_PAIN2: StateId = 344;
-pub const S_SKEL_PAIN: StateId = 343;
-pub const S_SKEL_MISS4: StateId = 342;
-pub const S_SKEL_MISS3: StateId = 341;
-pub const S_SKEL_MISS2: StateId = 340;
-pub const S_SKEL_MISS1: StateId = 339;
-pub const S_SKEL_FIST4: StateId = 338;
-pub const S_SKEL_FIST3: StateId = 337;
-pub const S_SKEL_FIST2: StateId = 336;
-pub const S_SKEL_FIST1: StateId = 335;
-pub const S_SKEL_RUN12: StateId = 334;
-pub const S_SKEL_RUN11: StateId = 333;
-pub const S_SKEL_RUN10: StateId = 332;
-pub const S_SKEL_RUN9: StateId = 331;
-pub const S_SKEL_RUN8: StateId = 330;
-pub const S_SKEL_RUN7: StateId = 329;
-pub const S_SKEL_RUN6: StateId = 328;
-pub const S_SKEL_RUN5: StateId = 327;
-pub const S_SKEL_RUN4: StateId = 326;
-pub const S_SKEL_RUN3: StateId = 325;
-pub const S_SKEL_RUN2: StateId = 324;
-pub const S_SKEL_RUN1: StateId = 323;
-pub const S_SKEL_STND2: StateId = 322;
-pub const S_SKEL_STND: StateId = 321;
-pub const S_TRACEEXP3: StateId = 320;
-pub const S_TRACEEXP2: StateId = 319;
-pub const S_TRACEEXP1: StateId = 318;
-pub const S_TRACER2: StateId = 317;
-pub const S_TRACER: StateId = 316;
-pub const S_SMOKE5: StateId = 315;
-pub const S_SMOKE4: StateId = 314;
-pub const S_SMOKE3: StateId = 313;
-pub const S_SMOKE2: StateId = 312;
-pub const S_SMOKE1: StateId = 311;
-pub const S_FIRE30: StateId = 310;
-pub const S_FIRE29: StateId = 309;
-pub const S_FIRE28: StateId = 308;
-pub const S_FIRE27: StateId = 307;
-pub const S_FIRE26: StateId = 306;
-pub const S_FIRE25: StateId = 305;
-pub const S_FIRE24: StateId = 304;
-pub const S_FIRE23: StateId = 303;
-pub const S_FIRE22: StateId = 302;
-pub const S_FIRE21: StateId = 301;
-pub const S_FIRE20: StateId = 300;
-pub const S_FIRE19: StateId = 299;
-pub const S_FIRE18: StateId = 298;
-pub const S_FIRE17: StateId = 297;
-pub const S_FIRE16: StateId = 296;
-pub const S_FIRE15: StateId = 295;
-pub const S_FIRE14: StateId = 294;
-pub const S_FIRE13: StateId = 293;
-pub const S_FIRE12: StateId = 292;
-pub const S_FIRE11: StateId = 291;
-pub const S_FIRE10: StateId = 290;
-pub const S_FIRE9: StateId = 289;
-pub const S_FIRE8: StateId = 288;
-pub const S_FIRE7: StateId = 287;
-pub const S_FIRE6: StateId = 286;
-pub const S_FIRE5: StateId = 285;
-pub const S_FIRE4: StateId = 284;
-pub const S_FIRE3: StateId = 283;
-pub const S_FIRE2: StateId = 282;
-pub const S_FIRE1: StateId = 281;
-pub const S_VILE_DIE10: StateId = 280;
-pub const S_VILE_DIE9: StateId = 279;
-pub const S_VILE_DIE8: StateId = 278;
-pub const S_VILE_DIE7: StateId = 277;
-pub const S_VILE_DIE6: StateId = 276;
-pub const S_VILE_DIE5: StateId = 275;
-pub const S_VILE_DIE4: StateId = 274;
-pub const S_VILE_DIE3: StateId = 273;
-pub const S_VILE_DIE2: StateId = 272;
-pub const S_VILE_DIE1: StateId = 271;
-pub const S_VILE_PAIN2: StateId = 270;
-pub const S_VILE_PAIN: StateId = 269;
-pub const S_VILE_HEAL3: StateId = 268;
-pub const S_VILE_HEAL2: StateId = 267;
-pub const S_VILE_ATK11: StateId = 265;
-pub const S_VILE_ATK10: StateId = 264;
-pub const S_VILE_ATK9: StateId = 263;
-pub const S_VILE_ATK8: StateId = 262;
-pub const S_VILE_ATK7: StateId = 261;
-pub const S_VILE_ATK6: StateId = 260;
-pub const S_VILE_ATK5: StateId = 259;
-pub const S_VILE_ATK4: StateId = 258;
-pub const S_VILE_ATK3: StateId = 257;
-pub const S_VILE_ATK2: StateId = 256;
-pub const S_VILE_ATK1: StateId = 255;
-pub const S_VILE_RUN12: StateId = 254;
-pub const S_VILE_RUN11: StateId = 253;
-pub const S_VILE_RUN10: StateId = 252;
-pub const S_VILE_RUN9: StateId = 251;
-pub const S_VILE_RUN8: StateId = 250;
-pub const S_VILE_RUN7: StateId = 249;
-pub const S_VILE_RUN6: StateId = 248;
-pub const S_VILE_RUN5: StateId = 247;
-pub const S_VILE_RUN4: StateId = 246;
-pub const S_VILE_RUN3: StateId = 245;
-pub const S_VILE_RUN2: StateId = 244;
-pub const S_VILE_RUN1: StateId = 243;
-pub const S_VILE_STND2: StateId = 242;
-pub const S_VILE_STND: StateId = 241;
-pub const S_SPOS_RAISE5: StateId = 240;
-pub const S_SPOS_RAISE4: StateId = 239;
-pub const S_SPOS_RAISE3: StateId = 238;
-pub const S_SPOS_RAISE2: StateId = 237;
-pub const S_SPOS_RAISE1: StateId = 236;
-pub const S_SPOS_XDIE9: StateId = 235;
-pub const S_SPOS_XDIE8: StateId = 234;
-pub const S_SPOS_XDIE7: StateId = 233;
-pub const S_SPOS_XDIE6: StateId = 232;
-pub const S_SPOS_XDIE5: StateId = 231;
-pub const S_SPOS_XDIE4: StateId = 230;
-pub const S_SPOS_XDIE3: StateId = 229;
-pub const S_SPOS_XDIE2: StateId = 228;
-pub const S_SPOS_XDIE1: StateId = 227;
-pub const S_SPOS_DIE5: StateId = 226;
-pub const S_SPOS_DIE4: StateId = 225;
-pub const S_SPOS_DIE3: StateId = 224;
-pub const S_SPOS_DIE2: StateId = 223;
-pub const S_SPOS_DIE1: StateId = 222;
-pub const S_SPOS_PAIN2: StateId = 221;
-pub const S_SPOS_PAIN: StateId = 220;
-pub const S_SPOS_ATK3: StateId = 219;
-pub const S_SPOS_ATK2: StateId = 218;
-pub const S_SPOS_ATK1: StateId = 217;
-pub const S_SPOS_RUN8: StateId = 216;
-pub const S_SPOS_RUN7: StateId = 215;
-pub const S_SPOS_RUN6: StateId = 214;
-pub const S_SPOS_RUN5: StateId = 213;
-pub const S_SPOS_RUN4: StateId = 212;
-pub const S_SPOS_RUN3: StateId = 211;
-pub const S_SPOS_RUN2: StateId = 210;
-pub const S_SPOS_RUN1: StateId = 209;
-pub const S_SPOS_STND2: StateId = 208;
-pub const S_SPOS_STND: StateId = 207;
-pub const S_POSS_RAISE4: StateId = 206;
-pub const S_POSS_RAISE3: StateId = 205;
-pub const S_POSS_RAISE2: StateId = 204;
-pub const S_POSS_RAISE1: StateId = 203;
-pub const S_POSS_XDIE9: StateId = 202;
-pub const S_POSS_XDIE8: StateId = 201;
-pub const S_POSS_XDIE7: StateId = 200;
-pub const S_POSS_XDIE6: StateId = 199;
-pub const S_POSS_XDIE5: StateId = 198;
-pub const S_POSS_XDIE4: StateId = 197;
-pub const S_POSS_XDIE3: StateId = 196;
-pub const S_POSS_XDIE2: StateId = 195;
-pub const S_POSS_XDIE1: StateId = 194;
-pub const S_POSS_DIE5: StateId = 193;
-pub const S_POSS_DIE4: StateId = 192;
-pub const S_POSS_DIE3: StateId = 191;
-pub const S_POSS_DIE2: StateId = 190;
-pub const S_POSS_DIE1: StateId = 189;
-pub const S_POSS_PAIN2: StateId = 188;
-pub const S_POSS_PAIN: StateId = 187;
-pub const S_POSS_ATK3: StateId = 186;
-pub const S_POSS_ATK2: StateId = 185;
-pub const S_POSS_ATK1: StateId = 184;
-pub const S_POSS_RUN8: StateId = 183;
-pub const S_POSS_RUN7: StateId = 182;
-pub const S_POSS_RUN6: StateId = 181;
-pub const S_POSS_RUN5: StateId = 180;
-pub const S_POSS_RUN4: StateId = 179;
-pub const S_POSS_RUN3: StateId = 178;
-pub const S_POSS_RUN2: StateId = 177;
-pub const S_POSS_RUN1: StateId = 176;
-pub const S_POSS_STND2: StateId = 175;
-pub const S_POSS_STND: StateId = 174;
-pub const S_PLAY_XDIE9: StateId = 173;
-pub const S_PLAY_XDIE8: StateId = 172;
-pub const S_PLAY_XDIE7: StateId = 171;
-pub const S_PLAY_XDIE6: StateId = 170;
-pub const S_PLAY_XDIE5: StateId = 169;
-pub const S_PLAY_XDIE4: StateId = 168;
-pub const S_PLAY_XDIE3: StateId = 167;
-pub const S_PLAY_XDIE2: StateId = 166;
-pub const S_PLAY_XDIE1: StateId = 165;
-pub const S_PLAY_DIE7: StateId = 164;
-pub const S_PLAY_DIE6: StateId = 163;
-pub const S_PLAY_DIE5: StateId = 162;
-pub const S_PLAY_DIE4: StateId = 161;
-pub const S_PLAY_DIE3: StateId = 160;
-pub const S_PLAY_DIE2: StateId = 159;
-pub const S_PLAY_DIE1: StateId = 158;
-pub const S_PLAY_PAIN2: StateId = 157;
-pub const S_PLAY_PAIN: StateId = 156;
-pub const S_PLAY_RUN4: StateId = 153;
-pub const S_PLAY_RUN3: StateId = 152;
-pub const S_PLAY_RUN2: StateId = 151;
-pub const S_IFOG5: StateId = 148;
-pub const S_IFOG4: StateId = 147;
-pub const S_IFOG3: StateId = 146;
-pub const S_IFOG2: StateId = 145;
-pub const S_IFOG02: StateId = 144;
-pub const S_IFOG01: StateId = 143;
-pub const S_IFOG: StateId = 142;
-pub const S_TFOG10: StateId = 141;
-pub const S_TFOG9: StateId = 140;
-pub const S_TFOG8: StateId = 139;
-pub const S_TFOG7: StateId = 138;
-pub const S_TFOG6: StateId = 137;
-pub const S_TFOG5: StateId = 136;
-pub const S_TFOG4: StateId = 135;
-pub const S_TFOG3: StateId = 134;
-pub const S_TFOG2: StateId = 133;
-pub const S_TFOG02: StateId = 132;
-pub const S_TFOG01: StateId = 131;
-pub const S_TFOG: StateId = 130;
-pub const S_EXPLODE3: StateId = 129;
-pub const S_EXPLODE2: StateId = 128;
-pub const S_EXPLODE1: StateId = 127;
-pub const S_BFGEXP4: StateId = 126;
-pub const S_BFGEXP3: StateId = 125;
-pub const S_BFGEXP2: StateId = 124;
-pub const S_BFGEXP: StateId = 123;
-pub const S_BFGLAND6: StateId = 122;
-pub const S_BFGLAND5: StateId = 121;
-pub const S_BFGLAND4: StateId = 120;
-pub const S_BFGLAND3: StateId = 119;
-pub const S_BFGLAND2: StateId = 118;
-pub const S_BFGLAND: StateId = 117;
-pub const S_BFGSHOT2: StateId = 116;
-pub const S_BFGSHOT: StateId = 115;
-pub const S_ROCKET: StateId = 114;
-pub const S_PLASEXP5: StateId = 113;
-pub const S_PLASEXP4: StateId = 112;
-pub const S_PLASEXP3: StateId = 111;
-pub const S_PLASEXP2: StateId = 110;
-pub const S_PLASEXP: StateId = 109;
-pub const S_PLASBALL2: StateId = 108;
-pub const S_PLASBALL: StateId = 107;
-pub const S_RBALLX3: StateId = 106;
-pub const S_RBALLX2: StateId = 105;
-pub const S_RBALLX1: StateId = 104;
-pub const S_RBALL2: StateId = 103;
-pub const S_RBALL1: StateId = 102;
-pub const S_TBALLX3: StateId = 101;
-pub const S_TBALLX2: StateId = 100;
-pub const S_TBALLX1: StateId = 99;
-pub const S_TBALL2: StateId = 98;
-pub const S_TBALL1: StateId = 97;
-pub const S_PUFF4: StateId = 96;
-pub const S_PUFF2: StateId = 94;
-pub const S_PUFF1: StateId = 93;
-pub const S_BLOOD1: StateId = 90;
-pub const S_BFGFLASH2: StateId = 89;
-pub const S_BFG4: StateId = 87;
-pub const S_BFG3: StateId = 86;
-pub const S_BFG2: StateId = 85;
-pub const S_PLASMA2: StateId = 78;
-pub const S_SAW3: StateId = 73;
-pub const S_SAW2: StateId = 72;
-pub const S_SAWB: StateId = 68;
-pub const S_MISSILEFLASH4: StateId = 66;
-pub const S_MISSILEFLASH3: StateId = 65;
-pub const S_MISSILEFLASH2: StateId = 64;
-pub const S_MISSILE3: StateId = 62;
-pub const S_MISSILE2: StateId = 61;
-pub const S_CHAIN3: StateId = 54;
-pub const S_CHAIN2: StateId = 53;
-pub const S_DSGUNFLASH2: StateId = 48;
-pub const S_DSNR2: StateId = 46;
-pub const S_DSGUN10: StateId = 44;
-pub const S_DSGUN9: StateId = 43;
-pub const S_DSGUN8: StateId = 42;
-pub const S_DSGUN7: StateId = 41;
-pub const S_DSGUN6: StateId = 40;
-pub const S_DSGUN5: StateId = 39;
-pub const S_DSGUN4: StateId = 38;
-pub const S_DSGUN3: StateId = 37;
-pub const S_DSGUN2: StateId = 36;
-pub const S_SGUNFLASH2: StateId = 31;
-pub const S_SGUN9: StateId = 29;
-pub const S_SGUN8: StateId = 28;
-pub const S_SGUN7: StateId = 27;
-pub const S_SGUN6: StateId = 26;
-pub const S_SGUN5: StateId = 25;
-pub const S_SGUN4: StateId = 24;
-pub const S_SGUN3: StateId = 23;
-pub const S_SGUN2: StateId = 22;
-pub const S_PISTOL4: StateId = 16;
-pub const S_PISTOL3: StateId = 15;
-pub const S_PISTOL2: StateId = 14;
-pub const S_PUNCH5: StateId = 9;
-pub const S_PUNCH4: StateId = 8;
-pub const S_PUNCH3: StateId = 7;
-pub const S_PUNCH2: StateId = 6;
-pub const S_LIGHTDONE: StateId = 1;
-pub const SFX_SKESIT: SfxId = 106;
-pub const SFX_SKEACT: SfxId = 105;
-pub const SFX_KEENDT: SfxId = 104;
-pub const SFX_KEENPN: SfxId = 103;
-pub const SFX_SSDTH: SfxId = 102;
-pub const SFX_SSSIT: SfxId = 101;
-pub const SFX_MANDTH: SfxId = 100;
-pub const SFX_DMACT: SfxId = 77;
-pub const SFX_BGACT: SfxId = 76;
-pub const SFX_POSACT: SfxId = 75;
-pub const SFX_SKEDTH: SfxId = 74;
-pub const SFX_PEDTH: SfxId = 73;
-pub const SFX_VILDTH: SfxId = 71;
-pub const SFX_BSPDTH: SfxId = 70;
-pub const SFX_SPIDTH: SfxId = 69;
-pub const SFX_CYBDTH: SfxId = 68;
-pub const SFX_BRSDTH: SfxId = 67;
-pub const SFX_CACDTH: SfxId = 65;
-pub const SFX_SGTDTH: SfxId = 64;
-pub const SFX_PESIT: SfxId = 50;
-pub const SFX_MANSIT: SfxId = 49;
-pub const SFX_VILSIT: SfxId = 48;
-pub const SFX_KNTSIT: SfxId = 47;
-pub const SFX_BSPSIT: SfxId = 46;
-pub const SFX_SPISIT: SfxId = 45;
-pub const SFX_CYBSIT: SfxId = 44;
-pub const SFX_BRSSIT: SfxId = 43;
-pub const SFX_CACSIT: SfxId = 42;
-pub const SFX_SGTSIT: SfxId = 41;
-pub const SFX_PEPAIN: SfxId = 30;
-pub const SFX_MNPAIN: SfxId = 29;
-pub const SFX_VIPAIN: SfxId = 28;
-pub const SFX_PLPAIN: SfxId = 25;
-pub const SFX_FIRXPL: SfxId = 17;
-pub const SFX_RXPLOD: SfxId = 15;
-pub const SFX_NONE: SfxId = 0;
+states! {
+    Lightdone: Shtg, 4, 0, Light0 => None;
+    Punch: Pung, 0, 1, WeaponReady => Some(Punch);
+    Punchdown: Pung, 0, 1, Lower => Some(Punchdown);
+    Punchup: Pung, 0, 1, Raise => Some(Punchup);
+    Punch1: Pung, 1, 4, None => Some(Punch2);
+    Punch2: Pung, 2, 4, Punch => Some(Punch3);
+    Punch3: Pung, 3, 5, None => Some(Punch4);
+    Punch4: Pung, 2, 4, None => Some(Punch5);
+    Punch5: Pung, 1, 5, ReFire => Some(Punch);
+    Pistol: Pisg, 0, 1, WeaponReady => Some(Pistol);
+    Pistoldown: Pisg, 0, 1, Lower => Some(Pistoldown);
+    Pistolup: Pisg, 0, 1, Raise => Some(Pistolup);
+    Pistol1: Pisg, 0, 4, None => Some(Pistol2);
+    Pistol2: Pisg, 1, 6, FirePistol => Some(Pistol3);
+    Pistol3: Pisg, 2, 4, None => Some(Pistol4);
+    Pistol4: Pisg, 1, 5, ReFire => Some(Pistol);
+    Pistolflash: Pisf, BRIGHT, 7, Light1 => Some(Lightdone);
+    Sgun: Shtg, 0, 1, WeaponReady => Some(Sgun);
+    Sgundown: Shtg, 0, 1, Lower => Some(Sgundown);
+    Sgunup: Shtg, 0, 1, Raise => Some(Sgunup);
+    Sgun1: Shtg, 0, 3, None => Some(Sgun2);
+    Sgun2: Shtg, 0, 7, FireShotgun => Some(Sgun3);
+    Sgun3: Shtg, 1, 5, None => Some(Sgun4);
+    Sgun4: Shtg, 2, 5, None => Some(Sgun5);
+    Sgun5: Shtg, 3, 4, None => Some(Sgun6);
+    Sgun6: Shtg, 2, 5, None => Some(Sgun7);
+    Sgun7: Shtg, 1, 5, None => Some(Sgun8);
+    Sgun8: Shtg, 0, 3, None => Some(Sgun9);
+    Sgun9: Shtg, 0, 7, ReFire => Some(Sgun);
+    Sgunflash1: Shtf, BRIGHT, 4, Light1 => Some(Sgunflash2);
+    Sgunflash2: Shtf, BRIGHT + 1, 3, Light2 => Some(Lightdone);
+    Dsgun: Sht2, 0, 1, WeaponReady => Some(Dsgun);
+    Dsgundown: Sht2, 0, 1, Lower => Some(Dsgundown);
+    Dsgunup: Sht2, 0, 1, Raise => Some(Dsgunup);
+    Dsgun1: Sht2, 0, 3, None => Some(Dsgun2);
+    Dsgun2: Sht2, 0, 7, FireShotgun2 => Some(Dsgun3);
+    Dsgun3: Sht2, 1, 7, None => Some(Dsgun4);
+    Dsgun4: Sht2, 2, 7, CheckReload => Some(Dsgun5);
+    Dsgun5: Sht2, 3, 7, OpenShotgun2 => Some(Dsgun6);
+    Dsgun6: Sht2, 4, 7, None => Some(Dsgun7);
+    Dsgun7: Sht2, 5, 7, LoadShotgun2 => Some(Dsgun8);
+    Dsgun8: Sht2, 6, 6, None => Some(Dsgun9);
+    Dsgun9: Sht2, 7, 6, CloseShotgun2 => Some(Dsgun10);
+    Dsgun10: Sht2, 0, 5, ReFire => Some(Dsgun);
+    Dsnr1: Sht2, 1, 7, None => Some(Dsnr2);
+    Dsnr2: Sht2, 0, 3, None => Some(Dsgundown);
+    Dsgunflash1: Sht2, BRIGHT + 8, 5, Light1 => Some(Dsgunflash2);
+    Dsgunflash2: Sht2, BRIGHT + 9, 4, Light2 => Some(Lightdone);
+    Chain: Chgg, 0, 1, WeaponReady => Some(Chain);
+    Chaindown: Chgg, 0, 1, Lower => Some(Chaindown);
+    Chainup: Chgg, 0, 1, Raise => Some(Chainup);
+    Chain1: Chgg, 0, 4, FireCGun => Some(Chain2);
+    Chain2: Chgg, 1, 4, FireCGun => Some(Chain3);
+    Chain3: Chgg, 1, 0, ReFire => Some(Chain);
+    Chainflash1: Chgf, BRIGHT, 5, Light1 => Some(Lightdone);
+    Chainflash2: Chgf, BRIGHT + 1, 5, Light2 => Some(Lightdone);
+    Missile: Misg, 0, 1, WeaponReady => Some(Missile);
+    Missiledown: Misg, 0, 1, Lower => Some(Missiledown);
+    Missileup: Misg, 0, 1, Raise => Some(Missileup);
+    Missile1: Misg, 1, 8, GunFlash => Some(Missile2);
+    Missile2: Misg, 1, 12, FireMissile => Some(Missile3);
+    Missile3: Misg, 1, 0, ReFire => Some(Missile);
+    Missileflash1: Misf, BRIGHT, 3, Light1 => Some(Missileflash2);
+    Missileflash2: Misf, BRIGHT + 1, 4, None => Some(Missileflash3);
+    Missileflash3: Misf, BRIGHT + 2, 4, Light2 => Some(Missileflash4);
+    Missileflash4: Misf, BRIGHT + 3, 4, Light2 => Some(Lightdone);
+    Saw: Sawg, 2, 4, WeaponReady => Some(Sawb);
+    Sawb: Sawg, 3, 4, WeaponReady => Some(Saw);
+    Sawdown: Sawg, 2, 1, Lower => Some(Sawdown);
+    Sawup: Sawg, 2, 1, Raise => Some(Sawup);
+    Saw1: Sawg, 0, 4, Saw => Some(Saw2);
+    Saw2: Sawg, 1, 4, Saw => Some(Saw3);
+    Saw3: Sawg, 1, 0, ReFire => Some(Saw);
+    Plasma: Plsg, 0, 1, WeaponReady => Some(Plasma);
+    Plasmadown: Plsg, 0, 1, Lower => Some(Plasmadown);
+    Plasmaup: Plsg, 0, 1, Raise => Some(Plasmaup);
+    Plasma1: Plsg, 0, 3, FirePlasma => Some(Plasma2);
+    Plasma2: Plsg, 1, 20, ReFire => Some(Plasma);
+    Plasmaflash1: Plsf, BRIGHT, 4, Light1 => Some(Lightdone);
+    Plasmaflash2: Plsf, BRIGHT + 1, 4, Light1 => Some(Lightdone);
+    Bfg: Bfgg, 0, 1, WeaponReady => Some(Bfg);
+    Bfgdown: Bfgg, 0, 1, Lower => Some(Bfgdown);
+    Bfgup: Bfgg, 0, 1, Raise => Some(Bfgup);
+    Bfg1: Bfgg, 0, 20, BFGsound => Some(Bfg2);
+    Bfg2: Bfgg, 1, 10, GunFlash => Some(Bfg3);
+    Bfg3: Bfgg, 1, 10, FireBFG => Some(Bfg4);
+    Bfg4: Bfgg, 1, 20, ReFire => Some(Bfg);
+    Bfgflash1: Bfgf, BRIGHT, 11, Light1 => Some(Bfgflash2);
+    Bfgflash2: Bfgf, BRIGHT + 1, 6, Light2 => Some(Lightdone);
+    Blood1: Blud, 2, 8, None => Some(Blood2);
+    Blood2: Blud, 1, 8, None => Some(Blood3);
+    Blood3: Blud, 0, 8, None => None;
+    Puff1: Puff, BRIGHT, 4, None => Some(Puff2);
+    Puff2: Puff, 1, 4, None => Some(Puff3);
+    Puff3: Puff, 2, 4, None => Some(Puff4);
+    Puff4: Puff, 3, 4, None => None;
+    Tball1: Bal1, BRIGHT, 4, None => Some(Tball2);
+    Tball2: Bal1, BRIGHT + 1, 4, None => Some(Tball1);
+    Tballx1: Bal1, BRIGHT + 2, 6, None => Some(Tballx2);
+    Tballx2: Bal1, BRIGHT + 3, 6, None => Some(Tballx3);
+    Tballx3: Bal1, BRIGHT + 4, 6, None => None;
+    Rball1: Bal2, BRIGHT, 4, None => Some(Rball2);
+    Rball2: Bal2, BRIGHT + 1, 4, None => Some(Rball1);
+    Rballx1: Bal2, BRIGHT + 2, 6, None => Some(Rballx2);
+    Rballx2: Bal2, BRIGHT + 3, 6, None => Some(Rballx3);
+    Rballx3: Bal2, BRIGHT + 4, 6, None => None;
+    Plasball: Plss, BRIGHT, 6, None => Some(Plasball2);
+    Plasball2: Plss, BRIGHT + 1, 6, None => Some(Plasball);
+    Plasexp: Plse, BRIGHT, 4, None => Some(Plasexp2);
+    Plasexp2: Plse, BRIGHT + 1, 4, None => Some(Plasexp3);
+    Plasexp3: Plse, BRIGHT + 2, 4, None => Some(Plasexp4);
+    Plasexp4: Plse, BRIGHT + 3, 4, None => Some(Plasexp5);
+    Plasexp5: Plse, BRIGHT + 4, 4, None => None;
+    Rocket: Misl, BRIGHT, 1, None => Some(Rocket);
+    Bfgshot: Bfs1, BRIGHT, 4, None => Some(Bfgshot2);
+    Bfgshot2: Bfs1, BRIGHT + 1, 4, None => Some(Bfgshot);
+    Bfgland: Bfe1, BRIGHT, 8, None => Some(Bfgland2);
+    Bfgland2: Bfe1, BRIGHT + 1, 8, None => Some(Bfgland3);
+    Bfgland3: Bfe1, BRIGHT + 2, 8, BFGSpray => Some(Bfgland4);
+    Bfgland4: Bfe1, BRIGHT + 3, 8, None => Some(Bfgland5);
+    Bfgland5: Bfe1, BRIGHT + 4, 8, None => Some(Bfgland6);
+    Bfgland6: Bfe1, BRIGHT + 5, 8, None => None;
+    Bfgexp: Bfe2, BRIGHT, 8, None => Some(Bfgexp2);
+    Bfgexp2: Bfe2, BRIGHT + 1, 8, None => Some(Bfgexp3);
+    Bfgexp3: Bfe2, BRIGHT + 2, 8, None => Some(Bfgexp4);
+    Bfgexp4: Bfe2, BRIGHT + 3, 8, None => None;
+    Explode1: Misl, BRIGHT + 1, 8, Explode => Some(Explode2);
+    Explode2: Misl, BRIGHT + 2, 6, None => Some(Explode3);
+    Explode3: Misl, BRIGHT + 3, 4, None => None;
+    Tfog: Tfog, BRIGHT, 6, None => Some(Tfog01);
+    Tfog01: Tfog, BRIGHT + 1, 6, None => Some(Tfog02);
+    Tfog02: Tfog, BRIGHT, 6, None => Some(Tfog2);
+    Tfog2: Tfog, BRIGHT + 1, 6, None => Some(Tfog3);
+    Tfog3: Tfog, BRIGHT + 2, 6, None => Some(Tfog4);
+    Tfog4: Tfog, BRIGHT + 3, 6, None => Some(Tfog5);
+    Tfog5: Tfog, BRIGHT + 4, 6, None => Some(Tfog6);
+    Tfog6: Tfog, BRIGHT + 5, 6, None => Some(Tfog7);
+    Tfog7: Tfog, BRIGHT + 6, 6, None => Some(Tfog8);
+    Tfog8: Tfog, BRIGHT + 7, 6, None => Some(Tfog9);
+    Tfog9: Tfog, BRIGHT + 8, 6, None => Some(Tfog10);
+    Tfog10: Tfog, BRIGHT + 9, 6, None => None;
+    Ifog: Ifog, BRIGHT, 6, None => Some(Ifog01);
+    Ifog01: Ifog, BRIGHT + 1, 6, None => Some(Ifog02);
+    Ifog02: Ifog, BRIGHT, 6, None => Some(Ifog2);
+    Ifog2: Ifog, BRIGHT + 1, 6, None => Some(Ifog3);
+    Ifog3: Ifog, BRIGHT + 2, 6, None => Some(Ifog4);
+    Ifog4: Ifog, BRIGHT + 3, 6, None => Some(Ifog5);
+    Ifog5: Ifog, BRIGHT + 4, 6, None => None;
+    Play: Play, 0, -1, None => None;
+    PlayRun1: Play, 0, 4, None => Some(PlayRun2);
+    PlayRun2: Play, 1, 4, None => Some(PlayRun3);
+    PlayRun3: Play, 2, 4, None => Some(PlayRun4);
+    PlayRun4: Play, 3, 4, None => Some(PlayRun1);
+    PlayAtk1: Play, 4, 12, None => Some(Play);
+    PlayAtk2: Play, BRIGHT + 5, 6, None => Some(PlayAtk1);
+    PlayPain: Play, 6, 4, None => Some(PlayPain2);
+    PlayPain2: Play, 6, 4, Pain => Some(Play);
+    PlayDie1: Play, 7, 10, None => Some(PlayDie2);
+    PlayDie2: Play, 8, 10, PlayerScream => Some(PlayDie3);
+    PlayDie3: Play, 9, 10, Fall => Some(PlayDie4);
+    PlayDie4: Play, 10, 10, None => Some(PlayDie5);
+    PlayDie5: Play, 11, 10, None => Some(PlayDie6);
+    PlayDie6: Play, 12, 10, None => Some(PlayDie7);
+    PlayDie7: Play, 13, -1, None => None;
+    PlayXdie1: Play, 14, 5, None => Some(PlayXdie2);
+    PlayXdie2: Play, 15, 5, XScream => Some(PlayXdie3);
+    PlayXdie3: Play, 16, 5, Fall => Some(PlayXdie4);
+    PlayXdie4: Play, 17, 5, None => Some(PlayXdie5);
+    PlayXdie5: Play, 18, 5, None => Some(PlayXdie6);
+    PlayXdie6: Play, 19, 5, None => Some(PlayXdie7);
+    PlayXdie7: Play, 20, 5, None => Some(PlayXdie8);
+    PlayXdie8: Play, 21, 5, None => Some(PlayXdie9);
+    PlayXdie9: Play, 22, -1, None => None;
+    PossStnd: Poss, 0, 10, Look => Some(PossStnd2);
+    PossStnd2: Poss, 1, 10, Look => Some(PossStnd);
+    PossRun1: Poss, 0, 4, Chase => Some(PossRun2);
+    PossRun2: Poss, 0, 4, Chase => Some(PossRun3);
+    PossRun3: Poss, 1, 4, Chase => Some(PossRun4);
+    PossRun4: Poss, 1, 4, Chase => Some(PossRun5);
+    PossRun5: Poss, 2, 4, Chase => Some(PossRun6);
+    PossRun6: Poss, 2, 4, Chase => Some(PossRun7);
+    PossRun7: Poss, 3, 4, Chase => Some(PossRun8);
+    PossRun8: Poss, 3, 4, Chase => Some(PossRun1);
+    PossAtk1: Poss, 4, 10, FaceTarget => Some(PossAtk2);
+    PossAtk2: Poss, 5, 8, PosAttack => Some(PossAtk3);
+    PossAtk3: Poss, 4, 8, None => Some(PossRun1);
+    PossPain: Poss, 6, 3, None => Some(PossPain2);
+    PossPain2: Poss, 6, 3, Pain => Some(PossRun1);
+    PossDie1: Poss, 7, 5, None => Some(PossDie2);
+    PossDie2: Poss, 8, 5, Scream => Some(PossDie3);
+    PossDie3: Poss, 9, 5, Fall => Some(PossDie4);
+    PossDie4: Poss, 10, 5, None => Some(PossDie5);
+    PossDie5: Poss, 11, -1, None => None;
+    PossXdie1: Poss, 12, 5, None => Some(PossXdie2);
+    PossXdie2: Poss, 13, 5, XScream => Some(PossXdie3);
+    PossXdie3: Poss, 14, 5, Fall => Some(PossXdie4);
+    PossXdie4: Poss, 15, 5, None => Some(PossXdie5);
+    PossXdie5: Poss, 16, 5, None => Some(PossXdie6);
+    PossXdie6: Poss, 17, 5, None => Some(PossXdie7);
+    PossXdie7: Poss, 18, 5, None => Some(PossXdie8);
+    PossXdie8: Poss, 19, 5, None => Some(PossXdie9);
+    PossXdie9: Poss, 20, -1, None => None;
+    PossRaise1: Poss, 10, 5, None => Some(PossRaise2);
+    PossRaise2: Poss, 9, 5, None => Some(PossRaise3);
+    PossRaise3: Poss, 8, 5, None => Some(PossRaise4);
+    PossRaise4: Poss, 7, 5, None => Some(PossRun1);
+    SposStnd: Spos, 0, 10, Look => Some(SposStnd2);
+    SposStnd2: Spos, 1, 10, Look => Some(SposStnd);
+    SposRun1: Spos, 0, 3, Chase => Some(SposRun2);
+    SposRun2: Spos, 0, 3, Chase => Some(SposRun3);
+    SposRun3: Spos, 1, 3, Chase => Some(SposRun4);
+    SposRun4: Spos, 1, 3, Chase => Some(SposRun5);
+    SposRun5: Spos, 2, 3, Chase => Some(SposRun6);
+    SposRun6: Spos, 2, 3, Chase => Some(SposRun7);
+    SposRun7: Spos, 3, 3, Chase => Some(SposRun8);
+    SposRun8: Spos, 3, 3, Chase => Some(SposRun1);
+    SposAtk1: Spos, 4, 10, FaceTarget => Some(SposAtk2);
+    SposAtk2: Spos, BRIGHT + 5, 10, SPosAttack => Some(SposAtk3);
+    SposAtk3: Spos, 4, 10, None => Some(SposRun1);
+    SposPain: Spos, 6, 3, None => Some(SposPain2);
+    SposPain2: Spos, 6, 3, Pain => Some(SposRun1);
+    SposDie1: Spos, 7, 5, None => Some(SposDie2);
+    SposDie2: Spos, 8, 5, Scream => Some(SposDie3);
+    SposDie3: Spos, 9, 5, Fall => Some(SposDie4);
+    SposDie4: Spos, 10, 5, None => Some(SposDie5);
+    SposDie5: Spos, 11, -1, None => None;
+    SposXdie1: Spos, 12, 5, None => Some(SposXdie2);
+    SposXdie2: Spos, 13, 5, XScream => Some(SposXdie3);
+    SposXdie3: Spos, 14, 5, Fall => Some(SposXdie4);
+    SposXdie4: Spos, 15, 5, None => Some(SposXdie5);
+    SposXdie5: Spos, 16, 5, None => Some(SposXdie6);
+    SposXdie6: Spos, 17, 5, None => Some(SposXdie7);
+    SposXdie7: Spos, 18, 5, None => Some(SposXdie8);
+    SposXdie8: Spos, 19, 5, None => Some(SposXdie9);
+    SposXdie9: Spos, 20, -1, None => None;
+    SposRaise1: Spos, 11, 5, None => Some(SposRaise2);
+    SposRaise2: Spos, 10, 5, None => Some(SposRaise3);
+    SposRaise3: Spos, 9, 5, None => Some(SposRaise4);
+    SposRaise4: Spos, 8, 5, None => Some(SposRaise5);
+    SposRaise5: Spos, 7, 5, None => Some(SposRun1);
+    VileStnd: Vile, 0, 10, Look => Some(VileStnd2);
+    VileStnd2: Vile, 1, 10, Look => Some(VileStnd);
+    VileRun1: Vile, 0, 2, VileChase => Some(VileRun2);
+    VileRun2: Vile, 0, 2, VileChase => Some(VileRun3);
+    VileRun3: Vile, 1, 2, VileChase => Some(VileRun4);
+    VileRun4: Vile, 1, 2, VileChase => Some(VileRun5);
+    VileRun5: Vile, 2, 2, VileChase => Some(VileRun6);
+    VileRun6: Vile, 2, 2, VileChase => Some(VileRun7);
+    VileRun7: Vile, 3, 2, VileChase => Some(VileRun8);
+    VileRun8: Vile, 3, 2, VileChase => Some(VileRun9);
+    VileRun9: Vile, 4, 2, VileChase => Some(VileRun10);
+    VileRun10: Vile, 4, 2, VileChase => Some(VileRun11);
+    VileRun11: Vile, 5, 2, VileChase => Some(VileRun12);
+    VileRun12: Vile, 5, 2, VileChase => Some(VileRun1);
+    VileAtk1: Vile, BRIGHT + 6, 0, VileStart => Some(VileAtk2);
+    VileAtk2: Vile, BRIGHT + 6, 10, FaceTarget => Some(VileAtk3);
+    VileAtk3: Vile, BRIGHT + 7, 8, VileTarget => Some(VileAtk4);
+    VileAtk4: Vile, BRIGHT + 8, 8, FaceTarget => Some(VileAtk5);
+    VileAtk5: Vile, BRIGHT + 9, 8, FaceTarget => Some(VileAtk6);
+    VileAtk6: Vile, BRIGHT + 10, 8, FaceTarget => Some(VileAtk7);
+    VileAtk7: Vile, BRIGHT + 11, 8, FaceTarget => Some(VileAtk8);
+    VileAtk8: Vile, BRIGHT + 12, 8, FaceTarget => Some(VileAtk9);
+    VileAtk9: Vile, BRIGHT + 13, 8, FaceTarget => Some(VileAtk10);
+    VileAtk10: Vile, BRIGHT + 14, 8, VileAttack => Some(VileAtk11);
+    VileAtk11: Vile, BRIGHT + 15, 20, None => Some(VileRun1);
+    VileHeal1: Vile, BRIGHT + 26, 10, None => Some(VileHeal2);
+    VileHeal2: Vile, BRIGHT + 27, 10, None => Some(VileHeal3);
+    VileHeal3: Vile, BRIGHT + 28, 10, None => Some(VileRun1);
+    VilePain: Vile, 16, 5, None => Some(VilePain2);
+    VilePain2: Vile, 16, 5, Pain => Some(VileRun1);
+    VileDie1: Vile, 16, 7, None => Some(VileDie2);
+    VileDie2: Vile, 17, 7, Scream => Some(VileDie3);
+    VileDie3: Vile, 18, 7, Fall => Some(VileDie4);
+    VileDie4: Vile, 19, 7, None => Some(VileDie5);
+    VileDie5: Vile, 20, 7, None => Some(VileDie6);
+    VileDie6: Vile, 21, 7, None => Some(VileDie7);
+    VileDie7: Vile, 22, 7, None => Some(VileDie8);
+    VileDie8: Vile, 23, 5, None => Some(VileDie9);
+    VileDie9: Vile, 24, 5, None => Some(VileDie10);
+    VileDie10: Vile, 25, -1, None => None;
+    Fire1: Fire, BRIGHT, 2, StartFire => Some(Fire2);
+    Fire2: Fire, BRIGHT + 1, 2, Fire => Some(Fire3);
+    Fire3: Fire, BRIGHT, 2, Fire => Some(Fire4);
+    Fire4: Fire, BRIGHT + 1, 2, Fire => Some(Fire5);
+    Fire5: Fire, BRIGHT + 2, 2, FireCrackle => Some(Fire6);
+    Fire6: Fire, BRIGHT + 1, 2, Fire => Some(Fire7);
+    Fire7: Fire, BRIGHT + 2, 2, Fire => Some(Fire8);
+    Fire8: Fire, BRIGHT + 1, 2, Fire => Some(Fire9);
+    Fire9: Fire, BRIGHT + 2, 2, Fire => Some(Fire10);
+    Fire10: Fire, BRIGHT + 3, 2, Fire => Some(Fire11);
+    Fire11: Fire, BRIGHT + 2, 2, Fire => Some(Fire12);
+    Fire12: Fire, BRIGHT + 3, 2, Fire => Some(Fire13);
+    Fire13: Fire, BRIGHT + 2, 2, Fire => Some(Fire14);
+    Fire14: Fire, BRIGHT + 3, 2, Fire => Some(Fire15);
+    Fire15: Fire, BRIGHT + 4, 2, Fire => Some(Fire16);
+    Fire16: Fire, BRIGHT + 3, 2, Fire => Some(Fire17);
+    Fire17: Fire, BRIGHT + 4, 2, Fire => Some(Fire18);
+    Fire18: Fire, BRIGHT + 3, 2, Fire => Some(Fire19);
+    Fire19: Fire, BRIGHT + 4, 2, FireCrackle => Some(Fire20);
+    Fire20: Fire, BRIGHT + 5, 2, Fire => Some(Fire21);
+    Fire21: Fire, BRIGHT + 4, 2, Fire => Some(Fire22);
+    Fire22: Fire, BRIGHT + 5, 2, Fire => Some(Fire23);
+    Fire23: Fire, BRIGHT + 4, 2, Fire => Some(Fire24);
+    Fire24: Fire, BRIGHT + 5, 2, Fire => Some(Fire25);
+    Fire25: Fire, BRIGHT + 6, 2, Fire => Some(Fire26);
+    Fire26: Fire, BRIGHT + 7, 2, Fire => Some(Fire27);
+    Fire27: Fire, BRIGHT + 6, 2, Fire => Some(Fire28);
+    Fire28: Fire, BRIGHT + 7, 2, Fire => Some(Fire29);
+    Fire29: Fire, BRIGHT + 6, 2, Fire => Some(Fire30);
+    Fire30: Fire, BRIGHT + 7, 2, Fire => None;
+    Smoke1: Puff, 1, 4, None => Some(Smoke2);
+    Smoke2: Puff, 2, 4, None => Some(Smoke3);
+    Smoke3: Puff, 1, 4, None => Some(Smoke4);
+    Smoke4: Puff, 2, 4, None => Some(Smoke5);
+    Smoke5: Puff, 3, 4, None => None;
+    Tracer: Fatb, BRIGHT, 2, Tracer => Some(Tracer2);
+    Tracer2: Fatb, BRIGHT + 1, 2, Tracer => Some(Tracer);
+    Traceexp1: Fbxp, BRIGHT, 8, None => Some(Traceexp2);
+    Traceexp2: Fbxp, BRIGHT + 1, 6, None => Some(Traceexp3);
+    Traceexp3: Fbxp, BRIGHT + 2, 4, None => None;
+    SkelStnd: Skel, 0, 10, Look => Some(SkelStnd2);
+    SkelStnd2: Skel, 1, 10, Look => Some(SkelStnd);
+    SkelRun1: Skel, 0, 2, Chase => Some(SkelRun2);
+    SkelRun2: Skel, 0, 2, Chase => Some(SkelRun3);
+    SkelRun3: Skel, 1, 2, Chase => Some(SkelRun4);
+    SkelRun4: Skel, 1, 2, Chase => Some(SkelRun5);
+    SkelRun5: Skel, 2, 2, Chase => Some(SkelRun6);
+    SkelRun6: Skel, 2, 2, Chase => Some(SkelRun7);
+    SkelRun7: Skel, 3, 2, Chase => Some(SkelRun8);
+    SkelRun8: Skel, 3, 2, Chase => Some(SkelRun9);
+    SkelRun9: Skel, 4, 2, Chase => Some(SkelRun10);
+    SkelRun10: Skel, 4, 2, Chase => Some(SkelRun11);
+    SkelRun11: Skel, 5, 2, Chase => Some(SkelRun12);
+    SkelRun12: Skel, 5, 2, Chase => Some(SkelRun1);
+    SkelFist1: Skel, 6, 0, FaceTarget => Some(SkelFist2);
+    SkelFist2: Skel, 6, 6, SkelWhoosh => Some(SkelFist3);
+    SkelFist3: Skel, 7, 6, FaceTarget => Some(SkelFist4);
+    SkelFist4: Skel, 8, 6, SkelFist => Some(SkelRun1);
+    SkelMiss1: Skel, BRIGHT + 9, 0, FaceTarget => Some(SkelMiss2);
+    SkelMiss2: Skel, BRIGHT + 9, 10, FaceTarget => Some(SkelMiss3);
+    SkelMiss3: Skel, 10, 10, SkelMissile => Some(SkelMiss4);
+    SkelMiss4: Skel, 10, 10, FaceTarget => Some(SkelRun1);
+    SkelPain: Skel, 11, 5, None => Some(SkelPain2);
+    SkelPain2: Skel, 11, 5, Pain => Some(SkelRun1);
+    SkelDie1: Skel, 11, 7, None => Some(SkelDie2);
+    SkelDie2: Skel, 12, 7, None => Some(SkelDie3);
+    SkelDie3: Skel, 13, 7, Scream => Some(SkelDie4);
+    SkelDie4: Skel, 14, 7, Fall => Some(SkelDie5);
+    SkelDie5: Skel, 15, 7, None => Some(SkelDie6);
+    SkelDie6: Skel, 16, -1, None => None;
+    SkelRaise1: Skel, 16, 5, None => Some(SkelRaise2);
+    SkelRaise2: Skel, 15, 5, None => Some(SkelRaise3);
+    SkelRaise3: Skel, 14, 5, None => Some(SkelRaise4);
+    SkelRaise4: Skel, 13, 5, None => Some(SkelRaise5);
+    SkelRaise5: Skel, 12, 5, None => Some(SkelRaise6);
+    SkelRaise6: Skel, 11, 5, None => Some(SkelRun1);
+    Fatshot1: Manf, BRIGHT, 4, None => Some(Fatshot2);
+    Fatshot2: Manf, BRIGHT + 1, 4, None => Some(Fatshot1);
+    Fatshotx1: Misl, BRIGHT + 1, 8, None => Some(Fatshotx2);
+    Fatshotx2: Misl, BRIGHT + 2, 6, None => Some(Fatshotx3);
+    Fatshotx3: Misl, BRIGHT + 3, 4, None => None;
+    FattStnd: Fatt, 0, 15, Look => Some(FattStnd2);
+    FattStnd2: Fatt, 1, 15, Look => Some(FattStnd);
+    FattRun1: Fatt, 0, 4, Chase => Some(FattRun2);
+    FattRun2: Fatt, 0, 4, Chase => Some(FattRun3);
+    FattRun3: Fatt, 1, 4, Chase => Some(FattRun4);
+    FattRun4: Fatt, 1, 4, Chase => Some(FattRun5);
+    FattRun5: Fatt, 2, 4, Chase => Some(FattRun6);
+    FattRun6: Fatt, 2, 4, Chase => Some(FattRun7);
+    FattRun7: Fatt, 3, 4, Chase => Some(FattRun8);
+    FattRun8: Fatt, 3, 4, Chase => Some(FattRun9);
+    FattRun9: Fatt, 4, 4, Chase => Some(FattRun10);
+    FattRun10: Fatt, 4, 4, Chase => Some(FattRun11);
+    FattRun11: Fatt, 5, 4, Chase => Some(FattRun12);
+    FattRun12: Fatt, 5, 4, Chase => Some(FattRun1);
+    FattAtk1: Fatt, 6, 20, FatRaise => Some(FattAtk2);
+    FattAtk2: Fatt, BRIGHT + 7, 10, FatAttack1 => Some(FattAtk3);
+    FattAtk3: Fatt, 8, 5, FaceTarget => Some(FattAtk4);
+    FattAtk4: Fatt, 6, 5, FaceTarget => Some(FattAtk5);
+    FattAtk5: Fatt, BRIGHT + 7, 10, FatAttack2 => Some(FattAtk6);
+    FattAtk6: Fatt, 8, 5, FaceTarget => Some(FattAtk7);
+    FattAtk7: Fatt, 6, 5, FaceTarget => Some(FattAtk8);
+    FattAtk8: Fatt, BRIGHT + 7, 10, FatAttack3 => Some(FattAtk9);
+    FattAtk9: Fatt, 8, 5, FaceTarget => Some(FattAtk10);
+    FattAtk10: Fatt, 6, 5, FaceTarget => Some(FattRun1);
+    FattPain: Fatt, 9, 3, None => Some(FattPain2);
+    FattPain2: Fatt, 9, 3, Pain => Some(FattRun1);
+    FattDie1: Fatt, 10, 6, None => Some(FattDie2);
+    FattDie2: Fatt, 11, 6, Scream => Some(FattDie3);
+    FattDie3: Fatt, 12, 6, Fall => Some(FattDie4);
+    FattDie4: Fatt, 13, 6, None => Some(FattDie5);
+    FattDie5: Fatt, 14, 6, None => Some(FattDie6);
+    FattDie6: Fatt, 15, 6, None => Some(FattDie7);
+    FattDie7: Fatt, 16, 6, None => Some(FattDie8);
+    FattDie8: Fatt, 17, 6, None => Some(FattDie9);
+    FattDie9: Fatt, 18, 6, None => Some(FattDie10);
+    FattDie10: Fatt, 19, -1, BossDeath => None;
+    FattRaise1: Fatt, 17, 5, None => Some(FattRaise2);
+    FattRaise2: Fatt, 16, 5, None => Some(FattRaise3);
+    FattRaise3: Fatt, 15, 5, None => Some(FattRaise4);
+    FattRaise4: Fatt, 14, 5, None => Some(FattRaise5);
+    FattRaise5: Fatt, 13, 5, None => Some(FattRaise6);
+    FattRaise6: Fatt, 12, 5, None => Some(FattRaise7);
+    FattRaise7: Fatt, 11, 5, None => Some(FattRaise8);
+    FattRaise8: Fatt, 10, 5, None => Some(FattRun1);
+    CposStnd: Cpos, 0, 10, Look => Some(CposStnd2);
+    CposStnd2: Cpos, 1, 10, Look => Some(CposStnd);
+    CposRun1: Cpos, 0, 3, Chase => Some(CposRun2);
+    CposRun2: Cpos, 0, 3, Chase => Some(CposRun3);
+    CposRun3: Cpos, 1, 3, Chase => Some(CposRun4);
+    CposRun4: Cpos, 1, 3, Chase => Some(CposRun5);
+    CposRun5: Cpos, 2, 3, Chase => Some(CposRun6);
+    CposRun6: Cpos, 2, 3, Chase => Some(CposRun7);
+    CposRun7: Cpos, 3, 3, Chase => Some(CposRun8);
+    CposRun8: Cpos, 3, 3, Chase => Some(CposRun1);
+    CposAtk1: Cpos, 4, 10, FaceTarget => Some(CposAtk2);
+    CposAtk2: Cpos, BRIGHT + 5, 4, CPosAttack => Some(CposAtk3);
+    CposAtk3: Cpos, BRIGHT + 4, 4, CPosAttack => Some(CposAtk4);
+    CposAtk4: Cpos, 5, 1, CPosRefire => Some(CposAtk2);
+    CposPain: Cpos, 6, 3, None => Some(CposPain2);
+    CposPain2: Cpos, 6, 3, Pain => Some(CposRun1);
+    CposDie1: Cpos, 7, 5, None => Some(CposDie2);
+    CposDie2: Cpos, 8, 5, Scream => Some(CposDie3);
+    CposDie3: Cpos, 9, 5, Fall => Some(CposDie4);
+    CposDie4: Cpos, 10, 5, None => Some(CposDie5);
+    CposDie5: Cpos, 11, 5, None => Some(CposDie6);
+    CposDie6: Cpos, 12, 5, None => Some(CposDie7);
+    CposDie7: Cpos, 13, -1, None => None;
+    CposXdie1: Cpos, 14, 5, None => Some(CposXdie2);
+    CposXdie2: Cpos, 15, 5, XScream => Some(CposXdie3);
+    CposXdie3: Cpos, 16, 5, Fall => Some(CposXdie4);
+    CposXdie4: Cpos, 17, 5, None => Some(CposXdie5);
+    CposXdie5: Cpos, 18, 5, None => Some(CposXdie6);
+    CposXdie6: Cpos, 19, -1, None => None;
+    CposRaise1: Cpos, 13, 5, None => Some(CposRaise2);
+    CposRaise2: Cpos, 12, 5, None => Some(CposRaise3);
+    CposRaise3: Cpos, 11, 5, None => Some(CposRaise4);
+    CposRaise4: Cpos, 10, 5, None => Some(CposRaise5);
+    CposRaise5: Cpos, 9, 5, None => Some(CposRaise6);
+    CposRaise6: Cpos, 8, 5, None => Some(CposRaise7);
+    CposRaise7: Cpos, 7, 5, None => Some(CposRun1);
+    TrooStnd: Troo, 0, 10, Look => Some(TrooStnd2);
+    TrooStnd2: Troo, 1, 10, Look => Some(TrooStnd);
+    TrooRun1: Troo, 0, 3, Chase => Some(TrooRun2);
+    TrooRun2: Troo, 0, 3, Chase => Some(TrooRun3);
+    TrooRun3: Troo, 1, 3, Chase => Some(TrooRun4);
+    TrooRun4: Troo, 1, 3, Chase => Some(TrooRun5);
+    TrooRun5: Troo, 2, 3, Chase => Some(TrooRun6);
+    TrooRun6: Troo, 2, 3, Chase => Some(TrooRun7);
+    TrooRun7: Troo, 3, 3, Chase => Some(TrooRun8);
+    TrooRun8: Troo, 3, 3, Chase => Some(TrooRun1);
+    TrooAtk1: Troo, 4, 8, FaceTarget => Some(TrooAtk2);
+    TrooAtk2: Troo, 5, 8, FaceTarget => Some(TrooAtk3);
+    TrooAtk3: Troo, 6, 6, TroopAttack => Some(TrooRun1);
+    TrooPain: Troo, 7, 2, None => Some(TrooPain2);
+    TrooPain2: Troo, 7, 2, Pain => Some(TrooRun1);
+    TrooDie1: Troo, 8, 8, None => Some(TrooDie2);
+    TrooDie2: Troo, 9, 8, Scream => Some(TrooDie3);
+    TrooDie3: Troo, 10, 6, None => Some(TrooDie4);
+    TrooDie4: Troo, 11, 6, Fall => Some(TrooDie5);
+    TrooDie5: Troo, 12, -1, None => None;
+    TrooXdie1: Troo, 13, 5, None => Some(TrooXdie2);
+    TrooXdie2: Troo, 14, 5, XScream => Some(TrooXdie3);
+    TrooXdie3: Troo, 15, 5, None => Some(TrooXdie4);
+    TrooXdie4: Troo, 16, 5, Fall => Some(TrooXdie5);
+    TrooXdie5: Troo, 17, 5, None => Some(TrooXdie6);
+    TrooXdie6: Troo, 18, 5, None => Some(TrooXdie7);
+    TrooXdie7: Troo, 19, 5, None => Some(TrooXdie8);
+    TrooXdie8: Troo, 20, -1, None => None;
+    TrooRaise1: Troo, 12, 8, None => Some(TrooRaise2);
+    TrooRaise2: Troo, 11, 8, None => Some(TrooRaise3);
+    TrooRaise3: Troo, 10, 6, None => Some(TrooRaise4);
+    TrooRaise4: Troo, 9, 6, None => Some(TrooRaise5);
+    TrooRaise5: Troo, 8, 6, None => Some(TrooRun1);
+    SargStnd: Sarg, 0, 10, Look => Some(SargStnd2);
+    SargStnd2: Sarg, 1, 10, Look => Some(SargStnd);
+    SargRun1: Sarg, 0, 2, Chase => Some(SargRun2);
+    SargRun2: Sarg, 0, 2, Chase => Some(SargRun3);
+    SargRun3: Sarg, 1, 2, Chase => Some(SargRun4);
+    SargRun4: Sarg, 1, 2, Chase => Some(SargRun5);
+    SargRun5: Sarg, 2, 2, Chase => Some(SargRun6);
+    SargRun6: Sarg, 2, 2, Chase => Some(SargRun7);
+    SargRun7: Sarg, 3, 2, Chase => Some(SargRun8);
+    SargRun8: Sarg, 3, 2, Chase => Some(SargRun1);
+    SargAtk1: Sarg, 4, 8, FaceTarget => Some(SargAtk2);
+    SargAtk2: Sarg, 5, 8, FaceTarget => Some(SargAtk3);
+    SargAtk3: Sarg, 6, 8, SargAttack => Some(SargRun1);
+    SargPain: Sarg, 7, 2, None => Some(SargPain2);
+    SargPain2: Sarg, 7, 2, Pain => Some(SargRun1);
+    SargDie1: Sarg, 8, 8, None => Some(SargDie2);
+    SargDie2: Sarg, 9, 8, Scream => Some(SargDie3);
+    SargDie3: Sarg, 10, 4, None => Some(SargDie4);
+    SargDie4: Sarg, 11, 4, Fall => Some(SargDie5);
+    SargDie5: Sarg, 12, 4, None => Some(SargDie6);
+    SargDie6: Sarg, 13, -1, None => None;
+    SargRaise1: Sarg, 13, 5, None => Some(SargRaise2);
+    SargRaise2: Sarg, 12, 5, None => Some(SargRaise3);
+    SargRaise3: Sarg, 11, 5, None => Some(SargRaise4);
+    SargRaise4: Sarg, 10, 5, None => Some(SargRaise5);
+    SargRaise5: Sarg, 9, 5, None => Some(SargRaise6);
+    SargRaise6: Sarg, 8, 5, None => Some(SargRun1);
+    HeadStnd: Head, 0, 10, Look => Some(HeadStnd);
+    HeadRun1: Head, 0, 3, Chase => Some(HeadRun1);
+    HeadAtk1: Head, 1, 5, FaceTarget => Some(HeadAtk2);
+    HeadAtk2: Head, 2, 5, FaceTarget => Some(HeadAtk3);
+    HeadAtk3: Head, BRIGHT + 3, 5, HeadAttack => Some(HeadRun1);
+    HeadPain: Head, 4, 3, None => Some(HeadPain2);
+    HeadPain2: Head, 4, 3, Pain => Some(HeadPain3);
+    HeadPain3: Head, 5, 6, None => Some(HeadRun1);
+    HeadDie1: Head, 6, 8, None => Some(HeadDie2);
+    HeadDie2: Head, 7, 8, Scream => Some(HeadDie3);
+    HeadDie3: Head, 8, 8, None => Some(HeadDie4);
+    HeadDie4: Head, 9, 8, None => Some(HeadDie5);
+    HeadDie5: Head, 10, 8, Fall => Some(HeadDie6);
+    HeadDie6: Head, 11, -1, None => None;
+    HeadRaise1: Head, 11, 8, None => Some(HeadRaise2);
+    HeadRaise2: Head, 10, 8, None => Some(HeadRaise3);
+    HeadRaise3: Head, 9, 8, None => Some(HeadRaise4);
+    HeadRaise4: Head, 8, 8, None => Some(HeadRaise5);
+    HeadRaise5: Head, 7, 8, None => Some(HeadRaise6);
+    HeadRaise6: Head, 6, 8, None => Some(HeadRun1);
+    Brball1: Bal7, BRIGHT, 4, None => Some(Brball2);
+    Brball2: Bal7, BRIGHT + 1, 4, None => Some(Brball1);
+    Brballx1: Bal7, BRIGHT + 2, 6, None => Some(Brballx2);
+    Brballx2: Bal7, BRIGHT + 3, 6, None => Some(Brballx3);
+    Brballx3: Bal7, BRIGHT + 4, 6, None => None;
+    BossStnd: Boss, 0, 10, Look => Some(BossStnd2);
+    BossStnd2: Boss, 1, 10, Look => Some(BossStnd);
+    BossRun1: Boss, 0, 3, Chase => Some(BossRun2);
+    BossRun2: Boss, 0, 3, Chase => Some(BossRun3);
+    BossRun3: Boss, 1, 3, Chase => Some(BossRun4);
+    BossRun4: Boss, 1, 3, Chase => Some(BossRun5);
+    BossRun5: Boss, 2, 3, Chase => Some(BossRun6);
+    BossRun6: Boss, 2, 3, Chase => Some(BossRun7);
+    BossRun7: Boss, 3, 3, Chase => Some(BossRun8);
+    BossRun8: Boss, 3, 3, Chase => Some(BossRun1);
+    BossAtk1: Boss, 4, 8, FaceTarget => Some(BossAtk2);
+    BossAtk2: Boss, 5, 8, FaceTarget => Some(BossAtk3);
+    BossAtk3: Boss, 6, 8, BruisAttack => Some(BossRun1);
+    BossPain: Boss, 7, 2, None => Some(BossPain2);
+    BossPain2: Boss, 7, 2, Pain => Some(BossRun1);
+    BossDie1: Boss, 8, 8, None => Some(BossDie2);
+    BossDie2: Boss, 9, 8, Scream => Some(BossDie3);
+    BossDie3: Boss, 10, 8, None => Some(BossDie4);
+    BossDie4: Boss, 11, 8, Fall => Some(BossDie5);
+    BossDie5: Boss, 12, 8, None => Some(BossDie6);
+    BossDie6: Boss, 13, 8, None => Some(BossDie7);
+    BossDie7: Boss, 14, -1, BossDeath => None;
+    BossRaise1: Boss, 14, 8, None => Some(BossRaise2);
+    BossRaise2: Boss, 13, 8, None => Some(BossRaise3);
+    BossRaise3: Boss, 12, 8, None => Some(BossRaise4);
+    BossRaise4: Boss, 11, 8, None => Some(BossRaise5);
+    BossRaise5: Boss, 10, 8, None => Some(BossRaise6);
+    BossRaise6: Boss, 9, 8, None => Some(BossRaise7);
+    BossRaise7: Boss, 8, 8, None => Some(BossRun1);
+    Bos2Stnd: Bos2, 0, 10, Look => Some(Bos2Stnd2);
+    Bos2Stnd2: Bos2, 1, 10, Look => Some(Bos2Stnd);
+    Bos2Run1: Bos2, 0, 3, Chase => Some(Bos2Run2);
+    Bos2Run2: Bos2, 0, 3, Chase => Some(Bos2Run3);
+    Bos2Run3: Bos2, 1, 3, Chase => Some(Bos2Run4);
+    Bos2Run4: Bos2, 1, 3, Chase => Some(Bos2Run5);
+    Bos2Run5: Bos2, 2, 3, Chase => Some(Bos2Run6);
+    Bos2Run6: Bos2, 2, 3, Chase => Some(Bos2Run7);
+    Bos2Run7: Bos2, 3, 3, Chase => Some(Bos2Run8);
+    Bos2Run8: Bos2, 3, 3, Chase => Some(Bos2Run1);
+    Bos2Atk1: Bos2, 4, 8, FaceTarget => Some(Bos2Atk2);
+    Bos2Atk2: Bos2, 5, 8, FaceTarget => Some(Bos2Atk3);
+    Bos2Atk3: Bos2, 6, 8, BruisAttack => Some(Bos2Run1);
+    Bos2Pain: Bos2, 7, 2, None => Some(Bos2Pain2);
+    Bos2Pain2: Bos2, 7, 2, Pain => Some(Bos2Run1);
+    Bos2Die1: Bos2, 8, 8, None => Some(Bos2Die2);
+    Bos2Die2: Bos2, 9, 8, Scream => Some(Bos2Die3);
+    Bos2Die3: Bos2, 10, 8, None => Some(Bos2Die4);
+    Bos2Die4: Bos2, 11, 8, Fall => Some(Bos2Die5);
+    Bos2Die5: Bos2, 12, 8, None => Some(Bos2Die6);
+    Bos2Die6: Bos2, 13, 8, None => Some(Bos2Die7);
+    Bos2Die7: Bos2, 14, -1, None => None;
+    Bos2Raise1: Bos2, 14, 8, None => Some(Bos2Raise2);
+    Bos2Raise2: Bos2, 13, 8, None => Some(Bos2Raise3);
+    Bos2Raise3: Bos2, 12, 8, None => Some(Bos2Raise4);
+    Bos2Raise4: Bos2, 11, 8, None => Some(Bos2Raise5);
+    Bos2Raise5: Bos2, 10, 8, None => Some(Bos2Raise6);
+    Bos2Raise6: Bos2, 9, 8, None => Some(Bos2Raise7);
+    Bos2Raise7: Bos2, 8, 8, None => Some(Bos2Run1);
+    SkullStnd: Skul, BRIGHT, 10, Look => Some(SkullStnd2);
+    SkullStnd2: Skul, BRIGHT + 1, 10, Look => Some(SkullStnd);
+    SkullRun1: Skul, BRIGHT, 6, Chase => Some(SkullRun2);
+    SkullRun2: Skul, BRIGHT + 1, 6, Chase => Some(SkullRun1);
+    SkullAtk1: Skul, BRIGHT + 2, 10, FaceTarget => Some(SkullAtk2);
+    SkullAtk2: Skul, BRIGHT + 3, 4, SkullAttack => Some(SkullAtk3);
+    SkullAtk3: Skul, BRIGHT + 2, 4, None => Some(SkullAtk4);
+    SkullAtk4: Skul, BRIGHT + 3, 4, None => Some(SkullAtk3);
+    SkullPain: Skul, BRIGHT + 4, 3, None => Some(SkullPain2);
+    SkullPain2: Skul, BRIGHT + 4, 3, Pain => Some(SkullRun1);
+    SkullDie1: Skul, BRIGHT + 5, 6, None => Some(SkullDie2);
+    SkullDie2: Skul, BRIGHT + 6, 6, Scream => Some(SkullDie3);
+    SkullDie3: Skul, BRIGHT + 7, 6, None => Some(SkullDie4);
+    SkullDie4: Skul, BRIGHT + 8, 6, Fall => Some(SkullDie5);
+    SkullDie5: Skul, 9, 6, None => Some(SkullDie6);
+    SkullDie6: Skul, 10, 6, None => None;
+    SpidStnd: Spid, 0, 10, Look => Some(SpidStnd2);
+    SpidStnd2: Spid, 1, 10, Look => Some(SpidStnd);
+    SpidRun1: Spid, 0, 3, Metal => Some(SpidRun2);
+    SpidRun2: Spid, 0, 3, Chase => Some(SpidRun3);
+    SpidRun3: Spid, 1, 3, Chase => Some(SpidRun4);
+    SpidRun4: Spid, 1, 3, Chase => Some(SpidRun5);
+    SpidRun5: Spid, 2, 3, Metal => Some(SpidRun6);
+    SpidRun6: Spid, 2, 3, Chase => Some(SpidRun7);
+    SpidRun7: Spid, 3, 3, Chase => Some(SpidRun8);
+    SpidRun8: Spid, 3, 3, Chase => Some(SpidRun9);
+    SpidRun9: Spid, 4, 3, Metal => Some(SpidRun10);
+    SpidRun10: Spid, 4, 3, Chase => Some(SpidRun11);
+    SpidRun11: Spid, 5, 3, Chase => Some(SpidRun12);
+    SpidRun12: Spid, 5, 3, Chase => Some(SpidRun1);
+    SpidAtk1: Spid, BRIGHT, 20, FaceTarget => Some(SpidAtk2);
+    SpidAtk2: Spid, BRIGHT + 6, 4, SPosAttack => Some(SpidAtk3);
+    SpidAtk3: Spid, BRIGHT + 7, 4, SPosAttack => Some(SpidAtk4);
+    SpidAtk4: Spid, BRIGHT + 7, 1, SpidRefire => Some(SpidAtk2);
+    SpidPain: Spid, 8, 3, None => Some(SpidPain2);
+    SpidPain2: Spid, 8, 3, Pain => Some(SpidRun1);
+    SpidDie1: Spid, 9, 20, Scream => Some(SpidDie2);
+    SpidDie2: Spid, 10, 10, Fall => Some(SpidDie3);
+    SpidDie3: Spid, 11, 10, None => Some(SpidDie4);
+    SpidDie4: Spid, 12, 10, None => Some(SpidDie5);
+    SpidDie5: Spid, 13, 10, None => Some(SpidDie6);
+    SpidDie6: Spid, 14, 10, None => Some(SpidDie7);
+    SpidDie7: Spid, 15, 10, None => Some(SpidDie8);
+    SpidDie8: Spid, 16, 10, None => Some(SpidDie9);
+    SpidDie9: Spid, 17, 10, None => Some(SpidDie10);
+    SpidDie10: Spid, 18, 30, None => Some(SpidDie11);
+    SpidDie11: Spid, 18, -1, BossDeath => None;
+    BspiStnd: Bspi, 0, 10, Look => Some(BspiStnd2);
+    BspiStnd2: Bspi, 1, 10, Look => Some(BspiStnd);
+    BspiSight: Bspi, 0, 20, None => Some(BspiRun1);
+    BspiRun1: Bspi, 0, 3, BabyMetal => Some(BspiRun2);
+    BspiRun2: Bspi, 0, 3, Chase => Some(BspiRun3);
+    BspiRun3: Bspi, 1, 3, Chase => Some(BspiRun4);
+    BspiRun4: Bspi, 1, 3, Chase => Some(BspiRun5);
+    BspiRun5: Bspi, 2, 3, Chase => Some(BspiRun6);
+    BspiRun6: Bspi, 2, 3, Chase => Some(BspiRun7);
+    BspiRun7: Bspi, 3, 3, BabyMetal => Some(BspiRun8);
+    BspiRun8: Bspi, 3, 3, Chase => Some(BspiRun9);
+    BspiRun9: Bspi, 4, 3, Chase => Some(BspiRun10);
+    BspiRun10: Bspi, 4, 3, Chase => Some(BspiRun11);
+    BspiRun11: Bspi, 5, 3, Chase => Some(BspiRun12);
+    BspiRun12: Bspi, 5, 3, Chase => Some(BspiRun1);
+    BspiAtk1: Bspi, BRIGHT, 20, FaceTarget => Some(BspiAtk2);
+    BspiAtk2: Bspi, BRIGHT + 6, 4, BspiAttack => Some(BspiAtk3);
+    BspiAtk3: Bspi, BRIGHT + 7, 4, None => Some(BspiAtk4);
+    BspiAtk4: Bspi, BRIGHT + 7, 1, SpidRefire => Some(BspiAtk2);
+    BspiPain: Bspi, 8, 3, None => Some(BspiPain2);
+    BspiPain2: Bspi, 8, 3, Pain => Some(BspiRun1);
+    BspiDie1: Bspi, 9, 20, Scream => Some(BspiDie2);
+    BspiDie2: Bspi, 10, 7, Fall => Some(BspiDie3);
+    BspiDie3: Bspi, 11, 7, None => Some(BspiDie4);
+    BspiDie4: Bspi, 12, 7, None => Some(BspiDie5);
+    BspiDie5: Bspi, 13, 7, None => Some(BspiDie6);
+    BspiDie6: Bspi, 14, 7, None => Some(BspiDie7);
+    BspiDie7: Bspi, 15, -1, BossDeath => None;
+    BspiRaise1: Bspi, 15, 5, None => Some(BspiRaise2);
+    BspiRaise2: Bspi, 14, 5, None => Some(BspiRaise3);
+    BspiRaise3: Bspi, 13, 5, None => Some(BspiRaise4);
+    BspiRaise4: Bspi, 12, 5, None => Some(BspiRaise5);
+    BspiRaise5: Bspi, 11, 5, None => Some(BspiRaise6);
+    BspiRaise6: Bspi, 10, 5, None => Some(BspiRaise7);
+    BspiRaise7: Bspi, 9, 5, None => Some(BspiRun1);
+    ArachPlaz: Apls, BRIGHT, 5, None => Some(ArachPlaz2);
+    ArachPlaz2: Apls, BRIGHT + 1, 5, None => Some(ArachPlaz);
+    ArachPlex: Apbx, BRIGHT, 5, None => Some(ArachPlex2);
+    ArachPlex2: Apbx, BRIGHT + 1, 5, None => Some(ArachPlex3);
+    ArachPlex3: Apbx, BRIGHT + 2, 5, None => Some(ArachPlex4);
+    ArachPlex4: Apbx, BRIGHT + 3, 5, None => Some(ArachPlex5);
+    ArachPlex5: Apbx, BRIGHT + 4, 5, None => None;
+    CyberStnd: Cybr, 0, 10, Look => Some(CyberStnd2);
+    CyberStnd2: Cybr, 1, 10, Look => Some(CyberStnd);
+    CyberRun1: Cybr, 0, 3, Hoof => Some(CyberRun2);
+    CyberRun2: Cybr, 0, 3, Chase => Some(CyberRun3);
+    CyberRun3: Cybr, 1, 3, Chase => Some(CyberRun4);
+    CyberRun4: Cybr, 1, 3, Chase => Some(CyberRun5);
+    CyberRun5: Cybr, 2, 3, Chase => Some(CyberRun6);
+    CyberRun6: Cybr, 2, 3, Chase => Some(CyberRun7);
+    CyberRun7: Cybr, 3, 3, Metal => Some(CyberRun8);
+    CyberRun8: Cybr, 3, 3, Chase => Some(CyberRun1);
+    CyberAtk1: Cybr, 4, 6, FaceTarget => Some(CyberAtk2);
+    CyberAtk2: Cybr, 5, 12, CyberAttack => Some(CyberAtk3);
+    CyberAtk3: Cybr, 4, 12, FaceTarget => Some(CyberAtk4);
+    CyberAtk4: Cybr, 5, 12, CyberAttack => Some(CyberAtk5);
+    CyberAtk5: Cybr, 4, 12, FaceTarget => Some(CyberAtk6);
+    CyberAtk6: Cybr, 5, 12, CyberAttack => Some(CyberRun1);
+    CyberPain: Cybr, 6, 10, Pain => Some(CyberRun1);
+    CyberDie1: Cybr, 7, 10, None => Some(CyberDie2);
+    CyberDie2: Cybr, 8, 10, Scream => Some(CyberDie3);
+    CyberDie3: Cybr, 9, 10, None => Some(CyberDie4);
+    CyberDie4: Cybr, 10, 10, None => Some(CyberDie5);
+    CyberDie5: Cybr, 11, 10, None => Some(CyberDie6);
+    CyberDie6: Cybr, 12, 10, Fall => Some(CyberDie7);
+    CyberDie7: Cybr, 13, 10, None => Some(CyberDie8);
+    CyberDie8: Cybr, 14, 10, None => Some(CyberDie9);
+    CyberDie9: Cybr, 15, 30, None => Some(CyberDie10);
+    CyberDie10: Cybr, 15, -1, BossDeath => None;
+    PainStnd: Pain, 0, 10, Look => Some(PainStnd);
+    PainRun1: Pain, 0, 3, Chase => Some(PainRun2);
+    PainRun2: Pain, 0, 3, Chase => Some(PainRun3);
+    PainRun3: Pain, 1, 3, Chase => Some(PainRun4);
+    PainRun4: Pain, 1, 3, Chase => Some(PainRun5);
+    PainRun5: Pain, 2, 3, Chase => Some(PainRun6);
+    PainRun6: Pain, 2, 3, Chase => Some(PainRun1);
+    PainAtk1: Pain, 3, 5, FaceTarget => Some(PainAtk2);
+    PainAtk2: Pain, 4, 5, FaceTarget => Some(PainAtk3);
+    PainAtk3: Pain, BRIGHT + 5, 5, FaceTarget => Some(PainAtk4);
+    PainAtk4: Pain, BRIGHT + 5, 0, PainAttack => Some(PainRun1);
+    PainPain: Pain, 6, 6, None => Some(PainPain2);
+    PainPain2: Pain, 6, 6, Pain => Some(PainRun1);
+    PainDie1: Pain, BRIGHT + 7, 8, None => Some(PainDie2);
+    PainDie2: Pain, BRIGHT + 8, 8, Scream => Some(PainDie3);
+    PainDie3: Pain, BRIGHT + 9, 8, None => Some(PainDie4);
+    PainDie4: Pain, BRIGHT + 10, 8, None => Some(PainDie5);
+    PainDie5: Pain, BRIGHT + 11, 8, PainDie => Some(PainDie6);
+    PainDie6: Pain, BRIGHT + 12, 8, None => None;
+    PainRaise1: Pain, 12, 8, None => Some(PainRaise2);
+    PainRaise2: Pain, 11, 8, None => Some(PainRaise3);
+    PainRaise3: Pain, 10, 8, None => Some(PainRaise4);
+    PainRaise4: Pain, 9, 8, None => Some(PainRaise5);
+    PainRaise5: Pain, 8, 8, None => Some(PainRaise6);
+    PainRaise6: Pain, 7, 8, None => Some(PainRun1);
+    SswvStnd: Sswv, 0, 10, Look => Some(SswvStnd2);
+    SswvStnd2: Sswv, 1, 10, Look => Some(SswvStnd);
+    SswvRun1: Sswv, 0, 3, Chase => Some(SswvRun2);
+    SswvRun2: Sswv, 0, 3, Chase => Some(SswvRun3);
+    SswvRun3: Sswv, 1, 3, Chase => Some(SswvRun4);
+    SswvRun4: Sswv, 1, 3, Chase => Some(SswvRun5);
+    SswvRun5: Sswv, 2, 3, Chase => Some(SswvRun6);
+    SswvRun6: Sswv, 2, 3, Chase => Some(SswvRun7);
+    SswvRun7: Sswv, 3, 3, Chase => Some(SswvRun8);
+    SswvRun8: Sswv, 3, 3, Chase => Some(SswvRun1);
+    SswvAtk1: Sswv, 4, 10, FaceTarget => Some(SswvAtk2);
+    SswvAtk2: Sswv, 5, 10, FaceTarget => Some(SswvAtk3);
+    SswvAtk3: Sswv, BRIGHT + 6, 4, CPosAttack => Some(SswvAtk4);
+    SswvAtk4: Sswv, 5, 6, FaceTarget => Some(SswvAtk5);
+    SswvAtk5: Sswv, BRIGHT + 6, 4, CPosAttack => Some(SswvAtk6);
+    SswvAtk6: Sswv, 5, 1, CPosRefire => Some(SswvAtk2);
+    SswvPain: Sswv, 7, 3, None => Some(SswvPain2);
+    SswvPain2: Sswv, 7, 3, Pain => Some(SswvRun1);
+    SswvDie1: Sswv, 8, 5, None => Some(SswvDie2);
+    SswvDie2: Sswv, 9, 5, Scream => Some(SswvDie3);
+    SswvDie3: Sswv, 10, 5, Fall => Some(SswvDie4);
+    SswvDie4: Sswv, 11, 5, None => Some(SswvDie5);
+    SswvDie5: Sswv, 12, -1, None => None;
+    SswvXdie1: Sswv, 13, 5, None => Some(SswvXdie2);
+    SswvXdie2: Sswv, 14, 5, XScream => Some(SswvXdie3);
+    SswvXdie3: Sswv, 15, 5, Fall => Some(SswvXdie4);
+    SswvXdie4: Sswv, 16, 5, None => Some(SswvXdie5);
+    SswvXdie5: Sswv, 17, 5, None => Some(SswvXdie6);
+    SswvXdie6: Sswv, 18, 5, None => Some(SswvXdie7);
+    SswvXdie7: Sswv, 19, 5, None => Some(SswvXdie8);
+    SswvXdie8: Sswv, 20, 5, None => Some(SswvXdie9);
+    SswvXdie9: Sswv, 21, -1, None => None;
+    SswvRaise1: Sswv, 12, 5, None => Some(SswvRaise2);
+    SswvRaise2: Sswv, 11, 5, None => Some(SswvRaise3);
+    SswvRaise3: Sswv, 10, 5, None => Some(SswvRaise4);
+    SswvRaise4: Sswv, 9, 5, None => Some(SswvRaise5);
+    SswvRaise5: Sswv, 8, 5, None => Some(SswvRun1);
+    Keenstnd: Keen, 0, -1, None => Some(Keenstnd);
+    Commkeen: Keen, 0, 6, None => Some(Commkeen2);
+    Commkeen2: Keen, 1, 6, None => Some(Commkeen3);
+    Commkeen3: Keen, 2, 6, Scream => Some(Commkeen4);
+    Commkeen4: Keen, 3, 6, None => Some(Commkeen5);
+    Commkeen5: Keen, 4, 6, None => Some(Commkeen6);
+    Commkeen6: Keen, 5, 6, None => Some(Commkeen7);
+    Commkeen7: Keen, 6, 6, None => Some(Commkeen8);
+    Commkeen8: Keen, 7, 6, None => Some(Commkeen9);
+    Commkeen9: Keen, 8, 6, None => Some(Commkeen10);
+    Commkeen10: Keen, 9, 6, None => Some(Commkeen11);
+    Commkeen11: Keen, 10, 6, KeenDie => Some(Commkeen12);
+    Commkeen12: Keen, 11, -1, None => None;
+    Keenpain: Keen, 12, 4, None => Some(Keenpain2);
+    Keenpain2: Keen, 12, 8, Pain => Some(Keenstnd);
+    Brain: Bbrn, 0, -1, None => None;
+    BrainPain: Bbrn, 1, 36, BrainPain => Some(Brain);
+    BrainDie1: Bbrn, 0, 100, BrainScream => Some(BrainDie2);
+    BrainDie2: Bbrn, 0, 10, None => Some(BrainDie3);
+    BrainDie3: Bbrn, 0, 10, None => Some(BrainDie4);
+    BrainDie4: Bbrn, 0, -1, BrainDie => None;
+    Braineye: Sswv, 0, 10, Look => Some(Braineye);
+    Braineyesee: Sswv, 0, 181, BrainAwake => Some(Braineye1);
+    Braineye1: Sswv, 0, 150, BrainSpit => Some(Braineye1);
+    Spawn1: Bosf, BRIGHT, 3, SpawnSound => Some(Spawn2);
+    Spawn2: Bosf, BRIGHT + 1, 3, SpawnFly => Some(Spawn3);
+    Spawn3: Bosf, BRIGHT + 2, 3, SpawnFly => Some(Spawn4);
+    Spawn4: Bosf, BRIGHT + 3, 3, SpawnFly => Some(Spawn1);
+    Spawnfire1: Fire, BRIGHT, 4, Fire => Some(Spawnfire2);
+    Spawnfire2: Fire, BRIGHT + 1, 4, Fire => Some(Spawnfire3);
+    Spawnfire3: Fire, BRIGHT + 2, 4, Fire => Some(Spawnfire4);
+    Spawnfire4: Fire, BRIGHT + 3, 4, Fire => Some(Spawnfire5);
+    Spawnfire5: Fire, BRIGHT + 4, 4, Fire => Some(Spawnfire6);
+    Spawnfire6: Fire, BRIGHT + 5, 4, Fire => Some(Spawnfire7);
+    Spawnfire7: Fire, BRIGHT + 6, 4, Fire => Some(Spawnfire8);
+    Spawnfire8: Fire, BRIGHT + 7, 4, Fire => None;
+    Brainexplode1: Misl, BRIGHT + 1, 10, None => Some(Brainexplode2);
+    Brainexplode2: Misl, BRIGHT + 2, 10, None => Some(Brainexplode3);
+    Brainexplode3: Misl, BRIGHT + 3, 10, BrainExplode => None;
+    Arm1: Arm1, 0, 6, None => Some(Arm1a);
+    Arm1a: Arm1, BRIGHT + 1, 7, None => Some(Arm1);
+    Arm2: Arm2, 0, 6, None => Some(Arm2a);
+    Arm2a: Arm2, BRIGHT + 1, 6, None => Some(Arm2);
+    Bar1: Bar1, 0, 6, None => Some(Bar2);
+    Bar2: Bar1, 1, 6, None => Some(Bar1);
+    Bexp: Bexp, BRIGHT, 5, None => Some(Bexp2);
+    Bexp2: Bexp, BRIGHT + 1, 5, Scream => Some(Bexp3);
+    Bexp3: Bexp, BRIGHT + 2, 5, None => Some(Bexp4);
+    Bexp4: Bexp, BRIGHT + 3, 10, Explode => Some(Bexp5);
+    Bexp5: Bexp, BRIGHT + 4, 10, None => None;
+    Bbar1: Fcan, BRIGHT, 4, None => Some(Bbar2);
+    Bbar2: Fcan, BRIGHT + 1, 4, None => Some(Bbar3);
+    Bbar3: Fcan, BRIGHT + 2, 4, None => Some(Bbar1);
+    Bon1: Bon1, 0, 6, None => Some(Bon1a);
+    Bon1a: Bon1, 1, 6, None => Some(Bon1b);
+    Bon1b: Bon1, 2, 6, None => Some(Bon1c);
+    Bon1c: Bon1, 3, 6, None => Some(Bon1d);
+    Bon1d: Bon1, 2, 6, None => Some(Bon1e);
+    Bon1e: Bon1, 1, 6, None => Some(Bon1);
+    Bon2: Bon2, 0, 6, None => Some(Bon2a);
+    Bon2a: Bon2, 1, 6, None => Some(Bon2b);
+    Bon2b: Bon2, 2, 6, None => Some(Bon2c);
+    Bon2c: Bon2, 3, 6, None => Some(Bon2d);
+    Bon2d: Bon2, 2, 6, None => Some(Bon2e);
+    Bon2e: Bon2, 1, 6, None => Some(Bon2);
+    Bkey: Bkey, 0, 10, None => Some(Bkey2);
+    Bkey2: Bkey, BRIGHT + 1, 10, None => Some(Bkey);
+    Rkey: Rkey, 0, 10, None => Some(Rkey2);
+    Rkey2: Rkey, BRIGHT + 1, 10, None => Some(Rkey);
+    Ykey: Ykey, 0, 10, None => Some(Ykey2);
+    Ykey2: Ykey, BRIGHT + 1, 10, None => Some(Ykey);
+    Bskull: Bsku, 0, 10, None => Some(Bskull2);
+    Bskull2: Bsku, BRIGHT + 1, 10, None => Some(Bskull);
+    Rskull: Rsku, 0, 10, None => Some(Rskull2);
+    Rskull2: Rsku, BRIGHT + 1, 10, None => Some(Rskull);
+    Yskull: Ysku, 0, 10, None => Some(Yskull2);
+    Yskull2: Ysku, BRIGHT + 1, 10, None => Some(Yskull);
+    Stim: Stim, 0, -1, None => None;
+    Medi: Medi, 0, -1, None => None;
+    Soul: Soul, BRIGHT, 6, None => Some(Soul2);
+    Soul2: Soul, BRIGHT + 1, 6, None => Some(Soul3);
+    Soul3: Soul, BRIGHT + 2, 6, None => Some(Soul4);
+    Soul4: Soul, BRIGHT + 3, 6, None => Some(Soul5);
+    Soul5: Soul, BRIGHT + 2, 6, None => Some(Soul6);
+    Soul6: Soul, BRIGHT + 1, 6, None => Some(Soul);
+    Pinv: Pinv, BRIGHT, 6, None => Some(Pinv2);
+    Pinv2: Pinv, BRIGHT + 1, 6, None => Some(Pinv3);
+    Pinv3: Pinv, BRIGHT + 2, 6, None => Some(Pinv4);
+    Pinv4: Pinv, BRIGHT + 3, 6, None => Some(Pinv);
+    Pstr: Pstr, BRIGHT, -1, None => None;
+    Pins: Pins, BRIGHT, 6, None => Some(Pins2);
+    Pins2: Pins, BRIGHT + 1, 6, None => Some(Pins3);
+    Pins3: Pins, BRIGHT + 2, 6, None => Some(Pins4);
+    Pins4: Pins, BRIGHT + 3, 6, None => Some(Pins);
+    Mega: Mega, BRIGHT, 6, None => Some(Mega2);
+    Mega2: Mega, BRIGHT + 1, 6, None => Some(Mega3);
+    Mega3: Mega, BRIGHT + 2, 6, None => Some(Mega4);
+    Mega4: Mega, BRIGHT + 3, 6, None => Some(Mega);
+    Suit: Suit, BRIGHT, -1, None => None;
+    Pmap: Pmap, BRIGHT, 6, None => Some(Pmap2);
+    Pmap2: Pmap, BRIGHT + 1, 6, None => Some(Pmap3);
+    Pmap3: Pmap, BRIGHT + 2, 6, None => Some(Pmap4);
+    Pmap4: Pmap, BRIGHT + 3, 6, None => Some(Pmap5);
+    Pmap5: Pmap, BRIGHT + 2, 6, None => Some(Pmap6);
+    Pmap6: Pmap, BRIGHT + 1, 6, None => Some(Pmap);
+    Pvis: Pvis, BRIGHT, 6, None => Some(Pvis2);
+    Pvis2: Pvis, 1, 6, None => Some(Pvis);
+    Clip: Clip, 0, -1, None => None;
+    Ammo: Ammo, 0, -1, None => None;
+    Rock: Rock, 0, -1, None => None;
+    Brok: Brok, 0, -1, None => None;
+    Cell: Cell, 0, -1, None => None;
+    Celp: Celp, 0, -1, None => None;
+    Shel: Shel, 0, -1, None => None;
+    Sbox: Sbox, 0, -1, None => None;
+    Bpak: Bpak, 0, -1, None => None;
+    Bfug: Bfug, 0, -1, None => None;
+    Mgun: Mgun, 0, -1, None => None;
+    Csaw: Csaw, 0, -1, None => None;
+    Laun: Laun, 0, -1, None => None;
+    Plas: Plas, 0, -1, None => None;
+    Shot: Shot, 0, -1, None => None;
+    Shot2: Sgn2, 0, -1, None => None;
+    Colu: Colu, BRIGHT, -1, None => None;
+    Stalag: Smt2, 0, -1, None => None;
+    Bloodytwitch: Gor1, 0, 10, None => Some(Bloodytwitch2);
+    Bloodytwitch2: Gor1, 1, 15, None => Some(Bloodytwitch3);
+    Bloodytwitch3: Gor1, 2, 8, None => Some(Bloodytwitch4);
+    Bloodytwitch4: Gor1, 1, 6, None => Some(Bloodytwitch);
+    Deadtorso: Play, 13, -1, None => None;
+    Deadbottom: Play, 18, -1, None => None;
+    Headsonstick: Pol2, 0, -1, None => None;
+    Gibs: Pol5, 0, -1, None => None;
+    Headonastick: Pol4, 0, -1, None => None;
+    Headcandles: Pol3, BRIGHT, 6, None => Some(Headcandles2);
+    Headcandles2: Pol3, BRIGHT + 1, 6, None => Some(Headcandles);
+    Deadstick: Pol1, 0, -1, None => None;
+    Livestick: Pol6, 0, 6, None => Some(Livestick2);
+    Livestick2: Pol6, 1, 8, None => Some(Livestick);
+    Meat2: Gor2, 0, -1, None => None;
+    Meat3: Gor3, 0, -1, None => None;
+    Meat4: Gor4, 0, -1, None => None;
+    Meat5: Gor5, 0, -1, None => None;
+    Stalagtite: Smit, 0, -1, None => None;
+    Tallgrncol: Col1, 0, -1, None => None;
+    Shrtgrncol: Col2, 0, -1, None => None;
+    Tallredcol: Col3, 0, -1, None => None;
+    Shrtredcol: Col4, 0, -1, None => None;
+    Candlestik: Cand, BRIGHT, -1, None => None;
+    Candelabra: Cbra, BRIGHT, -1, None => None;
+    Skullcol: Col6, 0, -1, None => None;
+    Torchtree: Tre1, 0, -1, None => None;
+    Bigtree: Tre2, 0, -1, None => None;
+    Techpillar: Elec, 0, -1, None => None;
+    Evileye: Ceye, BRIGHT, 6, None => Some(Evileye2);
+    Evileye2: Ceye, BRIGHT + 1, 6, None => Some(Evileye3);
+    Evileye3: Ceye, BRIGHT + 2, 6, None => Some(Evileye4);
+    Evileye4: Ceye, BRIGHT + 1, 6, None => Some(Evileye);
+    Floatskull: Fsku, BRIGHT, 6, None => Some(Floatskull2);
+    Floatskull2: Fsku, BRIGHT + 1, 6, None => Some(Floatskull3);
+    Floatskull3: Fsku, BRIGHT + 2, 6, None => Some(Floatskull);
+    Heartcol: Col5, 0, 14, None => Some(Heartcol2);
+    Heartcol2: Col5, 1, 14, None => Some(Heartcol);
+    Bluetorch: Tblu, BRIGHT, 4, None => Some(Bluetorch2);
+    Bluetorch2: Tblu, BRIGHT + 1, 4, None => Some(Bluetorch3);
+    Bluetorch3: Tblu, BRIGHT + 2, 4, None => Some(Bluetorch4);
+    Bluetorch4: Tblu, BRIGHT + 3, 4, None => Some(Bluetorch);
+    Greentorch: Tgrn, BRIGHT, 4, None => Some(Greentorch2);
+    Greentorch2: Tgrn, BRIGHT + 1, 4, None => Some(Greentorch3);
+    Greentorch3: Tgrn, BRIGHT + 2, 4, None => Some(Greentorch4);
+    Greentorch4: Tgrn, BRIGHT + 3, 4, None => Some(Greentorch);
+    Redtorch: Tred, BRIGHT, 4, None => Some(Redtorch2);
+    Redtorch2: Tred, BRIGHT + 1, 4, None => Some(Redtorch3);
+    Redtorch3: Tred, BRIGHT + 2, 4, None => Some(Redtorch4);
+    Redtorch4: Tred, BRIGHT + 3, 4, None => Some(Redtorch);
+    Btorchshrt: Smbt, BRIGHT, 4, None => Some(Btorchshrt2);
+    Btorchshrt2: Smbt, BRIGHT + 1, 4, None => Some(Btorchshrt3);
+    Btorchshrt3: Smbt, BRIGHT + 2, 4, None => Some(Btorchshrt4);
+    Btorchshrt4: Smbt, BRIGHT + 3, 4, None => Some(Btorchshrt);
+    Gtorchshrt: Smgt, BRIGHT, 4, None => Some(Gtorchshrt2);
+    Gtorchshrt2: Smgt, BRIGHT + 1, 4, None => Some(Gtorchshrt3);
+    Gtorchshrt3: Smgt, BRIGHT + 2, 4, None => Some(Gtorchshrt4);
+    Gtorchshrt4: Smgt, BRIGHT + 3, 4, None => Some(Gtorchshrt);
+    Rtorchshrt: Smrt, BRIGHT, 4, None => Some(Rtorchshrt2);
+    Rtorchshrt2: Smrt, BRIGHT + 1, 4, None => Some(Rtorchshrt3);
+    Rtorchshrt3: Smrt, BRIGHT + 2, 4, None => Some(Rtorchshrt4);
+    Rtorchshrt4: Smrt, BRIGHT + 3, 4, None => Some(Rtorchshrt);
+    Hangnoguts: Hdb1, 0, -1, None => None;
+    Hangbnobrain: Hdb2, 0, -1, None => None;
+    Hangtlookdn: Hdb3, 0, -1, None => None;
+    Hangtskull: Hdb4, 0, -1, None => None;
+    Hangtlookup: Hdb5, 0, -1, None => None;
+    Hangtnobrain: Hdb6, 0, -1, None => None;
+    Colongibs: Pob1, 0, -1, None => None;
+    Smallpool: Pob2, 0, -1, None => None;
+    Brainstem: Brs1, 0, -1, None => None;
+    Techlamp: Tlmp, BRIGHT, 4, None => Some(Techlamp2);
+    Techlamp2: Tlmp, BRIGHT + 1, 4, None => Some(Techlamp3);
+    Techlamp3: Tlmp, BRIGHT + 2, 4, None => Some(Techlamp4);
+    Techlamp4: Tlmp, BRIGHT + 3, 4, None => Some(Techlamp);
+    Tech2lamp: Tlp2, BRIGHT, 4, None => Some(Tech2lamp2);
+    Tech2lamp2: Tlp2, BRIGHT + 1, 4, None => Some(Tech2lamp3);
+    Tech2lamp3: Tlp2, BRIGHT + 2, 4, None => Some(Tech2lamp4);
+    Tech2lamp4: Tlp2, BRIGHT + 3, 4, None => Some(Tech2lamp);
+}
+
+kinds! {
+    #[default]
+    Player {
+        spawnstate: Some(StateId::Play),
+        spawnhealth: 100,
+        seestate: Some(StateId::PlayRun1),
+        reactiontime: 0,
+        painstate: Some(StateId::PlayPain),
+        painchance: 255,
+        painsound: Some(Sfx::Plpain),
+        missilestate: Some(StateId::PlayAtk1),
+        deathstate: Some(StateId::PlayDie1),
+        xdeathstate: Some(StateId::PlayXdie1),
+        deathsound: Some(Sfx::Pldeth),
+        radius: Fixed::from_int(16),
+        height: Fixed::from_int(56),
+        flags: flags!(SOLID | SHOOTABLE | DROPOFF | PICKUP | NOTDMATCH),
+    }
+    Possessed {
+        doomednum: 3004,
+        spawnstate: Some(StateId::PossStnd),
+        spawnhealth: 20,
+        seestate: Some(StateId::PossRun1),
+        seesound: Some(Sfx::Posit1),
+        attacksound: Some(Sfx::Pistol),
+        painstate: Some(StateId::PossPain),
+        painchance: 200,
+        painsound: Some(Sfx::Popain),
+        missilestate: Some(StateId::PossAtk1),
+        deathstate: Some(StateId::PossDie1),
+        xdeathstate: Some(StateId::PossXdie1),
+        deathsound: Some(Sfx::Podth1),
+        speed: 8,
+        height: Fixed::from_int(56),
+        activesound: Some(Sfx::Posact),
+        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        raisestate: Some(StateId::PossRaise1),
+    }
+    Shotguy {
+        doomednum: 9,
+        spawnstate: Some(StateId::SposStnd),
+        spawnhealth: 30,
+        seestate: Some(StateId::SposRun1),
+        seesound: Some(Sfx::Posit2),
+        painstate: Some(StateId::SposPain),
+        painchance: 170,
+        painsound: Some(Sfx::Popain),
+        missilestate: Some(StateId::SposAtk1),
+        deathstate: Some(StateId::SposDie1),
+        xdeathstate: Some(StateId::SposXdie1),
+        deathsound: Some(Sfx::Podth2),
+        speed: 8,
+        height: Fixed::from_int(56),
+        activesound: Some(Sfx::Posact),
+        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        raisestate: Some(StateId::SposRaise1),
+    }
+    Vile {
+        doomednum: 64,
+        spawnstate: Some(StateId::VileStnd),
+        spawnhealth: 700,
+        seestate: Some(StateId::VileRun1),
+        seesound: Some(Sfx::Vilsit),
+        painstate: Some(StateId::VilePain),
+        painchance: 10,
+        painsound: Some(Sfx::Vipain),
+        missilestate: Some(StateId::VileAtk1),
+        deathstate: Some(StateId::VileDie1),
+        deathsound: Some(Sfx::Vildth),
+        speed: 15,
+        height: Fixed::from_int(56),
+        mass: 500,
+        activesound: Some(Sfx::Vilact),
+        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+    }
+    Fire {
+        spawnstate: Some(StateId::Fire1),
+        flags: flags!(NOBLOCKMAP | NOGRAVITY),
+    }
+    Undead {
+        doomednum: 66,
+        spawnstate: Some(StateId::SkelStnd),
+        spawnhealth: 300,
+        seestate: Some(StateId::SkelRun1),
+        seesound: Some(Sfx::Skesit),
+        painstate: Some(StateId::SkelPain),
+        painchance: 100,
+        painsound: Some(Sfx::Popain),
+        meleestate: Some(StateId::SkelFist1),
+        missilestate: Some(StateId::SkelMiss1),
+        deathstate: Some(StateId::SkelDie1),
+        deathsound: Some(Sfx::Skedth),
+        speed: 10,
+        height: Fixed::from_int(56),
+        mass: 500,
+        activesound: Some(Sfx::Skeact),
+        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        raisestate: Some(StateId::SkelRaise1),
+    }
+    Tracer {
+        spawnstate: Some(StateId::Tracer),
+        seesound: Some(Sfx::Skeatk),
+        deathstate: Some(StateId::Traceexp1),
+        deathsound: Some(Sfx::Barexp),
+        speed: Fixed::from_int(10).0,
+        radius: Fixed::from_int(11),
+        height: Fixed::from_int(8),
+        damage: 10,
+        flags: flags!(NOBLOCKMAP | MISSILE | DROPOFF | NOGRAVITY),
+    }
+    Smoke {
+        spawnstate: Some(StateId::Smoke1),
+        flags: flags!(NOBLOCKMAP | NOGRAVITY),
+    }
+    Fatso {
+        doomednum: 67,
+        spawnstate: Some(StateId::FattStnd),
+        spawnhealth: 600,
+        seestate: Some(StateId::FattRun1),
+        seesound: Some(Sfx::Mansit),
+        painstate: Some(StateId::FattPain),
+        painchance: 80,
+        painsound: Some(Sfx::Mnpain),
+        missilestate: Some(StateId::FattAtk1),
+        deathstate: Some(StateId::FattDie1),
+        deathsound: Some(Sfx::Mandth),
+        speed: 8,
+        radius: Fixed::from_int(48),
+        height: Fixed::from_int(64),
+        mass: 1000,
+        activesound: Some(Sfx::Posact),
+        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        raisestate: Some(StateId::FattRaise1),
+    }
+    Fatshot {
+        spawnstate: Some(StateId::Fatshot1),
+        seesound: Some(Sfx::Firsht),
+        deathstate: Some(StateId::Fatshotx1),
+        deathsound: Some(Sfx::Firxpl),
+        speed: Fixed::from_int(20).0,
+        radius: Fixed::from_int(6),
+        height: Fixed::from_int(8),
+        damage: 8,
+        flags: flags!(NOBLOCKMAP | MISSILE | DROPOFF | NOGRAVITY),
+    }
+    Chainguy {
+        doomednum: 65,
+        spawnstate: Some(StateId::CposStnd),
+        spawnhealth: 70,
+        seestate: Some(StateId::CposRun1),
+        seesound: Some(Sfx::Posit2),
+        painstate: Some(StateId::CposPain),
+        painchance: 170,
+        painsound: Some(Sfx::Popain),
+        missilestate: Some(StateId::CposAtk1),
+        deathstate: Some(StateId::CposDie1),
+        xdeathstate: Some(StateId::CposXdie1),
+        deathsound: Some(Sfx::Podth2),
+        speed: 8,
+        height: Fixed::from_int(56),
+        activesound: Some(Sfx::Posact),
+        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        raisestate: Some(StateId::CposRaise1),
+    }
+    Troop {
+        doomednum: 3001,
+        spawnstate: Some(StateId::TrooStnd),
+        spawnhealth: 60,
+        seestate: Some(StateId::TrooRun1),
+        seesound: Some(Sfx::Bgsit1),
+        painstate: Some(StateId::TrooPain),
+        painchance: 200,
+        painsound: Some(Sfx::Popain),
+        meleestate: Some(StateId::TrooAtk1),
+        missilestate: Some(StateId::TrooAtk1),
+        deathstate: Some(StateId::TrooDie1),
+        xdeathstate: Some(StateId::TrooXdie1),
+        deathsound: Some(Sfx::Bgdth1),
+        speed: 8,
+        height: Fixed::from_int(56),
+        activesound: Some(Sfx::Bgact),
+        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        raisestate: Some(StateId::TrooRaise1),
+    }
+    Sergeant {
+        doomednum: 3002,
+        spawnstate: Some(StateId::SargStnd),
+        spawnhealth: 150,
+        seestate: Some(StateId::SargRun1),
+        seesound: Some(Sfx::Sgtsit),
+        attacksound: Some(Sfx::Sgtatk),
+        painstate: Some(StateId::SargPain),
+        painchance: 180,
+        painsound: Some(Sfx::Dmpain),
+        meleestate: Some(StateId::SargAtk1),
+        deathstate: Some(StateId::SargDie1),
+        deathsound: Some(Sfx::Sgtdth),
+        speed: 10,
+        radius: Fixed::from_int(30),
+        height: Fixed::from_int(56),
+        mass: 400,
+        activesound: Some(Sfx::Dmact),
+        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        raisestate: Some(StateId::SargRaise1),
+    }
+    Shadows {
+        doomednum: 58,
+        spawnstate: Some(StateId::SargStnd),
+        spawnhealth: 150,
+        seestate: Some(StateId::SargRun1),
+        seesound: Some(Sfx::Sgtsit),
+        attacksound: Some(Sfx::Sgtatk),
+        painstate: Some(StateId::SargPain),
+        painchance: 180,
+        painsound: Some(Sfx::Dmpain),
+        meleestate: Some(StateId::SargAtk1),
+        deathstate: Some(StateId::SargDie1),
+        deathsound: Some(Sfx::Sgtdth),
+        speed: 10,
+        radius: Fixed::from_int(30),
+        height: Fixed::from_int(56),
+        mass: 400,
+        activesound: Some(Sfx::Dmact),
+        flags: flags!(SOLID | SHOOTABLE | SHADOW | COUNTKILL),
+        raisestate: Some(StateId::SargRaise1),
+    }
+    Head {
+        doomednum: 3005,
+        spawnstate: Some(StateId::HeadStnd),
+        spawnhealth: 400,
+        seestate: Some(StateId::HeadRun1),
+        seesound: Some(Sfx::Cacsit),
+        painstate: Some(StateId::HeadPain),
+        painchance: 128,
+        painsound: Some(Sfx::Dmpain),
+        missilestate: Some(StateId::HeadAtk1),
+        deathstate: Some(StateId::HeadDie1),
+        deathsound: Some(Sfx::Cacdth),
+        speed: 8,
+        radius: Fixed::from_int(31),
+        height: Fixed::from_int(56),
+        mass: 400,
+        activesound: Some(Sfx::Dmact),
+        flags: flags!(SOLID | SHOOTABLE | FLOAT | NOGRAVITY | COUNTKILL),
+        raisestate: Some(StateId::HeadRaise1),
+    }
+    Bruiser {
+        doomednum: 3003,
+        spawnstate: Some(StateId::BossStnd),
+        seestate: Some(StateId::BossRun1),
+        seesound: Some(Sfx::Brssit),
+        painstate: Some(StateId::BossPain),
+        painchance: 50,
+        painsound: Some(Sfx::Dmpain),
+        meleestate: Some(StateId::BossAtk1),
+        missilestate: Some(StateId::BossAtk1),
+        deathstate: Some(StateId::BossDie1),
+        deathsound: Some(Sfx::Brsdth),
+        speed: 8,
+        radius: Fixed::from_int(24),
+        height: Fixed::from_int(64),
+        mass: 1000,
+        activesound: Some(Sfx::Dmact),
+        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        raisestate: Some(StateId::BossRaise1),
+    }
+    Bruisershot {
+        spawnstate: Some(StateId::Brball1),
+        seesound: Some(Sfx::Firsht),
+        deathstate: Some(StateId::Brballx1),
+        deathsound: Some(Sfx::Firxpl),
+        speed: Fixed::from_int(15).0,
+        radius: Fixed::from_int(6),
+        height: Fixed::from_int(8),
+        damage: 8,
+        flags: flags!(NOBLOCKMAP | MISSILE | DROPOFF | NOGRAVITY),
+    }
+    Knight {
+        doomednum: 69,
+        spawnstate: Some(StateId::Bos2Stnd),
+        spawnhealth: 500,
+        seestate: Some(StateId::Bos2Run1),
+        seesound: Some(Sfx::Kntsit),
+        painstate: Some(StateId::Bos2Pain),
+        painchance: 50,
+        painsound: Some(Sfx::Dmpain),
+        meleestate: Some(StateId::Bos2Atk1),
+        missilestate: Some(StateId::Bos2Atk1),
+        deathstate: Some(StateId::Bos2Die1),
+        deathsound: Some(Sfx::Kntdth),
+        speed: 8,
+        radius: Fixed::from_int(24),
+        height: Fixed::from_int(64),
+        mass: 1000,
+        activesound: Some(Sfx::Dmact),
+        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        raisestate: Some(StateId::Bos2Raise1),
+    }
+    Skull {
+        doomednum: 3006,
+        spawnstate: Some(StateId::SkullStnd),
+        spawnhealth: 100,
+        seestate: Some(StateId::SkullRun1),
+        attacksound: Some(Sfx::Sklatk),
+        painstate: Some(StateId::SkullPain),
+        painchance: 256,
+        painsound: Some(Sfx::Dmpain),
+        missilestate: Some(StateId::SkullAtk1),
+        deathstate: Some(StateId::SkullDie1),
+        deathsound: Some(Sfx::Firxpl),
+        speed: 8,
+        radius: Fixed::from_int(16),
+        height: Fixed::from_int(56),
+        mass: 50,
+        damage: 3,
+        activesound: Some(Sfx::Dmact),
+        flags: flags!(SOLID | SHOOTABLE | FLOAT | NOGRAVITY),
+    }
+    Spider {
+        doomednum: 7,
+        spawnstate: Some(StateId::SpidStnd),
+        spawnhealth: 3000,
+        seestate: Some(StateId::SpidRun1),
+        seesound: Some(Sfx::Spisit),
+        attacksound: Some(Sfx::Shotgn),
+        painstate: Some(StateId::SpidPain),
+        painchance: 40,
+        painsound: Some(Sfx::Dmpain),
+        missilestate: Some(StateId::SpidAtk1),
+        deathstate: Some(StateId::SpidDie1),
+        deathsound: Some(Sfx::Spidth),
+        speed: 12,
+        radius: Fixed::from_int(128),
+        height: Fixed::from_int(100),
+        mass: 1000,
+        activesound: Some(Sfx::Dmact),
+        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+    }
+    Baby {
+        doomednum: 68,
+        spawnstate: Some(StateId::BspiStnd),
+        spawnhealth: 500,
+        seestate: Some(StateId::BspiSight),
+        seesound: Some(Sfx::Bspsit),
+        painstate: Some(StateId::BspiPain),
+        painchance: 128,
+        painsound: Some(Sfx::Dmpain),
+        missilestate: Some(StateId::BspiAtk1),
+        deathstate: Some(StateId::BspiDie1),
+        deathsound: Some(Sfx::Bspdth),
+        speed: 12,
+        radius: Fixed::from_int(64),
+        height: Fixed::from_int(64),
+        mass: 600,
+        activesound: Some(Sfx::Bspact),
+        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        raisestate: Some(StateId::BspiRaise1),
+    }
+    Cyborg {
+        doomednum: 16,
+        spawnstate: Some(StateId::CyberStnd),
+        spawnhealth: 4000,
+        seestate: Some(StateId::CyberRun1),
+        seesound: Some(Sfx::Cybsit),
+        painstate: Some(StateId::CyberPain),
+        painchance: 20,
+        painsound: Some(Sfx::Dmpain),
+        missilestate: Some(StateId::CyberAtk1),
+        deathstate: Some(StateId::CyberDie1),
+        deathsound: Some(Sfx::Cybdth),
+        speed: 16,
+        radius: Fixed::from_int(40),
+        height: Fixed::from_int(110),
+        mass: 1000,
+        activesound: Some(Sfx::Dmact),
+        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+    }
+    Pain {
+        doomednum: 71,
+        spawnstate: Some(StateId::PainStnd),
+        spawnhealth: 400,
+        seestate: Some(StateId::PainRun1),
+        seesound: Some(Sfx::Pesit),
+        painstate: Some(StateId::PainPain),
+        painchance: 128,
+        painsound: Some(Sfx::Pepain),
+        missilestate: Some(StateId::PainAtk1),
+        deathstate: Some(StateId::PainDie1),
+        deathsound: Some(Sfx::Pedth),
+        speed: 8,
+        radius: Fixed::from_int(31),
+        height: Fixed::from_int(56),
+        mass: 400,
+        activesound: Some(Sfx::Dmact),
+        flags: flags!(SOLID | SHOOTABLE | FLOAT | NOGRAVITY | COUNTKILL),
+        raisestate: Some(StateId::PainRaise1),
+    }
+    Wolfss {
+        doomednum: 84,
+        spawnstate: Some(StateId::SswvStnd),
+        spawnhealth: 50,
+        seestate: Some(StateId::SswvRun1),
+        seesound: Some(Sfx::Sssit),
+        painstate: Some(StateId::SswvPain),
+        painchance: 170,
+        painsound: Some(Sfx::Popain),
+        missilestate: Some(StateId::SswvAtk1),
+        deathstate: Some(StateId::SswvDie1),
+        xdeathstate: Some(StateId::SswvXdie1),
+        deathsound: Some(Sfx::Ssdth),
+        speed: 8,
+        height: Fixed::from_int(56),
+        activesound: Some(Sfx::Posact),
+        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        raisestate: Some(StateId::SswvRaise1),
+    }
+    Keen {
+        doomednum: 72,
+        spawnstate: Some(StateId::Keenstnd),
+        spawnhealth: 100,
+        painstate: Some(StateId::Keenpain),
+        painchance: 256,
+        painsound: Some(Sfx::Keenpn),
+        deathstate: Some(StateId::Commkeen),
+        deathsound: Some(Sfx::Keendt),
+        radius: Fixed::from_int(16),
+        height: Fixed::from_int(72),
+        mass: 10000000,
+        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY | SHOOTABLE | COUNTKILL),
+    }
+    Bossbrain {
+        doomednum: 88,
+        spawnstate: Some(StateId::Brain),
+        spawnhealth: 250,
+        painstate: Some(StateId::BrainPain),
+        painchance: 255,
+        painsound: Some(Sfx::Bospn),
+        deathstate: Some(StateId::BrainDie1),
+        deathsound: Some(Sfx::Bosdth),
+        radius: Fixed::from_int(16),
+        mass: 10000000,
+        flags: flags!(SOLID | SHOOTABLE),
+    }
+    Bossspit {
+        doomednum: 89,
+        spawnstate: Some(StateId::Braineye),
+        seestate: Some(StateId::Braineyesee),
+        height: Fixed::from_int(32),
+        flags: flags!(NOBLOCKMAP | NOSECTOR),
+    }
+    Bosstarget {
+        doomednum: 87,
+        height: Fixed::from_int(32),
+        flags: flags!(NOBLOCKMAP | NOSECTOR),
+    }
+    Spawnshot {
+        spawnstate: Some(StateId::Spawn1),
+        seesound: Some(Sfx::Bospit),
+        deathsound: Some(Sfx::Firxpl),
+        speed: Fixed::from_int(10).0,
+        radius: Fixed::from_int(6),
+        height: Fixed::from_int(32),
+        damage: 3,
+        flags: flags!(NOBLOCKMAP | MISSILE | DROPOFF | NOGRAVITY | NOCLIP),
+    }
+    Spawnfire {
+        spawnstate: Some(StateId::Spawnfire1),
+        flags: flags!(NOBLOCKMAP | NOGRAVITY),
+    }
+    Barrel {
+        doomednum: 2035,
+        spawnstate: Some(StateId::Bar1),
+        spawnhealth: 20,
+        deathstate: Some(StateId::Bexp),
+        deathsound: Some(Sfx::Barexp),
+        radius: Fixed::from_int(10),
+        height: Fixed::from_int(42),
+        flags: flags!(SOLID | SHOOTABLE | NOBLOOD),
+    }
+    Troopshot {
+        spawnstate: Some(StateId::Tball1),
+        seesound: Some(Sfx::Firsht),
+        deathstate: Some(StateId::Tballx1),
+        deathsound: Some(Sfx::Firxpl),
+        speed: Fixed::from_int(10).0,
+        radius: Fixed::from_int(6),
+        height: Fixed::from_int(8),
+        damage: 3,
+        flags: flags!(NOBLOCKMAP | MISSILE | DROPOFF | NOGRAVITY),
+    }
+    Headshot {
+        spawnstate: Some(StateId::Rball1),
+        seesound: Some(Sfx::Firsht),
+        deathstate: Some(StateId::Rballx1),
+        deathsound: Some(Sfx::Firxpl),
+        speed: Fixed::from_int(10).0,
+        radius: Fixed::from_int(6),
+        height: Fixed::from_int(8),
+        damage: 5,
+        flags: flags!(NOBLOCKMAP | MISSILE | DROPOFF | NOGRAVITY),
+    }
+    Rocket {
+        spawnstate: Some(StateId::Rocket),
+        seesound: Some(Sfx::Rlaunc),
+        deathstate: Some(StateId::Explode1),
+        deathsound: Some(Sfx::Barexp),
+        speed: Fixed::from_int(20).0,
+        radius: Fixed::from_int(11),
+        height: Fixed::from_int(8),
+        damage: 20,
+        flags: flags!(NOBLOCKMAP | MISSILE | DROPOFF | NOGRAVITY),
+    }
+    Plasma {
+        spawnstate: Some(StateId::Plasball),
+        seesound: Some(Sfx::Plasma),
+        deathstate: Some(StateId::Plasexp),
+        deathsound: Some(Sfx::Firxpl),
+        speed: Fixed::from_int(25).0,
+        radius: Fixed::from_int(13),
+        height: Fixed::from_int(8),
+        damage: 5,
+        flags: flags!(NOBLOCKMAP | MISSILE | DROPOFF | NOGRAVITY),
+    }
+    Bfg {
+        spawnstate: Some(StateId::Bfgshot),
+        deathstate: Some(StateId::Bfgland),
+        deathsound: Some(Sfx::Rxplod),
+        speed: Fixed::from_int(25).0,
+        radius: Fixed::from_int(13),
+        height: Fixed::from_int(8),
+        damage: 100,
+        flags: flags!(NOBLOCKMAP | MISSILE | DROPOFF | NOGRAVITY),
+    }
+    Arachplaz {
+        spawnstate: Some(StateId::ArachPlaz),
+        seesound: Some(Sfx::Plasma),
+        deathstate: Some(StateId::ArachPlex),
+        deathsound: Some(Sfx::Firxpl),
+        speed: Fixed::from_int(25).0,
+        radius: Fixed::from_int(13),
+        height: Fixed::from_int(8),
+        damage: 5,
+        flags: flags!(NOBLOCKMAP | MISSILE | DROPOFF | NOGRAVITY),
+    }
+    Puff {
+        spawnstate: Some(StateId::Puff1),
+        flags: flags!(NOBLOCKMAP | NOGRAVITY),
+    }
+    Blood {
+        spawnstate: Some(StateId::Blood1),
+        flags: flags!(NOBLOCKMAP),
+    }
+    Tfog {
+        spawnstate: Some(StateId::Tfog),
+        flags: flags!(NOBLOCKMAP | NOGRAVITY),
+    }
+    Ifog {
+        spawnstate: Some(StateId::Ifog),
+        flags: flags!(NOBLOCKMAP | NOGRAVITY),
+    }
+    Teleportman {
+        doomednum: 14,
+        flags: flags!(NOBLOCKMAP | NOSECTOR),
+    }
+    Extrabfg {
+        spawnstate: Some(StateId::Bfgexp),
+        flags: flags!(NOBLOCKMAP | NOGRAVITY),
+    }
+    Misc0 {
+        doomednum: 2018,
+        spawnstate: Some(StateId::Arm1),
+        flags: flags!(SPECIAL),
+    }
+    Misc1 {
+        doomednum: 2019,
+        spawnstate: Some(StateId::Arm2),
+        flags: flags!(SPECIAL),
+    }
+    Misc2 {
+        doomednum: 2014,
+        spawnstate: Some(StateId::Bon1),
+        flags: flags!(SPECIAL | COUNTITEM),
+    }
+    Misc3 {
+        doomednum: 2015,
+        spawnstate: Some(StateId::Bon2),
+        flags: flags!(SPECIAL | COUNTITEM),
+    }
+    Misc4 {
+        doomednum: 5,
+        spawnstate: Some(StateId::Bkey),
+        flags: flags!(SPECIAL | NOTDMATCH),
+    }
+    Misc5 {
+        doomednum: 13,
+        spawnstate: Some(StateId::Rkey),
+        flags: flags!(SPECIAL | NOTDMATCH),
+    }
+    Misc6 {
+        doomednum: 6,
+        spawnstate: Some(StateId::Ykey),
+        flags: flags!(SPECIAL | NOTDMATCH),
+    }
+    Misc7 {
+        doomednum: 39,
+        spawnstate: Some(StateId::Yskull),
+        flags: flags!(SPECIAL | NOTDMATCH),
+    }
+    Misc8 {
+        doomednum: 38,
+        spawnstate: Some(StateId::Rskull),
+        flags: flags!(SPECIAL | NOTDMATCH),
+    }
+    Misc9 {
+        doomednum: 40,
+        spawnstate: Some(StateId::Bskull),
+        flags: flags!(SPECIAL | NOTDMATCH),
+    }
+    Misc10 {
+        doomednum: 2011,
+        spawnstate: Some(StateId::Stim),
+        flags: flags!(SPECIAL),
+    }
+    Misc11 {
+        doomednum: 2012,
+        spawnstate: Some(StateId::Medi),
+        flags: flags!(SPECIAL),
+    }
+    Misc12 {
+        doomednum: 2013,
+        spawnstate: Some(StateId::Soul),
+        flags: flags!(SPECIAL | COUNTITEM),
+    }
+    Inv {
+        doomednum: 2022,
+        spawnstate: Some(StateId::Pinv),
+        flags: flags!(SPECIAL | COUNTITEM),
+    }
+    Misc13 {
+        doomednum: 2023,
+        spawnstate: Some(StateId::Pstr),
+        flags: flags!(SPECIAL | COUNTITEM),
+    }
+    Ins {
+        doomednum: 2024,
+        spawnstate: Some(StateId::Pins),
+        flags: flags!(SPECIAL | COUNTITEM),
+    }
+    Misc14 {
+        doomednum: 2025,
+        spawnstate: Some(StateId::Suit),
+        flags: flags!(SPECIAL),
+    }
+    Misc15 {
+        doomednum: 2026,
+        spawnstate: Some(StateId::Pmap),
+        flags: flags!(SPECIAL | COUNTITEM),
+    }
+    Misc16 {
+        doomednum: 2045,
+        spawnstate: Some(StateId::Pvis),
+        flags: flags!(SPECIAL | COUNTITEM),
+    }
+    Mega {
+        doomednum: 83,
+        spawnstate: Some(StateId::Mega),
+        flags: flags!(SPECIAL | COUNTITEM),
+    }
+    Clip {
+        doomednum: 2007,
+        spawnstate: Some(StateId::Clip),
+        flags: flags!(SPECIAL),
+    }
+    Misc17 {
+        doomednum: 2048,
+        spawnstate: Some(StateId::Ammo),
+        flags: flags!(SPECIAL),
+    }
+    Misc18 {
+        doomednum: 2010,
+        spawnstate: Some(StateId::Rock),
+        flags: flags!(SPECIAL),
+    }
+    Misc19 {
+        doomednum: 2046,
+        spawnstate: Some(StateId::Brok),
+        flags: flags!(SPECIAL),
+    }
+    Misc20 {
+        doomednum: 2047,
+        spawnstate: Some(StateId::Cell),
+        flags: flags!(SPECIAL),
+    }
+    Misc21 {
+        doomednum: 17,
+        spawnstate: Some(StateId::Celp),
+        flags: flags!(SPECIAL),
+    }
+    Misc22 {
+        doomednum: 2008,
+        spawnstate: Some(StateId::Shel),
+        flags: flags!(SPECIAL),
+    }
+    Misc23 {
+        doomednum: 2049,
+        spawnstate: Some(StateId::Sbox),
+        flags: flags!(SPECIAL),
+    }
+    Misc24 {
+        doomednum: 8,
+        spawnstate: Some(StateId::Bpak),
+        flags: flags!(SPECIAL),
+    }
+    Misc25 {
+        doomednum: 2006,
+        spawnstate: Some(StateId::Bfug),
+        flags: flags!(SPECIAL),
+    }
+    Chaingun {
+        doomednum: 2002,
+        spawnstate: Some(StateId::Mgun),
+        flags: flags!(SPECIAL),
+    }
+    Misc26 {
+        doomednum: 2005,
+        spawnstate: Some(StateId::Csaw),
+        flags: flags!(SPECIAL),
+    }
+    Misc27 {
+        doomednum: 2003,
+        spawnstate: Some(StateId::Laun),
+        flags: flags!(SPECIAL),
+    }
+    Misc28 {
+        doomednum: 2004,
+        spawnstate: Some(StateId::Plas),
+        flags: flags!(SPECIAL),
+    }
+    Shotgun {
+        doomednum: 2001,
+        spawnstate: Some(StateId::Shot),
+        flags: flags!(SPECIAL),
+    }
+    Supershotgun {
+        doomednum: 82,
+        spawnstate: Some(StateId::Shot2),
+        flags: flags!(SPECIAL),
+    }
+    Misc29 {
+        doomednum: 85,
+        spawnstate: Some(StateId::Techlamp),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc30 {
+        doomednum: 86,
+        spawnstate: Some(StateId::Tech2lamp),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc31 {
+        doomednum: 2028,
+        spawnstate: Some(StateId::Colu),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc32 {
+        doomednum: 30,
+        spawnstate: Some(StateId::Tallgrncol),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc33 {
+        doomednum: 31,
+        spawnstate: Some(StateId::Shrtgrncol),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc34 {
+        doomednum: 32,
+        spawnstate: Some(StateId::Tallredcol),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc35 {
+        doomednum: 33,
+        spawnstate: Some(StateId::Shrtredcol),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc36 {
+        doomednum: 37,
+        spawnstate: Some(StateId::Skullcol),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc37 {
+        doomednum: 36,
+        spawnstate: Some(StateId::Heartcol),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc38 {
+        doomednum: 41,
+        spawnstate: Some(StateId::Evileye),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc39 {
+        doomednum: 42,
+        spawnstate: Some(StateId::Floatskull),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc40 {
+        doomednum: 43,
+        spawnstate: Some(StateId::Torchtree),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc41 {
+        doomednum: 44,
+        spawnstate: Some(StateId::Bluetorch),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc42 {
+        doomednum: 45,
+        spawnstate: Some(StateId::Greentorch),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc43 {
+        doomednum: 46,
+        spawnstate: Some(StateId::Redtorch),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc44 {
+        doomednum: 55,
+        spawnstate: Some(StateId::Btorchshrt),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc45 {
+        doomednum: 56,
+        spawnstate: Some(StateId::Gtorchshrt),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc46 {
+        doomednum: 57,
+        spawnstate: Some(StateId::Rtorchshrt),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc47 {
+        doomednum: 47,
+        spawnstate: Some(StateId::Stalagtite),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc48 {
+        doomednum: 48,
+        spawnstate: Some(StateId::Techpillar),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc49 {
+        doomednum: 34,
+        spawnstate: Some(StateId::Candlestik),
+    }
+    Misc50 {
+        doomednum: 35,
+        spawnstate: Some(StateId::Candelabra),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc51 {
+        doomednum: 49,
+        spawnstate: Some(StateId::Bloodytwitch),
+        radius: Fixed::from_int(16),
+        height: Fixed::from_int(68),
+        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY),
+    }
+    Misc52 {
+        doomednum: 50,
+        spawnstate: Some(StateId::Meat2),
+        radius: Fixed::from_int(16),
+        height: Fixed::from_int(84),
+        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY),
+    }
+    Misc53 {
+        doomednum: 51,
+        spawnstate: Some(StateId::Meat3),
+        radius: Fixed::from_int(16),
+        height: Fixed::from_int(84),
+        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY),
+    }
+    Misc54 {
+        doomednum: 52,
+        spawnstate: Some(StateId::Meat4),
+        radius: Fixed::from_int(16),
+        height: Fixed::from_int(68),
+        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY),
+    }
+    Misc55 {
+        doomednum: 53,
+        spawnstate: Some(StateId::Meat5),
+        radius: Fixed::from_int(16),
+        height: Fixed::from_int(52),
+        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY),
+    }
+    Misc56 {
+        doomednum: 59,
+        spawnstate: Some(StateId::Meat2),
+        height: Fixed::from_int(84),
+        flags: flags!(SPAWNCEILING | NOGRAVITY),
+    }
+    Misc57 {
+        doomednum: 60,
+        spawnstate: Some(StateId::Meat4),
+        height: Fixed::from_int(68),
+        flags: flags!(SPAWNCEILING | NOGRAVITY),
+    }
+    Misc58 {
+        doomednum: 61,
+        spawnstate: Some(StateId::Meat3),
+        height: Fixed::from_int(52),
+        flags: flags!(SPAWNCEILING | NOGRAVITY),
+    }
+    Misc59 {
+        doomednum: 62,
+        spawnstate: Some(StateId::Meat5),
+        height: Fixed::from_int(52),
+        flags: flags!(SPAWNCEILING | NOGRAVITY),
+    }
+    Misc60 {
+        doomednum: 63,
+        spawnstate: Some(StateId::Bloodytwitch),
+        height: Fixed::from_int(68),
+        flags: flags!(SPAWNCEILING | NOGRAVITY),
+    }
+    Misc61 {
+        doomednum: 22,
+        spawnstate: Some(StateId::HeadDie6),
+    }
+    Misc62 {
+        doomednum: 15,
+        spawnstate: Some(StateId::PlayDie7),
+    }
+    Misc63 {
+        doomednum: 18,
+        spawnstate: Some(StateId::PossDie5),
+    }
+    Misc64 {
+        doomednum: 21,
+        spawnstate: Some(StateId::SargDie6),
+    }
+    Misc65 {
+        doomednum: 23,
+        spawnstate: Some(StateId::SkullDie6),
+    }
+    Misc66 {
+        doomednum: 20,
+        spawnstate: Some(StateId::TrooDie5),
+    }
+    Misc67 {
+        doomednum: 19,
+        spawnstate: Some(StateId::SposDie5),
+    }
+    Misc68 {
+        doomednum: 10,
+        spawnstate: Some(StateId::PlayXdie9),
+    }
+    Misc69 {
+        doomednum: 12,
+        spawnstate: Some(StateId::PlayXdie9),
+    }
+    Misc70 {
+        doomednum: 28,
+        spawnstate: Some(StateId::Headsonstick),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc71 {
+        doomednum: 24,
+        spawnstate: Some(StateId::Gibs),
+    }
+    Misc72 {
+        doomednum: 27,
+        spawnstate: Some(StateId::Headonastick),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc73 {
+        doomednum: 29,
+        spawnstate: Some(StateId::Headcandles),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc74 {
+        doomednum: 25,
+        spawnstate: Some(StateId::Deadstick),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc75 {
+        doomednum: 26,
+        spawnstate: Some(StateId::Livestick),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc76 {
+        doomednum: 54,
+        spawnstate: Some(StateId::Bigtree),
+        radius: Fixed::from_int(32),
+        flags: flags!(SOLID),
+    }
+    Misc77 {
+        doomednum: 70,
+        spawnstate: Some(StateId::Bbar1),
+        radius: Fixed::from_int(16),
+        flags: flags!(SOLID),
+    }
+    Misc78 {
+        doomednum: 73,
+        spawnstate: Some(StateId::Hangnoguts),
+        radius: Fixed::from_int(16),
+        height: Fixed::from_int(88),
+        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY),
+    }
+    Misc79 {
+        doomednum: 74,
+        spawnstate: Some(StateId::Hangbnobrain),
+        radius: Fixed::from_int(16),
+        height: Fixed::from_int(88),
+        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY),
+    }
+    Misc80 {
+        doomednum: 75,
+        spawnstate: Some(StateId::Hangtlookdn),
+        radius: Fixed::from_int(16),
+        height: Fixed::from_int(64),
+        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY),
+    }
+    Misc81 {
+        doomednum: 76,
+        spawnstate: Some(StateId::Hangtskull),
+        radius: Fixed::from_int(16),
+        height: Fixed::from_int(64),
+        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY),
+    }
+    Misc82 {
+        doomednum: 77,
+        spawnstate: Some(StateId::Hangtlookup),
+        radius: Fixed::from_int(16),
+        height: Fixed::from_int(64),
+        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY),
+    }
+    Misc83 {
+        doomednum: 78,
+        spawnstate: Some(StateId::Hangtnobrain),
+        radius: Fixed::from_int(16),
+        height: Fixed::from_int(64),
+        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY),
+    }
+    Misc84 {
+        doomednum: 79,
+        spawnstate: Some(StateId::Colongibs),
+        flags: flags!(NOBLOCKMAP),
+    }
+    Misc85 {
+        doomednum: 80,
+        spawnstate: Some(StateId::Smallpool),
+        flags: flags!(NOBLOCKMAP),
+    }
+    Misc86 {
+        doomednum: 81,
+        spawnstate: Some(StateId::Brainstem),
+        flags: flags!(NOBLOCKMAP),
+    }
+}

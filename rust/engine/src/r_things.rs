@@ -1,693 +1,354 @@
-//! Sprite and player-weapon rendering (C: r_things.c).
-use crate::game::GameState;
-use crate::i_system::i_error;
-use crate::prelude::*;
-use crate::r_draw::r_column;
-use crate::r_draw::ColumnStyle;
-use crate::r_draw::{src_bytes, Src, CM_NULL};
-use crate::r_main::{point_on_seg_side, point_to_angle};
-use crate::r_plane::{CLIP_BOT, CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH, CLIP_TOP};
-use crate::r_segs::render_masked_seg_range;
+//! Drawing things, and the weapon in front of the view (C: r_things.c).
+use crate::info::BRIGHT;
+use crate::r_data::{SpriteLump, rd_i16, rd_i32};
+use crate::r_draw::{Column, ColumnStyle, Light, Src};
+use crate::r_main::ViewWindow;
+use crate::r_segs::{Clip, Drawseg};
 use crate::renderer::Scene;
-use crate::types::SectorRef;
 use crate::types::*;
-use crate::w_wad::get_num_for_name;
-const MAX_SPRITE_FRAMES: usize = 29;
 
-/// A frame while its lumps are being collected.
-#[derive(Copy, Clone)]
-struct FrameLumps {
-    /// Unknown until the first lump of the frame is seen.
-    rotates: Option<bool>,
-    lump: [Option<usize>; 8],
-    flip: [bool; 8],
+/// Vanilla draws no more things than this in a frame.
+const MAX_SPRITES: usize = 128;
+/// Nearer things are not drawn.
+const MIN_DISTANCE: Fixed = Fixed::from_int(4);
+/// The first colors of the suits of the second to the fourth player: gray, brown and red.
+const SUIT_COLORS: [u8; 3] = [0x60, 0x40, 0x20];
+
+/// The columns of the view that a picture covers.
+struct PictureColumns {
+    first: i32,
+    last: i32,
+    /// The column of the picture that is seen in the first one, and how far to go in the picture for
+    /// each column.
+    start: Fixed,
+    step: Fixed,
 }
 
-/// The frames of one sprite, gathered from the lumps named after it.
-struct SpriteBuilder {
-    name: &'static str,
-    frames: [FrameLumps; MAX_SPRITE_FRAMES],
-    /// One more than the highest frame seen.
-    count: usize,
-}
-
-fn frame_letter(frame: usize) -> char {
-    char::from(b'A' + frame as u8)
-}
-
-impl SpriteBuilder {
-    fn new(name: &'static str) -> Self {
-        SpriteBuilder {
-            name,
-            frames: [FrameLumps {
-                rotates: None,
-                lump: [None; 8],
-                flip: [false; 8],
-            }; MAX_SPRITE_FRAMES],
-            count: 0,
+impl PictureColumns {
+    /// Places a picture `x` to the right of the middle of the view. None if it is beside the view.
+    fn new(
+        window: &ViewWindow,
+        picture: &SpriteLump,
+        is_flipped: bool,
+        x: Fixed,
+        scale: Fixed,
+        step: Fixed,
+    ) -> Option<Self> {
+        let left = x - picture.offset;
+        let first = (window.center_x + left * scale) >> FRACBITS;
+        let end = (window.center_x + (left + picture.width) * scale) >> FRACBITS;
+        if first > window.columns || end < 1 {
+            return None;
         }
-    }
-
-    /// Records sprite lump `lump` for `frame` seen from `rotation` (0: from every direction).
-    fn install(
-        &mut self,
-        lump: usize,
-        frame: usize,
-        rotation: usize,
-        flipped: bool,
-    ) -> Result<(), String> {
-        if frame >= MAX_SPRITE_FRAMES || rotation > 8 {
-            return Err(format!(
-                "R_InstallSpriteLump: Bad frame characters in lump {}",
-                lump
-            ));
-        }
-        self.count = self.count.max(frame + 1);
-        let (name, letter) = (self.name, frame_letter(frame));
-        let entry = &mut self.frames[frame];
-        if rotation == 0 {
-            match entry.rotates {
-                Some(false) => {
-                    return Err(format!(
-                        "R_InitSprites: Sprite {name} frame {letter} has multip rot=0 lump"
-                    ))
-                }
-                Some(true) => {
-                    return Err(format!(
-                        "R_InitSprites: Sprite {name} frame {letter} has rotations and a rot=0 lump"
-                    ))
-                }
-                None => {}
-            }
-            entry.rotates = Some(false);
-            entry.lump = [Some(lump); 8];
-            entry.flip = [flipped; 8];
-            return Ok(());
-        }
-        if entry.rotates == Some(false) {
-            return Err(format!(
-                "R_InitSprites: Sprite {name} frame {letter} has rotations and a rot=0 lump"
-            ));
-        }
-        entry.rotates = Some(true);
-        let direction = rotation - 1;
-        if entry.lump[direction].is_some() {
-            return Err(format!(
-                "R_InitSprites: Sprite {name} : {letter} : {rotation} has two lumps mapped to it"
-            ));
-        }
-        entry.lump[direction] = Some(lump);
-        entry.flip[direction] = flipped;
-        Ok(())
-    }
-
-    /// The finished sprite; every frame up to the highest must be complete.
-    fn finish(&self) -> Result<Spritedef, String> {
-        let name = self.name;
-        let mut spriteframes = Vec::with_capacity(self.count);
-        for (frame, entry) in self.frames[..self.count].iter().enumerate() {
-            let letter = frame_letter(frame);
-            let Some(rotate) = entry.rotates else {
-                return Err(format!(
-                    "R_InitSprites: No patches found for {name} frame {letter}"
-                ));
-            };
-            let mut lump = [0; 8];
-            for (to, from) in lump.iter_mut().zip(entry.lump) {
-                *to = from.ok_or_else(|| {
-                    format!("R_InitSprites: Sprite {name} frame {letter} is missing rotations")
-                })?;
-            }
-            spriteframes.push(Spriteframe {
-                rotate,
-                lump,
-                flip: entry.flip,
-            });
-        }
-        Ok(Spritedef { spriteframes })
-    }
-}
-
-/// Collects the frames of the sprite `name` from all sprite lumps.
-fn build_sprite(g: &mut GameState, name: &'static str) -> Result<Spritedef, String> {
-    let mut sprite = SpriteBuilder::new(name);
-    let first = g.assets.firstspritelump;
-    for l in first..=g.assets.lastspritelump {
-        let lump_name = g.w_wad.lumps[l as usize].name;
-        if !lump_name[..4].eq_ignore_ascii_case(&name.as_bytes()[..4]) {
-            continue;
-        }
-        // frame letter and rotation digit; characters before 'A' or '0' wrap to a bad value
-        let part = |at: usize, zero: u8| lump_name[at].wrapping_sub(zero) as usize;
-        let patched = if g.doomstat.modifiedgame {
-            get_num_for_name(&g.w_wad, &crate::cstr::name8(&lump_name))
+        let (start, step) = if is_flipped {
+            (picture.width - Fixed(1), -step)
         } else {
-            l
+            (Fixed(0), step)
         };
-        sprite.install(
-            (patched - first) as usize,
-            part(4, b'A'),
-            part(5, b'0'),
-            false,
-        )?;
-        if lump_name[6] != 0 {
-            sprite.install((l - first) as usize, part(6, b'A'), part(7, b'0'), true)?;
-        }
-    }
-    sprite.finish()
-}
-
-pub fn init_sprite_defs(g: &mut GameState, namelist: &[&'static str]) {
-    let mut sprites = Vec::new();
-    for &name in namelist.iter().take_while(|name| !name.is_empty()) {
-        match build_sprite(g, name) {
-            Ok(sprite) => sprites.push(sprite),
-            Err(message) => i_error(g, &message),
-        }
-    }
-    g.renderer.things.sprites = sprites;
-}
-pub fn init_sprites(g: &mut GameState, namelist: &[&'static str]) {
-    for i in 0..SCREENWIDTH {
-        g.renderer.plane.clipmem[(CLIP_NEGONE + i as isize) as usize] = -1_i16;
-    }
-    init_sprite_defs(g, namelist);
-}
-pub fn clear_sprites(s: &mut Scene) {
-    s.view.things.vissprite_p = 0;
-}
-/// Index of a new vissprite; at the limit the extra overflow slot (index MAXVISSPRITES) is reused.
-pub fn new_vis_sprite(s: &mut Scene) -> usize {
-    if s.view.things.vissprite_p == MAXVISSPRITES as usize {
-        return MAXVISSPRITES as usize;
-    }
-    s.view.things.vissprite_p += 1;
-    s.view.things.vissprite_p - 1
-}
-/// Draws the posts of the patch column starting at `col_ofs` in `src`; bytes outside the
-/// source read as 0xff (end of column).
-pub fn draw_masked_column(s: &mut Scene, src: Src, col_ofs: usize) {
-    let basetexturemid = s.view.draw.dc_texturemid;
-    let mut p = col_ofs;
-    loop {
-        let (topdelta, length) = {
-            let d = src_bytes(s.lumps, &s.assets.texturecomposite, src);
-            (
-                d.get(p).copied().unwrap_or(0xff) as i32,
-                d.get(p.wrapping_add(1)).copied().unwrap_or(0) as i32,
-            )
-        };
-        if topdelta == 0xff {
-            break;
-        }
-        let topscreen = s
-            .view
-            .things
-            .sprtopscreen
-            .wrapping_add(s.view.things.spryscale.wrapping_mul(topdelta));
-        let bottomscreen = topscreen.wrapping_add(s.view.things.spryscale.wrapping_mul(length));
-        s.view.draw.dc_yl = (topscreen + FRACUNIT - Fixed(1)) >> FRACBITS;
-        s.view.draw.dc_yh = (bottomscreen - Fixed(1)) >> FRACBITS;
-        let x = s.view.draw.dc_x as isize;
-        if s.view.draw.dc_yh >= s.view.plane.clipmem[(s.view.things.mfloorclip + x) as usize] as i32
-        {
-            s.view.draw.dc_yh =
-                s.view.plane.clipmem[(s.view.things.mfloorclip + x) as usize] as i32 - 1;
-        }
-        if s.view.draw.dc_yl
-            <= s.view.plane.clipmem[(s.view.things.mceilingclip + x) as usize] as i32
-        {
-            s.view.draw.dc_yl =
-                s.view.plane.clipmem[(s.view.things.mceilingclip + x) as usize] as i32 + 1;
-        }
-        if s.view.draw.dc_yl <= s.view.draw.dc_yh {
-            s.view.draw.dc_source = src;
-            s.view.draw.dc_source_ofs = p.wrapping_add(3);
-            s.view.draw.dc_texturemid = basetexturemid - Fixed(topdelta << FRACBITS);
-            r_column(s);
-        }
-        p = p.wrapping_add(length as usize).wrapping_add(4);
-    }
-    s.view.draw.dc_texturemid = basetexturemid;
-}
-pub fn draw_vis_sprite(s: &mut Scene, vis: Vissprite) {
-    let lump = vis.patch + s.assets.firstspritelump as usize;
-    s.view.draw.dc_colormap = vis.colormap;
-    if s.view.draw.dc_colormap == CM_NULL {
-        s.view.main.column_style = ColumnStyle::Fuzz;
-    } else if vis.mobjflags & MF_TRANSLATION != 0 {
-        s.view.main.column_style = ColumnStyle::Translated;
-        s.view.draw.dc_translation =
-            (((vis.mobjflags & MF_TRANSLATION) >> (MF_TRANSSHIFT - 8)) as isize - 256) as usize;
-    }
-    s.view.draw.dc_iscale = Fixed(vis.xiscale.wrapping_abs() >> s.view.main.detailshift);
-    s.view.draw.dc_texturemid = vis.texturemid;
-    let mut frac = vis.startfrac;
-    s.view.things.spryscale = vis.scale;
-    s.view.things.sprtopscreen =
-        s.view.main.centeryfrac - (s.view.draw.dc_texturemid * s.view.things.spryscale);
-    s.view.draw.dc_x = vis.x1;
-    while s.view.draw.dc_x <= vis.x2 {
-        let texturecolumn = frac >> FRACBITS;
-        let (width, colofs) = {
-            let d = &s.lumps[lump].data;
-            (
-                crate::r_data::rd_i16(d, 0) as i32,
-                crate::r_data::rd_i32(
-                    d,
-                    8usize.wrapping_add((texturecolumn as isize as usize).wrapping_mul(4)),
-                ) as usize,
-            )
-        };
-        if texturecolumn < Fixed(0).0 || texturecolumn >= Fixed(width).0 {
-            panic!("R_DrawSpriteRange: bad texturecolumn");
-        }
-        draw_masked_column(s, Src::Lump(lump), colofs);
-        s.view.draw.dc_x += 1;
-        frac += vis.xiscale;
-    }
-    s.view.main.column_style = ColumnStyle::Normal;
-}
-pub fn project_sprite(s: &mut Scene, thing_ref: MobjRef) {
-    let thing = *s.thinkers.mobj(thing_ref);
-
-    let lump: usize;
-    let flip: bool;
-
-    let tr_x: Fixed = thing.x - s.view.main.viewx;
-    let tr_y: Fixed = thing.y - s.view.main.viewy;
-    let mut gxt: Fixed = tr_x * s.view.main.viewcos;
-    let mut gyt: Fixed = -(tr_y * s.view.main.viewsin);
-    let tz: Fixed = gxt - gyt;
-    if tz < MINZ {
-        return;
-    }
-    let xscale: Fixed = s.view.main.projection / tz;
-    gxt = -(tr_x * s.view.main.viewsin);
-    gyt = tr_y * s.view.main.viewcos;
-    let mut tx: Fixed = -(gyt + gxt);
-    if tx.0.wrapping_abs() > (tz << 2).0 {
-        return;
-    }
-    if thing.sprite >= s.view.things.sprites.len() {
-        panic!("R_ProjectSprite: invalid sprite number {} ", {
-            thing.sprite
-        });
-    }
-    let sprdef = &s.view.things.sprites[thing.sprite];
-    if (thing.frame & FF_FRAMEMASK) as usize >= sprdef.spriteframes.len() {
-        panic!(
-            "R_ProjectSprite: invalid sprite frame {} : {} ",
-            { thing.sprite },
-            thing.frame
-        );
-    }
-    let sprframe = sprdef.spriteframes[(thing.frame & FF_FRAMEMASK) as usize];
-    if sprframe.rotate {
-        let ang: Angle = point_to_angle(&s.view.main, thing.x, thing.y);
-        let rot: u32 = ang
-            .wrapping_sub(thing.angle)
-            .wrapping_add((ANG45 / 2).wrapping_mul(Angle(9)))
-            >> 29;
-        lump = sprframe.lump[rot as usize];
-        flip = sprframe.flip[rot as usize];
-    } else {
-        lump = sprframe.lump[0];
-        flip = sprframe.flip[0];
-    }
-    tx -= s.assets.spriteoffset[lump];
-    let x1: i32 = (s.view.main.centerxfrac + (tx * xscale)) >> FRACBITS;
-    if x1 > s.view.draw.viewwidth {
-        return;
-    }
-    tx += s.assets.spritewidth[lump];
-    let x2: i32 = ((s.view.main.centerxfrac + (tx * xscale)) >> FRACBITS) - 1;
-    if x2 < 0 {
-        return;
-    }
-    let vis: usize = new_vis_sprite(s);
-    s.view.things.vissprites[vis].mobjflags = thing.flags;
-    s.view.things.vissprites[vis].scale = xscale << s.view.main.detailshift;
-    s.view.things.vissprites[vis].gx = thing.x;
-    s.view.things.vissprites[vis].gy = thing.y;
-    s.view.things.vissprites[vis].gz = thing.z;
-    s.view.things.vissprites[vis].gzt = thing.z + s.assets.spritetopoffset[lump];
-    s.view.things.vissprites[vis].texturemid =
-        s.view.things.vissprites[vis].gzt - s.view.main.viewz;
-    s.view.things.vissprites[vis].x1 = if x1 < 0 { 0 } else { x1 };
-    s.view.things.vissprites[vis].x2 = if x2 >= s.view.draw.viewwidth {
-        s.view.draw.viewwidth - 1
-    } else {
-        x2
-    };
-    let iscale: Fixed = FRACUNIT / xscale;
-    if flip {
-        s.view.things.vissprites[vis].startfrac = s.assets.spritewidth[lump] - Fixed(1);
-        s.view.things.vissprites[vis].xiscale = -iscale;
-    } else {
-        s.view.things.vissprites[vis].startfrac = Fixed(0);
-        s.view.things.vissprites[vis].xiscale = iscale;
-    }
-    if s.view.things.vissprites[vis].x1 > x1 {
-        s.view.things.vissprites[vis].startfrac +=
-            s.view.things.vissprites[vis].xiscale * (s.view.things.vissprites[vis].x1 - x1);
-    }
-    s.view.things.vissprites[vis].patch = lump;
-    if thing.flags & MF_SHADOW != 0 {
-        s.view.things.vissprites[vis].colormap = CM_NULL;
-    } else if s.view.main.fixedcolormap != CM_NULL {
-        s.view.things.vissprites[vis].colormap = s.view.main.fixedcolormap;
-    } else if thing.frame & FF_FULLBRIGHT != 0 {
-        s.view.things.vissprites[vis].colormap = 0;
-    } else {
-        let mut index: i32 = xscale >> (LIGHTSCALESHIFT - s.view.main.detailshift);
-        if index >= MAXLIGHTSCALE {
-            index = MAXLIGHTSCALE - 1;
-        }
-        s.view.things.vissprites[vis].colormap = s.view.things.spritelights[index as usize];
-    };
-}
-pub fn add_sprites(s: &mut Scene, sec: SectorRef) {
-    if sec.get(s.level).validcount == s.level.validcount {
-        return;
-    }
-    sec.get_mut(s.level).validcount = s.level.validcount;
-    let lightnum: i32 = (sec.get(s.level).lightlevel >> LIGHTSEGSHIFT) + s.view.main.extralight;
-    s.view.things.spritelights =
-        s.view.main.scalelight[lightnum.clamp(0, LIGHTLEVELS - 1) as usize];
-    let mut thing: MobjRef = sec.get(s.level).thinglist;
-    while !thing.is_none() {
-        project_sprite(s, thing);
-        thing = s.thinkers.mobj(thing).snext;
-    }
-}
-pub fn draw_p_sprite(s: &mut Scene, psp_index: usize) {
-    let psp = s.roster.players[s.view.main.viewplayer].psprites[psp_index];
-
-    let mut vis: Vissprite = Vissprite {
-        x1: 0,
-        x2: 0,
-        gx: Fixed(0),
-        gy: Fixed(0),
-        gz: Fixed(0),
-        gzt: Fixed(0),
-        startfrac: Fixed(0),
-        scale: Fixed(0),
-        xiscale: Fixed(0),
-        texturemid: Fixed(0),
-        patch: 0,
-        colormap: CM_NULL,
-        mobjflags: 0,
-    };
-    if psp.state.get(s.info).sprite >= s.view.things.sprites.len() {
-        panic!("R_ProjectSprite: invalid sprite number {} ", {
-            psp.state.get(s.info).sprite
-        });
-    }
-    let sprdef = &s.view.things.sprites[psp.state.get(s.info).sprite];
-    if (psp.state.get(s.info).frame & FF_FRAMEMASK) as usize >= sprdef.spriteframes.len() {
-        panic!(
-            "R_ProjectSprite: invalid sprite frame {} : {} ",
-            { psp.state.get(s.info).sprite },
-            psp.state.get(s.info).frame
-        );
-    }
-    let sprframe = sprdef.spriteframes[(psp.state.get(s.info).frame & FF_FRAMEMASK) as usize];
-    let lump = sprframe.lump[0];
-    let flip = sprframe.flip[0];
-    let mut tx: Fixed = psp.sx - 160 * FRACUNIT;
-    tx -= s.assets.spriteoffset[lump];
-    let x1: i32 = (s.view.main.centerxfrac + (tx * s.view.things.pspritescale)) >> FRACBITS;
-    if x1 > s.view.draw.viewwidth {
-        return;
-    }
-    tx += s.assets.spritewidth[lump];
-    let x2: i32 = ((s.view.main.centerxfrac + (tx * s.view.things.pspritescale)) >> FRACBITS) - 1;
-    if x2 < 0 {
-        return;
-    }
-    vis.mobjflags = 0;
-    vis.texturemid =
-        Fixed(BASEYCENTER << FRACBITS) + FRACUNIT / 2 - (psp.sy - s.assets.spritetopoffset[lump]);
-    vis.x1 = if x1 < 0 { 0 } else { x1 };
-    vis.x2 = if x2 >= s.view.draw.viewwidth {
-        s.view.draw.viewwidth - 1
-    } else {
-        x2
-    };
-    vis.scale = s.view.things.pspritescale << s.view.main.detailshift;
-    if flip {
-        vis.xiscale = -s.view.things.pspriteiscale;
-        vis.startfrac = s.assets.spritewidth[lump] - Fixed(1);
-    } else {
-        vis.xiscale = s.view.things.pspriteiscale;
-        vis.startfrac = Fixed(0);
-    }
-    if vis.x1 > x1 {
-        vis.startfrac += vis.xiscale * (vis.x1 - x1);
-    }
-    vis.patch = lump;
-    if s.roster.players[s.view.main.viewplayer].powers[PowerType::Invisibility] > 4 * 32
-        || s.roster.players[s.view.main.viewplayer].powers[PowerType::Invisibility] & 8 != 0
-    {
-        vis.colormap = CM_NULL;
-    } else if s.view.main.fixedcolormap != CM_NULL {
-        vis.colormap = s.view.main.fixedcolormap;
-    } else if psp.state.get(s.info).frame & FF_FULLBRIGHT != 0 {
-        vis.colormap = 0;
-    } else {
-        vis.colormap = s.view.things.spritelights[(MAXLIGHTSCALE - 1) as usize];
-    }
-    draw_vis_sprite(s, vis);
-}
-pub fn draw_player_sprites(s: &mut Scene) {
-    let mo = s.roster.players[s.view.main.viewplayer].mo;
-    let sub = s.thinkers.mobj(mo).subsector;
-    let sector = sub.get(s.level).sector;
-    let lightnum = (sector.get(s.level).lightlevel >> LIGHTSEGSHIFT) + s.view.main.extralight;
-    s.view.things.spritelights =
-        s.view.main.scalelight[lightnum.clamp(0, LIGHTLEVELS - 1) as usize];
-    s.view.things.mfloorclip = CLIP_SCREENH;
-    s.view.things.mceilingclip = CLIP_NEGONE;
-    for i in 0..NUMPSPRITES {
-        if !s.roster.players[s.view.main.viewplayer].psprites[i]
-            .state
-            .is_none()
-        {
-            draw_p_sprite(s, i);
-        }
-    }
-}
-/// Sorts the vissprites back to front (ascending scale, stable like vanilla's list selection sort).
-pub fn sort_vis_sprites(s: &mut Scene) {
-    let count = s.view.things.vissprite_p;
-    let mut order: Vec<usize> = (0..count).collect();
-    order.sort_by_key(|&i| s.view.things.vissprites[i].scale);
-    s.view.things.vsprsorted = order;
-}
-pub fn draw_sprite(s: &mut Scene, spri: usize) {
-    let spr = &s.view.things.vissprites[spri].clone();
-    let mut x: i32 = spr.x1;
-    while x <= spr.x2 {
-        s.view.plane.clipmem[(CLIP_TOP + x as isize) as usize] = -2_i16;
-        s.view.plane.clipmem[(CLIP_BOT + x as isize) as usize] =
-            s.view.plane.clipmem[(CLIP_TOP + x as isize) as usize];
-        x += 1;
-    }
-    let mut ds: isize = s.view.bsp.ds_p as isize - 1;
-    while ds >= 0 {
-        let dsi = ds as usize;
-        if !(s.view.bsp.drawsegs[dsi].x1 > spr.x2
-            || s.view.bsp.drawsegs[dsi].x2 < spr.x1
-            || s.view.bsp.drawsegs[dsi].silhouette == 0
-                && s.view.bsp.drawsegs[dsi].maskedtexturecol == CLIP_NULL)
-        {
-            let lowscale: Fixed;
-            let scale: Fixed;
-            let r1: i32 = if s.view.bsp.drawsegs[dsi].x1 < spr.x1 {
-                spr.x1
-            } else {
-                s.view.bsp.drawsegs[dsi].x1
-            };
-            let r2: i32 = if s.view.bsp.drawsegs[dsi].x2 > spr.x2 {
-                spr.x2
-            } else {
-                s.view.bsp.drawsegs[dsi].x2
-            };
-            if s.view.bsp.drawsegs[dsi].scale1 > s.view.bsp.drawsegs[dsi].scale2 {
-                lowscale = s.view.bsp.drawsegs[dsi].scale2;
-                scale = s.view.bsp.drawsegs[dsi].scale1;
-            } else {
-                lowscale = s.view.bsp.drawsegs[dsi].scale1;
-                scale = s.view.bsp.drawsegs[dsi].scale2;
-            }
-            if scale < spr.scale
-                || lowscale < spr.scale
-                    && point_on_seg_side(s.level, spr.gx, spr.gy, s.view.bsp.drawsegs[dsi].curline)
-                        == 0
-            {
-                if s.view.bsp.drawsegs[dsi].maskedtexturecol != CLIP_NULL {
-                    render_masked_seg_range(s, dsi, r1, r2);
-                }
-            } else {
-                let mut silhouette: i32 = s.view.bsp.drawsegs[dsi].silhouette;
-                if spr.gz >= s.view.bsp.drawsegs[dsi].bsilheight {
-                    silhouette &= !SIL_BOTTOM;
-                }
-                if spr.gzt <= s.view.bsp.drawsegs[dsi].tsilheight {
-                    silhouette &= !SIL_TOP;
-                }
-                if silhouette == 1 {
-                    x = r1;
-                    while x <= r2 {
-                        if s.view.plane.clipmem[(CLIP_BOT + x as isize) as usize] as i32 == -2 {
-                            s.view.plane.clipmem[(CLIP_BOT + x as isize) as usize] =
-                                s.view.plane.clipmem[(s.view.bsp.drawsegs[dsi].sprbottomclip
-                                    + x as isize)
-                                    as usize];
-                        }
-                        x += 1;
-                    }
-                } else if silhouette == 2 {
-                    x = r1;
-                    while x <= r2 {
-                        if s.view.plane.clipmem[(CLIP_TOP + x as isize) as usize] as i32 == -2 {
-                            s.view.plane.clipmem[(CLIP_TOP + x as isize) as usize] =
-                                s.view.plane.clipmem
-                                    [(s.view.bsp.drawsegs[dsi].sprtopclip + x as isize) as usize];
-                        }
-                        x += 1;
-                    }
-                } else if silhouette == 3 {
-                    x = r1;
-                    while x <= r2 {
-                        if s.view.plane.clipmem[(CLIP_BOT + x as isize) as usize] as i32 == -2 {
-                            s.view.plane.clipmem[(CLIP_BOT + x as isize) as usize] =
-                                s.view.plane.clipmem[(s.view.bsp.drawsegs[dsi].sprbottomclip
-                                    + x as isize)
-                                    as usize];
-                        }
-                        if s.view.plane.clipmem[(CLIP_TOP + x as isize) as usize] as i32 == -2 {
-                            s.view.plane.clipmem[(CLIP_TOP + x as isize) as usize] =
-                                s.view.plane.clipmem
-                                    [(s.view.bsp.drawsegs[dsi].sprtopclip + x as isize) as usize];
-                        }
-                        x += 1;
-                    }
-                }
-            }
-        }
-        ds -= 1;
-    }
-    x = spr.x1;
-    while x <= spr.x2 {
-        if s.view.plane.clipmem[(CLIP_BOT + x as isize) as usize] as i32 == -2 {
-            s.view.plane.clipmem[(CLIP_BOT + x as isize) as usize] = s.view.draw.viewheight as i16;
-        }
-        if s.view.plane.clipmem[(CLIP_TOP + x as isize) as usize] as i32 == -2 {
-            s.view.plane.clipmem[(CLIP_TOP + x as isize) as usize] = -1_i16;
-        }
-        x += 1;
-    }
-    s.view.things.mfloorclip = CLIP_BOT;
-    s.view.things.mceilingclip = CLIP_TOP;
-    draw_vis_sprite(s, *spr);
-}
-pub fn draw_masked(s: &mut Scene) {
-    sort_vis_sprites(s);
-    for k in 0..s.view.things.vsprsorted.len() {
-        let spr = s.view.things.vsprsorted[k];
-        draw_sprite(s, spr);
-    }
-    let mut ds: isize = s.view.bsp.ds_p as isize - 1;
-    while ds >= 0 {
-        let dsi = ds as usize;
-        if s.view.bsp.drawsegs[dsi].maskedtexturecol != CLIP_NULL {
-            let (dx1, dx2) = (s.view.bsp.drawsegs[dsi].x1, s.view.bsp.drawsegs[dsi].x2);
-            render_masked_seg_range(s, dsi, dx1, dx2);
-        }
-        ds -= 1;
-    }
-    if crate::r_main::VIEWANGLEOFFSET == 0 {
-        draw_player_sprites(s);
+        let hidden = (-first).max(0);
+        Some(Self {
+            first: first.max(0),
+            last: (end - 1).min(window.columns - 1),
+            start: start + step * hidden,
+            step,
+        })
     }
 }
 
-pub struct SpriteState {
-    pub pspritescale: Fixed,
-    pub pspriteiscale: Fixed,
-    pub spritelights: [usize; 48],
-    pub sprites: Vec<Spritedef>,
-    pub vissprites: [Vissprite; 129],
-    pub vissprite_p: usize,
-    pub mfloorclip: isize,
-    pub mceilingclip: isize,
-    pub spryscale: Fixed,
-    pub sprtopscreen: Fixed,
-    pub vsprsorted: Vec<usize>,
-}
-impl SpriteState {
-    pub const fn new() -> Self {
-        Self {
-            pspritescale: Fixed(0),
-            pspriteiscale: Fixed(0),
-            spritelights: [0; 48],
-            sprites: Vec::new(),
-            vissprites: [Vissprite {
-                x1: 0,
-                x2: 0,
-                gx: Fixed(0),
-                gy: Fixed(0),
-                gz: Fixed(0),
-                gzt: Fixed(0),
-                startfrac: Fixed(0),
-                scale: Fixed(0),
-                xiscale: Fixed(0),
-                texturemid: Fixed(0),
-                patch: 0,
-                colormap: CM_NULL,
-                mobjflags: 0,
-            }; 129],
-            vissprite_p: 0,
-            mfloorclip: CLIP_NULL,
-            mceilingclip: CLIP_NULL,
-            spryscale: Fixed(0),
-            sprtopscreen: Fixed(0),
-            vsprsorted: Vec::new(),
-        }
-    }
+/// How a picture is drawn.
+struct Picture {
+    /// Counted from the first sprite lump.
+    number: usize,
+    columns: PictureColumns,
+    /// The row of the picture at the height of the eye.
+    texture_mid: Fixed,
+    scale: Fixed,
+    style: ColumnStyle,
 }
 
-#[derive(Copy, Clone)]
-pub struct Spriteframe {
-    /// Whether the frame looks different from each of 8 directions.
-    pub rotate: bool,
-    /// Lump of each direction, counted from the first sprite lump.
-    pub lump: [usize; 8],
-    pub flip: [bool; 8],
-}
-#[derive(Clone, Default)]
-pub struct Spritedef {
-    pub spriteframes: Vec<Spriteframe>,
-}
-pub const MF_TRANSLATION: i32 = 201326592;
-#[derive(Copy, Clone)]
+/// A thing in the view.
 pub struct Vissprite {
-    pub x1: i32,
-    pub x2: i32,
-    pub gx: Fixed,
-    pub gy: Fixed,
-    pub gz: Fixed,
-    pub gzt: Fixed,
-    pub startfrac: Fixed,
-    pub scale: Fixed,
-    pub xiscale: Fixed,
-    pub texturemid: Fixed,
-    pub patch: usize,
-    pub colormap: usize,
-    pub mobjflags: i32,
+    x: Fixed,
+    y: Fixed,
+    top: Fixed,
+    bottom: Fixed,
+    picture: Picture,
 }
-pub const FF_FULLBRIGHT: i32 = 0x8000_i32;
-pub const MAXVISSPRITES: i32 = 128;
-pub const MINZ: Fixed = Fixed::from_int(4);
-pub const BASEYCENTER: i32 = 100;
+
+/// The rows that hide a sprite: in each column the last one above and the first one below what can be
+/// seen of it.
+struct SpriteClips {
+    top: [i16; SCREENWIDTH as usize],
+    bottom: [i16; SCREENWIDTH as usize],
+}
+
+impl SpriteClips {
+    /// Not clipped by a wall yet. As in vanilla, a wall whose own clip has this value does not hide
+    /// anything.
+    const OPEN: i16 = -2;
+
+    fn new(top: i16, bottom: i16) -> Self {
+        Self {
+            top: [top; SCREENWIDTH as usize],
+            bottom: [bottom; SCREENWIDTH as usize],
+        }
+    }
+
+    /// Sets the clips of some columns where no nearer wall has done so.
+    fn close(rows: &mut [i16], clip: impl Fn(i32) -> i16) {
+        for (column, row) in rows.iter_mut().enumerate() {
+            if *row == Self::OPEN {
+                *row = clip(column as i32);
+            }
+        }
+    }
+}
+
+impl Scene<'_> {
+    /// Collects the things in a sector, if this was not done yet in this frame.
+    pub fn add_sprites(&mut self, sector: SectorRef) {
+        let validcount = self.level.validcount;
+        let sector = &mut self.level[sector];
+        if sector.validcount == validcount {
+            return;
+        }
+        sector.validcount = validcount;
+        let light_level = self.view.pov.light_level(sector.lightlevel, 0);
+        let mut next = sector.thinglist;
+        while let Some(thing) = next {
+            let thing = &self.thinkers[thing];
+            if self.view.sprites.len() < MAX_SPRITES
+                && let Some(sprite) = self.project_thing(thing, light_level)
+            {
+                self.view.sprites.push(sprite);
+            }
+            next = thing.snext;
+        }
+    }
+
+    /// Where and how a thing is drawn, if it is in the view.
+    fn project_thing(&self, thing: &Mobj, light_level: i32) -> Option<Vissprite> {
+        let pov = &self.view.pov;
+        let window = &self.view.window;
+        let (dx, dy) = (thing.x - pov.x, thing.y - pov.y);
+        let (sin, cos) = (pov.angle.sin(), pov.angle.cos());
+        let depth = dx * cos + dy * sin;
+        let to_right = dx * sin - dy * cos;
+        // behind the eye, or far beside the view
+        if depth < MIN_DISTANCE || to_right.wrapping_abs() > depth << 2 {
+            return None;
+        }
+
+        let frame = self.assets.sprite_frame(thing.sprite, thing.frame);
+        let direction = if frame.rotate {
+            // 0 is seen from the front; each covers an eighth of a circle around its own angle
+            let angle = pov.angle_to(thing.x, thing.y) - thing.angle;
+            ((angle + ANG45 / 2 * 9) >> 29) as usize
+        } else {
+            0
+        };
+        let number = frame.lump[direction];
+        let picture = &self.assets.sprite_lumps[number];
+        let scale = window.center_x / depth;
+        let columns = PictureColumns::new(
+            window,
+            picture,
+            frame.flip[direction],
+            to_right,
+            scale,
+            FRACUNIT / scale,
+        )?;
+        let scale = scale << window.detail_shift;
+        let top = thing.z + picture.top_offset;
+        let style = if thing.has(MobjFlags::SHADOW) {
+            ColumnStyle::Fuzz
+        } else {
+            let light = self.picture_light(thing.frame, light_level, scale);
+            match (thing.flags & MobjFlags::TRANSLATION).bits() >> MF_TRANSSHIFT {
+                0 => ColumnStyle::Lit(light),
+                player => ColumnStyle::Suit(light, SUIT_COLORS[player as usize - 1]),
+            }
+        };
+        Some(Vissprite {
+            x: thing.x,
+            y: thing.y,
+            top,
+            bottom: thing.z,
+            picture: Picture {
+                number,
+                columns,
+                texture_mid: top - pov.z,
+                scale,
+                style,
+            },
+        })
+    }
+
+    /// The light of a picture; some frames are always bright.
+    fn picture_light(&self, frame: i32, light_level: i32, scale: Fixed) -> Light {
+        if frame & BRIGHT != 0 {
+            self.view.pov.fixed_light.unwrap_or(Light::FULL)
+        } else {
+            self.view.light(light_level, scale)
+        }
+    }
+
+    /// Draws the things and see-through walls from far to near, and then the weapon.
+    pub fn draw_masked(&mut self) {
+        let mut sprites = core::mem::take(&mut self.view.sprites);
+        let walls = core::mem::take(&mut self.view.walls.drawsegs);
+        // keeps the order of things that are equally far away, as vanilla does
+        sprites.sort_by_key(|sprite| sprite.picture.scale);
+        for sprite in &sprites {
+            self.draw_sprite(sprite, &walls);
+        }
+        // what is left of the see-through walls
+        for wall in walls.iter().rev() {
+            self.draw_masked_wall(wall, wall.first, wall.last);
+        }
+        // both keep their memory for the next frame
+        self.view.sprites = sprites;
+        self.view.walls.drawsegs = walls;
+        self.draw_weapon();
+    }
+
+    /// Draws a sprite where the walls in front of it leave it to be seen. See-through walls behind it
+    /// are drawn first.
+    fn draw_sprite(&mut self, sprite: &Vissprite, walls: &[Drawseg]) {
+        let mut clips = SpriteClips::new(SpriteClips::OPEN, SpriteClips::OPEN);
+        let picture = &sprite.picture;
+        for wall in walls.iter().rev() {
+            let first = wall.first.max(picture.columns.first);
+            let last = wall.last.min(picture.columns.last);
+            if first > last {
+                continue;
+            }
+            let near = wall.scale.start.max(wall.last_scale);
+            let far = wall.scale.start.min(wall.last_scale);
+            let is_behind = near < picture.scale
+                || far < picture.scale
+                    && self.level.is_in_front_of_seg(sprite.x, sprite.y, wall.seg);
+            if is_behind {
+                self.draw_masked_wall(wall, first, last);
+                continue;
+            }
+            let columns = first as usize..=last as usize;
+            let row = |clip: Clip| {
+                let openings = &self.view.walls.openings;
+                move |column| clip.row(openings, first - wall.first + column)
+            };
+            if let Some(bottom) = wall.bottom
+                && sprite.bottom < bottom.height
+            {
+                SpriteClips::close(&mut clips.bottom[columns.clone()], row(bottom.clip));
+            }
+            if let Some(top) = wall.top
+                && sprite.top > top.height
+            {
+                SpriteClips::close(&mut clips.top[columns], row(top.clip));
+            }
+        }
+        let height = self.view.window.height as i16;
+        SpriteClips::close(&mut clips.top, |_| -1);
+        SpriteClips::close(&mut clips.bottom, |_| height);
+        self.draw_picture(picture, &clips);
+    }
+
+    /// Draws the weapon of the player, and the flash when it fires.
+    fn draw_weapon(&mut self) {
+        let player = &self.roster.players[self.view.pov.player];
+        let sector = self.level.sector_at(self.thinkers[player.mobj()].subsector);
+        let light_level = self.view.pov.light_level(sector.lightlevel, 0);
+        let clips = SpriteClips::new(-1, self.view.window.height as i16);
+        let is_invisible = player.shows_power(PowerType::Invisibility);
+        let scale = self.view.window.weapon_scale();
+        let step = self.view.window.weapon_step();
+        for sprite in &player.psprites {
+            let Some(state) = sprite.state else { continue };
+            let state = state.info();
+            let frame = self.assets.sprite_frame(state.sprite, state.frame);
+            let number = frame.lump[0];
+            let picture = &self.assets.sprite_lumps[number];
+            // positions are those on a screen of 320 by 200 pixels
+            let x = sprite.sx - Fixed::from_int(SCREENWIDTH / 2);
+            let window = &self.view.window;
+            let Some(columns) = PictureColumns::new(window, picture, frame.flip[0], x, scale, step)
+            else {
+                continue;
+            };
+            let middle = Fixed::from_int(SCREENHEIGHT / 2) + FRACUNIT / 2;
+            let style = if is_invisible {
+                ColumnStyle::Fuzz
+            } else {
+                // as light as something very near
+                ColumnStyle::Lit(self.picture_light(state.frame, light_level, Fixed::MAX))
+            };
+            let picture = Picture {
+                number,
+                columns,
+                texture_mid: middle - (sprite.sy - picture.top_offset),
+                scale: scale << window.detail_shift,
+                style,
+            };
+            self.draw_picture(&picture, &clips);
+        }
+    }
+
+    fn draw_picture(&mut self, picture: &Picture, clips: &SpriteClips) {
+        let lump = self.assets.firstspritelump + picture.number;
+        let patch = &self.lumps[lump].data;
+        let width = rd_i16(patch, 0) as i32;
+        let columns = &picture.columns;
+        let step = columns
+            .step
+            .wrapping_abs()
+            .sar(self.view.window.detail_shift);
+        for x in columns.first..=columns.last {
+            let column = (columns.start + columns.step * (x - columns.first)) >> FRACBITS;
+            if !(0..width).contains(&column) {
+                panic!("R_DrawSpriteRange: bad texturecolumn");
+            }
+            let column = Column {
+                x,
+                top: clips.top[x as usize] as i32 + 1,
+                bottom: clips.bottom[x as usize] as i32 - 1,
+                source: Src::Lump(lump),
+                start: rd_i32(patch, 8 + 4 * column as usize) as usize,
+                texture_mid: picture.texture_mid,
+                step,
+                style: picture.style,
+            };
+            self.draw_masked_column(column, picture.scale);
+        }
+    }
+
+    /// Draws a column with gaps, a post at a time: `column` starts at the first one, and its rows are
+    /// those that can be seen. Bytes outside the source end the column.
+    ///
+    /// A post is: the row it starts at, its length, a padding byte, the pixels, a padding byte.
+    pub fn draw_masked_column(&mut self, column: Column, scale: Fixed) {
+        let screen_top = self.view.window.center_y - column.texture_mid * scale;
+        let mut at = column.start;
+        loop {
+            let posts = column.source.pixels(self.lumps, &self.assets.textures);
+            let row = match posts.get(at) {
+                None | Some(0xff) => break,
+                Some(&row) => row as i32,
+            };
+            let length = posts.get(at + 1).copied().unwrap_or(0);
+            let top = screen_top + scale * row;
+            let bottom = top + scale * length as i32;
+            let post = Column {
+                top: ((top + FRACUNIT - Fixed(1)) >> FRACBITS).max(column.top),
+                bottom: ((bottom - Fixed(1)) >> FRACBITS).min(column.bottom),
+                start: at + 3,
+                texture_mid: column.texture_mid - Fixed::from_int(row),
+                ..column
+            };
+            if post.top <= post.bottom {
+                self.draw_column(post);
+            }
+            at += length as usize + 4;
+        }
+    }
+}

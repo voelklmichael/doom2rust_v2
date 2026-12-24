@@ -1,543 +1,493 @@
 //! Heads-up display: messages, chat and level title (C: hu_stuff.c).
-use crate::hu_lib::{
-    add_char_to_text_line, add_message_to_s_text, draw_i_text, draw_s_text, draw_text_line,
-    erase_i_text, erase_s_text, erase_text_line, init_i_text, init_s_text, init_text_line,
-    key_in_i_text, reset_i_text, HuItext, HuStext, HuTextline,
-};
-use crate::overlay::Overlay;
-use crate::prelude::*;
-use crate::types::*;
-use crate::w_wad::{patch_height, w_patch, PatchH};
-
+use crate::doomstat::DoomstatState;
 use crate::game::GameState;
-use crate::s_sound::start_sound_no_origin;
-pub fn hu_init(g: &mut Overlay) {
-    let mut j: i32 = HU_FONTSTART;
-    for i in 0..HU_FONTSIZE {
-        let buffer_s: String = ::alloc::format!("STCFN{:03}", j);
-        j += 1;
-        g.ui.hud.hu_font[i as usize] = w_patch(g.w_wad, &buffer_s);
-    }
-}
-pub fn hu_stop(g: &mut Overlay) {
-    g.ui.hud.headsupactive = false;
-}
-pub fn hu_start(g: &mut Overlay) {
-    let _i: i32 = 0;
-    let mut s: &str;
-    if g.ui.hud.headsupactive {
-        hu_stop(g);
-    }
-    g.ui.hud.plr = g.rules.consoleplayer;
-    g.ui.hud.message_on = false;
-    g.ui.hud.message_dontfuckwithme = false;
-    g.ui.hud.message_nottobefuckedwith = false;
-    g.ui.hud.chat_on = false;
-    let font_h = patch_height(g.w_wad, g.ui.hud.hu_font[0]);
-    init_s_text(
-        &mut g.ui.hud.w_message,
-        HU_MSGX,
-        HU_MSGY,
-        HU_MSGHEIGHT,
-        font_h,
-        HU_FONTSTART,
-    );
-    init_text_line(&mut g.ui.hud.w_title, HU_TITLEX, 167 - font_h, HU_FONTSTART);
-    match if g.doomstat.gamemission == GameMission::PackChex {
-        GameMission::Doom
-    } else if g.doomstat.gamemission == GameMission::PackHacx {
-        GameMission::Doom2
-    } else {
-        g.doomstat.gamemission
-    } {
-        GameMission::Doom => {
-            s = MAPNAMES[(g.rules.gameepisode - 1) * 9 + g.rules.gamemap - 1];
-        }
-        GameMission::Doom2 => {
-            s = MAPNAMES_COMMERCIAL[g.rules.gamemap - 1];
-        }
-        GameMission::PackPlut => {
-            s = MAPNAMES_COMMERCIAL[g.rules.gamemap - 1 + 32];
-        }
-        GameMission::PackTnt => {
-            s = MAPNAMES_COMMERCIAL[g.rules.gamemap - 1 + 64];
-        }
-        _ => {
-            s = "Unknown level";
-        }
-    }
-    if g.doomstat.gameversion == GameVersion::Chex {
-        s = MAPNAMES[g.rules.gamemap - 1];
-    }
-    for b in s.bytes() {
-        add_char_to_text_line(&mut g.ui.hud.w_title, b);
-    }
-    init_i_text(
-        &mut g.ui.hud.w_chat,
-        HU_INPUTX,
-        HU_MSGY + HU_MSGHEIGHT * (font_h + 1),
-        HU_FONTSTART,
-    );
-    for w in g.ui.hud.w_inputbuffer.iter_mut().take(MAXPLAYERS) {
-        init_i_text(w, 0, 0, 0);
-    }
-    g.ui.hud.headsupactive = true;
-}
-pub fn hu_drawer(g: &mut Overlay) {
-    let msg_on = g.ui.hud.message_on;
-    let chat_on = g.ui.hud.chat_on;
-    let w = ::core::mem::take(&mut g.ui.hud.w_message);
-    draw_s_text(g, &w, msg_on);
-    g.ui.hud.w_message = w;
-    let w = ::core::mem::take(&mut g.ui.hud.w_chat);
-    draw_i_text(g, &w, chat_on);
-    g.ui.hud.w_chat = w;
-    if g.ui.automap.automapactive {
-        let w = ::core::mem::take(&mut g.ui.hud.w_title);
-        draw_text_line(g, &w, false);
-        g.ui.hud.w_title = w;
-    }
-}
-pub fn hu_erase(g: &mut GameState) {
-    let msg_on = g.ui.hud.message_on;
-    let chat_on = g.ui.hud.chat_on;
-    let mut w = ::core::mem::take(&mut g.ui.hud.w_message);
-    erase_s_text(g, &mut w, msg_on);
-    g.ui.hud.w_message = w;
-    let mut w = ::core::mem::take(&mut g.ui.hud.w_chat);
-    erase_i_text(g, &mut w, chat_on);
-    g.ui.hud.w_chat = w;
-    let mut w = ::core::mem::take(&mut g.ui.hud.w_title);
-    erase_text_line(g, &mut w);
-    g.ui.hud.w_title = w;
-}
-pub fn hu_ticker(g: &mut Overlay) {
-    if g.ui.hud.message_counter != 0 && {
-        g.ui.hud.message_counter -= 1;
-        g.ui.hud.message_counter == 0
-    } {
-        g.ui.hud.message_on = false;
-        g.ui.hud.message_nottobefuckedwith = false;
-    }
-    if (g.ui.menu.show_messages != 0 || g.ui.hud.message_dontfuckwithme)
-        && (g.world.roster.players[g.ui.hud.plr].message.is_some()
-            && !g.ui.hud.message_nottobefuckedwith
-            || g.world.roster.players[g.ui.hud.plr].message.is_some()
-                && g.ui.hud.message_dontfuckwithme)
-    {
-        add_message_to_s_text(
-            &mut g.ui.hud.w_message,
-            None,
-            g.world.roster.players[g.ui.hud.plr].message.unwrap_or(""),
-        );
-        g.world.roster.players[g.ui.hud.plr].message = None;
-        g.ui.hud.message_on = true;
-        g.ui.hud.message_counter = HU_MSGTIMEOUT;
-        g.ui.hud.message_nottobefuckedwith = g.ui.hud.message_dontfuckwithme;
-        g.ui.hud.message_dontfuckwithme = false;
-    }
-    if g.rules.netgame {
-        for i in 0..MAXPLAYERS {
-            let c: u8;
-            if !(!g.world.roster.playeringame[i]) && i != g.rules.consoleplayer && {
-                c = g.world.roster.players[i].cmd.chatchar;
-                c != 0
-            } {
-                if c <= HU_BROADCAST {
-                    g.ui.hud.chat_dest[i] = c;
-                } else {
-                    let rc: i32 = key_in_i_text(&mut g.ui.hud.w_inputbuffer[i], c) as i32;
-                    if rc != 0 && c == KEY_ENTER {
-                        if !g.ui.hud.w_inputbuffer[i].l.l.is_empty()
-                            && (g.ui.hud.chat_dest[i] as usize == g.rules.consoleplayer + 1
-                                || g.ui.hud.chat_dest[i] == HU_BROADCAST)
-                        {
-                            add_message_to_s_text(
-                                &mut g.ui.hud.w_message,
-                                Some(PLAYER_NAMES[i]),
-                                &String::from_utf8_lossy(&g.ui.hud.w_inputbuffer[i].l.l),
-                            );
-                            g.ui.hud.message_nottobefuckedwith = true;
-                            g.ui.hud.message_on = true;
-                            g.ui.hud.message_counter = HU_MSGTIMEOUT;
-                            if g.doomstat.gamemode == GameMode::Commercial {
-                                start_sound_no_origin(g, SFX_RADIO);
-                            } else {
-                                start_sound_no_origin(g, SFX_TINK);
-                            }
-                        }
-                        reset_i_text(&mut g.ui.hud.w_inputbuffer[i]);
-                    }
-                }
-                g.world.roster.players[i].cmd.chatchar = 0;
-            }
-        }
-    }
-}
-pub fn queue_chat_char(g: &mut Overlay, c: u8) {
-    if (g.ui.hud.head + 1) & (QUEUESIZE - 1) == g.ui.hud.tail {
-        g.world.roster.players[g.ui.hud.plr].message = Some("[Message unsent]");
-    } else {
-        g.ui.hud.chatchars[g.ui.hud.head as usize] = c;
-        g.ui.hud.head = (g.ui.hud.head + 1) & (QUEUESIZE - 1);
-    };
-}
-pub fn dequeue_chat_char(g: &mut Overlay) -> u8 {
-    let c: u8;
-    if g.ui.hud.head != g.ui.hud.tail {
-        c = g.ui.hud.chatchars[g.ui.hud.tail as usize];
-        g.ui.hud.tail = (g.ui.hud.tail + 1) & (QUEUESIZE - 1);
-    } else {
-        c = 0;
-    }
-    c
-}
-pub fn hu_responder(g: &mut GameState, ev: &Event) -> bool {
-    let mut eatkey: bool = false;
-    let c: u8;
-    let mut numplayers: i32 = 0;
-    for in_game in g.world.roster.playeringame {
-        numplayers = numplayers.wrapping_add(in_game as i32);
-    }
-    let (key, pressed) = match *ev {
-        Event::KeyDown { key, .. } => (key, true),
-        Event::KeyUp { key } => (key, false),
-        _ => return false,
-    };
-    if key == KEY_RSHIFT {
-        return false;
-    } else if key == KEY_RALT || key == KEY_LALT {
-        g.ui.hud.altdown = pressed;
-        return false;
-    }
-    let Event::KeyDown { typed, .. } = *ev else {
-        return false;
-    };
-    if !g.ui.hud.chat_on {
-        if key == crate::m_controls::KEY_MESSAGE_REFRESH {
-            g.ui.hud.message_on = true;
-            g.ui.hud.message_counter = HU_MSGTIMEOUT;
-            eatkey = true;
-        } else if g.rules.netgame && typed == crate::m_controls::KEY_MULTI_MSG {
-            g.ui.hud.chat_on = true;
-            eatkey = g.ui.hud.chat_on;
-            reset_i_text(&mut g.ui.hud.w_chat);
-            queue_chat_char(&mut g.overlay(), HU_BROADCAST);
-        } else if g.rules.netgame && numplayers > 2 {
-            for i in 0..MAXPLAYERS {
-                if typed == g.m_controls.key_multi_msgplayer[i] {
-                    if g.world.roster.playeringame[i] && i != g.rules.consoleplayer {
-                        g.ui.hud.chat_on = true;
-                        eatkey = g.ui.hud.chat_on;
-                        reset_i_text(&mut g.ui.hud.w_chat);
-                        queue_chat_char(&mut g.overlay(), (i + 1) as u8);
-                        break;
-                    } else if i == g.rules.consoleplayer {
-                        g.ui.hud.num_nobrainers += 1;
-                        if g.ui.hud.num_nobrainers < 3 {
-                            g.world.roster.players[g.ui.hud.plr].message =
-                                Some("You mumble to yourself");
-                        } else if g.ui.hud.num_nobrainers < 6 {
-                            g.world.roster.players[g.ui.hud.plr].message = Some("Who's there?");
-                        } else if g.ui.hud.num_nobrainers < 9 {
-                            g.world.roster.players[g.ui.hud.plr].message =
-                                Some("You scare yourself");
-                        } else if g.ui.hud.num_nobrainers < 32 {
-                            g.world.roster.players[g.ui.hud.plr].message =
-                                Some("You start to rave");
-                        } else {
-                            g.world.roster.players[g.ui.hud.plr].message =
-                                Some("You've lost it...");
-                        }
-                    }
-                }
-            }
-        }
-    } else if g.ui.hud.altdown {
-        c = key.wrapping_sub(b'0');
-        if c > 9 {
-            return false;
-        }
-        let macromessage = CHAT_MACROS[c as usize];
-        queue_chat_char(&mut g.overlay(), KEY_ENTER);
-        for b in macromessage.bytes() {
-            queue_chat_char(&mut g.overlay(), b);
-        }
-        queue_chat_char(&mut g.overlay(), KEY_ENTER);
-        g.ui.hud.chat_on = false;
-        let m = CHAT_MACROS[c as usize];
-        g.world.roster.players[g.ui.hud.plr].message =
-            Some(crate::cstr::intern(g, crate::cstr::trunc(m, 80)));
-        eatkey = true;
-    } else {
-        c = typed;
-        eatkey = key_in_i_text(&mut g.ui.hud.w_chat, c);
-        if eatkey {
-            queue_chat_char(&mut g.overlay(), c);
-        }
-        if c == KEY_ENTER {
-            g.ui.hud.chat_on = false;
-            if !g.ui.hud.w_chat.l.l.is_empty() {
-                let typed = String::from_utf8_lossy(&g.ui.hud.w_chat.l.l).into_owned();
-                let typed = typed.as_str();
-                g.world.roster.players[g.ui.hud.plr].message =
-                    Some(crate::cstr::intern(g, crate::cstr::trunc(typed, 80)));
-            }
-        } else if c == KEY_ESCAPE {
-            g.ui.hud.chat_on = false;
-        }
-    }
-    eatkey
+use crate::hu_lib::{Font, TextLine, ToggledLine, erase_rows};
+use crate::m_controls::{KEY_MESSAGE_REFRESH, KEY_MULTI_MSG};
+use crate::prelude::*;
+use crate::roster::RosterState;
+use crate::rules::GameRules;
+use crate::s_sound::Cues;
+use crate::types::*;
+use crate::v_video::Canvas;
+use alloc::collections::VecDeque;
+
+const MESSAGE_TICS: i32 = 4 * TICRATE;
+/// Chat to all players starts with this character, chat to one player with his number from 1 on.
+const BROADCAST: u8 = 5;
+/// Chat characters that can wait to be sent.
+const CHAT_QUEUE_LENGTH: usize = 127;
+
+pub struct Hud {
+    /// Name of the level, shown on the automap.
+    title: TextLine,
+    message: ToggledLine,
+    message_tics: i32,
+    /// The next message is shown even if messages are off, and even if the shown one is locked.
+    forced: bool,
+    /// The shown message stays until its time is over.
+    locked: bool,
+
+    /// What the player types.
+    chat: ToggledLine,
+    /// The alt key is down: digits send a whole sentence.
+    alt_down: bool,
+    /// Characters that still have to be sent, one in each tic.
+    outgoing: VecDeque<u8>,
+    /// How often the player tried to chat with himself.
+    monologues: u32,
+    /// Whom each of the other players writes to, and what he has written so far.
+    recipients: [u8; MAXPLAYERS],
+    incoming: [String; MAXPLAYERS],
 }
 
-pub struct HudState {
-    num_nobrainers: i32,
-    altdown: bool,
-
-    #[allow(dead_code)] // multiplayer chat, not wired up yet
-    chat_char: i8,
-    plr: usize,
-    pub hu_font: [PatchH; 63],
-    w_title: HuTextline,
-    pub chat_on: bool,
-    w_chat: HuItext,
-    chat_dest: [u8; 4],
-    w_inputbuffer: [HuItext; 4],
-    message_on: bool,
-    pub message_dontfuckwithme: bool,
-    message_nottobefuckedwith: bool,
-    w_message: HuStext,
-    message_counter: i32,
-    headsupactive: bool,
-
-    chatchars: [u8; 128],
-    head: i32,
-    tail: i32,
-}
-const HU_EMPTY_ITEXT: HuItext = HuItext::new();
-impl HudState {
+impl Hud {
     pub const fn new() -> Self {
         Self {
-            num_nobrainers: 0,
-            altdown: false,
+            title: TextLine::new(),
+            message: ToggledLine::new(),
+            message_tics: 0,
+            forced: false,
+            locked: false,
+            chat: ToggledLine::new(),
+            alt_down: false,
+            outgoing: VecDeque::new(),
+            monologues: 0,
+            recipients: [0; MAXPLAYERS],
+            incoming: [const { String::new() }; MAXPLAYERS],
+        }
+    }
 
-            chat_char: 0,
-            plr: 0,
-            hu_font: [PatchH::NONE; 63],
-            w_title: HuTextline::new(),
-            chat_on: false,
-            w_chat: HuItext::new(),
-            chat_dest: [0; 4],
-            w_inputbuffer: [HU_EMPTY_ITEXT; 4],
-            message_on: false,
-            message_dontfuckwithme: false,
-            message_nottobefuckedwith: false,
-            w_message: HuStext::new(),
-            message_counter: 0,
-            headsupactive: false,
+    /// Clears everything for a new level with the name `title`.
+    pub fn start(&mut self, title: &str, line_height: i32) {
+        self.forced = false;
+        self.locked = false;
+        self.message.start((0, 0));
+        self.title.start((0, 167 - line_height));
+        self.title.set_text("", title);
+        self.chat.start((0, line_height + 1));
+        self.incoming.iter_mut().for_each(String::clear);
+    }
 
-            chatchars: [0; 128],
-            head: 0,
-            tail: 0,
+    /// Is the player typing a message? Then most keys are part of it.
+    pub fn is_chatting(&self) -> bool {
+        self.chat.is_shown()
+    }
+
+    /// Shows the next message even if messages are off.
+    pub fn force_message(&mut self) {
+        self.forced = true;
+    }
+
+    pub fn draw(&self, canvas: &mut Canvas, font: &Font, automap: bool) {
+        self.message.draw(canvas, font, "");
+        self.chat.draw(canvas, font, "_");
+        if automap {
+            self.title.draw(canvas, font, "");
+        }
+    }
+
+    pub fn tick(
+        &mut self,
+        roster: &mut RosterState,
+        rules: &GameRules,
+        gamemode: GameMode,
+        show_messages: bool,
+        cues: &mut Cues,
+    ) {
+        if self.message_tics != 0 {
+            self.message_tics -= 1;
+            if self.message_tics == 0 {
+                self.message.hide();
+                self.locked = false;
+            }
+        }
+        if self.forced || show_messages && !self.locked {
+            let message = roster.players[rules.consoleplayer].message.take();
+            if let Some(message) = message {
+                self.show_message("", &message);
+                self.locked = core::mem::take(&mut self.forced);
+            }
+        }
+        if rules.netgame {
+            for i in 0..MAXPLAYERS {
+                if !roster.playeringame[i] || i == rules.consoleplayer {
+                    continue;
+                }
+                let character = core::mem::take(&mut roster.players[i].cmd.chatchar);
+                if character != 0 && self.receive(i, character, rules.consoleplayer) {
+                    let commercial = gamemode == GameMode::Commercial;
+                    cues.start(if commercial { Sfx::Radio } else { Sfx::Tink });
+                }
+            }
+        }
+    }
+
+    fn show_message(&mut self, sender: &str, text: &str) {
+        self.message.line.set_text(sender, text);
+        self.message.show();
+        self.message_tics = MESSAGE_TICS;
+    }
+
+    /// Takes a chat character of another player; true if it completes a message to this player.
+    fn receive(&mut self, sender: usize, character: u8, console: usize) -> bool {
+        if character <= BROADCAST {
+            self.recipients[sender] = character;
+            return false;
+        }
+        if character != KEY_ENTER {
+            type_character(&mut self.incoming[sender], character);
+            return false;
+        }
+        let text = core::mem::take(&mut self.incoming[sender]);
+        let recipient = self.recipients[sender];
+        if text.is_empty() || recipient != BROADCAST && usize::from(recipient) != console + 1 {
+            return false;
+        }
+        self.show_message(PLAYER_NAMES[sender], &text);
+        self.locked = true;
+        true
+    }
+
+    /// The next chat character to be sent, 0 if there is none.
+    pub fn next_chat_character(&mut self) -> u8 {
+        self.outgoing.pop_front().unwrap_or(0)
+    }
+
+    fn send(&mut self, character: u8, player: &mut Player) {
+        if self.outgoing.len() == CHAT_QUEUE_LENGTH {
+            player.message = Some("[Message unsent]".into());
+        } else {
+            self.outgoing.push_back(character);
+        }
+    }
+
+    /// Reacts to an event; false if the HUD has no use for it.
+    pub fn respond(&mut self, event: &Event, roster: &mut RosterState, rules: &GameRules) -> bool {
+        let (key, typed) = match *event {
+            Event::KeyDown { key: KEY_RALT, .. } => {
+                self.alt_down = true;
+                return false;
+            }
+            Event::KeyUp { key: KEY_RALT } => {
+                self.alt_down = false;
+                return false;
+            }
+            Event::KeyDown { key, typed } if key != KEY_RSHIFT => (key, typed),
+            _ => return false,
+        };
+        if !self.is_chatting() {
+            if key == KEY_MESSAGE_REFRESH {
+                self.message.show();
+                self.message_tics = MESSAGE_TICS;
+                return true;
+            }
+            return rules.netgame && self.start_chat(typed, roster, rules.consoleplayer);
+        }
+        let player = &mut roster.players[rules.consoleplayer];
+        if self.alt_down {
+            return self.send_sentence(key, player);
+        }
+        self.type_chat(typed, player)
+    }
+
+    /// Opens the chat if `typed` is one of the keys for it.
+    fn start_chat(&mut self, typed: u8, roster: &mut RosterState, console: usize) -> bool {
+        let in_game = roster.playeringame;
+        let recipient = if typed == KEY_MULTI_MSG {
+            BROADCAST
+        } else {
+            let Some(i) = CHAT_KEYS.iter().position(|&key| key == typed) else {
+                return false;
+            };
+            // With two players there is nobody to choose from.
+            if in_game.iter().filter(|&&playing| playing).count() <= 2 {
+                return false;
+            }
+            if i == console {
+                self.monologues += 1;
+                let answer = match self.monologues {
+                    0..3 => "You mumble to yourself",
+                    3..6 => "Who's there?",
+                    6..9 => "You scare yourself",
+                    9..32 => "You start to rave",
+                    _ => "You've lost it...",
+                };
+                roster.players[console].message = Some(answer.into());
+                return false;
+            }
+            if !in_game[i] {
+                return false;
+            }
+            i as u8 + 1
+        };
+        self.chat.line.clear();
+        self.chat.show();
+        self.send(recipient, &mut roster.players[console]);
+        true
+    }
+
+    /// Sends one of the prepared sentences and ends the chat.
+    fn send_sentence(&mut self, key: u8, player: &mut Player) -> bool {
+        let Some(&sentence) = key
+            .checked_sub(b'0')
+            .and_then(|digit| SENTENCES.get(usize::from(digit)))
+        else {
+            return false;
+        };
+        // The first enter ends what has been typed so far.
+        self.send(KEY_ENTER, player);
+        for character in sentence.bytes() {
+            self.send(character, player);
+        }
+        self.send(KEY_ENTER, player);
+        self.chat.hide();
+        player.message = Some(sentence.into());
+        true
+    }
+
+    /// A character typed into the chat.
+    fn type_chat(&mut self, typed: u8, player: &mut Player) -> bool {
+        match typed {
+            KEY_ENTER => {
+                self.send(typed, player);
+                self.chat.hide();
+                let text = self.chat.line.text();
+                if !text.is_empty() {
+                    player.message = Some(text.to_string().into());
+                }
+                true
+            }
+            KEY_ESCAPE => {
+                self.chat.hide();
+                false
+            }
+            _ => {
+                let used = self.chat.line.edit(|text| type_character(text, typed));
+                if used {
+                    self.send(typed, player);
+                }
+                used
+            }
         }
     }
 }
 
-pub static CHAT_MACROS: [&str; 10] = [
-    HUSTR_CHATMACRO0,
-    HUSTR_CHATMACRO1,
-    HUSTR_CHATMACRO2,
-    HUSTR_CHATMACRO3,
-    HUSTR_CHATMACRO4,
-    HUSTR_CHATMACRO5,
-    HUSTR_CHATMACRO6,
-    HUSTR_CHATMACRO7,
-    HUSTR_CHATMACRO8,
-    HUSTR_CHATMACRO9,
-];
-pub static PLAYER_NAMES: [&str; 4] = [
-    HUSTR_PLRGREEN,
-    HUSTR_PLRINDIGO,
-    HUSTR_PLRBROWN,
-    HUSTR_PLRRED,
-];
-pub static MAPNAMES: [&str; 45] = [
-    HUSTR_E1M1, HUSTR_E1M2, HUSTR_E1M3, HUSTR_E1M4, HUSTR_E1M5, HUSTR_E1M6, HUSTR_E1M7, HUSTR_E1M8,
-    HUSTR_E1M9, HUSTR_E2M1, HUSTR_E2M2, HUSTR_E2M3, HUSTR_E2M4, HUSTR_E2M5, HUSTR_E2M6, HUSTR_E2M7,
-    HUSTR_E2M8, HUSTR_E2M9, HUSTR_E3M1, HUSTR_E3M2, HUSTR_E3M3, HUSTR_E3M4, HUSTR_E3M5, HUSTR_E3M6,
-    HUSTR_E3M7, HUSTR_E3M8, HUSTR_E3M9, HUSTR_E4M1, HUSTR_E4M2, HUSTR_E4M3, HUSTR_E4M4, HUSTR_E4M5,
-    HUSTR_E4M6, HUSTR_E4M7, HUSTR_E4M8, HUSTR_E4M9, "NEWLEVEL", "NEWLEVEL", "NEWLEVEL", "NEWLEVEL",
-    "NEWLEVEL", "NEWLEVEL", "NEWLEVEL", "NEWLEVEL", "NEWLEVEL",
-];
-pub static MAPNAMES_COMMERCIAL: [&str; 96] = [
-    HUSTR_1, HUSTR_2, HUSTR_3, HUSTR_4, HUSTR_5, HUSTR_6, HUSTR_7, HUSTR_8, HUSTR_9, HUSTR_10,
-    HUSTR_11, HUSTR_12, HUSTR_13, HUSTR_14, HUSTR_15, HUSTR_16, HUSTR_17, HUSTR_18, HUSTR_19,
-    HUSTR_20, HUSTR_21, HUSTR_22, HUSTR_23, HUSTR_24, HUSTR_25, HUSTR_26, HUSTR_27, HUSTR_28,
-    HUSTR_29, HUSTR_30, HUSTR_31, HUSTR_32, PHUSTR_1, PHUSTR_2, PHUSTR_3, PHUSTR_4, PHUSTR_5,
-    PHUSTR_6, PHUSTR_7, PHUSTR_8, PHUSTR_9, PHUSTR_10, PHUSTR_11, PHUSTR_12, PHUSTR_13, PHUSTR_14,
-    PHUSTR_15, PHUSTR_16, PHUSTR_17, PHUSTR_18, PHUSTR_19, PHUSTR_20, PHUSTR_21, PHUSTR_22,
-    PHUSTR_23, PHUSTR_24, PHUSTR_25, PHUSTR_26, PHUSTR_27, PHUSTR_28, PHUSTR_29, PHUSTR_30,
-    PHUSTR_31, PHUSTR_32, THUSTR_1, THUSTR_2, THUSTR_3, THUSTR_4, THUSTR_5, THUSTR_6, THUSTR_7,
-    THUSTR_8, THUSTR_9, THUSTR_10, THUSTR_11, THUSTR_12, THUSTR_13, THUSTR_14, THUSTR_15,
-    THUSTR_16, THUSTR_17, THUSTR_18, THUSTR_19, THUSTR_20, THUSTR_21, THUSTR_22, THUSTR_23,
-    THUSTR_24, THUSTR_25, THUSTR_26, THUSTR_27, THUSTR_28, THUSTR_29, THUSTR_30, THUSTR_31,
-    THUSTR_32,
-];
+/// Adds `character` to `text`, or takes the last one away if it is a backspace; false if it is neither
+/// a backspace nor a character of the font.
+fn type_character(text: &mut String, character: u8) -> bool {
+    let character = character.to_ascii_uppercase();
+    match character {
+        b' '..=b'_' => {
+            if text.len() < TextLine::MAX_LENGTH {
+                text.push(char::from(character));
+            }
+        }
+        KEY_BACKSPACE => {
+            text.pop();
+        }
+        _ => return false,
+    }
+    true
+}
 
-pub const SFX_RADIO: SfxId = 108;
-pub const SFX_TINK: SfxId = 87;
-pub const KEY_LALT: u8 = KEY_RALT;
-pub const HU_BROADCAST: u8 = 5;
-pub const HU_MSGX: i32 = 0;
-pub const HU_MSGY: i32 = 0;
-pub const HU_MSGHEIGHT: i32 = 1;
-pub const HU_MSGTIMEOUT: i32 = 4 * TICRATE;
-pub const HUSTR_E1M1: &str = "E1M1: Hangar";
-pub const HUSTR_E1M2: &str = "E1M2: Nuclear Plant";
-pub const HUSTR_E1M3: &str = "E1M3: Toxin Refinery";
-pub const HUSTR_E1M4: &str = "E1M4: Command Control";
-pub const HUSTR_E1M5: &str = "E1M5: Phobos Lab";
-pub const HUSTR_E1M6: &str = "E1M6: Central Processing";
-pub const HUSTR_E1M7: &str = "E1M7: Computer Station";
-pub const HUSTR_E1M8: &str = "E1M8: Phobos Anomaly";
-pub const HUSTR_E1M9: &str = "E1M9: Military Base";
-pub const HUSTR_E2M1: &str = "E2M1: Deimos Anomaly";
-pub const HUSTR_E2M2: &str = "E2M2: Containment Area";
-pub const HUSTR_E2M3: &str = "E2M3: Refinery";
-pub const HUSTR_E2M4: &str = "E2M4: Deimos Lab";
-pub const HUSTR_E2M5: &str = "E2M5: Command Center";
-pub const HUSTR_E2M6: &str = "E2M6: Halls of the Damned";
-pub const HUSTR_E2M7: &str = "E2M7: Spawning Vats";
-pub const HUSTR_E2M8: &str = "E2M8: Tower of Babel";
-pub const HUSTR_E2M9: &str = "E2M9: Fortress of Mystery";
-pub const HUSTR_E3M1: &str = "E3M1: Hell Keep";
-pub const HUSTR_E3M2: &str = "E3M2: Slough of Despair";
-pub const HUSTR_E3M3: &str = "E3M3: Pandemonium";
-pub const HUSTR_E3M4: &str = "E3M4: House of Pain";
-pub const HUSTR_E3M5: &str = "E3M5: Unholy Cathedral";
-pub const HUSTR_E3M6: &str = "E3M6: Mt. Erebus";
-pub const HUSTR_E3M7: &str = "E3M7: Limbo";
-pub const HUSTR_E3M8: &str = "E3M8: Dis";
-pub const HUSTR_E3M9: &str = "E3M9: Warrens";
-pub const HUSTR_E4M1: &str = "E4M1: Hell Beneath";
-pub const HUSTR_E4M2: &str = "E4M2: Perfect Hatred";
-pub const HUSTR_E4M3: &str = "E4M3: Sever The Wicked";
-pub const HUSTR_E4M4: &str = "E4M4: Unruly Evil";
-pub const HUSTR_E4M5: &str = "E4M5: They Will Repent";
-pub const HUSTR_E4M6: &str = "E4M6: Against Thee Wickedly";
-pub const HUSTR_E4M7: &str = "E4M7: And Hell Followed";
-pub const HUSTR_E4M8: &str = "E4M8: Unto The Cruel";
-pub const HUSTR_E4M9: &str = "E4M9: Fear";
-pub const HUSTR_1: &str = "level 1: entryway";
-pub const HUSTR_2: &str = "level 2: underhalls";
-pub const HUSTR_3: &str = "level 3: the gantlet";
-pub const HUSTR_4: &str = "level 4: the focus";
-pub const HUSTR_5: &str = "level 5: the waste tunnels";
-pub const HUSTR_6: &str = "level 6: the crusher";
-pub const HUSTR_7: &str = "level 7: dead simple";
-pub const HUSTR_8: &str = "level 8: tricks and traps";
-pub const HUSTR_9: &str = "level 9: the pit";
-pub const HUSTR_10: &str = "level 10: refueling base";
-pub const HUSTR_11: &str = "level 11: 'o' of destruction!";
-pub const HUSTR_12: &str = "level 12: the factory";
-pub const HUSTR_13: &str = "level 13: downtown";
-pub const HUSTR_14: &str = "level 14: the inmost dens";
-pub const HUSTR_15: &str = "level 15: industrial zone";
-pub const HUSTR_16: &str = "level 16: suburbs";
-pub const HUSTR_17: &str = "level 17: tenements";
-pub const HUSTR_18: &str = "level 18: the courtyard";
-pub const HUSTR_19: &str = "level 19: the citadel";
-pub const HUSTR_20: &str = "level 20: gotcha!";
-pub const HUSTR_21: &str = "level 21: nirvana";
-pub const HUSTR_22: &str = "level 22: the catacombs";
-pub const HUSTR_23: &str = "level 23: barrels o' fun";
-pub const HUSTR_24: &str = "level 24: the chasm";
-pub const HUSTR_25: &str = "level 25: bloodfalls";
-pub const HUSTR_26: &str = "level 26: the abandoned mines";
-pub const HUSTR_27: &str = "level 27: monster condo";
-pub const HUSTR_28: &str = "level 28: the spirit world";
-pub const HUSTR_29: &str = "level 29: the living end";
-pub const HUSTR_30: &str = "level 30: icon of sin";
-pub const HUSTR_31: &str = "level 31: wolfenstein";
-pub const HUSTR_32: &str = "level 32: grosse";
-pub const PHUSTR_1: &str = "level 1: congo";
-pub const PHUSTR_2: &str = "level 2: well of souls";
-pub const PHUSTR_3: &str = "level 3: aztec";
-pub const PHUSTR_4: &str = "level 4: caged";
-pub const PHUSTR_5: &str = "level 5: ghost town";
-pub const PHUSTR_6: &str = "level 6: baron's lair";
-pub const PHUSTR_7: &str = "level 7: caughtyard";
-pub const PHUSTR_8: &str = "level 8: realm";
-pub const PHUSTR_9: &str = "level 9: abattoire";
-pub const PHUSTR_10: &str = "level 10: onslaught";
-pub const PHUSTR_11: &str = "level 11: hunted";
-pub const PHUSTR_12: &str = "level 12: speed";
-pub const PHUSTR_13: &str = "level 13: the crypt";
-pub const PHUSTR_14: &str = "level 14: genesis";
-pub const PHUSTR_15: &str = "level 15: the twilight";
-pub const PHUSTR_16: &str = "level 16: the omen";
-pub const PHUSTR_17: &str = "level 17: compound";
-pub const PHUSTR_18: &str = "level 18: neurosphere";
-pub const PHUSTR_19: &str = "level 19: nme";
-pub const PHUSTR_20: &str = "level 20: the death domain";
-pub const PHUSTR_21: &str = "level 21: slayer";
-pub const PHUSTR_22: &str = "level 22: impossible mission";
-pub const PHUSTR_23: &str = "level 23: tombstone";
-pub const PHUSTR_24: &str = "level 24: the final frontier";
-pub const PHUSTR_25: &str = "level 25: the temple of darkness";
-pub const PHUSTR_26: &str = "level 26: bunker";
-pub const PHUSTR_27: &str = "level 27: anti-christ";
-pub const PHUSTR_28: &str = "level 28: the sewers";
-pub const PHUSTR_29: &str = "level 29: odyssey of noises";
-pub const PHUSTR_30: &str = "level 30: the gateway of hell";
-pub const PHUSTR_31: &str = "level 31: cyberden";
-pub const PHUSTR_32: &str = "level 32: go 2 it";
-pub const THUSTR_1: &str = "level 1: system control";
-pub const THUSTR_2: &str = "level 2: human bbq";
-pub const THUSTR_3: &str = "level 3: power control";
-pub const THUSTR_4: &str = "level 4: wormhole";
-pub const THUSTR_5: &str = "level 5: hanger";
-pub const THUSTR_6: &str = "level 6: open season";
-pub const THUSTR_7: &str = "level 7: prison";
-pub const THUSTR_8: &str = "level 8: metal";
-pub const THUSTR_9: &str = "level 9: stronghold";
-pub const THUSTR_10: &str = "level 10: redemption";
-pub const THUSTR_11: &str = "level 11: storage facility";
-pub const THUSTR_12: &str = "level 12: crater";
-pub const THUSTR_13: &str = "level 13: nukage processing";
-pub const THUSTR_14: &str = "level 14: steel works";
-pub const THUSTR_15: &str = "level 15: dead zone";
-pub const THUSTR_16: &str = "level 16: deepest reaches";
-pub const THUSTR_17: &str = "level 17: processing area";
-pub const THUSTR_18: &str = "level 18: mill";
-pub const THUSTR_19: &str = "level 19: shipping/respawning";
-pub const THUSTR_20: &str = "level 20: central processing";
-pub const THUSTR_21: &str = "level 21: administration center";
-pub const THUSTR_22: &str = "level 22: habitat";
-pub const THUSTR_23: &str = "level 23: lunar mining project";
-pub const THUSTR_24: &str = "level 24: quarry";
-pub const THUSTR_25: &str = "level 25: baron's den";
-pub const THUSTR_26: &str = "level 26: ballistyx";
-pub const THUSTR_27: &str = "level 27: mount pain";
-pub const THUSTR_28: &str = "level 28: heck";
-pub const THUSTR_29: &str = "level 29: river styx";
-pub const THUSTR_30: &str = "level 30: last call";
-pub const THUSTR_31: &str = "level 31: pharaoh";
-pub const THUSTR_32: &str = "level 32: caribbean";
-pub const HUSTR_CHATMACRO1: &str = "I'm ready to kick butt!";
-pub const HUSTR_CHATMACRO2: &str = "I'm OK.";
-pub const HUSTR_CHATMACRO3: &str = "I'm not looking too good!";
-pub const HUSTR_CHATMACRO4: &str = "Help!";
-pub const HUSTR_CHATMACRO5: &str = "You suck!";
-pub const HUSTR_CHATMACRO6: &str = "Next time, scumbag...";
-pub const HUSTR_CHATMACRO7: &str = "Come here!";
-pub const HUSTR_CHATMACRO8: &str = "I'll take care of it.";
-pub const HUSTR_CHATMACRO9: &str = "Yes";
-pub const HUSTR_CHATMACRO0: &str = "No";
-pub const HUSTR_PLRGREEN: &str = "Green: ";
-pub const HUSTR_PLRINDIGO: &str = "Indigo: ";
-pub const HUSTR_PLRBROWN: &str = "Brown: ";
-pub const HUSTR_PLRRED: &str = "Red: ";
-pub const HU_TITLEX: i32 = 0;
-pub const HU_INPUTX: i32 = HU_MSGX;
-pub const QUEUESIZE: i32 = 128;
+/// Takes the text of the last frame off the border of the view.
+pub fn erase_hud(g: &mut GameState) {
+    let view = &g.renderer.window;
+    let border = &g.renderer.border;
+    let hud = &mut g.ui.hud;
+    // Only a small view has a border. The automap covers everything.
+    let can_erase = !g.ui.automap.is_active() && view.left != 0;
+    let line_height = g.ui.font.line_height(&g.w_wad) + 1;
+    let mut erase = |line: &TextLine| {
+        if can_erase {
+            erase_rows(view, border, &mut g.i_video.video, line.top(), line_height);
+        }
+    };
+    hud.message.fade(&mut erase);
+    hud.chat.fade(&mut erase);
+    hud.title.fade(&mut erase);
+}
+
+pub fn start_hud(g: &mut GameState) {
+    let line_height = g.ui.font.line_height(&g.w_wad);
+    let title = level_title(&g.rules, &g.doomstat);
+    g.ui.hud.start(title, line_height);
+}
+
+fn level_title(rules: &GameRules, doomstat: &DoomstatState) -> &'static str {
+    let map = rules.gamemap - 1;
+    if doomstat.gameversion == GameVersion::Chex {
+        return TITLES[map];
+    }
+    match doomstat.gamemission.base() {
+        GameMission::Doom => TITLES[(rules.gameepisode - 1) * 9 + map],
+        GameMission::Doom2 => COMMERCIAL_TITLES[map],
+        GameMission::PackPlut => COMMERCIAL_TITLES[32 + map],
+        GameMission::PackTnt => COMMERCIAL_TITLES[64 + map],
+        _ => "Unknown level",
+    }
+}
+
+/// The keys that start a chat with one of the players.
+const CHAT_KEYS: [u8; MAXPLAYERS] = *b"gibr";
+pub const PLAYER_NAMES: [&str; MAXPLAYERS] = ["Green: ", "Indigo: ", "Brown: ", "Red: "];
+/// What alt and a digit say.
+static SENTENCES: [&str; 10] = [
+    "No",
+    "I'm ready to kick butt!",
+    "I'm OK.",
+    "I'm not looking too good!",
+    "Help!",
+    "You suck!",
+    "Next time, scumbag...",
+    "Come here!",
+    "I'll take care of it.",
+    "Yes",
+];
+static TITLES: [&str; 45] = [
+    "E1M1: Hangar",
+    "E1M2: Nuclear Plant",
+    "E1M3: Toxin Refinery",
+    "E1M4: Command Control",
+    "E1M5: Phobos Lab",
+    "E1M6: Central Processing",
+    "E1M7: Computer Station",
+    "E1M8: Phobos Anomaly",
+    "E1M9: Military Base",
+    "E2M1: Deimos Anomaly",
+    "E2M2: Containment Area",
+    "E2M3: Refinery",
+    "E2M4: Deimos Lab",
+    "E2M5: Command Center",
+    "E2M6: Halls of the Damned",
+    "E2M7: Spawning Vats",
+    "E2M8: Tower of Babel",
+    "E2M9: Fortress of Mystery",
+    "E3M1: Hell Keep",
+    "E3M2: Slough of Despair",
+    "E3M3: Pandemonium",
+    "E3M4: House of Pain",
+    "E3M5: Unholy Cathedral",
+    "E3M6: Mt. Erebus",
+    "E3M7: Limbo",
+    "E3M8: Dis",
+    "E3M9: Warrens",
+    "E4M1: Hell Beneath",
+    "E4M2: Perfect Hatred",
+    "E4M3: Sever The Wicked",
+    "E4M4: Unruly Evil",
+    "E4M5: They Will Repent",
+    "E4M6: Against Thee Wickedly",
+    "E4M7: And Hell Followed",
+    "E4M8: Unto The Cruel",
+    "E4M9: Fear",
+    "NEWLEVEL",
+    "NEWLEVEL",
+    "NEWLEVEL",
+    "NEWLEVEL",
+    "NEWLEVEL",
+    "NEWLEVEL",
+    "NEWLEVEL",
+    "NEWLEVEL",
+    "NEWLEVEL",
+];
+/// Doom II, Plutonia, TNT: 32 levels each. Level 33 of the BFG edition of Doom II gets the first name of
+/// Plutonia.
+static COMMERCIAL_TITLES: [&str; 96] = [
+    "level 1: entryway",
+    "level 2: underhalls",
+    "level 3: the gantlet",
+    "level 4: the focus",
+    "level 5: the waste tunnels",
+    "level 6: the crusher",
+    "level 7: dead simple",
+    "level 8: tricks and traps",
+    "level 9: the pit",
+    "level 10: refueling base",
+    "level 11: 'o' of destruction!",
+    "level 12: the factory",
+    "level 13: downtown",
+    "level 14: the inmost dens",
+    "level 15: industrial zone",
+    "level 16: suburbs",
+    "level 17: tenements",
+    "level 18: the courtyard",
+    "level 19: the citadel",
+    "level 20: gotcha!",
+    "level 21: nirvana",
+    "level 22: the catacombs",
+    "level 23: barrels o' fun",
+    "level 24: the chasm",
+    "level 25: bloodfalls",
+    "level 26: the abandoned mines",
+    "level 27: monster condo",
+    "level 28: the spirit world",
+    "level 29: the living end",
+    "level 30: icon of sin",
+    "level 31: wolfenstein",
+    "level 32: grosse",
+    "level 1: congo",
+    "level 2: well of souls",
+    "level 3: aztec",
+    "level 4: caged",
+    "level 5: ghost town",
+    "level 6: baron's lair",
+    "level 7: caughtyard",
+    "level 8: realm",
+    "level 9: abattoire",
+    "level 10: onslaught",
+    "level 11: hunted",
+    "level 12: speed",
+    "level 13: the crypt",
+    "level 14: genesis",
+    "level 15: the twilight",
+    "level 16: the omen",
+    "level 17: compound",
+    "level 18: neurosphere",
+    "level 19: nme",
+    "level 20: the death domain",
+    "level 21: slayer",
+    "level 22: impossible mission",
+    "level 23: tombstone",
+    "level 24: the final frontier",
+    "level 25: the temple of darkness",
+    "level 26: bunker",
+    "level 27: anti-christ",
+    "level 28: the sewers",
+    "level 29: odyssey of noises",
+    "level 30: the gateway of hell",
+    "level 31: cyberden",
+    "level 32: go 2 it",
+    "level 1: system control",
+    "level 2: human bbq",
+    "level 3: power control",
+    "level 4: wormhole",
+    "level 5: hanger",
+    "level 6: open season",
+    "level 7: prison",
+    "level 8: metal",
+    "level 9: stronghold",
+    "level 10: redemption",
+    "level 11: storage facility",
+    "level 12: crater",
+    "level 13: nukage processing",
+    "level 14: steel works",
+    "level 15: dead zone",
+    "level 16: deepest reaches",
+    "level 17: processing area",
+    "level 18: mill",
+    "level 19: shipping/respawning",
+    "level 20: central processing",
+    "level 21: administration center",
+    "level 22: habitat",
+    "level 23: lunar mining project",
+    "level 24: quarry",
+    "level 25: baron's den",
+    "level 26: ballistyx",
+    "level 27: mount pain",
+    "level 28: heck",
+    "level 29: river styx",
+    "level 30: last call",
+    "level 31: pharaoh",
+    "level 32: caribbean",
+];

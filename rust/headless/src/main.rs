@@ -1,8 +1,8 @@
-#![forbid(unsafe_code)]
 //! Headless Doom runner: scripted input, frame hashing and per-frame state hashes for the oracle.
 //!
 //! Environment (like the C `doomgeneric_headless`): `DG_TICS` tics to run (default 350),
-//! `DG_INPUT` key script, `DG_TRACE` per-frame trace file, `DG_DUMP` final frame as PPM.
+//! `DG_INPUT` key script, `DG_TRACE` per-frame trace file, `DG_DUMP` final frame as PPM. Only here:
+//! `DG_SOUND` trace file of the sound and music commands.
 use doom_engine::host::SoundCmd;
 use doom_engine::*;
 use doom_engine::{Engine, Frame, Host};
@@ -14,6 +14,9 @@ struct Headless {
     now_ms: u32,
     frames: Rc<Cell<u64>>,
     trace: Option<std::io::LineWriter<std::fs::File>>,
+    sound_trace: Option<std::io::LineWriter<std::fs::File>>,
+    /// When the sound on each channel ends.
+    sfx_end: [u32; 8],
     script: Option<std::io::BufReader<std::fs::File>>,
     have_pending: bool,
     pending_tic: i64,
@@ -52,7 +55,7 @@ fn parse_key(name: &str) -> Option<u8> {
         ("f11", KEY_F11),
         ("f12", KEY_F12),
     ];
-    for (n, k) in NAMES.iter() {
+    for (n, k) in &NAMES {
         if *n == name {
             return Some(*k);
         }
@@ -121,6 +124,14 @@ fn load_pending(h: &mut Headless) {
     }
 }
 
+fn hash_bytes(p: &[u8]) -> u64 {
+    let mut h: u64 = 1469598103934665603;
+    for &v in p {
+        h ^= v as u64;
+        h = h.wrapping_mul(1099511628211);
+    }
+    h
+}
 fn hash_pixels(p: &[u32]) -> u64 {
     let mut h: u64 = 1469598103934665603;
     for &v in p {
@@ -179,9 +190,42 @@ impl Host for Headless {
         load_pending(self);
         Some(r)
     }
-    fn sound(&mut self, _cmd: SoundCmd) {}
-    fn sfx_playing(&mut self, _channel: usize) -> bool {
-        false
+    fn sound(&mut self, cmd: SoundCmd) {
+        let Some(t) = self.sound_trace.as_mut() else {
+            return;
+        };
+        let line = match cmd {
+            SoundCmd::InitMusic { genmidi } => format!("init {:016x}", hash_bytes(genmidi)),
+            SoundCmd::StartSfx {
+                channel,
+                lump,
+                data,
+                vol,
+                sep,
+            } => {
+                // 11025 samples a second
+                let ms = (data.len() as u64 * 1000 / 11025) as u32;
+                self.sfx_end[channel] = self.now_ms.wrapping_add(ms);
+                format!("start {channel} {lump} {vol} {sep}")
+            }
+            SoundCmd::UpdateSfx { channel, vol, sep } => format!("update {channel} {vol} {sep}"),
+            SoundCmd::StopSfx { channel } => {
+                self.sfx_end[channel] = 0;
+                format!("stop {channel}")
+            }
+            SoundCmd::PlaySong { data, looping } => {
+                format!("song {:016x} {looping}", hash_bytes(data))
+            }
+            SoundCmd::StopSong => "stopsong".into(),
+            SoundCmd::PauseSong => "pausesong".into(),
+            SoundCmd::ResumeSong => "resumesong".into(),
+            SoundCmd::SetMusicVolume(vol) => format!("musicvolume {vol}"),
+        };
+        let _ = writeln!(t, "{} {line}", self.now_ms);
+    }
+    /// With a sound trace, sounds last as long as they would with a real sound card.
+    fn sfx_playing(&mut self, channel: usize) -> bool {
+        self.sound_trace.is_some() && self.now_ms < self.sfx_end[channel]
     }
     fn set_title(&mut self, _title: &str) {}
     fn present(&mut self, frame: &Frame) {
@@ -223,6 +267,8 @@ fn main() {
         now_ms: 1000,
         frames: frames.clone(),
         trace: None,
+        sound_trace: None,
+        sfx_end: [0; 8],
         script: None,
         have_pending: false,
         pending_tic: 0,
@@ -242,6 +288,15 @@ fn main() {
     if let Some(trace) = std::env::var_os("DG_TRACE") {
         match std::fs::File::create(&trace) {
             Ok(f) => h.trace = Some(std::io::LineWriter::new(f)),
+            Err(e) => {
+                eprintln!("{}: {}", trace.to_string_lossy(), e);
+                std::process::exit(1);
+            }
+        }
+    }
+    if let Some(trace) = std::env::var_os("DG_SOUND") {
+        match std::fs::File::create(&trace) {
+            Ok(f) => h.sound_trace = Some(std::io::LineWriter::new(f)),
             Err(e) => {
                 eprintln!("{}: {}", trace.to_string_lossy(), e);
                 std::process::exit(1);

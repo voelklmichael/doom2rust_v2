@@ -1,18 +1,65 @@
 //! What the simulation asks the game flow to do after the current tic.
+use crate::prelude::*;
 use crate::types::*;
 
+/// Something that happens before the next tic.
+pub enum GameAction {
+    /// Starts the current level again.
+    LoadLevel,
+    NewGame {
+        skill: Skill,
+        episode: usize,
+        map: usize,
+    },
+    /// Loads the savegame file of this name.
+    LoadGame(String),
+    SaveGame {
+        slot: usize,
+    },
+    /// Plays the demo in the lump of this name.
+    PlayDemo(String),
+    /// The level is finished, perhaps through its secret exit.
+    Completed {
+        secret: bool,
+    },
+    /// The episode is finished.
+    Victory,
+    /// The intermission is over.
+    NextLevel,
+    Screenshot,
+}
+
 pub struct Requests {
-    pub gameaction: GameAction,
-    pub secretexit: bool,
+    /// A later action replaces an earlier one.
+    pub action: Option<GameAction>,
     /// The console player died: close the automap after this tic.
     pub stop_automap: bool,
+    /// Lines for the error output.
+    pub warnings: Vec<String>,
 }
 impl Requests {
     pub const fn new() -> Self {
         Self {
-            gameaction: GameAction::Nothing,
-            secretexit: false,
+            action: None,
             stop_automap: false,
+            warnings: Vec::new(),
         }
+    }
+    pub fn exit_level(&mut self) {
+        self.action = Some(GameAction::Completed { secret: false });
+    }
+    /// Ends the level through its secret exit.
+    pub fn secret_exit_level(&mut self) {
+        self.action = Some(GameAction::Completed { secret: true });
+    }
+    pub fn new_game(&mut self, skill: Skill, episode: usize, map: usize) {
+        self.action = Some(GameAction::NewGame {
+            skill,
+            episode,
+            map,
+        });
+    }
+    pub fn play_demo(&mut self, lump: &str) {
+        self.action = Some(GameAction::PlayDemo(lump.to_string()));
     }
 }

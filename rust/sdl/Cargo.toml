@@ -2,7 +2,7 @@
 name = "doom-sdl"
 version = "0.0.0"
 publish = false
-edition = "2021"
+edition.workspace = true
 
 [[bin]]
 name = "doom"
@@ -13,3 +13,6 @@ doom-engine = { path = "../engine" }
 doom-cli = { path = "../cli" }
 doom-audio = { path = "../audio" }
 sdl2 = { version = "0.37", features = ["unsafe_textures"] }
+
+[lints]
+workspace = true

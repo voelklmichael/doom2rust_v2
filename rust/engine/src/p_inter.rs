@@ -1,737 +1,516 @@
 //! Object interaction: pickups, damage, kills (C: p_inter.c).
 use crate::m_random::p_random;
-use crate::p_mobj::{remove_mobj, set_mobj_state, spawn_mobj};
+use crate::p_mobj::{remove_mobj, set_mobj_state, spawn_on_floor};
 use crate::p_pspr::drop_weapon;
 use crate::r_main::point_to_angle2;
-use crate::s_sound::{s_start_sound, SoundOrigin};
+use crate::rules::GameRules;
+use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::sim::Sim;
-use crate::types::MobjRef;
 use crate::types::*;
-pub fn give_ammo(g: &mut Sim, player: PlayerRef, ammo: AmmoType, mut num: i32) -> bool {
-    if ammo == AmmoType::Noammo {
-        return false;
-    }
-    if ammo > AmmoType::Count {
-        panic!("P_GiveAmmo: bad type {}", { ammo as i32 });
-    }
-    if player.get(&g.world.roster).ammo[ammo] == player.get(&g.world.roster).maxammo[ammo] {
-        return false;
-    }
-    if num != 0 {
-        num *= CLIPAMMO[ammo];
-    } else {
-        num = CLIPAMMO[ammo] / 2;
-    }
-    if g.rules.gameskill == Skill::Baby || g.rules.gameskill == Skill::Nightmare {
-        num <<= 1;
-    }
-    let oldammo: i32 = player.get(&g.world.roster).ammo[ammo];
-    player.get_mut(&mut g.world.roster).ammo[ammo] += num;
-    if player.get(&g.world.roster).ammo[ammo] > player.get(&g.world.roster).maxammo[ammo] {
-        player.get_mut(&mut g.world.roster).ammo[ammo] = player.get(&g.world.roster).maxammo[ammo];
-    }
-    if oldammo != 0 {
-        return true;
-    }
-    match ammo {
-        AmmoType::Clip => {
-            if player.get(&g.world.roster).readyweapon == WeaponType::Fist {
-                if player.get(&g.world.roster).weaponowned[WeaponType::Chaingun] {
-                    player.get_mut(&mut g.world.roster).pendingweapon = WeaponType::Chaingun;
-                } else {
-                    player.get_mut(&mut g.world.roster).pendingweapon = WeaponType::Pistol;
-                }
-            }
-        }
-        AmmoType::Shell => {
-            if (player.get(&g.world.roster).readyweapon == WeaponType::Fist
-                || player.get(&g.world.roster).readyweapon == WeaponType::Pistol)
-                && player.get(&g.world.roster).weaponowned[WeaponType::Shotgun]
-            {
-                player.get_mut(&mut g.world.roster).pendingweapon = WeaponType::Shotgun;
-            }
-        }
-        AmmoType::Cell => {
-            if (player.get(&g.world.roster).readyweapon == WeaponType::Fist
-                || player.get(&g.world.roster).readyweapon == WeaponType::Pistol)
-                && player.get(&g.world.roster).weaponowned[WeaponType::Plasma]
-            {
-                player.get_mut(&mut g.world.roster).pendingweapon = WeaponType::Plasma;
-            }
-        }
-        AmmoType::Misl
-            if player.get(&g.world.roster).readyweapon == WeaponType::Fist
-                && player.get(&g.world.roster).weaponowned[WeaponType::Missile] =>
-        {
-            player.get_mut(&mut g.world.roster).pendingweapon = WeaponType::Missile;
-        }
-        _ => {}
-    }
-    true
-}
-pub fn give_weapon(g: &mut Sim, player: PlayerRef, weapon: WeaponType, dropped: bool) -> bool {
-    let gaveammo: bool;
-    let gaveweapon: bool;
-    if g.rules.netgame && g.rules.deathmatch != 2 && !dropped {
-        if player.get(&g.world.roster).weaponowned[weapon] {
+use crate::world::World;
+
+/// The ammo in a clip, and what a player can carry without a backpack.
+const CLIPAMMO: [i32; 4] = [10, 4, 20, 1];
+pub const MAXAMMO: [i32; 4] = [200, 50, 300, 50];
+/// How long powers last.
+const INVULNTICS: i32 = 30 * TICRATE;
+const INVISTICS: i32 = 60 * TICRATE;
+const INFRATICS: i32 = 120 * TICRATE;
+const IRONTICS: i32 = 60 * TICRATE;
+/// What medikits heal up to, and what bonuses can add.
+const MAXHEALTH: i32 = 100;
+const MAX_WITH_BONUS: i32 = 200;
+const SOULSPHERE_HEALTH: i32 = 100;
+const MEGASPHERE_HEALTH: i32 = 200;
+/// The two kinds of armor.
+const GREEN_ARMOR: i32 = 1;
+const BLUE_ARMOR: i32 = 2;
+/// How long a monster stays angry at who hurt it.
+const BASETHRESHOLD: i32 = 100;
+/// How long the screen flashes for something picked up.
+const BONUSADD: i32 = 6;
+
+impl Player {
+    /// Adds ammo: so many clips, or half of one for 0. False if there is no room for more.
+    /// Someone without a good weapon in hand switches to the one the ammo is for.
+    fn give_ammo(&mut self, rules: &GameRules, ammo: AmmoType, clips: i32) -> bool {
+        if self.ammo[ammo] == self.maxammo[ammo] {
             return false;
         }
-        player.get_mut(&mut g.world.roster).bonuscount += BONUSADD;
-        player.get_mut(&mut g.world.roster).weaponowned[weapon] = true;
-        if g.rules.deathmatch != 0 {
-            give_ammo(g, player, crate::d_items::WEAPONINFO[weapon].ammo, 5);
+        let mut amount = if clips == 0 {
+            CLIPAMMO[ammo] / 2
         } else {
-            give_ammo(g, player, crate::d_items::WEAPONINFO[weapon].ammo, 2);
+            clips * CLIPAMMO[ammo]
+        };
+        if matches!(rules.gameskill, Skill::Baby | Skill::Nightmare) {
+            amount *= 2;
         }
-        player.get_mut(&mut g.world.roster).pendingweapon = weapon;
-        if player == PlayerRef::from_index(g.rules.consoleplayer) {
-            s_start_sound(g, SoundOrigin::None, SFX_WPNUP);
+        let before = self.ammo[ammo];
+        self.ammo[ammo] = (before + amount).min(self.maxammo[ammo]);
+        if before != 0 {
+            return true;
         }
-        return false;
+        let owns = |weapon| self.weaponowned[weapon];
+        let better = match (ammo, self.readyweapon) {
+            (AmmoType::Clip, WeaponType::Fist) if owns(WeaponType::Chaingun) => {
+                WeaponType::Chaingun
+            }
+            (AmmoType::Clip, WeaponType::Fist) => WeaponType::Pistol,
+            (AmmoType::Shell, WeaponType::Fist | WeaponType::Pistol)
+                if owns(WeaponType::Shotgun) =>
+            {
+                WeaponType::Shotgun
+            }
+            (AmmoType::Cell, WeaponType::Fist | WeaponType::Pistol) if owns(WeaponType::Plasma) => {
+                WeaponType::Plasma
+            }
+            (AmmoType::Misl, WeaponType::Fist) if owns(WeaponType::Missile) => WeaponType::Missile,
+            _ => return true,
+        };
+        self.pendingweapon = Some(better);
+        true
     }
-    if crate::d_items::WEAPONINFO[weapon].ammo != AmmoType::Noammo {
-        if dropped {
-            gaveammo = give_ammo(g, player, crate::d_items::WEAPONINFO[weapon].ammo, 1);
-        } else {
-            gaveammo = give_ammo(g, player, crate::d_items::WEAPONINFO[weapon].ammo, 2);
+    fn give_weapon(&mut self, weapon: WeaponType) {
+        self.weaponowned[weapon] = true;
+        self.pendingweapon = Some(weapon);
+    }
+    /// False if the player has a better armor already.
+    fn give_armor(&mut self, class: i32) -> bool {
+        let points = class * 100;
+        if self.armorpoints >= points {
+            return false;
         }
-    } else {
-        gaveammo = false;
+        self.armortype = class;
+        self.armorpoints = points;
+        true
     }
-    if player.get(&g.world.roster).weaponowned[weapon] {
-        gaveweapon = false;
-    } else {
-        gaveweapon = true;
-        player.get_mut(&mut g.world.roster).weaponowned[weapon] = true;
-        player.get_mut(&mut g.world.roster).pendingweapon = weapon;
+    /// What the armor leaves of the damage.
+    fn absorb(&mut self, damage: i32) -> i32 {
+        let mut saved = match self.armortype {
+            0 => return damage,
+            GREEN_ARMOR => damage / 3,
+            _ => damage / 2,
+        };
+        if self.armorpoints <= saved {
+            // the armor is used up
+            saved = self.armorpoints;
+            self.armortype = 0;
+        }
+        self.armorpoints -= saved;
+        damage - saved
     }
-    gaveweapon || gaveammo
 }
-pub fn give_body(g: &mut Sim, player: PlayerRef, num: i32) -> bool {
-    if player.get(&g.world.roster).health >= MAXHEALTH {
-        return false;
-    }
-    player.get_mut(&mut g.world.roster).health += num;
-    if player.get(&g.world.roster).health > MAXHEALTH {
-        player.get_mut(&mut g.world.roster).health = MAXHEALTH;
-    }
-    g.world
-        .thinkers
-        .mobj_mut(player.get(&g.world.roster).mo)
-        .health = player.get(&g.world.roster).health;
-    true
+
+/// Changes the health of a player, which the body knows as well.
+fn set_health(world: &mut World, player: PlayerRef, health: i32) {
+    world[player].health = health;
+    world.player_mobj_mut(player).health = health;
 }
-pub fn give_armor(g: &mut Sim, player: PlayerRef, armortype: i32) -> bool {
-    let hits: i32 = armortype * 100;
-    if player.get(&g.world.roster).armorpoints >= hits {
-        return false;
+/// Heals a player; false if there is nothing to heal.
+fn give_body(world: &mut World, player: PlayerRef, amount: i32) -> bool {
+    let health = world[player].health;
+    let is_hurt = health < MAXHEALTH;
+    if is_hurt {
+        set_health(world, player, (health + amount).min(MAXHEALTH));
     }
-    player.get_mut(&mut g.world.roster).armortype = armortype;
-    player.get_mut(&mut g.world.roster).armorpoints = hits;
-    true
+    is_hurt
 }
-pub fn give_card(g: &mut Sim, player: PlayerRef, card: Card) {
-    if player.get(&g.world.roster).cards[card] {
-        return;
-    }
-    player.get_mut(&mut g.world.roster).bonuscount = BONUSADD;
-    player.get_mut(&mut g.world.roster).cards[card] = true;
-}
+/// False if the player has the power already, and it does not run out.
 pub fn give_power(g: &mut Sim, player: PlayerRef, power: PowerType) -> bool {
-    if power == PowerType::Invulnerability {
-        player.get_mut(&mut g.world.roster).powers[power] = INVULNTICS;
-        return true;
-    }
-    if power == PowerType::Invisibility {
-        player.get_mut(&mut g.world.roster).powers[power] = INVISTICS;
-        g.world
-            .thinkers
-            .mobj_mut(player.get(&g.world.roster).mo)
-            .flags |= MF_SHADOW;
-        return true;
-    }
-    if power == PowerType::Infrared {
-        player.get_mut(&mut g.world.roster).powers[power] = INFRATICS;
-        return true;
-    }
-    if power == PowerType::Ironfeet {
-        player.get_mut(&mut g.world.roster).powers[power] = IRONTICS;
-        return true;
-    }
-    if power == PowerType::Strength {
-        give_body(g, player, 100);
-        player.get_mut(&mut g.world.roster).powers[power] = 1;
-        return true;
-    }
-    if player.get(&g.world.roster).powers[power] != 0 {
-        return false;
-    }
-    player.get_mut(&mut g.world.roster).powers[power] = 1;
+    let tics = match power {
+        PowerType::Invulnerability => INVULNTICS,
+        PowerType::Invisibility => {
+            g.world.player_mobj_mut(player).flags |= MobjFlags::SHADOW;
+            INVISTICS
+        }
+        PowerType::Infrared => INFRATICS,
+        PowerType::Ironfeet => IRONTICS,
+        PowerType::Strength => {
+            give_body(g.world, player, 100);
+            1
+        }
+        PowerType::Allmap if g.world[player].powers[power] != 0 => return false,
+        PowerType::Allmap => 1,
+    };
+    g.world[player].powers[power] = tics;
     true
 }
-pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
-    let delta: Fixed = g.world.thinkers.mobj(special).z - g.world.thinkers.mobj(toucher).z;
-    if delta > g.world.thinkers.mobj(toucher).height || delta < -8 * FRACUNIT {
-        return;
-    }
-    let mut sound: SfxId = SFX_ITEMUP;
-    let player: PlayerRef = g.world.thinkers.mobj(toucher).player;
-    if g.world.thinkers.mobj(toucher).health <= 0 {
-        return;
-    }
-    match g.world.thinkers.mobj(special).sprite {
-        55 => {
-            if !give_armor(g, player, DEH_GREEN_ARMOR_CLASS) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("Picked up the armor.");
+
+/// The `pick_up_*` functions return the message and the sound, or `None` if the thing stays.
+/// An empty message leaves the one that is shown.
+type PickedUp = Option<(&'static str, Sfx)>;
+
+fn pick_up_health_or_armor(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) -> PickedUp {
+    let world = &mut *g.world;
+    let p = &mut world[player];
+    let picked = match sprite {
+        SpriteNum::Arm1 if p.give_armor(GREEN_ARMOR) => ("Picked up the armor.", Sfx::Itemup),
+        SpriteNum::Arm2 if p.give_armor(BLUE_ARMOR) => ("Picked up the MegaArmor!", Sfx::Itemup),
+        SpriteNum::Bon1 => {
+            let health = (p.health + 1).min(MAX_WITH_BONUS);
+            set_health(world, player, health);
+            ("Picked up a health bonus.", Sfx::Itemup)
         }
-        56 => {
-            if !give_armor(g, player, DEH_BLUE_ARMOR_CLASS) {
-                return;
+        SpriteNum::Bon2 => {
+            p.armorpoints = (p.armorpoints + 1).min(MAX_WITH_BONUS);
+            if p.armortype == 0 {
+                p.armortype = GREEN_ARMOR;
             }
-            player.get_mut(&mut g.world.roster).message = Some("Picked up the MegaArmor!");
+            ("Picked up an armor bonus.", Sfx::Itemup)
         }
-        60 => {
-            player.get_mut(&mut g.world.roster).health += 1;
-            if player.get(&g.world.roster).health > DEH_MAX_HEALTH {
-                player.get_mut(&mut g.world.roster).health = DEH_MAX_HEALTH;
-            }
-            g.world
-                .thinkers
-                .mobj_mut(player.get(&g.world.roster).mo)
-                .health = player.get(&g.world.roster).health;
-            player.get_mut(&mut g.world.roster).message = Some("Picked up a health bonus.");
+        SpriteNum::Soul => {
+            let health = (p.health + SOULSPHERE_HEALTH).min(MAX_WITH_BONUS);
+            set_health(world, player, health);
+            ("Supercharge!", Sfx::Getpow)
         }
-        61 => {
-            player.get_mut(&mut g.world.roster).armorpoints += 1;
-            if player.get(&g.world.roster).armorpoints > DEH_MAX_ARMOR {
-                player.get_mut(&mut g.world.roster).armorpoints = DEH_MAX_ARMOR;
-            }
-            if player.get(&g.world.roster).armortype == 0 {
-                player.get_mut(&mut g.world.roster).armortype = 1;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("Picked up an armor bonus.");
+        SpriteNum::Mega if g.doomstat.gamemode == GameMode::Commercial => {
+            p.give_armor(BLUE_ARMOR);
+            set_health(world, player, MEGASPHERE_HEALTH);
+            ("MegaSphere!", Sfx::Getpow)
         }
-        70 => {
-            player.get_mut(&mut g.world.roster).health += DEH_SOULSPHERE_HEALTH;
-            if player.get(&g.world.roster).health > DEH_MAX_SOULSPHERE {
-                player.get_mut(&mut g.world.roster).health = DEH_MAX_SOULSPHERE;
-            }
-            g.world
-                .thinkers
-                .mobj_mut(player.get(&g.world.roster).mo)
-                .health = player.get(&g.world.roster).health;
-            player.get_mut(&mut g.world.roster).message = Some("Supercharge!");
-            sound = SFX_GETPOW;
-        }
-        74 => {
-            if g.doomstat.gamemode != GameMode::Commercial {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).health = DEH_MEGASPHERE_HEALTH;
-            g.world
-                .thinkers
-                .mobj_mut(player.get(&g.world.roster).mo)
-                .health = player.get(&g.world.roster).health;
-            give_armor(g, player, 2);
-            player.get_mut(&mut g.world.roster).message = Some("MegaSphere!");
-            sound = SFX_GETPOW;
-        }
-        62 => {
-            if !player.get(&g.world.roster).cards[Card::Bluecard] {
-                player.get_mut(&mut g.world.roster).message = Some("Picked up a blue keycard.");
-            }
-            give_card(g, player, Card::Bluecard);
-            if !(!g.rules.netgame) {
-                return;
-            }
-        }
-        64 => {
-            if !player.get(&g.world.roster).cards[Card::Yellowcard] {
-                player.get_mut(&mut g.world.roster).message = Some("Picked up a yellow keycard.");
-            }
-            give_card(g, player, Card::Yellowcard);
-            if !(!g.rules.netgame) {
-                return;
-            }
-        }
-        63 => {
-            if !player.get(&g.world.roster).cards[Card::Redcard] {
-                player.get_mut(&mut g.world.roster).message = Some("Picked up a red keycard.");
-            }
-            give_card(g, player, Card::Redcard);
-            if !(!g.rules.netgame) {
-                return;
-            }
-        }
-        65 => {
-            if !player.get(&g.world.roster).cards[Card::Blueskull] {
-                player.get_mut(&mut g.world.roster).message = Some("Picked up a blue skull key.");
-            }
-            give_card(g, player, Card::Blueskull);
-            if !(!g.rules.netgame) {
-                return;
-            }
-        }
-        67 => {
-            if !player.get(&g.world.roster).cards[Card::Yellowskull] {
-                player.get_mut(&mut g.world.roster).message = Some("Picked up a yellow skull key.");
-            }
-            give_card(g, player, Card::Yellowskull);
-            if !(!g.rules.netgame) {
-                return;
-            }
-        }
-        66 => {
-            if !player.get(&g.world.roster).cards[Card::Redskull] {
-                player.get_mut(&mut g.world.roster).message = Some("Picked up a red skull key.");
-            }
-            give_card(g, player, Card::Redskull);
-            if !(!g.rules.netgame) {
-                return;
-            }
-        }
-        68 => {
-            if !give_body(g, player, 10) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("Picked up a stimpack.");
-        }
-        69 => {
-            if !give_body(g, player, 25) {
-                return;
-            }
-            if player.get(&g.world.roster).health < 25 {
-                player.get_mut(&mut g.world.roster).message =
-                    Some("Picked up a medikit that you REALLY need!");
+        SpriteNum::Stim if give_body(world, player, 10) => ("Picked up a stimpack.", Sfx::Itemup),
+        SpriteNum::Medi if give_body(world, player, 25) => {
+            // vanilla bug, kept: looks at the health after the medikit
+            let message = if world[player].health < 25 {
+                "Picked up a medikit that you REALLY need!"
             } else {
-                player.get_mut(&mut g.world.roster).message = Some("Picked up a medikit.");
-            }
+                "Picked up a medikit."
+            };
+            (message, Sfx::Itemup)
         }
-        71 => {
-            if !give_power(g, player, PowerType::Invulnerability) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("Invulnerability!");
-            sound = SFX_GETPOW;
-        }
-        72 => {
-            if !give_power(g, player, PowerType::Strength) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("Berserk!");
-            if player.get(&g.world.roster).readyweapon != WeaponType::Fist {
-                player.get_mut(&mut g.world.roster).pendingweapon = WeaponType::Fist;
-            }
-            sound = SFX_GETPOW;
-        }
-        73 => {
-            if !give_power(g, player, PowerType::Invisibility) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("Partial Invisibility");
-            sound = SFX_GETPOW;
-        }
-        75 => {
-            if !give_power(g, player, PowerType::Ironfeet) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("Radiation Shielding Suit");
-            sound = SFX_GETPOW;
-        }
-        76 => {
-            if !give_power(g, player, PowerType::Allmap) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("Computer Area Map");
-            sound = SFX_GETPOW;
-        }
-        77 => {
-            if !give_power(g, player, PowerType::Infrared) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("Light Amplification Visor");
-            sound = SFX_GETPOW;
-        }
-        78 => {
-            if g.world.thinkers.mobj(special).flags & MF_DROPPED != 0 {
-                if !give_ammo(g, player, AmmoType::Clip, 0) {
-                    return;
-                }
-            } else if !give_ammo(g, player, AmmoType::Clip, 1) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("Picked up a clip.");
-        }
-        79 => {
-            if !give_ammo(g, player, AmmoType::Clip, 5) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("Picked up a box of bullets.");
-        }
-        80 => {
-            if !give_ammo(g, player, AmmoType::Misl, 1) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("Picked up a rocket.");
-        }
-        81 => {
-            if !give_ammo(g, player, AmmoType::Misl, 5) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("Picked up a box of rockets.");
-        }
-        82 => {
-            if !give_ammo(g, player, AmmoType::Cell, 1) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("Picked up an energy cell.");
-        }
-        83 => {
-            if !give_ammo(g, player, AmmoType::Cell, 5) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("Picked up an energy cell pack.");
-        }
-        84 => {
-            if !give_ammo(g, player, AmmoType::Shell, 1) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("Picked up 4 shotgun shells.");
-        }
-        85 => {
-            if !give_ammo(g, player, AmmoType::Shell, 5) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message =
-                Some("Picked up a box of shotgun shells.");
-        }
-        86 => {
-            if !player.get(&g.world.roster).backpack {
-                for i in 0..AMMO_COUNT {
-                    player.get_mut(&mut g.world.roster).maxammo[i] *= 2;
-                }
-                player.get_mut(&mut g.world.roster).backpack = true;
-            }
-            for ammo in [
-                AmmoType::Clip,
-                AmmoType::Shell,
-                AmmoType::Cell,
-                AmmoType::Misl,
-            ] {
-                give_ammo(g, player, ammo, 1);
-            }
-            player.get_mut(&mut g.world.roster).message =
-                Some("Picked up a backpack full of ammo!");
-        }
-        87 => {
-            if !give_weapon(g, player, WeaponType::Bfg, false) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("You got the BFG9000!  Oh, yes.");
-            sound = SFX_WPNUP;
-        }
-        88 => {
-            if !give_weapon(
-                g,
-                player,
-                WeaponType::Chaingun,
-                g.world.thinkers.mobj(special).flags & MF_DROPPED != 0,
-            ) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("You got the chaingun!");
-            sound = SFX_WPNUP;
-        }
-        89 => {
-            if !give_weapon(g, player, WeaponType::Chainsaw, false) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("A chainsaw!  Find some meat!");
-            sound = SFX_WPNUP;
-        }
-        90 => {
-            if !give_weapon(g, player, WeaponType::Missile, false) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("You got the rocket launcher!");
-            sound = SFX_WPNUP;
-        }
-        91 => {
-            if !give_weapon(g, player, WeaponType::Plasma, false) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("You got the plasma gun!");
-            sound = SFX_WPNUP;
-        }
-        92 => {
-            if !give_weapon(
-                g,
-                player,
-                WeaponType::Shotgun,
-                g.world.thinkers.mobj(special).flags & MF_DROPPED != 0,
-            ) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("You got the shotgun!");
-            sound = SFX_WPNUP;
-        }
-        93 => {
-            if !give_weapon(
-                g,
-                player,
-                WeaponType::Supershotgun,
-                g.world.thinkers.mobj(special).flags & MF_DROPPED != 0,
-            ) {
-                return;
-            }
-            player.get_mut(&mut g.world.roster).message = Some("You got the super shotgun!");
-            sound = SFX_WPNUP;
-        }
-        _ => {
-            panic!("P_SpecialThing: Unknown gettable thing");
-        }
+        _ => return None,
+    };
+    Some(picked)
+}
+
+/// Keys show their message only the first time and stay for the others in a net game.
+fn pick_up_key(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) -> PickedUp {
+    let (card, message) = match sprite {
+        SpriteNum::Bkey => (Card::Bluecard, "Picked up a blue keycard."),
+        SpriteNum::Ykey => (Card::Yellowcard, "Picked up a yellow keycard."),
+        SpriteNum::Rkey => (Card::Redcard, "Picked up a red keycard."),
+        SpriteNum::Bsku => (Card::Blueskull, "Picked up a blue skull key."),
+        SpriteNum::Ysku => (Card::Yellowskull, "Picked up a yellow skull key."),
+        SpriteNum::Rsku => (Card::Redskull, "Picked up a red skull key."),
+        _ => unreachable!("not a key: {sprite:?}"),
+    };
+    let p = &mut g.world[player];
+    let is_new = !p.cards[card];
+    if is_new {
+        p.message = Some(message.into());
+        p.bonuscount = BONUSADD;
+        p.cards[card] = true;
     }
-    if g.world.thinkers.mobj(special).flags & MF_COUNTITEM != 0 {
-        player.get_mut(&mut g.world.roster).itemcount += 1;
+    if g.rules.netgame {
+        return None;
     }
+    Some((if is_new { message } else { "" }, Sfx::Itemup))
+}
+
+fn pick_up_power(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) -> PickedUp {
+    let (power, message) = match sprite {
+        SpriteNum::Pinv => (PowerType::Invulnerability, "Invulnerability!"),
+        SpriteNum::Pstr => (PowerType::Strength, "Berserk!"),
+        SpriteNum::Pins => (PowerType::Invisibility, "Partial Invisibility"),
+        SpriteNum::Suit => (PowerType::Ironfeet, "Radiation Shielding Suit"),
+        SpriteNum::Pmap => (PowerType::Allmap, "Computer Area Map"),
+        SpriteNum::Pvis => (PowerType::Infrared, "Light Amplification Visor"),
+        _ => unreachable!("not a power: {sprite:?}"),
+    };
+    if !give_power(g, player, power) {
+        return None;
+    }
+    let p = &mut g.world[player];
+    if power == PowerType::Strength && p.readyweapon != WeaponType::Fist {
+        p.pendingweapon = Some(WeaponType::Fist);
+    }
+    Some((message, Sfx::Getpow))
+}
+
+fn pick_up_ammo(g: &mut Sim, player: PlayerRef, sprite: SpriteNum, dropped: bool) -> PickedUp {
+    // the number of clips; 0 is half of one
+    let (ammo, clips, message) = match sprite {
+        SpriteNum::Clip if dropped => (AmmoType::Clip, 0, "Picked up a clip."),
+        SpriteNum::Clip => (AmmoType::Clip, 1, "Picked up a clip."),
+        SpriteNum::Ammo => (AmmoType::Clip, 5, "Picked up a box of bullets."),
+        SpriteNum::Rock => (AmmoType::Misl, 1, "Picked up a rocket."),
+        SpriteNum::Brok => (AmmoType::Misl, 5, "Picked up a box of rockets."),
+        SpriteNum::Cell => (AmmoType::Cell, 1, "Picked up an energy cell."),
+        SpriteNum::Celp => (AmmoType::Cell, 5, "Picked up an energy cell pack."),
+        SpriteNum::Shel => (AmmoType::Shell, 1, "Picked up 4 shotgun shells."),
+        SpriteNum::Sbox => (AmmoType::Shell, 5, "Picked up a box of shotgun shells."),
+        _ => unreachable!("not ammo: {sprite:?}"),
+    };
+    let gave = g.world[player].give_ammo(g.rules, ammo, clips);
+    gave.then_some((message, Sfx::Itemup))
+}
+
+/// A backpack doubles what can be carried, once, and holds a clip of each ammo.
+fn pick_up_backpack(g: &mut Sim, player: PlayerRef) -> PickedUp {
+    let p = &mut g.world[player];
+    if !p.backpack {
+        p.maxammo = p.maxammo.map(|max| max * 2);
+        p.backpack = true;
+    }
+    for ammo in AmmoType::ALL {
+        p.give_ammo(g.rules, ammo, 1);
+    }
+    Some(("Picked up a backpack full of ammo!", Sfx::Itemup))
+}
+
+fn pick_up_weapon(g: &mut Sim, player: PlayerRef, sprite: SpriteNum, dropped: bool) -> PickedUp {
+    // only the guns that monsters drop hold less ammo then
+    let (weapon, dropped, message) = match sprite {
+        SpriteNum::Bfug => (WeaponType::Bfg, false, "You got the BFG9000!  Oh, yes."),
+        SpriteNum::Mgun => (WeaponType::Chaingun, dropped, "You got the chaingun!"),
+        SpriteNum::Csaw => (WeaponType::Chainsaw, false, "A chainsaw!  Find some meat!"),
+        SpriteNum::Laun => (WeaponType::Missile, false, "You got the rocket launcher!"),
+        SpriteNum::Plas => (WeaponType::Plasma, false, "You got the plasma gun!"),
+        SpriteNum::Shot => (WeaponType::Shotgun, dropped, "You got the shotgun!"),
+        SpriteNum::Sgn2 => (
+            WeaponType::Supershotgun,
+            dropped,
+            "You got the super shotgun!",
+        ),
+        _ => unreachable!("not a weapon: {sprite:?}"),
+    };
+    let rules = g.rules;
+    let p = &mut g.world[player];
+    let is_new = !p.weaponowned[weapon];
+    let ammo = weapon.info().ammo;
+    if rules.netgame && rules.deathmatch != 2 && !dropped {
+        // the weapon stays for the others
+        if is_new {
+            p.bonuscount += BONUSADD;
+            if let Some(ammo) = ammo {
+                p.give_ammo(rules, ammo, if rules.deathmatch != 0 { 5 } else { 2 });
+            }
+            p.give_weapon(weapon);
+            if player.0 == rules.consoleplayer {
+                s_start_sound(g, SoundOrigin::None, Sfx::Wpnup);
+            }
+        }
+        return None;
+    }
+    let clips = if dropped { 1 } else { 2 };
+    let gave_ammo = ammo.is_some_and(|ammo| p.give_ammo(rules, ammo, clips));
+    if is_new {
+        p.give_weapon(weapon);
+    }
+    (is_new || gave_ammo).then_some((message, Sfx::Wpnup))
+}
+
+/// A player walks over something to pick up.
+pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
+    let (thing, body) = (&g.world[special], &g.world[toucher]);
+    let above = thing.z - body.z;
+    if above > body.height || above < -Fixed::from_int(8) || body.health <= 0 {
+        return;
+    }
+    let player = body.player.expect("only players pick things up");
+    let sprite = thing.sprite;
+    let dropped = thing.has(MobjFlags::DROPPED);
+    let counts = thing.has(MobjFlags::COUNTITEM);
+    use SpriteNum::*;
+    let picked = match sprite {
+        Arm1 | Arm2 | Bon1 | Bon2 | Soul | Mega | Stim | Medi => {
+            pick_up_health_or_armor(g, player, sprite)
+        }
+        Bkey | Ykey | Rkey | Bsku | Ysku | Rsku => pick_up_key(g, player, sprite),
+        Pinv | Pstr | Pins | Suit | Pmap | Pvis => pick_up_power(g, player, sprite),
+        Clip | Ammo | Rock | Brok | Cell | Celp | Shel | Sbox => {
+            pick_up_ammo(g, player, sprite, dropped)
+        }
+        Bpak => pick_up_backpack(g, player),
+        Bfug | Mgun | Csaw | Laun | Plas | Shot | Sgn2 => {
+            pick_up_weapon(g, player, sprite, dropped)
+        }
+        _ => panic!("P_SpecialThing: Unknown gettable thing"),
+    };
+    let Some((message, sound)) = picked else {
+        return;
+    };
+    let p = &mut g.world[player];
+    if !message.is_empty() {
+        p.message = Some(message.into());
+    }
+    if counts {
+        p.itemcount += 1;
+    }
+    p.bonuscount += BONUSADD;
     remove_mobj(g, special);
-    player.get_mut(&mut g.world.roster).bonuscount += BONUSADD;
-    if player == PlayerRef::from_index(g.rules.consoleplayer) {
+    if player.0 == g.rules.consoleplayer {
         s_start_sound(g, SoundOrigin::None, sound);
     }
 }
-pub fn kill_mobj(g: &mut Sim, source: MobjRef, target: MobjRef) {
-    g.world.thinkers.mobj_mut(target).flags &= !(MF_SHOOTABLE | MF_FLOAT | MF_SKULLFLY);
-    if g.world.thinkers.mobj(target).type_0 != MobjKind::Skull {
-        g.world.thinkers.mobj_mut(target).flags &= !(MF_NOGRAVITY);
+
+/// Counts a kill for the player who did it. Alone, a player gets the credit for all monsters.
+fn count_kill(g: &mut Sim, source: Option<MobjRef>, victim: &Mobj) {
+    let killer = source.and_then(|source| g.world[source].player);
+    let roster = &mut g.world.roster;
+    let is_monster = victim.has(MobjFlags::COUNTKILL);
+    if let Some(killer) = killer {
+        let killer = &mut roster[killer];
+        killer.killcount += is_monster as i32;
+        if let Some(player) = victim.player {
+            killer.frags[player.0] += 1;
+        }
+    } else if !g.rules.netgame && is_monster {
+        roster.players[0].killcount += 1;
     }
-    g.world.thinkers.mobj_mut(target).flags |= MF_CORPSE | MF_DROPOFF;
-    g.world.thinkers.mobj_mut(target).height >>= 2;
-    if !source.is_none() && !g.world.thinkers.mobj(source).player.is_none() {
-        if g.world.thinkers.mobj(target).flags & MF_COUNTKILL != 0 {
-            (g.world.thinkers.mobj(source).player)
-                .get_mut(&mut g.world.roster)
-                .killcount += 1;
-        }
-        if !g.world.thinkers.mobj(target).player.is_none() {
-            (g.world.thinkers.mobj(source).player)
-                .get_mut(&mut g.world.roster)
-                .frags[g.world.thinkers.mobj(target).player.index()] += 1;
-        }
-    } else if !g.rules.netgame && g.world.thinkers.mobj(target).flags & MF_COUNTKILL != 0 {
-        g.world.roster.players[0_usize].killcount += 1;
+    if let Some(player) = victim.player
+        && source.is_none()
+    {
+        roster[player].frags[player.0] += 1;
     }
-    if !g.world.thinkers.mobj(target).player.is_none() {
-        if source.is_none() {
-            (g.world.thinkers.mobj(target).player)
-                .get_mut(&mut g.world.roster)
-                .frags[g.world.thinkers.mobj(target).player.index()] += 1;
-        }
-        g.world.thinkers.mobj_mut(target).flags &= !(MF_SOLID);
-        (g.world.thinkers.mobj(target).player)
-            .get_mut(&mut g.world.roster)
-            .playerstate = PlayerState::Dead;
-        drop_weapon(g, g.world.thinkers.mobj(target).player);
-        if g.world.thinkers.mobj(target).player == PlayerRef::from_index(g.rules.consoleplayer) {
+}
+fn kill_mobj(g: &mut Sim, source: Option<MobjRef>, target: MobjRef) {
+    let thing = &mut g.world[target];
+    let info = thing.info();
+    thing
+        .flags
+        .remove(MobjFlags::SHOOTABLE | MobjFlags::FLOAT | MobjFlags::SKULLFLY);
+    if thing.kind != MobjKind::Skull {
+        thing.flags.remove(MobjFlags::NOGRAVITY);
+    }
+    thing.flags |= MobjFlags::CORPSE | MobjFlags::DROPOFF;
+    thing.height >>= 2;
+    let victim = *thing;
+    count_kill(g, source, &victim);
+    if let Some(player) = victim.player {
+        g.world[target].flags.remove(MobjFlags::SOLID);
+        g.world[player].playerstate = PlayerState::Dead;
+        drop_weapon(g, player);
+        if player.0 == g.rules.consoleplayer {
             // the game ticker closes the automap after this tic
             g.requests.stop_automap = true;
         }
     }
-    if g.world.thinkers.mobj(target).health
-        < -g.world.thinkers.mobj(target).info.get(g.info).spawnhealth
-        && g.world.thinkers.mobj(target).info.get(g.info).xdeathstate != 0
-    {
-        set_mobj_state(
-            g,
-            target,
-            g.world.thinkers.mobj(target).info.get(g.info).xdeathstate,
-        );
+    let is_gibbed = victim.health < -info.spawnhealth && info.xdeathstate.is_some();
+    let state = if is_gibbed {
+        info.xdeathstate
     } else {
-        set_mobj_state(
-            g,
-            target,
-            g.world.thinkers.mobj(target).info.get(g.info).deathstate,
-        );
-    }
-    g.world.thinkers.mobj_mut(target).tics -= p_random(g) & 3;
-    if g.world.thinkers.mobj(target).tics < 1 {
-        g.world.thinkers.mobj_mut(target).tics = 1;
-    }
-    if g.doomstat.gameversion == GameVersion::Chex {
-        return;
-    }
-    let item: MobjKind = match g.world.thinkers.mobj(target).type_0 {
+        info.deathstate
+    };
+    set_mobj_state(g, target, state);
+    let tics = p_random(g) & 3;
+    let thing = &mut g.world[target];
+    thing.shorten_state(tics);
+    let (x, y) = (thing.x, thing.y);
+
+    let item = match victim.kind {
+        _ if g.doomstat.gameversion == GameVersion::Chex => return,
         MobjKind::Wolfss | MobjKind::Possessed => MobjKind::Clip,
         MobjKind::Shotguy => MobjKind::Shotgun,
         MobjKind::Chainguy => MobjKind::Chaingun,
         _ => return,
     };
-    let mo: MobjRef = spawn_mobj(
-        g,
-        g.world.thinkers.mobj(target).x,
-        g.world.thinkers.mobj(target).y,
-        Fixed(ONFLOORZ),
-        item,
-    );
-    g.world.thinkers.mobj_mut(mo).flags |= MF_DROPPED;
+    let item = spawn_on_floor(g, x, y, item);
+    g.world[item].flags |= MobjFlags::DROPPED;
 }
+
+/// Pushes `target` away from what hit it.
+fn push_back(g: &mut Sim, target: MobjRef, inflictor: MobjRef, damage: i32) {
+    let (thing, from) = (&g.world[target], &g.world[inflictor]);
+    let mut angle = point_to_angle2(from.x, from.y, thing.x, thing.y);
+    let mut thrust = FRACUNIT / 8 * 100 * damage / thing.info().mass;
+    if damage < 40
+        && damage > thing.health
+        && thing.z - from.z > Fixed::from_int(64)
+        && p_random(g) & 1 != 0
+    {
+        // sometimes falls forward from a height
+        angle = angle + ANG180;
+        thrust *= 4;
+    }
+    g.world[target].push(angle, thrust);
+}
+/// The damage that is left for a player after cheats, powers and armor; `None` if it is prevented.
+fn hurt_player(
+    world: &mut World,
+    player: PlayerRef,
+    source: Option<MobjRef>,
+    mut damage: i32,
+) -> Option<i32> {
+    let body = world.player_mobj(player);
+    let sector = world.level.sector_at(body.subsector);
+    if sector.special == SectorSpecial::DAMAGE_20_AND_EXIT {
+        // this sector ends the level, the player must survive until then
+        damage = damage.min(body.health - 1);
+    }
+    let p = &mut world[player];
+    let is_protected =
+        p.cheats.intersects(CheatFlags::GODMODE) || p.powers[PowerType::Invulnerability] != 0;
+    if is_protected && damage < 1000 {
+        return None;
+    }
+    let damage = p.absorb(damage);
+    p.health = (p.health - damage).max(0);
+    p.attacker = source;
+    p.damagecount = (p.damagecount + damage).min(100);
+    Some(damage)
+}
+/// Hurts `target`. `inflictor` is what hit it (the attacker or a missile) and `source` who is to blame; both are
+/// none for damage by the level.
 pub fn damage_mobj(
     g: &mut Sim,
     target: MobjRef,
-    inflictor: MobjRef,
-    source: MobjRef,
+    inflictor: Option<MobjRef>,
+    source: Option<MobjRef>,
     mut damage: i32,
 ) {
-    if g.world.thinkers.mobj(target).flags & MF_SHOOTABLE == 0 {
+    let thing = &mut g.world[target];
+    if !thing.has(MobjFlags::SHOOTABLE) || thing.health <= 0 {
         return;
     }
-    if g.world.thinkers.mobj(target).health <= 0 {
-        return;
+    if thing.has(MobjFlags::SKULLFLY) {
+        thing.stop();
     }
-    if g.world.thinkers.mobj(target).flags & MF_SKULLFLY != 0 {
-        g.world.thinkers.mobj_mut(target).momz = Fixed(0);
-        g.world.thinkers.mobj_mut(target).momy = g.world.thinkers.mobj(target).momz;
-        g.world.thinkers.mobj_mut(target).momx = g.world.thinkers.mobj(target).momy;
-    }
-    let player: PlayerRef = g.world.thinkers.mobj(target).player;
-    if !player.is_none() && g.rules.gameskill == Skill::Baby {
+    let player = thing.player;
+    let is_pushed = !thing.has(MobjFlags::NOCLIP);
+    if player.is_some() && g.rules.gameskill == Skill::Baby {
         damage >>= 1;
     }
-    if !inflictor.is_none()
-        && g.world.thinkers.mobj(target).flags & MF_NOCLIP == 0
-        && (source.is_none()
-            || g.world.thinkers.mobj(source).player.is_none()
-            || (g.world.thinkers.mobj(source).player)
-                .get(&g.world.roster)
-                .readyweapon
-                != WeaponType::Chainsaw)
+    let attacker = source.and_then(|source| g.world[source].player);
+    // a chainsaw does not push its victims away
+    let is_sawed = attacker.is_some_and(|p| g.world[p].readyweapon == WeaponType::Chainsaw);
+    if let Some(inflictor) = inflictor
+        && is_pushed
+        && !is_sawed
     {
-        let mut ang: Angle = point_to_angle2(
-            g.world.thinkers.mobj(inflictor).x,
-            g.world.thinkers.mobj(inflictor).y,
-            g.world.thinkers.mobj(target).x,
-            g.world.thinkers.mobj(target).y,
-        );
-        let mut thrust: Fixed = Fixed(
-            damage * (FRACUNIT >> 3) * 100 / g.world.thinkers.mobj(target).info.get(g.info).mass,
-        );
-        if damage < 40
-            && damage > g.world.thinkers.mobj(target).health
-            && g.world.thinkers.mobj(target).z - g.world.thinkers.mobj(inflictor).z > 64 * FRACUNIT
-            && p_random(g) & 1 != 0
-        {
-            ang = ang.wrapping_add(ANG180);
-            thrust *= 4;
-        }
-        g.world.thinkers.mobj_mut(target).momx += thrust * ang.cos();
-        g.world.thinkers.mobj_mut(target).momy += thrust * ang.sin();
+        push_back(g, target, inflictor, damage);
     }
-    if !player.is_none() {
-        if g.world
-            .thinkers
-            .mobj(target)
-            .subsector
-            .get(&g.world.level)
-            .sector
-            .get(&g.world.level)
-            .special
-            == 11
-            && damage >= g.world.thinkers.mobj(target).health
-        {
-            damage = g.world.thinkers.mobj(target).health - 1;
-        }
-        if damage < 1000
-            && (player.get(&g.world.roster).cheats & CF_GODMODE != 0
-                || player.get(&g.world.roster).powers[PowerType::Invulnerability] != 0)
-        {
-            return;
-        }
-        if player.get(&g.world.roster).armortype != 0 {
-            let mut saved: i32;
-            if player.get(&g.world.roster).armortype == 1 {
-                saved = damage / 3;
-            } else {
-                saved = damage / 2;
-            }
-            if player.get(&g.world.roster).armorpoints <= saved {
-                saved = player.get(&g.world.roster).armorpoints;
-                player.get_mut(&mut g.world.roster).armortype = 0;
-            }
-            player.get_mut(&mut g.world.roster).armorpoints -= saved;
-            damage -= saved;
-        }
-        player.get_mut(&mut g.world.roster).health -= damage;
-        if player.get(&g.world.roster).health < 0 {
-            player.get_mut(&mut g.world.roster).health = 0;
-        }
-        player.get_mut(&mut g.world.roster).attacker = source;
-        player.get_mut(&mut g.world.roster).damagecount += damage;
-        if player.get(&g.world.roster).damagecount > 100 {
-            player.get_mut(&mut g.world.roster).damagecount = 100;
+    if let Some(player) = player {
+        match hurt_player(g.world, player, source, damage) {
+            Some(left) => damage = left,
+            None => return,
         }
     }
-    g.world.thinkers.mobj_mut(target).health -= damage;
-    if g.world.thinkers.mobj(target).health <= 0 {
+    let thing = &mut g.world[target];
+    let info = thing.info();
+    thing.health -= damage;
+    if thing.health <= 0 {
         kill_mobj(g, source, target);
         return;
     }
-    if p_random(g) < g.world.thinkers.mobj(target).info.get(g.info).painchance
-        && g.world.thinkers.mobj(target).flags & MF_SKULLFLY == 0
-    {
-        g.world.thinkers.mobj_mut(target).flags |= MF_JUSTHIT;
-        set_mobj_state(
-            g,
-            target,
-            g.world.thinkers.mobj(target).info.get(g.info).painstate,
-        );
+    if p_random(g) < info.painchance && !g.world[target].has(MobjFlags::SKULLFLY) {
+        g.world[target].flags |= MobjFlags::JUSTHIT;
+        set_mobj_state(g, target, info.painstate);
     }
-    g.world.thinkers.mobj_mut(target).reactiontime = 0;
-    if (g.world.thinkers.mobj(target).threshold == 0
-        || g.world.thinkers.mobj(target).type_0 == MobjKind::Vile)
-        && !source.is_none()
-        && source != target
-        && g.world.thinkers.mobj(source).type_0 != MobjKind::Vile
-    {
-        g.world.thinkers.mobj_mut(target).target = source;
-        g.world.thinkers.mobj_mut(target).threshold = BASETHRESHOLD;
-        if g.world.thinkers.mobj(target).state
-            == StateRef::from_index(g.world.thinkers.mobj(target).info.get(g.info).spawnstate)
-            && g.world.thinkers.mobj(target).info.get(g.info).seestate != S_NULL
-        {
-            set_mobj_state(
-                g,
-                target,
-                g.world.thinkers.mobj(target).info.get(g.info).seestate,
-            );
-        }
+    g.world[target].reactiontime = 0;
+    let Some(source) = source else {
+        return;
+    };
+    // turns against the attacker, unless it is still angry at someone else
+    let is_vile = g.world[source].kind == MobjKind::Vile;
+    let thing = &mut g.world[target];
+    let is_free = thing.threshold == 0 || thing.kind == MobjKind::Vile;
+    if !is_free || source == target || is_vile {
+        return;
+    }
+    thing.target = Some(source);
+    thing.threshold = BASETHRESHOLD;
+    if thing.state == info.spawnstate && info.seestate.is_some() {
+        set_mobj_state(g, target, info.seestate);
     }
 }
-
-pub static CLIPAMMO: [i32; 4] = [10, 4, 20, 1];
-pub static MAXAMMO: [i32; 4] = [200, 50, 300, 50];
-
-pub const SFX_WPNUP: SfxId = 33;
-pub const SFX_ITEMUP: SfxId = 32;
-pub const IRONTICS: i32 = 2100;
-pub const INFRATICS: i32 = 4200;
-pub const INVISTICS: i32 = 2100;
-pub const INVULNTICS: i32 = 1050;
-pub const DEH_DEFAULT_MAX_HEALTH: i32 = 200;
-pub const DEH_DEFAULT_MAX_ARMOR: i32 = 200;
-pub const DEH_DEFAULT_GREEN_ARMOR_CLASS: i32 = 1;
-pub const DEH_DEFAULT_BLUE_ARMOR_CLASS: i32 = 2;
-pub const DEH_DEFAULT_MAX_SOULSPHERE: i32 = 200;
-pub const DEH_DEFAULT_SOULSPHERE_HEALTH: i32 = 100;
-pub const DEH_DEFAULT_MEGASPHERE_HEALTH: i32 = 200;
-pub const DEH_MAX_HEALTH: i32 = DEH_DEFAULT_MAX_HEALTH;
-pub const DEH_MAX_ARMOR: i32 = DEH_DEFAULT_MAX_ARMOR;
-pub const DEH_GREEN_ARMOR_CLASS: i32 = DEH_DEFAULT_GREEN_ARMOR_CLASS;
-pub const DEH_BLUE_ARMOR_CLASS: i32 = DEH_DEFAULT_BLUE_ARMOR_CLASS;
-pub const DEH_MAX_SOULSPHERE: i32 = DEH_DEFAULT_MAX_SOULSPHERE;
-pub const DEH_SOULSPHERE_HEALTH: i32 = DEH_DEFAULT_SOULSPHERE_HEALTH;
-pub const DEH_MEGASPHERE_HEALTH: i32 = DEH_DEFAULT_MEGASPHERE_HEALTH;
-pub const MAXHEALTH: i32 = 100;
-pub const BASETHRESHOLD: i32 = 100;
-pub const BONUSADD: i32 = 6;

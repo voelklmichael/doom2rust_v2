@@ -2,7 +2,7 @@
 name = "doom-engine"
 version = "0.0.0"
 publish = false
-edition = "2021"
+edition.workspace = true
 
 [lib]
 name = "doom_engine"
@@ -10,5 +10,9 @@ path = "src/lib.rs"
 
 [dependencies]
 # savegames
+bitflags = { version = "2", features = ["serde"] }
 postcard = { version = "1", default-features = false, features = ["alloc"] }
 serde = { version = "1", default-features = false, features = ["alloc", "derive"] }
+
+[lints]
+workspace = true
