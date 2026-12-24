@@ -9,7 +9,7 @@ use crate::prelude::Box;
 use crate::r_data::Assets;
 use crate::s_sound::Cues;
 use crate::sim::{AsSim, Sim};
-use crate::v_video::{Canvas, ScreenState};
+use crate::v_video::{AsCanvas, Canvas, ScreenState};
 use crate::w_wad::Wad;
 
 pub struct Overlay<'a> {
@@ -62,8 +62,11 @@ impl AsSim for Overlay<'_> {
     }
 }
 
-impl Canvas for Overlay<'_> {
-    fn parts(&mut self) -> (&mut [u8], &mut ScreenState, &Wad) {
-        (&mut self.i_video.video, self.v_video, self.w_wad)
+impl AsCanvas for Overlay<'_> {
+    fn canvas(&mut self) -> Canvas<'_> {
+        Canvas {
+            pixels: &mut self.i_video.video,
+            wad: self.w_wad,
+        }
     }
 }

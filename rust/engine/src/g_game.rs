@@ -27,7 +27,7 @@ use crate::st_stuff::{st_responder, st_ticker};
 use crate::types::MobjRef;
 use crate::types::SubsectorRef;
 use crate::types::*;
-use crate::v_video::v_screen_shot;
+use crate::v_video::save_screen_shot;
 use crate::wi_stuff::{wi_end, wi_start, wi_ticker};
 fn weapon_selectable(
     doomstat: &crate::doomstat::DoomstatState,
@@ -528,7 +528,7 @@ pub fn g_ticker(g: &mut GameState, commands: &[Ticcmd; MAXPLAYERS]) {
                 do_world_done(g);
             }
             GameAction::Screenshot => {
-                v_screen_shot(g);
+                save_screen_shot(g);
                 g.world.roster.players[g.rules.consoleplayer].message = Some("screen shot".into());
                 g.requests.gameaction = GameAction::Nothing;
             }

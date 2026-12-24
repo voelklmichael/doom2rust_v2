@@ -4,7 +4,7 @@ use crate::prelude::*;
 use crate::r_data::Texture;
 use crate::renderer::Scene;
 use crate::types::{Byte, FRACBITS, Fixed, GameMode, SCREENHEIGHT, SCREENWIDTH};
-use crate::v_video::{Screen, restore_buffer, use_screen, v_draw_patch};
+use crate::v_video::Canvas;
 use crate::w_wad::Lump;
 
 /// Where the column drawers read their source bytes from.
@@ -272,80 +272,25 @@ pub fn fill_back_screen(g: &mut GameState) {
         }
         dest += rem;
     }
-    use_screen(g, Screen::Background);
-    let mut patch = g.w_wad.patch("brdr_t");
-    let mut x = 0;
-    while x < g.renderer.draw.scaledviewwidth {
-        v_draw_patch(
-            g,
-            g.renderer.draw.viewwindowx + x,
-            g.renderer.draw.viewwindowy - 8,
-            patch,
-        );
-        x += 8;
+    let view = &g.renderer.draw;
+    let (left, top) = (view.viewwindowx, view.viewwindowy);
+    let (width, height) = (view.scaledviewwidth, view.viewheight);
+    let mut canvas = Canvas {
+        pixels: &mut g.v_video.background,
+        wad: &g.w_wad,
+    };
+    for x in (left..left + width).step_by(8) {
+        canvas.draw_named(x, top - 8, "brdr_t");
+        canvas.draw_named(x, top + height, "brdr_b");
     }
-    patch = g.w_wad.patch("brdr_b");
-    x = 0;
-    while x < g.renderer.draw.scaledviewwidth {
-        v_draw_patch(
-            g,
-            g.renderer.draw.viewwindowx + x,
-            g.renderer.draw.viewwindowy + g.renderer.draw.viewheight,
-            patch,
-        );
-        x += 8;
+    for y in (top..top + height).step_by(8) {
+        canvas.draw_named(left - 8, y, "brdr_l");
+        canvas.draw_named(left + width, y, "brdr_r");
     }
-    patch = g.w_wad.patch("brdr_l");
-    let mut y = 0;
-    while y < g.renderer.draw.viewheight {
-        v_draw_patch(
-            g,
-            g.renderer.draw.viewwindowx - 8,
-            g.renderer.draw.viewwindowy + y,
-            patch,
-        );
-        y += 8;
-    }
-    patch = g.w_wad.patch("brdr_r");
-    y = 0;
-    while y < g.renderer.draw.viewheight {
-        v_draw_patch(
-            g,
-            g.renderer.draw.viewwindowx + g.renderer.draw.scaledviewwidth,
-            g.renderer.draw.viewwindowy + y,
-            patch,
-        );
-        y += 8;
-    }
-    let p = g.w_wad.patch("brdr_tl");
-    v_draw_patch(
-        g,
-        g.renderer.draw.viewwindowx - 8,
-        g.renderer.draw.viewwindowy - 8,
-        p,
-    );
-    let p = g.w_wad.patch("brdr_tr");
-    v_draw_patch(
-        g,
-        g.renderer.draw.viewwindowx + g.renderer.draw.scaledviewwidth,
-        g.renderer.draw.viewwindowy - 8,
-        p,
-    );
-    let p = g.w_wad.patch("brdr_bl");
-    v_draw_patch(
-        g,
-        g.renderer.draw.viewwindowx - 8,
-        g.renderer.draw.viewwindowy + g.renderer.draw.viewheight,
-        p,
-    );
-    let p = g.w_wad.patch("brdr_br");
-    v_draw_patch(
-        g,
-        g.renderer.draw.viewwindowx + g.renderer.draw.scaledviewwidth,
-        g.renderer.draw.viewwindowy + g.renderer.draw.viewheight,
-        p,
-    );
-    restore_buffer(g);
+    canvas.draw_named(left - 8, top - 8, "brdr_tl");
+    canvas.draw_named(left + width, top - 8, "brdr_tr");
+    canvas.draw_named(left - 8, top + height, "brdr_bl");
+    canvas.draw_named(left + width, top + height, "brdr_br");
 }
 pub fn video_erase(
     v_video: &mut crate::v_video::ScreenState,

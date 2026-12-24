@@ -10,27 +10,21 @@ use crate::game::GameState;
 use crate::p_inter::give_power;
 use crate::r_main::point_to_angle2;
 use crate::st_lib::{
-    StBinicon, StFont, StMulticon, StNumber, StOn, StPercent, StVal, stlib_init, update_bin_icon,
-    update_mult_icon, update_num, update_percent,
+    StBinicon, StFont, StMulticon, StNumber, StOn, StPercent, StVal, restore_background,
+    stlib_init, update_bin_icon, update_mult_icon, update_num, update_percent,
 };
-use crate::v_video::{Screen, copy_rect, restore_buffer, use_screen, v_draw_patch};
+use crate::v_video::Canvas;
 pub fn refresh_background(g: &mut Overlay) {
     if g.ui.status_bar.st_statusbaron {
-        use_screen(g, Screen::StBacking);
-        v_draw_patch(g, ST_X, 0, g.ui.status_bar.sbar);
+        let mut canvas = Canvas {
+            pixels: &mut g.v_video.status_bar_backing,
+            wad: g.w_wad,
+        };
+        canvas.draw(ST_X, 0, g.ui.status_bar.sbar);
         if g.rules.netgame {
-            v_draw_patch(g, ST_FX, 0, g.ui.status_bar.faceback);
+            canvas.draw(ST_FX, 0, g.ui.status_bar.faceback);
         }
-        restore_buffer(g);
-        copy_rect(
-            g,
-            ST_X,
-            0,
-            Screen::StBacking,
-            (ST_WIDTH, ST_HEIGHT),
-            ST_X,
-            ST_Y,
-        );
+        restore_background(g, ST_X, ST_Y, (ST_WIDTH, ST_HEIGHT));
     }
 }
 /// The player the status bar shows, who the cheats act on.
