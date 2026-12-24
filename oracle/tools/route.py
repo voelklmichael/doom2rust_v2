@@ -60,7 +60,7 @@ for i, (t, dr) in first.items():
 for k in range(1, len(evs)):        # two levers shortly after each other: probably both are needed for what opens then
     if evs[k][1] == evs[k - 1][1] == 'l' and evs[k][0] - evs[k - 1][0] < 525 and None not in (stop[k], stop[k - 1]) and stop[k] != stop[k - 1]: need[stop[k]] = stop[k - 1]
 HAND = json.load(open(ROOT + '/oracle/plans/hand.json')).get(m, {}) if os.path.exists(ROOT + '/oracle/plans/hand.json') else {}      # rules made by hand: "add" stops, "need" [a, b]: a needs b, "glue" [a, b]: b directly after a
-def pt(q): return line[int(q[1:])] if q[0] == 'l' and q[1:].isdigit() else next(i for i in P if P[i][0] in 'iu' and f'{name(i)}@{P[i][2]},{P[i][3]}' == q)
+def pt(q): return line[int(q[1:])] if q[0] == 'l' and q[1:].isdigit() else next(i for i in P if P[i][0] == 'm' and f'm{P[i][2]},{P[i][3]}' == q) if q[0] == 'm' and ',' in q else next(i for i in P if P[i][0] in 'iu' and f'{name(i)}@{P[i][2]},{P[i][3]}' == q)
 HAND['drop'] = [q for q in HAND.get('drop', []) if not (q[0] == 'l' and q[1:].isdigit() and int(q[1:]) not in line)]      # the run does without this lever already
 glue = [(pt(a), pt(b)) for a, b in HAND.get('glue', [])]; need.update({pt(a): pt(b) for a, b in HAND.get('need', [])}); need = {a: b for a, b in need.items() if b not in {pt(q) for q in HAND.get('drop', [])} and a not in {pt(q) for q in HAND.get('drop', [])}}      # "drop": lines the run only happened to walk over
 WANT = KEYS | {'ARM1', 'ARM2', 'BPAK', 'SOUL', 'MEGA', 'SHOT', 'MGUN', 'LAUN', 'PLAS', 'BFUG', 'CSAW', 'PINV', 'PSTR', 'PINS'}
@@ -118,5 +118,8 @@ miss = [i for i in P if (P[i][0] == 'i' or name(i) in WANT) and i not in st]; pr
 print('  needs:', ' '.join(f'{name(a)}@{P[a][2]},{P[a][3]}<-' + '/'.join(sorted({name(i) + (f'@{P[i][2]},{P[i][3]}' if P[i][0] != 'l' else '') for i in need if need[i] == a and i in st + [exi]})[:9]) for a in sorted(set(need.values()), key=lambda a: first.get(a, (0,))[0]) if any(need[i] == a for i in st + [exi] if i in need)))
 tok = [('Rl%d' % P[i][5]) if P[i][0] == 'l' else ('Rm%d,%d' if P[i][0] == 'm' else 'Ri%d,%d') % P[i][2:4] for i in o]; print('  route:', ' '.join(f'{a}({name(i)})' for a, i in zip(tok, o)))
 STEP = {pt(q): k for q, k in HAND.get('step', {}).items()}; tok = [f'Rk{STEP[i]}' if i in STEP else t for t, i in zip(tok, o)]      # "step": {"l511": 0}: this lever or item is reached by manoeuvre 0 (S token) of the plan
+for l, before in HAND.get('insert', []):        # "insert": ["l195", ["m928,800", ..]]: a line the run never used, crossed or pressed before the first of these stops
+    k = min((k for k, i in enumerate(o) if f'{P[i][0]}{P[i][2]},{P[i][3]}' in before), default=None)
+    if k is not None: tok.insert(k, 'R' + l); o = list(o); o.insert(k, o[k])
 json.dump({'tokens': tok, 'xy': [P[i][2:4] for i in o], 'names': [name(i) for i in o], 'exit': P[exi][2:4] if exi is not None else None, 'cost': cost(o), 'was': c0, 'walked': walk, 'D': [[min(dd(a, b), 10 ** 6) for b in o] for a in o], 'dexit': [min(dd(a, exi), 10 ** 6) if exi is not None else 0 for a in o]}, open(out + '.json', 'w'))
 if 'WRITE' in opt: open(opt['WRITE'], 'w').write((open(PLAN).read().strip() + ' ' if PLAN else '') + ' '.join(tok) + '\n')
