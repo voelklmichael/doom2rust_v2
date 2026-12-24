@@ -744,12 +744,21 @@ static int item_wanted(int i)
     }
     return 1;
 }
+// moving platforms that a stop line has halted: their start line may be used again
+static int restart_plats(void)
+{
+    static unsigned char again[8192]; int n = 0;
+    for (int i = 0; i < numlines && i < 8192; i++) if (lines[i].special == 87 && line_tried[i] && again[i] < 3)
+        for (int s = 0; s < numsectors; s++) if (sectors[s].tag == lines[i].tag && sectors[s].specialdata && ((plat_t *)sectors[s].specialdata)->status == in_stasis) { line_tried[i] = 0; sp_line[i] = 0; again[i]++; n++; break; }
+    return n;
+}
 // a repeatable switch or walk-over line opened a door that is shut again: it may be used again
 static void reopen_doors(void)
 {
     static unsigned char again[8192];
     for (int i = 0; i < numlines && i < 8192; i++) {
-        int sp = lines[i].special; if (!line_tried[i] || again[i] >= 3 || (sp != 61 && sp != 63 && sp != 114 && sp != 115 && sp != 86 && sp != 90 && sp != 105 && sp != 106)) continue;
+        int sp = lines[i].special;
+        if (!line_tried[i] || again[i] >= 3 || (sp != 61 && sp != 63 && sp != 114 && sp != 115 && sp != 86 && sp != 90 && sp != 105 && sp != 106)) continue;
         for (int s = 0; s < numsectors; s++) if (sectors[s].tag == lines[i].tag && !sectors[s].specialdata && FI(sectors[s].ceilingheight - sectors[s].floorheight) < 56) { line_tried[i] = 0; sp_line[i] = 0; again[i]++; break; }
     }
 }
@@ -1183,7 +1192,7 @@ static int path_next(int from, int goal, double *tx, double *ty, int *steps)
 //   gX,Y drive there   rX,Y run there at full speed   hX,Y run and jump onto the pillar at X,Y   uN use line N
 //   pX,Y push towards X,Y for 30 tics (item behind a blocking line)
 //   kX,Y stay at X,Y and shoot until no monster is in sight
-//   w wait until the floor under us stops moving   fN wait until our floor is >= N   zN wait N tics
+//   w wait until the floor under us stops moving   fN / eN wait until our floor is >= N / <= N   zN wait N tics
 typedef struct { char op; int a, b; } op_t;
 static struct { int x, y, n, done, tries, late; op_t op[40]; } steps[12]; static int nsteps, scur = -1, sop, spre; static long sop_tic;
 static void parse_step(const char *t)
@@ -1311,6 +1320,7 @@ static int step_run(long tic)
     case 'w': drive(tic, px, py, 0); next = t > 12 && !mo->subsector->sector->specialdata; break;
     case 'z': drive(tic, px, py, 0); next = t >= o.a; break;
     case 'f': drive(tic, px, py, 0); next = FI(mo->floorz) >= o.a; break;
+    case 'e': drive(tic, px, py, 0); next = FI(mo->floorz) <= o.a; break;
     case 'u': { line_t *l = &lines[o.a]; double mx = (FI(l->v1->x) + FI(l->v2->x)) / 2.0, my = (FI(l->v1->y) + FI(l->v2->y)) / 2.0;
         double e = BAM2DEG(ang_to(mx - px, my - py) - mo->angle);
         emit(tic, 0, KEY_UPARROW); emit(tic, 0, KEY_DOWNARROW); emit(tic, 0, KEY_STRAFE_L); emit(tic, 0, KEY_STRAFE_R); emit(tic, 0, KEY_FIRE);
@@ -1420,7 +1430,7 @@ static int route_pick(int start)
             if (cell >= 0) { best = r; drop = dr; } else cell = was;
         }
     }
-    if (cell < 0) { allow_drop = 0; return 0; }
+    if (cell < 0) { allow_drop = 0; return nocheat() && (players[consoleplayer].itemcount < totalitems || players[consoleplayer].killcount < totalkills) && restart_plats() ? route_pick(start) : 0; }
     allow_drop = drop; dijkstra(start);      // 5 s without getting closer to the stop: the next ones first
     static long last; if (aim_mo && cur_tic - last < 200) since += cur_tic - last;      // time spent fighting does not count
     last = cur_tic; if (best != cur || dist[cell] < near - 48) { cur = best; near = dist[cell]; since = cur_tic; }

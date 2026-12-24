@@ -116,7 +116,7 @@ floors, keys) and prints the lines that must be triggered, in order (`PLAN` line
   lift behind `<line>` while it is down, on to tx,ty. Start *behind* the trigger so that it is crossed at full speed.
 - `S@x,y;op;op..` walk to x,y, then do the ops (`S+` = only after items and monsters in reach are done):
   `gX,Y` drive, `rX,Y` run at full speed, `hX,Y` running jump onto a pillar, `uN` use line N,
-  `w` wait until the floor stops, `fN` wait until the floor is >= N, `zN` wait N tics.
+  `w` wait until the floor stops, `fN` wait until the floor is >= N, `eN` wait until the floor is <= N, `zN` wait N tics.
 
 | Level | What needed a manoeuvre |
 |---|---|
