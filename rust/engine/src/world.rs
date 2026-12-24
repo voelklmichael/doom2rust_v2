@@ -1,5 +1,4 @@
 //! The state of the game simulation: the level, everything in it and what moves it.
-use crate::g_game::PlayerRef;
 use crate::p_boss::Monsters;
 use crate::p_ceilng::ActiveCeilings;
 use crate::p_map::Movement;
@@ -12,6 +11,7 @@ use crate::p_spec::Specials;
 use crate::p_switch::Switches;
 use crate::p_tick::Thinkers;
 use crate::p_user::UserMovement;
+use crate::roster::PlayerRef;
 use crate::types::{
     Line, LineRef, Mobj, MobjRef, Player, SectorRef, SegRef, SideRef, SubsectorRef, VertexRef,
 };

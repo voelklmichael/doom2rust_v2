@@ -1,11 +1,11 @@
 //! Level loading: vertices, sectors, lines, nodes, blockmap (C: p_setup.c).
 use crate::error::DoomError;
-use crate::g_game::death_match_spawn_player;
 use crate::game::GameState;
 use crate::i_system::memory_value;
 use crate::m_bbox::{add_to_box, clear_box};
 use crate::p_mobj::spawn_map_thing;
 use crate::p_spec::spawn_specials;
+use crate::player_start::spawn_deathmatch_player;
 use crate::prelude::*;
 use crate::r_data::Assets;
 use crate::s_sound::music_of_level;
@@ -359,7 +359,7 @@ pub fn setup_level(g: &mut GameState) -> Result<(), DoomError> {
         for i in 0..MAXPLAYERS {
             if g.world.roster.playeringame[i] {
                 g.world.roster.players[i].mo = None;
-                death_match_spawn_player(g, i);
+                spawn_deathmatch_player(g, i)?;
             }
         }
     }
@@ -393,8 +393,7 @@ pub struct Level {
     pub blocklinks: Vec<Option<MobjRef>>,
     /// Pairs of sectors that cannot see each other, one bit each.
     pub rejectmatrix: Vec<u8>,
-    pub deathmatchstarts: [Mapthing; 10],
-    pub deathmatch_n: usize,
+    pub deathmatchstarts: Vec<Mapthing>,
     pub playerstarts: [Mapthing; 4],
     pub bmapwidth: i32,
     pub bmapheight: i32,
@@ -417,8 +416,7 @@ impl Level {
             blockmaplump: Vec::new(),
             blocklinks: Vec::new(),
             rejectmatrix: Vec::new(),
-            deathmatchstarts: [Mapthing::NONE; 10],
-            deathmatch_n: 0,
+            deathmatchstarts: Vec::new(),
             playerstarts: [Mapthing::NONE; 4],
             bmapwidth: 0,
             bmapheight: 0,

@@ -59,6 +59,7 @@ mod p_switch;
 mod p_telept;
 mod p_tick;
 mod p_user;
+mod player_start;
 mod prelude;
 mod r_bsp;
 mod r_data;

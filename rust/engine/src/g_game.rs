@@ -1,4 +1,4 @@
-//! Game flow: new game, level transitions, demos, save/load and player input (C: g_game.c).
+//! The flow of the game: levels, what follows on them, saving, and the tics (C: g_game.c).
 use crate::am_map::{self, automap_responder};
 use crate::d_main::page_ticker;
 use crate::demo;
@@ -7,22 +7,17 @@ use crate::f_finale::{self, start_finale};
 use crate::game::GameState;
 use crate::i_system::i_error;
 use crate::m_cheat::type_cheat;
-use crate::m_random::{clear_random, p_random};
-use crate::p_map::check_position;
-use crate::p_mobj::{remove_mobj, spawn_mobj, spawn_player};
+use crate::m_controls::KEY_SPY;
+use crate::m_random::clear_random;
 use crate::p_setup::setup_level;
-use crate::p_tick::p_ticker;
+use crate::p_tick::{Thinkers, p_ticker};
+use crate::player_start::revive_player;
 use crate::prelude::*;
 use crate::r_draw::fill_back_screen;
 use crate::r_main::execute_set_view_size;
 use crate::requests::GameAction;
-use crate::roster::RosterState;
 use crate::rules::GameRules;
-use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::savegame::{self, save_game_file, temp_save_game_file};
-use crate::sim::AsSim;
-use crate::types::MobjRef;
-use crate::types::SubsectorRef;
 use crate::types::*;
 use crate::v_video::save_screen_shot;
 use crate::wi_stuff::start_intermission;
@@ -42,6 +37,7 @@ fn sky_name(rules: &GameRules, gamemode: GameMode) -> &'static str {
         _ => "SKY1",
     }
 }
+
 /// Vanilla picks the sky when a game starts and keeps it for all levels; only the last version of
 /// Final Doom also does this for each level.
 fn set_sky(g: &mut GameState) -> Result<(), DoomError> {
@@ -49,6 +45,7 @@ fn set_sky(g: &mut GameState) -> Result<(), DoomError> {
     g.renderer.sky.skytexture = g.assets.texture(name)?;
     Ok(())
 }
+
 /// Starts the level that the rules name.
 fn load_level(g: &mut GameState) -> Result<(), DoomError> {
     if g.doomstat.gamemode == GameMode::Commercial
@@ -63,14 +60,13 @@ fn load_level(g: &mut GameState) -> Result<(), DoomError> {
         g.d_main.wipegamestate = GameStateKind::ForceWipe;
     }
     g.g_game.gamestate = GameStateKind::Level;
-    for i in 0..MAXPLAYERS {
-        g.g_game.turbodetected[i] = false;
-        if g.world.roster.playeringame[i]
-            && g.world.roster.players[i].playerstate == PlayerState::Dead
-        {
-            g.world.roster.players[i].playerstate = PlayerState::Reborn;
+    g.g_game.is_turbo.fill(false);
+    let roster = &mut g.world.roster;
+    for (player, in_game) in roster.players.iter_mut().zip(roster.playeringame) {
+        if in_game && player.playerstate == PlayerState::Dead {
+            player.playerstate = PlayerState::Reborn;
         }
-        g.world.roster.players[i].frags.fill(0);
+        player.frags.fill(0);
     }
     setup_level(g)?;
     g.g_game.displayplayer = g.rules.consoleplayer;
@@ -85,43 +81,45 @@ fn load_level(g: &mut GameState) -> Result<(), DoomError> {
     }
     Ok(())
 }
+
+/// Shows the view of the next player.
+fn spy_on_next_player(g: &mut GameState) {
+    let mut player = g.g_game.displayplayer;
+    loop {
+        player = (player + 1) % MAXPLAYERS;
+        if g.world.roster.playeringame[player] || player == g.rules.consoleplayer {
+            break;
+        }
+    }
+    g.g_game.displayplayer = player;
+}
+
+/// Handles an event that the menu has no use for; returns whether it was used.
 pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
-    if g.g_game.gamestate == GameStateKind::Level
-        && matches!(
-            *ev,
-            Event::KeyDown {
-                key: crate::m_controls::KEY_SPY,
-                ..
-            }
-        )
+    let gamestate = g.g_game.gamestate;
+    if gamestate == GameStateKind::Level
+        && matches!(*ev, Event::KeyDown { key: KEY_SPY, .. })
         && (g.demo.is_single || g.rules.deathmatch == 0)
     {
-        loop {
-            g.g_game.displayplayer += 1;
-            if g.g_game.displayplayer == MAXPLAYERS {
-                g.g_game.displayplayer = 0;
-            }
-            if !(!g.world.roster.playeringame[g.g_game.displayplayer]
-                && g.g_game.displayplayer != g.rules.consoleplayer)
-            {
-                break;
-            }
-        }
+        spy_on_next_player(g);
         return true;
     }
     if g.requests.action.is_none()
         && !g.demo.is_single
-        && (g.demo.is_playing() || g.g_game.gamestate == GameStateKind::Demoscreen)
+        && (g.demo.is_playing() || gamestate == GameStateKind::Demoscreen)
     {
-        let pressed = matches!(*ev, Event::KeyDown { .. })
-            || matches!(*ev, Event::Mouse { buttons, .. } | Event::Joystick { buttons, .. } if buttons != 0);
+        let pressed = match *ev {
+            Event::KeyDown { .. } => true,
+            Event::Mouse { buttons, .. } | Event::Joystick { buttons, .. } => buttons != 0,
+            _ => false,
+        };
         if pressed {
             g.ui.menu.open();
             return true;
         }
         return false;
     }
-    if g.g_game.gamestate == GameStateKind::Level {
+    if gamestate == GameStateKind::Level {
         if g.ui.hud.respond(ev, &mut g.world.roster, &g.rules) {
             return true;
         }
@@ -132,7 +130,7 @@ pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
             return true;
         }
     }
-    if g.g_game.gamestate == GameStateKind::Finale
+    if gamestate == GameStateKind::Finale
         && let Some(finale) = &mut g.ui.finale
         && finale.respond(ev, g.rules.fast_monsters, &mut g.cues)
     {
@@ -160,6 +158,7 @@ pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
     }
     true
 }
+
 fn perform(g: &mut GameState, action: GameAction) -> Result<(), DoomError> {
     match action {
         GameAction::LoadLevel => load_level(g)?,
@@ -192,106 +191,28 @@ fn perform(g: &mut GameState, action: GameAction) -> Result<(), DoomError> {
     }
     Ok(())
 }
+
+/// One tic of the game, with the commands of all players.
 pub fn g_ticker(g: &mut GameState, commands: &[Ticcmd; MAXPLAYERS]) {
-    for i in 0..MAXPLAYERS {
-        if g.world.roster.playeringame[i]
-            && g.world.roster.players[i].playerstate == PlayerState::Reborn
-        {
-            do_reborn(g, i);
+    if let Err(e) = prepare_tic(g) {
+        i_error(g, &e.to_string());
+    }
+    for (player, &command) in commands.iter().enumerate() {
+        if g.world.roster.playeringame[player] {
+            g.world.roster.players[player].cmd = command;
+            demo::read_command(g, player);
+            demo::record_command(g, player);
+            announce_turbo(g, player);
+            check_consistency(g, player);
         }
     }
-    while let Some(action) = g.requests.action.take() {
-        if let Err(e) = perform(g, action) {
-            i_error(g, &e.to_string());
-        }
-    }
-    let buf = (g.world.gametic / g.d_loop.ticdup % BACKUPTICS) as usize;
-    for i in 0..MAXPLAYERS {
-        if g.world.roster.playeringame[i] {
-            g.world.roster.players[i].cmd = commands[i];
-            if g.demo.is_playing() {
-                demo::read_command(g, i);
-            }
-            if g.demo.is_recording() {
-                demo::record_command(g, i);
-            }
-            if g.world.roster.players[i].cmd.forwardmove > TURBOTHRESHOLD {
-                g.g_game.turbodetected[i] = true;
-            }
-            if g.world.gametic & 31 == 0
-                && (g.world.gametic >> 5) as usize % MAXPLAYERS == i
-                && g.g_game.turbodetected[i]
-            {
-                let turbomessage =
-                    ::alloc::format!("{} is turbo!", crate::hu_stuff::PLAYER_NAMES[i]);
-                g.world.roster.players[g.rules.consoleplayer].message = Some(turbomessage.into());
-                g.g_game.turbodetected[i] = false;
-            }
-            if g.rules.netgame && !g.demo.is_net_game && g.world.gametic % g.d_loop.ticdup == 0 {
-                if g.world.gametic > BACKUPTICS
-                    && g.g_game.consistancy[i][buf] != g.world.roster.players[i].cmd.consistancy
-                {
-                    i_error(
-                        g,
-                        &::alloc::format!(
-                            "consistency failure ({} should be {})",
-                            g.world.roster.players[i].cmd.consistancy,
-                            g.g_game.consistancy[i][buf]
-                        ),
-                    );
-                }
-                let mo = g.world.thinkers.get(g.world.roster.players[i].mo);
-                g.g_game.consistancy[i][buf] =
-                    mo.map_or(g.m_random.rndindex as Byte, |mo| mo.x.0 as Byte);
-            }
-        }
-    }
-    for i in 0..MAXPLAYERS {
-        if g.world.roster.playeringame[i] && g.world.roster.players[i].cmd.buttons & BT_SPECIAL != 0
-        {
-            match g.world.roster.players[i].cmd.buttons & BT_SPECIALMASK {
-                1 => {
-                    g.g_game.paused ^= true;
-                    if g.g_game.paused {
-                        g.cues.pause();
-                    } else {
-                        g.cues.resume();
-                    }
-                }
-                2 => {
-                    if g.g_game.savedescription.is_empty() {
-                        g.g_game.savedescription = String::from("NET g");
-                    }
-                    let slot =
-                        (g.world.roster.players[i].cmd.buttons & BTS_SAVEMASK) >> BTS_SAVESHIFT;
-                    g.requests.action = Some(GameAction::SaveGame {
-                        slot: slot as usize,
-                    });
-                }
-                _ => {}
-            }
+    for player in 0..MAXPLAYERS {
+        if g.world.roster.playeringame[player] {
+            obey_special_buttons(g, player);
         }
     }
     match g.g_game.gamestate {
-        GameStateKind::Level => {
-            p_ticker(g);
-            for warning in core::mem::take(&mut g.requests.warnings) {
-                host_eprintln!(g, "{}", warning);
-            }
-            if core::mem::take(&mut g.requests.stop_automap) && g.ui.automap.is_active() {
-                am_map::close(g);
-            }
-            let random = g.m_random.random_2();
-            g.ui.status_bar.tick(&g.world, &g.rules, random);
-            g.ui.automap.tick(&g.world);
-            g.ui.hud.tick(
-                &mut g.world.roster,
-                &g.rules,
-                g.doomstat.gamemode,
-                g.ui.menu.show_messages(),
-                &mut g.cues,
-            );
-        }
+        GameStateKind::Level => tick_level(g),
         GameStateKind::Intermission => {
             if let Some(intermission) = &mut g.ui.intermission
                 && intermission.tick(&mut g.world.roster, &mut g.cues, &mut g.m_random)
@@ -313,162 +234,125 @@ pub fn g_ticker(g: &mut GameState, commands: &[Ticcmd; MAXPLAYERS]) {
                 None => {}
             }
         }
-        GameStateKind::Demoscreen => {
-            page_ticker(g);
+        GameStateKind::Demoscreen => page_ticker(g),
+        GameStateKind::ForceWipe => {}
+    }
+}
+
+/// Revives players and does what was asked for in the last tic.
+fn prepare_tic(g: &mut GameState) -> Result<(), DoomError> {
+    for player in 0..MAXPLAYERS {
+        let roster = &g.world.roster;
+        if roster.playeringame[player] && roster.players[player].playerstate == PlayerState::Reborn
+        {
+            revive_player(g, player)?;
+        }
+    }
+    while let Some(action) = g.requests.action.take() {
+        perform(g, action)?;
+    }
+    Ok(())
+}
+
+/// Tells on players who are faster than normal, one player at a time.
+fn announce_turbo(g: &mut GameState, player: usize) {
+    if g.world.roster.players[player].cmd.forwardmove > TURBO_THRESHOLD {
+        g.g_game.is_turbo[player] = true;
+    }
+    let is_turn =
+        g.world.gametic % 32 == 0 && (g.world.gametic / 32) as usize % MAXPLAYERS == player;
+    if is_turn && core::mem::take(&mut g.g_game.is_turbo[player]) {
+        let message = format!("{} is turbo!", crate::hu_stuff::PLAYER_NAMES[player]);
+        g.world.roster.players[g.rules.consoleplayer].message = Some(message.into());
+    }
+}
+
+/// In a net game all players must be at the same place on all computers.
+fn check_consistency(g: &mut GameState, player: usize) {
+    let (tic, ticdup) = (g.world.gametic, g.d_loop.ticdup);
+    if !g.rules.netgame || g.demo.is_net_game || tic % ticdup != 0 {
+        return;
+    }
+    let Player { mo, cmd, .. } = &g.world.roster.players[player];
+    let expected = &mut g.g_game.consistency[player][(tic / ticdup % BACKUPTICS) as usize];
+    if tic > BACKUPTICS && *expected != cmd.consistency {
+        let message = format!(
+            "consistency failure ({} should be {expected})",
+            cmd.consistency
+        );
+        i_error(g, &message);
+    }
+    let body = g.world.thinkers.get(*mo);
+    *expected = body.map_or(g.m_random.rndindex as Byte, |body| body.x.0 as Byte);
+}
+
+/// Pauses or saves if the command of the player says so.
+fn obey_special_buttons(g: &mut GameState, player: usize) {
+    let buttons = g.world.roster.players[player].cmd.buttons;
+    if buttons & BT_SPECIAL == 0 {
+        return;
+    }
+    match buttons & BT_SPECIALMASK {
+        BTS_PAUSE => {
+            g.g_game.paused = !g.g_game.paused;
+            if g.g_game.paused {
+                g.cues.pause();
+            } else {
+                g.cues.resume();
+            }
+        }
+        BTS_SAVEGAME => {
+            if g.g_game.savedescription.is_empty() {
+                // another player saves
+                g.g_game.savedescription = String::from("NET g");
+            }
+            let slot = ((buttons & BTS_SAVEMASK) >> BTS_SAVESHIFT) as usize;
+            g.requests.action = Some(GameAction::SaveGame { slot });
         }
         _ => {}
-    };
-}
-pub fn player_finish_level(
-    roster: &mut RosterState,
-    thinkers: &mut crate::p_tick::Thinkers,
-    player: usize,
-) {
-    let p = &mut roster.players[player];
-    p.powers.fill(0);
-    p.cards.fill(false);
-    thinkers[p.mobj()].flags.remove(MobjFlags::SHADOW);
-    p.extralight = 0;
-    p.fixedcolormap = 0;
-    p.damagecount = 0;
-    p.bonuscount = 0;
-}
-pub fn player_reborn(roster: &mut RosterState, player: usize) {
-    let old = roster.players[player].clone();
-    let p = &mut roster.players[player];
-    *p = Player::zeroed();
-    p.frags = old.frags;
-    p.killcount = old.killcount;
-    p.itemcount = old.itemcount;
-    p.secretcount = old.secretcount;
-    p.attackdown = true;
-    p.usedown = p.attackdown;
-    p.playerstate = PlayerState::Live;
-    p.health = DEH_INITIAL_HEALTH;
-    p.readyweapon = WeaponType::Pistol;
-    p.pendingweapon = Some(WeaponType::Pistol);
-    p.weaponowned[WeaponType::Fist] = true;
-    p.weaponowned[WeaponType::Pistol] = true;
-    p.ammo[AmmoType::Clip] = DEH_INITIAL_BULLETS;
-    p.maxammo = crate::p_inter::MAXAMMO;
-}
-pub fn check_spot(g: &mut GameState, playernum: usize, mthing: Mapthing) -> bool {
-    let body = g.world.roster.players[playernum].mo;
-    let Some(mo) = g.world.thinkers.current(body) else {
-        for i in 0..playernum {
-            let other = g.world.player_mobj(PlayerRef(i));
-            if other.x == Fixed::from_map(mthing.x) && other.y == Fixed::from_map(mthing.y) {
-                return false;
-            }
-        }
-        return true;
-    };
-    let x: Fixed = Fixed::from_map(mthing.x);
-    let y: Fixed = Fixed::from_map(mthing.y);
-    if !check_position(&mut g.sim(), mo, x, y).0 {
-        return false;
     }
-    if g.world.roster.bodyque.len() >= BODYQUESIZE
-        && let Some(oldest) = g.world.roster.bodyque.pop_front()
-    {
-        remove_mobj(&mut g.sim(), oldest);
-    }
-    g.world.roster.bodyque.push_back(mo);
-    let ss: SubsectorRef = g.world.level.point_in_subsector(x, y);
-    let xa: Fixed;
-    let ya: Fixed;
+}
 
-    let an: i32 = (ANG45.0 >> ANGLETOFINESHIFT) as i32 * (mthing.angle / 45);
-    match an {
-        4096 => {
-            xa = crate::tables::FINETANGENT[2048_usize];
-            ya = crate::tables::FINETANGENT[0_usize];
-        }
-        5120 => {
-            xa = crate::tables::FINETANGENT[3072_usize];
-            ya = crate::tables::FINETANGENT[1024_usize];
-        }
-        6144 => {
-            xa = crate::tables::FINESINE[0_usize];
-            ya = crate::tables::FINETANGENT[2048_usize];
-        }
-        7168 => {
-            xa = crate::tables::FINESINE[1024_usize];
-            ya = crate::tables::FINETANGENT[3072_usize];
-        }
-        0 | 1024 | 2048 | 3072 => {
-            xa = crate::tables::FINESINE[2048 + an as usize];
-            ya = crate::tables::FINESINE[an as usize];
-        }
-        _ => {
-            i_error(
-                g,
-                &::alloc::format!("G_CheckSpot: unexpected angle {}\n", an),
-            );
-        }
+fn tick_level(g: &mut GameState) {
+    p_ticker(g);
+    for warning in core::mem::take(&mut g.requests.warnings) {
+        host_eprintln!(g, "{warning}");
     }
-    let floorheight = g.world.level[g.world.level[ss].sector].floorheight;
-    let mo: MobjRef = spawn_mobj(
-        &mut g.sim(),
-        x + 20 * xa,
-        y + 20 * ya,
-        floorheight,
-        MobjKind::Tfog,
+    if core::mem::take(&mut g.requests.stop_automap) && g.ui.automap.is_active() {
+        am_map::close(g);
+    }
+    let random = g.m_random.random_2();
+    g.ui.status_bar.tick(&g.world, &g.rules, random);
+    g.ui.automap.tick(&g.world);
+    g.ui.hud.tick(
+        &mut g.world.roster,
+        &g.rules,
+        g.doomstat.gamemode,
+        g.ui.menu.show_messages(),
+        &mut g.cues,
     );
-    if g.world.roster.players[g.rules.consoleplayer].viewz != Fixed(1) {
-        s_start_sound(&mut g.sim(), SoundOrigin::Mobj(mo), Sfx::Telept);
-    }
-    true
 }
-pub fn death_match_spawn_player(g: &mut GameState, playernum: usize) {
-    let selections = g.world.level.deathmatch_n;
-    if selections < 4 {
-        i_error(
-            g,
-            &::alloc::format!("Only {} deathmatch spots, 4 required", selections),
-        );
+
+impl Player {
+    /// Takes away what lasts only for one level.
+    fn finish_level(&mut self, thinkers: &mut Thinkers) {
+        self.powers.fill(0);
+        self.cards.fill(false);
+        thinkers[self.mobj()].flags.remove(MobjFlags::SHADOW);
+        self.extralight = 0;
+        self.fixedcolormap = 0;
+        self.damagecount = 0;
+        self.bonuscount = 0;
     }
-    for _ in 0..20 {
-        let i = p_random(&mut g.sim()) as usize % selections;
-        let start = g.world.level.deathmatchstarts[i];
-        if check_spot(g, playernum, start) {
-            g.world.level.deathmatchstarts[i].kind = (playernum + 1) as i32;
-            spawn_player(g, g.world.level.deathmatchstarts[i]);
-            return;
-        }
-    }
-    spawn_player(g, g.world.level.playerstarts[playernum]);
 }
-pub fn do_reborn(g: &mut GameState, playernum: usize) {
-    if !g.rules.netgame {
-        g.requests.action = Some(GameAction::LoadLevel);
-    } else {
-        g.world.player_mobj_mut(PlayerRef(playernum)).player = None;
-        if g.rules.deathmatch != 0 {
-            death_match_spawn_player(g, playernum);
-            return;
-        }
-        if check_spot(g, playernum, g.world.level.playerstarts[playernum]) {
-            spawn_player(g, g.world.level.playerstarts[playernum]);
-            return;
-        }
-        for i in 0..MAXPLAYERS {
-            if check_spot(g, playernum, g.world.level.playerstarts[i]) {
-                g.world.level.playerstarts[i].kind = (playernum + 1) as i32;
-                spawn_player(g, g.world.level.playerstarts[i]);
-                g.world.level.playerstarts[i].kind = (i + 1) as i32;
-                return;
-            }
-        }
-        spawn_player(g, g.world.level.playerstarts[playernum]);
-    };
-}
+
 /// What follows on a level.
 enum After {
     /// The end of the episode.
     Victory,
     Level(usize),
 }
+
 /// The level after the one that is finished. Vanilla has no answer for a secret exit where there
 /// should be none; the level then follows that followed on the last finished level.
 fn level_after(g: &GameState, secret: bool) -> After {
@@ -502,6 +386,7 @@ fn level_after(g: &GameState, secret: bool) -> After {
     };
     After::Level(next.unwrap_or(g.g_game.finished.next_map))
 }
+
 /// The time in seconds in which one should finish the level.
 fn par_time(rules: &GameRules, gamemode: GameMode) -> i32 {
     match rules.gameepisode {
@@ -511,14 +396,16 @@ fn par_time(rules: &GameRules, gamemode: GameMode) -> i32 {
         _ => CPARS[rules.gamemap],
     }
 }
+
 /// Leaves the level for the intermission, or for the finale of the episode.
 fn complete_level(g: &mut GameState, secret: bool) {
     let commercial = g.doomstat.gamemode == GameMode::Commercial;
     // some releases of Doom II lack the secret levels
     let secret = secret && !(commercial && g.w_wad.check_num_for_name("map31").is_none());
-    for i in 0..MAXPLAYERS {
-        if g.world.roster.playeringame[i] {
-            player_finish_level(&mut g.world.roster, &mut g.world.thinkers, i);
+    let roster = &mut g.world.roster;
+    for (player, in_game) in roster.players.iter_mut().zip(roster.playeringame) {
+        if in_game {
+            player.finish_level(&mut g.world.thinkers);
         }
     }
     if g.ui.automap.is_active() {
@@ -566,6 +453,7 @@ fn complete_level(g: &mut GameState, secret: bool) {
     g.ui.automap.hide();
     start_intermission(g);
 }
+
 /// After the intermission comes the next level, or in Doom II sometimes a text before it.
 fn leave_intermission(g: &mut GameState) {
     let secret = g.g_game.finished.secret_exit;
@@ -584,15 +472,12 @@ fn leave_intermission(g: &mut GameState) {
         g.requests.action = Some(GameAction::NextLevel);
     }
 }
+
 fn load_game(g: &mut GameState, data: &[u8]) -> Result<(), DoomError> {
     let Some((header, save)) = savegame::parse(data)? else {
         // another format or version
         return Ok(());
     };
-    // Set before init_new, as in vanilla: it then sees no change of skill.
-    g.rules.gameskill = header.skill;
-    g.rules.gameepisode = header.episode;
-    g.rules.gamemap = header.map;
     g.world.roster.playeringame = header.playeringame;
     init_new(g, header.skill, header.episode, header.map)?;
     g.world.thinkers.leveltime = header.leveltime;
@@ -603,6 +488,7 @@ fn load_game(g: &mut GameState, data: &[u8]) -> Result<(), DoomError> {
     fill_back_screen(g);
     Ok(())
 }
+
 /// Writes the file under another name first, so that the old one survives a failure.
 fn save_game(g: &mut GameState, slot: usize) -> Result<(), DoomError> {
     let temporary = temp_save_game_file(&g.d_main);
@@ -625,6 +511,7 @@ fn save_game(g: &mut GameState, slot: usize) -> Result<(), DoomError> {
     fill_back_screen(g);
     Ok(())
 }
+
 /// Ends what a net game or a demo has set.
 pub fn back_to_one_player(g: &mut GameState) {
     g.demo.stop_playing();
@@ -637,6 +524,7 @@ pub fn back_to_one_player(g: &mut GameState) {
     g.rules.no_monsters = false;
     g.rules.consoleplayer = 0;
 }
+
 /// Starts a game with the players and options of the rules.
 pub fn init_new(
     g: &mut GameState,
@@ -680,6 +568,7 @@ pub fn init_new(
     set_sky(g)?;
     load_level(g)
 }
+
 pub struct FlowState {
     pub gamestate: GameStateKind,
     pub paused: bool,
@@ -689,14 +578,17 @@ pub struct FlowState {
     send_save: Option<usize>,
     pub usergame: bool,
     pub viewactive: bool,
-    pub turbodetected: [bool; 4],
+    /// Who was seen to be faster than normal.
+    is_turbo: [bool; MAXPLAYERS],
     pub displayplayer: usize,
     pub testcontrols: bool,
     savedescription: String,
     /// The level before this one, or the one whose intermission is shown.
     pub finished: FinishedLevel,
-    pub consistancy: [[Byte; 128]; 4],
+    /// For each player and tic, a part of the place where the player was.
+    pub consistency: [[Byte; BACKUPTICS as usize]; MAXPLAYERS],
 }
+
 impl FlowState {
     pub const fn new() -> Self {
         Self {
@@ -706,15 +598,16 @@ impl FlowState {
             send_save: None,
             usergame: false,
             viewactive: false,
-            turbodetected: [false; 4],
+            is_turbo: [false; MAXPLAYERS],
             displayplayer: 0,
             testcontrols: false,
             savedescription: String::new(),
             finished: FinishedLevel::new(),
-            consistancy: [[0; 128]; 4],
+            consistency: [[0; BACKUPTICS as usize]; MAXPLAYERS],
         }
     }
 }
+
 impl FlowState {
     /// What the next command says instead of fire and use, if there is something: pause or save.
     pub fn take_special_buttons(&mut self) -> Option<u8> {
@@ -732,6 +625,9 @@ impl FlowState {
             String::from_utf8_lossy(&description.as_bytes()[..length]).into_owned();
     }
 }
+
+/// Whoever walks faster than this has used -turbo.
+const TURBO_THRESHOLD: i8 = 0x32;
 
 /// How a level ended, for the intermission.
 #[derive(Copy, Clone)]
@@ -752,6 +648,7 @@ pub struct FinishedLevel {
     pub player: usize,
     pub players: [PlayerResult; MAXPLAYERS],
 }
+
 #[derive(Copy, Clone)]
 pub struct PlayerResult {
     pub in_game: bool,
@@ -760,6 +657,7 @@ pub struct PlayerResult {
     pub secrets: i32,
     pub frags: [i32; MAXPLAYERS],
 }
+
 impl FinishedLevel {
     const fn new() -> Self {
         Self {
@@ -785,27 +683,21 @@ impl FinishedLevel {
     }
 }
 
-crate::index_ref!(PlayerRef, Player, RosterState, players);
-
-pub static PARS: [[i32; 10]; 4] = [
+/// The par times of the levels of an episode, in seconds.
+static PARS: [[i32; 10]; 4] = [
     [0; 10],
     [0, 30, 75, 120, 90, 165, 180, 180, 30, 165],
     [0, 90, 90, 90, 120, 90, 360, 240, 30, 170],
     [0, 90, 45, 90, 150, 90, 90, 165, 30, 135],
 ];
-pub static CPARS: [i32; 32] = [
+/// Those of the levels of Doom II.
+static CPARS: [i32; 32] = [
     30, 90, 120, 120, 90, 150, 120, 120, 270, 90, 210, 150, 150, 150, 210, 150, 420, 150, 210, 150,
     240, 150, 180, 150, 150, 300, 330, 420, 300, 180, 120, 30,
 ];
 
-pub const BTS_SAVESHIFT: u8 = 2;
-pub const BTS_SAVEMASK: u8 = 28;
-pub const BTS_SAVEGAME: u8 = 2;
-pub const BTS_PAUSE: u8 = 1;
-pub const BT_SPECIALMASK: u8 = 3;
-pub const DEH_DEFAULT_INITIAL_HEALTH: i32 = 100;
-pub const DEH_DEFAULT_INITIAL_BULLETS: i32 = 50;
-pub const DEH_INITIAL_HEALTH: i32 = DEH_DEFAULT_INITIAL_HEALTH;
-pub const DEH_INITIAL_BULLETS: i32 = DEH_DEFAULT_INITIAL_BULLETS;
-pub const TURBOTHRESHOLD: i8 = 0x32;
-pub const BODYQUESIZE: usize = 32;
+const BTS_SAVESHIFT: u8 = 2;
+const BTS_SAVEMASK: u8 = 28;
+const BTS_SAVEGAME: u8 = 2;
+const BTS_PAUSE: u8 = 1;
+const BT_SPECIALMASK: u8 = 3;

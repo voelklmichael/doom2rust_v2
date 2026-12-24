@@ -1,6 +1,5 @@
 //! Things in the level: spawning, removal, state changes and movement (C: p_mobj.c).
 use crate::error::DoomError;
-use crate::g_game::player_reborn;
 use crate::game::GameState;
 use crate::m_random::{p_random, random_difference};
 use crate::p_enemy::Heading;
@@ -26,6 +25,9 @@ pub const FLOATSPEED: Fixed = Fixed::from_int(4);
 pub const AIM_RANGE: Fixed = Fixed::from_int(16 * 64);
 /// How far to the side it looks if there is none straight ahead.
 const AIM_SIDE: Angle = Angle(1 << 26);
+
+/// Vanilla has room for no more.
+const MAX_DEATHMATCH_STARTS: usize = 10;
 
 /// Options of a thing in a map.
 const MTF_AMBUSH: i32 = 8;
@@ -83,8 +85,15 @@ impl Mobj {
 }
 
 impl Mapthing {
-    fn position(&self) -> (Fixed, Fixed) {
+    pub fn position(&self) -> (Fixed, Fixed) {
         (Fixed::from_map(self.x), Fixed::from_map(self.y))
+    }
+    /// The same start, but for this player.
+    pub fn of_player(self, player: usize) -> Self {
+        Self {
+            kind: player as i32 + 1,
+            ..self
+        }
     }
     /// The direction it looks in, one of eight.
     pub fn facing(&self) -> Angle {
@@ -461,7 +470,7 @@ pub fn spawn_player(g: &mut GameState, start: Mapthing) {
     }
     let p = PlayerRef(number);
     if g.world[p].playerstate == PlayerState::Reborn {
-        player_reborn(&mut g.world.roster, number);
+        g.world[p].start_new_life();
     }
     let (x, y) = start.position();
     let mo = spawn_on_floor(&mut g.sim(), x, y, MobjKind::Player);
@@ -505,9 +514,8 @@ pub fn spawn_map_thing(g: &mut GameState, start: Mapthing) -> Result<(), DoomErr
             return Ok(());
         }
         11 => {
-            if let Some(slot) = level.deathmatchstarts.get_mut(level.deathmatch_n) {
-                *slot = start;
-                level.deathmatch_n += 1;
+            if level.deathmatchstarts.len() < MAX_DEATHMATCH_STARTS {
+                level.deathmatchstarts.push(start);
             }
             return Ok(());
         }

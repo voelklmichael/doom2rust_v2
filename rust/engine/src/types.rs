@@ -53,10 +53,10 @@ pub enum Event {
     /// The window was closed.
     Quit,
 }
-pub use crate::g_game::PlayerRef;
 pub use crate::info::{MobjInfo, MobjKind, SpriteNum, State, StateId};
 pub use crate::p_setup::{LineRef, SectorRef, SegRef, SideRef, SubsectorRef, VertexRef};
 pub use crate::p_tick::{MobjRef, SpecialRef};
+pub use crate::roster::PlayerRef;
 pub use crate::sounds::{Music, Sfx};
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct Mapthing {
@@ -191,7 +191,7 @@ impl Player {
                 angleturn: 0,
                 chatchar: 0,
                 buttons: 0,
-                consistancy: 0,
+                consistency: 0,
             },
             viewz: Fixed(0),
             viewheight: Fixed(0),
@@ -254,7 +254,7 @@ pub struct Ticcmd {
     pub angleturn: i16,
     pub chatchar: Byte,
     pub buttons: Byte,
-    pub consistancy: Byte,
+    pub consistency: Byte,
 }
 impl Ticcmd {
     pub const fn zeroed() -> Self {
@@ -264,7 +264,7 @@ impl Ticcmd {
             angleturn: 0,
             chatchar: 0,
             buttons: 0,
-            consistancy: 0,
+            consistency: 0,
         }
     }
 }
