@@ -1263,7 +1263,7 @@ pub fn menu_responder(g: &mut GameState, event: &Event) -> bool {
         in_level: g.g_game.gamestate == GameStateKind::Level,
         demoplayback: g.demo.demoplayback,
         gametic: g.world.gametic,
-        size_keys_taken: g.ui.automap.automapactive || g.ui.hud.chat_on,
+        size_keys_taken: g.ui.automap.is_active() || g.ui.hud.chat_on,
         font: &g.ui.font,
         wad: &g.w_wad,
         host: &mut *g.host,
@@ -1279,7 +1279,7 @@ pub fn menu_responder(g: &mut GameState, event: &Event) -> bool {
         Event::KeyDown { key, typed } => (Some(key), typed),
         Event::Joystick { buttons, x, y, .. } => (menu.joystick_key(buttons, x, y, now), 0),
         Event::Mouse { buttons, dx, dy } => (menu.mouse_key(buttons, dx, dy, now), 0),
-        Event::KeyUp { .. } | Event::AutomapEntered => (None, 0),
+        Event::KeyUp { .. } => (None, 0),
     };
     let Some(key) = key else {
         return false;

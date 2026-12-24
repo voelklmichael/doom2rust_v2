@@ -1,5 +1,5 @@
 //! Game flow: new game, level transitions, demos, save/load and player input (C: g_game.c).
-use crate::am_map::{am_responder, am_stop, am_ticker};
+use crate::am_map::{self, automap_responder};
 use crate::d_main::{advance_demo, page_ticker};
 use crate::error::DoomError;
 use crate::f_finale::{f_responder, f_ticker, start_finale};
@@ -437,7 +437,7 @@ pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
         if st_responder(g, ev) {
             return true;
         }
-        if am_responder(g, ev) {
+        if automap_responder(g, ev) {
             return true;
         }
     }
@@ -611,11 +611,11 @@ pub fn g_ticker(g: &mut GameState, commands: &[Ticcmd; MAXPLAYERS]) {
             for warning in core::mem::take(&mut g.requests.warnings) {
                 host_eprintln!(g, "{}", warning);
             }
-            if core::mem::take(&mut g.requests.stop_automap) && g.ui.automap.automapactive {
-                am_stop(g);
+            if core::mem::take(&mut g.requests.stop_automap) && g.ui.automap.is_active() {
+                am_map::close(g);
             }
             st_ticker(&mut g.overlay());
-            am_ticker(&mut g.overlay());
+            g.ui.automap.tick(&g.world);
             hu_ticker(&mut g.overlay());
         }
         GameStateKind::Intermission => {
@@ -798,8 +798,8 @@ pub fn do_completed(g: &mut GameState) {
             player_finish_level(&mut g.world.roster, &mut g.world.thinkers, i);
         }
     }
-    if g.ui.automap.automapactive {
-        am_stop(g);
+    if g.ui.automap.is_active() {
+        am_map::close(g);
     }
     if g.doomstat.gamemode != GameMode::Commercial {
         if g.doomstat.gameversion == GameVersion::Chex {
@@ -898,7 +898,7 @@ pub fn do_completed(g: &mut GameState) {
     }
     g.g_game.gamestate = GameStateKind::Intermission;
     g.g_game.viewactive = false;
-    g.ui.automap.automapactive = false;
+    g.ui.automap.hide();
     wi_start(&mut g.overlay());
 }
 pub fn world_done(g: &mut GameState) {
@@ -1059,7 +1059,7 @@ pub fn init_new(g: &mut GameState, mut skill: Skill, mut episode: usize, mut map
     g.g_game.usergame = true;
     g.g_game.paused = false;
     g.demo.demoplayback = false;
-    g.ui.automap.automapactive = false;
+    g.ui.automap.hide();
     g.g_game.viewactive = true;
     g.rules.gameepisode = episode;
     g.rules.gamemap = map;

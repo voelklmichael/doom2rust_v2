@@ -11,7 +11,7 @@ pub fn start_finale(g: &mut GameState) {
     g.requests.gameaction = GameAction::Nothing;
     g.g_game.gamestate = GameStateKind::Finale;
     g.g_game.viewactive = false;
-    g.ui.automap.automapactive = false;
+    g.ui.automap.hide();
     if g.doomstat.gamemission.base() == GameMission::Doom {
         g.cues.music(Music::Victor, true);
     } else {

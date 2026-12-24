@@ -1,5 +1,4 @@
 //! Game startup, command line / WAD setup and the main display/loop driver (C: d_main.c).
-use crate::am_map::am_drawer;
 use crate::config::WadFile;
 use crate::d_event::pop_event;
 use crate::d_iwad::{check_correct_iwad, identify_iwad_by_maps, identify_iwad_by_name};
@@ -29,7 +28,7 @@ use crate::r_main::{execute_set_view_size, r_init, render_player_view};
 use crate::s_sound::{init_music, play_cues, update_sounds};
 use crate::savegame::save_game_file;
 use crate::st_stuff::{st_drawer, st_init};
-use crate::v_video::{draw_mouse_speed_box, draw_patch_direct, v_draw_patch};
+use crate::v_video::{Canvas, draw_mouse_speed_box, draw_patch_direct, v_draw_patch};
 use crate::w_wad::{Wad, name8};
 use crate::wi_stuff::wi_drawer;
 pub fn process_events(g: &mut GameState) {
@@ -66,8 +65,13 @@ pub fn d_display(g: &mut GameState) {
     match g.g_game.gamestate {
         GameStateKind::Level => {
             if g.world.gametic != 0 {
-                if g.ui.automap.automapactive {
-                    am_drawer(g);
+                if g.ui.automap.is_active() {
+                    let mut canvas = Canvas {
+                        pixels: &mut g.i_video.video,
+                        wad: &g.w_wad,
+                    };
+                    let automap = &g.ui.automap;
+                    automap.draw(&mut canvas, &g.world, &g.rules, g.demo.singledemo);
                 }
                 if wipe || g.renderer.draw.viewheight != 200 && g.d_main.fullscreen {
                     redrawsbar = true;
@@ -94,7 +98,7 @@ pub fn d_display(g: &mut GameState) {
         _ => {}
     }
     if g.g_game.gamestate == GameStateKind::Level
-        && !g.ui.automap.automapactive
+        && !g.ui.automap.is_active()
         && g.world.gametic != 0
     {
         render_player_view(g, g.g_game.displayplayer);
@@ -110,7 +114,7 @@ pub fn d_display(g: &mut GameState) {
         fill_back_screen(g);
     }
     if g.g_game.gamestate == GameStateKind::Level
-        && !g.ui.automap.automapactive
+        && !g.ui.automap.is_active()
         && g.renderer.draw.scaledviewwidth != 320
     {
         if g.ui.menu.is_open() || g.d_main.menuactivestate || !g.d_main.viewactivestate {
@@ -130,7 +134,7 @@ pub fn d_display(g: &mut GameState) {
     g.d_main.wipegamestate = g.g_game.gamestate;
     g.d_main.oldgamestate = g.d_main.wipegamestate;
     if g.g_game.paused {
-        let y: i32 = if g.ui.automap.automapactive {
+        let y: i32 = if g.ui.automap.is_active() {
             4
         } else {
             g.renderer.draw.viewwindowy + 4

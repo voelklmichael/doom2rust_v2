@@ -52,8 +52,6 @@ pub enum Event {
     },
     /// The window was closed.
     Quit,
-    /// The automap opened (tells the status bar).
-    AutomapEntered,
 }
 pub use crate::g_game::PlayerRef;
 pub use crate::info::{MobjInfo, MobjKind, SpriteNum, State, StateId};

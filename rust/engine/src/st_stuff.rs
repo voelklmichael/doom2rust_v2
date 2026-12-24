@@ -203,10 +203,7 @@ fn warp_cheat(g: &mut GameState, level: [u8; 2]) {
 }
 
 pub fn st_responder(g: &mut GameState, ev: &Event) -> bool {
-    if *ev == Event::AutomapEntered {
-        g.ui.status_bar.st_gamestate = StStateenum::AutomapState;
-        g.ui.status_bar.st_firsttime = true;
-    } else if let Event::KeyDown { typed, .. } = *ev {
+    if let Event::KeyDown { typed, .. } = *ev {
         if !g.rules.netgame && g.rules.gameskill != Skill::Nightmare {
             cheat_codes(g, typed);
         }
@@ -484,7 +481,7 @@ pub fn diff_draw(g: &mut Overlay) {
     draw_widgets(g, false);
 }
 pub fn st_drawer(g: &mut Overlay, fullscreen: bool, refresh: bool) {
-    g.ui.status_bar.st_statusbaron = !fullscreen || g.ui.automap.automapactive;
+    g.ui.status_bar.st_statusbaron = !fullscreen || g.ui.automap.is_active();
     g.ui.status_bar.st_firsttime = g.ui.status_bar.st_firsttime || refresh;
     do_palette_stuff(g);
     if g.ui.status_bar.st_firsttime {
@@ -557,7 +554,6 @@ pub fn st_init_data(g: &mut Overlay) {
     g.ui.status_bar.plyr = g.rules.consoleplayer;
     g.ui.status_bar.st_clock = 0_u32;
     g.ui.status_bar.st_chatstate = StChatstateenum::State;
-    g.ui.status_bar.st_gamestate = StStateenum::FirstPersonState;
     g.ui.status_bar.st_statusbaron = true;
     g.ui.status_bar.st_chat = false;
     g.ui.status_bar.st_oldchat = g.ui.status_bar.st_chat;
@@ -712,7 +708,6 @@ pub struct StatusBarState {
     st_clock: u32,
     st_msgcounter: i32,
     st_chatstate: StChatstateenum,
-    st_gamestate: StStateenum,
     pub st_statusbaron: bool,
     st_chat: bool,
     st_oldchat: bool,
@@ -762,6 +757,10 @@ pub struct StatusBarState {
 const ST_EMPTY_MULTI: StMulticon = StMulticon::new();
 const ST_EMPTY_NUM: StNumber = StNumber::new();
 impl StatusBarState {
+    /// Draws all of the status bar again in the next frame, not only what changed.
+    pub fn redraw(&mut self) {
+        self.st_firsttime = true;
+    }
     pub const fn new() -> Self {
         Self {
             priority: 0,
@@ -774,7 +773,6 @@ impl StatusBarState {
             st_clock: 0,
             st_msgcounter: 0,
             st_chatstate: StChatstateenum::State,
-            st_gamestate: StStateenum::AutomapState,
             st_statusbaron: false,
             st_chat: false,
             st_oldchat: false,
@@ -834,11 +832,6 @@ impl StatusBarState {
 
 pub const LARGEAMMO: i32 = 1994;
 
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum StStateenum {
-    AutomapState = 0,
-    FirstPersonState = 1,
-}
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum StChatstateenum {
     State = 0,

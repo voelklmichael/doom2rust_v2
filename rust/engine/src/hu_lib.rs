@@ -142,7 +142,7 @@ pub fn draw_text_line(canvas: &mut Canvas, font: &Font, l: &HuTextline, drawcurs
     font.draw(canvas, (l.x, l.y), 0, l.l.iter().copied().chain(cursor));
 }
 pub fn erase_text_line(g: &mut GameState, l: &mut HuTextline) {
-    if !g.ui.automap.automapactive && g.renderer.draw.viewwindowx != 0 && l.needsupdate != 0 {
+    if !g.ui.automap.is_active() && g.renderer.draw.viewwindowx != 0 && l.needsupdate != 0 {
         let lh = g.ui.font.line_height(&g.w_wad) + 1;
         let mut y = l.y;
         let mut yoffset = y * SCREENWIDTH;
