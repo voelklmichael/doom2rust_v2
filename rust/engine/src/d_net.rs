@@ -49,18 +49,24 @@ fn load_game_settings(g: &mut GameState, settings: &mut NetGamesettings) {
         g.world.roster.playeringame[i as usize] = i < settings.num_players;
     }
 }
-fn save_game_settings(g: &mut GameState, settings: &mut NetGamesettings) {
-    settings.deathmatch = g.rules.deathmatch;
-    settings.episode = g.d_main.startepisode;
-    settings.map = g.d_main.startmap;
-    settings.skill = g.d_main.startskill as i32;
-    settings.loadgame = g.d_main.startloadgame;
-    settings.gameversion = g.doomstat.gameversion as i32;
-    settings.nomonsters = g.d_main.nomonsters;
-    settings.fast_monsters = g.d_main.fastparm;
-    settings.respawn_monsters = g.d_main.respawnparm;
-    settings.timelimit = g.rules.timelimit;
-    settings.lowres_turn = g.config.record.is_some() && !g.config.longtics;
+fn save_game_settings(
+    rules: &crate::rules::GameRules,
+    d_main: &crate::d_main::StartState,
+    doomstat: &crate::doomstat::DoomstatState,
+    config: &crate::config::Config,
+    settings: &mut NetGamesettings,
+) {
+    settings.deathmatch = rules.deathmatch;
+    settings.episode = d_main.startepisode;
+    settings.map = d_main.startmap;
+    settings.skill = d_main.startskill as i32;
+    settings.loadgame = d_main.startloadgame;
+    settings.gameversion = doomstat.gameversion as i32;
+    settings.nomonsters = d_main.nomonsters;
+    settings.fast_monsters = d_main.fastparm;
+    settings.respawn_monsters = d_main.respawnparm;
+    settings.timelimit = rules.timelimit;
+    settings.lowres_turn = config.record.is_some() && !config.longtics;
 }
 fn init_connect_data(
     doomstat: &crate::doomstat::DoomstatState,
@@ -117,7 +123,7 @@ pub fn check_net_game(g: &mut GameState) {
         let li = g.d_net.doom_loop_interface;
         register_loop_callbacks(&mut g.d_loop, li);
     };
-    save_game_settings(g, &mut settings);
+    save_game_settings(&g.rules, &g.d_main, &g.doomstat, &g.config, &mut settings);
     start_net_game(&mut g.d_loop, &mut settings, None);
     load_game_settings(g, &mut settings);
     host_println!(

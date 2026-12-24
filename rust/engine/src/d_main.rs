@@ -620,7 +620,13 @@ pub fn doom_main(g: &mut GameState) {
     }
     if let Some(demo) = g.config.demo.clone() {
         if demo.timedemo {
-            time_demo(g, &demolumpname);
+            time_demo(
+                &mut g.demo,
+                &mut g.config,
+                &mut g.d_loop,
+                &mut g.requests,
+                &demolumpname,
+            );
         } else {
             g.demo.singledemo = true;
             defered_play_demo(&mut g.demo, &mut g.requests, &demolumpname);

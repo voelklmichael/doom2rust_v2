@@ -224,7 +224,7 @@ pub fn restore(g: &mut GameState, save: SaveBody) {
         i_error(g, "Bad savegame: it was made on a different map");
     }
     restore_players(&mut g.world.roster, save.players);
-    restore_level(&mut g.sim(), save.sectors, save.lines);
+    restore_level(&mut g.sim().world.level, save.sectors, save.lines);
     restore_mobjs(&mut g.sim(), save.mobjs);
     restore_specials(&mut g.sim(), save.specials);
 }
@@ -238,8 +238,12 @@ fn restore_players(roster: &mut crate::roster::RosterState, players: [Option<Pla
     }
 }
 
-fn restore_level(g: &mut Sim, sectors: Vec<SavedSector>, lines: Vec<SavedLine>) {
-    let level = &mut g.world.level;
+fn restore_level(
+    world_level: &mut crate::p_setup::Level,
+    sectors: Vec<SavedSector>,
+    lines: Vec<SavedLine>,
+) {
+    let level = world_level;
     for (sector, saved) in level.sectors.iter_mut().zip(sectors) {
         sector.floorheight = Fixed::from_map(saved.floor);
         sector.ceilingheight = Fixed::from_map(saved.ceiling);

@@ -229,12 +229,16 @@ fn double_click(
 }
 
 /// Double clicking the forward or the strafe button uses.
-fn double_click_use(g: &mut GameState, cmd: &mut Ticcmd) {
-    let forward = g.input.mouse_down(crate::m_controls::MOUSEBFORWARD);
-    let strafe = g.input.mouse_down(crate::m_controls::MOUSEBSTRAFE)
-        || g.input.joy_down(crate::m_controls::JOYBSTRAFE);
-    let ticdup = g.d_loop.ticdup;
-    let input = &mut g.input;
+fn double_click_use(
+    input_state: &mut crate::input::InputState,
+    d_loop: &mut crate::d_loop::LoopState,
+    cmd: &mut Ticcmd,
+) {
+    let forward = input_state.mouse_down(crate::m_controls::MOUSEBFORWARD);
+    let strafe = input_state.mouse_down(crate::m_controls::MOUSEBSTRAFE)
+        || input_state.joy_down(crate::m_controls::JOYBSTRAFE);
+    let ticdup = d_loop.ticdup;
+    let input = input_state;
     if double_click(
         forward,
         &mut input.dclickstate,
@@ -275,7 +279,7 @@ pub fn build_ticcmd(g: &mut GameState, cmd: &mut Ticcmd, maketic: i32) {
         forward -= g.input.forwardmove[speed];
     }
     if crate::m_controls::DCLICK_USE != 0 {
-        double_click_use(g, cmd);
+        double_click_use(&mut g.input, &mut g.d_loop, cmd);
     }
     forward += g.input.mousey;
     if strafe {
@@ -1263,12 +1267,18 @@ pub fn do_play_demo(g: &mut GameState) {
     g.g_game.usergame = false;
     g.demo.demoplayback = true;
 }
-pub fn time_demo(g: &mut GameState, name: &str) {
-    g.demo.nodrawers = g.config.nodraw;
-    g.demo.timingdemo = true;
-    g.d_loop.singletics = true;
-    g.demo.defdemoname = name.to_string();
-    g.requests.gameaction = GameAction::Playdemo;
+pub fn time_demo(
+    demo: &mut crate::demo::DemoState,
+    config: &mut crate::config::Config,
+    d_loop: &mut crate::d_loop::LoopState,
+    requests: &mut crate::requests::Requests,
+    name: &str,
+) {
+    demo.nodrawers = config.nodraw;
+    demo.timingdemo = true;
+    d_loop.singletics = true;
+    demo.defdemoname = name.to_string();
+    requests.gameaction = GameAction::Playdemo;
 }
 pub fn check_demo_status(g: &mut GameState) -> bool {
     if g.demo.timingdemo {
