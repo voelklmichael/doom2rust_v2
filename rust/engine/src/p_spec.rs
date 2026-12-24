@@ -171,7 +171,7 @@ fn may_cross(thinkers: &crate::p_tick::Thinkers, special: LineSpecial, thing: Mo
         return true;
     }
     !matches!(
-        mobj.type_0,
+        mobj.kind,
         MobjKind::Rocket
             | MobjKind::Plasma
             | MobjKind::Bfg
@@ -602,7 +602,7 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
                 }
                 let mut floor: SpecialRef = add_special::<FloorMover>(g);
                 g.world.level[s2].specialdata = Some(floor);
-                g.world.thinkers.floor_mut(floor).type_0 = FloorKind::DonutRaise;
+                g.world.thinkers.floor_mut(floor).kind = FloorKind::DonutRaise;
                 g.world.thinkers.floor_mut(floor).crush = false;
                 g.world.thinkers.floor_mut(floor).direction = Direction::Up;
                 g.world.thinkers.floor_mut(floor).sector = s2;
@@ -612,7 +612,7 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
                 g.world.thinkers.floor_mut(floor).floordestheight = s3_floorheight;
                 floor = add_special::<FloorMover>(g);
                 g.world.level[s1].specialdata = Some(floor);
-                g.world.thinkers.floor_mut(floor).type_0 = FloorKind::LowerFloor;
+                g.world.thinkers.floor_mut(floor).kind = FloorKind::LowerFloor;
                 g.world.thinkers.floor_mut(floor).crush = false;
                 g.world.thinkers.floor_mut(floor).direction = Direction::Down;
                 g.world.thinkers.floor_mut(floor).sector = s1;

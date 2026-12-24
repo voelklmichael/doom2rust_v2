@@ -102,25 +102,25 @@ pub fn check_missile_range(g: &mut Sim, actor: MobjRef, target: MobjRef) -> bool
         dist -= 128 * FRACUNIT;
     }
     dist >>= 16;
-    if g.world.thinkers[actor].type_0 == MobjKind::Vile && dist > Fixed(14 * 64) {
+    if g.world.thinkers[actor].kind == MobjKind::Vile && dist > Fixed(14 * 64) {
         return false;
     }
-    if g.world.thinkers[actor].type_0 == MobjKind::Undead {
+    if g.world.thinkers[actor].kind == MobjKind::Undead {
         if dist < Fixed(196) {
             return false;
         }
         dist >>= 1;
     }
-    if g.world.thinkers[actor].type_0 == MobjKind::Cyborg
-        || g.world.thinkers[actor].type_0 == MobjKind::Spider
-        || g.world.thinkers[actor].type_0 == MobjKind::Skull
+    if g.world.thinkers[actor].kind == MobjKind::Cyborg
+        || g.world.thinkers[actor].kind == MobjKind::Spider
+        || g.world.thinkers[actor].kind == MobjKind::Skull
     {
         dist >>= 1;
     }
     if dist > Fixed(200) {
         dist = Fixed(200);
     }
-    if g.world.thinkers[actor].type_0 == MobjKind::Cyborg && dist > Fixed(160) {
+    if g.world.thinkers[actor].kind == MobjKind::Cyborg && dist > Fixed(160) {
         dist = Fixed(160);
     }
     p_random(g) >= dist.0
@@ -285,10 +285,10 @@ pub fn look_for_players(g: &mut Sim, actor: MobjRef, allaround: bool) -> bool {
 }
 /// Whether another mobj of the kind of `mo` is still alive.
 fn others_alive(thinkers: &Thinkers, mo: MobjRef) -> bool {
-    let kind = thinkers[mo].type_0;
+    let kind = thinkers[mo].kind;
     thinkers
         .live_mobjs()
-        .any(|(r, other)| r != mo && other.type_0 == kind && other.health > 0)
+        .any(|(r, other)| r != mo && other.kind == kind && other.health > 0)
 }
 pub fn action_keen_die(g: &mut Sim, mo: MobjRef) {
     action_fall(&mut g.world.thinkers, mo);
@@ -324,8 +324,8 @@ pub fn action_look(g: &mut Sim, actor: MobjRef) {
             Sfx::Bgsit1 | Sfx::Bgsit2 => [Sfx::Bgsit1, Sfx::Bgsit2][p_random(g) as usize % 2],
             _ => sound,
         };
-        if g.world.thinkers[actor].type_0 == MobjKind::Spider
-            || g.world.thinkers[actor].type_0 == MobjKind::Cyborg
+        if g.world.thinkers[actor].kind == MobjKind::Spider
+            || g.world.thinkers[actor].kind == MobjKind::Cyborg
         {
             s_start_sound(g, SoundOrigin::None, sound);
         } else {
@@ -884,7 +884,7 @@ pub fn action_skull_attack(g: &mut Sim, actor: MobjRef) {
 pub fn action_pain_shoot_skull(g: &mut Sim, actor: MobjRef, angle: Angle) {
     let mobjs = g.world.thinkers.live_mobjs();
     let count = mobjs
-        .filter(|(_, mobj)| mobj.type_0 == MobjKind::Skull)
+        .filter(|(_, mobj)| mobj.kind == MobjKind::Skull)
         .count();
     if count > 20 {
         return;
@@ -937,8 +937,8 @@ pub fn action_scream(g: &mut Sim, actor: MobjRef) {
         Sfx::Bgdth1 | Sfx::Bgdth2 => [Sfx::Bgdth1, Sfx::Bgdth2][p_random(g) as usize % 2],
         _ => sound,
     };
-    if g.world.thinkers[actor].type_0 == MobjKind::Spider
-        || g.world.thinkers[actor].type_0 == MobjKind::Cyborg
+    if g.world.thinkers[actor].kind == MobjKind::Spider
+        || g.world.thinkers[actor].kind == MobjKind::Cyborg
     {
         s_start_sound(g, SoundOrigin::None, sound);
     } else {
@@ -990,12 +990,12 @@ pub fn action_boss_death(g: &mut Sim, mo: MobjRef) {
         if g.rules.gamemap != 7 {
             return;
         }
-        if g.world.thinkers[mo].type_0 != MobjKind::Fatso
-            && g.world.thinkers[mo].type_0 != MobjKind::Baby
+        if g.world.thinkers[mo].kind != MobjKind::Fatso
+            && g.world.thinkers[mo].kind != MobjKind::Baby
         {
             return;
         }
-    } else if !check_boss_end(g.doomstat, g.rules, g.world.thinkers[mo].type_0) {
+    } else if !check_boss_end(g.doomstat, g.rules, g.world.thinkers[mo].kind) {
         return;
     }
     if !(0..MAXPLAYERS)
@@ -1008,12 +1008,12 @@ pub fn action_boss_death(g: &mut Sim, mo: MobjRef) {
     }
     if g.doomstat.gamemode == GameMode::Commercial {
         if g.rules.gamemap == 7 {
-            if g.world.thinkers[mo].type_0 == MobjKind::Fatso {
+            if g.world.thinkers[mo].kind == MobjKind::Fatso {
                 let line = g.world.level.scratch_line(666);
                 ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
                 return;
             }
-            if g.world.thinkers[mo].type_0 == MobjKind::Baby {
+            if g.world.thinkers[mo].kind == MobjKind::Baby {
                 let line = g.world.level.scratch_line(667);
                 ev_do_floor(g, line, FloorKind::RaiseToTexture);
                 return;
@@ -1081,7 +1081,7 @@ pub fn action_close_shotgun2(g: &mut Sim, player: PlayerRef, psp: usize) {
 pub fn action_brain_awake(g: &mut Sim, _mo: MobjRef) {
     let mobjs = g.world.thinkers.live_mobjs();
     g.world.monsters.braintargets = mobjs
-        .filter(|(_, mobj)| mobj.type_0 == MobjKind::Bosstarget)
+        .filter(|(_, mobj)| mobj.kind == MobjKind::Bosstarget)
         .map(|(r, _)| r)
         .collect();
     g.world.monsters.braintargeton = 0;
@@ -1159,7 +1159,7 @@ pub fn action_spawn_fly(g: &mut Sim, mo: MobjRef) {
     );
     s_start_sound(g, SoundOrigin::Mobj(fog), Sfx::Telept);
     let r: i32 = p_random(g);
-    let type_0: MobjKind = if r < 50 {
+    let kind: MobjKind = if r < 50 {
         MobjKind::Troop
     } else if r < 90 {
         MobjKind::Sergeant
@@ -1187,7 +1187,7 @@ pub fn action_spawn_fly(g: &mut Sim, mo: MobjRef) {
         g.world.thinkers[targ].x,
         g.world.thinkers[targ].y,
         g.world.thinkers[targ].z,
-        type_0,
+        kind,
     );
     if look_for_players(g, newmobj, true) {
         set_mobj_state(g, newmobj, g.world.thinkers[newmobj].info().seestate);

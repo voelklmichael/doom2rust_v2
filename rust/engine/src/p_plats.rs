@@ -24,8 +24,8 @@ pub fn think_plat_raise(g: &mut Sim, plat: SpecialRef) {
                 Plane::Floor,
                 Direction::Up,
             );
-            if (g.world.thinkers.plat(plat).type_0 == PlatAction::RaiseAndChange
-                || g.world.thinkers.plat(plat).type_0 == PlatAction::RaiseToNearestAndChange)
+            if (g.world.thinkers.plat(plat).kind == PlatAction::RaiseAndChange
+                || g.world.thinkers.plat(plat).kind == PlatAction::RaiseToNearestAndChange)
                 && g.world.thinkers.leveltime & 7 == 0
             {
                 s_start_sound(
@@ -50,7 +50,7 @@ pub fn think_plat_raise(g: &mut Sim, plat: SpecialRef) {
                     SoundOrigin::sector(g.world.thinkers.plat(plat).sector),
                     Sfx::Pstop,
                 );
-                match g.world.thinkers.plat(plat).type_0 {
+                match g.world.thinkers.plat(plat).kind {
                     PlatAction::BlazeDwus | PlatAction::DownWaitUpStay => {
                         remove_active_plat(g, plat);
                     }
@@ -101,10 +101,10 @@ pub fn think_plat_raise(g: &mut Sim, plat: SpecialRef) {
         _ => {}
     };
 }
-pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -> bool {
+pub fn ev_do_plat(g: &mut Sim, line: LineRef, kind: PlatAction, amount: i32) -> bool {
     let mut secnum: Option<SectorRef> = None;
     let mut rtn = false;
-    if type_0 == PlatAction::PerpetualRaise {
+    if kind == PlatAction::PerpetualRaise {
         activate_in_stasis(g, g.world.level[line].tag);
     }
     loop {
@@ -118,12 +118,12 @@ pub fn ev_do_plat(g: &mut Sim, line: LineRef, type_0: PlatAction, amount: i32) -
         }
         rtn = true;
         let plat: SpecialRef = add_special::<Plat>(g);
-        g.world.thinkers.plat_mut(plat).type_0 = type_0;
+        g.world.thinkers.plat_mut(plat).kind = kind;
         g.world.thinkers.plat_mut(plat).sector = sec;
         g.world.level[g.world.thinkers.plat(plat).sector].specialdata = Some(plat);
         g.world.thinkers.plat_mut(plat).crush = false;
         g.world.thinkers.plat_mut(plat).tag = g.world.level[line].tag;
-        match type_0 {
+        match kind {
             PlatAction::RaiseToNearestAndChange => {
                 g.world.thinkers.plat_mut(plat).speed = Fixed(PLATSPEED / 2);
                 g.world.level[sec].floorpic = g.world.level

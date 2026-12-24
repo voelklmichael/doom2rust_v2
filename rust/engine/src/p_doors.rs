@@ -21,7 +21,7 @@ pub fn think_vertical_door(g: &mut Sim, r: SpecialRef) {
             if door.topcountdown != 0 {
                 return;
             }
-            let (direction, sound) = match door.type_0 {
+            let (direction, sound) = match door.kind {
                 DoorKind::BlazeRaise => (Direction::Down, Sfx::Bdcls),
                 DoorKind::Normal => (Direction::Down, Sfx::Dorcls),
                 DoorKind::Close30thenOpen => (Direction::Up, Sfx::Doropn),
@@ -33,9 +33,9 @@ pub fn think_vertical_door(g: &mut Sim, r: SpecialRef) {
         }
         Direction::InitialWait => {
             door.topcountdown -= 1;
-            if door.topcountdown == 0 && door.type_0 == DoorKind::RaiseIn5mins {
+            if door.topcountdown == 0 && door.kind == DoorKind::RaiseIn5mins {
                 door.direction = Direction::Up;
-                door.type_0 = DoorKind::Normal;
+                door.kind = DoorKind::Normal;
                 let sector = door.sector;
                 s_start_sound(g, SoundOrigin::sector(sector), Sfx::Doropn);
             }
@@ -58,7 +58,7 @@ fn close(g: &mut Sim, r: SpecialRef) {
         Plane::Ceiling,
         Direction::Down,
     );
-    match (moved, door.type_0) {
+    match (moved, door.kind) {
         (ResultKind::Pastdest, DoorKind::BlazeRaise | DoorKind::BlazeClose) => {
             finish(g, r);
             s_start_sound(g, SoundOrigin::sector(door.sector), Sfx::Bdcls);
@@ -95,7 +95,7 @@ fn open(g: &mut Sim, r: SpecialRef) {
     if moved != ResultKind::Pastdest {
         return;
     }
-    match door.type_0 {
+    match door.kind {
         DoorKind::BlazeRaise | DoorKind::Normal => {
             let door = g.world.thinkers.door_mut(r);
             door.direction = Direction::Still;
@@ -202,7 +202,7 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, kind: DoorKind) -> bool {
         add_door(
             g,
             Door {
-                type_0: kind,
+                kind,
                 sector,
                 topheight,
                 speed: if blaze { BLAZE_SPEED } else { DOOR_SPEED },
@@ -267,7 +267,7 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
     add_door(
         g,
         Door {
-            type_0: kind,
+            kind,
             sector,
             topheight,
             speed,
@@ -330,7 +330,7 @@ pub fn spawn_door_close_in30(g: &mut Sim, sector: SectorRef) {
     add_door(
         g,
         Door {
-            type_0: DoorKind::Normal,
+            kind: DoorKind::Normal,
             sector,
             topheight: Fixed(0),
             speed: DOOR_SPEED,
@@ -348,7 +348,7 @@ pub fn spawn_door_raise_in5_mins(g: &mut Sim, sector: SectorRef) {
     add_door(
         g,
         Door {
-            type_0: DoorKind::RaiseIn5mins,
+            kind: DoorKind::RaiseIn5mins,
             sector,
             topheight,
             speed: DOOR_SPEED,

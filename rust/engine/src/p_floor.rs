@@ -136,14 +136,14 @@ pub fn think_move_floor(g: &mut Sim, floor: SpecialRef) {
     if res == ResultKind::Pastdest {
         g.world.level[g.world.thinkers.floor(floor).sector].specialdata = None;
         if g.world.thinkers.floor(floor).direction == Direction::Up {
-            if g.world.thinkers.floor(floor).type_0 == FloorKind::DonutRaise {
+            if g.world.thinkers.floor(floor).kind == FloorKind::DonutRaise {
                 g.world.level[g.world.thinkers.floor(floor).sector].special =
                     g.world.thinkers.floor(floor).newspecial;
                 g.world.level[g.world.thinkers.floor(floor).sector].floorpic =
                     g.world.thinkers.floor(floor).texture;
             }
         } else if g.world.thinkers.floor(floor).direction == Direction::Down
-            && g.world.thinkers.floor(floor).type_0 == FloorKind::LowerAndChange
+            && g.world.thinkers.floor(floor).kind == FloorKind::LowerAndChange
         {
             g.world.level[g.world.thinkers.floor(floor).sector].special =
                 g.world.thinkers.floor(floor).newspecial;
@@ -279,7 +279,7 @@ pub fn ev_do_floor(g: &mut Sim, line: LineRef, floortype: FloorKind) -> bool {
         };
         let destination = floor_destination(&g.world.level, g.assets, sec, floortype);
         let mover = g.world.thinkers.floor_mut(floor);
-        mover.type_0 = floortype;
+        mover.kind = floortype;
         mover.crush = floortype == FloorKind::RaiseFloorCrush;
         mover.direction = direction;
         mover.sector = sec;
@@ -298,7 +298,7 @@ pub fn ev_do_floor(g: &mut Sim, line: LineRef, floortype: FloorKind) -> bool {
     }
     rtn
 }
-pub fn ev_build_stairs(g: &mut Sim, line: LineRef, type_0: Stair) -> bool {
+pub fn ev_build_stairs(g: &mut Sim, line: LineRef, kind: Stair) -> bool {
     let mut secnum: Option<SectorRef> = None;
     let mut rtn = false;
     loop {
@@ -317,7 +317,7 @@ pub fn ev_build_stairs(g: &mut Sim, line: LineRef, type_0: Stair) -> bool {
         g.world.level[sec].specialdata = Some(floor);
         g.world.thinkers.floor_mut(floor).direction = Direction::Up;
         g.world.thinkers.floor_mut(floor).sector = sec;
-        match type_0 {
+        match kind {
             Stair::Build8 => {
                 speed = Fixed(FLOORSPEED / 4);
                 stairsize = 8 * FRACUNIT;

@@ -212,11 +212,11 @@ fn check_thing(g: &mut Sim, clip: &Clip, thing: MobjRef) -> bool {
             return true;
         }
         if let Some(shooter) = g.world.thinkers.target_of(clip.thing) {
-            let kind = g.world.thinkers[thing].type_0;
+            let kind = g.world.thinkers[thing].kind;
             let same_species = matches!(
-                (g.world.thinkers[shooter].type_0, kind),
+                (g.world.thinkers[shooter].kind, kind),
                 (MobjKind::Knight, MobjKind::Bruiser) | (MobjKind::Bruiser, MobjKind::Knight)
-            ) || g.world.thinkers[shooter].type_0 == kind;
+            ) || g.world.thinkers[shooter].kind == kind;
             if same_species {
                 if thing == shooter {
                     return true;
@@ -855,8 +855,8 @@ fn radius_attack_thing(
     {
         return true;
     }
-    if g.world.thinkers[thing].type_0 == MobjKind::Cyborg
-        || g.world.thinkers[thing].type_0 == MobjKind::Spider
+    if g.world.thinkers[thing].kind == MobjKind::Cyborg
+        || g.world.thinkers[thing].kind == MobjKind::Spider
     {
         return true;
     }
