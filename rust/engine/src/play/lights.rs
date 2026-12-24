@@ -1,7 +1,7 @@
 //! Light effects: flicker, strobe, glow (C: p_lights.c).
 use crate::game::random::play_random;
 use crate::play::sim::Sim;
-use crate::play::specials::{TaggedSectors, find_min_surrounding_light, surrounding};
+use crate::play::surroundings::{TaggedSectors, find_min_surrounding_light, surrounding};
 use crate::prelude::*;
 use serde::{Deserialize, Serialize};
 

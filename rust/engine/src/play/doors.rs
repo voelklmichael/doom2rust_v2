@@ -3,7 +3,7 @@ use crate::play::floors::think_move_plane;
 use crate::play::level::Level;
 use crate::play::player::KeyColor;
 use crate::play::sim::Sim;
-use crate::play::specials::{TaggedSectors, find_lowest_ceiling_surrounding};
+use crate::play::surroundings::{TaggedSectors, find_lowest_ceiling_surrounding};
 use crate::play::thinkers::{Sched, Thinker};
 use crate::prelude::*;
 use crate::sound::channels::{SoundOrigin, start_sound};

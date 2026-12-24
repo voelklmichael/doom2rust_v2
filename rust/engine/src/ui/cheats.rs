@@ -1,7 +1,7 @@
 //! Cheat codes (C: m_cheat.c, st_stuff.c).
 use crate::game::GameState;
 use crate::game::edition::Edition;
-use crate::play::interaction::give_power;
+use crate::play::pickups::give_power;
 use crate::play::player::Armor;
 use crate::play::sim::AsSim;
 use crate::prelude::*;

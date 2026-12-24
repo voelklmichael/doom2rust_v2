@@ -9,7 +9,7 @@ use crate::game::flow::init_new;
 use crate::game::main_loop::{start_game_loop, try_run_tics};
 use crate::game::net::{check_net_game, connect_net_game};
 use crate::game::savegame::{SAVEGAME_DIR, save_game_file};
-use crate::play::level::init_play;
+use crate::play::level_loading::init_play;
 use crate::play::requests::GameAction;
 use crate::prelude::*;
 use crate::render::view::init_render;

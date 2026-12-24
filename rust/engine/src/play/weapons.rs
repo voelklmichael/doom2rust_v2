@@ -1,18 +1,15 @@
 //! Player weapon sprites and weapon actions (C: p_pspr.c).
 use crate::game::random::{play_random, random_difference};
-use crate::math::fixed::FINEANGLES;
-use crate::math::fixed::FINEMASK;
+use crate::math::fixed::{FINEANGLES, FINEMASK};
 use crate::math::tables::FINESINE;
-use crate::play::interaction::damage_mobj;
-use crate::play::mobj::{
-    AIM_RANGE, aim_angles, set_mobj_state, spawn_mobj, spawn_player_missile, subst_null_mobj,
-};
+use crate::play::damage::damage_mobj;
+use crate::play::missiles::{AIM_RANGE, aim_angles, spawn_player_missile, subst_null_mobj};
+use crate::play::mobj::set_mobj_state;
 use crate::play::monsters::noise_alert;
-use crate::play::movement::MISSILERANGE;
-use crate::play::movement::{aim_line_attack, line_attack};
-use crate::play::player::PlayerSprite;
-use crate::play::player::PlayerSpriteSlot;
+use crate::play::player::{PlayerSprite, PlayerSpriteSlot};
+use crate::play::shooting::{MISSILERANGE, aim_line_attack, line_attack};
 use crate::play::sim::Sim;
+use crate::play::spawning::spawn_mobj;
 use crate::prelude::*;
 use crate::render::view::point_to_angle2;
 use crate::sound::channels::mobj_sound;

@@ -1,12 +1,10 @@
 //! Player movement, view bobbing and per-tic player thinking (C: p_user.c).
-use crate::game::command::BT_CHANGE;
-use crate::game::command::BT_WEAPONSHIFT;
-use crate::math::fixed::FINEANGLES;
-use crate::math::fixed::FINEMASK;
+use crate::game::command::{BT_CHANGE, BT_WEAPONSHIFT};
+use crate::math::fixed::{FINEANGLES, FINEMASK};
 use crate::math::tables::FINESINE;
 use crate::play::mobj::set_mobj_state;
-use crate::play::movement::use_lines;
 use crate::play::player::VIEWHEIGHT;
+use crate::play::shooting::use_lines;
 use crate::play::sim::Sim;
 use crate::play::specials::player_in_special_sector;
 use crate::play::weapons::move_psprites;

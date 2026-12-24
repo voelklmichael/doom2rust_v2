@@ -8,6 +8,7 @@ pub mod hud;
 pub mod intermission;
 pub mod melt;
 pub mod menu;
+pub mod menu_items;
 pub mod quit_messages;
 pub mod status_bar;
 pub mod status_parts;

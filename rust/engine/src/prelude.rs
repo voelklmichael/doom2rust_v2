@@ -22,13 +22,13 @@ pub use crate::play::level::{
 };
 pub use crate::play::lights::Strobe;
 pub use crate::play::mobj::{Mobj, MobjFlags};
-pub use crate::play::movement::MELEERANGE;
 pub use crate::play::platforms::Plat;
 pub use crate::play::player::{
     AmmoType, CheatFlags, MAXPLAYERS, Player, PlayerState, PowerType, WeaponType,
 };
 pub use crate::play::roster::PlayerRef;
 pub use crate::play::rules::Skill;
+pub use crate::play::shooting::MELEERANGE;
 pub use crate::play::special_kinds::{LineSpecial, SectorSpecial};
 pub use crate::play::thinkers::{MobjRef, SpecialRef};
 pub use crate::sound::list::{Music, Sfx};

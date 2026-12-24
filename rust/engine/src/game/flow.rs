@@ -1,13 +1,12 @@
 //! The flow of the game: levels, what follows on them, saving, and the tics (C: flow.c).
 use crate::error::DoomError;
-use crate::game::GameState;
 use crate::game::controls::KEY_SPY;
-use crate::game::demo;
 use crate::game::exit::fail;
 use crate::game::main_loop::BACKUPTICS;
 use crate::game::random::RandomState;
 use crate::game::savegame::{self, save_game_file, temp_save_game_file};
-use crate::play::level::setup_level;
+use crate::game::{GameState, demo};
+use crate::play::level_loading::setup_level;
 use crate::play::player_start::revive_player;
 use crate::play::requests::GameAction;
 use crate::play::rules::GameRules;
