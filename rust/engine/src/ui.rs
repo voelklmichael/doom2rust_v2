@@ -1,13 +1,13 @@
 //! State of everything drawn over or instead of the 3D view: menu, HUD, status bar, automap,
 //! intermission, finale and screen wipe.
-use crate::am_map::AmMapState;
+use crate::am_map::{am_map_static_init, AmMapState};
 use crate::f_finale::FinaleState;
 use crate::f_wipe::WipeState;
 use crate::hu_stuff::HudState;
-use crate::m_menu::MenuState;
+use crate::m_menu::{m_menu_static_init, MenuState};
 use crate::st_lib::WidgetState;
-use crate::st_stuff::StatusBarState;
-use crate::wi_stuff::IntermissionState;
+use crate::st_stuff::{st_stuff_static_init, StatusBarState};
+use crate::wi_stuff::{wi_stuff_static_init, IntermissionState};
 
 pub struct Ui {
     pub menu: MenuState,
@@ -20,8 +20,8 @@ pub struct Ui {
     pub wipe: WipeState,
 }
 impl Ui {
-    pub const fn new() -> Self {
-        Self {
+    pub fn new() -> Self {
+        let mut ui = Self {
             menu: MenuState::new(),
             hud: HudState::new(),
             status_bar: StatusBarState::new(),
@@ -30,6 +30,11 @@ impl Ui {
             intermission: IntermissionState::new(),
             finale: FinaleState::new(),
             wipe: WipeState::new(),
-        }
+        };
+        am_map_static_init(&mut ui.automap);
+        st_stuff_static_init(&mut ui.status_bar);
+        wi_stuff_static_init(&mut ui.intermission);
+        m_menu_static_init(&mut ui.menu);
+        ui
     }
 }
