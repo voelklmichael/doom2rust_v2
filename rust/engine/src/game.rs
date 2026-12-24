@@ -63,7 +63,6 @@ impl GameState {
     pub fn new_leaked(host: Box<dyn crate::host::Host>) -> &'static mut GameState {
         let g: &'static mut GameState = Box::leak(Box::new(GameState::new(host)));
         crate::am_map::am_map_static_init(&mut g.overlay());
-        crate::sounds::sounds_static_init(g);
         crate::st_stuff::st_stuff_static_init(&mut g.overlay());
         crate::wi_stuff::wi_stuff_static_init(&mut g.overlay());
         crate::m_menu::m_menu_static_init(g);

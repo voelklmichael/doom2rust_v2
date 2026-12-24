@@ -7,6 +7,7 @@ use crate::i_sound::{
 use crate::i_system::{at_exit, i_error};
 use crate::prelude::*;
 use crate::sim::Sim;
+use crate::sounds::{MUSIC, SFX};
 use crate::types::SectorRef;
 use crate::types::*;
 
@@ -25,10 +26,7 @@ pub fn s_init(g: &mut GameState, sfx_volume_0: i32, music_volume_0: i32) {
         SND_CHANNELS
     ];
     g.s_sound.mus_paused = false;
-    for sfx in g.sounds.s_sfx.iter_mut().take(NUMSFX).skip(1) {
-        sfx.usefulness = None;
-        sfx.lumpnum = None;
-    }
+    g.sounds.sfx_lumps = [None; NUMSFX];
     at_exit(g, s_shutdown, true);
 }
 pub fn s_shutdown(_g: &mut GameState) {
@@ -36,12 +34,9 @@ pub fn s_shutdown(_g: &mut GameState) {
 }
 fn stop_channel(g: &mut Sim, cnum: usize) {
     let c = g.s_sound.channels[cnum];
-    if let Some(sfx) = c.sfxinfo {
+    if c.sfxinfo.is_some() {
         if sound_is_playing(g, c.handle) {
             i_stop_sound(g, c.handle);
-        }
-        if let Some(users) = &mut g.sounds.s_sfx[sfx].usefulness {
-            *users -= 1;
         }
         g.s_sound.channels[cnum].sfxinfo = None;
     }
@@ -95,11 +90,11 @@ fn get_channel(g: &mut Sim, origin: SoundOrigin, sfxinfo: usize) -> Option<usize
     if cnum == SND_CHANNELS {
         cnum = 0;
         while cnum < SND_CHANNELS {
-            let prio = g.sounds.s_sfx[g.s_sound.channels[cnum]
+            let prio = SFX[g.s_sound.channels[cnum]
                 .sfxinfo
                 .expect("all channels are in use")]
             .priority;
-            if prio >= g.sounds.s_sfx[sfxinfo].priority {
+            if prio >= SFX[sfxinfo].priority {
                 break;
             }
             cnum += 1;
@@ -202,7 +197,7 @@ pub fn s_start_sound(g: &mut Sim, origin: SoundOrigin, sfx_id: SfxId) {
     }
     let sfx = sfx_id;
     // A linked sound is dropped at volume 0 instead of playing silently.
-    if g.sounds.s_sfx[sfx].link.is_some() && volume < 1 {
+    if SFX[sfx].link.is_some() && volume < 1 {
         return;
     }
     let console_mo = g.world.roster.players[g.rules.consoleplayer].mo;
@@ -226,10 +221,8 @@ pub fn s_start_sound(g: &mut Sim, origin: SoundOrigin, sfx_id: SfxId) {
     let Some(cnum) = get_channel(g, origin, sfx) else {
         return;
     };
-    let users = &mut g.sounds.s_sfx[sfx].usefulness;
-    *users = Some(users.map_or(1, |n| n + 1));
-    if g.sounds.s_sfx[sfx].lumpnum.is_none() {
-        g.sounds.s_sfx[sfx].lumpnum = get_sfx_lump_num(g, sfx);
+    if g.sounds.sfx_lumps[sfx].is_none() {
+        g.sounds.sfx_lumps[sfx] = get_sfx_lump_num(g, sfx);
     }
     let h = i_start_sound(g, sfx, cnum, volume, sep);
     g.s_sound.channels[cnum].handle = h;
@@ -258,7 +251,7 @@ pub fn update_sounds(g: &mut GameState, listener_ref: MobjRef) {
             let mut volume = g.s_sound.snd_sfx_volume;
             let mut sep = NORM_SEP;
             // A linked sound is dropped at volume 0 instead of playing silently.
-            if g.sounds.s_sfx[sfx].link.is_some() && volume < 1 {
+            if SFX[sfx].link.is_some() && volume < 1 {
                 stop_channel(&mut g.sim(), cnum);
                 continue;
             }
@@ -312,14 +305,10 @@ pub fn change_music<T: AsSim>(game: &mut T, mut musicnum: usize, looping: bool) 
         return;
     }
     stop_music(g);
-    if g.sounds.s_music[music].lumpnum == 0 {
-        let namebuf_s: String = ::alloc::format!("d_{}", g.sounds.s_music[music].name);
-        g.sounds.s_music[music].lumpnum = g.w_wad.get_num_for_name(&namebuf_s);
-    }
-    let lumpnum = g.sounds.s_music[music].lumpnum;
+    let name = ::alloc::format!("d_{}", MUSIC[music]);
+    let lumpnum = g.w_wad.get_num_for_name(&name);
     let data = g.w_wad.lump_vec(lumpnum);
-    let handle = register_song(g, &data);
-    g.sounds.s_music[music].handle = handle;
+    register_song(g, &data);
     play_song(g, looping);
     g.s_sound.mus_playing = Some(music);
 }
