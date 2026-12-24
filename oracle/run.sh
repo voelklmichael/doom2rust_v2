@@ -11,7 +11,7 @@
 #          episode end), "monsters" (noclip tours killing monsters), "saveload2"; see oracle/README.md
 #
 #   episodes  whole episodes without cheats on "Hurt me plenty": every monster, every counted item (oracle/BOT.md);
-#          more than an hour of game time each
+#          40 to 52 minutes of game time each; all three take about 14 minutes with C and 7 with Rust
 #   superfull  "full" and "episodes" together: the whole check, for big changes
 #   cheat  frozen godmode runs e1m1_clear .. e3m9_clear (every item, kill and exit of all 27 levels; see
 #          oracle/BOT.md). Hours of game time: not part of "full", run them only on purpose

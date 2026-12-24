@@ -1,9 +1,12 @@
 # Oracle scenarios
 
-`oracle/run.sh <quick|full> [c|rust|update]` runs input scripts (`oracle/<name>.txt`, format in the header of
+`oracle/run.sh <quick|full|superfull|episodes> [c|rust|update]` runs input scripts (`oracle/<name>.txt`, format in the header of
 `doomgeneric/doomgeneric/doomgeneric_headless.c`) for `oracle/<name>.tics` tics and compares the sha256 of the
 per-frame trace (frame hash + reduced game-state hash) with `oracle/<name>.sha256` (generated from the C reference).
 `SCEN="levels cheats" oracle/run.sh full rust` runs only some scenarios of the set.
+
+`superfull` is `full` plus `episodes`: the three episodes played from start to end without cheats (every monster, every
+counted item, 134 minutes of game time; see [BOT.md](BOT.md)). Use it for big changes, `full` for everything else.
 
 The reduced state (`oracle_state.c` / `game/oracle.rs`) is a small stable subset: game state, map, level time, RNG
 indices, number of live mobjs, and per player the mobj position/momentum, health, armor, weapons, ammo, powers,
