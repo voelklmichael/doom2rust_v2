@@ -1402,6 +1402,17 @@ static int nearest_reachable_kill(int *cost)
 }
 // the first stop of the route that can be reached; what is close by (P_NEARI items, P_NEARK monsters) comes first
 static int (*trail)[2]; static int ntrail;      // where the player has been in this level
+// can the stop r still be a goal at all, wherever it is? (no path search needed to say no)
+static int stop_open(int r)
+{
+    int a = route[r].a, b = route[r].b;
+    if (route[r].kind == 'i') { for (int i = 0; i < nitems; i++) if (!items[i].done && !items[i].extra && !tried[i] && abs(items[i].x - a) < 8 && abs(items[i].y - b) < 8) return 1; return 0; }
+    if (route[r].kind == 'l' && timed_for(a) >= 0) return !timed[timed_for(a)].done;
+    if (route[r].kind == 'l') return a < numlines && a < 8192 && !line_tried[a] && lines[a].special;
+    if (route[r].kind == 'k') return a < nsteps && !steps[a].done;
+    if (route[r].kind == 'm') { for (int i = 0; i < nmons; i++) if (mon_alive(mons[i].mo) && mons[i].mo->spawnpoint.x == a && mons[i].mo->spawnpoint.y == b) return 1; return 0; }
+    return 1;
+}
 static int route_pick(int start)
 {
     static long rskip[400]; static int cur = -1, near; static long since;
@@ -1413,6 +1424,8 @@ static int route_pick(int start)
     int kind = 0, idx = 0, cell = -1, drop = 0, best = nroute; double fx = 0, fy = 0;
     for (int lt = 0; lt < 2 && cell < 0; lt++)
     for (int dr = 0; dr < 2 && best > 0; dr++) {        // the earlier stop counts, even when it takes a drop
+        int open = 0; for (int r = 0; r < best && !open; r++) open = cur_tic >= rskip[r] && late[r] == lt && stop_open(r);
+        if (!open) continue;
         pass_mode = 1; allow_drop = dr; dijkstra(start);
         for (int r = 0; r < best; r++) {
             if (cur_tic < rskip[r] || late[r] != lt) continue;
