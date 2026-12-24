@@ -1,4 +1,5 @@
 //! Line-of-sight checks (C: p_sight.c).
+use crate::p_maputl::intercept_vector;
 use crate::p_setup::Level;
 use crate::sim::Sim;
 use crate::types::LineFlags;
@@ -52,16 +53,6 @@ fn divline_side(x: Fixed, y: Fixed, node: Divline) -> i32 {
     } else {
         1
     }
-}
-
-/// Fraction along `v2` at which `v1` crosses it (0 if parallel).
-fn intercept_vector(v2: Divline, v1: Divline) -> Fixed {
-    let den = (Fixed(v1.dy >> 8) * v2.dx) - (Fixed(v1.dx >> 8) * v2.dy);
-    if den == Fixed(0) {
-        return Fixed(0);
-    }
-    let num = (Fixed((v1.x - v2.x) >> 8) * v1.dy) + (Fixed((v2.y - v1.y) >> 8) * v1.dx);
-    num / den
 }
 
 impl SightTrace {

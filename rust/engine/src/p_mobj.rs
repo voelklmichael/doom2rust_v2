@@ -5,7 +5,7 @@ use crate::game::GameState;
 use crate::hu_stuff::hu_start;
 use crate::m_random::{p_random, random_difference};
 use crate::p_map::{aim_line_attack, check_position, slide_move, try_move};
-use crate::p_maputl::{aprox_distance, set_thing_position, unset_thing_position};
+use crate::p_maputl::aprox_distance;
 use crate::p_pspr::setup_psprites;
 use crate::p_tick::{add_thinker, new_mobj};
 use crate::prelude::*;
@@ -397,7 +397,7 @@ fn spawn_at(g: &mut Sim, x: Fixed, y: Fixed, height: SpawnHeight, kind: MobjKind
             ..Mobj::default()
         },
     );
-    set_thing_position(g, mo);
+    g.world.link_mobj(mo);
     let sector = g.world.level.sector_at(g.world[mo].subsector);
     let (floorz, ceilingz) = (sector.floorheight, sector.ceilingheight);
     let thing = &mut g.world[mo];
@@ -425,7 +425,7 @@ pub fn remove_mobj(g: &mut Sim, mo: MobjRef) {
         };
         g.world.respawn.add(item);
     }
-    unset_thing_position(&mut g.world.thinkers, &mut g.world.level, mo);
+    g.world.unlink_mobj(mo);
     g.cues.stop(SoundOrigin::Mobj(mo));
     g.world[mo].removed = true;
 }
