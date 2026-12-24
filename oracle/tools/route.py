@@ -40,6 +40,16 @@ stop = {}; [stop.setdefault(k, line.get(e[2]) if e[1] == 'l' else keyat(e)) for 
 need = {}; first = {}
 for t, dr, q in R:
     for i in q: first.setdefault(i, (t, dr))
+walked = [(int(w[0]), int(w[2]), int(w[3])) for w in map(str.split, open(out + '.ev')) if w[1] == 'pos' and S < int(w[0]) < X]; got = {}; hidden = []
+gain = [int(w[0]) for w in map(str.split, open(out + '.ev')) if w[1] in ('item', 'card') and S + 5 < int(w[0]) < X]      # when the run took something
+for i in P:                         # what the run had at some moment cannot need anything that came later
+    if P[i][0] == 'i' or P[i][0] == 'u' and name(i) in KEYS:
+        t = min((t for t, x, y in walked if ((x - P[i][2]) ** 2 + (y - P[i][3]) ** 2) ** .5 < 300 and any(t - 40 <= g <= t + 40 for g in gain)), default=None); got[i] = t
+        if t and (i not in first or first[i][0] > t + 40):
+            if i not in first or i not in D: hidden.append(i)
+            first[i] = (t, 1)
+for k, e in enumerate(evs):
+    if stop[k] is not None and first.get(stop[k], (10 ** 9,))[0] > e[0]: first[stop[k]] = (e[0], 1)
 for i, (t, dr) in first.items():
     b = [k for k, e in enumerate(evs) if e[0] < t]
     if b and stop[b[-1]] is not None and stop[b[-1]] != i: need[i] = stop[b[-1]]
@@ -84,13 +94,16 @@ its = [l.split() for l in open(out + '.ev') if S < int(l.split()[0]) < X]; near 
 old = sorted(st, key=near); c0 = cost(old); c, o = min(search(old, float(opt.get('SECS', 20)) / 2, random.Random(k)) for k in range(2))
 for i in sorted(set(mons) - set(o), key=lambda i: min(dd(j, i) for j in o)):      # every other monster right after the stop it stands next to, but not before what opens the way to it
     k0 = max([o.index(need[i])] if need.get(i) in o else [-1]); k = min(range(max(k0, 0), len(o)), key=lambda k: dd(o[k], i) + dd(i, o[k + 1] if k + 1 < len(o) else exi if exi is not None else o[k])); o.insert(k + 1, i)
+for i in sorted(hidden, key=lambda i: first[i][0]):       # not reachable by walking alone: next to the closest stop, after what the run needed for it
+    if i in o: continue
+    k0 = o.index(need[i]) if need.get(i) in o else 0; k = min(range(k0, len(o)), key=lambda k: abs(P[o[k]][2] - P[i][2]) + abs(P[o[k]][3] - P[i][3])); o.insert(k + 1, i)
 walk = 0; pp = None
 for w in its:
     if w[1] == 'pos':
         if pp: walk += ((int(w[2]) - pp[0]) ** 2 + (int(w[3]) - pp[1]) ** 2) ** .5
         pp = int(w[2]), int(w[3])
 print(f'E{m[0]}M{m[1]} run {(X - S) // 2100}:{(X - S) // 35 % 60:02d}, walked {walk:.0f}; order of the run {c0}, best order {c}; {len(o)} stops with {len(mons)} monsters, exit {exi is not None and name(exi)}')
-miss = [i for i in P if (P[i][0] == 'i' or name(i) in KEYS) and i not in st]; print('  never reachable by walking:', ' '.join(f'{name(i)}@{P[i][2]},{P[i][3]}' for i in miss) or '-', '| monsters:', ' '.join(f'{P[i][2]},{P[i][3]}' for i in P if P[i][0] == 'm' and i not in first) or '-')
+miss = [i for i in P if (P[i][0] == 'i' or name(i) in KEYS) and i not in st]; print('  never reachable by walking:', ' '.join(f'{name(i)}@{P[i][2]},{P[i][3]}' for i in miss) or '-', '| placed by hand rule:', ' '.join(f'{name(i)}@{P[i][2]},{P[i][3]}' for i in hidden if i in o) or '-', '| monsters:', ' '.join(f'{P[i][2]},{P[i][3]}' for i in P if P[i][0] == 'm' and i not in first) or '-')
 print('  needs:', ' '.join(f'{name(a)}@{P[a][2]},{P[a][3]}<-' + '/'.join(sorted({name(i) + (f'@{P[i][2]},{P[i][3]}' if P[i][0] != 'l' else '') for i in need if need[i] == a and i in st + [exi]})[:9]) for a in sorted(set(need.values()), key=lambda a: first.get(a, (0,))[0]) if any(need[i] == a for i in st + [exi] if i in need)))
 tok = [('Rl%d' % P[i][5]) if P[i][0] == 'l' else ('Rm%d,%d' if P[i][0] == 'm' else 'Ri%d,%d') % P[i][2:4] for i in o]; print('  route:', ' '.join(f'{a}({name(i)})' for a, i in zip(tok, o)))
 json.dump({'tokens': tok, 'xy': [P[i][2:4] for i in o], 'names': [name(i) for i in o], 'exit': P[exi][2:4] if exi is not None else None, 'cost': cost(o), 'was': c0, 'walked': walk, 'D': [[min(dd(a, b), 10 ** 6) for b in o] for a in o], 'dexit': [min(dd(a, exi), 10 ** 6) if exi is not None else 0 for a in o]}, open(out + '.json', 'w'))

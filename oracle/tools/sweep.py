@@ -18,7 +18,8 @@ def one(m, n):
     if good and good[0][0] < was or good and 'src' in b:
         q = r[good[0][1]]; shutil.copy(q['file'], f'{D}/{m}/new.txt'); os.replace(f'{D}/{m}/new.txt', f'{D}/{m}/best.txt'); f = b.get('first', was); json.dump(dict(q, first=f, file=''), open(f'{D}/{m}/best.json', 'w')); t = good[0][0]; txt = f"{was // 2100}:{was // 35 % 60:02d} -> {t // 2100}:{t // 35 % 60:02d} health {q['end']['health']}/{q['end']['armor']} owed {q['owed']}"
     elif r: q = r[0]; txt += f" (finished {len(r)}, best {q['next'] - q['start']} owed {q['owed']} health {q['end']['health']}/{q['end']['armor']} against {was})"
-    shutil.rmtree(out, ignore_errors=True); print(time.strftime('%d %H:%M:%S'), f'E{m[0]}M{m[1]} pass {n}', txt, flush=True)
+    if not txt.startswith('no') : shutil.rmtree(out, ignore_errors=True)       # a search that brought nothing is kept to see why
+    print(time.strftime('%d %H:%M:%S'), f'E{m[0]}M{m[1]} pass {n}', txt, flush=True)
 ms = [m for m in sorted(os.listdir(D)) if os.path.exists(f'{D}/{m}/best.json') and ('ONLY' not in opt or m in opt['ONLY'].split(','))]; todo = [(n, m) for n in range(1, int(opt.get('PASSES', 3)) + 1) for m in sorted(ms, key=lambda m: load(m)['start'] - load(m)['next'])]; busy = set()
 def worker():
     while time.time() - T0 < float(opt.get('HOURS', 8)) * 3600:

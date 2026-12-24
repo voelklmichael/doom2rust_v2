@@ -84,7 +84,9 @@ static int *secg;                       // sector index at lattice points (spaci
 static int sgw;
 static int *dist; static int *par;
 static int map_id = -1;
-static int dfront[512][4], dfn[512];
+static int dfront[512][4], dfkey[512][4], dfn[512];       // sectors a door is opened from and the key needed on that side (-1 none)
+static int have_key(int k);
+static int side_open(int door, int from) { for (int q = 0; q < dfn[door]; q++) if (dfront[door][q] == from && (dfkey[door][q] < 0 || have_key(dfkey[door][q]))) return 1; return 0; }
 static int *csecs; static short *samp; static unsigned char *ledge;
 static int *door_key;                   // per sector: -1 none, else key colour 0..2, 9 = keyless
 static short *cmin, *cfl; static int cur_lift_sec = -1, cur_lift_floor;
@@ -202,8 +204,8 @@ static void level_init(void)
         }
         if ((manual_door(l->special) || (fast_mode() && own_door(l))) && l->backsector) {
             int k = key_of(l->special);
-            door_key[l->backsector - sectors] = k < 0 ? 9 : k;
-            { int ds = l->backsector - sectors, fs = l->frontsector - sectors; if (ds < 512 && dfn[ds] < 4) dfront[ds][dfn[ds]++] = fs; }
+            { int *dk = &door_key[l->backsector - sectors]; *dk = k < 0 || *dk == 9 ? 9 : k; }      // a side without a key counts for the door, side_open() knows the sides
+            { int ds = l->backsector - sectors, fs = l->frontsector - sectors; if (ds < 512 && dfn[ds] < 4) { dfkey[ds][dfn[ds]] = k; dfront[ds][dfn[ds]++] = fs; } }
         }
         if (l->special && l->tag) {
             for (int s = 0; s < numsectors; s++) if (sectors[s].tag == l->tag) {
@@ -464,11 +466,9 @@ static void danger_map(void)
 }
 static unsigned char lift_dead[2048];     // raised lift without a trigger we can reach: a wall
 static int allow_drop, pass_mode;
-static void dijkstra(int start)
+static void dijkstra_run(int start)
 {
     const int fast = fast_mode(), nc_run = nocheat();
-    static int lg = -1, ls, lp, ld; if (fast && lg == grid_gen && ls == start && lp == pass_mode && ld == allow_drop) return;   // same search as last time
-    lg = grid_gen; ls = start; lp = pass_mode; ld = allow_drop;
     { mobj_t *pm = players[consoleplayer].mo; sector_t *ps = pm->subsector->sector; int si = (int)(ps - sectors);
       cur_lift_sec = (lift_s[si] && FI(ps->floorheight) - FI(lift_low[si]) > 8 && FI(pm->z) >= FI(ps->floorheight) - 8) ? si : -1; cur_lift_floor = FI(ps->floorheight); }
     size_t n = (size_t)gw * gh;
@@ -510,7 +510,7 @@ static void dijkstra(int start)
             if (cfl[nc] - cfl[c] > 24 && !(onlift || ((doorc[nc] | doorc[c]) & 1)) && !(fast && flr[c] - cfl[c] > 24)) continue;    // standing across a narrow gap is fine
             { int sn = csecs[nc], sc = csecs[c];
               if (sn != sc && sn < 512 && door_key[sn] >= 0 && FI(sectors[sn].ceilingheight - sectors[sn].floorheight) < 56) {
-                  int okf = 0; for (int q = 0; q < dfn[sn]; q++) if (dfront[sn][q] == sc) okf = 1;
+                  int okf = side_open(sn, sc);
                   if (!okf) continue;
               } }
             if (fast && (doorc[nc] & 1)) {   // thin manual door: the 8 unit grid can step over it, check all samples
@@ -519,7 +519,7 @@ static void dijkstra(int start)
                     int sn = samp[nc * 5 + q], sc = csecs[c]; if (sn == sc || sn >= 512 || door_key[sn] < 0 || FI(sectors[sn].ceilingheight - sectors[sn].floorheight) >= 56) continue;
                     { double ox = FI(sectors[sn].soundorg.x), oy = FI(sectors[sn].soundorg.y);      // walking away from the door (we came through it) is fine
                       if (hypot(gx0 + nx * CS - ox, gy0 + ny * CS - oy) >= hypot(gx0 + cx * CS - ox, gy0 + cy * CS - oy)) continue; }
-                    int okf = 0, touch = 0; for (int w = 0; w < dfn[sn]; w++) if (dfront[sn][w] == sc) okf = 1;
+                    int okf = side_open(sn, sc), touch = 0;
                     for (int w = 0; w < sectors[sn].linecount && !okf; w++) { line_t *dl = sectors[sn].lines[w]; if (dl->backsector && (dl->frontsector == &sectors[sc] || dl->backsector == &sectors[sc])) touch = 1; }
                     if (touch && !okf) bad = 1;
                 }
@@ -549,6 +549,22 @@ static void dijkstra(int start)
     }
 }
 
+// the last searches are kept: a decision asks for the same ones (with and without drops) several times
+static void dijkstra(int start)
+{
+    static struct { int gen, start, pass, drop, ls, lf; size_t n; int *d, *p, *t; long used; } q[4]; static long clock; if (!fast_mode()) { dijkstra_run(start); return; }
+    size_t n = (size_t)gw * gh; mobj_t *pm = players[consoleplayer].mo; sector_t *ps = pm->subsector->sector; int si = (int)(ps - sectors), old = 0;
+    int ls = (lift_s[si] && FI(ps->floorheight) - FI(lift_low[si]) > 8 && FI(pm->z) >= FI(ps->floorheight) - 8) ? si : -1, lf = FI(ps->floorheight);
+    for (int i = 0; i < 4; i++) {
+        if (q[i].used && q[i].gen == grid_gen && q[i].start == start && q[i].pass == pass_mode && q[i].drop == allow_drop && q[i].n == n && q[i].ls == ls && q[i].lf == lf) {
+            q[i].used = ++clock; cur_lift_sec = ls; cur_lift_floor = lf; memcpy(dist, q[i].d, n * sizeof *dist); memcpy(par, q[i].p, n * sizeof *par); memcpy(tvia, q[i].t, n * sizeof *tvia); return;
+        }
+        if (q[i].used < q[old].used) old = i;
+    }
+    dijkstra_run(start); if (q[old].n != n) { free(q[old].d); free(q[old].p); free(q[old].t); q[old].d = malloc(n * sizeof *dist); q[old].p = malloc(n * sizeof *par); q[old].t = malloc(n * sizeof *tvia); }
+    q[old].gen = grid_gen; q[old].start = start; q[old].pass = pass_mode; q[old].drop = allow_drop; q[old].n = n; q[old].ls = ls; q[old].lf = lf; q[old].used = ++clock;
+    memcpy(q[old].d, dist, n * sizeof *dist); memcpy(q[old].p, par, n * sizeof *par); memcpy(q[old].t, tvia, n * sizeof *tvia);
+}
 // ---------------------------------------------------------------- goals
 typedef struct { int x, y, type; int done; int z; mobj_t *mo; int spr, extra; } item_t;     // extra: dropped by a monster, useful but not counted
 static item_t items[600]; static int nitems;
@@ -1377,7 +1393,8 @@ static int route_pick(int start)
     }
     if (cell < 0) { allow_drop = 0; return 0; }
     allow_drop = drop; dijkstra(start);      // 5 s without getting closer to the stop: the next ones first
-    if (best != cur || dist[cell] < near - 48) { cur = best; near = dist[cell]; since = cur_tic; }
+    static long last; if (aim_mo && cur_tic - last < 200) since += cur_tic - last;      // time spent fighting does not count
+    last = cur_tic; if (best != cur || dist[cell] < near - 48) { cur = best; near = dist[cell]; since = cur_tic; }
     else if (cur_tic - since > 175) { rskip[best] = cur_tic + 1400; cur = -1; if (botlog) fprintf(botlog, "# %ld route stop %d skipped\n", cur_tic, best); return route_pick(start); }
     pass_mode = 1; allow_drop = 0; dijkstra(start); int kc;
     if (pick_goal(0) && pick_cost < tp(36, "P_NEARI", 250)) return 1;

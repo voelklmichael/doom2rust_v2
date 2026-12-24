@@ -7,7 +7,7 @@ import bisect, glob, json, os, random, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 m, rec, S, X, out = sys.argv[1], os.path.abspath(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), os.path.abspath(sys.argv[5]); opt = dict(a.split('=', 1) for a in sys.argv[6:])
 W, N, BEAM, SL = (int(opt.get(k, v)) for k, v in (('W', 8), ('N', 32), ('BEAM', 4), ('SLICE', 10))); KW = float(opt.get('KW', 2.5)); BOT = os.path.abspath(opt['BOT']); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); os.makedirs(out, exist_ok=True); R = random.Random(int(opt.get('SEED', 1)))
-SP = {'P_HOLD': [0, 100, 150, 200, 250, 300, 350, 400, 500, 700, 900], 'P_RLOOK': [140, 180, 220, 260, 320], 'P_DIV': [4, 5, 6, 7], 'P_LEDGE': [5, 7, 9, 12], 'P_PLAN': [20, 35, 50, 70, 105, 140], 'P_SGDIST': [300, 500, 700, 900], 'P_DODGE': [10, 18, 26, 40], 'P_KEEP': [40, 60, 100, 160, 260],
+SP = {'P_HOLD': [0, 100, 150, 200, 250, 300, 350, 400, 500, 700, 900], 'P_RLOOK': [140, 180, 220, 260, 320], 'P_DIV': [4, 5, 6, 7], 'P_LEDGE': [5, 7, 9, 12], 'P_PLAN': [35, 50, 70, 105, 140], 'P_SGDIST': [300, 500, 700, 900], 'P_DODGE': [10, 18, 26, 40], 'P_KEEP': [40, 60, 100, 160, 260],
       'P_NEARK': [0, 300, 700, 1000, 1500, 2500], 'P_NEARI': [50, 100, 250, 500], 'P_ROCKET': [180, 250, 400, 99999, 99999, 99999, 99999], 'P_LOWHP': [25, 35, 45, 60], 'P_EVADEHP': [20, 60, 400, 1000, 1000]}
 PLAN = next((f for f in (f'{ROOT}/oracle/plans/{n}e{m[0]}m{m[1]}.txt' for n in ('route_', 'nc_', '')) if os.path.exists(f)), None)
 NET = json.load(open(opt['ROUTE'])) if 'ROUTE' in opt else None; V = float(opt.get('V', 400))      # ROUTE=<json of route.py>: what counts is how much of the route is left
@@ -87,8 +87,8 @@ while beam:
     if len(hist) > 6 and len(set(hist[-7:])) == 1: print('no progress any more'); break
 print('everything done:', [((r[2] - S2) // 35, r[6]['health'], r[6]['armor']) for r in done]); fin = []
 def end(j):
-    r, x, f = j; q = play(r[1], r[2], r[2] + 5000, f, x); return q, f
-for q, f in ThreadPoolExecutor(W).map(end, [(r, {'P_TAIL': tl, 'P_RLOOK': v, 'P_HOLD': 300}, f'{out}/e{i}_{tl}_{v}') for i, r in enumerate(done) for tl in (0, 600, 1500) for v in (180, 260)]):
+    r, x, f = j; q = play(r[1], r[2], r[2] + 8000, f, x); return q, f
+for q, f in ThreadPoolExecutor(W).map(end, [(r, {'P_TAIL': tl, 'P_RLOOK': v, 'P_HOLD': 300}, f'{out}/e{i}_{tl}_{v}') for i, r in enumerate(done[:6]) for tl in (1500, 6000) for v in (180, 260)]):
     if q.get('result') == 'exit' and int(q['next']): fin.append((q['owed'], int(q['next']), f, q['health'], q['armor'], q['rw'], q))
 fin.sort(key=lambda q: q[:3]); json.dump([{'next': q[1], 'start': S2, 'owed': q[0], 'file': q[2] + '.txt', 'end': {k: v for k, v in q[6].items() if k != 'out'}} for q in fin], open(out + '/result.json', 'w'))
 for q in fin[:6]: print('finished', q[1] - S2, 'tics', f'{(q[1] - S2) // 35 // 60}:{(q[1] - S2) // 35 % 60:02d}', 'owed', q[0], 'health', q[3], q[4], 'weapon', q[5], q[2])
