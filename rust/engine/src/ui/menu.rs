@@ -18,7 +18,7 @@ use crate::play::requests::GameAction;
 use crate::play::rules::GameRules;
 use crate::prelude::*;
 use crate::render::view::ViewSize;
-use crate::sound::channels::Cues;
+use crate::sound::channels::{Cues, play_cues};
 use crate::ui::canvas::Canvas;
 use crate::ui::menu_items::{
     Action, DEFAULT_SKILL_ITEM, ItemKind, LINE_HEIGHT, Menu, MenuId, Setting,
@@ -1031,7 +1031,15 @@ fn carry_out(g: &mut GameState, request: Request) {
         }
         Request::Save { slot, description } => g.flow.save_game(slot, &description),
         Request::EndGame => start_title(g),
-        Request::Quit => quit(g),
+        Request::Quit => {
+            // The quit sound has to get to the host, and be heard before the program ends: vanilla
+            // waits for 105 frames of a 70 Hz screen. A host with a virtual clock does not wait.
+            if !g.rules.netgame {
+                play_cues(g);
+                g.host.sleep_ms(105 * 1000 / 70);
+            }
+            quit(g)
+        }
         Request::ScreenShot => g.requests.action = Some(GameAction::Screenshot),
         Request::ResizeView => g.renderer.new_size = Some(menu.view_size()),
         Request::ChangeDetail => {

@@ -227,9 +227,22 @@ impl Game {
         }
     }
 
-    /// `frames` interleaved stereo samples for the audio output.
-    pub fn render_audio(&mut self, frames: usize) -> Vec<i16> {
-        self.audio.borrow_mut().render_vec(frames)
+    /// The sound of this game, for the audio output.
+    pub fn sound(&self) -> Sound {
+        Sound(self.audio.clone())
+    }
+}
+
+/// Apart from [`Game`], which cannot be used after the player has quit (the throw leaves it borrowed)
+/// while the quit sound has yet to be played.
+#[wasm_bindgen]
+pub struct Sound(Rc<RefCell<Audio>>);
+
+#[wasm_bindgen]
+impl Sound {
+    /// `frames` interleaved stereo samples.
+    pub fn render(&mut self, frames: usize) -> Vec<i16> {
+        self.0.borrow_mut().render_vec(frames)
     }
 }
 
