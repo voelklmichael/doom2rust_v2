@@ -1,6 +1,5 @@
 //! What the UI layers (status bar, HUD, automap, intermission, finale, wipe) work on: no
 //! renderer, demo, input or game flow state.
-use crate::d_main::StartState;
 use crate::doomstat::DoomstatState;
 use crate::game::GameState;
 use crate::i_video::VideoState;
@@ -9,7 +8,6 @@ use crate::prelude::Box;
 use crate::r_data::Assets;
 use crate::s_sound::Cues;
 use crate::sim::{AsSim, Sim};
-use crate::v_video::{AsCanvas, Canvas};
 use crate::w_wad::Wad;
 
 pub struct Overlay<'a> {
@@ -24,7 +22,6 @@ pub struct Overlay<'a> {
     pub host: &'a mut Box<dyn crate::host::Host>,
     pub m_random: &'a mut RandomState,
     pub assets: &'a mut Assets,
-    pub d_main: &'a mut StartState,
 }
 
 impl GameState {
@@ -41,7 +38,6 @@ impl GameState {
             host: &mut self.host,
             m_random: &mut self.m_random,
             assets: &mut self.assets,
-            d_main: &mut self.d_main,
         }
     }
 }
@@ -56,15 +52,6 @@ impl AsSim for Overlay<'_> {
             doomstat: self.doomstat,
             assets: self.assets,
             cues: self.cues,
-        }
-    }
-}
-
-impl AsCanvas for Overlay<'_> {
-    fn canvas(&mut self) -> Canvas<'_> {
-        Canvas {
-            pixels: &mut self.i_video.video,
-            wad: self.w_wad,
         }
     }
 }

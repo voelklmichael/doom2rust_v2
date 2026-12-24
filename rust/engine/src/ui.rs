@@ -1,7 +1,7 @@
 //! State of everything drawn over or instead of the 3D view: menu, HUD, status bar, automap,
 //! intermission, finale and screen wipe.
 use crate::am_map::Automap;
-use crate::f_finale::FinaleState;
+use crate::f_finale::Finale;
 use crate::f_wipe::WipeState;
 use crate::hu_lib::Font;
 use crate::hu_stuff::{Hud, start_hud};
@@ -18,9 +18,9 @@ pub struct Ui {
     pub status_bar: StatusBar,
     pub cheats: Cheats,
     pub automap: Automap,
-    /// The current one, or the last one.
+    /// The current intermission and finale, or the last ones.
     pub intermission: Option<Intermission>,
-    pub finale: FinaleState,
+    pub finale: Option<Finale>,
     pub wipe: WipeState,
 }
 impl Ui {
@@ -33,7 +33,7 @@ impl Ui {
             cheats: Cheats::new(),
             automap: Automap::new(),
             intermission: None,
-            finale: FinaleState::new(),
+            finale: None,
             wipe: WipeState::new(),
         }
     }
