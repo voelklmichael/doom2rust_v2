@@ -14,13 +14,17 @@ def bot(m, r, frm, end, base, x):
     r = dict(k.split('=') for k in q[1].split()) if q else {}; r['owed'] = len(re.findall('owed=1', o)); return r
 def starts(f): return [(w[2], int(w[0]), dict(q.split('=') for q in w[3:])) for w in map(str.split, open(f)) if w[1] == 'start']
 def keys(f, a, b): return [(int(w[0]) - a, w[1], w[2]) for w in map(str.split, open(f)) if w and w[0][0] != '#' and a <= int(w[0]) < b]
+def held(f, t):         # keys that are down when the level starts: its recording was played with them, so the joined one has to hold them too
+    h = set()
+    for x, a, k in sorted(keys(f, 0, t), key=lambda q: q[0]): (h.add if a == 'down' else h.discard)(k)
+    return h
 bot(ep + '1', rec, 10 ** 9, keys(rec, 0, 10 ** 9)[-1][0] + 60, tmp + '/rec', {}); st = starts(tmp + '/rec.ev')
 if 'SWEEP' in opt:      # start tic and wanted state of every level from its own recording
     for i, (m, _, _) in enumerate(st[:-1]):
         j = json.load(open(f'{d}/{m}/best.json')); bot(m, f'{d}/{m}/best.txt', 10 ** 9, j['start'] + 5, f'{tmp}/s{m}', {}); q = [z for z in starts(f'{tmp}/s{m}.ev') if z[0] == m and z[1] == j['start']]
         if not q: sys.exit(f'E{ep}M{m[1]}: its recording has no start at {j["start"]}')
         st[i] = q[0]
-res = keys(rec, 0, st[0][1]); at = st[0][1]; lost = 0
+res = keys(rec, 0, st[0][1]); at = st[0][1]; lost = 0; carry = held(rec, at)
 for (m, s0, _), (nm, n0, want) in zip(st, st[1:]):
     fs = [f'{d}/{m}/best.json'] if 'SWEEP' in opt else sorted(glob.glob(f'{d}/{m}/[0-9]*.json'), key=lambda f: (json.load(open(f))['owed'], json.load(open(f))['next'])); b = fs[0][:-5]; j = json.load(open(b + '.json')); nx = j['next']; ev = f'{tmp}/e{m}.ev' if 'SWEEP' in opt else b + '.ev'
     if 'SWEEP' in opt: bot(m, b + '.txt', 10 ** 9, nx + 5, f'{tmp}/e{m}', {}); same = [z for z in starts(f'{tmp}/e{m}.ev') if z[0] == nm and z[2]['sig'] == want['sig']]
@@ -40,10 +44,10 @@ for (m, s0, _), (nm, n0, want) in zip(st, st[1:]):
             if best: break
         if not best and 'SWEEP' in opt: sys.exit(f'E{ep}M{m[1]}: no end fits ({len(seen)} different ones)')
         if not best: print(f'E{ep}M{m[1]}: no end fits ({len(seen)} different ones), the old level stays'); best = (n0, f'{d}/{m}/0.txt')
-    ks = keys(best[1], s0, best[0]); down = set()
+    ks = keys(best[1], s0, best[0]); h = held(best[1], s0); down = set(h); res += [(at, 'up', k) for k in sorted(carry - h)] + [(at, 'down', k) for k in sorted(h - carry)]
     for _, a, k in ks: (down.add if a == 'down' else down.discard)(k)
-    res += [(t + at, a, k) for t, a, k in ks] + [(best[0] - s0 + at, 'up', k) for k in sorted(down)]; at += best[0] - s0; lost += best[0] - nx
+    res += [(t + at, a, k) for t, a, k in ks] ; carry = down; at += best[0] - s0; lost += best[0] - nx
     print(f'E{ep}M{m[1]}: {n0 - s0} -> {best[0] - s0} tics (fitting the end {best[0] - nx:+d})', flush=True)
-res += [(t + at, a, k) for t, a, k in keys(rec, st[-1][1], 10 ** 9)]; open(out, 'w').writelines(f'{t} {a} {k}\n' for t, a, k in res); print('whole recording', keys(rec, 0, 10 ** 9)[-1][0], '->', res[-1][0], 'fitting cost', lost)
+h = held(rec, st[-1][1]); res += [(at, 'up', k) for k in sorted(carry - h)] + [(at, 'down', k) for k in sorted(h - carry)] + [(t + at, a, k) for t, a, k in keys(rec, st[-1][1], 10 ** 9)]; open(out, 'w').writelines(f'{t} {a} {k}\n' for t, a, k in res); print('whole recording', keys(rec, 0, 10 ** 9)[-1][0], '->', res[-1][0], 'fitting cost', lost)
 for f in glob.glob(tmp + '/*'): os.remove(f)
 os.rmdir(tmp)
