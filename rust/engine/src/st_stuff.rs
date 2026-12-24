@@ -44,8 +44,8 @@ fn toggle_god_mode(g: &mut GameState) {
     let god = player.cheats.intersects(CheatFlags::GODMODE);
     let mo = player.mo;
     if god {
-        if !mo.ptr(&g.world.thinkers).is_null() {
-            g.world.thinkers[mo].health = 100;
+        if let Some(mo) = g.world.thinkers.get_mut(mo) {
+            mo.health = 100;
         }
         let player = status_player(g);
         player.health = DEH_GOD_MODE_HEALTH;
@@ -261,19 +261,14 @@ pub fn update_face_widget(g: &mut Overlay) {
                 calc_pain_offset(&mut g.world.roster, &mut g.ui.status_bar) + ST_EVILGRINOFFSET;
         }
     }
-    if g.ui.status_bar.priority < 8
-        && g.world.roster.players[g.ui.status_bar.plyr].damagecount != 0
-        && !g.world.roster.players[g.ui.status_bar.plyr]
-            .attacker
-            .ptr(&g.world.thinkers)
-            .is_null()
-        && g.world.roster.players[g.ui.status_bar.plyr]
-            .attacker
-            .ptr(&g.world.thinkers)
-            != g.world.roster.players[g.ui.status_bar.plyr]
-                .mo
-                .ptr(&g.world.thinkers)
-    {
+    let player = &g.world.roster.players[g.ui.status_bar.plyr];
+    let attacker = g
+        .world
+        .thinkers
+        .current(player.attacker)
+        .filter(|&attacker| Some(attacker) != player.mo);
+    let attacker = attacker.filter(|_| g.ui.status_bar.priority < 8 && player.damagecount != 0);
+    if let Some(attacker) = attacker {
         g.ui.status_bar.priority = 7;
         if g.world.roster.players[g.ui.status_bar.plyr].health - g.ui.status_bar.st_oldhealth
             > ST_MUCHPAIN
@@ -284,19 +279,20 @@ pub fn update_face_widget(g: &mut Overlay) {
         } else {
             let diffang: Angle;
             let badguyangle: Angle = point_to_angle2(
-                g.world.thinkers[g.world.roster.players[g.ui.status_bar.plyr].mo].x,
-                g.world.thinkers[g.world.roster.players[g.ui.status_bar.plyr].mo].y,
-                g.world.thinkers[g.world.roster.players[g.ui.status_bar.plyr].attacker].x,
-                g.world.thinkers[g.world.roster.players[g.ui.status_bar.plyr].attacker].y,
+                g.world.thinkers[g.world.roster.players[g.ui.status_bar.plyr].mobj()].x,
+                g.world.thinkers[g.world.roster.players[g.ui.status_bar.plyr].mobj()].y,
+                g.world.thinkers[attacker].x,
+                g.world.thinkers[attacker].y,
             );
-            if badguyangle > g.world.thinkers[g.world.roster.players[g.ui.status_bar.plyr].mo].angle
+            if badguyangle
+                > g.world.thinkers[g.world.roster.players[g.ui.status_bar.plyr].mobj()].angle
             {
                 diffang = badguyangle.wrapping_sub(
-                    g.world.thinkers[g.world.roster.players[g.ui.status_bar.plyr].mo].angle,
+                    g.world.thinkers[g.world.roster.players[g.ui.status_bar.plyr].mobj()].angle,
                 );
                 i = (diffang > ANG180) as i32;
             } else {
-                diffang = g.world.thinkers[g.world.roster.players[g.ui.status_bar.plyr].mo]
+                diffang = g.world.thinkers[g.world.roster.players[g.ui.status_bar.plyr].mobj()]
                     .angle
                     .wrapping_sub(badguyangle);
                 i = (diffang <= ANG180) as i32;

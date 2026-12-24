@@ -99,14 +99,6 @@ pub struct Cheatseq {
     pub parameter_buf: [u8; 5],
 }
 
-#[derive(Copy, Clone, Default, Serialize, Deserialize)]
-pub struct ThinkerHeader {
-    /// `degenmobj_t`/`mobj_t` prefix layout stay identical.
-    /// Set by `remove_mobj`: the mobj is freed when `run_thinkers` reaches it (C: function == -1).
-    pub removed: bool,
-    /// Index of this mobj in the arena `g.world.thinkers.mobjs` (see `MobjRef`).
-    pub id: u32,
-}
 pub use crate::g_game::PlayerRef;
 pub use crate::info::{InfoRef, StateRef};
 pub use crate::p_setup::{LineRef, SectorRef, SegRef, SideRef, SubsectorRef, VertexRef};
@@ -625,22 +617,23 @@ pub struct MobjInfo {
 }
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct Mobj {
+    /// Set by `remove_mobj`; `run_thinkers` takes it out of the thinker list.
     #[serde(skip)]
-    pub thinker: ThinkerHeader,
+    pub removed: bool,
     pub x: Fixed,
     pub y: Fixed,
     pub z: Fixed,
     #[serde(skip)]
-    pub snext: MobjRef,
+    pub snext: Option<MobjRef>,
     #[serde(skip)]
-    pub sprev: MobjRef,
+    pub sprev: Option<MobjRef>,
     pub angle: Angle,
     pub sprite: SpriteNum,
     pub frame: i32,
     #[serde(skip)]
-    pub bnext: MobjRef,
+    pub bnext: Option<MobjRef>,
     #[serde(skip)]
-    pub bprev: MobjRef,
+    pub bprev: Option<MobjRef>,
     #[serde(skip)]
     pub subsector: SubsectorRef,
     pub floorz: Fixed,
@@ -662,7 +655,7 @@ pub struct Mobj {
     pub movedir: crate::p_enemy::Dirtype,
     pub movecount: i32,
     #[serde(skip)]
-    pub target: MobjRef,
+    pub target: Option<MobjRef>,
     pub reactiontime: i32,
     pub threshold: i32,
     /// Whose body this is.
@@ -670,12 +663,13 @@ pub struct Mobj {
     pub lastlook: usize,
     pub spawnpoint: Mapthing,
     #[serde(skip)]
-    pub tracer: MobjRef,
+    pub tracer: Option<MobjRef>,
 }
 #[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct Player {
+    /// The player's body, none until it is spawned. See `mobj`.
     #[serde(skip)]
-    pub mo: MobjRef,
+    pub mo: Option<MobjRef>,
     pub playerstate: PlayerState,
     pub cmd: Ticcmd,
     pub viewz: Fixed,
@@ -705,8 +699,9 @@ pub struct Player {
     pub message: Option<&'static str>,
     pub damagecount: i32,
     pub bonuscount: i32,
+    /// Who did the last damage. It may be of an earlier level.
     #[serde(skip)]
-    pub attacker: MobjRef,
+    pub attacker: Option<MobjRef>,
     pub extralight: i32,
     pub fixedcolormap: i32,
     pub colormap: i32,
@@ -714,6 +709,10 @@ pub struct Player {
     pub didsecret: bool,
 }
 impl Player {
+    /// The player's body. Only for a player in the level.
+    pub fn mobj(&self) -> MobjRef {
+        self.mo.expect("the player is not in the level")
+    }
     /// Has the player the card or the skull of this colour?
     pub fn has_key(&self, key: KeyColor) -> bool {
         let (card, skull) = match key {
@@ -725,7 +724,7 @@ impl Player {
     }
     pub const fn zeroed() -> Self {
         Player {
-            mo: MobjRef::NONE,
+            mo: None,
             playerstate: PlayerState::Live,
             cmd: Ticcmd {
                 forwardmove: 0,
@@ -761,7 +760,7 @@ impl Player {
             message: None,
             damagecount: 0,
             bonuscount: 0,
-            attacker: MobjRef::NONE,
+            attacker: None,
             extralight: 0,
             fixedcolormap: 0,
             colormap: 0,

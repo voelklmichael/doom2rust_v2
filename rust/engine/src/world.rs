@@ -52,9 +52,9 @@ impl World {
 impl World {
     /// The thing the player is in the world as.
     pub fn player_mobj(&self, player: PlayerRef) -> &Mobj {
-        &self.thinkers[self.roster[player].mo]
+        &self.thinkers[self.roster[player].mobj()]
     }
     pub fn player_mobj_mut(&mut self, player: PlayerRef) -> &mut Mobj {
-        &mut self.thinkers[self.roster[player].mo]
+        &mut self.thinkers[self.roster[player].mobj()]
     }
 }

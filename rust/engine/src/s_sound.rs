@@ -20,27 +20,20 @@ pub enum SoundOrigin {
     Sector(usize),
 }
 impl SoundOrigin {
-    pub fn mobj(m: MobjRef) -> SoundOrigin {
-        if m.is_none() {
-            SoundOrigin::None
-        } else {
-            SoundOrigin::Mobj(m)
-        }
-    }
     pub fn sector(sec: SectorRef) -> SoundOrigin {
         SoundOrigin::Sector(sec.0)
     }
     fn position(self, world: &World) -> (Fixed, Fixed) {
         match self {
-            SoundOrigin::Mobj(r) if world.thinkers.alive(r) => {
-                let mobj = &world.thinkers[r];
-                (mobj.x, mobj.y)
+            SoundOrigin::Mobj(r) => {
+                let mobj = world.thinkers.get(Some(r));
+                mobj.map_or((Fixed(0), Fixed(0)), |mobj| (mobj.x, mobj.y))
             }
             SoundOrigin::Sector(i) => {
                 let point = &world.level.sectors[i].soundorg;
                 (point.x, point.y)
             }
-            _ => (Fixed(0), Fixed(0)),
+            SoundOrigin::None => (Fixed(0), Fixed(0)),
         }
     }
 }
@@ -53,9 +46,10 @@ struct Placement {
     facing: Angle,
 }
 impl Placement {
-    /// None if `origin` is the listener or nowhere.
-    fn new(world: &World, listener: MobjRef, origin: SoundOrigin) -> Option<Placement> {
-        if origin == SoundOrigin::None || origin == SoundOrigin::mobj(listener) {
+    /// None if `origin` is the listener or nowhere, or if nobody listens.
+    fn new(world: &World, listener: Option<MobjRef>, origin: SoundOrigin) -> Option<Placement> {
+        let listener = listener?;
+        if origin == SoundOrigin::None || origin == SoundOrigin::Mobj(listener) {
             return None;
         }
         let listener = &world.thinkers[listener];
@@ -344,7 +338,13 @@ impl Audio {
         Some(channel)
     }
 
-    fn update(&mut self, world: &World, listener: MobjRef, gamemap: usize, host: &mut dyn Host) {
+    fn update(
+        &mut self,
+        world: &World,
+        listener: Option<MobjRef>,
+        gamemap: usize,
+        host: &mut dyn Host,
+    ) {
         for channel in 0..SND_CHANNELS {
             let Some(playing) = self.channels[channel] else {
                 continue;

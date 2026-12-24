@@ -62,10 +62,10 @@ pub fn restore_scale_and_loc(g: &mut Overlay) {
         g.ui.automap.m_x = g.ui.automap.old_m_x;
         g.ui.automap.m_y = g.ui.automap.old_m_y;
     } else {
-        g.ui.automap.m_x =
-            g.world.thinkers[g.world.roster.players[g.ui.automap.plr].mo].x - g.ui.automap.m_w / 2;
-        g.ui.automap.m_y =
-            g.world.thinkers[g.world.roster.players[g.ui.automap.plr].mo].y - g.ui.automap.m_h / 2;
+        g.ui.automap.m_x = g.world.thinkers[g.world.roster.players[g.ui.automap.plr].mobj()].x
+            - g.ui.automap.m_w / 2;
+        g.ui.automap.m_y = g.world.thinkers[g.world.roster.players[g.ui.automap.plr].mobj()].y
+            - g.ui.automap.m_h / 2;
     }
     g.ui.automap.m_x2 = g.ui.automap.m_x + g.ui.automap.m_w;
     g.ui.automap.m_y2 = g.ui.automap.m_y + g.ui.automap.m_h;
@@ -149,9 +149,9 @@ pub fn am_init_variables(g: &mut GameState) {
         }
     }
     g.ui.automap.m_x =
-        g.world.thinkers[g.world.roster.players[g.ui.automap.plr].mo].x - g.ui.automap.m_w / 2;
+        g.world.thinkers[g.world.roster.players[g.ui.automap.plr].mobj()].x - g.ui.automap.m_w / 2;
     g.ui.automap.m_y =
-        g.world.thinkers[g.world.roster.players[g.ui.automap.plr].mo].y - g.ui.automap.m_h / 2;
+        g.world.thinkers[g.world.roster.players[g.ui.automap.plr].mobj()].y - g.ui.automap.m_h / 2;
     change_window_loc(&mut g.overlay().ui.automap);
     g.ui.automap.old_m_x = g.ui.automap.m_x;
     g.ui.automap.old_m_y = g.ui.automap.m_y;
@@ -338,21 +338,21 @@ pub fn do_follow_player(
     thinkers: &mut crate::p_tick::Thinkers,
     roster: &mut crate::roster::RosterState,
 ) {
-    if automap.f_oldloc.x != thinkers[roster.players[automap.plr].mo].x
-        || automap.f_oldloc.y != thinkers[roster.players[automap.plr].mo].y
+    if automap.f_oldloc.x != thinkers[roster.players[automap.plr].mobj()].x
+        || automap.f_oldloc.y != thinkers[roster.players[automap.plr].mobj()].y
     {
         automap.m_x = ((Fixed(
-            ((thinkers[roster.players[automap.plr].mo].x * automap.scale_mtof) >> 16) << 16,
+            ((thinkers[roster.players[automap.plr].mobj()].x * automap.scale_mtof) >> 16) << 16,
         )) * automap.scale_ftom)
             - automap.m_w / 2;
         automap.m_y = ((Fixed(
-            ((thinkers[roster.players[automap.plr].mo].y * automap.scale_mtof) >> 16) << 16,
+            ((thinkers[roster.players[automap.plr].mobj()].y * automap.scale_mtof) >> 16) << 16,
         )) * automap.scale_ftom)
             - automap.m_h / 2;
         automap.m_x2 = automap.m_x + automap.m_w;
         automap.m_y2 = automap.m_y + automap.m_h;
-        automap.f_oldloc.x = thinkers[roster.players[automap.plr].mo].x;
-        automap.f_oldloc.y = thinkers[roster.players[automap.plr].mo].y;
+        automap.f_oldloc.x = thinkers[roster.players[automap.plr].mobj()].x;
+        automap.f_oldloc.y = thinkers[roster.players[automap.plr].mobj()].y;
     }
 }
 pub fn am_ticker(g: &mut Overlay) {
@@ -754,17 +754,17 @@ pub fn draw_players(g: &mut GameState) {
         if g.ui.automap.cheating != 0 {
             {
                 let value = CHEAT_PLAYER_ARROW;
-                let angle = g.world.thinkers[g.world.roster.players[g.ui.automap.plr].mo].angle;
-                let x = g.world.thinkers[g.world.roster.players[g.ui.automap.plr].mo].x;
-                let y = g.world.thinkers[g.world.roster.players[g.ui.automap.plr].mo].y;
+                let angle = g.world.thinkers[g.world.roster.players[g.ui.automap.plr].mobj()].angle;
+                let x = g.world.thinkers[g.world.roster.players[g.ui.automap.plr].mobj()].x;
+                let y = g.world.thinkers[g.world.roster.players[g.ui.automap.plr].mobj()].y;
                 draw_line_character(&mut g.overlay(), &value, Fixed(0), angle, WHITE, x, y);
             }
         } else {
             {
                 let value = PLAYER_ARROW;
-                let angle = g.world.thinkers[g.world.roster.players[g.ui.automap.plr].mo].angle;
-                let x = g.world.thinkers[g.world.roster.players[g.ui.automap.plr].mo].x;
-                let y = g.world.thinkers[g.world.roster.players[g.ui.automap.plr].mo].y;
+                let angle = g.world.thinkers[g.world.roster.players[g.ui.automap.plr].mobj()].angle;
+                let x = g.world.thinkers[g.world.roster.players[g.ui.automap.plr].mobj()].x;
+                let y = g.world.thinkers[g.world.roster.players[g.ui.automap.plr].mobj()].y;
                 draw_line_character(&mut g.overlay(), &value, Fixed(0), angle, WHITE, x, y);
             }
         }
@@ -782,9 +782,9 @@ pub fn draw_players(g: &mut GameState) {
             };
             {
                 let value = PLAYER_ARROW;
-                let angle = g.world.thinkers[g.world.roster.players[p].mo].angle;
-                let x = g.world.thinkers[g.world.roster.players[p].mo].x;
-                let y = g.world.thinkers[g.world.roster.players[p].mo].y;
+                let angle = g.world.thinkers[g.world.roster.players[p].mobj()].angle;
+                let x = g.world.thinkers[g.world.roster.players[p].mobj()].x;
+                let y = g.world.thinkers[g.world.roster.players[p].mobj()].y;
                 draw_line_character(&mut g.overlay(), &value, Fixed(0), angle, color, x, y);
             }
         }
@@ -792,25 +792,21 @@ pub fn draw_players(g: &mut GameState) {
 }
 pub fn draw_things(g: &mut Overlay, colors: i32) {
     for i in 0..g.world.level.numsectors {
-        let mut t: MobjRef = g.world.level.sectors[i].thinglist;
-        while !t.is_none() {
-            let thintriangle_guy = THINTRIANGLE_GUY;
-            {
-                let color = colors + g.ui.automap.lightlev;
-                draw_line_character(
-                    g,
-                    &thintriangle_guy,
-                    Fixed(16) << FRACBITS,
-                    {
-                        let m = &g.world.thinkers[t];
-                        m.angle
-                    },
-                    color,
-                    g.world.thinkers[t].x,
-                    g.world.thinkers[t].y,
-                );
-            };
-            t = g.world.thinkers[t].snext;
+        let mut next = g.world.level.sectors[i].thinglist;
+        while let Some(t) = next {
+            let mobj = &g.world.thinkers[t];
+            next = mobj.snext;
+            let (angle, x, y) = (mobj.angle, mobj.x, mobj.y);
+            let color = colors + g.ui.automap.lightlev;
+            draw_line_character(
+                g,
+                &THINTRIANGLE_GUY,
+                Fixed(16) << FRACBITS,
+                angle,
+                color,
+                x,
+                y,
+            );
         }
     }
 }

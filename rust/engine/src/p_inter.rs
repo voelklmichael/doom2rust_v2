@@ -177,7 +177,7 @@ fn health_of_thing_follows_player(
     player: PlayerRef,
 ) {
     let player = &roster[player];
-    thinkers[player.mo].health = player.health;
+    thinkers[player.mobj()].health = player.health;
 }
 
 /// The `pick_up_*` functions return the sound to play, or `None` if the thing stays.
@@ -403,7 +403,7 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
         s_start_sound(g, SoundOrigin::None, sound);
     }
 }
-pub fn kill_mobj(g: &mut Sim, source: MobjRef, target: MobjRef) {
+pub fn kill_mobj(g: &mut Sim, source: Option<MobjRef>, target: MobjRef) {
     g.world.thinkers[target]
         .flags
         .remove(MobjFlags::SHOOTABLE | MobjFlags::FLOAT | MobjFlags::SKULLFLY);
@@ -413,11 +413,7 @@ pub fn kill_mobj(g: &mut Sim, source: MobjRef, target: MobjRef) {
     g.world.thinkers[target].flags |= MobjFlags::CORPSE | MobjFlags::DROPOFF;
     g.world.thinkers[target].height >>= 2;
     let player = g.world.thinkers[target].player;
-    let killer = if source.is_none() {
-        None
-    } else {
-        g.world.thinkers[source].player
-    };
+    let killer = source.and_then(|source| g.world.thinkers[source].player);
     let counts = g.world.thinkers[target]
         .flags
         .intersects(MobjFlags::COUNTKILL);
@@ -472,11 +468,13 @@ pub fn kill_mobj(g: &mut Sim, source: MobjRef, target: MobjRef) {
     );
     g.world.thinkers[mo].flags |= MobjFlags::DROPPED;
 }
+/// Hurts `target`. `inflictor` is what hit it (the attacker or a missile) and `source` who is to blame; both are
+/// none for damage by the level.
 pub fn damage_mobj(
     g: &mut Sim,
     target: MobjRef,
-    inflictor: MobjRef,
-    source: MobjRef,
+    inflictor: Option<MobjRef>,
+    source: Option<MobjRef>,
     mut damage: i32,
 ) {
     if !g.world.thinkers[target]
@@ -500,13 +498,11 @@ pub fn damage_mobj(
     if player.is_some() && g.rules.gameskill == Skill::Baby {
         damage >>= 1;
     }
-    if !inflictor.is_none()
-        && !g.world.thinkers[target].flags.intersects(MobjFlags::NOCLIP)
-        && (source.is_none()
-            || g.world.thinkers[source]
-                .player
-                .is_none_or(|p| g.world.roster[p].readyweapon != WeaponType::Chainsaw))
-    {
+    let saw = source
+        .and_then(|source| g.world.thinkers[source].player)
+        .is_some_and(|p| g.world.roster[p].readyweapon == WeaponType::Chainsaw);
+    let pushed = !saw && !g.world.thinkers[target].flags.intersects(MobjFlags::NOCLIP);
+    if let Some(inflictor) = inflictor.filter(|_| pushed) {
         let mut ang: Angle = point_to_angle2(
             g.world.thinkers[inflictor].x,
             g.world.thinkers[inflictor].y,
@@ -579,13 +575,13 @@ pub fn damage_mobj(
         set_mobj_state(g, target, g.info[g.world.thinkers[target].info].painstate);
     }
     g.world.thinkers[target].reactiontime = 0;
-    if (g.world.thinkers[target].threshold == 0
-        || g.world.thinkers[target].type_0 == MobjKind::Vile)
-        && !source.is_none()
-        && source != target
-        && g.world.thinkers[source].type_0 != MobjKind::Vile
-    {
-        g.world.thinkers[target].target = source;
+    let turns = g.world.thinkers[target].threshold == 0
+        || g.world.thinkers[target].type_0 == MobjKind::Vile;
+    let foe = source.filter(|&source| {
+        turns && source != target && g.world.thinkers[source].type_0 != MobjKind::Vile
+    });
+    if foe.is_some() {
+        g.world.thinkers[target].target = foe;
         g.world.thinkers[target].threshold = BASETHRESHOLD;
         if g.world.thinkers[target].state
             == Some(StateRef(g.info[g.world.thinkers[target].info].spawnstate))

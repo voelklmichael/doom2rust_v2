@@ -158,7 +158,7 @@ pub fn xy_movement(g: &mut Sim, mo: MobjRef) {
         if let Some(player) = player {
             let state = g.world.player_mobj(player).state;
             if state.is_some_and(|state| (S_PLAY_RUN1..S_PLAY_RUN1 + 4).contains(&state.0)) {
-                set_mobj_state(g, g.world.roster[player].mo, S_PLAY);
+                set_mobj_state(g, g.world.roster[player].mobj(), S_PLAY);
             }
         }
         g.world.thinkers[mo].momx = Fixed(0);
@@ -178,21 +178,19 @@ pub fn z_movement(g: &mut Sim, mo: MobjRef) {
     let momz = g.world.thinkers[mo].momz;
     g.world.thinkers[mo].z += momz;
     if g.world.thinkers[mo].flags.intersects(MobjFlags::FLOAT)
-        && !!g.world.thinkers.alive(g.world.thinkers[mo].target)
-        && !g.world.thinkers[mo].flags.intersects(MobjFlags::SKULLFLY)
-        && !g.world.thinkers[mo].flags.intersects(MobjFlags::INFLOAT)
+        && !g.world.thinkers[mo]
+            .flags
+            .intersects(MobjFlags::SKULLFLY | MobjFlags::INFLOAT)
     {
-        let dist: Fixed = aprox_distance(
-            g.world.thinkers[mo].x - g.world.thinkers[g.world.thinkers[mo].target].x,
-            g.world.thinkers[mo].y - g.world.thinkers[g.world.thinkers[mo].target].y,
-        );
-        let delta: Fixed = g.world.thinkers[g.world.thinkers[mo].target].z
-            + Fixed(g.world.thinkers[mo].height >> 1)
-            - g.world.thinkers[mo].z;
-        if delta < Fixed(0) && dist < -(delta * 3) {
-            g.world.thinkers[mo].z -= FLOATSPEED;
-        } else if delta > Fixed(0) && dist < delta * 3 {
-            g.world.thinkers[mo].z += FLOATSPEED;
+        if let Some(target) = g.world.thinkers.get(g.world.thinkers[mo].target) {
+            let mobj = &g.world.thinkers[mo];
+            let dist: Fixed = aprox_distance(mobj.x - target.x, mobj.y - target.y);
+            let delta: Fixed = target.z + Fixed(mobj.height >> 1) - mobj.z;
+            if delta < Fixed(0) && dist < -(delta * 3) {
+                g.world.thinkers[mo].z -= FLOATSPEED;
+            } else if delta > Fixed(0) && dist < delta * 3 {
+                g.world.thinkers[mo].z += FLOATSPEED;
+            }
         }
     }
     if g.world.thinkers[mo].z <= g.world.thinkers[mo].floorz {
@@ -287,7 +285,7 @@ pub fn mobj_thinker(g: &mut Sim, mobj: MobjRef) {
         || g.world.thinkers[mobj].flags.intersects(MobjFlags::SKULLFLY)
     {
         xy_movement(g, mobj);
-        if g.world.thinkers[mobj].thinker.removed {
+        if g.world.thinkers[mobj].removed {
             return;
         }
     }
@@ -295,7 +293,7 @@ pub fn mobj_thinker(g: &mut Sim, mobj: MobjRef) {
         || g.world.thinkers[mobj].momz != Fixed(0)
     {
         z_movement(g, mobj);
-        if g.world.thinkers[mobj].thinker.removed {
+        if g.world.thinkers[mobj].removed {
             return;
         }
     }
@@ -383,7 +381,7 @@ pub fn remove_mobj(g: &mut Sim, mobj: MobjRef) {
     }
     unset_thing_position(&mut g.world.thinkers, &mut g.world.level, mobj);
     g.cues.stop(SoundOrigin::Mobj(mobj));
-    g.world.thinkers[mobj].thinker.removed = true;
+    g.world.thinkers[mobj].removed = true;
 }
 pub fn respawn_specials(g: &mut Sim) {
     if g.rules.deathmatch != 2 {
@@ -450,7 +448,7 @@ pub fn spawn_player(g: &mut GameState, mthing: Mapthing) {
     g.world.thinkers[mobj].angle = ANG45 * ((mthing.angle / 45) as u32);
     g.world.thinkers[mobj].player = Some(p);
     g.world.thinkers[mobj].health = g.world.roster[p].health;
-    g.world.roster[p].mo = mobj;
+    g.world.roster[p].mo = Some(mobj);
     g.world.roster[p].playerstate = PlayerState::Live;
     g.world.roster[p].refire = 0;
     g.world.roster[p].message = None;
@@ -600,20 +598,17 @@ pub fn check_missile_spawn(g: &mut Sim, th: MobjRef) {
 /// All-zero mobj (what a freshly allocated zone block was).
 pub fn mobj_zero() -> Mobj {
     Mobj {
-        thinker: ThinkerHeader {
-            removed: false,
-            id: 0,
-        },
+        removed: false,
         x: Fixed(0),
         y: Fixed(0),
         z: Fixed(0),
-        snext: MobjRef::NONE,
-        sprev: MobjRef::NONE,
+        snext: None,
+        sprev: None,
         angle: Angle(0),
         sprite: SpriteNum::Troo,
         frame: 0,
-        bnext: MobjRef::NONE,
-        bprev: MobjRef::NONE,
+        bnext: None,
+        bprev: None,
         subsector: SubsectorRef(0),
         floorz: Fixed(0),
         ceilingz: Fixed(0),
@@ -631,7 +626,7 @@ pub fn mobj_zero() -> Mobj {
         health: 0,
         movedir: Dirtype::East,
         movecount: 0,
-        target: MobjRef::NONE,
+        target: None,
         reactiontime: 0,
         threshold: 0,
         player: None,
@@ -643,23 +638,18 @@ pub fn mobj_zero() -> Mobj {
             type_0: 0,
             options: 0,
         },
-        tracer: MobjRef::NONE,
+        tracer: None,
     }
 }
 /// A mobj to stand in for a missing target (position 0/0/0, no flags), like vanilla's static `dummy_mobj`.
 #[allow(deprecated)]
-pub fn subst_null_mobj(g: &mut Sim, mobj: MobjRef) -> MobjRef {
-    if !g.world.thinkers.mobj_ptr(mobj).is_null() {
+pub fn subst_null_mobj(g: &mut Sim, mobj: Option<MobjRef>) -> MobjRef {
+    if let Some(mobj) = g.world.thinkers.current(mobj) {
         return mobj;
     }
-    if g.world
-        .thinkers
-        .mobj_ptr(g.world.thinkers.dummy_mobj)
-        .is_null()
-    {
-        g.world.thinkers.dummy_mobj = new_mobj(g);
-    }
-    let d = g.world.thinkers.dummy_mobj;
+    let dummy = g.world.thinkers.current(g.world.thinkers.dummy_mobj);
+    let d = dummy.unwrap_or_else(|| new_mobj(g));
+    g.world.thinkers.dummy_mobj = Some(d);
     let dm = &mut g.world.thinkers[d];
     dm.x = Fixed(0);
     dm.y = Fixed(0);
@@ -682,7 +672,7 @@ pub fn spawn_missile(g: &mut Sim, source: MobjRef, dest: MobjRef, type_0: MobjKi
             g.info[g.world.thinkers[th].info].seesound,
         );
     }
-    g.world.thinkers[th].target = source;
+    g.world.thinkers[th].target = Some(source);
     let mut an: Angle = point_to_angle2(
         g.world.thinkers[source].x,
         g.world.thinkers[source].y,
@@ -711,14 +701,14 @@ pub fn spawn_missile(g: &mut Sim, source: MobjRef, dest: MobjRef, type_0: MobjKi
 pub fn spawn_player_missile(g: &mut Sim, source: MobjRef, type_0: MobjKind) {
     let mut an: Angle = g.world.thinkers[source].angle;
     let mut aim: AimTarget = aim_line_attack(g, source, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
-    if !g.world.thinkers.alive(aim.target) {
+    if aim.target.is_none() {
         an = an.wrapping_add(Angle((1 << 26) as u32));
         aim = aim_line_attack(g, source, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
-        if !g.world.thinkers.alive(aim.target) {
+        if aim.target.is_none() {
             an = an.wrapping_sub(Angle((2 << 26) as u32));
             aim = aim_line_attack(g, source, an, Fixed(16) * Fixed(64).0 * FRACUNIT.0);
         }
-        if !g.world.thinkers.alive(aim.target) {
+        if aim.target.is_none() {
             an = g.world.thinkers[source].angle;
             aim.slope = Fixed(0);
         }
@@ -735,7 +725,7 @@ pub fn spawn_player_missile(g: &mut Sim, source: MobjRef, type_0: MobjKind) {
             g.info[g.world.thinkers[th].info].seesound,
         );
     }
-    g.world.thinkers[th].target = source;
+    g.world.thinkers[th].target = Some(source);
     g.world.thinkers[th].angle = an;
     g.world.thinkers[th].momx = Fixed(g.info[g.world.thinkers[th].info].speed) * an.cos();
     g.world.thinkers[th].momy = Fixed(g.info[g.world.thinkers[th].info].speed) * an.sin();

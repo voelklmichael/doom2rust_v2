@@ -1,5 +1,6 @@
 //! The players, who is in the game, and the level's totals.
 use crate::types::{MobjRef, Player};
+use alloc::collections::VecDeque;
 
 pub struct RosterState {
     pub playeringame: [bool; 4],
@@ -7,8 +8,8 @@ pub struct RosterState {
     pub totalkills: i32,
     pub totalitems: i32,
     pub totalsecret: i32,
-    pub bodyque: [MobjRef; 32],
-    pub bodyqueslot: usize,
+    /// The bodies left by players who were reborn, oldest first.
+    pub bodyque: VecDeque<MobjRef>,
     /// Statistics of the finished level, for the intermission screen.
     pub wminfo: Wbstartstruct,
 }
@@ -20,8 +21,7 @@ impl RosterState {
             totalkills: 0,
             totalitems: 0,
             totalsecret: 0,
-            bodyque: [MobjRef::NONE; 32],
-            bodyqueslot: 0,
+            bodyque: VecDeque::new(),
             wminfo: Wbstartstruct {
                 epsd: 0,
                 didsecret: false,

@@ -13,7 +13,6 @@ use crate::r_things::init_sprites;
 use crate::s_sound::music_of_level;
 use crate::sim::AsSim;
 use crate::sim::Sim;
-use crate::types::MobjRef;
 use crate::types::*;
 /// Little-endian i16 at byte offset `o` of a lump (0 past the end).
 fn rd16(d: &[u8], o: usize) -> i16 {
@@ -66,14 +65,14 @@ fn null_sector() -> Sector {
         special: SectorSpecial::NONE,
         tag: 0,
         soundtraversed: 0,
-        soundtarget: MobjRef::NONE,
+        soundtarget: None,
         blockbox: [0; 4],
         soundorg: SoundPoint {
             x: Fixed(0),
             y: Fixed(0),
         },
         validcount: 0,
-        thinglist: MobjRef::NONE,
+        thinglist: None,
         specialdata: None,
         linecount: 0,
     };
@@ -136,7 +135,6 @@ pub fn load_sectors(g: &mut Sim, lump: usize) {
         ss.lightlevel = rd16i(&d, o + 20);
         ss.special = SectorSpecial(rd16i(&d, o + 22));
         ss.tag = rd16i(&d, o + 24);
-        ss.thinglist = MobjRef::NONE;
     }
     g.world.level.sectors = v;
 }
@@ -254,11 +252,8 @@ pub fn load_block_map(g: &mut Sim, lump: usize) {
     g.world.level.bmaporgy = Fixed::from_map(oy);
     g.world.level.bmapwidth = w as i32;
     g.world.level.bmapheight = ht as i32;
-    g.world.level.blocklinks = vec![
-        MobjRef::NONE;
-        (g.world.level.bmapwidth as usize)
-            * (g.world.level.bmapheight as usize)
-    ];
+    g.world.level.blocklinks =
+        vec![None; (g.world.level.bmapwidth as usize) * (g.world.level.bmapheight as usize)];
 }
 pub fn group_lines(g: &mut Sim) {
     let mut bbox: [Fixed; 4] = [Fixed(0); 4];
@@ -404,13 +399,13 @@ pub fn setup_level(g: &mut GameState, episode: usize, map: usize, _playermask: i
     load_segs(&mut g.sim(), lumpnum + ML_SEGS);
     group_lines(&mut g.sim());
     load_reject(&mut g.sim(), lumpnum + ML_REJECT);
-    g.world.roster.bodyqueslot = 0;
+    g.world.roster.bodyque.clear();
     g.world.level.deathmatch_n = 0;
     load_things(g, lumpnum + ML_THINGS);
     if g.rules.deathmatch != 0 {
         for i in 0..MAXPLAYERS {
             if g.world.roster.playeringame[i] {
-                g.world.roster.players[i].mo = MobjRef::NONE;
+                g.world.roster.players[i].mo = None;
                 death_match_spawn_player(g, i);
             }
         }
@@ -449,7 +444,8 @@ pub struct Level {
     pub sides: Vec<Side>,
     pub totallines: usize,
     pub blockmaplump: Vec<i16>,
-    pub blocklinks: Vec<MobjRef>,
+    /// The first mobj in each block of the map; `bnext` leads to the others.
+    pub blocklinks: Vec<Option<MobjRef>>,
     pub rejectmatrix: Vec<u8>,
     pub deathmatchstarts: [Mapthing; 10],
     pub deathmatch_n: usize,
@@ -555,11 +551,13 @@ pub struct Sector {
     pub special: SectorSpecial,
     pub tag: i32,
     pub soundtraversed: i32,
-    pub soundtarget: MobjRef,
+    /// Who made the last noise heard here.
+    pub soundtarget: Option<MobjRef>,
     pub blockbox: [i32; 4],
     pub soundorg: SoundPoint,
     pub validcount: i32,
-    pub thinglist: MobjRef,
+    /// The first mobj in the sector; `snext` leads to the others.
+    pub thinglist: Option<MobjRef>,
     /// The mover running in this sector.
     pub specialdata: Option<SpecialRef>,
     pub linecount: usize,

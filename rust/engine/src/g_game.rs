@@ -560,12 +560,9 @@ pub fn g_ticker(g: &mut GameState) {
                         ),
                     );
                 }
-                if !!g.world.thinkers.alive(g.world.roster.players[i].mo) {
-                    g.g_game.consistancy[i][buf] =
-                        g.world.thinkers[g.world.roster.players[i].mo].x.0 as Byte;
-                } else {
-                    g.g_game.consistancy[i][buf] = g.m_random.rndindex as Byte;
-                }
+                let mo = g.world.thinkers.get(g.world.roster.players[i].mo);
+                g.g_game.consistancy[i][buf] =
+                    mo.map_or(g.m_random.rndindex as Byte, |mo| mo.x.0 as Byte);
             }
         }
     }
@@ -629,7 +626,7 @@ pub fn player_finish_level(
     let p = &mut roster.players[player];
     p.powers.fill(0);
     p.cards.fill(false);
-    thinkers[p.mo].flags.remove(MobjFlags::SHADOW);
+    thinkers[p.mobj()].flags.remove(MobjFlags::SHADOW);
     p.extralight = 0;
     p.fixedcolormap = 0;
     p.damagecount = 0;
@@ -657,31 +654,27 @@ pub fn player_reborn(roster: &mut crate::roster::RosterState, player: usize) {
     p.maxammo = maxammo;
 }
 pub fn check_spot(g: &mut GameState, playernum: usize, mthing: Mapthing) -> bool {
-    if !g.world.thinkers.alive(g.world.roster.players[playernum].mo) {
+    let body = g.world.roster.players[playernum].mo;
+    let Some(mo) = g.world.thinkers.current(body) else {
         for i in 0..playernum {
-            if g.world.thinkers[g.world.roster.players[i].mo].x == Fixed::from_map(mthing.x)
-                && g.world.thinkers[g.world.roster.players[i].mo].y == Fixed::from_map(mthing.y)
-            {
+            let other = g.world.player_mobj(PlayerRef(i));
+            if other.x == Fixed::from_map(mthing.x) && other.y == Fixed::from_map(mthing.y) {
                 return false;
             }
         }
         return true;
-    }
+    };
     let x: Fixed = Fixed::from_map(mthing.x);
     let y: Fixed = Fixed::from_map(mthing.y);
-    let mo = g.world.roster.players[playernum].mo;
     if !check_position(&mut g.sim(), mo, x, y).0 {
         return false;
     }
-    if g.world.roster.bodyqueslot >= BODYQUESIZE {
-        {
-            let mobj = g.world.roster.bodyque[g.world.roster.bodyqueslot % BODYQUESIZE];
-            remove_mobj(&mut g.sim(), mobj);
+    if g.world.roster.bodyque.len() >= BODYQUESIZE {
+        if let Some(oldest) = g.world.roster.bodyque.pop_front() {
+            remove_mobj(&mut g.sim(), oldest);
         }
     }
-    g.world.roster.bodyque[g.world.roster.bodyqueslot % BODYQUESIZE] =
-        g.world.roster.players[playernum].mo;
-    g.world.roster.bodyqueslot += 1;
+    g.world.roster.bodyque.push_back(mo);
     let ss: SubsectorRef = g.world.level.point_in_subsector(x, y);
     let xa: Fixed;
     let ya: Fixed;
@@ -751,7 +744,7 @@ pub fn do_reborn(g: &mut GameState, playernum: usize) {
     if !g.rules.netgame {
         g.requests.gameaction = GameAction::Loadlevel;
     } else {
-        g.world.thinkers[g.world.roster.players[playernum].mo].player = None;
+        g.world.player_mobj_mut(PlayerRef(playernum)).player = None;
         if g.rules.deathmatch != 0 {
             death_match_spawn_player(g, playernum);
             return;

@@ -179,11 +179,7 @@ fn snapshot(g: &Sim) -> SaveBody {
         .collect();
 
     let thinkers = &g.world.thinkers;
-    let mobjs = (0..thinkers.thinkers.len())
-        .map(|i| thinkers.thinker_mobj(i))
-        .filter(|mobj| !mobj.is_none())
-        .map(|mobj| thinkers[mobj])
-        .collect();
+    let mobjs = thinkers.live_mobjs().map(|(_, mobj)| *mobj).collect();
     let specials = thinkers
         .thinkers
         .iter()
@@ -253,7 +249,7 @@ fn restore_level(
         sector.special = saved.special;
         sector.tag = saved.tag;
         sector.specialdata = None;
-        sector.soundtarget = MobjRef::NONE;
+        sector.soundtarget = None;
     }
     for (line, saved) in level.lines.iter_mut().zip(lines) {
         line.flags = saved.flags;
@@ -275,23 +271,19 @@ fn restore_level(
 
 fn restore_mobjs(g: &mut Sim, mobjs: Vec<Mobj>) {
     // drop the things the level started with
-    for i in 0..g.world.thinkers.thinkers.len() {
-        let mobj = g.world.thinkers.thinker_mobj(i);
-        if !mobj.is_none() {
-            remove_mobj(&mut g.sim(), mobj);
-        }
+    let old: Vec<MobjRef> = g.world.thinkers.live_mobjs().map(|(r, _)| r).collect();
+    for mobj in old {
+        remove_mobj(&mut g.sim(), mobj);
     }
     init_thinkers(&mut g.sim().world.thinkers);
 
     for saved in mobjs {
         let mobj = new_mobj(&mut g.sim());
         let slot = &mut g.world.thinkers[mobj];
-        let thinker = slot.thinker;
         *slot = saved;
-        slot.thinker = thinker;
         slot.info = InfoRef(slot.type_0);
         if let Some(player) = slot.player {
-            g.world.roster[player].mo = mobj;
+            g.world.roster[player].mo = Some(mobj);
         }
         set_thing_position(&mut g.sim(), mobj);
         let sector = &g.world.level[g.world.level[g.world.thinkers[mobj].subsector].sector];

@@ -13,28 +13,13 @@ use crate::prelude::*;
 use crate::sim::AsSim;
 use crate::sim::Sim;
 use crate::types::*;
-use serde::{Deserialize, Serialize};
+use core::num::NonZeroU32;
 
-/// Reference to a mobj stored in a field (`target`, `tracer`, `player.mo`, ...): its arena id (generation << 24 | index) + 1, 0 = none.
-/// 8 bytes like the C pointer it replaces, so `mobj_t`/`sector_t` keep their C sizes (zone layout).
-/// Resolve with `PTickState::mobj_ptr`.
-#[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub struct MobjRef(pub u64);
-impl MobjRef {
-    pub const NONE: MobjRef = MobjRef(0);
-    pub fn is_none(self) -> bool {
-        self.0 == 0
-    }
-    /// The referenced mobj, or null.
-    pub fn ptr(self, t: &Thinkers) -> *mut Mobj {
-        t.mobj_ptr(self)
-    }
-}
-/// Stable handle of a mobj in `g.world.thinkers.mobjs`. Ids are never reused within a level; a removed
-/// mobj stays in the arena (its data keeps being readable through stale references) until the level
-/// after the next one is set up.
+/// Handle of a mobj in `g.world.thinkers.mobjs`: 1 + (generation << 24 | index). Indices are never reused within a
+/// level and a removed mobj stays readable until the level ends. A handle of an earlier level is stale: it has
+/// another generation, `Thinkers::get` finds nothing for it and indexing with it panics.
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
-pub struct MobjId(pub u32);
+pub struct MobjRef(pub NonZeroU32);
 pub struct MobjEntry {
     pub mobj: Box<Mobj>,
 }
@@ -42,7 +27,7 @@ pub struct MobjEntry {
 pub enum Thinker {
     /// Slot freed during `run_thinkers` (compacted away at the end of the run).
     None,
-    Mobj(MobjId),
+    Mobj(MobjRef),
     Door(Box<Door>),
     Floor(Box<FloorMover>),
     Ceiling(Box<Ceiling>),
@@ -124,25 +109,23 @@ special_access!(glow, glow_mut, Glow, Glow);
 #[allow(deprecated)]
 pub fn init_thinkers(thinkers: &mut crate::p_tick::Thinkers) {
     thinkers.thinkers.clear();
-    // Old mobjs may still be referenced for a moment (players[].mo.ptr(thinkers) of the previous level, ...):
-    // keep the previous arena alive for one more level.
     thinkers.prev_mobjs = ::core::mem::take(&mut thinkers.mobjs);
     thinkers.mobj_gen = (thinkers.mobj_gen + 1) & 0xff;
 }
 /// Allocates a zeroed mobj in the arena (not yet in the thinker list; see `add_thinker`).
 pub fn new_mobj(g: &mut Sim) -> MobjRef {
-    let mut b: Box<Mobj> = Box::new(crate::p_mobj::mobj_zero());
-    b.thinker.id = (g.world.thinkers.mobj_gen << 24) | g.world.thinkers.mobjs.len() as u32;
-    let r = MobjRef(b.thinker.id as u64 + 1);
-    g.world.thinkers.mobjs.push(MobjEntry { mobj: b });
-    r
+    let thinkers = &mut g.world.thinkers;
+    let id = (thinkers.mobj_gen << 24) | thinkers.mobjs.len() as u32;
+    thinkers.mobjs.push(MobjEntry {
+        mobj: Box::new(crate::p_mobj::mobj_zero()),
+    });
+    MobjRef(NonZeroU32::MIN.saturating_add(id))
 }
-/// Adds a mobj created by `new_mobj` (its embedded `thinker_t` is the first field).
+/// Puts a mobj created by `new_mobj` at the end of the thinker list.
 pub fn add_thinker(g: &mut Sim, mobj: MobjRef) {
-    let id = (mobj.0 - 1) & 0xff_ffff;
     g.world.thinkers.thinkers.push(ThinkerSlot {
         serial: 0,
-        kind: Thinker::Mobj(MobjId(id as u32)),
+        kind: Thinker::Mobj(mobj),
         sched: Sched::Active,
     });
 }
@@ -205,7 +188,7 @@ pub fn run_thinkers(g: &mut Sim) {
     enum Run {
         Skip,
         Free,
-        Mobj(MobjId),
+        Mobj(MobjRef),
         Door(SpecialRef),
         Floor(SpecialRef),
         Ceiling(SpecialRef),
@@ -221,7 +204,7 @@ pub fn run_thinkers(g: &mut Sim) {
         let slot = &mut g.world.thinkers.thinkers[i];
         let run = match &mut slot.kind {
             Thinker::None => Run::Skip,
-            Thinker::Mobj(id) => Run::Mobj(*id),
+            Thinker::Mobj(mobj) => Run::Mobj(*mobj),
             _ if slot.sched == Sched::Removed => Run::Free,
             _ if slot.sched == Sched::Stasis => Run::Skip,
             Thinker::Door(_) => Run::Door(SpecialRef(slot.serial)),
@@ -238,12 +221,11 @@ pub fn run_thinkers(g: &mut Sim) {
             Run::Free => {
                 slot.kind = Thinker::None;
             }
-            Run::Mobj(id) => {
-                let th = g.world.thinkers.mobjs[id.0 as usize].mobj.thinker;
-                if th.removed {
+            Run::Mobj(mobj) => {
+                if g.world.thinkers[mobj].removed {
                     g.world.thinkers.thinkers[i].kind = Thinker::None;
                 } else {
-                    mobj_thinker(g, MobjRef(th.id as u64 + 1));
+                    mobj_thinker(g, mobj);
                 }
             }
             Run::Door(p) => think_vertical_door(g, p),
@@ -292,53 +274,42 @@ pub struct Thinkers {
         note = "C compatibility: keeps the last level's mobjs readable, as C's stale pointers were"
     )]
     pub prev_mobjs: Vec<MobjEntry>,
-    /// Generation of the current arena (bits 24..32 of a mobj id): references from earlier levels resolve to none.
     #[deprecated(note = "C compatibility: stands in for vanilla's static `dummy_mobj`")]
-    pub dummy_mobj: MobjRef,
+    pub dummy_mobj: Option<MobjRef>,
+    /// Generation of the mobjs of this level (the upper 8 bits of the number in a `MobjRef`).
     pub mobj_gen: u32,
     pub next_serial: u64,
 }
 impl Thinkers {
     fn mobj_slot(&self, r: MobjRef) -> Option<usize> {
-        match r.0.checked_sub(1) {
-            Some(v)
-                if (v >> 24) as u32 == self.mobj_gen
-                    && ((v & 0xff_ffff) as usize) < self.mobjs.len() =>
-            {
-                Some((v & 0xff_ffff) as usize)
-            }
-            _ => None,
-        }
+        let id = r.0.get() - 1;
+        let index = (id & 0xff_ffff) as usize;
+        (id >> 24 == self.mobj_gen && index < self.mobjs.len()).then_some(index)
     }
-    /// True if `r` refers to a mobj of the current arena (removed mobjs included).
-    pub fn alive(&self, r: MobjRef) -> bool {
-        self.mobj_slot(r).is_some()
+    /// `r`, unless it is of an earlier level.
+    pub fn current(&self, r: Option<MobjRef>) -> Option<MobjRef> {
+        r.filter(|&r| self.mobj_slot(r).is_some())
     }
-    /// Safe access to the mobj `r` refers to; panics for none/stale references (C: null dereference).
-    /// The live (not removed) mobj at list index `i`, or none for freed slots, removed mobjs and specials.
-    pub fn thinker_mobj(&self, i: usize) -> MobjRef {
-        match self.thinkers[i].kind {
-            Thinker::Mobj(id) => {
-                let m = &*self.mobjs[id.0 as usize].mobj;
-                if m.thinker.removed {
-                    MobjRef::NONE
-                } else {
-                    MobjRef(m.thinker.id as u64 + 1)
-                }
-            }
-            _ => MobjRef::NONE,
-        }
+    /// The mobj `r` refers to, if there is one in this level (which may be removed already).
+    pub fn get(&self, r: Option<MobjRef>) -> Option<&Mobj> {
+        self.current(r).map(|r| &self[r])
     }
-    /// The mobj `r` refers to, or null (also for references into an earlier level's arena).
-    pub fn mobj_ptr(&self, r: MobjRef) -> *mut Mobj {
-        let v = match r.0.checked_sub(1) {
-            Some(v) if (v >> 24) as u32 == self.mobj_gen => v,
-            _ => return ::core::ptr::null_mut(),
-        };
-        match self.mobjs.get((v & 0xff_ffff) as usize) {
-            Some(e) => &*e.mobj as *const Mobj as *mut Mobj,
-            None => ::core::ptr::null_mut(),
-        }
+    pub fn get_mut(&mut self, r: Option<MobjRef>) -> Option<&mut Mobj> {
+        self.current(r).map(|r| &mut self[r])
+    }
+    /// Who `mobj` is after, or who fired it.
+    pub fn target_of(&self, mobj: MobjRef) -> Option<MobjRef> {
+        self.current(self[mobj].target)
+    }
+    /// The mobjs that are not removed, in thinker order.
+    pub fn live_mobjs(&self) -> impl Iterator<Item = (MobjRef, &Mobj)> {
+        self.thinkers
+            .iter()
+            .filter_map(|slot| match slot.kind {
+                Thinker::Mobj(r) => Some((r, &self[r])),
+                _ => None,
+            })
+            .filter(|(_, mobj)| !mobj.removed)
     }
     fn special_slot(&mut self, r: SpecialRef) -> Option<&mut ThinkerSlot> {
         self.thinkers.iter_mut().rev().find(|s| s.serial == r.0)
@@ -356,7 +327,7 @@ impl Thinkers {
             thinkers: Vec::new(),
             mobjs: Vec::new(),
             prev_mobjs: Vec::new(),
-            dummy_mobj: MobjRef::NONE,
+            dummy_mobj: None,
             mobj_gen: 0,
             next_serial: 0,
         }
@@ -366,12 +337,12 @@ impl Thinkers {
 impl core::ops::Index<MobjRef> for Thinkers {
     type Output = Mobj;
     fn index(&self, r: MobjRef) -> &Mobj {
-        &self.mobjs[self.mobj_slot(r).expect("null mobj reference")].mobj
+        &self.mobjs[self.mobj_slot(r).expect("mobj of an earlier level")].mobj
     }
 }
 impl core::ops::IndexMut<MobjRef> for Thinkers {
     fn index_mut(&mut self, r: MobjRef) -> &mut Mobj {
-        let i = self.mobj_slot(r).expect("null mobj reference");
+        let i = self.mobj_slot(r).expect("mobj of an earlier level");
         &mut self.mobjs[i].mobj
     }
 }
