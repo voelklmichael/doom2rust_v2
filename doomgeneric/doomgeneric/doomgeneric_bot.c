@@ -1279,6 +1279,7 @@ static int step_useless(int i)
 static int step_pick(int start, int late)
 {
     if (!plan_loaded) plan_pick(start, 0);
+    { static long full; if (nroute && players[consoleplayer].itemcount >= totalitems && players[consoleplayer].killcount >= totalkills) { if (!full) full = cur_tic; if (cur_tic - full < 1400) return 0; } else full = 0; }      // everything done: to the exit, a step that was left out (a bridge that fell) is not needed
     int pend = 0; for (int i = 0; i < nsteps; i++) pend += !steps[i].done && (late || !steps[i].late);
     if (!pend) return 0;
     for (int drop = 0; drop < 2; drop++) {      // the start of a special route may lie below a ledge
@@ -2093,6 +2094,14 @@ static void watch_replay(void)
         mv[i] = m;
     }
 }
+// distance of x,y from the way walked between two points of the trail (4 tics apart, up to 68 units)
+static double trail_dist(int k, int x, int y)
+{
+    double ax = trail[k][0], ay = trail[k][1], dx = 0, dy = 0, u = 0;
+    if (k + 1 < ntrail) { dx = trail[k + 1][0] - ax; dy = trail[k + 1][1] - ay; if (hypot(dx, dy) > 120) dx = dy = 0; }      // teleported
+    if (dx || dy) { u = ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy); u = u < 0 ? 0 : u > 1 ? 1 : u; }
+    return hypot(ax + u * dx - x, ay + u * dy - y);
+}
 static void after_replay(void)
 {
     if (getenv("DG_BOT_STATEIN") || !ntrail) return;
@@ -2101,7 +2110,7 @@ static void after_replay(void)
     for (int i = 0; i < ntimed; i++) if (timed[i].line >= 0 && timed[i].line < 8192 && rep_line[timed[i].line]) timed[i].done = 1;
     for (int i = 0; i < nsteps; i++) {      // a special route is done when every point of it was walked
         int pts = 0, was = 0;
-        for (int o = 0; o < steps[i].n; o++) if (steps[i].op[o].op == 'g') { pts++; for (int k = 0; k < ntrail; k++) if (hypot(trail[k][0] - steps[i].op[o].a, trail[k][1] - steps[i].op[o].b) < 40) { was++; break; } }
+        for (int o = 0; o < steps[i].n; o++) if (steps[i].op[o].op == 'g') { pts++; for (int k = 0; k < ntrail; k++) if (trail_dist(k, steps[i].op[o].a, steps[i].op[o].b) < 40) { was++; break; } }
         if (pts && was == pts) steps[i].done = 1;
     }
 }
