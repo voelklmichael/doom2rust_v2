@@ -101,13 +101,10 @@ pub fn init_graphics(g: &mut Overlay) {
     // legacy raw view of the same buffer for code that has not been converted yet
     // (the Vec is never resized, so the pointer stays valid)
     g.i_video.screenvisible = true;
-    crate::i_input::init_input();
 }
-pub fn start_frame() {}
 pub fn start_tic(g: &mut GameState) {
     get_event(g);
 }
-pub fn update_no_blit() {}
 #[allow(deprecated)]
 pub fn finish_update(g: &mut GameState) {
     let bpp = g.i_video.s_fb.bits_per_pixel;
@@ -195,9 +192,6 @@ pub fn get_palette_index(g: &mut Sim, r: i32, gl: i32, b: i32) -> i32 {
 pub fn set_window_title(host: &mut dyn crate::host::Host, title: &str) {
     host.set_title(title);
 }
-pub fn graphics_check_command_line() {}
-pub fn enable_loading_disk() {}
-pub fn check_is_screensaver() {}
 
 pub struct VideoState {
     #[deprecated(note = "C compatibility: describes the Linux framebuffer the C port emulated")]

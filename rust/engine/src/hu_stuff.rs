@@ -19,7 +19,6 @@ pub fn hu_stop(hud: &mut crate::hu_stuff::HudState) {
     hud.headsupactive = false;
 }
 pub fn hu_start(g: &mut Overlay) {
-    let _i: i32 = 0;
     let mut s: &str;
     if g.ui.hud.headsupactive {
         hu_stop(&mut g.ui.hud);

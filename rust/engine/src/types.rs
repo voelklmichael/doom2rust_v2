@@ -309,7 +309,6 @@ pub enum PlayerState {
     Dead = 1,
     Reborn = 2,
 }
-impl PlayerState {}
 #[derive(Copy, Clone, Default)]
 pub struct Line {
     pub v1: VertexRef,
@@ -567,7 +566,6 @@ pub enum Slopetype {
     Positive = 2,
     Negative = 3,
 }
-impl Slopetype {}
 impl Line {
     /// Index of the front (0) or back (1) side, which must exist.
     pub fn side(&self, i: usize) -> usize {
@@ -641,7 +639,6 @@ pub enum GameMode {
     Retail = 3,
     Indetermined = 4,
 }
-impl GameMode {}
 pub const BT_WEAPONSHIFT: u8 = 3;
 pub const BT_CHANGE: u8 = 4;
 pub const BT_SPECIAL: u8 = 128;
@@ -759,7 +756,6 @@ pub enum GameStateKind {
     Finale = 2,
     Demoscreen = 3,
 }
-impl GameStateKind {}
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum GameAction {
     Nothing = 0,
@@ -773,7 +769,6 @@ pub enum GameAction {
     Worlddone = 8,
     Screenshot = 9,
 }
-impl GameAction {}
 pub const ANG90: Angle = Angle(0x40000000);
 pub const ANG270: Angle = Angle(0xc0000000);
 pub type Pixel = u32;
@@ -860,7 +855,6 @@ pub enum CeilingKind {
     FastCrushAndRaise = 4,
     SilentCrushAndRaise = 5,
 }
-impl CeilingKind {}
 /// Which way a moving floor, ceiling, door or glowing light is going.
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub enum Direction {
@@ -896,7 +890,6 @@ pub enum ResultKind {
     Crushed = 1,
     Pastdest = 2,
 }
-impl ResultKind {}
 pub const MAXCEILINGS: usize = 30;
 #[derive(
     Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
@@ -930,7 +923,6 @@ pub enum PlatAction {
     RaiseToNearestAndChange = 3,
     BlazeDwus = 4,
 }
-impl PlatAction {}
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct Plat {
     pub sector: SectorRef,
@@ -959,7 +951,6 @@ pub enum DoorKind {
     BlazeOpen = 6,
     BlazeClose = 7,
 }
-impl DoorKind {}
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct Door {
     pub kind: DoorKind,
@@ -989,7 +980,6 @@ pub enum FloorKind {
     DonutRaise = 11,
     RaiseFloor512 = 12,
 }
-impl FloorKind {}
 pub const ANG180: Angle = Angle(0x80000000);
 pub const FLOATSPEED: Fixed = Fixed::from_int(4);
 pub const MAPBLOCKSHIFT: i32 = FRACBITS + 7;
@@ -1000,7 +990,6 @@ pub enum Stair {
     Build8 = 0,
     Turbo16 = 1,
 }
-impl Stair {}
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct FloorMover {
     pub kind: FloorKind,
@@ -1094,7 +1083,6 @@ pub enum Bwhere {
     Middle = 1,
     Lower = 2,
 }
-impl Bwhere {}
 pub const MAXBUTTONS: usize = 16;
 pub const LIGHTLEVELS: i32 = 16;
 pub const MAXLIGHTSCALE: i32 = 48;

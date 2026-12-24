@@ -5,7 +5,6 @@ use crate::r_draw::r_span;
 use crate::r_draw::CM_NULL;
 use crate::renderer::Scene;
 use crate::types::*;
-pub fn init_planes() {}
 pub fn map_plane(s: &mut Scene, y: i32, x1: i32, x2: i32) {
     let distance: Fixed;
 

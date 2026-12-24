@@ -221,7 +221,6 @@ pub fn draw_box<G: Canvas>(cv: &mut G, x: i32, y: i32, w: i32, h: i32, c: i32) {
     draw_vert_line(cv, x, y, h, c);
     draw_vert_line(cv, x + w - 1, y, h, c);
 }
-pub fn v_init() {}
 /// Selects the buffer the V_Draw* functions write to.
 pub fn use_screen<G: Canvas>(cv: &mut G, screen: Screen) {
     let (_, screens, _) = cv.parts();

@@ -6,7 +6,7 @@ use crate::r_bsp::{clear_clip_segs, clear_draw_segs, render_bsp_node};
 use crate::r_data::r_init_data;
 use crate::r_draw::ColumnStyle;
 use crate::r_draw::{init_buffer, init_translation_tables, CM_NULL};
-use crate::r_plane::{clear_planes, draw_planes, init_planes, CLIP_SCREENH};
+use crate::r_plane::{clear_planes, draw_planes, CLIP_SCREENH};
 use crate::r_sky::init_sky_map;
 use crate::r_things::{clear_sprites, draw_masked};
 use crate::renderer::{scene, Scene};
@@ -100,7 +100,6 @@ fn vector_angle(mut x: Fixed, mut y: Fixed) -> Angle {
 pub fn point_to_angle2(x1: Fixed, y1: Fixed, x2: Fixed, y2: Fixed) -> Angle {
     vector_angle(x2 - x1, y2 - y1)
 }
-pub fn init_point_to_angle() {}
 pub fn scale_from_global_angle(
     s: &Scene,
     visangle: Angle,
@@ -127,7 +126,6 @@ pub fn scale_from_global_angle(
     }
     scale
 }
-pub fn init_tables() {}
 pub fn init_texture_mapping(
     main: &mut crate::r_main::ViewState,
     draw: &mut crate::r_draw::DrawState,
@@ -256,16 +254,13 @@ pub fn execute_set_view_size(g: &mut GameState) {
 pub fn r_init(g: &mut GameState) {
     r_init_data(g);
     host_print!(g, ".");
-    init_point_to_angle();
     host_print!(g, ".");
-    init_tables();
     host_print!(g, ".");
     set_view_size(
         &mut g.renderer.main,
         g.ui.menu.screenblocks,
         g.ui.menu.detail_level,
     );
-    init_planes();
     host_print!(g, ".");
     init_light_tables(&mut g.renderer.main);
     host_print!(g, ".");

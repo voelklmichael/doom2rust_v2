@@ -397,7 +397,6 @@ pub fn st_ticker(g: &mut Overlay) {
 }
 pub fn do_palette_stuff(g: &mut Overlay) {
     let mut palette: i32;
-    let _pal: *mut Byte = ::core::ptr::null_mut::<Byte>();
     let mut cnt: i32 = g.world.roster.players[g.ui.status_bar.plyr].damagecount;
     if g.world.roster.players[g.ui.status_bar.plyr].powers[PowerType::Strength] != 0 {
         let bzc: i32 =
@@ -1031,12 +1030,10 @@ pub enum StStateenum {
     AutomapState = 0,
     FirstPersonState = 1,
 }
-impl StStateenum {}
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum StChatstateenum {
     State = 0,
 }
-impl StChatstateenum {}
 pub const DEH_DEFAULT_GOD_MODE_HEALTH: i32 = 100;
 pub const DEH_DEFAULT_IDFA_ARMOR: i32 = 200;
 pub const DEH_DEFAULT_IDFA_ARMOR_CLASS: i32 = 2;

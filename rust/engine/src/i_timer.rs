@@ -24,7 +24,6 @@ pub fn get_time_ms(
 pub fn i_sleep(host: &mut dyn crate::host::Host, ms: i32) {
     host.sleep_ms(ms as u32);
 }
-pub fn init_timer() {}
 
 pub struct TimerState {
     pub basetime: u32,

@@ -1,6 +1,6 @@
 //! Main game loop: tic accumulation, ticcmd building and network-style tic sync (C: d_loop.c).
 use crate::game::GameState;
-use crate::i_system::{at_exit, i_error};
+use crate::i_system::i_error;
 use crate::i_timer::{get_time, get_time_ms, i_sleep};
 use crate::i_video::start_tic;
 use crate::s_sound::play_cues;
@@ -95,11 +95,9 @@ pub fn start_net_game(
 }
 pub fn init_net_game(g: &mut GameState, connect_data: &mut NetConnectData) -> bool {
     let result: bool = false;
-    at_exit(&mut g.i_system, quit_net_game, true);
     g.d_loop.player_class = connect_data.player_class;
     result
 }
-pub fn quit_net_game(_g: &mut GameState) {}
 fn get_low_tic(d_loop: &crate::d_loop::LoopState) -> i32 {
     let lowtic: i32 = d_loop.maketic;
     lowtic

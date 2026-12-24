@@ -40,7 +40,6 @@ pub fn get_event(g: &mut GameState) {
         }
     }
 }
-pub fn init_input() {}
 
 pub struct ShiftState {
     pub shiftdown: i32,

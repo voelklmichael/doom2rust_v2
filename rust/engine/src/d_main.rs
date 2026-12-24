@@ -11,13 +11,9 @@ use crate::g_game::{
     record_demo, time_demo,
 };
 use crate::hu_stuff::{hu_drawer, hu_erase, hu_init};
-use crate::i_joystick::init_joystick;
 use crate::i_system::{at_exit, i_error, print_banner, print_divider, print_startup_banner};
-use crate::i_timer::{get_time, i_sleep, init_timer};
-use crate::i_video::{
-    check_is_screensaver, enable_loading_disk, finish_update, graphics_check_command_line,
-    init_graphics, set_window_title, start_frame, update_no_blit,
-};
+use crate::i_timer::{get_time, i_sleep};
+use crate::i_video::{finish_update, init_graphics, set_window_title};
 use crate::m_menu::{m_drawer, m_init, m_responder};
 use crate::overlay::Overlay;
 use crate::prelude::*;
@@ -32,9 +28,7 @@ use crate::r_main::{execute_set_view_size, r_init, render_player_view};
 use crate::s_sound::{init_music, play_cues, update_sounds};
 use crate::savegame::save_game_file;
 use crate::st_stuff::{st_drawer, st_init};
-use crate::v_video::{
-    draw_mouse_speed_box, draw_patch_direct, restore_buffer, v_draw_patch, v_init,
-};
+use crate::v_video::{draw_mouse_speed_box, draw_patch_direct, restore_buffer, v_draw_patch};
 use crate::w_wad::{check_correct_iwad, generate_hash_table, w_add_file};
 use crate::wi_stuff::wi_drawer;
 pub fn process_events(g: &mut GameState) {
@@ -98,7 +92,6 @@ pub fn d_display(g: &mut GameState) {
         }
         _ => {}
     }
-    update_no_blit();
     if g.g_game.gamestate == GameStateKind::Level
         && !g.ui.automap.automapactive
         && g.d_loop.gametic != 0
@@ -170,7 +163,6 @@ pub fn d_display(g: &mut GameState) {
         wipestart = nowtime;
         let done: bool =
             wipe_screen_wipe(&mut g.overlay(), WIPE_MELT, SCREENWIDTH, SCREENHEIGHT, tics);
-        update_no_blit();
         m_drawer(g);
         finish_update(g);
         if !(!done) {
@@ -185,7 +177,6 @@ pub fn bind_variables(m_controls: &mut crate::m_controls::ControlsState) {
     m_controls.key_multi_msgplayer[3_usize] = HUSTR_KEYRED;
 }
 pub fn doomgeneric_tick(g: &mut GameState) {
-    start_frame();
     try_run_tics(g);
     update_sounds(g);
     if g.i_video.screenvisible {
@@ -207,9 +198,7 @@ pub fn doom_loop(g: &mut GameState) {
     g.d_main.main_loop_started = true;
     try_run_tics(g);
     set_window_title(&mut *g.host, g.doomstat.gamedescription);
-    graphics_check_command_line();
     init_graphics(&mut g.overlay());
-    enable_loading_disk();
     restore_buffer(g);
     execute_set_view_size(g);
     start_game_loop(g);
@@ -562,7 +551,6 @@ pub fn doom_main(g: &mut GameState) {
         g.input.sidemove[1_usize] = g.input.sidemove[1_usize] * scale / 100;
     }
     host_println!(g, "V_Init: allocate screens.");
-    v_init();
     bind_variables(&mut g.m_controls);
     at_exit(&mut g.i_system, exit_check_demo_status, true);
     load_wads(g);
@@ -589,9 +577,6 @@ pub fn doom_main(g: &mut GameState) {
         print_divider(&mut g.sim());
     }
     host_println!(g, "I_Init: Setting up machine state.");
-    check_is_screensaver();
-    init_timer();
-    init_joystick();
     init_music(&g.w_wad, &mut *g.host);
     connect_net_game(g);
     apply_start_options(g);
