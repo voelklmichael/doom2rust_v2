@@ -19,7 +19,7 @@ use crate::ui::cheats::type_cheat;
 use crate::ui::finale::{self, start_finale};
 use crate::ui::intermission::start_intermission;
 
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
 /// What the game is showing. The oracle hashes the numbers.
 pub enum GameStateKind {
     Level = 0,

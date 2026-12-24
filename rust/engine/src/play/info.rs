@@ -78,7 +78,7 @@ const COMMON: MobjInfo = MobjInfo {
 /// `Name: sprite, frame, tics, action => next;` defines [`StateId`] and its table together.
 macro_rules! states {
     ($($id:ident: $sprite:ident, $frame:expr, $tics:expr, $action:ident => $next:expr;)*) => {
-        #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+        #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Debug, Serialize, Deserialize)]
         pub enum StateId {
             $($id),*
         }
@@ -113,7 +113,7 @@ macro_rules! states {
 /// `Name { fields that are not common }` defines [`MobjKind`] and its table together.
 macro_rules! kinds {
     ($($(#[$default:meta])? $id:ident { $($field:ident: $value:expr,)* })*) => {
-        #[derive(Copy, Clone, PartialEq, Eq, Hash, Debug, Default, Serialize, Deserialize)]
+        #[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
         pub enum MobjKind {
             $($(#[$default])? $id),*
         }

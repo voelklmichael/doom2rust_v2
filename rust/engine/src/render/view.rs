@@ -78,7 +78,7 @@ impl ViewWindow {
         let first_angle = |x| {
             let angle = angle_to_x.iter().position(|&at| at <= x);
             let angle = angle.expect("the last angle is left of the view");
-            Angle((angle as u32) << ANGLETOFINESHIFT).wrapping_sub(ANG90)
+            Angle((angle as u32) << ANGLETOFINESHIFT) - ANG90
         };
         let x_to_angle: Vec<Angle> = (0..=columns).map(first_angle).collect();
         for x in &mut angle_to_x {
@@ -102,12 +102,12 @@ impl ViewWindow {
             row_distance: (0..height)
                 .map(|y| {
                     let from_center = Fixed::from_int(y - height / 2) + FRACUNIT / 2;
-                    Fixed::from_int(width / 2) / from_center.wrapping_abs()
+                    Fixed::from_int(width / 2) / from_center.abs()
                 })
                 .collect(),
             column_stretch: x_to_angle[..columns as usize]
                 .iter()
-                .map(|angle| FRACUNIT / angle.cos().wrapping_abs())
+                .map(|angle| FRACUNIT / angle.cos().abs())
                 .collect(),
             angle_to_x,
             x_to_angle,
@@ -185,8 +185,8 @@ impl Viewpoint {
     }
 
     pub fn distance_to(&self, x: Fixed, y: Fixed) -> Fixed {
-        let dx = (x - self.x).wrapping_abs();
-        let dy = (y - self.y).wrapping_abs();
+        let dx = (x - self.x).abs();
+        let dy = (y - self.y).abs();
         let (long, short) = if dy > dx { (dy, dx) } else { (dx, dy) };
         let slope = if long == Fixed(0) {
             Fixed(0)
@@ -195,7 +195,7 @@ impl Viewpoint {
         };
         // TANTOANGLE has 2048 entries for the slopes up to 1
         let angle = TANTOANGLE[(slope >> (FRACBITS - 11)) as usize];
-        long / angle.wrapping_add(ANG90).sin()
+        long / (angle + ANG90).sin()
     }
 
     /// The light level of a sector, from 0 to 15. `contrast` makes it brighter.
@@ -243,7 +243,7 @@ fn vector_angle(x: Fixed, y: Fixed) -> Angle {
     if x == zero && y == zero {
         return Angle(0);
     }
-    let (width, height) = (x.wrapping_abs(), y.wrapping_abs());
+    let (width, height) = (x.abs(), y.abs());
     // the angle to the nearest axis; one less when it counts down, except to the right, as in vanilla
     let is_flat = width > height;
     let (short, long) = if is_flat {

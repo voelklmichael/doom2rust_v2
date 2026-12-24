@@ -1,22 +1,27 @@
 //! `Fixed` (16.16 fixed point) and `Angle` (binary angle) newtypes.
 //! Arithmetic wraps on 32 bits, which the game relies on.
-use core::ops::{Add, AddAssign, Div, Mul, Neg, Shl, Shr, Sub, SubAssign};
+use crate::math::tables::FINESINE;
+use core::ops::{
+    Add, AddAssign, BitAnd, BitAndAssign, BitXor, Div, Mul, MulAssign, Neg, Rem, Shl, ShlAssign,
+    Shr, ShrAssign, Sub, SubAssign,
+};
 use serde::{Deserialize, Serialize};
-
-pub const ANGLETOFINESHIFT: i32 = 19;
-pub const ANG90: Angle = Angle(0x40000000);
-pub const ANG270: Angle = Angle(0xc0000000);
-pub const ANG45: Angle = Angle(0x20000000);
-pub const ANG180: Angle = Angle(0x80000000);
-pub const FINEANGLES: i32 = 8192;
-pub const FINEMASK: i32 = FINEANGLES - 1;
 
 pub const FRACBITS: i32 = 16;
 pub const FRACUNIT: Fixed = Fixed(1 << FRACBITS);
 
-#[derive(
-    Copy, Clone, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize,
-)]
+pub const ANG45: Angle = Angle(0x20000000);
+pub const ANG90: Angle = Angle(0x40000000);
+pub const ANG180: Angle = Angle(0x80000000);
+pub const ANG270: Angle = Angle(0xc0000000);
+
+/// Fine angles in a full turn, as the sine table counts them.
+pub const FINEANGLES: i32 = 8192;
+pub const FINEMASK: i32 = FINEANGLES - 1;
+pub const ANGLETOFINESHIFT: i32 = 19;
+
+/// A number with 16 bits before and 16 after the binary point.
+#[derive(Copy, Clone, Default, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
 pub struct Fixed(pub i32);
 
 impl Fixed {
@@ -30,7 +35,16 @@ impl Fixed {
     pub const fn from_map(n: i16) -> Fixed {
         Fixed((n as i32) << FRACBITS)
     }
+    /// The distance from zero; `MIN` stays what it is.
+    pub const fn abs(self) -> Fixed {
+        Fixed(self.0.wrapping_abs())
+    }
+    /// Arithmetic shift right keeping the fixed-point type (e.g. halving a height).
+    pub const fn sar(self, n: i32) -> Fixed {
+        Fixed(self.0 >> n)
+    }
 }
+
 impl Add for Fixed {
     type Output = Fixed;
     fn add(self, o: Fixed) -> Fixed {
@@ -59,6 +73,7 @@ impl SubAssign for Fixed {
         *self = *self - o;
     }
 }
+
 /// 16.16 times 16.16.
 impl Mul for Fixed {
     type Output = Fixed;
@@ -74,15 +89,27 @@ impl Div for Fixed {
         if a.wrapping_abs() >> 14 >= b.wrapping_abs() {
             if a ^ b < 0 { Fixed::MIN } else { Fixed::MAX }
         } else {
-            Fixed((((a as i64) << 16) / b as i64) as i32)
+            Fixed((((a as i64) << FRACBITS) / b as i64) as i32)
         }
     }
 }
+
 /// Scaling by a plain integer.
 impl Mul<i32> for Fixed {
     type Output = Fixed;
     fn mul(self, n: i32) -> Fixed {
         Fixed(self.0.wrapping_mul(n))
+    }
+}
+impl Mul<Fixed> for i32 {
+    type Output = Fixed;
+    fn mul(self, f: Fixed) -> Fixed {
+        f * self
+    }
+}
+impl MulAssign<i32> for Fixed {
+    fn mul_assign(&mut self, n: i32) {
+        *self = *self * n;
     }
 }
 impl Div<i32> for Fixed {
@@ -91,10 +118,22 @@ impl Div<i32> for Fixed {
         Fixed(self.0 / n)
     }
 }
+impl Rem<i32> for Fixed {
+    type Output = Fixed;
+    fn rem(self, n: i32) -> Fixed {
+        Fixed(self.0 % n)
+    }
+}
+
 impl Shl<i32> for Fixed {
     type Output = Fixed;
     fn shl(self, n: i32) -> Fixed {
         Fixed(self.0 << n)
+    }
+}
+impl ShlAssign<i32> for Fixed {
+    fn shl_assign(&mut self, n: i32) {
+        *self = *self << n;
     }
 }
 /// `x >> n` gives a plain integer (`>> FRACBITS` is the integer part). Use `sar` to stay fixed-point.
@@ -104,17 +143,52 @@ impl Shr<i32> for Fixed {
         self.0 >> n
     }
 }
-impl Fixed {
-    /// Arithmetic shift right keeping the fixed-point type (e.g. halving a height).
-    pub const fn sar(self, n: i32) -> Fixed {
-        Fixed(self.0 >> n)
+impl ShrAssign<i32> for Fixed {
+    fn shr_assign(&mut self, n: i32) {
+        *self = self.sar(n);
     }
 }
 
-#[derive(
-    Copy, Clone, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize,
-)]
+impl BitAnd for Fixed {
+    type Output = Fixed;
+    fn bitand(self, m: Fixed) -> Fixed {
+        Fixed(self.0 & m.0)
+    }
+}
+impl BitXor for Fixed {
+    type Output = Fixed;
+    fn bitxor(self, m: Fixed) -> Fixed {
+        Fixed(self.0 ^ m.0)
+    }
+}
+
+impl core::fmt::LowerHex for Fixed {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        core::fmt::LowerHex::fmt(&self.0, f)
+    }
+}
+
+/// An angle that counts a full turn as 2^32, so that it wraps by itself.
+#[derive(Copy, Clone, Default, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
 pub struct Angle(pub u32);
+
+impl Angle {
+    /// Its place in the fine sine table.
+    pub const fn fine(self) -> usize {
+        (self.0 >> ANGLETOFINESHIFT) as usize
+    }
+    /// The same angle as an offset to the left (positive) or right (negative).
+    pub const fn signed(self) -> i32 {
+        self.0 as i32
+    }
+    pub fn sin(self) -> Fixed {
+        FINESINE[self.fine()]
+    }
+    /// Read from the sine table a quarter turn ahead.
+    pub fn cos(self) -> Fixed {
+        FINESINE[2048 + self.fine()]
+    }
+}
 
 impl Add for Angle {
     type Output = Angle;
@@ -134,31 +208,9 @@ impl Neg for Angle {
         Angle(self.0.wrapping_neg())
     }
 }
-impl Shr<i32> for Angle {
-    type Output = u32;
-    fn shr(self, n: i32) -> u32 {
-        self.0 >> n
-    }
-}
-impl core::ops::BitAndAssign<u32> for Angle {
-    fn bitand_assign(&mut self, m: u32) {
-        self.0 &= m;
-    }
-}
-impl Angle {
-    pub const fn wrapping_add(self, o: Angle) -> Angle {
-        Angle(self.0.wrapping_add(o.0))
-    }
-    pub const fn wrapping_sub(self, o: Angle) -> Angle {
-        Angle(self.0.wrapping_sub(o.0))
-    }
-    /// Index into the fine sine/cosine tables (`angle.fine()`).
-    pub const fn fine(self) -> usize {
-        (self.0 >> 19) as usize
-    }
-    /// Raw bits reinterpreted as a signed offset.
-    pub const fn signed(self) -> i32 {
-        self.0 as i32
+impl AddAssign for Angle {
+    fn add_assign(&mut self, o: Angle) {
+        *self = *self + o;
     }
 }
 impl Mul<u32> for Angle {
@@ -173,79 +225,14 @@ impl Div<u32> for Angle {
         Angle(self.0 / n)
     }
 }
-impl Angle {
-    pub const fn wrapping_mul(self, o: Angle) -> Angle {
-        Angle(self.0.wrapping_mul(o.0))
+impl Shr<i32> for Angle {
+    type Output = u32;
+    fn shr(self, n: i32) -> u32 {
+        self.0 >> n
     }
 }
-impl Angle {}
-impl Angle {
-    /// The sine, from the fine sine table.
-    pub fn sin(self) -> Fixed {
-        crate::math::tables::FINESINE[self.fine()]
-    }
-    /// The cosine, read from the sine table a quarter turn ahead.
-    pub fn cos(self) -> Fixed {
-        crate::math::tables::FINESINE[2048 + self.fine()]
-    }
-}
-impl Mul<Fixed> for i32 {
-    type Output = Fixed;
-    fn mul(self, f: Fixed) -> Fixed {
-        f * self
-    }
-}
-impl core::ops::MulAssign<i32> for Fixed {
-    fn mul_assign(&mut self, n: i32) {
-        *self = *self * n;
-    }
-}
-impl core::ops::ShrAssign<i32> for Fixed {
-    fn shr_assign(&mut self, n: i32) {
-        *self = self.sar(n);
-    }
-}
-impl core::ops::ShlAssign<i32> for Fixed {
-    fn shl_assign(&mut self, n: i32) {
-        *self = *self << n;
-    }
-}
-impl Fixed {
-    pub const fn wrapping_abs(self) -> Fixed {
-        Fixed(self.0.wrapping_abs())
-    }
-    pub const fn wrapping_add(self, o: Fixed) -> Fixed {
-        Fixed(self.0.wrapping_add(o.0))
-    }
-    pub const fn wrapping_mul(self, n: i32) -> Fixed {
-        Fixed(self.0.wrapping_mul(n))
-    }
-}
-impl core::ops::Rem<i32> for Fixed {
-    type Output = Fixed;
-    fn rem(self, n: i32) -> Fixed {
-        Fixed(self.0 % n)
-    }
-}
-impl core::ops::BitAnd for Fixed {
-    type Output = Fixed;
-    fn bitand(self, m: Fixed) -> Fixed {
-        Fixed(self.0 & m.0)
-    }
-}
-impl core::ops::BitXor for Fixed {
-    type Output = Fixed;
-    fn bitxor(self, m: Fixed) -> Fixed {
-        Fixed(self.0 ^ m.0)
-    }
-}
-impl core::ops::DivAssign<i32> for Fixed {
-    fn div_assign(&mut self, n: i32) {
-        *self = *self / n;
-    }
-}
-impl core::fmt::LowerHex for Fixed {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        core::fmt::LowerHex::fmt(&self.0, f)
+impl BitAndAssign<u32> for Angle {
+    fn bitand_assign(&mut self, m: u32) {
+        self.0 &= m;
     }
 }

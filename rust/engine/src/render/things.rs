@@ -136,7 +136,7 @@ impl Scene<'_> {
         let depth = dx * cos + dy * sin;
         let to_right = dx * sin - dy * cos;
         // behind the eye, or far beside the view
-        if depth < MIN_DISTANCE || to_right.wrapping_abs() > depth << 2 {
+        if depth < MIN_DISTANCE || to_right.abs() > depth << 2 {
             return None;
         }
 
@@ -300,10 +300,7 @@ impl Scene<'_> {
         let patch = &self.lumps[lump].data;
         let width = rd_i16(patch, 0) as i32;
         let columns = &picture.columns;
-        let step = columns
-            .step
-            .wrapping_abs()
-            .sar(self.view.window.detail_shift);
+        let step = columns.step.abs().sar(self.view.window.detail_shift);
         for x in columns.first..=columns.last {
             let column = (columns.start + columns.step * (x - columns.first)) >> FRACBITS;
             if !(0..width).contains(&column) {

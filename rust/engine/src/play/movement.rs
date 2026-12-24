@@ -66,7 +66,7 @@ impl Clip {
     /// Whether the boxes overlap.
     fn touches(&self, thing: &Mobj) -> bool {
         let distance = thing.radius + self.radius;
-        (thing.x - self.x).wrapping_abs() < distance && (thing.y - self.y).wrapping_abs() < distance
+        (thing.x - self.x).abs() < distance && (thing.y - self.y).abs() < distance
     }
     fn touches_line(&self, level: &Level, line: LineRef) -> bool {
         self.bounds.overlaps(&level[line].bounds) && level.box_crosses_line(&self.bounds, line)
@@ -356,12 +356,12 @@ fn along_wall(g: &Sim, mo: MobjRef, line: LineRef, dx: Fixed, dy: Fixed) -> (Fix
     let thing = &g.world[mo];
     let mut wall_angle = point_to_angle2(Fixed(0), Fixed(0), wall.dx, wall.dy);
     if level.is_behind_line(thing.x, thing.y, line) {
-        wall_angle = wall_angle.wrapping_add(ANG180);
+        wall_angle += ANG180;
     }
     let move_angle = point_to_angle2(Fixed(0), Fixed(0), dx, dy);
-    let mut delta = move_angle.wrapping_sub(wall_angle);
+    let mut delta = move_angle - wall_angle;
     if delta > ANG180 {
-        delta = delta.wrapping_add(ANG180);
+        delta += ANG180;
     }
     let length = aprox_distance(dx, dy) * delta.cos();
     (length * wall_angle.cos(), length * wall_angle.sin())

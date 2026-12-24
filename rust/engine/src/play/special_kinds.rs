@@ -2,7 +2,7 @@
 use serde::{Deserialize, Serialize};
 
 /// What a line does: W walk over, S switch, G shoot, D door; 1 once, R repeatable. Maps may hold other numbers, which do nothing or are rejected where used.
-#[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+#[derive(Copy, Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct LineSpecial(pub i32);
 
 impl LineSpecial {

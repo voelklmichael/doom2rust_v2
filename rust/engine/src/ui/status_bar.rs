@@ -221,10 +221,10 @@ impl Face {
 fn look_at(body: &Mobj, attacker: &Mobj) -> Expression {
     let direction = point_to_angle2(body.x, body.y, attacker.x, attacker.y);
     let (difference, right) = if direction > body.angle {
-        let difference = direction.wrapping_sub(body.angle);
+        let difference = direction - body.angle;
         (difference, difference > ANG180)
     } else {
-        let difference = body.angle.wrapping_sub(direction);
+        let difference = body.angle - direction;
         (difference, difference <= ANG180)
     };
     if difference < ANG45 {

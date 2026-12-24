@@ -61,8 +61,8 @@ impl Placement {
     /// be heard.
     fn mix(&self, volume: i32, map: usize) -> Option<(i32, i32)> {
         let ((sx, sy), (x, y)) = (self.source, self.listener);
-        let adx = (x - sx).wrapping_abs();
-        let ady = (y - sy).wrapping_abs();
+        let adx = (x - sx).abs();
+        let ady = (y - sy).abs();
         let distance = adx + ady - Fixed(adx.min(ady) >> 1);
         // The last map of an episode can be heard from everywhere.
         let boss_map = map == 8;
@@ -71,9 +71,9 @@ impl Placement {
         }
         let angle = point_to_angle2(x, y, sx, sy);
         let angle = if angle > self.facing {
-            angle.wrapping_sub(self.facing)
+            angle - self.facing
         } else {
-            angle.wrapping_add(Angle(0xffffffff).wrapping_sub(self.facing))
+            angle + (Angle(0xffffffff) - self.facing)
         };
         let separation = (Fixed(128) - Fixed((S_STEREO_SWING * angle.sin()) >> FRACBITS)).0;
         let volume = if distance < S_CLOSE_DIST {

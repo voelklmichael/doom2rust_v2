@@ -222,7 +222,7 @@ fn new_chase_dir(g: &mut Sim, mo: MobjRef) {
             return;
         }
     }
-    if play_random(g) > 200 || dy.wrapping_abs() > dx.wrapping_abs() {
+    if play_random(g) > 200 || dy.abs() > dx.abs() {
         core::mem::swap(&mut first, &mut second);
     }
     for direction in [first, second, old].into_iter().flatten() {
@@ -341,7 +341,7 @@ pub fn chase(g: &mut Sim, mo: MobjRef) {
         if delta > 0 {
             thing.angle = thing.angle - ANG45;
         } else if delta < 0 {
-            thing.angle = thing.angle + ANG45;
+            thing.angle += ANG45;
         }
     }
     let Some(target) = target.filter(|&target| g.world[target].has(MobjFlags::SHOOTABLE)) else {
@@ -409,7 +409,7 @@ pub fn face(g: &mut Sim, mo: MobjRef, other: MobjRef) {
     let (thing, other) = (&g.world[mo], &g.world[other]);
     let mut angle = point_to_angle2(thing.x, thing.y, other.x, other.y);
     if other.has(MobjFlags::SHADOW) {
-        angle = angle + Angle((random_difference(g) << 21) as u32);
+        angle += Angle((random_difference(g) << 21) as u32);
     }
     let thing = &mut g.world[mo];
     thing.flags.remove(MobjFlags::AMBUSH);

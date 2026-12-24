@@ -4,7 +4,7 @@ use crate::render::draw::Light;
 use alloc::borrow::Cow;
 use serde::{Deserialize, Serialize};
 
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
+#[derive(Copy, Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum WeaponType {
     Fist,
     Pistol,
@@ -17,7 +17,7 @@ pub enum WeaponType {
     Supershotgun,
 }
 
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub enum PowerType {
     Invulnerability,
     Strength,
@@ -171,7 +171,7 @@ pub struct PlayerSprite {
     pub sy: Fixed,
 }
 
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
+#[derive(Copy, Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum PlayerState {
     Live,
     Dead,
@@ -180,7 +180,7 @@ pub enum PlayerState {
 
 bitflags::bitflags! {
     /// A player's cheats.
-    #[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+    #[derive(Copy, Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
     pub struct CheatFlags: i32 {
         const NOCLIP = 1;
         const GODMODE = 2;
@@ -190,7 +190,7 @@ bitflags::bitflags! {
 
 pub const MAXPLAYERS: usize = 4;
 
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub enum AmmoType {
     Clip,
     Shell,
@@ -207,7 +207,7 @@ impl AmmoType {
     ];
 }
 
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub enum Card {
     Bluecard,
     Yellowcard,

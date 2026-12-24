@@ -34,11 +34,8 @@ pub enum Progress {
     Arrived,
 }
 
-#[derive(
-    Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
-)]
+#[derive(Copy, Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum FloorKind {
-    #[default]
     LowerFloor,
     LowerFloorToLowest,
     TurboLower,
@@ -54,7 +51,7 @@ pub enum FloorKind {
     RaiseFloor512,
 }
 
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub enum Stair {
     Build8,
     Turbo16,

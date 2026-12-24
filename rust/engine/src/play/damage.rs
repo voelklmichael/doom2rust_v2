@@ -89,7 +89,7 @@ fn push_back(g: &mut Sim, target: MobjRef, inflictor: MobjRef, damage: i32) {
         && play_random(g) & 1 != 0
     {
         // sometimes falls forward from a height
-        angle = angle + ANG180;
+        angle += ANG180;
         thrust *= 4;
     }
     g.world[target].push(angle, thrust);

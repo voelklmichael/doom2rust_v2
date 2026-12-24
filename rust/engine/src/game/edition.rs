@@ -3,7 +3,7 @@ use crate::config::Config;
 use crate::error::DoomError;
 use crate::wad::{Wad, name_key};
 
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub enum GameMission {
     Doom,
     Doom2,
@@ -24,7 +24,7 @@ impl GameMission {
     }
 }
 
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub enum GameMode {
     Shareware,
     Registered,
@@ -32,7 +32,7 @@ pub enum GameMode {
     Retail,
 }
 
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub enum GameVersion {
     Doom1_666,
     Doom1_7,

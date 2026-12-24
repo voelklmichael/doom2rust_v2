@@ -286,8 +286,8 @@ fn radius_attack_thing(
     {
         return;
     }
-    let dx = (thing.x - center.x).wrapping_abs();
-    let dy = (thing.y - center.y).wrapping_abs();
+    let dx = (thing.x - center.x).abs();
+    let dy = (thing.y - center.y).abs();
     let distance = ((dx.max(dy) - thing.radius) >> FRACBITS).max(0);
     if distance < damage && check_sight(g, mo, spot) {
         damage_mobj(g, mo, Some(spot), source, damage - distance);

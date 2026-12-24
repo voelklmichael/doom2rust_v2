@@ -167,7 +167,7 @@ pub fn trace(g: &mut Sim, mo: MobjRef) {
                 angle = exact;
             }
         } else {
-            angle = angle + TRACEANGLE;
+            angle += TRACEANGLE;
             if exact - angle > ANG180 {
                 angle = exact;
             }
@@ -211,7 +211,7 @@ fn can_raise(g: &mut Sim, mo: MobjRef, x: Fixed, y: Fixed) -> bool {
         return false;
     }
     let reach = info.radius + MobjKind::Vile.info().radius;
-    if (corpse.x - x).wrapping_abs() > reach || (corpse.y - y).wrapping_abs() > reach {
+    if (corpse.x - x).abs() > reach || (corpse.y - y).abs() > reach {
         return false;
     }
     corpse.stop_sliding();
@@ -327,7 +327,7 @@ pub fn vile_attack(g: &mut Sim, mo: MobjRef) {
 fn fire_beside(g: &mut Sim, mo: MobjRef, target: MobjRef, turn: Angle) {
     let missile = spawn_missile(g, mo, target, MobjKind::Fatshot);
     let missile = &mut g.world[missile];
-    missile.angle = missile.angle + turn;
+    missile.angle += turn;
     missile.thrust_to(missile.angle, Fixed(missile.info().speed));
 }
 pub fn fat_raise(g: &mut Sim, mo: MobjRef) {
@@ -338,7 +338,7 @@ pub fn fat_raise(g: &mut Sim, mo: MobjRef) {
 fn fat_attack(g: &mut Sim, mo: MobjRef, turn: Angle, beside: Angle) {
     face_target(g, mo);
     let thing = &mut g.world[mo];
-    thing.angle = thing.angle + turn;
+    thing.angle += turn;
     let target = thing.target;
     let target = subst_null_mobj(g, target);
     spawn_missile(g, mo, target, MobjKind::Fatshot);

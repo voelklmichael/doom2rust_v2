@@ -167,7 +167,7 @@ impl Scene<'_> {
         let scale = self.view.window.center_x;
         let style = FlatStyle {
             lump: self.assets.flat_lump(plane.surface.flat),
-            height: (plane.surface.height - pov.z).wrapping_abs(),
+            height: (plane.surface.height - pov.z).abs(),
             light_level: pov.light_level(plane.surface.sector_light, 0),
             step: (right.cos() / scale, -(right.sin() / scale)),
         };
