@@ -712,6 +712,15 @@ pub struct Player {
     pub didsecret: bool,
 }
 impl Player {
+    /// Has the player the card or the skull of this colour?
+    pub fn has_key(&self, key: KeyColor) -> bool {
+        let (card, skull) = match key {
+            KeyColor::Blue => (Card::Bluecard, Card::Blueskull),
+            KeyColor::Yellow => (Card::Yellowcard, Card::Yellowskull),
+            KeyColor::Red => (Card::Redcard, Card::Redskull),
+        };
+        self.cards[card] || self.cards[skull]
+    }
     pub const fn zeroed() -> Self {
         Player {
             mo: MobjRef::NONE,
@@ -1364,6 +1373,12 @@ pub enum Card {
     Yellowskull = 4,
     Redskull = 5,
     Count = 6,
+}
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+pub enum KeyColor {
+    Blue,
+    Yellow,
+    Red,
 }
 impl Card {
     pub fn from_i32(v: i32) -> Self {
