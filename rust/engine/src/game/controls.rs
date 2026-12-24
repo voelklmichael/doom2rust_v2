@@ -72,5 +72,5 @@ pub const JOYBPREVWEAPON: Option<usize> = None;
 pub const JOYBNEXTWEAPON: Option<usize> = None;
 pub const JOYBMENU: Option<usize> = None;
 
-pub const KEY_MINUS: u8 = 0x2d;
-pub const KEY_EQUALS: u8 = 0x3d;
+const KEY_MINUS: u8 = 0x2d;
+const KEY_EQUALS: u8 = 0x3d;

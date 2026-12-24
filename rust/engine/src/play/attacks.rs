@@ -335,7 +335,7 @@ pub fn fat_raise(g: &mut Sim, mo: MobjRef) {
     mobj_sound(g, mo, Sfx::Manatk);
 }
 /// Turns by `turn`, and fires at the target and beside it.
-pub fn fat_attack(g: &mut Sim, mo: MobjRef, turn: Angle, beside: Angle) {
+fn fat_attack(g: &mut Sim, mo: MobjRef, turn: Angle, beside: Angle) {
     face_target(g, mo);
     let thing = &mut g.world[mo];
     thing.angle = thing.angle + turn;

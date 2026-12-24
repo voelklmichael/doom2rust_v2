@@ -65,4 +65,4 @@ pub extern "C" fn oracle_state_hash(g: &mut GameState) -> u64 {
     h
 }
 
-pub const POWER_COUNT: usize = 6;
+const POWER_COUNT: usize = 6;

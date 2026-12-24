@@ -178,11 +178,7 @@ impl Angle {
         Angle(self.0.wrapping_mul(o.0))
     }
 }
-impl Angle {
-    pub const fn wrapping_neg(self) -> Angle {
-        Angle(self.0.wrapping_neg())
-    }
-}
+impl Angle {}
 impl Angle {
     /// The sine, from the fine sine table.
     pub fn sin(self) -> Fixed {

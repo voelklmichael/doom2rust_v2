@@ -624,7 +624,7 @@ pub struct FinishedLevel {
     pub episode: usize,
     pub map: usize,
     pub next_map: usize,
-    pub secret_exit: bool,
+    secret_exit: bool,
     /// The player has been on the secret level of this episode.
     pub did_secret: bool,
     /// How much there was in the level.

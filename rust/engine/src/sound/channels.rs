@@ -408,10 +408,10 @@ pub fn init_music(wad: &Wad, host: &mut dyn Host) {
     }
 }
 
-pub const SND_CHANNELS: usize = 8;
+const SND_CHANNELS: usize = 8;
 
-pub const S_CLIPPING_DIST: Fixed = Fixed::from_int(1200);
-pub const S_CLOSE_DIST: Fixed = Fixed::from_int(200);
-pub const S_ATTENUATOR: i32 = (S_CLIPPING_DIST.0 - S_CLOSE_DIST.0) >> FRACBITS;
-pub const S_STEREO_SWING: Fixed = Fixed::from_int(96);
-pub const NORM_SEP: i32 = 128;
+const S_CLIPPING_DIST: Fixed = Fixed::from_int(1200);
+const S_CLOSE_DIST: Fixed = Fixed::from_int(200);
+const S_ATTENUATOR: i32 = (S_CLIPPING_DIST.0 - S_CLOSE_DIST.0) >> FRACBITS;
+const S_STEREO_SWING: Fixed = Fixed::from_int(96);
+const NORM_SEP: i32 = 128;

@@ -9,35 +9,35 @@ use serde::{Deserialize, Serialize};
 pub struct Fireflicker {
     pub sector: SectorRef,
     pub count: i32,
-    pub max_light: i32,
-    pub min_light: i32,
+    max_light: i32,
+    min_light: i32,
 }
 
 #[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct LightFlash {
     pub sector: SectorRef,
     pub count: i32,
-    pub max_light: i32,
-    pub min_light: i32,
-    pub max_time: i32,
-    pub min_time: i32,
+    max_light: i32,
+    min_light: i32,
+    max_time: i32,
+    min_time: i32,
 }
 
 #[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct Strobe {
     pub sector: SectorRef,
     pub count: i32,
-    pub min_light: i32,
-    pub max_light: i32,
-    pub dark_time: i32,
-    pub bright_time: i32,
+    min_light: i32,
+    max_light: i32,
+    dark_time: i32,
+    bright_time: i32,
 }
 
 #[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct Glow {
     pub sector: SectorRef,
-    pub min_light: i32,
-    pub max_light: i32,
+    min_light: i32,
+    max_light: i32,
     pub direction: Direction,
 }
 

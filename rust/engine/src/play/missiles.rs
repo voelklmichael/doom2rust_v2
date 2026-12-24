@@ -17,7 +17,7 @@ pub const AIM_RANGE: Fixed = Fixed::from_int(16 * 64);
 const AIM_SIDE: Angle = Angle(1 << 26);
 
 /// Moves a new missile a bit forward, so that it explodes if it starts in something.
-pub fn check_missile_spawn(g: &mut Sim, mo: MobjRef) {
+fn check_missile_spawn(g: &mut Sim, mo: MobjRef) {
     let tics = play_random(g) & 3;
     let missile = &mut g.world[mo];
     missile.shorten_state(tics);

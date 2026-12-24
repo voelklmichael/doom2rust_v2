@@ -31,8 +31,8 @@ pub struct Door {
     pub top_height: Fixed,
     pub speed: Fixed,
     pub direction: Direction,
-    pub top_wait: i32,
-    pub countdown: i32,
+    top_wait: i32,
+    countdown: i32,
 }
 
 const DOOR_SPEED: Fixed = Fixed(FRACUNIT.0 * 2);

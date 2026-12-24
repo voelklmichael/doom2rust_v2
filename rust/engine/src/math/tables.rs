@@ -16485,4 +16485,4 @@ pub static GAMMATABLE: [[u8; 256]; 5] = [
     ],
 ];
 
-pub const SLOPERANGE: i32 = 2048;
+const SLOPERANGE: i32 = 2048;

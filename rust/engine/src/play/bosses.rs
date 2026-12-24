@@ -183,10 +183,10 @@ pub fn spawn_fly(g: &mut Sim, mo: MobjRef) {
 
 pub struct Monsters {
     /// Whether the brain spits this time: on easy skills it does only every other time.
-    pub easy: bool,
+    easy: bool,
     /// Where the boss brain spits monsters, and the next one of them.
-    pub brain_targets: Vec<MobjRef>,
-    pub next_brain_target: usize,
+    brain_targets: Vec<MobjRef>,
+    next_brain_target: usize,
 }
 impl Monsters {
     pub const fn new() -> Self {
