@@ -26,6 +26,8 @@ This file is the plan and the rules for the work; delete it when all steps are d
   - monsters, combat, movers, line specials: `levels`, `monsters`, `demos`, `doom2_viles`
   - pickups, weapons, cheats: `weapons`, `cheats`
   - menu, automap, HUD, status bar: `ui`; intermission, finale: `finale`; savegames: `saveload`, `saveload2`
+- `rust` runs also compare the sound commands. "Same frames, but other sounds" is a failure like any other; never
+  use `update-sound` to get rid of it.
 - Before a merge: the whole `oracle/run.sh full rust`, at most once an hour.
 - `cargo build -p doom-wasm -p doom-audio` (or `cargo check`) when the public API of the engine changes.
 

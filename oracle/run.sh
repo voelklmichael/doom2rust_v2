@@ -1,5 +1,5 @@
 #!/bin/bash
-# Usage: oracle/run.sh <quick|full|cheat|episodes> [c|rust|update]
+# Usage: oracle/run.sh <quick|full|cheat|episodes> [c|rust|update|update-sound]
 #
 #   quick  scenario "quick" (first ~900 tics of the recorded run)
 #   doom2  the two Doom II scenarios (also part of full)
@@ -21,6 +21,10 @@
 #   c       run the C reference (default)
 #   rust    run the Rust port; on mismatch show the first diverging frame vs C
 #   update  regenerate oracle/<s>.sha256 from C
+#   update-sound  regenerate oracle/<s>.sound.sha256 from the Rust port
+#
+# The C reference has no sound trace, so the sound and music commands of the Rust port are compared with an
+# earlier version of itself (oracle/<s>.sound.sha256, where there is one).
 #
 # WAD: $DG_WAD, default the shareware Doom1.WAD from ~/Downloads.
 # "doom2_*" scenarios use $DG_WAD2 (default ~/Downloads/DOOM2.WAD) and are skipped without it.
@@ -42,13 +46,13 @@ wad_for() { case $1 in e2m*|e3m*|episode2|episode3) echo "$fullwad";; doom2_*) e
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 
-if [ "$set_" = full ] && [ -z "${SCEN:-}" ] && [ "$mode" != update ] && [ -z "${FORCE:-}" ] && [ -f .oracle-full-stamp ]; then
+if [ "$set_" = full ] && [ -z "${SCEN:-}" ] && [[ "$mode" != update* ]] && [ -z "${FORCE:-}" ] && [ -f .oracle-full-stamp ]; then
   age=$(( $(date +%s) - $(stat -c %Y .oracle-full-stamp) ))
   if [ "$age" -lt 3600 ]; then echo "full oracle ran ${age}s ago; use FORCE=1" >&2; exit 2; fi
 fi
 
 make -s -C doomgeneric/doomgeneric -f Makefile.headless >/dev/null 2>&1 || { echo "C build failed" >&2; exit 1; }
-if [ "$mode" = rust ]; then
+if [ "$mode" = rust ] || [ "$mode" = update-sound ]; then
   # cd so rustup picks up rust/rust-toolchain.toml
   (cd rust && cargo build -q --release 2>/dev/null) || { echo "Rust build failed" >&2; exit 1; }
 fi
@@ -61,7 +65,7 @@ run() {
   local bin=$root/doomgeneric/doomgeneric/doomgeneric_headless
   [ "$1" = rust ] && bin=$root/rust/target/release/doomgeneric_headless
   local d; d=$(mktemp -d -p "$out")
-  (cd "$d" && DG_TICS=$(cat "$root/oracle/$2.tics") DG_INPUT=$root/oracle/$2.txt DG_TRACE=$3 \
+  (cd "$d" && DG_TICS=$(cat "$root/oracle/$2.tics") DG_INPUT=$root/oracle/$2.txt DG_TRACE=$3 DG_SOUND=$3.sound \
      "$bin" -iwad "$(wad_for "$2")" >/dev/null 2>&1)
 }
 
@@ -74,8 +78,16 @@ check() {
     run c "$s" "$out/$s.c"; sha256sum < "$out/$s.c" | cut -d' ' -f1 > "oracle/$s.sha256"
     echo "updated oracle/$s.sha256"; return 0
   fi
+  if [ "$mode" = update-sound ]; then
+    run rust "$s" "$out/$s.t"; sha256sum < "$out/$s.t.sound" | cut -d' ' -f1 > "oracle/$s.sound.sha256"
+    echo "updated oracle/$s.sound.sha256 ($(wc -l < "$out/$s.t.sound") commands)"; return 0
+  fi
   run "$mode" "$s" "$out/$s.t"
   if [ "$(sha256sum < "$out/$s.t" | cut -d' ' -f1)" = "$(cat oracle/$s.sha256)" ]; then
+    if [ "$mode" = rust ] && [ -f "oracle/$s.sound.sha256" ] &&
+       [ "$(sha256sum < "$out/$s.t.sound" | cut -d' ' -f1)" != "$(cat "oracle/$s.sound.sha256")" ]; then
+      echo "FAIL $s ($mode): same frames, but other sounds"; return 1
+    fi
     echo "PASS $s ($mode)"; return 0
   fi
   echo "FAIL $s ($mode)"
@@ -94,5 +106,5 @@ for s in $scenarios; do
 done
 wait
 [ ! -e "$out/failed" ] || rc=1
-[ "$rc" = 0 ] && [ "$set_" = full ] && [ -z "${SCEN:-}" ] && [ "$mode" != update ] && touch .oracle-full-stamp
+[ "$rc" = 0 ] && [ "$set_" = full ] && [ -z "${SCEN:-}" ] && [[ "$mode" != update* ]] && touch .oracle-full-stamp
 exit $rc
