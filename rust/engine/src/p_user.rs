@@ -81,7 +81,7 @@ pub fn move_player(g: &mut Sim, player: PlayerRef) {
     }
     if (g.world.roster[player].cmd.forwardmove as i32 != 0
         || g.world.roster[player].cmd.sidemove as i32 != 0)
-        && g.world.player_mobj(player).state == StateRef::from_index(S_PLAY)
+        && g.world.player_mobj(player).state == Some(StateRef(S_PLAY))
     {
         set_mobj_state(g, g.world.roster[player].mo, S_PLAY_RUN1);
     }

@@ -655,7 +655,8 @@ pub struct Mobj {
     #[serde(skip)]
     pub info: InfoRef,
     pub tics: i32,
-    pub state: StateRef,
+    /// None once the mobj is removed.
+    pub state: Option<StateRef>,
     pub flags: MobjFlags,
     pub health: i32,
     pub movedir: crate::p_enemy::Dirtype,
@@ -765,7 +766,7 @@ impl Player {
             fixedcolormap: 0,
             colormap: 0,
             psprites: [Pspdef {
-                state: StateRef::NONE,
+                state: None,
                 tics: 0,
                 sx: Fixed(0),
                 sy: Fixed(0),
@@ -776,7 +777,8 @@ impl Player {
 }
 #[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct Pspdef {
-    pub state: StateRef,
+    /// None while nothing is shown.
+    pub state: Option<StateRef>,
     pub tics: i32,
     pub sx: Fixed,
     pub sy: Fixed,

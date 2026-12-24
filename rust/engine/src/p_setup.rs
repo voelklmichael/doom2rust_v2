@@ -539,31 +539,6 @@ impl SectorRef {
     }
 }
 
-#[macro_export]
-macro_rules! arr_ref {
-    ($name:ident, $ty:ty, $st:ty, $field:ident, $idx:ty) => {
-        /// Index into `$field` (replaces a `*mut` into that array).
-        #[derive(
-            Copy, Clone, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize,
-        )]
-        pub struct $name(pub $idx);
-        impl $name {
-            /// 0 = none, otherwise index + 1 (so zeroed structs hold no reference).
-            pub const NONE: $name = $name(0);
-            pub fn from_index(i: $idx) -> $name {
-                $name(i.wrapping_add(1))
-            }
-            pub fn index(self) -> $idx {
-                self.0.wrapping_sub(1)
-            }
-            #[allow(dead_code)] // not every handle type is tested for "none"
-            pub fn is_none(self) -> bool {
-                self == $name::NONE
-            }
-        }
-    };
-}
-
 #[derive(Copy, Clone, Default)]
 pub struct Subsector {
     pub sector: SectorRef,
