@@ -43,12 +43,12 @@ impl Neg for Fixed {
 }
 impl AddAssign for Fixed {
     fn add_assign(&mut self, o: Fixed) {
-        *self = *self + o
+        *self = *self + o;
     }
 }
 impl SubAssign for Fixed {
     fn sub_assign(&mut self, o: Fixed) {
-        *self = *self - o
+        *self = *self - o;
     }
 }
 /// 16.16 times 16.16.
@@ -134,7 +134,7 @@ impl Shr<i32> for Angle {
 }
 impl core::ops::BitAndAssign<u32> for Angle {
     fn bitand_assign(&mut self, m: u32) {
-        self.0 &= m
+        self.0 &= m;
     }
 }
 impl Angle {
@@ -153,13 +153,13 @@ impl Angle {
         self.0 as i32
     }
 }
-impl core::ops::Mul<u32> for Angle {
+impl Mul<u32> for Angle {
     type Output = Angle;
     fn mul(self, n: u32) -> Angle {
         Angle(self.0.wrapping_mul(n))
     }
 }
-impl core::ops::Div<u32> for Angle {
+impl Div<u32> for Angle {
     type Output = Angle;
     fn div(self, n: u32) -> Angle {
         Angle(self.0 / n)
@@ -193,17 +193,17 @@ impl Mul<Fixed> for i32 {
 }
 impl core::ops::MulAssign<i32> for Fixed {
     fn mul_assign(&mut self, n: i32) {
-        *self = *self * n
+        *self = *self * n;
     }
 }
 impl core::ops::ShrAssign<i32> for Fixed {
     fn shr_assign(&mut self, n: i32) {
-        *self = self.sar(n)
+        *self = self.sar(n);
     }
 }
 impl core::ops::ShlAssign<i32> for Fixed {
     fn shl_assign(&mut self, n: i32) {
-        *self = *self << n
+        *self = *self << n;
     }
 }
 impl Fixed {
@@ -237,7 +237,7 @@ impl core::ops::BitXor for Fixed {
 }
 impl core::ops::DivAssign<i32> for Fixed {
     fn div_assign(&mut self, n: i32) {
-        *self = *self / n
+        *self = *self / n;
     }
 }
 impl core::fmt::LowerHex for Fixed {

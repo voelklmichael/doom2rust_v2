@@ -4,14 +4,14 @@ use crate::d_loop::get_make_tic;
 use crate::game::GameState;
 use crate::types::*;
 /// The character `key` types.
-fn get_typed_char(i_input: &crate::i_input::ShiftState, key: u8) -> u8 {
+fn get_typed_char(i_input: &ShiftState, key: u8) -> u8 {
     if i_input.shiftdown > 0 {
         SHIFTXFORM.get(usize::from(key)).copied().unwrap_or(0)
     } else {
         key
     }
 }
-fn update_shift_status(i_input: &mut crate::i_input::ShiftState, pressed: bool, key: u8) {
+fn update_shift_status(i_input: &mut ShiftState, pressed: bool, key: u8) {
     let change: i32 = if pressed { 1 } else { -1 };
     if key == KEY_RSHIFT {
         i_input.shiftdown += change;

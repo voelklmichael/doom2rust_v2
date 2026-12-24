@@ -5,7 +5,6 @@
 //! Platform glue only has to call [`Audio::command`] for engine commands and
 //! [`Audio::render`] to pull interleaved stereo `i16` samples.
 #![no_std]
-#![forbid(unsafe_code)]
 extern crate alloc;
 
 mod music;
@@ -54,7 +53,7 @@ impl Audio {
 
     /// Fills `out` with interleaved stereo samples (`out.len()` is even).
     pub fn render(&mut self, out: &mut [i16]) {
-        for frame in out.chunks_exact_mut(2) {
+        for frame in out.as_chunks_mut::<2>().0 {
             let (ml, mr) = self.music.next_frame();
             let (sl, sr) = self.sfx.next_frame();
             frame[0] = (ml + sl).clamp(-32768, 32767) as i16;

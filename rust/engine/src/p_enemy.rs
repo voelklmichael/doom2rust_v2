@@ -157,9 +157,8 @@ pub fn p_move(g: &mut Sim, actor: MobjRef) -> bool {
             }
         }
         return good;
-    } else {
-        g.world.thinkers[actor].flags.remove(MobjFlags::INFLOAT);
     }
+    g.world.thinkers[actor].flags.remove(MobjFlags::INFLOAT);
     if !g.world.thinkers[actor].flags.intersects(MobjFlags::FLOAT) {
         g.world.thinkers[actor].z = g.world.thinkers[actor].floorz;
     }
@@ -409,10 +408,10 @@ pub fn action_chase(g: &mut Sim, actor: MobjRef) {
     if g.world.thinkers[actor].movecount < 0 || !p_move(g, actor) {
         new_chase_dir(g, actor);
     }
-    if let Some(sound) = g.world.thinkers[actor].info().activesound {
-        if p_random(g) < 3 {
-            s_start_sound(g, SoundOrigin::Mobj(actor), sound);
-        }
+    if let Some(sound) = g.world.thinkers[actor].info().activesound
+        && p_random(g) < 3
+    {
+        s_start_sound(g, SoundOrigin::Mobj(actor), sound);
     }
 }
 pub fn action_face_target(g: &mut Sim, actor: MobjRef) {
@@ -953,7 +952,7 @@ pub fn action_pain(g: &mut Sim, actor: MobjRef) {
         s_start_sound(g, SoundOrigin::Mobj(actor), sound);
     }
 }
-pub fn action_fall(thinkers: &mut crate::p_tick::Thinkers, actor: MobjRef) {
+pub fn action_fall(thinkers: &mut Thinkers, actor: MobjRef) {
     thinkers[actor].flags.remove(MobjFlags::SOLID);
 }
 pub fn action_explode(g: &mut Sim, thingy: MobjRef) {

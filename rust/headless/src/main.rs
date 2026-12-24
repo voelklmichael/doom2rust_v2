@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Headless Doom runner: scripted input, frame hashing and per-frame state hashes for the oracle.
 //!
 //! Environment (like the C `doomgeneric_headless`): `DG_TICS` tics to run (default 350),
@@ -56,7 +55,7 @@ fn parse_key(name: &str) -> Option<u8> {
         ("f11", KEY_F11),
         ("f12", KEY_F12),
     ];
-    for (n, k) in NAMES.iter() {
+    for (n, k) in &NAMES {
         if *n == name {
             return Some(*k);
         }

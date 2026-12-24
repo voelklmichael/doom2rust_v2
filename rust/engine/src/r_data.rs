@@ -79,7 +79,7 @@ pub fn generate_composite(s: &mut Scene, texnum: usize) {
     let texture = &s.assets.textures[tn];
     let collump = &s.assets.texturecolumnlump[tn];
     let colofs = &s.assets.texturecolumnofs[tn];
-    for patch in texture.patches.iter() {
+    for patch in &texture.patches {
         let realpatch = &s.lumps[patch.patch].data;
         let x1 = patch.originx as i32;
         let mut x2 = x1 + rd_i16(realpatch, 0) as i32;
@@ -115,7 +115,7 @@ pub fn generate_lookup(g: &mut GameState, texnum: usize) {
     let mut colofs = vec![0u16; width];
     let mut compositesize = 0i32;
     let patches = g.assets.textures[tn].patches.clone();
-    for patch in patches.iter() {
+    for patch in &patches {
         let realpatch = &g.w_wad.lumps[patch.patch].data;
         let x1 = patch.originx as i32;
         let mut x2 = x1 + rd_i16(realpatch, 0) as i32;
@@ -293,7 +293,7 @@ pub fn init_textures(g: &mut GameState) {
     g.assets.textures_hash = h;
 }
 
-pub fn init_flats(assets: &mut crate::r_data::Assets, w_wad: &mut crate::w_wad::Wad) {
+pub fn init_flats(assets: &mut Assets, w_wad: &mut crate::w_wad::Wad) {
     assets.firstflat = w_wad.get_num_for_name("F_START") + 1;
     assets.lastflat = w_wad.get_num_for_name("F_END") - 1;
     assets.numflats = assets.lastflat - assets.firstflat + 1;
@@ -319,7 +319,7 @@ pub fn init_sprite_lumps(g: &mut Sim) {
     }
 }
 
-pub fn init_colormaps(w_wad: &mut crate::w_wad::Wad, assets: &mut crate::r_data::Assets) {
+pub fn init_colormaps(w_wad: &mut crate::w_wad::Wad, assets: &mut Assets) {
     let lump = w_wad.get_num_for_name("COLORMAP");
     assets.colormaps = w_wad.lump_data(lump).to_vec();
 }
@@ -345,7 +345,7 @@ pub fn flat_num_for_name(g: &mut Sim, name: &str) -> usize {
     i - g.assets.firstflat
 }
 
-pub fn check_texture_num_for_name(assets: &crate::r_data::Assets, name: &str) -> Option<usize> {
+pub fn check_texture_num_for_name(assets: &Assets, name: &str) -> Option<usize> {
     if name.as_bytes().first() == Some(&b'-') {
         return Some(0);
     }
@@ -354,7 +354,7 @@ pub fn check_texture_num_for_name(assets: &crate::r_data::Assets, name: &str) ->
     Some(i)
 }
 
-pub fn texture_num_for_name(assets: &crate::r_data::Assets, name: &str) -> usize {
+pub fn texture_num_for_name(assets: &Assets, name: &str) -> usize {
     check_texture_num_for_name(assets, name)
         .unwrap_or_else(|| panic!("R_TextureNumForName: {} not found", name))
 }

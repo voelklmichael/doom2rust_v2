@@ -1,4 +1,3 @@
-#![forbid(unsafe_code)]
 //! Playable Doom: SDL2 window, keyboard, sound effects and OPL music.
 //!
 //!     cargo run --release -p doom-sdl -- -iwad Doom1.WAD

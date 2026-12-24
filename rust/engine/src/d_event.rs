@@ -1,10 +1,10 @@
 //! Input event and ticcmd/button definitions (C: d_event.c).
 use crate::types::*;
-pub fn post_event(d_event: &mut crate::d_event::EventQueue, ev: &Event) {
+pub fn post_event(d_event: &mut EventQueue, ev: &Event) {
     d_event.events[d_event.eventhead as usize] = *ev;
     d_event.eventhead = (d_event.eventhead + 1) % MAXEVENTS;
 }
-pub fn pop_event(d_event: &mut crate::d_event::EventQueue) -> Option<Event> {
+pub fn pop_event(d_event: &mut EventQueue) -> Option<Event> {
     if d_event.eventtail == d_event.eventhead {
         return None;
     }

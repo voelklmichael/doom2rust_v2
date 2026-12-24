@@ -162,7 +162,7 @@ impl StBinicon {
     }
 }
 
-pub fn stlib_init(widgets: &mut crate::st_lib::WidgetState, w_wad: &mut crate::w_wad::Wad) {
+pub fn stlib_init(widgets: &mut WidgetState, w_wad: &mut crate::w_wad::Wad) {
     widgets.sttminus = w_wad.patch("STTMINUS");
 }
 /// Widgets are `Copy`: callers copy a widget out of `g`, call this, and store the result back.

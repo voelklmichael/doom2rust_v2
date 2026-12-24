@@ -34,15 +34,14 @@ pub fn think_move_plane(
                         p_change_sector(g, sector, crush);
                     }
                     return ResultKind::Pastdest;
-                } else {
-                    lastpos = g.world.level[sector].floorheight;
-                    g.world.level[sector].floorheight -= speed;
-                    flag = p_change_sector(g, sector, crush);
-                    if flag {
-                        g.world.level[sector].floorheight = lastpos;
-                        p_change_sector(g, sector, crush);
-                        return ResultKind::Crushed;
-                    }
+                }
+                lastpos = g.world.level[sector].floorheight;
+                g.world.level[sector].floorheight -= speed;
+                flag = p_change_sector(g, sector, crush);
+                if flag {
+                    g.world.level[sector].floorheight = lastpos;
+                    p_change_sector(g, sector, crush);
+                    return ResultKind::Crushed;
                 }
             }
             Direction::Up => {
@@ -55,18 +54,17 @@ pub fn think_move_plane(
                         p_change_sector(g, sector, crush);
                     }
                     return ResultKind::Pastdest;
-                } else {
-                    lastpos = g.world.level[sector].floorheight;
-                    g.world.level[sector].floorheight += speed;
-                    flag = p_change_sector(g, sector, crush);
-                    if flag {
-                        if crush {
-                            return ResultKind::Crushed;
-                        }
-                        g.world.level[sector].floorheight = lastpos;
-                        p_change_sector(g, sector, crush);
+                }
+                lastpos = g.world.level[sector].floorheight;
+                g.world.level[sector].floorheight += speed;
+                flag = p_change_sector(g, sector, crush);
+                if flag {
+                    if crush {
                         return ResultKind::Crushed;
                     }
+                    g.world.level[sector].floorheight = lastpos;
+                    p_change_sector(g, sector, crush);
+                    return ResultKind::Crushed;
                 }
             }
             _ => {}
@@ -82,18 +80,17 @@ pub fn think_move_plane(
                         p_change_sector(g, sector, crush);
                     }
                     return ResultKind::Pastdest;
-                } else {
-                    lastpos = g.world.level[sector].ceilingheight;
-                    g.world.level[sector].ceilingheight -= speed;
-                    flag = p_change_sector(g, sector, crush);
-                    if flag {
-                        if crush {
-                            return ResultKind::Crushed;
-                        }
-                        g.world.level[sector].ceilingheight = lastpos;
-                        p_change_sector(g, sector, crush);
+                }
+                lastpos = g.world.level[sector].ceilingheight;
+                g.world.level[sector].ceilingheight -= speed;
+                flag = p_change_sector(g, sector, crush);
+                if flag {
+                    if crush {
                         return ResultKind::Crushed;
                     }
+                    g.world.level[sector].ceilingheight = lastpos;
+                    p_change_sector(g, sector, crush);
+                    return ResultKind::Crushed;
                 }
             }
             Direction::Up => {
@@ -106,10 +103,9 @@ pub fn think_move_plane(
                         p_change_sector(g, sector, crush);
                     }
                     return ResultKind::Pastdest;
-                } else {
-                    g.world.level[sector].ceilingheight += speed;
-                    p_change_sector(g, sector, crush);
                 }
+                g.world.level[sector].ceilingheight += speed;
+                p_change_sector(g, sector, crush);
             }
             _ => {}
         },

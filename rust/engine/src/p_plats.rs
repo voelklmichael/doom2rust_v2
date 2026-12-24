@@ -212,7 +212,7 @@ pub fn ev_stop_plat(g: &mut Sim, line: LineRef) {
         }
     }
 }
-pub fn add_active_plat(world_plats: &mut crate::p_plats::ActivePlats, plat: SpecialRef) {
+pub fn add_active_plat(world_plats: &mut ActivePlats, plat: SpecialRef) {
     for slot in &mut world_plats.activeplats {
         if slot.is_none() {
             *slot = Some(plat);

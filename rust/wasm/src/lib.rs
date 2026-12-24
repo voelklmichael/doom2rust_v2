@@ -145,10 +145,8 @@ fn doom_key(code: &str) -> Option<u8> {
         c => {
             if let Some(l) = c.strip_prefix("Key").filter(|l| l.len() == 1) {
                 l.as_bytes()[0].to_ascii_lowercase()
-            } else if let Some(d) = c.strip_prefix("Digit").filter(|d| d.len() == 1) {
-                d.as_bytes()[0]
             } else {
-                return None;
+                c.strip_prefix("Digit").filter(|d| d.len() == 1)?.as_bytes()[0]
             }
         }
     })
@@ -177,7 +175,7 @@ impl Game {
             audio: audio.clone(),
             line: String::new(),
         };
-        let config = doom_engine::Config::new(doom_engine::WadFile {
+        let config = Config::new(WadFile {
             name: "doom.wad".into(),
             data: wad,
         });

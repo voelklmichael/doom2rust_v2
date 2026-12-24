@@ -143,16 +143,16 @@ pub fn ev_do_locked_door(g: &mut Sim, line: LineRef, kind: DoorKind, thing: Mobj
     let Some(player) = g.world.thinkers[thing].player else {
         return false;
     };
-    if let Some(key) = lock_of(g.world.level[line].special) {
-        if !g.world.roster[player].has_key(key) {
-            let message = match key {
-                KeyColor::Blue => "You need a blue key to activate this object",
-                KeyColor::Yellow => "You need a yellow key to activate this object",
-                KeyColor::Red => "You need a red key to activate this object",
-            };
-            refuse(g, player, message);
-            return false;
-        }
+    if let Some(key) = lock_of(g.world.level[line].special)
+        && !g.world.roster[player].has_key(key)
+    {
+        let message = match key {
+            KeyColor::Blue => "You need a blue key to activate this object",
+            KeyColor::Yellow => "You need a yellow key to activate this object",
+            KeyColor::Red => "You need a red key to activate this object",
+        };
+        refuse(g, player, message);
+        return false;
     }
     ev_do_door(g, line, kind)
 }
@@ -236,18 +236,18 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
         }
     }
     let sector = g.world.level.sides[g.world.level[line].side(1)].sector;
-    if let Some(running) = g.world.level[sector].specialdata {
-        if matches!(
+    if let Some(running) = g.world.level[sector].specialdata
+        && matches!(
             special,
             LineSpecial::DR_DOOR
                 | LineSpecial::DR_DOOR_BLUE_KEY
                 | LineSpecial::DR_DOOR_YELLOW_KEY
                 | LineSpecial::DR_DOOR_RED_KEY
                 | LineSpecial::DR_BLAZE_DOOR
-        ) {
-            turn_round(g, running, thing);
-            return;
-        }
+        )
+    {
+        turn_round(g, running, thing);
+        return;
     }
     let (kind, speed, sound) = match special {
         LineSpecial::D1_DOOR_OPEN

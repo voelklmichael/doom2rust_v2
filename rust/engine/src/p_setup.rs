@@ -281,7 +281,7 @@ pub fn group_lines(g: &mut Sim) {
         }
     }
     g.world.level.sector_lines = (0..g.world.level.numsectors).map(|_| Vec::new()).collect();
-    for s in g.world.level.sectors.iter_mut() {
+    for s in &mut g.world.level.sectors {
         s.linecount = 0;
     }
     for i in 0..g.world.level.numlines {
@@ -348,7 +348,7 @@ fn pad_reject_array(g: &mut Sim, array: &mut [u8]) {
             16
         );
         let padvalue: u32 = 0xf00;
-        for b in array[16..].iter_mut() {
+        for b in &mut array[16..] {
             *b = padvalue as u8;
         }
     }

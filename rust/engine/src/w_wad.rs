@@ -107,7 +107,7 @@ pub struct PatchH(pub usize);
 impl PatchH {
     pub const NONE: PatchH = PatchH(usize::MAX);
 }
-pub fn generate_hash_table(w_wad: &mut crate::w_wad::Wad) {
+pub fn generate_hash_table(w_wad: &mut Wad) {
     let mut h = ::alloc::collections::BTreeMap::new();
     for (i, l) in w_wad.lumps.iter().enumerate() {
         h.insert(name_key(&l.name), i);

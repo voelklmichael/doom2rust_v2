@@ -39,7 +39,7 @@ pub const THINTRIANGLE_GUY: [Mline; 3] = [
         },
     },
 ];
-pub fn activate_new_scale(automap: &mut crate::am_map::AmMapState) {
+pub fn activate_new_scale(automap: &mut AmMapState) {
     automap.m_x += automap.m_w / 2;
     automap.m_y += automap.m_h / 2;
     automap.m_w = (Fixed(automap.f_w) << 16) * automap.scale_ftom;
@@ -49,7 +49,7 @@ pub fn activate_new_scale(automap: &mut crate::am_map::AmMapState) {
     automap.m_x2 = automap.m_x + automap.m_w;
     automap.m_y2 = automap.m_y + automap.m_h;
 }
-pub fn save_scale_and_loc(automap: &mut crate::am_map::AmMapState) {
+pub fn save_scale_and_loc(automap: &mut AmMapState) {
     automap.old_m_x = automap.m_x;
     automap.old_m_y = automap.m_y;
     automap.old_m_w = automap.m_w;
@@ -72,7 +72,7 @@ pub fn restore_scale_and_loc(g: &mut Overlay) {
     g.ui.automap.scale_mtof = (Fixed(g.ui.automap.f_w) << FRACBITS) / g.ui.automap.m_w;
     g.ui.automap.scale_ftom = FRACUNIT / g.ui.automap.scale_mtof;
 }
-pub fn add_mark(automap: &mut crate::am_map::AmMapState) {
+pub fn add_mark(automap: &mut AmMapState) {
     automap.markpoints[automap.markpointnum] = Some(Mpoint {
         x: automap.m_x + automap.m_w / 2,
         y: automap.m_y + automap.m_h / 2,
@@ -105,7 +105,7 @@ pub fn find_min_max_boundaries(g: &mut Overlay) {
     g.ui.automap.min_scale_mtof = if a < b { a } else { b };
     g.ui.automap.max_scale_mtof = (Fixed(g.ui.automap.f_h) << FRACBITS) / (2 * 16 * FRACUNIT);
 }
-pub fn change_window_loc(automap: &mut crate::am_map::AmMapState) {
+pub fn change_window_loc(automap: &mut AmMapState) {
     if automap.m_paninc.x != Fixed(0) || automap.m_paninc.y != Fixed(0) {
         automap.followplayer = false;
         automap.f_oldloc.x = Fixed(INT_MAX);
@@ -165,7 +165,7 @@ pub fn load_pics(g: &mut Overlay) {
         g.ui.automap.marknums[i as usize] = g.w_wad.patch(&namebuf_s);
     }
 }
-pub fn clear_marks(automap: &mut crate::am_map::AmMapState) {
+pub fn clear_marks(automap: &mut AmMapState) {
     automap.markpoints.fill(None);
     automap.markpointnum = 0;
 }
@@ -333,7 +333,7 @@ pub fn change_window_scale(g: &mut Overlay) {
     };
 }
 pub fn do_follow_player(
-    automap: &mut crate::am_map::AmMapState,
+    automap: &mut AmMapState,
     thinkers: &mut crate::p_tick::Thinkers,
     roster: &mut crate::roster::RosterState,
 ) {
@@ -438,7 +438,7 @@ impl Outcode {
             || (self.horizontal().is_some() && self.horizontal() == other.horizontal())
     }
 }
-fn map_outcode(automap: &crate::am_map::AmMapState, p: Mpoint) -> Outcode {
+fn map_outcode(automap: &AmMapState, p: Mpoint) -> Outcode {
     let v = if p.y > automap.m_y2 {
         Some(Edge::Top)
     } else if p.y < automap.m_y {
@@ -455,7 +455,7 @@ fn map_outcode(automap: &crate::am_map::AmMapState, p: Mpoint) -> Outcode {
     };
     Outcode::new(v, h)
 }
-fn screen_outcode(automap: &crate::am_map::AmMapState, p: Fpoint) -> Outcode {
+fn screen_outcode(automap: &AmMapState, p: Fpoint) -> Outcode {
     let v = if p.y < 0 {
         Some(Edge::Top)
     } else if p.y >= automap.f_h {
@@ -472,7 +472,7 @@ fn screen_outcode(automap: &crate::am_map::AmMapState, p: Fpoint) -> Outcode {
     };
     Outcode::new(v, h)
 }
-pub fn clip_mline(automap: &crate::am_map::AmMapState, ml: &Mline, fl: &mut Fline) -> bool {
+pub fn clip_mline(automap: &AmMapState, ml: &Mline, fl: &mut Fline) -> bool {
     let mut tmp: Fpoint = Fpoint { x: 0, y: 0 };
     let mut dx: i32;
     let mut dy: i32;
@@ -572,21 +572,20 @@ pub fn draw_fline(g: &mut Overlay, fl: &Fline, color: i32) {
             x += sx;
             d += ay;
         }
-    } else {
-        d = ax - ay / 2;
-        loop {
-            g.i_video.video[(y * g.ui.automap.f_w + x) as usize] = color as Byte;
-            if y == fl.b.y {
-                return;
-            }
-            if d >= 0 {
-                x += sx;
-                d -= ay;
-            }
-            y += sy;
-            d += ax;
+    }
+    d = ax - ay / 2;
+    loop {
+        g.i_video.video[(y * g.ui.automap.f_w + x) as usize] = color as Byte;
+        if y == fl.b.y {
+            return;
         }
-    };
+        if d >= 0 {
+            x += sx;
+            d -= ay;
+        }
+        y += sy;
+        d += ax;
+    }
 }
 pub fn draw_mline(g: &mut Overlay, ml: &Mline, color: i32) {
     let mut fl: Fline = Fline {
@@ -846,7 +845,7 @@ pub fn am_drawer(g: &mut GameState) {
     draw_crosshair(&mut g.overlay(), XHAIRCOLORS);
     draw_marks(&mut g.overlay());
 }
-pub fn am_map_static_init(automap: &mut crate::am_map::AmMapState) {
+pub fn am_map_static_init(automap: &mut AmMapState) {
     automap.cheat_amap = Cheatseq {
         sequence: *b"iddt\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
         sequence_len: ::core::mem::size_of::<[i8; 5]>().wrapping_sub(1_usize),

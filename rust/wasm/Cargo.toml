@@ -11,3 +11,6 @@ crate-type = ["cdylib"]
 doom-engine = { path = "../engine" }
 doom-audio = { path = "../audio" }
 wasm-bindgen = "=0.2.121"
+
+[lints]
+workspace = true

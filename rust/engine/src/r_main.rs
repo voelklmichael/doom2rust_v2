@@ -126,10 +126,7 @@ pub fn scale_from_global_angle(
     }
     scale
 }
-pub fn init_texture_mapping(
-    main: &mut crate::r_main::ViewState,
-    draw: &mut crate::r_draw::DrawState,
-) {
+pub fn init_texture_mapping(main: &mut ViewState, draw: &mut crate::r_draw::DrawState) {
     let mut i: i32;
 
     let focallength: Fixed =
@@ -167,7 +164,7 @@ pub fn init_texture_mapping(
     }
     main.clipangle = main.xtoviewangle[0_usize];
 }
-pub fn init_light_tables(main: &mut crate::r_main::ViewState) {
+pub fn init_light_tables(main: &mut ViewState) {
     for i in 0..LIGHTLEVELS {
         let startmap: i32 = (LIGHTLEVELS - 1 - i) * 2 * NUMCOLORMAPS / LIGHTLEVELS;
         for j in 0..MAXLIGHTZ {
@@ -184,7 +181,7 @@ pub fn init_light_tables(main: &mut crate::r_main::ViewState) {
         }
     }
 }
-pub fn set_view_size(main: &mut crate::r_main::ViewState, blocks: i32, detail: i32) {
+pub fn set_view_size(main: &mut ViewState, blocks: i32, detail: i32) {
     main.setsizeneeded = true;
     main.setblocks = blocks;
     main.setdetail = detail;

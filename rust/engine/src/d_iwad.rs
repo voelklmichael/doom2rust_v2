@@ -102,7 +102,7 @@ pub fn identify_iwad_by_name(name: &str) -> GameMission {
         | 1 << GameMission::PackPlut as i32
         | 1 << GameMission::PackChex as i32
         | 1 << GameMission::PackHacx as i32;
-    for w in IWADS.iter() {
+    for w in &IWADS {
         if 1 << w.mission as i32 & mask != 0 && name.eq_ignore_ascii_case(w.name) {
             return w.mission;
         }

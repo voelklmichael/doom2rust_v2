@@ -65,7 +65,7 @@ impl HuItext {
 
 pub fn draw_text_line(g: &mut Overlay, l: &HuTextline, drawcursor: bool) {
     let mut x: i32 = l.x;
-    for &ch in l.l.iter() {
+    for &ch in &l.l {
         let c = ch.to_ascii_uppercase() as i32;
         if c != ' ' as i32 && c >= l.sc && c <= '_' as i32 {
             let patch = g.ui.hud.hu_font[(c - l.sc) as usize];

@@ -5,7 +5,7 @@ use crate::i_timer::{get_time, get_time_ms, i_sleep};
 use crate::i_video::start_tic;
 use crate::s_sound::play_cues;
 use crate::types::*;
-pub fn get_make_tic(d_loop: &crate::d_loop::LoopState) -> i32 {
+pub fn get_make_tic(d_loop: &LoopState) -> i32 {
     d_loop.maketic
 }
 fn get_adjusted_time(g: &mut GameState) -> i32 {
@@ -60,7 +60,7 @@ pub fn start_game_loop(g: &mut GameState) {
     g.d_loop.lasttime = get_adjusted_time(g) / g.d_loop.ticdup;
 }
 pub fn start_net_game(
-    d_loop: &mut crate::d_loop::LoopState,
+    d_loop: &mut LoopState,
     settings: &mut NetGamesettings,
     _callback: NetgameStartupCallback,
 ) {
@@ -78,7 +78,7 @@ pub fn init_net_game(g: &mut GameState, connect_data: &mut NetConnectData) -> bo
     g.d_loop.player_class = connect_data.player_class;
     result
 }
-fn get_low_tic(d_loop: &crate::d_loop::LoopState) -> i32 {
+fn get_low_tic(d_loop: &LoopState) -> i32 {
     let lowtic: i32 = d_loop.maketic;
     lowtic
 }
@@ -153,7 +153,7 @@ pub fn try_run_tics(g: &mut GameState) {
         net_update(g);
     }
 }
-pub fn register_loop_callbacks(d_loop: &mut crate::d_loop::LoopState, i: LoopInterface) {
+pub fn register_loop_callbacks(d_loop: &mut LoopState, i: LoopInterface) {
     d_loop.loop_interface = Some(i);
 }
 
