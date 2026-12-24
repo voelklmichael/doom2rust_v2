@@ -1263,7 +1263,7 @@ pub fn menu_responder(g: &mut GameState, event: &Event) -> bool {
         in_level: g.g_game.gamestate == GameStateKind::Level,
         demoplayback: g.demo.demoplayback,
         gametic: g.world.gametic,
-        size_keys_taken: g.ui.automap.is_active() || g.ui.hud.chat_on,
+        size_keys_taken: g.ui.automap.is_active() || g.ui.hud.is_chatting(),
         font: &g.ui.font,
         wad: &g.w_wad,
         host: &mut *g.host,
@@ -1336,7 +1336,7 @@ fn carry_out(g: &mut GameState, request: Request) {
                 "Messages OFF"
             };
             player.message = Some(state.into());
-            g.ui.hud.message_dontfuckwithme = true;
+            g.ui.hud.force_message();
         }
         Request::NextGamma => {
             let gamma = (g.i_video.usegamma + 1) % GAMMA_MESSAGES.len();

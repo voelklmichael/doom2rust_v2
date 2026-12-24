@@ -293,7 +293,7 @@ pub fn fill_back_screen(g: &mut GameState) {
     canvas.draw_named(left + width, top + height, "brdr_br");
 }
 pub fn video_erase(
-    v_video: &mut crate::v_video::ScreenState,
+    v_video: &crate::v_video::ScreenState,
     i_video: &mut crate::i_video::VideoState,
     ofs: u32,
     count: i32,
@@ -309,15 +309,10 @@ pub fn draw_view_border(g: &mut GameState) {
     }
     let top: i32 = (SCREENHEIGHT - SBARHEIGHT - g.renderer.draw.viewheight) / 2;
     let mut side: i32 = (SCREENWIDTH - g.renderer.draw.scaledviewwidth) / 2;
-    video_erase(
-        &mut g.v_video,
-        &mut g.i_video,
-        0_u32,
-        top * SCREENWIDTH + side,
-    );
+    video_erase(&g.v_video, &mut g.i_video, 0_u32, top * SCREENWIDTH + side);
     let mut ofs: i32 = (g.renderer.draw.viewheight + top) * SCREENWIDTH - side;
     video_erase(
-        &mut g.v_video,
+        &g.v_video,
         &mut g.i_video,
         ofs as u32,
         top * SCREENWIDTH + side,
@@ -325,7 +320,7 @@ pub fn draw_view_border(g: &mut GameState) {
     ofs = top * SCREENWIDTH + SCREENWIDTH - side;
     side <<= 1;
     for _ in 1..g.renderer.draw.viewheight {
-        video_erase(&mut g.v_video, &mut g.i_video, ofs as u32, side);
+        video_erase(&g.v_video, &mut g.i_video, ofs as u32, side);
         ofs += SCREENWIDTH;
     }
 }

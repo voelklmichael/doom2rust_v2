@@ -4,7 +4,7 @@ use crate::am_map::Automap;
 use crate::f_finale::FinaleState;
 use crate::f_wipe::WipeState;
 use crate::hu_lib::Font;
-use crate::hu_stuff::{HudState, hu_start};
+use crate::hu_stuff::{Hud, start_hud};
 use crate::m_cheat::Cheats;
 use crate::m_menu::MenuState;
 use crate::overlay::Overlay;
@@ -14,7 +14,7 @@ use crate::wi_stuff::{IntermissionState, wi_stuff_static_init};
 pub struct Ui {
     pub font: Font,
     pub menu: MenuState,
-    pub hud: HudState,
+    pub hud: Hud,
     pub status_bar: StatusBar,
     pub cheats: Cheats,
     pub automap: Automap,
@@ -27,7 +27,7 @@ impl Ui {
         let mut ui = Self {
             font: Font::new(),
             menu: MenuState::new(),
-            hud: HudState::new(),
+            hud: Hud::new(),
             status_bar: StatusBar::new(),
             cheats: Cheats::new(),
             automap: Automap::new(),
@@ -44,5 +44,5 @@ impl Ui {
 pub fn start_level(g: &mut Overlay) {
     let player = &g.world.roster.players[g.rules.consoleplayer];
     g.ui.status_bar.start(player);
-    hu_start(g);
+    start_hud(g);
 }

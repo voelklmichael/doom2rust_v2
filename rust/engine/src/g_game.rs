@@ -4,7 +4,6 @@ use crate::d_main::{advance_demo, page_ticker};
 use crate::error::DoomError;
 use crate::f_finale::{f_responder, f_ticker, start_finale};
 use crate::game::GameState;
-use crate::hu_stuff::{dequeue_chat_char, hu_responder, hu_ticker};
 use crate::i_system::{i_error, i_quit};
 use crate::i_timer::get_time;
 use crate::m_cheat::type_cheat;
@@ -258,7 +257,7 @@ pub fn build_ticcmd(g: &mut GameState, cmd: &mut Ticcmd, maketic: i32) {
         || g.input.joy_down(crate::m_controls::JOYBSPEED);
     let speed: usize = if fast { 1 } else { 0 };
     let (mut forward, mut side) = key_movement(&mut g.input, &mut g.d_loop, cmd, strafe, speed);
-    cmd.chatchar = dequeue_chat_char(&mut g.overlay().ui.hud);
+    cmd.chatchar = g.ui.hud.next_chat_character();
     action_buttons(g, cmd);
     if g.input.mouse_down(crate::m_controls::MOUSEBFORWARD) {
         forward += g.input.forwardmove[speed];
@@ -431,7 +430,7 @@ pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
         return false;
     }
     if g.g_game.gamestate == GameStateKind::Level {
-        if hu_responder(g, ev) {
+        if g.ui.hud.respond(ev, &mut g.world.roster, &g.rules) {
             return true;
         }
         if let Event::KeyDown { typed, .. } = *ev {
@@ -617,7 +616,13 @@ pub fn g_ticker(g: &mut GameState, commands: &[Ticcmd; MAXPLAYERS]) {
             let random = g.m_random.random_2();
             g.ui.status_bar.tick(&g.world, &g.rules, random);
             g.ui.automap.tick(&g.world);
-            hu_ticker(&mut g.overlay());
+            g.ui.hud.tick(
+                &mut g.world.roster,
+                &g.rules,
+                g.doomstat.gamemode,
+                g.ui.menu.show_messages(),
+                &mut g.cues,
+            );
         }
         GameStateKind::Intermission => {
             wi_ticker(g);
