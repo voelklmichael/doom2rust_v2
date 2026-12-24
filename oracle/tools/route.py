@@ -40,11 +40,13 @@ stop = {}; [stop.setdefault(k, line.get(e[2]) if e[1] == 'l' else keyat(e)) for 
 need = {}; first = {}
 for t, dr, q in R:
     for i in q: first.setdefault(i, (t, dr))
+def seg(x, y, a, b):
+    dx, dy = b[1] - a[1], b[2] - a[2]; u = max(0, min(1, ((x - a[1]) * dx + (y - a[2]) * dy) / max(1, dx * dx + dy * dy))); return ((a[1] + u * dx - x) ** 2 + (a[2] + u * dy - y) ** 2) ** .5
 walked = [(int(w[0]), int(w[2]), int(w[3])) for w in map(str.split, open(out + '.ev')) if w[1] == 'pos' and S < int(w[0]) < X]; got = {}; hidden = []
 gain = [int(w[0]) for w in map(str.split, open(out + '.ev')) if w[1] in ('item', 'card') and S + 5 < int(w[0]) < X]      # when the run took something
 for i in P:                         # what the run had at some moment cannot need anything that came later
     if P[i][0] == 'i' or P[i][0] == 'u' and name(i) in KEYS:
-        t = min((t for t, x, y in walked if ((x - P[i][2]) ** 2 + (y - P[i][3]) ** 2) ** .5 < 300 and any(t - 40 <= g <= t + 40 for g in gain)), default=None); got[i] = t
+        t = min((b[0] for a, b in zip(walked, walked[1:]) if b[0] - a[0] < 80 and seg(P[i][2], P[i][3], a, b) < 60 and any(a[0] - 1 <= g <= b[0] + 1 for g in gain)), default=None); got[i] = t      # really walked over it
         if t and (i not in first or first[i][0] > t + 40):
             if i not in first or i not in D: hidden.append(i)
             first[i] = (t, 1)
@@ -55,6 +57,9 @@ for i, (t, dr) in first.items():
     if b and stop[b[-1]] is not None and stop[b[-1]] != i: need[i] = stop[b[-1]]
 for k in range(1, len(evs)):        # two levers shortly after each other: probably both are needed for what opens then
     if evs[k][1] == evs[k - 1][1] == 'l' and evs[k][0] - evs[k - 1][0] < 525 and None not in (stop[k], stop[k - 1]) and stop[k] != stop[k - 1]: need[stop[k]] = stop[k - 1]
+HAND = json.load(open(ROOT + '/oracle/plans/hand.json')).get(m, {}) if os.path.exists(ROOT + '/oracle/plans/hand.json') else {}      # rules made by hand: "add" stops, "need" [a, b]: a needs b, "glue" [a, b]: b directly after a
+def pt(q): return line[int(q[1:])] if q[0] == 'l' and q[1:].isdigit() else next(i for i in P if P[i][0] in 'iu' and f'{name(i)}@{P[i][2]},{P[i][3]}' == q)
+glue = [(pt(a), pt(b)) for a, b in HAND.get('glue', [])]; need.update({pt(a): pt(b) for a, b in HAND.get('need', [])})
 WANT = KEYS | {'ARM1', 'ARM2', 'BPAK', 'SOUL', 'MEGA', 'SHOT', 'MGUN', 'LAUN', 'PLAS', 'BFUG', 'CSAW', 'PINV', 'PSTR', 'PINS'}
 st = [i for i in P if (P[i][0] == 'i' or P[i][0] == 'u' and name(i) in WANT) and i in first and i in D]
 ex = [i for i in P if P[i][0] == 'x' and i in first]; exi = ex[-1] if ex else None
@@ -75,12 +80,13 @@ def close(q):
         n = {need[i] for i in q if i in need} - q
         if not n: return q
         q |= n
+st += [i for i in {pt(q) for q in HAND.get('add', [])} | {i for g in glue for i in g} if i not in st]
 st = sorted(close(st + reps + ([exi] if exi is not None else [])) - {exi}); 
 def cost(o):
     c = sd(o[0]) if o else 0; pos = {i: k for k, i in enumerate(o)}
     for a, b in zip(o, o[1:]): c += dd(a, b)
     if exi is not None and o: c += dd(o[-1], exi)
-    return c + sum(20000 for i in o if i in need and need[i] in pos and pos[need[i]] > pos[i])
+    return c + sum(20000 for a, b in glue if pos.get(b, 0) != pos.get(a, 0) + 1) + sum(20000 for i in o if i in need and need[i] in pos and pos[need[i]] > pos[i])
 def search(o, secs, rnd):
     t0 = time.time(); c = cost(o); best = (c, o[:]); T = 600.
     while time.time() - t0 < secs:
@@ -93,7 +99,7 @@ def search(o, secs, rnd):
 its = [l.split() for l in open(out + '.ev') if S < int(l.split()[0]) < X]; near = lambda i: next((int(w[0]) for w in its if w[1] == 'pos' and abs(int(w[2]) - P[i][2]) < 200 and abs(int(w[3]) - P[i][3]) < 200 and int(w[0]) >= first.get(i, (0,))[0] - 120), 10 ** 9)
 old = sorted(st, key=near); c0 = cost(old); c, o = min(search(old, float(opt.get('SECS', 20)) / 2, random.Random(k)) for k in range(2))
 for i in sorted(set(mons) - set(o), key=lambda i: min(dd(j, i) for j in o)):      # every other monster right after the stop it stands next to, but not before what opens the way to it
-    k0 = max([o.index(need[i])] if need.get(i) in o else [-1]); k = min(range(max(k0, 0), len(o)), key=lambda k: dd(o[k], i) + dd(i, o[k + 1] if k + 1 < len(o) else exi if exi is not None else o[k])); o.insert(k + 1, i)
+    k0 = max([o.index(need[i])] if need.get(i) in o else [-1]); k = min(range(max(k0, 0), len(o)), key=lambda k: dd(o[k], i) + dd(i, o[k + 1] if k + 1 < len(o) else exi if exi is not None else o[k]) + (10 ** 6 if k + 1 < len(o) and (o[k], o[k + 1]) in glue else 0)); o.insert(k + 1, i)
 for i in sorted(hidden, key=lambda i: first[i][0]):       # not reachable by walking alone: next to the closest stop, after what the run needed for it
     if i in o: continue
     k0 = o.index(need[i]) if need.get(i) in o else 0; k = min(range(k0, len(o)), key=lambda k: abs(P[o[k]][2] - P[i][2]) + abs(P[o[k]][3] - P[i][3])); o.insert(k + 1, i)
