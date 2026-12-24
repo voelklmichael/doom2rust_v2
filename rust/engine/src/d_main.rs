@@ -28,7 +28,7 @@ use crate::r_main::{execute_set_view_size, r_init, render_player_view};
 use crate::s_sound::{init_music, play_cues, update_sounds};
 use crate::savegame::save_game_file;
 use crate::st_stuff::{st_drawer, st_init};
-use crate::v_video::{draw_mouse_speed_box, draw_patch_direct, restore_buffer, v_draw_patch};
+use crate::v_video::{draw_mouse_speed_box, draw_patch_direct, v_draw_patch};
 use crate::w_wad::{Wad, name8};
 use crate::wi_stuff::wi_drawer;
 pub fn process_events(g: &mut GameState) {
@@ -147,7 +147,7 @@ pub fn d_display(g: &mut GameState) {
         finish_update(g);
         return;
     }
-    wipe_end_screen(&mut g.overlay(), 0, 0, SCREENWIDTH, SCREENHEIGHT);
+    wipe_end_screen(&mut g.overlay());
     let mut wipestart: i32 = get_time(&mut *g.host, &mut g.i_timer) - 1;
     loop {
         let mut tics: i32;
@@ -202,7 +202,6 @@ pub fn doom_loop(g: &mut GameState) {
     try_run_tics(g);
     set_window_title(&mut *g.host, g.doomstat.gamedescription);
     init_graphics(&mut g.overlay());
-    restore_buffer(g);
     execute_set_view_size(g);
     start_game_loop(g);
     if g.g_game.testcontrols {

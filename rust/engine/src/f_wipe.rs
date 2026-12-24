@@ -2,7 +2,6 @@
 use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::types::*;
-use crate::v_video::draw_block;
 /// Packs a screen (row major bytes) into column-major 16 bit units (`width` units per row), like
 /// vanilla's `wipe_shitty_col_major_xform` (which treated pixel pairs as shorts).
 fn wipe_shitty_col_major_xform(bytes: &[u8], width: usize, height: usize) -> Vec<u16> {
@@ -112,11 +111,10 @@ pub fn wipe_start_screen(g: &mut Overlay) {
     let n = (SCREENWIDTH * SCREENHEIGHT) as usize;
     g.ui.wipe.wipe_scr_start = g.i_video.video[..n].to_vec();
 }
-pub fn wipe_end_screen(g: &mut Overlay, x: i32, y: i32, width: i32, height: i32) {
-    let n = (SCREENWIDTH * SCREENHEIGHT) as usize;
-    g.ui.wipe.wipe_scr_end = g.i_video.video[..n].to_vec();
-    let start = g.ui.wipe.wipe_scr_start.clone();
-    draw_block(g, x, y, width, height, &start);
+pub fn wipe_end_screen(g: &mut Overlay) {
+    let wipe = &mut g.ui.wipe;
+    wipe.wipe_scr_end = g.i_video.video.clone();
+    g.i_video.video.copy_from_slice(&wipe.wipe_scr_start);
 }
 pub fn wipe_screen_wipe(g: &mut Overlay, wipeno: i32, width: i32, height: i32, ticks: i32) -> bool {
     let init = [wipe_init_color_x_form, wipe_init_melt];

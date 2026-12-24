@@ -1,7 +1,7 @@
 //! Status bar widget library: numbers, icons, percents (C: st_lib.c).
 use crate::overlay::Overlay;
 use crate::types::*;
-use crate::v_video::{Screen, copy_rect, v_draw_patch};
+use crate::v_video::{Canvas, v_draw_patch};
 use crate::w_wad::PatchH;
 
 /// Which game value a status bar widget displays.
@@ -187,15 +187,7 @@ pub fn stlib_draw_num(g: &mut Overlay, mut n: StNumber) -> StNumber {
     if n.y - ST_Y < 0 {
         panic!("drawNum: n->y - ST_Y < 0");
     }
-    copy_rect(
-        g,
-        x,
-        n.y - ST_Y,
-        Screen::StBacking,
-        (w * numdigits, h),
-        x,
-        n.y,
-    );
+    restore_background(g, x, n.y, (w * numdigits, h));
     if num == 1994 {
         return n;
     }
@@ -216,6 +208,15 @@ pub fn stlib_draw_num(g: &mut Overlay, mut n: StNumber) -> StNumber {
         v_draw_patch(g, x - 8, n.y, minus);
     }
     n
+}
+/// Draws the empty status bar over a rectangle of the screen.
+pub fn restore_background(g: &mut Overlay, x: i32, y: i32, size: (i32, i32)) {
+    let mut canvas = Canvas {
+        pixels: &mut g.i_video.video,
+        wad: g.w_wad,
+    };
+    let source = &g.v_video.status_bar_backing;
+    canvas.copy_rect(source, (x, y - ST_Y), size, (x, y));
 }
 pub fn update_num(g: &mut Overlay, n: StNumber) -> StNumber {
     if st_on(&g.ui.status_bar, n.on) {
@@ -244,7 +245,7 @@ pub fn update_mult_icon(g: &mut Overlay, mut mi: StMulticon, refresh: bool) -> S
             if y - ST_Y < 0 {
                 panic!("updateMultIcon: y - ST_Y < 0");
             }
-            copy_rect(g, x, y - ST_Y, Screen::StBacking, (w, h), x, y);
+            restore_background(g, x, y, (w, h));
         }
         let pat = st_font(g, mi.p)[inum];
         v_draw_patch(g, mi.x, mi.y, pat);
@@ -265,7 +266,7 @@ pub fn update_bin_icon(g: &mut Overlay, mut bi: StBinicon, refresh: bool) -> StB
         if val {
             v_draw_patch(g, bi.x, bi.y, bi.p);
         } else {
-            copy_rect(g, x, y - ST_Y, Screen::StBacking, (w, h), x, y);
+            restore_background(g, x, y, (w, h));
         }
         bi.oldval = val;
     }
