@@ -3,6 +3,7 @@ use crate::game::GameState;
 use crate::i_system::{at_exit, i_error};
 use crate::i_timer::{get_time, get_time_ms, i_sleep};
 use crate::i_video::start_tic;
+use crate::s_sound::play_cues;
 use crate::types::*;
 pub fn get_make_tic(d_loop: &crate::d_loop::LoopState) -> i32 {
     d_loop.maketic
@@ -32,6 +33,7 @@ fn build_new_tic(g: &mut GameState) -> bool {
         .expect("loop interface not registered");
     (li.process_events_hook)(g);
     (li.run_menu)(g);
+    play_cues(g);
     if g.dummy.drone {
         return false;
     }
@@ -221,6 +223,7 @@ pub fn try_run_tics(g: &mut GameState) {
                 .loop_interface
                 .expect("loop interface not registered");
             (li.run_tic)(g, &set);
+            play_cues(g);
             g.d_loop.gametic += 1;
             g.d_loop.ticdata[set_idx].ticdup_squash();
         }

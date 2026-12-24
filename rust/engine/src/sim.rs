@@ -4,7 +4,6 @@ use crate::d_loop::LoopState;
 use crate::d_main::StartState;
 use crate::doomstat::DoomstatState;
 use crate::game::GameState;
-use crate::i_sound::SongState;
 use crate::info::InfoState;
 use crate::m_random::RandomState;
 use crate::prelude::Box;
@@ -12,8 +11,7 @@ use crate::r_data::Assets;
 use crate::r_sky::SkyState;
 use crate::requests::Requests;
 use crate::rules::GameRules;
-use crate::s_sound::ChannelState;
-use crate::sounds::SoundsState;
+use crate::s_sound::Cues;
 use crate::w_wad::Wad;
 
 pub struct Sim<'a> {
@@ -24,9 +22,7 @@ pub struct Sim<'a> {
     pub info: &'a mut InfoState,
     pub doomstat: &'a mut DoomstatState,
     pub assets: &'a mut Assets,
-    pub s_sound: &'a mut ChannelState,
-    pub i_sound: &'a mut SongState,
-    pub sounds: &'a mut SoundsState,
+    pub cues: &'a mut Cues,
     pub host: &'a mut Box<dyn crate::host::Host>,
     pub w_wad: &'a mut Wad,
     pub d_main: &'a mut StartState,
@@ -44,9 +40,7 @@ impl AsSim for GameState {
             info: &mut self.info,
             doomstat: &mut self.doomstat,
             assets: &mut self.assets,
-            s_sound: &mut self.s_sound,
-            i_sound: &mut self.i_sound,
-            sounds: &mut self.sounds,
+            cues: &mut self.cues,
             host: &mut self.host,
             w_wad: &mut self.w_wad,
             d_main: &mut self.d_main,
@@ -70,9 +64,7 @@ impl AsSim for Sim<'_> {
             info: self.info,
             doomstat: self.doomstat,
             assets: self.assets,
-            s_sound: self.s_sound,
-            i_sound: self.i_sound,
-            sounds: self.sounds,
+            cues: self.cues,
             host: self.host,
             w_wad: self.w_wad,
             d_main: self.d_main,

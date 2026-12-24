@@ -12,7 +12,6 @@ use crate::g_game::{
 };
 use crate::hu_stuff::{hu_drawer, hu_erase, hu_init};
 use crate::i_joystick::init_joystick;
-use crate::i_sound::init_music;
 use crate::i_system::{at_exit, i_error, print_banner, print_divider, print_startup_banner};
 use crate::i_timer::{get_time, i_sleep, init_timer};
 use crate::i_video::{
@@ -30,7 +29,7 @@ use crate::game::GameState;
 use crate::p_setup::p_init;
 use crate::r_draw::{draw_view_border, fill_back_screen};
 use crate::r_main::{execute_set_view_size, r_init, render_player_view};
-use crate::s_sound::{s_init, start_music, update_sounds};
+use crate::s_sound::{init_music, play_cues, update_sounds};
 use crate::savegame::save_game_file;
 use crate::st_stuff::{st_drawer, st_init};
 use crate::v_video::{
@@ -188,12 +187,13 @@ pub fn bind_variables(m_controls: &mut crate::m_controls::ControlsState) {
 pub fn doomgeneric_tick(g: &mut GameState) {
     start_frame();
     try_run_tics(g);
-    update_sounds(g, g.world.roster.players[g.rules.consoleplayer].mo);
+    update_sounds(g);
     if g.i_video.screenvisible {
         d_display(g);
     }
 }
 pub fn doom_loop(g: &mut GameState) {
+    play_cues(g);
     if g.d_main.bfgedition
         && (g.demo.demorecording
             || g.requests.gameaction == GameAction::Playdemo
@@ -253,9 +253,9 @@ pub fn do_advance_demo(g: &mut GameState) {
             g.g_game.gamestate = GameStateKind::Demoscreen;
             g.d_main.pagename = "TITLEPIC";
             if g.doomstat.gamemode == GameMode::Commercial {
-                start_music(g, MUS_DM2TTL);
+                g.cues.music(MUS_DM2TTL, false);
             } else {
-                start_music(g, MUS_INTRO);
+                g.cues.music(MUS_INTRO, false);
             }
         }
         1 => {
@@ -274,7 +274,7 @@ pub fn do_advance_demo(g: &mut GameState) {
             if g.doomstat.gamemode == GameMode::Commercial {
                 g.d_main.pagetic = TICRATE * 11;
                 g.d_main.pagename = "TITLEPIC";
-                start_music(g, MUS_DM2TTL);
+                g.cues.music(MUS_DM2TTL, false);
             } else {
                 g.d_main.pagetic = 200;
                 if g.doomstat.gamemode == GameMode::Retail {
@@ -592,7 +592,7 @@ pub fn doom_main(g: &mut GameState) {
     check_is_screensaver();
     init_timer();
     init_joystick();
-    init_music(&mut g.w_wad, &mut *g.host);
+    init_music(&g.w_wad, &mut *g.host);
     connect_net_game(g);
     apply_start_options(g);
     host_println!(g, "M_Init: Init miscellaneous info.");
@@ -602,7 +602,9 @@ pub fn doom_main(g: &mut GameState) {
     host_print!(g, "\nP_Init: Init Playloop state.\n");
     p_init(g);
     host_println!(g, "S_Init: Setting up sound.");
-    s_init(g, g.s_sound.sfx_volume * 8, g.s_sound.music_volume * 8);
+    g.cues.set_sfx_volume(g.ui.menu.sfx_volume * 8);
+    g.cues.set_music_volume(g.ui.menu.music_volume * 8);
+    play_cues(g);
     host_println!(g, "D_CheckNetGame: Checking network game status.");
     check_net_game(g);
     print_game_version(&mut g.sim());

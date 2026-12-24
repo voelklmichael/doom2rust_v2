@@ -6,7 +6,7 @@ use crate::types::*;
 use crate::w_wad::PatchH;
 
 use crate::game::GameState;
-use crate::s_sound::{change_music, start_sound_no_origin};
+
 use crate::types::{
     GameMode, BT_ATTACK, BT_USE, MAXPLAYERS, SCREENHEIGHT, SCREENWIDTH, SFX_BAREXP, SFX_PISTOL,
     SFX_PLDETH, SFX_SLOP, TICRATE,
@@ -644,12 +644,12 @@ pub fn update_deathmatch_stats(g: &mut Overlay) {
                 g.ui.intermission.dm_totals[i] = frag_sum(&g.world.roster, i);
             }
         }
-        start_sound_no_origin(g, SFX_BAREXP);
+        g.cues.start(SFX_BAREXP);
         g.ui.intermission.dm_state = 4;
     }
     if g.ui.intermission.dm_state == 2 {
         if g.ui.intermission.bcnt & 3 == 0 {
-            start_sound_no_origin(g, SFX_PISTOL);
+            g.cues.start(SFX_PISTOL);
         }
         let mut stillticking: bool = false;
         for i in 0..MAXPLAYERS {
@@ -674,12 +674,12 @@ pub fn update_deathmatch_stats(g: &mut Overlay) {
             }
         }
         if !stillticking {
-            start_sound_no_origin(g, SFX_BAREXP);
+            g.cues.start(SFX_BAREXP);
             g.ui.intermission.dm_state += 1;
         }
     } else if g.ui.intermission.dm_state == 4 {
         if g.ui.intermission.acceleratestage {
-            start_sound_no_origin(g, SFX_SLOP);
+            g.cues.start(SFX_SLOP);
             if g.doomstat.gamemode == GameMode::Commercial {
                 init_no_state(&mut g.ui.intermission);
             } else {
@@ -798,12 +798,12 @@ pub fn update_netgame_stats(g: &mut Overlay) {
                 }
             }
         }
-        start_sound_no_origin(g, SFX_BAREXP);
+        g.cues.start(SFX_BAREXP);
         g.ui.intermission.ng_state = 10;
     }
     if g.ui.intermission.ng_state == 2 {
         if g.ui.intermission.bcnt & 3 == 0 {
-            start_sound_no_origin(g, SFX_PISTOL);
+            g.cues.start(SFX_PISTOL);
         }
         stillticking = false;
         for i in 0..MAXPLAYERS {
@@ -820,12 +820,12 @@ pub fn update_netgame_stats(g: &mut Overlay) {
             }
         }
         if !stillticking {
-            start_sound_no_origin(g, SFX_BAREXP);
+            g.cues.start(SFX_BAREXP);
             g.ui.intermission.ng_state += 1;
         }
     } else if g.ui.intermission.ng_state == 4 {
         if g.ui.intermission.bcnt & 3 == 0 {
-            start_sound_no_origin(g, SFX_PISTOL);
+            g.cues.start(SFX_PISTOL);
         }
         stillticking = false;
         for i in 0..MAXPLAYERS {
@@ -842,12 +842,12 @@ pub fn update_netgame_stats(g: &mut Overlay) {
             }
         }
         if !stillticking {
-            start_sound_no_origin(g, SFX_BAREXP);
+            g.cues.start(SFX_BAREXP);
             g.ui.intermission.ng_state += 1;
         }
     } else if g.ui.intermission.ng_state == 6 {
         if g.ui.intermission.bcnt & 3 == 0 {
-            start_sound_no_origin(g, SFX_PISTOL);
+            g.cues.start(SFX_PISTOL);
         }
         stillticking = false;
         for i in 0..MAXPLAYERS {
@@ -864,12 +864,12 @@ pub fn update_netgame_stats(g: &mut Overlay) {
             }
         }
         if !stillticking {
-            start_sound_no_origin(g, SFX_BAREXP);
+            g.cues.start(SFX_BAREXP);
             g.ui.intermission.ng_state += 1 + if g.ui.intermission.dofrags { 0 } else { 2 };
         }
     } else if g.ui.intermission.ng_state == 8 {
         if g.ui.intermission.bcnt & 3 == 0 {
-            start_sound_no_origin(g, SFX_PISTOL);
+            g.cues.start(SFX_PISTOL);
         }
         stillticking = false;
         for i in 0..MAXPLAYERS {
@@ -884,12 +884,12 @@ pub fn update_netgame_stats(g: &mut Overlay) {
             }
         }
         if !stillticking {
-            start_sound_no_origin(g, SFX_PLDETH);
+            g.cues.start(SFX_PLDETH);
             g.ui.intermission.ng_state += 1;
         }
     } else if g.ui.intermission.ng_state == 10 {
         if g.ui.intermission.acceleratestage {
-            start_sound_no_origin(g, SFX_SGCOCK);
+            g.cues.start(SFX_SGCOCK);
             if g.doomstat.gamemode == GameMode::Commercial {
                 init_no_state(&mut g.ui.intermission);
             } else {
@@ -1016,13 +1016,13 @@ pub fn update_stats(g: &mut Overlay) {
         g.ui.intermission.solo_time =
             Some(g.world.roster.wminfo.plyr[g.ui.intermission.me].stime / TICRATE);
         g.ui.intermission.solo_par = Some(g.world.roster.wminfo.partime / TICRATE);
-        start_sound_no_origin(g, SFX_BAREXP);
+        g.cues.start(SFX_BAREXP);
         g.ui.intermission.sp_state = 10;
     }
     if g.ui.intermission.sp_state == 2 {
         count_up(&mut g.ui.intermission.solo_kills, 2);
         if g.ui.intermission.bcnt & 3 == 0 {
-            start_sound_no_origin(g, SFX_PISTOL);
+            g.cues.start(SFX_PISTOL);
         }
         if g.ui.intermission.solo_kills.unwrap_or(-1)
             >= g.world.roster.wminfo.plyr[g.ui.intermission.me].skills * 100
@@ -1032,13 +1032,13 @@ pub fn update_stats(g: &mut Overlay) {
                 g.world.roster.wminfo.plyr[g.ui.intermission.me].skills * 100
                     / g.world.roster.wminfo.maxkills,
             );
-            start_sound_no_origin(g, SFX_BAREXP);
+            g.cues.start(SFX_BAREXP);
             g.ui.intermission.sp_state += 1;
         }
     } else if g.ui.intermission.sp_state == 4 {
         count_up(&mut g.ui.intermission.solo_items, 2);
         if g.ui.intermission.bcnt & 3 == 0 {
-            start_sound_no_origin(g, SFX_PISTOL);
+            g.cues.start(SFX_PISTOL);
         }
         if g.ui.intermission.solo_items.unwrap_or(-1)
             >= g.world.roster.wminfo.plyr[g.ui.intermission.me].sitems * 100
@@ -1048,13 +1048,13 @@ pub fn update_stats(g: &mut Overlay) {
                 g.world.roster.wminfo.plyr[g.ui.intermission.me].sitems * 100
                     / g.world.roster.wminfo.maxitems,
             );
-            start_sound_no_origin(g, SFX_BAREXP);
+            g.cues.start(SFX_BAREXP);
             g.ui.intermission.sp_state += 1;
         }
     } else if g.ui.intermission.sp_state == 6 {
         count_up(&mut g.ui.intermission.solo_secret, 2);
         if g.ui.intermission.bcnt & 3 == 0 {
-            start_sound_no_origin(g, SFX_PISTOL);
+            g.cues.start(SFX_PISTOL);
         }
         if g.ui.intermission.solo_secret.unwrap_or(-1)
             >= g.world.roster.wminfo.plyr[g.ui.intermission.me].ssecret * 100
@@ -1064,12 +1064,12 @@ pub fn update_stats(g: &mut Overlay) {
                 g.world.roster.wminfo.plyr[g.ui.intermission.me].ssecret * 100
                     / g.world.roster.wminfo.maxsecret,
             );
-            start_sound_no_origin(g, SFX_BAREXP);
+            g.cues.start(SFX_BAREXP);
             g.ui.intermission.sp_state += 1;
         }
     } else if g.ui.intermission.sp_state == 8 {
         if g.ui.intermission.bcnt & 3 == 0 {
-            start_sound_no_origin(g, SFX_PISTOL);
+            g.cues.start(SFX_PISTOL);
         }
         count_up(&mut g.ui.intermission.solo_time, 3);
         if g.ui.intermission.solo_time.unwrap_or(-1)
@@ -1084,13 +1084,13 @@ pub fn update_stats(g: &mut Overlay) {
             if g.ui.intermission.solo_time.unwrap_or(-1)
                 >= g.world.roster.wminfo.plyr[g.ui.intermission.me].stime / TICRATE
             {
-                start_sound_no_origin(g, SFX_BAREXP);
+                g.cues.start(SFX_BAREXP);
                 g.ui.intermission.sp_state += 1;
             }
         }
     } else if g.ui.intermission.sp_state == 10 {
         if g.ui.intermission.acceleratestage {
-            start_sound_no_origin(g, SFX_SGCOCK);
+            g.cues.start(SFX_SGCOCK);
             if g.doomstat.gamemode == GameMode::Commercial {
                 init_no_state(&mut g.ui.intermission);
             } else {
@@ -1185,9 +1185,9 @@ pub fn wi_ticker(g: &mut GameState) {
     g.ui.intermission.bcnt += 1;
     if g.ui.intermission.bcnt == 1 {
         if g.doomstat.gamemode == GameMode::Commercial {
-            change_music(g, MUS_DM2INT, true);
+            g.cues.music(MUS_DM2INT, true);
         } else {
-            change_music(g, MUS_INTER, true);
+            g.cues.music(MUS_INTER, true);
         }
     }
     check_for_accelerate(&mut g.overlay());

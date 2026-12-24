@@ -16,7 +16,7 @@ use crate::types::*;
 use crate::game::GameState;
 use crate::p_tick::{add_thinker, new_mobj};
 use crate::r_main::point_to_angle2;
-use crate::s_sound::{s_start_sound, s_stop_sound, SoundOrigin};
+use crate::s_sound::{s_start_sound, SoundOrigin};
 use crate::st_stuff::st_start;
 pub fn set_mobj_state(g: &mut Sim, mobj: MobjRef, mut state: StateId) -> bool {
     loop {
@@ -390,7 +390,7 @@ pub fn remove_mobj(g: &mut Sim, mobj: MobjRef) {
         }
     }
     unset_thing_position(&mut g.world.thinkers, &mut g.world.level, mobj);
-    s_stop_sound(g, SoundOrigin::Mobj(mobj));
+    g.cues.stop(SoundOrigin::Mobj(mobj));
     g.world.thinkers[mobj].thinker.removed = true;
 }
 pub fn respawn_specials(g: &mut Sim) {

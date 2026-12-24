@@ -3,7 +3,7 @@ use crate::game::GameState;
 use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::r_data::rd_i32;
-use crate::s_sound::{change_music, start_music, start_sound_no_origin};
+
 use crate::types::*;
 use crate::v_video::{draw_patch_flipped, v_draw_patch};
 use crate::w_wad::PatchH;
@@ -20,9 +20,9 @@ pub fn start_finale(g: &mut GameState) {
         g.doomstat.gamemission
     }) == GameMission::Doom
     {
-        change_music(g, MUS_VICTOR, true);
+        g.cues.music(MUS_VICTOR, true);
     } else {
-        change_music(g, MUS_READ_M, true);
+        g.cues.music(MUS_READ_M, true);
     }
     for i in 0_usize
         ..::core::mem::size_of::<[Textscreen; 22]>()
@@ -100,7 +100,7 @@ pub fn f_ticker(g: &mut Overlay) {
         g.ui.finale.finalestage = Finalestage::Artscreen;
         g.d_main.wipegamestate = GameStateKind::ForceWipe;
         if g.rules.gameepisode == 3 {
-            start_music(g, MUS_BUNNY);
+            g.cues.music(MUS_BUNNY, false);
         }
     }
 }
@@ -154,7 +154,7 @@ pub fn start_cast(g: &mut Overlay) {
     g.ui.finale.castframes = 0;
     g.ui.finale.castonmelee = false;
     g.ui.finale.castattacking = false;
-    change_music(g, MUS_EVIL, true);
+    g.cues.music(MUS_EVIL, true);
 }
 pub fn cast_ticker(g: &mut Overlay) {
     g.ui.finale.casttics -= 1;
@@ -172,10 +172,8 @@ pub fn cast_ticker(g: &mut Overlay) {
             g.ui.finale.castnum = 0;
         }
         if g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seesound != 0 {
-            start_sound_no_origin(
-                g,
-                g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seesound,
-            );
+            g.cues
+                .start(g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seesound);
         }
         g.ui.finale.caststate = g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].seestate;
         g.ui.finale.castframes = 0;
@@ -206,7 +204,7 @@ pub fn cast_ticker(g: &mut Overlay) {
             _ => 0,
         };
         if sfx != 0 {
-            start_sound_no_origin(g, sfx);
+            g.cues.start(sfx);
         }
     }
     if !stop_attack {
@@ -258,10 +256,8 @@ pub fn cast_responder(g: &mut Overlay, ev: &Event) -> bool {
     g.ui.finale.castframes = 0;
     g.ui.finale.castattacking = false;
     if g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].deathsound != 0 {
-        start_sound_no_origin(
-            g,
-            g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].deathsound,
-        );
+        g.cues
+            .start(g.info.mobjinfo[CASTORDER[g.ui.finale.castnum].type_0].deathsound);
     }
     true
 }
@@ -358,7 +354,7 @@ pub fn bunny_scroll(g: &mut Overlay) {
         stage = 6;
     }
     if stage > g.ui.finale.laststage {
-        start_sound_no_origin(g, SFX_PISTOL);
+        g.cues.start(SFX_PISTOL);
         g.ui.finale.laststage = stage;
     }
     let name_s: String = ::alloc::format!("END{}", stage);
