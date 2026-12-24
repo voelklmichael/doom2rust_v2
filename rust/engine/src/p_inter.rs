@@ -588,7 +588,7 @@ pub fn damage_mobj(
         g.world.thinkers[target].target = source;
         g.world.thinkers[target].threshold = BASETHRESHOLD;
         if g.world.thinkers[target].state
-            == StateRef::from_index(g.info[g.world.thinkers[target].info].spawnstate)
+            == Some(StateRef(g.info[g.world.thinkers[target].info].spawnstate))
             && g.info[g.world.thinkers[target].info].seestate != S_NULL
         {
             set_mobj_state(g, target, g.info[g.world.thinkers[target].info].seestate);

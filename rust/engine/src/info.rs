@@ -12252,28 +12252,19 @@ impl InfoState {
     }
 }
 
-crate::arr_ref!(StateRef, State, InfoState, states, crate::types::StateId);
-crate::arr_ref!(InfoRef, MobjInfo, InfoState, mobjinfo, usize);
+crate::index_ref!(StateRef, State, InfoState, states);
+/// The table entry of a kind of mobj.
+#[derive(Copy, Clone, PartialEq, Eq, Debug, Default)]
+pub struct InfoRef(pub MobjKind);
 impl core::ops::Index<InfoRef> for InfoState {
     type Output = MobjInfo;
     fn index(&self, r: InfoRef) -> &MobjInfo {
-        &self.mobjinfo[MobjKind::ALL[r.index()]]
+        &self.mobjinfo[r.0]
     }
 }
 impl core::ops::IndexMut<InfoRef> for InfoState {
     fn index_mut(&mut self, r: InfoRef) -> &mut MobjInfo {
-        &mut self.mobjinfo[MobjKind::ALL[r.index()]]
-    }
-}
-impl core::ops::Index<StateRef> for InfoState {
-    type Output = State;
-    fn index(&self, r: StateRef) -> &State {
-        &self.states[r.index()]
-    }
-}
-impl core::ops::IndexMut<StateRef> for InfoState {
-    fn index_mut(&mut self, r: StateRef) -> &mut State {
-        &mut self.states[r.index()]
+        &mut self.mobjinfo[r.0]
     }
 }
 

@@ -1195,9 +1195,12 @@ pub fn action_brain_spit(g: &mut Sim, mo: MobjRef) {
         (g.world.monsters.braintargeton + 1) % g.world.monsters.numbraintargets;
     let newmobj: MobjRef = spawn_missile(g, mo, targ, MobjKind::Spawnshot);
     g.world.thinkers[newmobj].target = targ;
+    let state = g.world.thinkers[newmobj]
+        .state
+        .expect("a missile starts in a state");
     g.world.thinkers[newmobj].reactiontime = ((g.world.thinkers[targ].y - g.world.thinkers[mo].y)
         / g.world.thinkers[newmobj].momy.0
-        / g.info[g.world.thinkers[newmobj].state].tics)
+        / g.info[state].tics)
         .0;
     s_start_sound(g, SoundOrigin::None, SFX_BOSPIT);
 }

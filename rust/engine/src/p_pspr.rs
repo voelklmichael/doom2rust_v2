@@ -14,26 +14,24 @@ pub fn set_psprite(g: &mut Sim, player: PlayerRef, position: usize, mut stnum: S
     let psp = position;
     loop {
         if stnum == S_NULL {
-            g.world.roster[player].psprites[psp].state = StateRef::NONE;
+            g.world.roster[player].psprites[psp].state = None;
             break;
-        } else {
-            let state: State = g.info.states[stnum];
-            g.world.roster[player].psprites[psp].state = StateRef::from_index(stnum);
-            g.world.roster[player].psprites[psp].tics = state.tics;
-            if state.misc1 != 0 {
-                g.world.roster[player].psprites[psp].sx = Fixed(state.misc1 << FRACBITS);
-                g.world.roster[player].psprites[psp].sy = Fixed(state.misc2 << FRACBITS);
-            }
-            if state.action != crate::action::Action::None {
-                state.action.call_weapon(g, player, psp);
-                if g.world.roster[player].psprites[psp].state.is_none() {
-                    break;
-                }
-            }
-            stnum = g.info[g.world.roster[player].psprites[psp].state].nextstate;
-            if g.world.roster[player].psprites[psp].tics != 0 {
-                break;
-            }
+        }
+        let state: State = g.info.states[stnum];
+        g.world.roster[player].psprites[psp].state = Some(StateRef(stnum));
+        g.world.roster[player].psprites[psp].tics = state.tics;
+        if state.misc1 != 0 {
+            g.world.roster[player].psprites[psp].sx = Fixed(state.misc1 << FRACBITS);
+            g.world.roster[player].psprites[psp].sy = Fixed(state.misc2 << FRACBITS);
+        }
+        state.action.call_weapon(g, player, psp);
+        // the action may have changed or ended the state
+        let Some(state) = g.world.roster[player].psprites[psp].state else {
+            break;
+        };
+        stnum = g.info[state].nextstate;
+        if g.world.roster[player].psprites[psp].tics != 0 {
+            break;
         }
     }
 }
@@ -127,13 +125,12 @@ pub fn drop_weapon(g: &mut Sim, player: PlayerRef) {
     );
 }
 pub fn action_weapon_ready(g: &mut Sim, player: PlayerRef, psp: usize) {
-    if g.world.player_mobj(player).state == StateRef::from_index(S_PLAY_ATK1)
-        || g.world.player_mobj(player).state == StateRef::from_index(S_PLAY_ATK2)
-    {
+    let state = g.world.player_mobj(player).state;
+    if state == Some(StateRef(S_PLAY_ATK1)) || state == Some(StateRef(S_PLAY_ATK2)) {
         set_mobj_state(g, g.world.roster[player].mo, S_PLAY);
     }
     if g.world.roster[player].readyweapon == WeaponType::Chainsaw
-        && g.world.roster[player].psprites[psp].state == StateRef::from_index(S_SAW)
+        && g.world.roster[player].psprites[psp].state == Some(StateRef(S_SAW))
     {
         s_start_sound(g, SoundOrigin::mobj(g.world.roster[player].mo), SFX_SAWIDL);
     }
@@ -439,12 +436,14 @@ pub fn action_fire_c_gun(g: &mut Sim, player: PlayerRef, psp: usize) {
         crate::d_items::WEAPONINFO[g.world.roster[player].readyweapon].ammo,
         1,
     );
+    let state = g.world.roster[player].psprites[psp]
+        .state
+        .expect("the firing weapon is shown");
     set_psprite(
         g,
         player,
         PS_FLASH,
-        g.world.roster[player].psprites[psp].state.index()
-            + crate::d_items::WEAPONINFO[g.world.roster[player].readyweapon].flashstate
+        state.0 + crate::d_items::WEAPONINFO[g.world.roster[player].readyweapon].flashstate
             - S_CHAIN1,
     );
     bullet_slope(g, g.world.roster[player].mo);
@@ -497,24 +496,18 @@ pub fn action_bf_gsound(g: &mut Sim, player: PlayerRef, _psp: usize) {
 }
 pub fn setup_psprites(g: &mut Sim, player: PlayerRef) {
     for psp in &mut g.world.roster[player].psprites {
-        psp.state = StateRef::NONE;
+        psp.state = None;
     }
     g.world.roster[player].pendingweapon = g.world.roster[player].readyweapon;
     bring_up_weapon(g, player);
 }
 pub fn move_psprites(g: &mut Sim, player: PlayerRef) {
     for psp in 0..NUMPSPRITES {
-        if !g.world.roster[player].psprites[psp].state.is_none()
-            && g.world.roster[player].psprites[psp].tics != -1
-        {
-            g.world.roster[player].psprites[psp].tics -= 1;
-            if g.world.roster[player].psprites[psp].tics == 0 {
-                set_psprite(
-                    g,
-                    player,
-                    psp,
-                    g.info[g.world.roster[player].psprites[psp].state].nextstate,
-                );
+        let sprite = &mut g.world.roster[player].psprites[psp];
+        if let Some(state) = sprite.state.filter(|_| sprite.tics != -1) {
+            sprite.tics -= 1;
+            if sprite.tics == 0 {
+                set_psprite(g, player, psp, g.info[state].nextstate);
             }
         }
     }

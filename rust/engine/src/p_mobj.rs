@@ -21,12 +21,12 @@ use crate::st_stuff::st_start;
 pub fn set_mobj_state(g: &mut Sim, mobj: MobjRef, mut state: StateId) -> bool {
     loop {
         if state == S_NULL {
-            g.world.thinkers[mobj].state = StateRef::NONE;
+            g.world.thinkers[mobj].state = None;
             remove_mobj(g, mobj);
             return false;
         }
         let st: State = g.info.states[state];
-        g.world.thinkers[mobj].state = StateRef::from_index(state);
+        g.world.thinkers[mobj].state = Some(StateRef(state));
         g.world.thinkers[mobj].tics = st.tics;
         g.world.thinkers[mobj].sprite = st.sprite;
         g.world.thinkers[mobj].frame = st.frame;
@@ -156,8 +156,8 @@ pub fn xy_movement(g: &mut Sim, mo: MobjRef) {
         })
     {
         if let Some(player) = player {
-            let state = g.world.player_mobj(player).state.index();
-            if state.wrapping_sub(S_PLAY_RUN1) < 4 {
+            let state = g.world.player_mobj(player).state;
+            if state.is_some_and(|state| (S_PLAY_RUN1..S_PLAY_RUN1 + 4).contains(&state.0)) {
                 set_mobj_state(g, g.world.roster[player].mo, S_PLAY);
             }
         }
@@ -301,9 +301,12 @@ pub fn mobj_thinker(g: &mut Sim, mobj: MobjRef) {
     }
     if g.world.thinkers[mobj].tics != -1 {
         g.world.thinkers[mobj].tics -= 1;
-        if g.world.thinkers[mobj].tics == 0
-            && !set_mobj_state(g, mobj, g.info[g.world.thinkers[mobj].state].nextstate)
-        {}
+        if g.world.thinkers[mobj].tics == 0 {
+            let state = g.world.thinkers[mobj]
+                .state
+                .expect("a mobj that thinks has a state");
+            set_mobj_state(g, mobj, g.info[state].nextstate);
+        }
     } else {
         if !g.world.thinkers[mobj]
             .flags
@@ -331,7 +334,7 @@ pub fn spawn_mobj(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, type_0: MobjKind) -
     let mobj: MobjRef = new_mobj(g);
     let info: MobjInfo = g.info.mobjinfo[type_0];
     g.world.thinkers[mobj].type_0 = type_0;
-    g.world.thinkers[mobj].info = InfoRef::from_index(type_0 as usize);
+    g.world.thinkers[mobj].info = InfoRef(type_0);
     g.world.thinkers[mobj].x = x;
     g.world.thinkers[mobj].y = y;
     g.world.thinkers[mobj].radius = Fixed(info.radius.0);
@@ -343,7 +346,7 @@ pub fn spawn_mobj(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, type_0: MobjKind) -
     }
     g.world.thinkers[mobj].lastlook = p_random(g) as usize % MAXPLAYERS;
     let st: State = g.info.states[info.spawnstate];
-    g.world.thinkers[mobj].state = StateRef::from_index(info.spawnstate);
+    g.world.thinkers[mobj].state = Some(StateRef(info.spawnstate));
     g.world.thinkers[mobj].tics = st.tics;
     g.world.thinkers[mobj].sprite = st.sprite;
     g.world.thinkers[mobj].frame = st.frame;
@@ -621,9 +624,9 @@ pub fn mobj_zero() -> Mobj {
         momz: Fixed(0),
         validcount: 0,
         type_0: MobjKind::Player,
-        info: InfoRef::NONE,
+        info: InfoRef(MobjKind::Player),
         tics: 0,
-        state: StateRef::NONE,
+        state: None,
         flags: MobjFlags::empty(),
         health: 0,
         movedir: Dirtype::East,

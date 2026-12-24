@@ -375,9 +375,7 @@ pub fn add_sprites(s: &mut Scene, sec: SectorRef) {
         thing = s.thinkers[thing].snext;
     }
 }
-pub fn draw_p_sprite(s: &mut Scene, psp_index: usize) {
-    let psp = s.roster.players[s.view.main.viewplayer].psprites[psp_index];
-
+pub fn draw_p_sprite(s: &mut Scene, psp: Pspdef, state: State) {
     let mut vis: Vissprite = Vissprite {
         x1: 0,
         x2: 0,
@@ -393,15 +391,15 @@ pub fn draw_p_sprite(s: &mut Scene, psp_index: usize) {
         colormap: CM_NULL,
         mobjflags: MobjFlags::empty(),
     };
-    let sprdef = &s.view.things.sprites[s.info[psp.state].sprite as usize];
-    if (s.info[psp.state].frame & FF_FRAMEMASK) as usize >= sprdef.spriteframes.len() {
+    let sprdef = &s.view.things.sprites[state.sprite as usize];
+    if (state.frame & FF_FRAMEMASK) as usize >= sprdef.spriteframes.len() {
         panic!(
             "R_ProjectSprite: invalid sprite frame {:?} : {} ",
-            { s.info[psp.state].sprite },
-            s.info[psp.state].frame
+            { state.sprite },
+            state.frame
         );
     }
-    let sprframe = sprdef.spriteframes[(s.info[psp.state].frame & FF_FRAMEMASK) as usize];
+    let sprframe = sprdef.spriteframes[(state.frame & FF_FRAMEMASK) as usize];
     let lump = sprframe.lump[0];
     let flip = sprframe.flip[0];
     let mut tx: Fixed = psp.sx - 160 * FRACUNIT;
@@ -442,7 +440,7 @@ pub fn draw_p_sprite(s: &mut Scene, psp_index: usize) {
         vis.colormap = CM_NULL;
     } else if s.view.main.fixedcolormap != CM_NULL {
         vis.colormap = s.view.main.fixedcolormap;
-    } else if s.info[psp.state].frame & FF_FULLBRIGHT != 0 {
+    } else if state.frame & FF_FULLBRIGHT != 0 {
         vis.colormap = 0;
     } else {
         vis.colormap = s.view.things.spritelights[(MAXLIGHTSCALE - 1) as usize];
@@ -459,11 +457,9 @@ pub fn draw_player_sprites(s: &mut Scene) {
     s.view.things.mfloorclip = CLIP_SCREENH;
     s.view.things.mceilingclip = CLIP_NEGONE;
     for i in 0..NUMPSPRITES {
-        if !s.roster.players[s.view.main.viewplayer].psprites[i]
-            .state
-            .is_none()
-        {
-            draw_p_sprite(s, i);
+        let psp = s.roster.players[s.view.main.viewplayer].psprites[i];
+        if let Some(state) = psp.state {
+            draw_p_sprite(s, psp, s.info[state]);
         }
     }
 }
