@@ -1,14 +1,14 @@
 //! Thinker list and per-tic play simulation update (C: p_tick.c).
 use crate::game::GameState;
-use crate::play::ceilings::think_move_ceiling;
-use crate::play::doors::think_vertical_door;
-use crate::play::floors::think_move_floor;
+use crate::play::ceilings::think_ceiling;
+use crate::play::doors::think_door;
+use crate::play::floors::think_floor;
 use crate::play::lights::{
     Fireflicker, Glow, LightFlash, think_fire_flicker, think_glow, think_light_flash,
     think_strobe_flash,
 };
 use crate::play::mobj::mobj_thinker;
-use crate::play::platforms::think_plat_raise;
+use crate::play::platforms::think_platform;
 use crate::play::player_think::player_think;
 use crate::play::sim::{AsSim, Sim};
 use crate::play::spawning::respawn_specials;
@@ -46,7 +46,7 @@ pub enum Thinker {
 pub enum Sched {
     Active,
     /// In the list but not run (paused ceilings and plats).
-    Stasis,
+    Paused,
     /// Marked by `remove_special`; freed when `run_thinkers` reaches it.
     Removed,
 }
@@ -152,10 +152,19 @@ impl Thinkers {
             slot.sched = Sched::Removed;
         }
     }
-    /// Pauses or resumes a special without removing it.
-    pub fn set_stasis(&mut self, r: SpecialRef, stasis: bool) {
-        if let Some(slot) = self.special(r) {
-            slot.sched = if stasis { Sched::Stasis } else { Sched::Active };
+    /// Pauses a special or lets it go on; false if there is nothing to change.
+    pub fn set_paused(&mut self, r: SpecialRef, pause: bool) -> bool {
+        let (from, to) = if pause {
+            (Sched::Active, Sched::Paused)
+        } else {
+            (Sched::Paused, Sched::Active)
+        };
+        match self.special(r) {
+            Some(slot) if slot.sched == from => {
+                slot.sched = to;
+                true
+            }
+            _ => false,
         }
     }
 }
@@ -176,7 +185,7 @@ fn run_thinkers(g: &mut Sim) {
         }
         match slot.sched {
             Sched::Active => {}
-            Sched::Stasis => continue,
+            Sched::Paused => continue,
             Sched::Removed => {
                 slot.kind = Thinker::None;
                 continue;
@@ -185,10 +194,10 @@ fn run_thinkers(g: &mut Sim) {
         let special = SpecialRef(slot.serial);
         let think = match slot.kind {
             Thinker::None | Thinker::Mobj(_) => continue,
-            Thinker::Door(_) => think_vertical_door,
-            Thinker::Floor(_) => think_move_floor,
-            Thinker::Ceiling(_) => think_move_ceiling,
-            Thinker::Plat(_) => think_plat_raise,
+            Thinker::Door(_) => think_door,
+            Thinker::Floor(_) => think_floor,
+            Thinker::Ceiling(_) => think_ceiling,
+            Thinker::Plat(_) => think_platform,
             Thinker::FireFlicker(_) => think_fire_flicker,
             Thinker::LightFlash(_) => think_light_flash,
             Thinker::Strobe(_) => think_strobe_flash,

@@ -4,7 +4,7 @@ use crate::play::ceilings::CeilingKind;
 use crate::play::doors::use_door;
 use crate::play::floors::Stair;
 use crate::play::level::Side;
-use crate::play::platforms::PlatAction;
+use crate::play::platforms::PlatKind;
 use crate::play::sim::Sim;
 use crate::play::specials::{LineAction, perform};
 use crate::prelude::*;
@@ -135,13 +135,13 @@ fn switch_action(special: LineSpecial) -> Option<(LineAction, bool)> {
         | LineSpecial::SR_BLAZE_OPEN_YELLOW_KEY => (LockedDoor(DoorKind::BlazeOpen), true),
         LineSpecial::S1_STAIRS_BUILD_8 => (Stairs(Stair::Build8), false),
         LineSpecial::S1_DONUT => (Donut, false),
-        LineSpecial::S1_PLAT_RAISE_AND_CHANGE_32 => (Plat(PlatAction::RaiseAndChange, 32), false),
-        LineSpecial::S1_PLAT_RAISE_AND_CHANGE_24 => (Plat(PlatAction::RaiseAndChange, 24), false),
+        LineSpecial::S1_PLAT_RAISE_AND_CHANGE_32 => (Plat(PlatKind::RaiseAndChange, 32), false),
+        LineSpecial::S1_PLAT_RAISE_AND_CHANGE_24 => (Plat(PlatKind::RaiseAndChange, 24), false),
         LineSpecial::S1_FLOOR_RAISE_TO_NEAREST => (Floor(FloorKind::RaiseFloorToNearest), false),
         LineSpecial::S1_PLAT_RAISE_TO_NEAREST_AND_CHANGE => {
-            (Plat(PlatAction::RaiseToNearestAndChange, 0), false)
+            (Plat(PlatKind::RaiseToNearestAndChange, 0), false)
         }
-        LineSpecial::S1_PLAT_DOWN_WAIT_UP_STAY => (Plat(PlatAction::DownWaitUpStay, 0), false),
+        LineSpecial::S1_PLAT_DOWN_WAIT_UP_STAY => (Plat(PlatKind::DownWaitUpStay, 0), false),
         LineSpecial::S1_FLOOR_LOWER_TO_LOWEST => (Floor(FloorKind::LowerFloorToLowest), false),
         LineSpecial::S1_DOOR_NORMAL => (Door(DoorKind::Normal), false),
         LineSpecial::S1_CEILING_LOWER_TO_FLOOR => (Ceiling(CeilingKind::LowerToFloor), false),
@@ -155,7 +155,7 @@ fn switch_action(special: LineSpecial) -> Option<(LineAction, bool)> {
         LineSpecial::S1_DOOR_BLAZE_RAISE => (Door(DoorKind::BlazeRaise), false),
         LineSpecial::S1_DOOR_BLAZE_OPEN => (Door(DoorKind::BlazeOpen), false),
         LineSpecial::S1_DOOR_BLAZE_CLOSE => (Door(DoorKind::BlazeClose), false),
-        LineSpecial::S1_PLAT_BLAZE_DWUS => (Plat(PlatAction::BlazeDwus, 0), false),
+        LineSpecial::S1_PLAT_BLAZE_DWUS => (Plat(PlatKind::BlazeDownWaitUpStay, 0), false),
         LineSpecial::S1_STAIRS_TURBO_16 => (Stairs(Stair::Turbo16), false),
         LineSpecial::S1_FLOOR_RAISE_TURBO => (Floor(FloorKind::RaiseFloorTurbo), false),
         LineSpecial::S1_FLOOR_RAISE_512 => (Floor(FloorKind::RaiseFloor512), false),
@@ -164,21 +164,21 @@ fn switch_action(special: LineSpecial) -> Option<(LineAction, bool)> {
         LineSpecial::SR_FLOOR_LOWER => (Floor(FloorKind::LowerFloor), true),
         LineSpecial::SR_FLOOR_LOWER_TO_LOWEST => (Floor(FloorKind::LowerFloorToLowest), true),
         LineSpecial::SR_DOOR_OPEN => (Door(DoorKind::Open), true),
-        LineSpecial::SR_PLAT_DOWN_WAIT_UP_STAY => (Plat(PlatAction::DownWaitUpStay, 0), true),
+        LineSpecial::SR_PLAT_DOWN_WAIT_UP_STAY => (Plat(PlatKind::DownWaitUpStay, 0), true),
         LineSpecial::SR_DOOR_NORMAL => (Door(DoorKind::Normal), true),
         LineSpecial::SR_FLOOR_RAISE => (Floor(FloorKind::RaiseFloor), true),
         LineSpecial::SR_FLOOR_RAISE_CRUSH => (Floor(FloorKind::RaiseFloorCrush), true),
-        LineSpecial::SR_PLAT_RAISE_AND_CHANGE_24 => (Plat(PlatAction::RaiseAndChange, 24), true),
-        LineSpecial::SR_PLAT_RAISE_AND_CHANGE_32 => (Plat(PlatAction::RaiseAndChange, 32), true),
+        LineSpecial::SR_PLAT_RAISE_AND_CHANGE_24 => (Plat(PlatKind::RaiseAndChange, 24), true),
+        LineSpecial::SR_PLAT_RAISE_AND_CHANGE_32 => (Plat(PlatKind::RaiseAndChange, 32), true),
         LineSpecial::SR_PLAT_RAISE_TO_NEAREST_AND_CHANGE => {
-            (Plat(PlatAction::RaiseToNearestAndChange, 0), true)
+            (Plat(PlatKind::RaiseToNearestAndChange, 0), true)
         }
         LineSpecial::SR_FLOOR_RAISE_TO_NEAREST => (Floor(FloorKind::RaiseFloorToNearest), true),
         LineSpecial::SR_FLOOR_TURBO_LOWER => (Floor(FloorKind::TurboLower), true),
         LineSpecial::SR_DOOR_BLAZE_RAISE => (Door(DoorKind::BlazeRaise), true),
         LineSpecial::SR_DOOR_BLAZE_OPEN => (Door(DoorKind::BlazeOpen), true),
         LineSpecial::SR_DOOR_BLAZE_CLOSE => (Door(DoorKind::BlazeClose), true),
-        LineSpecial::SR_PLAT_BLAZE_DWUS => (Plat(PlatAction::BlazeDwus, 0), true),
+        LineSpecial::SR_PLAT_BLAZE_DWUS => (Plat(PlatKind::BlazeDownWaitUpStay, 0), true),
         LineSpecial::SR_FLOOR_RAISE_TURBO => (Floor(FloorKind::RaiseFloorTurbo), true),
         _ => return None,
     })

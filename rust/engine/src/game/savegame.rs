@@ -17,7 +17,7 @@ use crate::prelude::{LineSpecial, SectorSpecial};
 use serde::{Deserialize, Serialize};
 
 const MAGIC: [u8; 4] = *b"D2RS";
-const FORMAT: u16 = 12;
+const FORMAT: u16 = 13;
 
 /// Where savegames are stored.
 pub const SAVEGAME_DIR: &str = "./.savegame/";
@@ -297,7 +297,7 @@ fn restore_specials(g: &mut Sim, specials: Vec<SavedSpecial>) {
             SavedSpecial::Ceiling { ceiling, running } => {
                 let handle = thinkers.add_special(ceiling);
                 if !running {
-                    thinkers.set_stasis(handle, true);
+                    thinkers.set_paused(handle, true);
                 }
                 g.world.level[ceiling.sector].special_data = Some(handle);
                 g.world.ceilings.add(handle);

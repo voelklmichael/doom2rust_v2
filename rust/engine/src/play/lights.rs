@@ -201,7 +201,6 @@ pub fn think_glow(g: &mut Sim, r: SpecialRef) {
                 glow.direction = Direction::Down;
             }
         }
-        Direction::Still | Direction::InitialWait => {}
     }
 }
 
