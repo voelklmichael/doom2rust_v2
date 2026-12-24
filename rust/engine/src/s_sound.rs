@@ -163,6 +163,11 @@ pub fn s_start_sound(g: &mut Sim, origin: SoundOrigin, sfx: Sfx) {
     });
 }
 
+/// Starts a sound that `mo` makes.
+pub fn mobj_sound(g: &mut Sim, mo: MobjRef, sfx: Sfx) {
+    s_start_sound(g, SoundOrigin::Mobj(mo), sfx);
+}
+
 /// The music of the level `rules` are set to.
 pub fn music_of_level(rules: &crate::rules::GameRules, gamemode: GameMode) -> Music {
     let track = |first: Music, n: usize| first.plus(n).expect("every level has music");

@@ -21,7 +21,7 @@ use crate::types::{LineSpecial, SectorSpecial};
 use serde::{Deserialize, Serialize};
 
 const MAGIC: [u8; 4] = *b"D2RS";
-const FORMAT: u16 = 9;
+const FORMAT: u16 = 10;
 
 pub fn temp_save_game_file(d_main: &crate::d_main::StartState) -> String {
     ::alloc::format!("{}temp.dsg", d_main.savegamedir)
