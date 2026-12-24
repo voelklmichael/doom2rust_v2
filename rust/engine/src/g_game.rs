@@ -7,7 +7,7 @@ use crate::game::GameState;
 use crate::i_system::i_error;
 use crate::m_cheat::type_cheat;
 use crate::m_controls::KEY_SPY;
-use crate::m_random::clear_random;
+use crate::m_random::RandomState;
 use crate::p_setup::setup_level;
 use crate::p_tick::{Thinkers, p_ticker};
 use crate::player_start::revive_player;
@@ -273,7 +273,7 @@ fn check_consistency(g: &mut GameState, player: usize) {
         i_error(g, &message);
     }
     let body = g.world.thinkers.get(*mo);
-    *expected = body.map_or(g.m_random.rndindex as Byte, |body| body.x.0 as Byte);
+    *expected = body.map_or(g.m_random.show, |body| body.x.0 as Byte);
 }
 
 /// Pauses or saves if the command of the player says so.
@@ -311,7 +311,7 @@ fn tick_level(g: &mut GameState) {
     if core::mem::take(&mut g.requests.stop_automap) && g.ui.automap.is_active() {
         am_map::close(g);
     }
-    let random = g.m_random.random_2();
+    let random = g.m_random.m_random();
     g.ui.status_bar.tick(&g.world, &g.rules, random);
     g.ui.automap.tick(&g.world);
     g.ui.hud.tick(
@@ -539,7 +539,7 @@ pub fn init_new(
     } else {
         map.clamp(1, 9)
     };
-    clear_random(&mut g.m_random);
+    g.m_random = RandomState::new();
     g.rules.respawnmonsters = skill == Skill::Nightmare || g.rules.respawn_option;
     g.rules.fast_monsters = skill == Skill::Nightmare || g.rules.fast_option;
     for player in &mut g.world.roster.players {

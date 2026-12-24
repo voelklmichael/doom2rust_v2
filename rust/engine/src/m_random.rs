@@ -1,64 +1,60 @@
-//! Deterministic random number tables: p_random/random_2 (C: m_random.c).
+//! Random numbers, which are the same in every game (C: m_random.c).
 use crate::sim::Sim;
+
+/// The places in the table of numbers.
+pub struct RandomState {
+    /// For what happens in the game. Demos and net games need the same numbers.
+    pub play: u8,
+    /// For what is only shown or heard.
+    pub show: u8,
+}
+
+fn next(place: &mut u8) -> i32 {
+    *place = place.wrapping_add(1);
+    NUMBERS[*place as usize] as i32
+}
+
+impl RandomState {
+    pub const fn new() -> Self {
+        Self { play: 0, show: 0 }
+    }
+    /// A number from 0 to 255 that decides what happens in the game.
+    pub fn p_random(&mut self) -> i32 {
+        next(&mut self.play)
+    }
+    /// A number from 0 to 255 for what is only shown or heard.
+    pub fn m_random(&mut self) -> i32 {
+        next(&mut self.show)
+    }
+}
+
 /// A number from 0 to 255, the next of the sequence that decides what happens in the game.
 pub fn p_random(g: &mut Sim) -> i32 {
     g.m_random.p_random()
 }
+
 /// The difference of two random numbers: mostly near 0.
 pub fn random_difference(g: &mut Sim) -> i32 {
     let first = p_random(g);
     first - p_random(g)
 }
-pub fn clear_random(m_random: &mut RandomState) {
-    m_random.prndindex = 0;
-    m_random.rndindex = m_random.prndindex;
-}
 
-pub struct RandomState {
-    pub rndindex: usize,
-    pub prndindex: usize,
-}
-impl RandomState {
-    pub const fn new() -> Self {
-        Self {
-            rndindex: 0,
-            prndindex: 0,
-        }
-    }
-}
-
-pub static RNDTABLE: [u8; 256] = [
-    0_u8, 8_u8, 109_u8, 220_u8, 222_u8, 241_u8, 149_u8, 107_u8, 75_u8, 248_u8, 254_u8, 140_u8,
-    16_u8, 66_u8, 74_u8, 21_u8, 211_u8, 47_u8, 80_u8, 242_u8, 154_u8, 27_u8, 205_u8, 128_u8,
-    161_u8, 89_u8, 77_u8, 36_u8, 95_u8, 110_u8, 85_u8, 48_u8, 212_u8, 140_u8, 211_u8, 249_u8,
-    22_u8, 79_u8, 200_u8, 50_u8, 28_u8, 188_u8, 52_u8, 140_u8, 202_u8, 120_u8, 68_u8, 145_u8,
-    62_u8, 70_u8, 184_u8, 190_u8, 91_u8, 197_u8, 152_u8, 224_u8, 149_u8, 104_u8, 25_u8, 178_u8,
-    252_u8, 182_u8, 202_u8, 182_u8, 141_u8, 197_u8, 4_u8, 81_u8, 181_u8, 242_u8, 145_u8, 42_u8,
-    39_u8, 227_u8, 156_u8, 198_u8, 225_u8, 193_u8, 219_u8, 93_u8, 122_u8, 175_u8, 249_u8, 0_u8,
-    175_u8, 143_u8, 70_u8, 239_u8, 46_u8, 246_u8, 163_u8, 53_u8, 163_u8, 109_u8, 168_u8, 135_u8,
-    2_u8, 235_u8, 25_u8, 92_u8, 20_u8, 145_u8, 138_u8, 77_u8, 69_u8, 166_u8, 78_u8, 176_u8, 173_u8,
-    212_u8, 166_u8, 113_u8, 94_u8, 161_u8, 41_u8, 50_u8, 239_u8, 49_u8, 111_u8, 164_u8, 70_u8,
-    60_u8, 2_u8, 37_u8, 171_u8, 75_u8, 136_u8, 156_u8, 11_u8, 56_u8, 42_u8, 146_u8, 138_u8, 229_u8,
-    73_u8, 146_u8, 77_u8, 61_u8, 98_u8, 196_u8, 135_u8, 106_u8, 63_u8, 197_u8, 195_u8, 86_u8,
-    96_u8, 203_u8, 113_u8, 101_u8, 170_u8, 247_u8, 181_u8, 113_u8, 80_u8, 250_u8, 108_u8, 7_u8,
-    255_u8, 237_u8, 129_u8, 226_u8, 79_u8, 107_u8, 112_u8, 166_u8, 103_u8, 241_u8, 24_u8, 223_u8,
-    239_u8, 120_u8, 198_u8, 58_u8, 60_u8, 82_u8, 128_u8, 3_u8, 184_u8, 66_u8, 143_u8, 224_u8,
-    145_u8, 224_u8, 81_u8, 206_u8, 163_u8, 45_u8, 63_u8, 90_u8, 168_u8, 114_u8, 59_u8, 33_u8,
-    159_u8, 95_u8, 28_u8, 139_u8, 123_u8, 98_u8, 125_u8, 196_u8, 15_u8, 70_u8, 194_u8, 253_u8,
-    54_u8, 14_u8, 109_u8, 226_u8, 71_u8, 17_u8, 161_u8, 93_u8, 186_u8, 87_u8, 244_u8, 138_u8,
-    20_u8, 52_u8, 123_u8, 251_u8, 26_u8, 36_u8, 17_u8, 46_u8, 52_u8, 231_u8, 232_u8, 76_u8, 31_u8,
-    221_u8, 84_u8, 37_u8, 216_u8, 165_u8, 212_u8, 106_u8, 197_u8, 242_u8, 98_u8, 43_u8, 39_u8,
-    175_u8, 254_u8, 145_u8, 190_u8, 84_u8, 118_u8, 222_u8, 187_u8, 136_u8, 120_u8, 163_u8, 236_u8,
-    249_u8,
+#[rustfmt::skip]
+static NUMBERS: [u8; 256] = [
+    0, 8, 109, 220, 222, 241, 149, 107, 75, 248, 254, 140, 16, 66, 74, 21,
+    211, 47, 80, 242, 154, 27, 205, 128, 161, 89, 77, 36, 95, 110, 85, 48,
+    212, 140, 211, 249, 22, 79, 200, 50, 28, 188, 52, 140, 202, 120, 68, 145,
+    62, 70, 184, 190, 91, 197, 152, 224, 149, 104, 25, 178, 252, 182, 202, 182,
+    141, 197, 4, 81, 181, 242, 145, 42, 39, 227, 156, 198, 225, 193, 219, 93,
+    122, 175, 249, 0, 175, 143, 70, 239, 46, 246, 163, 53, 163, 109, 168, 135,
+    2, 235, 25, 92, 20, 145, 138, 77, 69, 166, 78, 176, 173, 212, 166, 113,
+    94, 161, 41, 50, 239, 49, 111, 164, 70, 60, 2, 37, 171, 75, 136, 156,
+    11, 56, 42, 146, 138, 229, 73, 146, 77, 61, 98, 196, 135, 106, 63, 197,
+    195, 86, 96, 203, 113, 101, 170, 247, 181, 113, 80, 250, 108, 7, 255, 237,
+    129, 226, 79, 107, 112, 166, 103, 241, 24, 223, 239, 120, 198, 58, 60, 82,
+    128, 3, 184, 66, 143, 224, 145, 224, 81, 206, 163, 45, 63, 90, 168, 114,
+    59, 33, 159, 95, 28, 139, 123, 98, 125, 196, 15, 70, 194, 253, 54, 14,
+    109, 226, 71, 17, 161, 93, 186, 87, 244, 138, 20, 52, 123, 251, 26, 36,
+    17, 46, 52, 231, 232, 76, 31, 221, 84, 37, 216, 165, 212, 106, 197, 242,
+    98, 43, 39, 175, 254, 145, 190, 84, 118, 222, 187, 136, 120, 163, 236, 249,
 ];
-
-impl RandomState {
-    pub fn p_random(&mut self) -> i32 {
-        self.prndindex = (self.prndindex + 1) & 0xff;
-        RNDTABLE[self.prndindex] as i32
-    }
-    pub fn random_2(&mut self) -> i32 {
-        self.rndindex = (self.rndindex + 1) & 0xff;
-        RNDTABLE[self.rndindex] as i32
-    }
-}

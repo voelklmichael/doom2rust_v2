@@ -165,7 +165,7 @@ impl Playing {
         self.frame = None;
         self.next_tic = tic + 1;
         if self.animation.level.is_none() {
-            self.next_tic += random.random_2() % self.animation.period;
+            self.next_tic += random.m_random() % self.animation.period;
         }
     }
 

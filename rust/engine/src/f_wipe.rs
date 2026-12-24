@@ -17,15 +17,15 @@ pub struct Melt {
 impl Melt {
     pub fn new(old: Vec<u8>, new: Vec<u8>, random: &mut RandomState) -> Self {
         // Neighbours start at nearly the same time.
-        let mut offset = -(random.random_2() % 16);
+        let mut offset = -(random.m_random() % 16);
         let mut offsets = [offset; COLUMNS];
         for next in &mut offsets[1..] {
-            offset = (offset + random.random_2() % 3 - 1).clamp(-15, 0);
+            offset = (offset + random.m_random() % 3 - 1).clamp(-15, 0);
             *next = offset;
         }
         // Vanilla has offsets for each pixel, and uses the first half of them.
         for _ in COLUMNS..SCREENWIDTH as usize {
-            random.random_2();
+            random.m_random();
         }
         Self { old, new, offsets }
     }
