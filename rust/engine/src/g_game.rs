@@ -330,7 +330,7 @@ impl Player {
         self.cards.fill(false);
         thinkers[self.mobj()].flags.remove(MobjFlags::SHADOW);
         self.extralight = 0;
-        self.fixedcolormap = 0;
+        self.fixed_light = None;
         self.damagecount = 0;
         self.bonuscount = 0;
     }

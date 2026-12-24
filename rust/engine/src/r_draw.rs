@@ -7,13 +7,18 @@ use crate::types::{FRACBITS, Fixed, GameMode, SCREENHEIGHT, SCREENWIDTH, ST_Y};
 use crate::v_video::Canvas;
 use crate::w_wad::Lump;
 use core::ops::Range;
+use serde::{Deserialize, Serialize};
 
 /// The number of a colormap, which darkens all colors: 0 is full brightness and 31 almost black.
 /// The one after these inverts the colors, for invulnerability.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Serialize, Deserialize)]
 pub struct Light(pub usize);
 impl Light {
     pub const FULL: Light = Light(0);
+    /// How one sees with light amplification.
+    pub const NEARLY_FULL: Light = Light(1);
+    /// How one sees while invulnerable.
+    pub const INVERSE: Light = Light(32);
     /// What the shimmer of partial invisibility does to the pixels behind it.
     const FUZZ: Light = Light(6);
 

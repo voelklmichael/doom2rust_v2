@@ -3,6 +3,7 @@ use crate::p_map::use_lines;
 use crate::p_mobj::set_mobj_state;
 use crate::p_pspr::move_psprites;
 use crate::p_spec::player_in_special_sector;
+use crate::r_draw::Light;
 use crate::r_main::point_to_angle2;
 use crate::sim::Sim;
 use crate::tables::FINESINE;
@@ -11,7 +12,6 @@ use crate::world::World;
 
 const BT_WEAPONMASK: u8 = 56;
 /// The colormap that shows everything in inverted gray.
-const INVERSECOLORMAP: i32 = 32;
 const MAXBOB: Fixed = Fixed::from_int(16);
 const ANG5: Angle = Angle(ANG90.0 / 18);
 /// How close the eyes get to the ceiling.
@@ -45,17 +45,14 @@ impl Player {
         let tics = self.powers[power];
         tics > 4 * 32 || tics & 8 != 0
     }
-    /// The colormap for the whole view, 0 for none.
-    fn power_colormap(&self) -> i32 {
-        if self.powers[PowerType::Invulnerability] != 0 {
-            if self.shows_power(PowerType::Invulnerability) {
-                INVERSECOLORMAP
-            } else {
-                0
-            }
+    /// The light in which the player sees everything because of a power, if one has this effect.
+    fn power_light(&self) -> Option<Light> {
+        let (power, light) = if self.powers[PowerType::Invulnerability] != 0 {
+            (PowerType::Invulnerability, Light::INVERSE)
         } else {
-            self.shows_power(PowerType::Infrared) as i32
-        }
+            (PowerType::Infrared, Light::NEARLY_FULL)
+        };
+        self.shows_power(power).then_some(light)
     }
     /// The weapon of a number key, which may stand for two weapons.
     fn weapon_for_number(&self, number: u8, gamemode: GameMode) -> WeaponType {
@@ -261,7 +258,7 @@ fn count_down(world: &mut World, player: PlayerRef) {
     if p.bonuscount != 0 {
         p.bonuscount -= 1;
     }
-    p.fixedcolormap = p.power_colormap();
+    p.fixed_light = p.power_light();
     if had_shadow && p.powers[PowerType::Invisibility] == 0 {
         let mo = p.mobj();
         world[mo].flags.remove(MobjFlags::SHADOW);

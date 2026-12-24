@@ -2,6 +2,7 @@
 pub use crate::fixed::Angle;
 pub use crate::fixed::{FRACBITS, FRACUNIT, Fixed};
 use crate::p_enemy::Heading;
+use crate::r_draw::Light;
 use alloc::borrow::Cow;
 use serde::{Deserialize, Serialize};
 pub type Byte = u8;
@@ -137,7 +138,8 @@ pub struct Player {
     pub bob: Fixed,
     pub health: i32,
     pub armorpoints: i32,
-    pub armortype: i32,
+    /// None without armor.
+    pub armor: Option<Armor>,
     pub powers: [i32; 6],
     pub cards: [bool; 6],
     pub backpack: bool,
@@ -163,8 +165,8 @@ pub struct Player {
     #[serde(skip)]
     pub attacker: Option<MobjRef>,
     pub extralight: i32,
-    pub fixedcolormap: i32,
-    pub colormap: i32,
+    /// The light in which the player sees everything, because of a power.
+    pub fixed_light: Option<Light>,
     pub psprites: [Pspdef; 2],
     pub didsecret: bool,
 }
@@ -200,7 +202,7 @@ impl Player {
             bob: Fixed(0),
             health: 0,
             armorpoints: 0,
-            armortype: 0,
+            armor: None,
             powers: [0; 6],
             cards: [false; 6],
             backpack: false,
@@ -222,8 +224,7 @@ impl Player {
             bonuscount: 0,
             attacker: None,
             extralight: 0,
-            fixedcolormap: 0,
-            colormap: 0,
+            fixed_light: None,
             psprites: [Pspdef {
                 state: None,
                 tics: 0,
@@ -231,6 +232,20 @@ impl Player {
                 sy: Fixed(0),
             }; 2],
             didsecret: false,
+        }
+    }
+}
+#[derive(Copy, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Armor {
+    Green = 1,
+    Blue = 2,
+}
+impl Armor {
+    /// How much there is of it when it is new.
+    pub fn points(self) -> i32 {
+        match self {
+            Armor::Green => 100,
+            Armor::Blue => 200,
         }
     }
 }

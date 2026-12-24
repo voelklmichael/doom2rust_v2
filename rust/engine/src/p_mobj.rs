@@ -490,7 +490,7 @@ pub fn spawn_player(g: &mut GameState, start: Mapthing) {
     player.damagecount = 0;
     player.bonuscount = 0;
     player.extralight = 0;
-    player.fixedcolormap = 0;
+    player.fixed_light = None;
     player.viewheight = VIEWHEIGHT;
     setup_psprites(&mut g.sim(), p);
     if g.rules.deathmatch != 0 {
