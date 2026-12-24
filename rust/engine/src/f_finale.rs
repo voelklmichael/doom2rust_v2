@@ -5,7 +5,7 @@ use crate::prelude::*;
 use crate::r_data::rd_i32;
 
 use crate::types::*;
-use crate::v_video::{draw_patch_flipped, v_draw_patch};
+use crate::v_video::{Canvas, draw_patch_flipped, v_draw_patch};
 use crate::w_wad::PatchH;
 pub fn start_finale(g: &mut GameState) {
     g.requests.gameaction = GameAction::Nothing;
@@ -85,43 +85,25 @@ pub fn f_ticker(g: &mut Overlay) {
         }
     }
 }
+/// Draws the part of the text that has appeared so far, one more character every `TEXTSPEED` tics.
 pub fn text_write(g: &mut Overlay) {
-    let mut ch = g.ui.finale.finaletext.bytes();
-    let src = g.w_wad.lump_vec_name(g.ui.finale.finaleflat);
-    for y in 0..SCREENHEIGHT as usize {
-        for x in 0..SCREENWIDTH as usize {
-            g.i_video.video[y * SCREENWIDTH as usize + x] = src[((y & 63) << 6) + (x & 63)];
+    let flat = g
+        .w_wad
+        .lump_data(g.w_wad.get_num_for_name(g.ui.finale.finaleflat));
+    let rows = g.i_video.video.chunks_mut(SCREENWIDTH as usize);
+    for (y, row) in rows.enumerate() {
+        let flat_row = &flat[(y % 64) * 64..][..64];
+        for part in row.chunks_mut(64) {
+            part.copy_from_slice(flat_row);
         }
     }
-    let mut cx: i32 = 10;
-    let mut cy: i32 = 10;
-    let mut count: i32 = (g.ui.finale.finalecount as i32 - 10) / TEXTSPEED;
-    if count < 0 {
-        count = 0;
-    }
-    while count != 0 {
-        let mut c: i32 = match ch.next() {
-            Some(b) => b.to_ascii_uppercase() as i32,
-            None => break,
-        };
-        if c == '\n' as i32 {
-            cx = 10;
-            cy += 11;
-        } else {
-            c -= HU_FONTSTART;
-            if !(0..=HU_FONTSIZE).contains(&c) {
-                cx += 4;
-            } else {
-                let w: i32 = g.w_wad.patch_width(g.ui.hud.hu_font[c as usize]);
-                if cx + w > SCREENWIDTH {
-                    break;
-                }
-                v_draw_patch(g, cx, cy, g.ui.hud.hu_font[c as usize]);
-                cx += w;
-            }
-        }
-        count -= 1;
-    }
+    let count = (g.ui.finale.finalecount as i32 - 10).max(0) / TEXTSPEED;
+    let mut canvas = Canvas {
+        pixels: &mut g.i_video.video,
+        wad: g.w_wad,
+    };
+    let text = g.ui.finale.finaletext.bytes().take(count as usize);
+    g.ui.font.draw(&mut canvas, (10, 10), 11, text);
 }
 pub fn start_cast(g: &mut Overlay) {
     g.d_main.wipegamestate = GameStateKind::ForceWipe;
@@ -245,26 +227,12 @@ pub fn cast_responder(g: &mut Overlay, ev: &Event) -> bool {
     true
 }
 pub fn cast_print(g: &mut Overlay, text: &str) {
-    let mut width: i32 = 0;
-    for b in text.bytes() {
-        let c = b.to_ascii_uppercase() as i32 - HU_FONTSTART;
-        if !(0..=HU_FONTSIZE).contains(&c) {
-            width += 4;
-        } else {
-            width += g.w_wad.patch_width(g.ui.hud.hu_font[c as usize]);
-        }
-    }
-    let mut cx = 160 - width / 2;
-    for b in text.bytes() {
-        let c = b.to_ascii_uppercase() as i32 - HU_FONTSTART;
-        if !(0..=HU_FONTSIZE).contains(&c) {
-            cx += 4;
-        } else {
-            let w = g.w_wad.patch_width(g.ui.hud.hu_font[c as usize]);
-            v_draw_patch(g, cx, 180, g.ui.hud.hu_font[c as usize]);
-            cx += w;
-        }
-    }
+    let mut canvas = Canvas {
+        pixels: &mut g.i_video.video,
+        wad: g.w_wad,
+    };
+    let left = SCREENWIDTH / 2 - g.ui.font.text_width(canvas.wad, text) / 2;
+    g.ui.font.draw(&mut canvas, (left, 180), 0, text.bytes());
 }
 pub fn cast_drawer(g: &mut GameState) {
     v_draw_patch(g, 0, 0, g.w_wad.patch("BOSSBACK"));

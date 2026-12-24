@@ -1,18 +1,93 @@
 //! Heads-up display widget library: text lines and input lines (C: hu_lib.c).
 use crate::game::GameState;
-use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::r_draw::video_erase;
 use crate::types::*;
-use crate::v_video::draw_patch_direct;
+use crate::v_video::Canvas;
+use crate::w_wad::{PatchH, Wad};
+
+/// The small font of the menus, the messages and the finale: one patch for each character from `!` to `_`.
+pub struct Font {
+    glyphs: [PatchH; 63],
+}
+impl Font {
+    const FIRST: u8 = b'!';
+    /// Width of a space, and of every character that the font does not have.
+    const SPACE: i32 = 4;
+
+    pub const fn new() -> Self {
+        Self {
+            glyphs: [PatchH::NONE; 63],
+        }
+    }
+
+    pub fn load(wad: &Wad) -> Self {
+        Self {
+            glyphs: core::array::from_fn(|i| {
+                wad.patch(&format!("STCFN{:03}", usize::from(Self::FIRST) + i))
+            }),
+        }
+    }
+
+    /// The patch for `character`; small letters look like capital ones.
+    fn glyph(&self, character: u8) -> Option<PatchH> {
+        let index = character.to_ascii_uppercase().checked_sub(Self::FIRST)?;
+        self.glyphs.get(usize::from(index)).copied()
+    }
+
+    pub fn line_height(&self, wad: &Wad) -> i32 {
+        wad.patch_height(self.glyphs[0])
+    }
+
+    /// Width of a text of one line.
+    pub fn text_width(&self, wad: &Wad, text: &str) -> i32 {
+        text.bytes()
+            .map(|character| match self.glyph(character) {
+                Some(glyph) => wad.patch_width(glyph),
+                None => Self::SPACE,
+            })
+            .sum()
+    }
+
+    pub fn text_height(&self, wad: &Wad, text: &str) -> i32 {
+        let newlines = text.bytes().filter(|&b| b == b'\n').count();
+        self.line_height(wad) * (1 + newlines as i32)
+    }
+
+    /// Draws `text` from (`left`, `y`) on, with lines `line_step` apart, up to the first character
+    /// that does not fit on the screen. Returns where the next character of the last line would be.
+    pub fn draw(
+        &self,
+        canvas: &mut Canvas,
+        (left, mut y): (i32, i32),
+        line_step: i32,
+        text: impl IntoIterator<Item = u8>,
+    ) -> i32 {
+        let mut x = left;
+        for character in text {
+            if character == b'\n' {
+                x = left;
+                y += line_step;
+            } else if let Some(glyph) = self.glyph(character) {
+                let width = canvas.wad.patch_width(glyph);
+                if x + width > SCREENWIDTH {
+                    break;
+                }
+                canvas.draw(x, y, glyph);
+                x += width;
+            } else {
+                x += Self::SPACE;
+            }
+        }
+        x
+    }
+}
 
 /// One line of HUD text (owned bytes; vanilla used an 81 byte buffer, `HU_MAXLINELENGTH` = 80).
-/// The font is always `g.ui.hud.hu_font`.
 #[derive(Clone, Default)]
 pub struct HuTextline {
     pub x: i32,
     pub y: i32,
-    pub sc: i32,
     pub l: Vec<u8>,
     pub needsupdate: i32,
 }
@@ -21,7 +96,6 @@ impl HuTextline {
         Self {
             x: 0,
             y: 0,
-            sc: 0,
             l: Vec::new(),
             needsupdate: 0,
         }
@@ -63,35 +137,13 @@ impl HuItext {
     }
 }
 
-pub fn draw_text_line(g: &mut Overlay, l: &HuTextline, drawcursor: bool) {
-    let mut x: i32 = l.x;
-    for &ch in &l.l {
-        let c = ch.to_ascii_uppercase() as i32;
-        if c != ' ' as i32 && c >= l.sc && c <= '_' as i32 {
-            let patch = g.ui.hud.hu_font[(c - l.sc) as usize];
-            let w = g.w_wad.patch_width(patch);
-            if x + w > SCREENWIDTH {
-                break;
-            }
-            draw_patch_direct(g, x, l.y, patch);
-            x += w;
-        } else {
-            x += 4;
-            if x >= SCREENWIDTH {
-                break;
-            }
-        }
-    }
-    if drawcursor {
-        let cursor = g.ui.hud.hu_font[('_' as i32 - l.sc) as usize];
-        if x + g.w_wad.patch_width(cursor) <= SCREENWIDTH {
-            draw_patch_direct(g, x, l.y, cursor);
-        }
-    }
+pub fn draw_text_line(canvas: &mut Canvas, font: &Font, l: &HuTextline, drawcursor: bool) {
+    let cursor = drawcursor.then_some(b'_');
+    font.draw(canvas, (l.x, l.y), 0, l.l.iter().copied().chain(cursor));
 }
 pub fn erase_text_line(g: &mut GameState, l: &mut HuTextline) {
     if !g.ui.automap.automapactive && g.renderer.draw.viewwindowx != 0 && l.needsupdate != 0 {
-        let lh = g.w_wad.patch_height(g.ui.hud.hu_font[0]) + 1;
+        let lh = g.ui.font.line_height(&g.w_wad) + 1;
         let mut y = l.y;
         let mut yoffset = y * SCREENWIDTH;
         while y < l.y + lh {
@@ -113,7 +165,7 @@ pub fn erase_text_line(g: &mut GameState, l: &mut HuTextline) {
         l.needsupdate -= 1;
     }
 }
-pub fn draw_s_text(g: &mut Overlay, s: &HuStext, on: bool) {
+pub fn draw_s_text(canvas: &mut Canvas, font: &Font, s: &HuStext, on: bool) {
     if !on {
         return;
     }
@@ -122,7 +174,7 @@ pub fn draw_s_text(g: &mut Overlay, s: &HuStext, on: bool) {
         if idx < 0 {
             idx += s.h;
         }
-        draw_text_line(g, &s.l[idx as usize], false);
+        draw_text_line(canvas, font, &s.l[idx as usize], false);
     }
 }
 pub fn erase_s_text(g: &mut GameState, s: &mut HuStext, on: bool) {
@@ -134,11 +186,11 @@ pub fn erase_s_text(g: &mut GameState, s: &mut HuStext, on: bool) {
     }
     s.laston = on;
 }
-pub fn draw_i_text(g: &mut Overlay, it: &HuItext, on: bool) {
+pub fn draw_i_text(canvas: &mut Canvas, font: &Font, it: &HuItext, on: bool) {
     if !on {
         return;
     }
-    draw_text_line(g, &it.l, true);
+    draw_text_line(canvas, font, &it.l, true);
 }
 pub fn erase_i_text(g: &mut GameState, it: &mut HuItext, on: bool) {
     if it.laston && !on {
@@ -155,10 +207,9 @@ impl HuTextline {
         self.l.clear();
         self.needsupdate = 1;
     }
-    pub fn init(&mut self, x: i32, y: i32, sc: i32) {
+    pub fn init(&mut self, x: i32, y: i32) {
         self.x = x;
         self.y = y;
-        self.sc = sc;
         self.clear();
     }
     pub fn add_char(&mut self, ch: u8) -> bool {
@@ -179,12 +230,12 @@ impl HuTextline {
 }
 
 impl HuStext {
-    pub fn init(&mut self, x: i32, y: i32, h: i32, font_height: i32, startchar: i32) {
+    pub fn init(&mut self, x: i32, y: i32, h: i32, font_height: i32) {
         self.h = h;
         self.laston = true;
         self.cl = 0;
         for i in 0..h {
-            self.l[i as usize].init(x, y - i * (font_height + 1), startchar);
+            self.l[i as usize].init(x, y - i * (font_height + 1));
         }
     }
     pub fn add_line(&mut self) {
@@ -206,10 +257,10 @@ impl HuStext {
 }
 
 impl HuItext {
-    pub fn init(&mut self, x: i32, y: i32, startchar: i32) {
+    pub fn init(&mut self, x: i32, y: i32) {
         self.lm = 0;
         self.laston = true;
-        self.l.init(x, y, startchar);
+        self.l.init(x, y);
     }
     pub fn del_char(&mut self) {
         if self.l.l.len() as i32 != self.lm {
