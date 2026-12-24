@@ -2062,7 +2062,7 @@ static void log_events(long tic)
 {
     #define f evf
     static int init, lm, lk, li, fresh; static unsigned char mv[4096];
-    if (!init) { init = 1; const char *e = getenv("DG_BOT_EVENTS"); if (e) f = fopen(e, "w"); }
+    if (!init) { init = 1; const char *e = getenv("DG_BOT_EVENTS"); if (!e && getenv("DG_BOT_START")) e = "/dev/null"; if (e) f = fopen(e, "w"); }     // the start values are set here too
     if (!f || forked || gamestate != GS_LEVEL || !players[consoleplayer].mo) return;
     player_t *p = &players[consoleplayer]; int px = FI(p->mo->x), py = FI(p->mo->y);
     if (gameepisode * 10 + gamemap != lm) { lm = gameepisode * 10 + gamemap; lk = li = 0; memset(mv, 0, sizeof mv); fprintf(f, "%ld level %d\n", tic, lm); fresh = 1; }

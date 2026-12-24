@@ -2,7 +2,8 @@
 """join.py EP DIR REC OUT BOT=.. [W=8] [TRIES=6000]: the best levels of improve.py (DIR/<map>/) and the last level of REC -> one recording.
 
 The next level must start with the fingerprint its recording was made with. That depends on the random number position at the exit, so the last
-seconds of every level are played again in many ways (firing into the air for a while) until it fits: DG_BOT_ENDS splits one running game into them."""
+seconds of every level are played again in many ways (firing into the air for a while) until it fits: DG_BOT_ENDS splits one running game into them.
+SWEEP=1: DIR/<map>/best.{json,txt} instead (one best run per level); every level must then start as in its own recording, and an end that does not fit is an error."""
 import glob, json, os, re, subprocess, sys
 ep, d, rec, out = sys.argv[1], os.path.abspath(sys.argv[2]), os.path.abspath(sys.argv[3]), os.path.abspath(sys.argv[4]); opt = dict(a.split('=', 1) for a in sys.argv[5:]); BOT = os.path.abspath(opt['BOT']); W = int(opt.get('W', 8)); TRIES = int(opt.get('TRIES', 6000))
 WAD = os.path.expanduser('~/Downloads/' + ('Doom1.WAD' if ep == '1' else 'DOOM.WAD')); tmp = out + '.tmp'; os.makedirs(tmp, exist_ok=True)
@@ -13,10 +14,18 @@ def bot(m, r, frm, end, base, x):
     r = dict(k.split('=') for k in q[1].split()) if q else {}; r['owed'] = len(re.findall('owed=1', o)); return r
 def starts(f): return [(w[2], int(w[0]), dict(q.split('=') for q in w[3:])) for w in map(str.split, open(f)) if w[1] == 'start']
 def keys(f, a, b): return [(int(w[0]) - a, w[1], w[2]) for w in map(str.split, open(f)) if w and w[0][0] != '#' and a <= int(w[0]) < b]
-bot(ep + '1', rec, 10 ** 9, keys(rec, 0, 10 ** 9)[-1][0] + 60, tmp + '/rec', {}); st = starts(tmp + '/rec.ev'); res = keys(rec, 0, st[0][1]); at = st[0][1]; lost = 0
+bot(ep + '1', rec, 10 ** 9, keys(rec, 0, 10 ** 9)[-1][0] + 60, tmp + '/rec', {}); st = starts(tmp + '/rec.ev')
+if 'SWEEP' in opt:      # start tic and wanted state of every level from its own recording
+    for i, (m, _, _) in enumerate(st[:-1]):
+        j = json.load(open(f'{d}/{m}/best.json')); bot(m, f'{d}/{m}/best.txt', 10 ** 9, j['start'] + 5, f'{tmp}/s{m}', {}); q = [z for z in starts(f'{tmp}/s{m}.ev') if z[0] == m and z[1] == j['start']]
+        if not q: sys.exit(f'E{ep}M{m[1]}: its recording has no start at {j["start"]}')
+        st[i] = q[0]
+res = keys(rec, 0, st[0][1]); at = st[0][1]; lost = 0
 for (m, s0, _), (nm, n0, want) in zip(st, st[1:]):
-    fs = sorted(glob.glob(f'{d}/{m}/[0-9]*.json'), key=lambda f: (json.load(open(f))['owed'], json.load(open(f))['next'])); b = fs[0][:-5]; j = json.load(open(b + '.json')); nx = j['next']; done = max([int(l.split()[0]) for l in open(b + '.ev') if l.split()[1] in ('kill', 'item') and int(l.split()[0]) >= s0] or [s0])
-    if b.endswith('/0'): best = (nx, b + '.txt')
+    fs = [f'{d}/{m}/best.json'] if 'SWEEP' in opt else sorted(glob.glob(f'{d}/{m}/[0-9]*.json'), key=lambda f: (json.load(open(f))['owed'], json.load(open(f))['next'])); b = fs[0][:-5]; j = json.load(open(b + '.json')); nx = j['next']; ev = f'{tmp}/e{m}.ev' if 'SWEEP' in opt else b + '.ev'
+    if 'SWEEP' in opt: bot(m, b + '.txt', 10 ** 9, nx + 5, f'{tmp}/e{m}', {}); same = [z for z in starts(f'{tmp}/e{m}.ev') if z[0] == nm and z[2]['sig'] == want['sig']]
+    done = max([int(l.split()[0]) for l in open(ev) if l.split()[1] in ('kill', 'item') and int(l.split()[0]) >= s0] or [s0])
+    if b.endswith('/0') or 'SWEEP' in opt and same: best = (nx, b + '.txt')
     else:
         best = None; seen = set(); f = f'{tmp}/{m}'; key = str(int(want['weapon']) + 1)
         for walk in (True, False):      # the recorded way to the exit with other shots; if nothing fits the bot walks there itself (slower)
@@ -29,6 +38,7 @@ for (m, s0, _), (nm, n0, want) in zip(st, st[1:]):
                 bot(m, b + '.txt', n if walk else t - 1, n + 2, f, {'DG_BOT_SHOOT': sh}); q = [z for z in starts(f + '.ev') if z[1] == n and z[0] == nm]
                 if q and q[0][2]['sig'] == want['sig']: os.replace(f + '.txt', f + '.best'); best = (n, f + '.best'); break
             if best: break
+        if not best and 'SWEEP' in opt: sys.exit(f'E{ep}M{m[1]}: no end fits ({len(seen)} different ones)')
         if not best: print(f'E{ep}M{m[1]}: no end fits ({len(seen)} different ones), the old level stays'); best = (n0, f'{d}/{m}/0.txt')
     ks = keys(best[1], s0, best[0]); down = set()
     for _, a, k in ks: (down.add if a == 'down' else down.discard)(k)
