@@ -14,7 +14,7 @@ This file is the plan and the rules for the work; delete it when all steps are d
 - Keep parameters and fields that multiplayer needs (player index, `consoleplayer`, ticcmds, chat).
 - No new dependencies, no `unsafe`, `no_std` stays. No unit tests; the oracle is the test.
 - One topic per commit, small enough to read. No warnings, `cargo fmt`.
-- A change to a type that `savegame.rs` stores needs a new `FORMAT` number.
+- A change to a type that `game/savegame.rs` stores needs a new `FORMAT` number.
 - Comments say what the code does or why. No comments about C types, c2rust or what the code used to be,
   except the first line `(C: x.c)` of a module and vanilla quirks that are kept on purpose.
 - Every behaviour change that cannot be avoided goes into `docs/DEVIATIONS.md`.
@@ -48,7 +48,7 @@ This file is the plan and the rules for the work; delete it when all steps are d
 
 ## Patterns for step 2
 
-`p_doors.rs` and `p_mobj.rs` are the worked examples.
+`play/doors.rs` and `play/mobj.rs` are the worked examples.
 
 **Handles index the world.** `g.world[mo]`, `g.world[player]`, `g.world[line]`; `g.world.level` and
 `g.world.thinkers` directly only where another part of the world is borrowed at the same time.

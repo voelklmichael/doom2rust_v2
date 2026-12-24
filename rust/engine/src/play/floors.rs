@@ -1,0 +1,294 @@
+//! Floor movers and stair building (C: p_floor.c).
+use crate::play::level::{Level, Sector};
+use crate::play::movement::p_change_sector;
+use crate::play::sim::Sim;
+use crate::play::specials::{
+    TaggedSectors, find_highest_floor_surrounding, find_lowest_ceiling_surrounding,
+    find_lowest_floor_surrounding, find_next_highest_floor,
+};
+use crate::render::assets::Assets;
+use crate::sound::channels::{SoundOrigin, s_start_sound};
+use crate::types::*;
+
+pub const FLOOR_SPEED: Fixed = FRACUNIT;
+
+fn plane_height(sector: &mut Sector, plane: Plane) -> &mut Fixed {
+    match plane {
+        Plane::Floor => &mut sector.floorheight,
+        Plane::Ceiling => &mut sector.ceilingheight,
+    }
+}
+
+/// Moves the floor or ceiling of `sector` by one tic towards `dest`, and back if a thing is in the
+/// way. A crusher stays where it got to.
+pub fn think_move_plane(
+    g: &mut Sim,
+    sector: SectorRef,
+    speed: Fixed,
+    dest: Fixed,
+    crush: bool,
+    plane: Plane,
+    direction: Direction,
+) -> ResultKind {
+    let height = *plane_height(&mut g.world.level[sector], plane);
+    let (next, past) = match direction {
+        Direction::Down => (height - speed, height - speed < dest),
+        Direction::Up => (height + speed, height + speed > dest),
+        Direction::Still | Direction::InitialWait => return ResultKind::Moved,
+    };
+    *plane_height(&mut g.world.level[sector], plane) = if past { dest } else { next };
+    if !p_change_sector(g, sector, crush) {
+        return if past {
+            ResultKind::Pastdest
+        } else {
+            ResultKind::Moved
+        };
+    }
+    match (plane, direction) {
+        // vanilla bug, kept: a rising ceiling goes on whatever is in the way
+        (Plane::Ceiling, Direction::Up) if !past => return ResultKind::Moved,
+        (Plane::Floor, Direction::Up) | (Plane::Ceiling, Direction::Down) if crush && !past => {
+            return ResultKind::Crushed;
+        }
+        _ => {}
+    }
+    *plane_height(&mut g.world.level[sector], plane) = height;
+    p_change_sector(g, sector, crush);
+    if past {
+        ResultKind::Pastdest
+    } else {
+        ResultKind::Crushed
+    }
+}
+
+/// Runs a floor mover for one tic.
+pub fn think_move_floor(g: &mut Sim, r: SpecialRef) {
+    let floor = *g.world.thinkers.floor(r);
+    let moved = think_move_plane(
+        g,
+        floor.sector,
+        floor.speed,
+        floor.floordestheight,
+        floor.crush,
+        Plane::Floor,
+        floor.direction,
+    );
+    let origin = SoundOrigin::sector(floor.sector);
+    if g.world.thinkers.leveltime & 7 == 0 {
+        s_start_sound(g, origin, Sfx::Stnmov);
+    }
+    if moved != ResultKind::Pastdest {
+        return;
+    }
+    let sector = &mut g.world.level[floor.sector];
+    sector.specialdata = None;
+    if matches!(
+        (floor.direction, floor.kind),
+        (Direction::Up, FloorKind::DonutRaise) | (Direction::Down, FloorKind::LowerAndChange)
+    ) {
+        sector.special = floor.newspecial;
+        sector.floorpic = floor.texture;
+    }
+    g.world.thinkers.remove_special(r);
+    s_start_sound(g, origin, Sfx::Pstop);
+}
+
+/// The height of the shortest lower texture around `sector`.
+fn shortest_lower_texture(level: &Level, assets: &Assets, sector: SectorRef) -> Fixed {
+    level
+        .lines_of(sector)
+        .iter()
+        .map(|&line| &level[line])
+        .filter(|line| line.flags.intersects(LineFlags::TWOSIDED))
+        .flat_map(|line| [line.side(0), line.side(1)])
+        .map(|side| assets.textures[level.sides[side].bottomtexture].height)
+        .fold(Fixed::MAX, Fixed::min)
+}
+
+/// Where a new floor mover of this kind in `sector` is headed.
+fn floor_destination(level: &Level, assets: &Assets, sector: SectorRef, kind: FloorKind) -> Fixed {
+    let height = level[sector].floorheight;
+    match kind {
+        FloorKind::LowerFloor => find_highest_floor_surrounding(level, sector),
+        FloorKind::LowerFloorToLowest | FloorKind::LowerAndChange => {
+            find_lowest_floor_surrounding(level, sector)
+        }
+        FloorKind::TurboLower => {
+            let highest = find_highest_floor_surrounding(level, sector);
+            if highest != height {
+                highest + 8 * FRACUNIT
+            } else {
+                highest
+            }
+        }
+        FloorKind::RaiseFloor | FloorKind::RaiseFloorCrush => {
+            let lowest =
+                find_lowest_ceiling_surrounding(level, sector).min(level[sector].ceilingheight);
+            if kind == FloorKind::RaiseFloorCrush {
+                lowest - 8 * FRACUNIT
+            } else {
+                lowest
+            }
+        }
+        FloorKind::RaiseFloorTurbo | FloorKind::RaiseFloorToNearest => {
+            find_next_highest_floor(level, sector)
+        }
+        FloorKind::RaiseFloor24 | FloorKind::RaiseFloor24andChange => height + 24 * FRACUNIT,
+        FloorKind::RaiseFloor512 => height + 512 * FRACUNIT,
+        FloorKind::RaiseToTexture => height + shortest_lower_texture(level, assets, sector),
+        FloorKind::DonutRaise => unreachable!("made by ev_do_donut"),
+    }
+}
+
+/// The flat and special that a floor which lowers and changes ends up with: those of the first
+/// neighbour already at the height it is headed for, or else its own flat and no special.
+fn neighbour_model(level: &Level, sector: SectorRef, height: Fixed) -> (usize, SectorSpecial) {
+    let model = level
+        .lines_of(sector)
+        .iter()
+        .map(|&line| &level[line])
+        .filter(|line| line.flags.intersects(LineFlags::TWOSIDED))
+        .map(|line| {
+            // the side of the line that faces away from this sector
+            let front = level.sides[line.side(0)].sector;
+            let away = if front == sector {
+                line.side(1)
+            } else {
+                line.side(0)
+            };
+            &level[level.sides[away].sector]
+        })
+        .find(|model| model.floorheight == height);
+    match model {
+        Some(model) => (model.floorpic, model.special),
+        None => (level[sector].floorpic, SectorSpecial::NONE),
+    }
+}
+
+/// Adds a floor mover to the thinkers and to its sector.
+pub fn add_floor(g: &mut Sim, floor: FloorMover) {
+    let sector = floor.sector;
+    g.world.level[sector].specialdata = Some(g.world.thinkers.add_special(floor));
+}
+
+/// Starts a floor in every sector with the tag of `line` that has no special running; false if
+/// there was none.
+pub fn ev_do_floor(g: &mut Sim, line: LineRef, kind: FloorKind) -> bool {
+    let Line {
+        tag, frontsector, ..
+    } = g.world.level[line];
+    start_floors(g, tag, kind, Some(frontsector))
+}
+
+/// `ev_do_floor` without a line, for the kinds that do not copy from it.
+pub fn ev_do_floor_tagged(g: &mut Sim, tag: i32, kind: FloorKind) -> bool {
+    start_floors(g, tag, kind, None)
+}
+
+fn start_floors(g: &mut Sim, tag: i32, kind: FloorKind, front: Option<SectorRef>) -> bool {
+    let direction = match kind {
+        FloorKind::LowerFloor
+        | FloorKind::LowerFloorToLowest
+        | FloorKind::TurboLower
+        | FloorKind::LowerAndChange => Direction::Down,
+        _ => Direction::Up,
+    };
+    let speed = match kind {
+        FloorKind::TurboLower | FloorKind::RaiseFloorTurbo => Fixed(FLOOR_SPEED.0 * 4),
+        _ => FLOOR_SPEED,
+    };
+    let mut tagged = TaggedSectors::new(tag);
+    let mut started = false;
+    while let Some(sector) = tagged.next_idle(&g.world.level) {
+        started = true;
+        let level = &g.world.level;
+        let floordestheight = floor_destination(level, g.assets, sector, kind);
+        let (texture, newspecial) = if kind == FloorKind::LowerAndChange {
+            neighbour_model(level, sector, floordestheight)
+        } else {
+            (0, SectorSpecial::NONE)
+        };
+        add_floor(
+            g,
+            FloorMover {
+                kind,
+                crush: kind == FloorKind::RaiseFloorCrush,
+                sector,
+                direction,
+                newspecial,
+                texture,
+                floordestheight,
+                speed,
+            },
+        );
+        if kind == FloorKind::RaiseFloor24andChange {
+            let front = &g.world.level[front.expect("only a line starts this kind")];
+            let (floorpic, special) = (front.floorpic, front.special);
+            let sector = &mut g.world.level[sector];
+            sector.floorpic = floorpic;
+            sector.special = special;
+        }
+    }
+    started
+}
+
+/// The sector of the step after `from`: behind a line that has `from` in front, with the same flat
+/// and no special running. Raises `height` to that of the step.
+fn next_step(
+    level: &Level,
+    from: SectorRef,
+    flat: usize,
+    height: &mut Fixed,
+    stairsize: Fixed,
+) -> Option<SectorRef> {
+    for &line in level.lines_of(from) {
+        let line = &level[line];
+        if !line.flags.intersects(LineFlags::TWOSIDED) || line.frontsector != from {
+            continue;
+        }
+        let next = line.backsector.expect("a two-sided line has a back sector");
+        if level[next].floorpic != flat {
+            continue;
+        }
+        // vanilla bug, kept: a busy sector raises the following steps too
+        *height += stairsize;
+        if level[next].specialdata.is_none() {
+            return Some(next);
+        }
+    }
+    None
+}
+
+/// Starts stairs from every sector with `tag` that has no special running; false if there was
+/// none.
+pub fn ev_build_stairs(g: &mut Sim, tag: i32, kind: Stair) -> bool {
+    let (speed, stairsize) = match kind {
+        Stair::Build8 => (FLOOR_SPEED / 4, 8 * FRACUNIT),
+        Stair::Turbo16 => (Fixed(FLOOR_SPEED.0 * 4), 16 * FRACUNIT),
+    };
+    let step = |sector, floordestheight| FloorMover {
+        kind: FloorKind::LowerFloor,
+        crush: false,
+        sector,
+        direction: Direction::Up,
+        newspecial: SectorSpecial::NONE,
+        texture: 0,
+        floordestheight,
+        speed,
+    };
+    let mut tagged = TaggedSectors::new(tag);
+    let mut started = false;
+    while let Some(mut sector) = tagged.next_idle(&g.world.level) {
+        started = true;
+        let flat = g.world.level[sector].floorpic;
+        let mut height = g.world.level[sector].floorheight + stairsize;
+        add_floor(g, step(sector, height));
+        while let Some(next) = next_step(&g.world.level, sector, flat, &mut height, stairsize) {
+            sector = next;
+            add_floor(g, step(sector, height));
+            // vanilla bug, kept: the search for tagged sectors goes on from the last step
+            tagged.resume_after(sector);
+        }
+    }
+    started
+}

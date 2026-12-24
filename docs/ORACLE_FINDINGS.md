@@ -1,6 +1,6 @@
 # Oracle findings (Rust vs C)
 
-## 1. `levels`: panic in `r_segs.rs:162` (finetangent index >= 4096) — open
+## 1. `levels`: panic in `render/walls.rs:162` (finetangent index >= 4096) — open
 Scenario `levels`, tic 2361 (E1M3, trace line 4817; the first 4816 lines are identical):
 `thread 'main' panicked at doom/src/r_segs.rs:162:59: index out of bounds: the len is 4096 but the index is 4096`.
 `R_RenderSegLoop` computes `angle = (rw_centerangle + xtoviewangle[rw_x]) >> ANGLETOFINESHIFT` (0..8191) and reads
