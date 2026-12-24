@@ -312,7 +312,7 @@ fn attack_sound(state: StateId) -> Option<Sfx> {
 }
 
 pub fn start_finale(g: &mut GameState) {
-    g.requests.gameaction = GameAction::Nothing;
+    g.requests.action = None;
     g.g_game.gamestate = GameStateKind::Finale;
     g.g_game.viewactive = false;
     g.ui.automap.hide();

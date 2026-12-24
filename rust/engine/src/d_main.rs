@@ -7,8 +7,7 @@ use crate::d_net::{check_net_game, connect_net_game};
 use crate::f_finale::draw_finale;
 use crate::f_wipe::Melt;
 use crate::g_game::{
-    begin_recording, check_demo_status, defered_play_demo, g_load_game, g_responder, init_new,
-    record_demo, time_demo,
+    begin_recording, check_demo_status, g_responder, init_new, record_demo, time_demo,
 };
 use crate::hu_lib::Font;
 use crate::hu_stuff::erase_hud;
@@ -17,6 +16,7 @@ use crate::i_timer::{get_time, i_sleep};
 use crate::i_video::{finish_update, init_graphics, set_window_title};
 use crate::m_menu::{draw_menu, menu_responder};
 use crate::prelude::*;
+use crate::requests::GameAction;
 use crate::types::*;
 
 use crate::error::DoomError;
@@ -187,7 +187,7 @@ pub fn doom_loop(g: &mut GameState) {
     play_cues(g);
     if g.d_main.bfgedition
         && (g.demo.demorecording
-            || g.requests.gameaction == GameAction::Playdemo
+            || matches!(g.requests.action, Some(GameAction::PlayDemo(_)))
             || g.rules.netgame)
     {
         host_print!(
@@ -227,7 +227,7 @@ pub fn do_advance_demo(g: &mut GameState) {
     g.d_main.advancedemo = false;
     g.g_game.usergame = false;
     g.g_game.paused = false;
-    g.requests.gameaction = GameAction::Nothing;
+    g.requests.action = None;
     if g.doomstat.gameversion == GameVersion::Ultimate
         || g.doomstat.gameversion == GameVersion::Final
     {
@@ -251,7 +251,7 @@ pub fn do_advance_demo(g: &mut GameState) {
             }
         }
         1 => {
-            defered_play_demo(&mut g.demo, &mut g.requests, "demo1");
+            g.requests.play_demo("demo1");
         }
         2 => {
             g.d_main.pagetic = 200;
@@ -259,7 +259,7 @@ pub fn do_advance_demo(g: &mut GameState) {
             g.d_main.pagename = "CREDIT";
         }
         3 => {
-            defered_play_demo(&mut g.demo, &mut g.requests, "demo2");
+            g.requests.play_demo("demo2");
         }
         4 => {
             g.g_game.gamestate = GameStateKind::Demoscreen;
@@ -277,10 +277,10 @@ pub fn do_advance_demo(g: &mut GameState) {
             }
         }
         5 => {
-            defered_play_demo(&mut g.demo, &mut g.requests, "demo3");
+            g.requests.play_demo("demo3");
         }
         6 => {
-            defered_play_demo(&mut g.demo, &mut g.requests, "demo4");
+            g.requests.play_demo("demo4");
         }
         _ => {}
     }
@@ -292,7 +292,7 @@ pub fn do_advance_demo(g: &mut GameState) {
     }
 }
 pub fn start_title(g: &mut GameState) {
-    g.requests.gameaction = GameAction::Nothing;
+    g.requests.action = None;
     g.d_main.demosequence = -1;
     advance_demo(&mut g.d_main);
 }
@@ -597,22 +597,22 @@ fn start(g: &mut GameState) -> Result<(), DoomError> {
             );
         } else {
             g.demo.singledemo = true;
-            defered_play_demo(&mut g.demo, &mut g.requests, &demolumpname);
+            g.requests.play_demo(&demolumpname);
         }
         return Ok(());
     }
     if let Some(slot) = g.d_main.startloadgame.and_then(|n| usize::try_from(n).ok()) {
         let savefile = save_game_file(&g.d_main, slot);
-        g_load_game(&mut g.g_game, &mut g.requests, &savefile);
+        g.requests.action = Some(GameAction::LoadGame(savefile));
     }
-    if g.requests.gameaction != GameAction::Loadgame {
+    if !matches!(g.requests.action, Some(GameAction::LoadGame(_))) {
         if g.d_main.autostart || g.rules.netgame {
             init_new(
                 g,
                 g.d_main.startskill,
                 g.d_main.startepisode,
                 g.d_main.startmap,
-            );
+            )?;
         } else {
             start_title(g);
         }

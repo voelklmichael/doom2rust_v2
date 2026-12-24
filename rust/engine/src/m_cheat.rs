@@ -1,6 +1,5 @@
 //! Cheat codes (C: m_cheat.c, st_stuff.c).
 use crate::doomstat::DoomstatState;
-use crate::g_game::defered_init_new;
 use crate::game::GameState;
 use crate::p_inter::give_power;
 use crate::prelude::*;
@@ -216,7 +215,7 @@ pub fn type_cheat(g: &mut GameState, typed: u8) {
                 return;
             };
             let skill = g.rules.gameskill;
-            defered_init_new(&mut g.g_game, &mut g.requests, skill, episode, map);
+            g.requests.new_game(skill, episode, map);
             "Changing Level..."
         }
     };
