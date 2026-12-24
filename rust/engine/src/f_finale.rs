@@ -6,8 +6,7 @@ use crate::r_data::rd_i32;
 use crate::s_sound::{change_music, start_music, start_sound_no_origin};
 use crate::types::*;
 use crate::v_video::{draw_patch_flipped, v_draw_patch};
-use crate::w_wad::lump_vec_name;
-use crate::w_wad::{patch_num, patch_width, w_patch, PatchH};
+use crate::w_wad::PatchH;
 pub fn start_finale(g: &mut GameState) {
     g.requests.gameaction = GameAction::Nothing;
     g.g_game.gamestate = GameStateKind::Finale;
@@ -109,7 +108,7 @@ pub fn text_write(g: &mut Overlay) {
     let _x: i32 = 0;
     let _y: i32 = 0;
     let mut ch = g.ui.finale.finaletext.bytes();
-    let src = lump_vec_name(g.w_wad, g.ui.finale.finaleflat);
+    let src = g.w_wad.lump_vec_name(g.ui.finale.finaleflat);
     for y in 0..SCREENHEIGHT as usize {
         for x in 0..SCREENWIDTH as usize {
             g.i_video.video[y * SCREENWIDTH as usize + x] = src[((y & 63) << 6) + (x & 63)];
@@ -134,7 +133,7 @@ pub fn text_write(g: &mut Overlay) {
             if !(0..=HU_FONTSIZE).contains(&c) {
                 cx += 4;
             } else {
-                let w: i32 = patch_width(g.w_wad, g.ui.hud.hu_font[c as usize]);
+                let w: i32 = g.w_wad.patch_width(g.ui.hud.hu_font[c as usize]);
                 if cx + w > SCREENWIDTH {
                     break;
                 }
@@ -273,7 +272,7 @@ pub fn cast_print(g: &mut Overlay, text: &str) {
         if !(0..=HU_FONTSIZE).contains(&c) {
             width += 4;
         } else {
-            width += patch_width(g.w_wad, g.ui.hud.hu_font[c as usize]);
+            width += g.w_wad.patch_width(g.ui.hud.hu_font[c as usize]);
         }
     }
     let mut cx = 160 - width / 2;
@@ -282,14 +281,14 @@ pub fn cast_print(g: &mut Overlay, text: &str) {
         if !(0..=HU_FONTSIZE).contains(&c) {
             cx += 4;
         } else {
-            let w = patch_width(g.w_wad, g.ui.hud.hu_font[c as usize]);
+            let w = g.w_wad.patch_width(g.ui.hud.hu_font[c as usize]);
             v_draw_patch(g, cx, 180, g.ui.hud.hu_font[c as usize]);
             cx += w;
         }
     }
 }
 pub fn cast_drawer(g: &mut GameState) {
-    v_draw_patch(g, 0, 0, w_patch(&g.w_wad, "BOSSBACK"));
+    v_draw_patch(g, 0, 0, g.w_wad.patch("BOSSBACK"));
     {
         let text = CASTORDER[g.ui.finale.castnum].name;
         cast_print(&mut g.overlay(), text);
@@ -298,7 +297,7 @@ pub fn cast_drawer(g: &mut GameState) {
         .spriteframes[(g.info.states[g.ui.finale.caststate].frame & FF_FRAMEMASK) as usize];
     let lump = sprframe.lump[0];
     let flip = sprframe.flip[0];
-    let patch: PatchH = patch_num(&g.w_wad, lump + g.assets.firstspritelump);
+    let patch: PatchH = g.w_wad.patch_num(lump + g.assets.firstspritelump);
     if flip {
         draw_patch_flipped(g, 160, 170, patch);
     } else {
@@ -320,8 +319,8 @@ pub fn draw_patch_col(g: &mut Overlay, x: i32, patch: PatchH, col: i32) {
 }
 pub fn bunny_scroll(g: &mut Overlay) {
     let mut stage: i32;
-    let p1: PatchH = w_patch(g.w_wad, "PFUB2");
-    let p2: PatchH = w_patch(g.w_wad, "PFUB1");
+    let p1: PatchH = g.w_wad.patch("PFUB2");
+    let p2: PatchH = g.w_wad.patch("PFUB1");
     let mut scrolled: i32 = 320 - (g.ui.finale.finalecount as i32 - 230) / 2;
     scrolled = scrolled.clamp(0, 320);
     for x in 0..SCREENWIDTH {
@@ -339,7 +338,7 @@ pub fn bunny_scroll(g: &mut Overlay) {
             g,
             (SCREENWIDTH - 13 * 8) / 2,
             (SCREENHEIGHT - 8 * 8) / 2,
-            w_patch(g.w_wad, "END0"),
+            g.w_wad.patch("END0"),
         );
         g.ui.finale.laststage = 0;
         return;
@@ -361,7 +360,7 @@ pub fn bunny_scroll(g: &mut Overlay) {
         g,
         (SCREENWIDTH - 13 * 8) / 2,
         (SCREENHEIGHT - 8 * 8) / 2,
-        w_patch(g.w_wad, &name_s),
+        g.w_wad.patch(&name_s),
     );
 }
 fn art_screen_drawer(g: &mut Overlay) {
@@ -385,7 +384,7 @@ fn art_screen_drawer(g: &mut Overlay) {
             }
             _ => return,
         }
-        v_draw_patch(g, 0, 0, w_patch(g.w_wad, lumpname));
+        v_draw_patch(g, 0, 0, g.w_wad.patch(lumpname));
     };
 }
 pub fn f_drawer(g: &mut GameState) {

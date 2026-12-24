@@ -6,7 +6,7 @@ use crate::r_draw::Src;
 use crate::renderer::Scene;
 use crate::sim::Sim;
 use crate::types::*;
-use crate::w_wad::{check_num_for_name, get_num_for_name, lump_data, lumpname_matches, name_key};
+use crate::w_wad::{lumpname_matches, name_key};
 
 /// Little-endian reads from a lump; bytes past the end read as 0 (vanilla read past the lump).
 fn rd_u8(b: &[u8], at: usize) -> u8 {
@@ -177,8 +177,8 @@ pub fn get_column(s: &mut Scene, tex: usize, col: i32) -> (Src, usize) {
 
 pub fn init_textures(g: &mut GameState) {
     // PNAMES: patch number -> lump
-    let pn_lump = get_num_for_name(&g.w_wad, "PNAMES");
-    let pnames = lump_data(&g.w_wad, pn_lump).to_vec();
+    let pn_lump = g.w_wad.get_num_for_name("PNAMES");
+    let pnames = g.w_wad.lump_data(pn_lump).to_vec();
     let nummappatches = rd_i32(&pnames, 0);
     let mut patchlookup: Vec<Option<usize>> = Vec::with_capacity(nummappatches.max(0) as usize);
     for i in 0..nummappatches.max(0) as usize {
@@ -186,13 +186,13 @@ pub fn init_textures(g: &mut GameState) {
         let raw: Vec<u8> = (0..8).map(|k| rd_u8(&pnames, 4 + i * 8 + k)).collect();
         let n = raw.iter().position(|&c| c == 0).unwrap_or(8);
         let name = String::from_utf8_lossy(&raw[..n]).into_owned();
-        patchlookup.push(check_num_for_name(&g.w_wad, &name));
+        patchlookup.push(g.w_wad.check_num_for_name(&name));
     }
-    let l1 = get_num_for_name(&g.w_wad, "TEXTURE1");
-    let maptex1 = lump_data(&g.w_wad, l1).to_vec();
-    let l2 = check_num_for_name(&g.w_wad, "TEXTURE2");
+    let l1 = g.w_wad.get_num_for_name("TEXTURE1");
+    let maptex1 = g.w_wad.lump_data(l1).to_vec();
+    let l2 = g.w_wad.check_num_for_name("TEXTURE2");
     let maptex2: Vec<u8> = if let Some(l2) = l2 {
-        lump_data(&g.w_wad, l2).to_vec()
+        g.w_wad.lump_data(l2).to_vec()
     } else {
         Vec::new()
     };
@@ -204,8 +204,8 @@ pub fn init_textures(g: &mut GameState) {
     };
     let numtextures = numtextures1 + numtextures2;
     g.assets.numtextures = numtextures;
-    let temp1 = get_num_for_name(&g.w_wad, "S_START");
-    let temp2 = get_num_for_name(&g.w_wad, "S_END") - 1;
+    let temp1 = g.w_wad.get_num_for_name("S_START");
+    let temp2 = g.w_wad.get_num_for_name("S_END") - 1;
     let temp3 = (temp2 - temp1).div_ceil(64) + numtextures.div_ceil(64);
     if console_stdout() {
         host_print!(g, "[");
@@ -293,15 +293,15 @@ pub fn init_textures(g: &mut GameState) {
 }
 
 pub fn init_flats(g: &mut GameState) {
-    g.assets.firstflat = get_num_for_name(&g.w_wad, "F_START") + 1;
-    g.assets.lastflat = get_num_for_name(&g.w_wad, "F_END") - 1;
+    g.assets.firstflat = g.w_wad.get_num_for_name("F_START") + 1;
+    g.assets.lastflat = g.w_wad.get_num_for_name("F_END") - 1;
     g.assets.numflats = g.assets.lastflat - g.assets.firstflat + 1;
     g.assets.flattranslation = (0..=g.assets.numflats).collect();
 }
 
 pub fn init_sprite_lumps(g: &mut GameState) {
-    g.assets.firstspritelump = get_num_for_name(&g.w_wad, "S_START") + 1;
-    g.assets.lastspritelump = get_num_for_name(&g.w_wad, "S_END") - 1;
+    g.assets.firstspritelump = g.w_wad.get_num_for_name("S_START") + 1;
+    g.assets.lastspritelump = g.w_wad.get_num_for_name("S_END") - 1;
     g.assets.numspritelumps = g.assets.lastspritelump - g.assets.firstspritelump + 1;
     g.assets.spritewidth.clear();
     g.assets.spriteoffset.clear();
@@ -319,8 +319,8 @@ pub fn init_sprite_lumps(g: &mut GameState) {
 }
 
 pub fn init_colormaps(g: &mut GameState) {
-    let lump = get_num_for_name(&g.w_wad, "COLORMAP");
-    g.assets.colormaps = lump_data(&g.w_wad, lump).to_vec();
+    let lump = g.w_wad.get_num_for_name("COLORMAP");
+    g.assets.colormaps = g.w_wad.lump_data(lump).to_vec();
 }
 
 pub fn r_init_data(g: &mut GameState) {
@@ -334,7 +334,7 @@ pub fn r_init_data(g: &mut GameState) {
 }
 
 pub fn flat_num_for_name(g: &mut Sim, name: &str) -> usize {
-    let Some(i) = check_num_for_name(g.w_wad, name) else {
+    let Some(i) = g.w_wad.check_num_for_name(name) else {
         let shown = &name.as_bytes()[..name.len().min(8)];
         panic!(
             "R_FlatNumForName: {} not found",

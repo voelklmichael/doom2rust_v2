@@ -6,7 +6,7 @@ use crate::m_misc::m_file_exists;
 use crate::prelude::*;
 use crate::r_data::{rd_i16, rd_i32};
 use crate::types::*;
-use crate::w_wad::{get_num_for_name, lump_data, PatchH, Wad};
+use crate::w_wad::{PatchH, Wad};
 
 /// The buffer the V_Draw* functions write to.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -275,8 +275,8 @@ pub fn v_screen_shot(g: &mut GameState) {
     if i == 100 {
         i_error(g, "V_ScreenShot: Couldn't create a PCX");
     }
-    let pl = get_num_for_name(&g.w_wad, "PLAYPAL");
-    let palette = lump_data(&g.w_wad, pl).to_vec();
+    let pl = g.w_wad.get_num_for_name("PLAYPAL");
+    let palette = g.w_wad.lump_data(pl).to_vec();
     let video = g.i_video.video.clone();
     write_pc_xfile(g, &lbmname, &video, SCREENWIDTH, SCREENHEIGHT, &palette);
 }

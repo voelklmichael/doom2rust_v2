@@ -3,7 +3,7 @@ use crate::m_cheat::check_cheat;
 use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::types::*;
-use crate::w_wad::{w_patch, PatchH};
+use crate::w_wad::PatchH;
 
 use crate::game::GameState;
 use crate::st_stuff::st_responder;
@@ -179,7 +179,7 @@ pub fn am_init_variables(g: &mut GameState) {
 pub fn load_pics(g: &mut Overlay) {
     for i in 0..10 {
         let namebuf_s: String = ::alloc::format!("AMMNUM{}", i);
-        g.ui.automap.marknums[i as usize] = w_patch(g.w_wad, &namebuf_s);
+        g.ui.automap.marknums[i as usize] = g.w_wad.patch(&namebuf_s);
     }
 }
 pub fn clear_marks(g: &mut Overlay) {

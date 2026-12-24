@@ -13,7 +13,6 @@ use crate::types::*;
 use crate::game::GameState;
 use crate::r_main::point_to_angle2;
 use crate::sim::AsSim;
-use crate::w_wad::{get_num_for_name, lump_vec};
 pub fn s_init(g: &mut GameState, sfx_volume_0: i32, music_volume_0: i32) {
     set_sfx_volume(g, sfx_volume_0);
     s_set_music_volume(g, music_volume_0);
@@ -315,10 +314,10 @@ pub fn change_music<T: AsSim>(game: &mut T, mut musicnum: usize, looping: bool) 
     stop_music(g);
     if g.sounds.s_music[music].lumpnum == 0 {
         let namebuf_s: String = ::alloc::format!("d_{}", g.sounds.s_music[music].name);
-        g.sounds.s_music[music].lumpnum = get_num_for_name(g.w_wad, &namebuf_s);
+        g.sounds.s_music[music].lumpnum = g.w_wad.get_num_for_name(&namebuf_s);
     }
     let lumpnum = g.sounds.s_music[music].lumpnum;
-    let data = lump_vec(g.w_wad, lumpnum);
+    let data = g.w_wad.lump_vec(lumpnum);
     let handle = register_song(g, &data);
     g.sounds.s_music[music].handle = handle;
     play_song(g, looping);

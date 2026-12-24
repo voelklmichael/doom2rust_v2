@@ -7,14 +7,12 @@ use crate::i_video::set_palette_bytes;
 use crate::prelude::*;
 use crate::sim::AsSim;
 use crate::types::*;
-use crate::w_wad::{patch_height, patch_width, w_patch};
 
 use crate::game::GameState;
 use crate::r_main::set_view_size;
 use crate::s_sound::{s_set_music_volume, set_sfx_volume, start_sound_no_origin};
 use crate::savegame::{self, save_game_file};
 use crate::v_video::draw_patch_direct;
-use crate::w_wad::lump_vec_name;
 pub const MENU_MAIN: usize = 0;
 pub const MENU_EPI: usize = 1;
 pub const MENU_NEW: usize = 2;
@@ -424,7 +422,7 @@ pub fn read_save_strings(g: &mut GameState) {
     }
 }
 pub fn draw_load(g: &mut GameState) {
-    draw_patch_direct(g, 72, 28, w_patch(&g.w_wad, "M_LOADG"));
+    draw_patch_direct(g, 72, 28, g.w_wad.patch("M_LOADG"));
     for i in 0..LOAD_END {
         draw_save_load_border(
             g,
@@ -440,12 +438,12 @@ pub fn draw_load(g: &mut GameState) {
     }
 }
 pub fn draw_save_load_border(g: &mut GameState, mut x: i32, y: i32) {
-    draw_patch_direct(g, x - 8, y + 7, w_patch(&g.w_wad, "M_LSLEFT"));
+    draw_patch_direct(g, x - 8, y + 7, g.w_wad.patch("M_LSLEFT"));
     for _ in 0..24 {
-        draw_patch_direct(g, x, y + 7, w_patch(&g.w_wad, "M_LSCNTR"));
+        draw_patch_direct(g, x, y + 7, g.w_wad.patch("M_LSCNTR"));
         x += 8;
     }
-    draw_patch_direct(g, x, y + 7, w_patch(&g.w_wad, "M_LSRGHT"));
+    draw_patch_direct(g, x, y + 7, g.w_wad.patch("M_LSRGHT"));
 }
 pub fn load_select(g: &mut GameState, choice: usize) {
     let name = save_game_file(&mut g.sim(), choice);
@@ -467,7 +465,7 @@ pub fn m_load_game(g: &mut GameState, _choice: usize) {
 }
 pub fn draw_save(g: &mut GameState) {
     let i: i32;
-    draw_patch_direct(g, 72, 28, w_patch(&g.w_wad, "M_SAVEG"));
+    draw_patch_direct(g, 72, 28, g.w_wad.patch("M_SAVEG"));
     for i in 0..LOAD_END {
         draw_save_load_border(
             g,
@@ -622,16 +620,16 @@ pub fn draw_read_this1(g: &mut GameState) {
             i_error(g, "Unhandled game version");
         }
     }
-    draw_patch_direct(g, 0, 0, w_patch(&g.w_wad, lumpname));
+    draw_patch_direct(g, 0, 0, g.w_wad.patch(lumpname));
     g.ui.menu.menus[MENU_READ1].x = skullx;
     g.ui.menu.menus[MENU_READ1].y = skully;
 }
 pub fn draw_read_this2(g: &mut GameState) {
     g.ui.menu.inhelpscreens = true;
-    draw_patch_direct(g, 0, 0, w_patch(&g.w_wad, "HELP1"));
+    draw_patch_direct(g, 0, 0, g.w_wad.patch("HELP1"));
 }
 pub fn draw_sound(g: &mut GameState) {
-    draw_patch_direct(g, 60, 38, w_patch(&g.w_wad, "M_SVOL"));
+    draw_patch_direct(g, 60, 38, g.w_wad.patch("M_SVOL"));
     draw_thermo(
         g,
         g.ui.menu.menus[MENU_SOUND].x,
@@ -679,11 +677,11 @@ pub fn m_music_vol(g: &mut GameState, choice: usize) {
     s_set_music_volume(g, g.s_sound.music_volume * 8);
 }
 pub fn draw_main_menu(g: &mut GameState) {
-    draw_patch_direct(g, 94, 2, w_patch(&g.w_wad, "M_DOOM"));
+    draw_patch_direct(g, 94, 2, g.w_wad.patch("M_DOOM"));
 }
 pub fn draw_new_game(g: &mut GameState) {
-    draw_patch_direct(g, 96, 14, w_patch(&g.w_wad, "M_NEWG"));
-    draw_patch_direct(g, 54, 38, w_patch(&g.w_wad, "M_SKILL"));
+    draw_patch_direct(g, 96, 14, g.w_wad.patch("M_NEWG"));
+    draw_patch_direct(g, 54, 38, g.w_wad.patch("M_SKILL"));
 }
 pub fn new_game(g: &mut GameState, _choice: usize) {
     if g.rules.netgame && !g.demo.demoplayback {
@@ -702,7 +700,7 @@ pub fn new_game(g: &mut GameState, _choice: usize) {
     };
 }
 pub fn draw_episode(g: &mut GameState) {
-    draw_patch_direct(g, 54, 38, w_patch(&g.w_wad, "M_EPISOD"));
+    draw_patch_direct(g, 54, 38, g.w_wad.patch("M_EPISOD"));
 }
 /// The skills in the order of the "new game" menu.
 const MENU_SKILLS: [Skill; 5] = [
@@ -745,18 +743,18 @@ pub fn m_episode(g: &mut GameState, choice: usize) {
     setup_next_menu(g, MENU_NEW);
 }
 pub fn draw_options(g: &mut GameState) {
-    draw_patch_direct(g, 108, 15, w_patch(&g.w_wad, "M_OPTTTL"));
+    draw_patch_direct(g, 108, 15, g.w_wad.patch("M_OPTTTL"));
     draw_patch_direct(
         g,
         g.ui.menu.menus[MENU_OPTIONS].x + 175,
         row_y(&g.ui.menu.menus[MENU_OPTIONS], DETAIL),
-        w_patch(&g.w_wad, DETAILNAMES[g.ui.menu.detail_level as usize]),
+        g.w_wad.patch(DETAILNAMES[g.ui.menu.detail_level as usize]),
     );
     draw_patch_direct(
         g,
         g.ui.menu.menus[MENU_OPTIONS].x + 120,
         row_y(&g.ui.menu.menus[MENU_OPTIONS], MESSAGES),
-        w_patch(&g.w_wad, MSGNAMES[g.ui.menu.show_messages]),
+        g.w_wad.patch(MSGNAMES[g.ui.menu.show_messages]),
     );
     draw_thermo(
         g,
@@ -897,14 +895,14 @@ pub fn size_display(g: &mut GameState, choice: usize) {
 }
 pub fn draw_thermo(g: &mut GameState, x: i32, y: i32, therm_width: i32, therm_dot: i32) {
     let mut xx: i32 = x;
-    draw_patch_direct(g, xx, y, w_patch(&g.w_wad, "M_THERML"));
+    draw_patch_direct(g, xx, y, g.w_wad.patch("M_THERML"));
     xx += 8;
     for _ in 0..therm_width {
-        draw_patch_direct(g, xx, y, w_patch(&g.w_wad, "M_THERMM"));
+        draw_patch_direct(g, xx, y, g.w_wad.patch("M_THERMM"));
         xx += 8;
     }
-    draw_patch_direct(g, xx, y, w_patch(&g.w_wad, "M_THERMR"));
-    draw_patch_direct(g, x + 8 + therm_dot * 8, y, w_patch(&g.w_wad, "M_THERMO"));
+    draw_patch_direct(g, xx, y, g.w_wad.patch("M_THERMR"));
+    draw_patch_direct(g, x + 8 + therm_dot * 8, y, g.w_wad.patch("M_THERMO"));
 }
 pub fn start_message(
     g: &mut GameState,
@@ -926,13 +924,13 @@ pub fn string_width(g: &mut GameState, string: &str) -> i32 {
         if !(0..HU_FONTSIZE).contains(&c) {
             w += 4;
         } else {
-            w += patch_width(&g.w_wad, g.ui.hud.hu_font[c as usize]);
+            w += g.w_wad.patch_width(g.ui.hud.hu_font[c as usize]);
         }
     }
     w
 }
 pub fn string_height(g: &mut GameState, string: &str) -> i32 {
-    let height = patch_height(&g.w_wad, g.ui.hud.hu_font[0_usize]);
+    let height = g.w_wad.patch_height(g.ui.hud.hu_font[0_usize]);
     let newlines = string.bytes().filter(|&b| b == b'\n').count() as i32;
     height + height * newlines
 }
@@ -949,7 +947,7 @@ pub fn write_text(g: &mut GameState, x: i32, y: i32, string: &str) {
             if !(0..HU_FONTSIZE).contains(&c) {
                 cx += 4;
             } else {
-                let w = patch_width(&g.w_wad, g.ui.hud.hu_font[c as usize]);
+                let w = g.w_wad.patch_width(g.ui.hud.hu_font[c as usize]);
                 if cx + w > SCREENWIDTH {
                     break;
                 }
@@ -1211,7 +1209,7 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
             }
             g.world.roster.players[g.rules.consoleplayer].message =
                 Some(GAMMAMSG[g.i_video.usegamma]);
-            set_palette_bytes(&mut g.i_video, &(lump_vec_name(&g.w_wad, "PLAYPAL")));
+            set_palette_bytes(&mut g.i_video, &(g.w_wad.lump_vec_name("PLAYPAL")));
             return true;
         }
     }
@@ -1361,7 +1359,7 @@ pub fn m_drawer(g: &mut GameState) {
             let line = &line[..line.len().min(79)];
             x = SCREENWIDTH / 2 - string_width(g, line) / 2;
             write_text(g, x, y, line);
-            y += patch_height(&g.w_wad, g.ui.hud.hu_font[0_usize]);
+            y += g.w_wad.patch_height(g.ui.hud.hu_font[0_usize]);
         }
         return;
     }
@@ -1384,7 +1382,7 @@ pub fn m_drawer(g: &mut GameState) {
                 .position(|&c| c == 0)
                 .unwrap_or(item_name.len());
             let name_s = ::core::str::from_utf8(&item_name[..nul]).unwrap_or("");
-            draw_patch_direct(g, x, y, w_patch(&g.w_wad, name_s));
+            draw_patch_direct(g, x, y, g.w_wad.patch(name_s));
         }
         y += LINEHEIGHT;
     }
@@ -1392,7 +1390,7 @@ pub fn m_drawer(g: &mut GameState) {
         g,
         x + SKULLXOFF,
         g.ui.menu.menus[g.ui.menu.current_menu].y - 5 + g.ui.menu.item_on as i32 * LINEHEIGHT,
-        w_patch(&g.w_wad, SKULLNAME[g.ui.menu.which_skull]),
+        g.w_wad.patch(SKULLNAME[g.ui.menu.which_skull]),
     );
 }
 pub fn clear_menus(g: &mut GameState) {

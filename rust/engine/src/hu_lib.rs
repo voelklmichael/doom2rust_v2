@@ -5,7 +5,6 @@ use crate::prelude::*;
 use crate::r_draw::video_erase;
 use crate::types::*;
 use crate::v_video::draw_patch_direct;
-use crate::w_wad::{patch_height, patch_width};
 
 /// One line of HUD text (owned bytes; vanilla used an 81 byte buffer, `HU_MAXLINELENGTH` = 80).
 /// The font is always `g.ui.hud.hu_font`.
@@ -95,7 +94,7 @@ pub fn draw_text_line(g: &mut Overlay, l: &HuTextline, drawcursor: bool) {
         let c = ch.to_ascii_uppercase() as i32;
         if c != ' ' as i32 && c >= l.sc && c <= '_' as i32 {
             let patch = g.ui.hud.hu_font[(c - l.sc) as usize];
-            let w = patch_width(g.w_wad, patch);
+            let w = g.w_wad.patch_width(patch);
             if x + w > SCREENWIDTH {
                 break;
             }
@@ -110,14 +109,14 @@ pub fn draw_text_line(g: &mut Overlay, l: &HuTextline, drawcursor: bool) {
     }
     if drawcursor {
         let cursor = g.ui.hud.hu_font[('_' as i32 - l.sc) as usize];
-        if x + patch_width(g.w_wad, cursor) <= SCREENWIDTH {
+        if x + g.w_wad.patch_width(cursor) <= SCREENWIDTH {
             draw_patch_direct(g, x, l.y, cursor);
         }
     }
 }
 pub fn erase_text_line(g: &mut GameState, l: &mut HuTextline) {
     if !g.ui.automap.automapactive && g.renderer.draw.viewwindowx != 0 && l.needsupdate != 0 {
-        let lh = patch_height(&g.w_wad, g.ui.hud.hu_font[0]) + 1;
+        let lh = g.w_wad.patch_height(g.ui.hud.hu_font[0]) + 1;
         let mut y = l.y;
         let mut yoffset = y * SCREENWIDTH;
         while y < l.y + lh {

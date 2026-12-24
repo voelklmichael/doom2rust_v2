@@ -23,7 +23,6 @@ use crate::m_menu::{m_drawer, m_init, m_responder};
 use crate::prelude::*;
 use crate::sim::AsSim;
 use crate::types::*;
-use crate::w_wad::w_patch;
 
 use crate::game::GameState;
 use crate::p_setup::p_init;
@@ -35,9 +34,7 @@ use crate::st_stuff::{st_drawer, st_init};
 use crate::v_video::{
     draw_mouse_speed_box, draw_patch_direct, restore_buffer, v_draw_patch, v_init,
 };
-use crate::w_wad::{
-    check_correct_iwad, check_num_for_name, generate_hash_table, lump_vec_name, w_add_file,
-};
+use crate::w_wad::{check_correct_iwad, generate_hash_table, w_add_file};
 use crate::wi_stuff::wi_drawer;
 pub fn process_events(g: &mut GameState) {
     if g.d_main.storedemo {
@@ -111,7 +108,7 @@ pub fn d_display(g: &mut GameState) {
         hu_drawer(&mut g.overlay());
     }
     if g.g_game.gamestate != g.d_main.oldgamestate && g.g_game.gamestate != GameStateKind::Level {
-        set_palette_bytes(&mut g.i_video, &(lump_vec_name(&g.w_wad, "PLAYPAL")));
+        set_palette_bytes(&mut g.i_video, &(g.w_wad.lump_vec_name("PLAYPAL")));
     }
     if g.g_game.gamestate == GameStateKind::Level && g.d_main.oldgamestate != GameStateKind::Level {
         g.d_main.viewactivestate = false;
@@ -147,7 +144,7 @@ pub fn d_display(g: &mut GameState) {
             g,
             g.renderer.draw.viewwindowx + (g.renderer.draw.scaledviewwidth - 68) / 2,
             y,
-            w_patch(&g.w_wad, "M_PAUSE"),
+            g.w_wad.patch("M_PAUSE"),
         );
     }
     m_drawer(g);
@@ -226,7 +223,7 @@ pub fn page_ticker(g: &mut GameState) {
     }
 }
 pub fn page_drawer(g: &mut GameState) {
-    v_draw_patch(g, 0, 0, w_patch(&g.w_wad, g.d_main.pagename));
+    v_draw_patch(g, 0, 0, g.w_wad.patch(g.d_main.pagename));
 }
 pub fn advance_demo(g: &mut GameState) {
     g.d_main.advancedemo = true;
@@ -295,7 +292,7 @@ pub fn do_advance_demo(g: &mut GameState) {
     }
     if g.d_main.bfgedition
         && g.d_main.pagename.eq_ignore_ascii_case("TITLEPIC")
-        && check_num_for_name(&g.w_wad, "titlepic").is_none()
+        && g.w_wad.check_num_for_name("titlepic").is_none()
     {
         g.d_main.pagename = "INTERPIC";
     }
@@ -331,9 +328,9 @@ pub fn identify_version(g: &mut GameState) {
         g.doomstat.gamemission
     }) == GameMission::Doom
     {
-        if check_num_for_name(&g.w_wad, "E4M1").is_some() {
+        if g.w_wad.check_num_for_name("E4M1").is_some() {
             g.doomstat.gamemode = GameMode::Retail;
-        } else if check_num_for_name(&g.w_wad, "E3M1").is_some() {
+        } else if g.w_wad.check_num_for_name("E3M1").is_some() {
             g.doomstat.gamemode = GameMode::Registered;
         } else {
             g.doomstat.gamemode = GameMode::Shareware;
@@ -346,8 +343,8 @@ pub fn identify_version(g: &mut GameState) {
     };
 }
 pub fn set_game_description(g: &mut GameState) {
-    let is_freedoom = check_num_for_name(&g.w_wad, "FREEDOOM").is_some();
-    let is_freedm = check_num_for_name(&g.w_wad, "FREEDM").is_some();
+    let is_freedoom = g.w_wad.check_num_for_name("FREEDOOM").is_some();
+    let is_freedm = g.w_wad.check_num_for_name("FREEDM").is_some();
     g.doomstat.gamedescription = "Unknown";
     // Chex Quest plays as Doom, Hacx as Doom II.
     let mission = if g.doomstat.gamemission == GameMission::PackChex {
@@ -463,7 +460,7 @@ fn load_wads(g: &mut GameState) {
     check_correct_iwad(g, GameMission::Doom);
     identify_version(g);
     init_game_version(g);
-    if check_num_for_name(&g.w_wad, "dmenupic").is_some() {
+    if g.w_wad.check_num_for_name("dmenupic").is_some() {
         host_println!(g, "BFG Edition: Using workarounds as needed.");
         g.d_main.bfgedition = true;
     }
@@ -497,7 +494,7 @@ fn check_modified_game(g: &mut GameState) {
     }
     if g.doomstat.gamemode == GameMode::Registered {
         for n in name {
-            if check_num_for_name(&g.w_wad, n).is_none() {
+            if g.w_wad.check_num_for_name(n).is_none() {
                 i_error(g, "\nThis is not the registered version.");
             }
         }
@@ -571,15 +568,15 @@ pub fn doom_main(g: &mut GameState) {
     if g.doomstat.modifiedgame {
         check_modified_game(g);
     }
-    if check_num_for_name(&g.w_wad, "SS_START").is_some()
-        || check_num_for_name(&g.w_wad, "FF_END").is_some()
+    if g.w_wad.check_num_for_name("SS_START").is_some()
+        || g.w_wad.check_num_for_name("FF_END").is_some()
     {
         print_divider(g);
         host_print!(g, " WARNING: The loaded WAD file contains modified sprites or\n floor textures. You may want to use the '-merge' command\n line option instead of '-file'.\n");
     }
     print_startup_banner(g, g.doomstat.gamedescription);
-    if check_num_for_name(&g.w_wad, "FREEDOOM").is_some()
-        && check_num_for_name(&g.w_wad, "FREEDM").is_none()
+    if g.w_wad.check_num_for_name("FREEDOOM").is_some()
+        && g.w_wad.check_num_for_name("FREEDM").is_none()
     {
         host_print!(g, " WARNING: You are playing using one of the Freedoom IWAD\n files, which might not work in this port. See this page\n for more information on how to play using Freedoom:\n http://www.chocolate-doom.org/wiki/index.php/Freedoom\n");
         print_divider(g);
@@ -606,8 +603,7 @@ pub fn doom_main(g: &mut GameState) {
     hu_init(&mut g.overlay());
     host_println!(g, "ST_Init: Init status bar.");
     st_init(&mut g.overlay());
-    if g.doomstat.gamemode == GameMode::Commercial
-        && check_num_for_name(&g.w_wad, "map01").is_none()
+    if g.doomstat.gamemode == GameMode::Commercial && g.w_wad.check_num_for_name("map01").is_none()
     {
         g.d_main.storedemo = true;
     }

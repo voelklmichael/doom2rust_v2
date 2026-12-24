@@ -4,8 +4,6 @@ use crate::prelude::*;
 use crate::renderer::Scene;
 use crate::types::{Byte, Fixed, GameMode, FRACBITS, SCREENHEIGHT, SCREENWIDTH};
 use crate::v_video::{restore_buffer, use_screen, v_draw_patch, Screen};
-use crate::w_wad::get_num_for_name;
-use crate::w_wad::w_patch;
 use crate::w_wad::Lump;
 
 /// Where the column drawers read their source bytes from.
@@ -255,7 +253,7 @@ pub fn fill_back_screen(g: &mut GameState) {
     } else {
         name1
     };
-    let lump = get_num_for_name(&g.w_wad, name);
+    let lump = g.w_wad.get_num_for_name(name);
     let flat = &g.w_wad.lumps[lump].data;
     let bg = &mut g.v_video.background;
     let mut dest = 0usize;
@@ -274,7 +272,7 @@ pub fn fill_back_screen(g: &mut GameState) {
         dest += rem;
     }
     use_screen(g, Screen::Background);
-    let mut patch = w_patch(&g.w_wad, "brdr_t");
+    let mut patch = g.w_wad.patch("brdr_t");
     let mut x = 0;
     while x < g.renderer.draw.scaledviewwidth {
         v_draw_patch(
@@ -285,7 +283,7 @@ pub fn fill_back_screen(g: &mut GameState) {
         );
         x += 8;
     }
-    patch = w_patch(&g.w_wad, "brdr_b");
+    patch = g.w_wad.patch("brdr_b");
     x = 0;
     while x < g.renderer.draw.scaledviewwidth {
         v_draw_patch(
@@ -296,7 +294,7 @@ pub fn fill_back_screen(g: &mut GameState) {
         );
         x += 8;
     }
-    patch = w_patch(&g.w_wad, "brdr_l");
+    patch = g.w_wad.patch("brdr_l");
     let mut y = 0;
     while y < g.renderer.draw.viewheight {
         v_draw_patch(
@@ -307,7 +305,7 @@ pub fn fill_back_screen(g: &mut GameState) {
         );
         y += 8;
     }
-    patch = w_patch(&g.w_wad, "brdr_r");
+    patch = g.w_wad.patch("brdr_r");
     y = 0;
     while y < g.renderer.draw.viewheight {
         v_draw_patch(
@@ -318,28 +316,28 @@ pub fn fill_back_screen(g: &mut GameState) {
         );
         y += 8;
     }
-    let p = w_patch(&g.w_wad, "brdr_tl");
+    let p = g.w_wad.patch("brdr_tl");
     v_draw_patch(
         g,
         g.renderer.draw.viewwindowx - 8,
         g.renderer.draw.viewwindowy - 8,
         p,
     );
-    let p = w_patch(&g.w_wad, "brdr_tr");
+    let p = g.w_wad.patch("brdr_tr");
     v_draw_patch(
         g,
         g.renderer.draw.viewwindowx + g.renderer.draw.scaledviewwidth,
         g.renderer.draw.viewwindowy - 8,
         p,
     );
-    let p = w_patch(&g.w_wad, "brdr_bl");
+    let p = g.w_wad.patch("brdr_bl");
     v_draw_patch(
         g,
         g.renderer.draw.viewwindowx - 8,
         g.renderer.draw.viewwindowy + g.renderer.draw.viewheight,
         p,
     );
-    let p = w_patch(&g.w_wad, "brdr_br");
+    let p = g.w_wad.patch("brdr_br");
     v_draw_patch(
         g,
         g.renderer.draw.viewwindowx + g.renderer.draw.scaledviewwidth,
