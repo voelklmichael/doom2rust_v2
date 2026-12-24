@@ -220,14 +220,11 @@ pub fn draw_mouse_speed_box(g: &mut GameState, speed: i32) {
 pub struct ScreenState {
     /// The border around a shrunken view.
     pub background: Vec<u8>,
-    /// The status bar without its numbers and icons.
-    pub status_bar_backing: Vec<u8>,
 }
 impl ScreenState {
     pub const fn new() -> Self {
         Self {
             background: Vec::new(),
-            status_bar_backing: Vec::new(),
         }
     }
 }

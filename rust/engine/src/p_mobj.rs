@@ -2,7 +2,6 @@
 use crate::error::DoomError;
 use crate::g_game::player_reborn;
 use crate::game::GameState;
-use crate::hu_stuff::hu_start;
 use crate::m_random::{p_random, random_difference};
 use crate::p_enemy::Heading;
 use crate::p_map::{aim_line_attack, check_position, slide_move, try_move};
@@ -12,8 +11,8 @@ use crate::prelude::*;
 use crate::r_main::point_to_angle2;
 use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::sim::{AsSim, Sim};
-use crate::st_stuff::st_start;
 use crate::types::*;
+use crate::ui;
 
 const GRAVITY: Fixed = FRACUNIT;
 /// The fastest that something moves in one tic, on either axis.
@@ -489,8 +488,7 @@ pub fn spawn_player(g: &mut GameState, start: Mapthing) {
         g.world[p].cards.fill(true);
     }
     if number == g.rules.consoleplayer {
-        st_start(&mut g.overlay());
-        hu_start(&mut g.overlay());
+        ui::start_level(&mut g.overlay());
     }
 }
 

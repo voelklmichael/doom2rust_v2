@@ -27,7 +27,7 @@ use crate::r_draw::{draw_view_border, fill_back_screen};
 use crate::r_main::{execute_set_view_size, r_init, render_player_view};
 use crate::s_sound::{init_music, play_cues, update_sounds};
 use crate::savegame::save_game_file;
-use crate::st_stuff::{st_drawer, st_init};
+use crate::st_stuff::draw_status_bar;
 use crate::v_video::{Canvas, draw_mouse_speed_box, draw_patch_direct, v_draw_patch};
 use crate::w_wad::{Wad, name8};
 use crate::wi_stuff::wi_drawer;
@@ -81,7 +81,7 @@ pub fn d_display(g: &mut GameState) {
                 }
                 {
                     let fullscreen = g.renderer.draw.viewheight == 200;
-                    st_drawer(&mut g.overlay(), fullscreen, redrawsbar);
+                    draw_status_bar(&mut g.overlay(), fullscreen, redrawsbar);
                 }
                 g.d_main.fullscreen = g.renderer.draw.viewheight == 200;
             }
@@ -582,7 +582,7 @@ fn start(g: &mut GameState) -> Result<(), DoomError> {
     host_println!(g, "HU_Init: Setting up heads up display.");
     g.ui.font = Font::load(&g.w_wad);
     host_println!(g, "ST_Init: Init status bar.");
-    st_init(&mut g.overlay());
+    g.ui.status_bar.load(&g.w_wad, g.rules.consoleplayer);
     if g.doomstat.gamemode == GameMode::Commercial && g.w_wad.check_num_for_name("map01").is_none()
     {
         g.d_main.storedemo = true;
