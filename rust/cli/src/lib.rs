@@ -98,7 +98,7 @@ pub fn parse(args: &[String]) -> Result<Config, String> {
         let second = args.get(i + 2).map_or(1, |s| first_digit(s));
         c.warp = Some((level_number(atoi(&args[i + 1])), level_number(second)));
     }
-    c.loadgame = arg("-loadgame").map(atoi);
+    c.loadgame = arg("-loadgame").and_then(|s| usize::try_from(atoi(s)).ok());
     c.pack = match arg("-pack") {
         None => None,
         Some(p) => Some(match p.to_ascii_lowercase().as_str() {

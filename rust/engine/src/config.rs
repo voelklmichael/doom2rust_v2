@@ -37,7 +37,7 @@ pub struct Config {
     /// Map to warp to (`-warp`); the episode is ignored in Doom II.
     pub warp: Option<(usize, usize)>,
     /// Save slot to load at start.
-    pub loadgame: Option<i32>,
+    pub loadgame: Option<usize>,
     /// Doom II mission pack to emulate (`-pack`): `doom2`, `pack_tnt` or `pack_plut`.
     pub pack: Option<GameMission>,
     pub gameversion: Option<GameVersion>,
