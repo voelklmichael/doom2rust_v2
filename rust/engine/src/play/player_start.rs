@@ -3,12 +3,12 @@ use crate::error::DoomError;
 use crate::game::GameState;
 use crate::game::random::play_random;
 use crate::math::tables::{FINESINE, FINETANGENT};
-use crate::play::interaction::MAXAMMO;
 use crate::play::level::MapThing;
-use crate::play::mobj::{remove_mobj, spawn_mobj, spawn_player};
 use crate::play::movement::check_position;
+use crate::play::pickups::MAXAMMO;
 use crate::play::requests::GameAction;
 use crate::play::sim::AsSim;
+use crate::play::spawning::{remove_mobj, spawn_mobj, spawn_player};
 use crate::prelude::*;
 use crate::sound::channels::{SoundOrigin, start_sound};
 

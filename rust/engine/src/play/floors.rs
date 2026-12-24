@@ -2,7 +2,7 @@
 use crate::play::level::{Level, Sector};
 use crate::play::movement::change_sector;
 use crate::play::sim::Sim;
-use crate::play::specials::{
+use crate::play::surroundings::{
     TaggedSectors, find_highest_floor_surrounding, find_lowest_ceiling_surrounding,
     find_lowest_floor_surrounding, find_next_highest_floor,
 };

@@ -2,7 +2,7 @@
 use crate::play::floors::think_move_plane;
 use crate::play::level::{Level, Sector};
 use crate::play::sim::Sim;
-use crate::play::specials::{TaggedSectors, find_highest_ceiling_surrounding};
+use crate::play::surroundings::{TaggedSectors, find_highest_ceiling_surrounding};
 use crate::prelude::*;
 use crate::sound::channels::{SoundOrigin, start_sound};
 use serde::{Deserialize, Serialize};

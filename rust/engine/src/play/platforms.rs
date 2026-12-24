@@ -2,7 +2,7 @@
 use crate::game::random::play_random;
 use crate::play::floors::think_move_plane;
 use crate::play::sim::Sim;
-use crate::play::specials::{
+use crate::play::surroundings::{
     TaggedSectors, find_highest_floor_surrounding, find_lowest_floor_surrounding,
     find_next_highest_floor,
 };

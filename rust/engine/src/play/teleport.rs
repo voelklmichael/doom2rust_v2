@@ -1,8 +1,8 @@
 //! Teleporters (C: p_telept.c).
-use crate::play::mobj::spawn_mobj;
 use crate::play::movement::teleport_move;
 use crate::play::sim::Sim;
-use crate::play::specials::TaggedSectors;
+use crate::play::spawning::spawn_mobj;
+use crate::play::surroundings::TaggedSectors;
 use crate::play::world::World;
 use crate::prelude::*;
 use crate::sound::channels::{SoundOrigin, start_sound};

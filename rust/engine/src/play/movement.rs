@@ -1,33 +1,26 @@
-//! Movement clipping, collision, line attacks and radius damage (C: p_map.c).
+//! Whether things can be where they want to go, and moving them there (C: p_map.c).
 use crate::game::random::{play_random, random_difference};
-use crate::play::blockmap::Intercept;
-use crate::play::blockmap::InterceptTarget;
 use crate::play::blockmap::{
-    LineOpening, PathTargets, aprox_distance, block_lines_iterator, block_things_iterator,
+    Intercept, PathTargets, aprox_distance, block_lines_iterator, block_things_iterator,
     path_traverse,
 };
-use crate::play::interaction::{damage_mobj, touch_special_thing};
-use crate::play::level::Slope;
-use crate::play::level::{Level, Sector};
-use crate::play::mobj::{remove_mobj, set_mobj_state, spawn_blood, spawn_mobj, spawn_puff};
-use crate::play::sight::check_sight;
+use crate::play::damage::damage_mobj;
+use crate::play::level::{Level, Slope};
+use crate::play::mobj::set_mobj_state;
+use crate::play::pickups::touch_special_thing;
 use crate::play::sim::Sim;
-use crate::play::specials::{cross_special_line, shoot_special_line};
-use crate::play::switches::use_special_line;
+use crate::play::spawning::{remove_mobj, spawn_mobj};
+use crate::play::specials::cross_special_line;
 use crate::play::world::World;
 use crate::prelude::*;
 use crate::render::view::point_to_angle2;
-use crate::sound::channels::{SoundOrigin, start_sound};
-
-pub const MELEERANGE: Fixed = Fixed::from_int(64);
-pub const MISSILERANGE: Fixed = Fixed::from_int(32 * 64);
 
 /// The largest radius of a thing. Things in a neighbouring block may reach this far.
 pub const MAXRADIUS: Fixed = Fixed::from_int(32);
-/// How far a player reaches to use something.
-const USERANGE: Fixed = Fixed::from_int(64);
+
 /// The highest step that things walk up, and that monsters walk down.
 const MAX_STEP: Fixed = Fixed::from_int(24);
+
 /// How many special lines fit into vanilla's array.
 const MAXSPECIALCROSS_ORIGINAL: usize = 8;
 
@@ -48,6 +41,7 @@ pub struct Clip {
     /// Special lines touched.
     pub special_lines: Vec<LineRef>,
 }
+
 impl Clip {
     /// The box of `thing` moved to `(x, y)`, with the heights of the sector there.
     fn new(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> Clip {
@@ -100,6 +94,7 @@ fn stomp_thing(g: &mut Sim, clip: &Clip, other: MobjRef) -> bool {
     damage_mobj(g, other, Some(clip.thing), Some(clip.thing), 10000);
     true
 }
+
 /// Puts `mo` at `(x, y)`, and kills what is there. False if that is not possible.
 pub fn teleport_move(g: &mut Sim, mo: MobjRef, x: Fixed, y: Fixed) -> bool {
     let clip = Clip::new(g, mo, x, y);
@@ -115,6 +110,7 @@ pub fn teleport_move(g: &mut Sim, mo: MobjRef, x: Fixed, y: Fixed) -> bool {
     place(g.world, mo, &clip);
     true
 }
+
 /// Moves `mo` to the position that was checked.
 fn place(world: &mut World, mo: MobjRef, clip: &Clip) {
     world.unlink_mobj(mo);
@@ -170,10 +166,12 @@ fn is_same_species(a: MobjKind, b: MobjKind) -> bool {
             (MobjKind::Knight, MobjKind::Bruiser) | (MobjKind::Bruiser, MobjKind::Knight)
         )
 }
+
 /// The damage of a missile or a flying skull.
 fn impact_damage(g: &mut Sim, mo: MobjRef) -> i32 {
     (play_random(g) % 8 + 1) * g.world[mo].info().damage
 }
+
 /// Whether the other thing lets this one through; hits it or picks it up.
 fn check_thing(g: &mut Sim, clip: &Clip, other: MobjRef) -> bool {
     let mo = clip.thing;
@@ -250,6 +248,7 @@ pub fn check_position(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> (bool,
     }
     (true, clip)
 }
+
 /// Moves `mo` to `(x, y)` if it can get there, crossing any special lines on the way.
 pub fn try_move(g: &mut Sim, mo: MobjRef, x: Fixed, y: Fixed) -> Move {
     let (fits, clip) = check_position(g, mo, x, y);
@@ -298,6 +297,7 @@ pub fn try_move(g: &mut Sim, mo: MobjRef, x: Fixed, y: Fixed) -> Move {
     }
     attempt
 }
+
 /// Fits a thing between floor and ceiling after one of them has moved; false if there is no room.
 fn thing_height_clip(g: &mut Sim, mo: MobjRef) -> bool {
     let Mobj {
@@ -322,6 +322,7 @@ struct SlideMove {
     /// The closest line that blocks the move, and the fraction of the move before it.
     wall: Option<(Fixed, LineRef)>,
 }
+
 impl SlideMove {
     /// Records the first line that blocks the move, if it is the closest so far.
     fn traverse(&mut self, g: &mut Sim, hit: Intercept) -> bool {
@@ -342,6 +343,7 @@ impl SlideMove {
         is_open
     }
 }
+
 /// The part of a move that goes along `line`.
 fn along_wall(g: &Sim, mo: MobjRef, line: LineRef, dx: Fixed, dy: Fixed) -> (Fixed, Fixed) {
     let level = &g.world.level;
@@ -364,6 +366,7 @@ fn along_wall(g: &Sim, mo: MobjRef, line: LineRef, dx: Fixed, dy: Fixed) -> (Fix
     let length = aprox_distance(dx, dy) * delta.cos();
     (length * wall_angle.cos(), length * wall_angle.sin())
 }
+
 /// Moves a player whose way is blocked along the wall.
 pub fn slide_move(g: &mut Sim, mo: MobjRef) {
     /// How far a thing stays away from the wall, as a fraction of the move.
@@ -423,291 +426,6 @@ pub fn slide_move(g: &mut Sim, mo: MobjRef) {
     }
 }
 
-/// What an autoaim found: the thing and the slope to it (0 if nothing is in reach).
-#[derive(Copy, Clone)]
-pub struct AimTarget {
-    pub target: Option<MobjRef>,
-    pub slope: Fixed,
-}
-
-/// The heights at which a two-sided line stops shots, where its floors or its ceilings differ.
-struct Edges {
-    bottom: Option<Fixed>,
-    top: Option<Fixed>,
-}
-impl Edges {
-    fn new(world: &World, line: LineRef, open: LineOpening) -> Self {
-        let line = &world[line];
-        let sectors = line
-            .back_sector
-            .map(|back| (&world[line.front_sector], &world[back]));
-        let floors_differ =
-            sectors.is_none_or(|(front, back)| front.floor_height != back.floor_height);
-        let ceilings_differ =
-            sectors.is_none_or(|(front, back)| front.ceiling_height != back.ceiling_height);
-        Self {
-            bottom: floors_differ.then_some(open.bottom),
-            top: ceilings_differ.then_some(open.top),
-        }
-    }
-}
-
-/// An autoaim in progress.
-struct Aim {
-    shooter: MobjRef,
-    /// Height the shot leaves from.
-    z: Fixed,
-    range: Fixed,
-    /// Highest and lowest slope still open.
-    top_slope: Fixed,
-    bottom_slope: Fixed,
-    found: AimTarget,
-}
-impl Aim {
-    /// Narrows the slopes at each line; false stops at a wall or the first thing in them.
-    fn traverse(&mut self, g: &mut Sim, hit: Intercept) -> bool {
-        let distance = self.range * hit.frac;
-        let mo = match hit.target {
-            InterceptTarget::Thing(mo) => mo,
-            InterceptTarget::Line(line) => {
-                if !g.world[line].flags.intersects(LineFlags::TWOSIDED) {
-                    return false;
-                }
-                let open = g.world.line_opening(line);
-                if open.bottom >= open.top {
-                    return false;
-                }
-                let edges = Edges::new(g.world, line, open);
-                if let Some(bottom) = edges.bottom {
-                    self.bottom_slope = self.bottom_slope.max((bottom - self.z) / distance);
-                }
-                if let Some(top) = edges.top {
-                    self.top_slope = self.top_slope.min((top - self.z) / distance);
-                }
-                return self.top_slope > self.bottom_slope;
-            }
-        };
-        let thing = &g.world[mo];
-        if mo == self.shooter || !thing.has(MobjFlags::SHOOTABLE) {
-            return true;
-        }
-        let top = (thing.z + thing.height - self.z) / distance;
-        let bottom = (thing.z - self.z) / distance;
-        if top < self.bottom_slope || bottom > self.top_slope {
-            return true;
-        }
-        self.found = AimTarget {
-            target: Some(mo),
-            slope: (top.min(self.top_slope) + bottom.max(self.bottom_slope)) / 2,
-        };
-        false
-    }
-}
-
-/// A hitscan attack in progress.
-struct Shot {
-    shooter: MobjRef,
-    /// Height the shot leaves from.
-    z: Fixed,
-    range: Fixed,
-    slope: Fixed,
-    damage: i32,
-}
-impl Shot {
-    /// The point on the shot's path that is `back` units before `frac` of its range.
-    fn point_before(&self, g: &Sim, frac: Fixed, back: i32) -> (Fixed, Fixed, Fixed) {
-        let frac = frac - Fixed::from_int(back) / self.range;
-        let trace = g.world.traversal.trace;
-        (
-            trace.x + trace.dx * frac,
-            trace.y + trace.dy * frac,
-            self.z + self.slope * (frac * self.range),
-        )
-    }
-
-    /// Whether the shot hits the edge of a two-sided line, `frac` along it.
-    fn blocked_by(&self, g: &mut Sim, line: LineRef, frac: Fixed) -> bool {
-        let open = g.world.line_opening(line);
-        let distance = self.range * frac;
-        let slope_to = |z: Fixed| (z - self.z) / distance;
-        let edges = Edges::new(g.world, line, open);
-        edges.bottom.is_some_and(|z| slope_to(z) > self.slope)
-            || edges.top.is_some_and(|z| slope_to(z) < self.slope)
-    }
-
-    /// False once the shot has hit a wall or a thing.
-    fn traverse(&self, g: &mut Sim, hit: Intercept) -> bool {
-        match hit.target {
-            InterceptTarget::Line(line) => self.passes_line(g, line, hit.frac),
-            InterceptTarget::Thing(mo) => self.passes_thing(g, mo, hit.frac),
-        }
-    }
-    fn passes_line(&self, g: &mut Sim, line: LineRef, frac: Fixed) -> bool {
-        if g.world[line].special != LineSpecial::NONE {
-            shoot_special_line(g, self.shooter, line);
-        }
-        if g.world[line].flags.intersects(LineFlags::TWOSIDED) && !self.blocked_by(g, line, frac) {
-            return true;
-        }
-        let (x, y, z) = self.point_before(g, frac, 4);
-        let line = &g.world[line];
-        let front = &g.world[line.front_sector];
-        let is_sky = |sector: &Sector| sector.ceiling_flat == g.assets.sky_flat;
-        let hits_sky = is_sky(front)
-            && (z > front.ceiling_height
-                || line.back_sector.is_some_and(|back| is_sky(&g.world[back])));
-        if !hits_sky {
-            spawn_puff(g, x, y, z);
-        }
-        false
-    }
-    fn passes_thing(&self, g: &mut Sim, mo: MobjRef, frac: Fixed) -> bool {
-        let thing = &g.world[mo];
-        if mo == self.shooter || !thing.has(MobjFlags::SHOOTABLE) {
-            return true;
-        }
-        let distance = self.range * frac;
-        if (thing.z + thing.height - self.z) / distance < self.slope
-            || (thing.z - self.z) / distance > self.slope
-        {
-            return true;
-        }
-        let bleeds = !thing.has(MobjFlags::NOBLOOD);
-        let (x, y, z) = self.point_before(g, frac, 10);
-        if bleeds {
-            spawn_blood(g, x, y, z, self.damage);
-        } else {
-            spawn_puff(g, x, y, z);
-        }
-        if self.damage != 0 {
-            damage_mobj(g, mo, Some(self.shooter), Some(self.shooter), self.damage);
-        }
-        false
-    }
-}
-
-/// Follows a path from the middle of `mo` in direction `angle`.
-fn traverse_ahead(
-    g: &mut Sim,
-    mo: MobjRef,
-    angle: Angle,
-    range: Fixed,
-    targets: PathTargets,
-    func: impl FnMut(&mut Sim, Intercept) -> bool,
-) {
-    let Mobj { x, y, .. } = g.world[mo];
-    let units = range >> FRACBITS;
-    let to = (x + units * angle.cos(), y + units * angle.sin());
-    path_traverse(g, (x, y), to, targets, func);
-}
-/// The height that attacks of this thing leave from.
-fn attack_height(thing: &Mobj) -> Fixed {
-    thing.z + thing.height.sar(1) + Fixed::from_int(8)
-}
-/// Finds what an attack from `shooter` in direction `angle` would autoaim at.
-#[allow(deprecated)]
-pub fn aim_line_attack(g: &mut Sim, shooter: MobjRef, angle: Angle, range: Fixed) -> AimTarget {
-    // the top and the bottom of the screen
-    const VIEW_SLOPE: Fixed = Fixed(100 * FRACUNIT.0 / 160);
-    let mut aim = Aim {
-        shooter,
-        z: attack_height(&g.world[shooter]),
-        range,
-        top_slope: VIEW_SLOPE,
-        bottom_slope: -VIEW_SLOPE,
-        found: AimTarget {
-            target: None,
-            slope: Fixed(0),
-        },
-    };
-    g.world.movement.attack_range = range;
-    let targets = PathTargets::LinesAndThings;
-    traverse_ahead(g, shooter, angle, range, targets, |g, hit| {
-        aim.traverse(g, hit)
-    });
-    aim.found
-}
-/// Fires a hitscan attack from `shooter`; does `damage` to the first thing hit.
-#[allow(deprecated)]
-pub fn line_attack(
-    g: &mut Sim,
-    shooter: MobjRef,
-    angle: Angle,
-    range: Fixed,
-    slope: Fixed,
-    damage: i32,
-) {
-    let shot = Shot {
-        shooter,
-        z: attack_height(&g.world[shooter]),
-        range,
-        slope,
-        damage,
-    };
-    g.world.movement.attack_range = range;
-    let targets = PathTargets::LinesAndThings;
-    traverse_ahead(g, shooter, angle, range, targets, |g, hit| {
-        shot.traverse(g, hit)
-    });
-}
-
-/// Uses the first special line in front of the player, if nothing is in between.
-pub fn use_lines(g: &mut Sim, player: PlayerRef) {
-    let user = g.world[player].mobj();
-    let angle = g.world[user].angle;
-    traverse_ahead(g, user, angle, USERANGE, PathTargets::Lines, |g, hit| {
-        let line = hit.line();
-        if g.world[line].special != LineSpecial::NONE {
-            let Mobj { x, y, .. } = g.world[user];
-            let is_behind = g.world.level.is_behind_line(x, y, line);
-            use_special_line(g, user, line, is_behind);
-            return false;
-        }
-        let is_open = g.world.line_opening(line).range > Fixed(0);
-        if !is_open {
-            start_sound(g, SoundOrigin::Mobj(user), Sfx::Noway);
-        }
-        is_open
-    });
-}
-
-/// Damages `mo` if the explosion at `spot` reaches it.
-fn radius_attack_thing(
-    g: &mut Sim,
-    mo: MobjRef,
-    spot: MobjRef,
-    source: Option<MobjRef>,
-    damage: i32,
-) {
-    let (thing, center) = (&g.world[mo], &g.world[spot]);
-    if !thing.has(MobjFlags::SHOOTABLE) || matches!(thing.kind, MobjKind::Cyborg | MobjKind::Spider)
-    {
-        return;
-    }
-    let dx = (thing.x - center.x).wrapping_abs();
-    let dy = (thing.y - center.y).wrapping_abs();
-    let distance = ((dx.max(dy) - thing.radius) >> FRACBITS).max(0);
-    if distance < damage && check_sight(g, mo, spot) {
-        damage_mobj(g, mo, Some(spot), source, damage - distance);
-    }
-}
-/// An explosion at `spot`, which does less damage farther away. `source` is to blame.
-pub fn radius_attack(g: &mut Sim, spot: MobjRef, source: Option<MobjRef>, damage: i32) {
-    // vanilla bug, kept: no margin for large things whose middle is in the next block
-    let range = Fixed::from_int(damage);
-    let Mobj { x, y, .. } = g.world[spot];
-    let level = &g.world.level;
-    let columns = level.block_column(x - range)..=level.block_column(x + range);
-    for row in level.block_row(y - range)..=level.block_row(y + range) {
-        for column in columns.clone() {
-            block_things_iterator(g, column, row, |g, mo| {
-                radius_attack_thing(g, mo, spot, source, damage);
-                true
-            });
-        }
-    }
-}
-
 /// Fits a thing into a sector that has moved: crushes it if there is no room.
 fn change_thing(g: &mut Sim, mo: MobjRef) {
     if thing_height_clip(g, mo) {
@@ -742,6 +460,7 @@ fn change_thing(g: &mut Sim, mo: MobjRef) {
         blood.mom_y = mom_y;
     }
 }
+
 /// Fits the things in and around a sector into its new height, and hurts them if `crunch` is set.
 /// Returns whether something does not fit.
 pub fn change_sector(g: &mut Sim, sector: SectorRef, crunch: bool) -> bool {
@@ -791,6 +510,7 @@ pub struct Movement {
     crushes: bool,
     nofit: bool,
 }
+
 impl Movement {
     #[allow(deprecated)]
     pub const fn new() -> Self {

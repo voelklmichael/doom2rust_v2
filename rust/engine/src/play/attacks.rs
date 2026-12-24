@@ -1,15 +1,15 @@
 //! The attacks of monsters (C: p_enemy.c).
 use crate::game::random::{play_random, random_difference};
 use crate::play::blockmap::{aprox_distance, block_things_iterator};
-use crate::play::interaction::damage_mobj;
-use crate::play::mobj::{set_mobj_state, spawn_missile, spawn_mobj, spawn_puff, subst_null_mobj};
+use crate::play::damage::damage_mobj;
+use crate::play::missiles::{spawn_missile, subst_null_mobj};
+use crate::play::mobj::set_mobj_state;
 use crate::play::monsters::{chase, face, face_target, fall, is_in_melee_range};
-use crate::play::movement::MISSILERANGE;
-use crate::play::movement::{
-    MAXRADIUS, aim_line_attack, check_position, line_attack, radius_attack, try_move,
-};
+use crate::play::movement::{MAXRADIUS, check_position, try_move};
+use crate::play::shooting::{MISSILERANGE, aim_line_attack, line_attack, radius_attack};
 use crate::play::sight::check_sight;
 use crate::play::sim::Sim;
+use crate::play::spawning::{spawn_mobj, spawn_puff};
 use crate::prelude::*;
 use crate::render::view::point_to_angle2;
 use crate::sound::channels::mobj_sound;
