@@ -19,6 +19,10 @@ impl Fixed {
     pub const fn from_int(n: i32) -> Fixed {
         Fixed(n << FRACBITS)
     }
+    /// A coordinate or height as the map stores it, in whole units.
+    pub const fn from_map(n: i16) -> Fixed {
+        Fixed((n as i32) << FRACBITS)
+    }
     /// Integer part (rounded towards minus infinity).
     pub const fn to_int(self) -> i32 {
         self.0 >> FRACBITS

@@ -262,9 +262,7 @@ pub fn init_textures(g: &mut GameState) {
             j <<= 1;
         }
         g.assets.texturewidthmask.push(j - 1);
-        g.assets
-            .textureheight
-            .push(Fixed((height as i32) << FRACBITS));
+        g.assets.textureheight.push(Fixed::from_map(height));
         textures.push(Texture {
             name,
             width,
@@ -310,15 +308,9 @@ pub fn init_sprite_lumps(g: &mut GameState) {
         }
         let lump = (g.assets.firstspritelump + i) as usize;
         let d = &g.w_wad.lumps[lump].data;
-        g.assets
-            .spritewidth
-            .push(Fixed((rd_i16(d, 0) as i32) << FRACBITS));
-        g.assets
-            .spriteoffset
-            .push(Fixed((rd_i16(d, 4) as i32) << FRACBITS));
-        g.assets
-            .spritetopoffset
-            .push(Fixed((rd_i16(d, 6) as i32) << FRACBITS));
+        g.assets.spritewidth.push(Fixed::from_map(rd_i16(d, 0)));
+        g.assets.spriteoffset.push(Fixed::from_map(rd_i16(d, 4)));
+        g.assets.spritetopoffset.push(Fixed::from_map(rd_i16(d, 6)));
     }
 }
 
