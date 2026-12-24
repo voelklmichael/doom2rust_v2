@@ -103,6 +103,7 @@ def search(o, secs, rnd):
     return best
 its = [l.split() for l in open(out + '.ev') if S < int(l.split()[0]) < X]; near = lambda i: next((int(w[0]) for w in its if w[1] == 'pos' and abs(int(w[2]) - P[i][2]) < 200 and abs(int(w[3]) - P[i][3]) < 200 and int(w[0]) >= first.get(i, (0,))[0] - 120), 10 ** 9)
 old = sorted(st, key=near); c0 = cost(old); c, o = min(search(old, float(opt.get('SECS', 20)) / 2, random.Random(k)) for k in range(2))
+if opt.get('ORDER') == 'run': c, o = c0, old[:]        # the order of the run itself: only the fights and what is picked up on the way change
 for i in sorted(set(mons) - set(o), key=lambda i: min(dd(j, i) for j in o)):      # every other monster right after the stop it stands next to, but not before what opens the way to it
     k0 = max([o.index(need[i])] if need.get(i) in o else [-1]); k = min(range(max(k0, 0), len(o)), key=lambda k: dd(o[k], i) + dd(i, o[k + 1] if k + 1 < len(o) else exi if exi is not None else o[k]) + (10 ** 6 if k + 1 < len(o) and (o[k], o[k + 1]) in glue else 0)); o.insert(k + 1, i)
 for i in sorted(hidden, key=lambda i: first[i][0]):       # not reachable by walking alone: next to the closest stop, after what the run needed for it
