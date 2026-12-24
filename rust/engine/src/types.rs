@@ -655,7 +655,6 @@ pub const KEY_F12: u8 = 0x80 + 0x58;
 pub const KEY_RSHIFT: u8 = 0x80 + 0x36;
 pub const KEY_RCTRL: u8 = 0x80 + 0x1d;
 pub const KEY_RALT: u8 = 0x80 + 0x38;
-pub const FF_FRAMEMASK: i32 = 0x7fff_i32;
 pub const MF_TRANSSHIFT: i32 = 26;
 pub const ANG45: Angle = Angle(0x20000000);
 pub const BOXRIGHT: usize = 3;
