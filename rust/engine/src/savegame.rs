@@ -10,7 +10,6 @@ use crate::error::DoomError;
 use crate::game::GameState;
 use crate::p_ceilng::add_active_ceiling;
 use crate::p_mobj::remove_mobj;
-use crate::p_plats::add_active_plat;
 use crate::p_tick::{
     Sched, Thinker, add_special, add_thinker, init_thinkers, new_mobj, set_stasis,
 };
@@ -319,7 +318,7 @@ fn restore_specials(g: &mut Sim, specials: Vec<SavedSpecial>) {
                 let handle = add_special::<Plat>(g);
                 *g.world.thinkers.plat_mut(handle) = plat;
                 g.world.level[plat.sector].specialdata = Some(handle);
-                add_active_plat(&mut g.world.plats, handle);
+                g.world.plats.add(handle);
             }
             SavedSpecial::LightFlash(flash) => {
                 let handle = add_special::<LightFlash>(g);

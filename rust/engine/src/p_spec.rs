@@ -103,6 +103,32 @@ pub fn find_highest_ceiling_surrounding(level: &Level, sec: SectorRef) -> Fixed 
         .map(|other| other.ceilingheight)
         .fold(Fixed(0), Fixed::max)
 }
+/// The sectors with one tag, in order. It does not borrow the level, so that specials can be
+/// added on the way.
+pub struct TaggedSectors {
+    tag: i32,
+    /// Where the search goes on.
+    start: usize,
+}
+impl TaggedSectors {
+    pub const fn new(tag: i32) -> Self {
+        Self { tag, start: 0 }
+    }
+    pub fn next(&mut self, level: &Level) -> Option<SectorRef> {
+        let found = (self.start..level.numsectors).find(|&i| level.sectors[i].tag == self.tag)?;
+        self.start = found + 1;
+        Some(SectorRef(found))
+    }
+    /// The next one that has no special running.
+    pub fn next_idle(&mut self, level: &Level) -> Option<SectorRef> {
+        while let Some(sector) = self.next(level) {
+            if level[sector].specialdata.is_none() {
+                return Some(sector);
+            }
+        }
+        None
+    }
+}
 /// The first sector after `after` with the tag of `line`.
 pub fn find_sector_from_line_tag(
     g: &mut Sim,
@@ -225,7 +251,7 @@ fn cross_once(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing
             ev_do_plat(g, line, PlatAction::PerpetualRaise, 0);
         }
         LineSpecial::W1_PLAT_STOP => {
-            ev_stop_plat(g, line);
+            ev_stop_plat(g, g.world.level[line].tag);
         }
         LineSpecial::W1_FLOOR_RAISE_CRUSH => {
             ev_do_floor(g, line, FloorKind::RaiseFloorCrush);
@@ -331,7 +357,7 @@ fn cross_repeatable(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32,
             ev_do_plat(g, line, PlatAction::DownWaitUpStay, 0);
         }
         LineSpecial::WR_PLAT_STOP => {
-            ev_stop_plat(g, line);
+            ev_stop_plat(g, g.world.level[line].tag);
         }
         LineSpecial::WR_DOOR_NORMAL => {
             ev_do_door(g, line, DoorKind::Normal);
