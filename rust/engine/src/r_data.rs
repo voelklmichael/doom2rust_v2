@@ -7,6 +7,9 @@ use crate::sprites::{Spritedef, Spriteframe, load_sprites};
 use crate::types::*;
 use crate::w_wad::{Lump, Wad, name_key, name8};
 
+/// The bits of a frame without the "full brightness" one.
+const FF_FRAMEMASK: i32 = 0x7fff;
+
 /// Little-endian reads from a lump; bytes past the end read as 0 (vanilla read past the lump).
 fn rd_u8(b: &[u8], at: usize) -> u8 {
     b.get(at).copied().unwrap_or(0)
