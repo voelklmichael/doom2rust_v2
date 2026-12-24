@@ -574,7 +574,7 @@ pub fn g_ticker(g: &mut GameState) {
                     if g.g_game.paused {
                         pause_sound(&mut g.s_sound, &mut *g.host);
                     } else {
-                        resume_sound(g);
+                        resume_sound(&mut g.sim());
                     }
                 }
                 2 => {
@@ -612,7 +612,7 @@ pub fn g_ticker(g: &mut GameState) {
             f_ticker(&mut g.overlay());
         }
         GameStateKind::Demoscreen => {
-            page_ticker(g);
+            page_ticker(&mut g.sim());
         }
         _ => {}
     };
@@ -1013,7 +1013,7 @@ pub fn init_new(g: &mut GameState, mut skill: Skill, mut episode: usize, mut map
     let skytexturename: &str;
     if g.g_game.paused {
         g.g_game.paused = false;
-        resume_sound(g);
+        resume_sound(&mut g.sim());
     }
     if skill > Skill::Nightmare {
         skill = Skill::Nightmare;

@@ -64,7 +64,7 @@ fn give_arsenal(player: &mut Player, armorpoints: i32, armortype: i32) {
     player.ammo = player.maxammo;
 }
 
-fn change_music_cheat(g: &mut GameState) {
+fn change_music_cheat(g: &mut Overlay) {
     let mut buf: [u8; 3] = [0; 3];
     let musnum: usize;
     g.world.roster.players[g.ui.status_bar.plyr].message = Some("Music Change");
@@ -142,7 +142,7 @@ fn cheat_codes(g: &mut GameState, typed: u8) {
         player.cards.fill(true);
         player.message = Some("Very Happy Ammo Added");
     } else if g.ui.status_bar.cheat_mus.check(typed) {
-        change_music_cheat(g);
+        change_music_cheat(&mut g.overlay());
     } else if doom && g.ui.status_bar.cheat_noclip.check(typed)
         || !doom && g.ui.status_bar.cheat_commercial_noclip.check(typed)
     {

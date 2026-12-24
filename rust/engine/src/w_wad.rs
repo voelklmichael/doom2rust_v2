@@ -1,4 +1,5 @@
 //! WAD file directory and lump access (C: w_wad.c).
+use crate::sim::AsSim;
 use crate::d_iwad::suggest_game_name;
 use crate::d_mode::game_mission_string;
 use crate::game::GameState;
@@ -20,7 +21,7 @@ pub fn w_add_file(g: &mut GameState, filename: &str, file: &[u8]) {
         && filename.as_bytes()[filename.len() - 3..].eq_ignore_ascii_case(b"wad"))
     {
         let mut name = [0_u8; 8];
-        extract_file_base(g, filename, &mut name);
+        extract_file_base(&mut g.sim(), filename, &mut name);
         infos.push((name, 0, file.len() as i32));
     } else {
         // A short file reads as zeroes in the C code (uninitialised header); report it as a bad id.

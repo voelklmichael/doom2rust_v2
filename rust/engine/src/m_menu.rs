@@ -1,4 +1,5 @@
 //! Main menu, load/save menus, options and message dialogs (C: m_menu.c).
+use crate::overlay::Overlay;
 use crate::d_main::start_title;
 use crate::g_game::{defered_init_new, g_load_game, g_save_game, g_screen_shot};
 use crate::i_system::{i_error, i_quit};
@@ -406,7 +407,7 @@ fn save_def() -> Menu {
         last_on: 0,
     }
 }
-pub fn read_save_strings(g: &mut GameState) {
+pub fn read_save_strings(g: &mut Overlay) {
     for i in 0_usize..LOAD_END {
         let name = save_game_file(g.sim().d_main, i);
         let data = g.host.read_file(&name);
@@ -464,7 +465,7 @@ pub fn m_load_game(g: &mut GameState, _choice: usize) {
         return;
     }
     setup_next_menu(&mut g.ui.menu, MENU_LOAD);
-    read_save_strings(g);
+    read_save_strings(&mut g.overlay());
 }
 pub fn draw_save(g: &mut GameState) {
     let i: i32;
@@ -530,7 +531,7 @@ pub fn m_save_game(g: &mut GameState, _choice: usize) {
         return;
     }
     setup_next_menu(&mut g.ui.menu, MENU_SAVE);
-    read_save_strings(g);
+    read_save_strings(&mut g.overlay());
 }
 pub fn quick_save_response(g: &mut GameState, key: u8) {
     if key == crate::m_controls::KEY_MENU_CONFIRM {
@@ -550,7 +551,7 @@ pub fn quick_save(g: &mut GameState) {
     }
     let QuickSlot::Slot(slot) = g.ui.menu.quick_save_slot else {
         start_control_panel(&mut g.ui.menu);
-        read_save_strings(g);
+        read_save_strings(&mut g.overlay());
         setup_next_menu(&mut g.ui.menu, MENU_SAVE);
         g.ui.menu.quick_save_slot = QuickSlot::Picking;
         return;
@@ -572,7 +573,7 @@ pub fn quick_load_response(g: &mut GameState, key: u8) {
         start_sound_no_origin(g, SFX_SWTCHX);
     }
 }
-pub fn quick_load(g: &mut GameState) {
+pub fn quick_load(g: &mut Overlay) {
     if g.rules.netgame {
         start_message(
             &mut g.ui.menu,
@@ -813,7 +814,7 @@ pub fn end_game_response(g: &mut GameState, key: u8) {
     }
     g.ui.menu.menus[g.ui.menu.current_menu].last_on = g.ui.menu.item_on;
     clear_menus(&mut g.ui.menu);
-    start_title(g);
+    start_title(&mut g.sim());
 }
 pub fn end_game(g: &mut GameState, _choice: usize) {
     if !g.g_game.usergame {
@@ -1215,7 +1216,7 @@ fn shortcut_key(g: &mut GameState, key: u8) -> bool {
         }
         KEY_MENU_QLOAD => {
             start_sound_no_origin(g, SFX_SWTCHN);
-            quick_load(g);
+            quick_load(&mut g.overlay());
             true
         }
         KEY_MENU_QUIT => {
@@ -1243,7 +1244,7 @@ fn shortcut_key(g: &mut GameState, key: u8) -> bool {
 }
 
 /// Moves to the next or previous item of the open menu, skipping spacers.
-fn move_cursor(g: &mut GameState, down: bool) {
+fn move_cursor(g: &mut Overlay, down: bool) {
     loop {
         let count = g.ui.menu.menus[g.ui.menu.current_menu].numitems;
         let step = if down { 1 } else { count - 1 };
@@ -1286,8 +1287,8 @@ fn select_item(g: &mut GameState) {
 /// A key pressed while a menu is open.
 fn navigate_menu(g: &mut GameState, key: u8, ch: u8) -> bool {
     match key {
-        KEY_MENU_DOWN => move_cursor(g, true),
-        KEY_MENU_UP => move_cursor(g, false),
+        KEY_MENU_DOWN => move_cursor(&mut g.overlay(), true),
+        KEY_MENU_UP => move_cursor(&mut g.overlay(), false),
         KEY_MENU_LEFT => move_slider(g, 0),
         KEY_MENU_RIGHT => move_slider(g, 1),
         KEY_MENU_FORWARD => select_item(g),
@@ -1305,14 +1306,14 @@ fn navigate_menu(g: &mut GameState, key: u8, ch: u8) -> bool {
                 start_sound_no_origin(g, SFX_SWTCHN);
             }
         }
-        _ if ch != 0 || is_null_key(key) => return jump_to_hotkey(g, ch),
+        _ if ch != 0 || is_null_key(key) => return jump_to_hotkey(&mut g.overlay(), ch),
         _ => return false,
     }
     true
 }
 
 /// Moves to the next item after the current one whose letter is `ch`, wrapping around.
-fn jump_to_hotkey(g: &mut GameState, ch: u8) -> bool {
+fn jump_to_hotkey(g: &mut Overlay, ch: u8) -> bool {
     let menu = &g.ui.menu.menus[g.ui.menu.current_menu];
     let on = g.ui.menu.item_on;
     let found = (on + 1..menu.numitems)

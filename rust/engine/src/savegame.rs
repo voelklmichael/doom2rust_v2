@@ -134,7 +134,7 @@ pub fn write(g: &mut GameState, description: &str) -> Vec<u8> {
         playeringame: g.world.roster.playeringame,
         leveltime: g.world.thinkers.leveltime,
     };
-    let body = snapshot(g);
+    let body = snapshot(&mut g.sim());
     let data = postcard::to_allocvec(&header).and_then(|mut data| {
         data.extend(postcard::to_allocvec(&body)?);
         Ok(data)
@@ -142,7 +142,7 @@ pub fn write(g: &mut GameState, description: &str) -> Vec<u8> {
     data.unwrap_or_else(|e| i_error(g, &::alloc::format!("Failed to encode savegame: {e}")))
 }
 
-fn snapshot(g: &GameState) -> SaveBody {
+fn snapshot(g: &Sim) -> SaveBody {
     let level = &g.world.level;
     let roster = &g.world.roster;
     let sectors = level.sectors[..level.numsectors]
@@ -224,8 +224,8 @@ pub fn restore(g: &mut GameState, save: SaveBody) {
         i_error(g, "Bad savegame: it was made on a different map");
     }
     restore_players(&mut g.world.roster, save.players);
-    restore_level(g, save.sectors, save.lines);
-    restore_mobjs(g, save.mobjs);
+    restore_level(&mut g.sim(), save.sectors, save.lines);
+    restore_mobjs(&mut g.sim(), save.mobjs);
     restore_specials(&mut g.sim(), save.specials);
 }
 
@@ -238,7 +238,7 @@ fn restore_players(roster: &mut crate::roster::RosterState, players: [Option<Pla
     }
 }
 
-fn restore_level(g: &mut GameState, sectors: Vec<SavedSector>, lines: Vec<SavedLine>) {
+fn restore_level(g: &mut Sim, sectors: Vec<SavedSector>, lines: Vec<SavedLine>) {
     let level = &mut g.world.level;
     for (sector, saved) in level.sectors.iter_mut().zip(sectors) {
         sector.floorheight = Fixed::from_map(saved.floor);
@@ -269,7 +269,7 @@ fn restore_level(g: &mut GameState, sectors: Vec<SavedSector>, lines: Vec<SavedL
     }
 }
 
-fn restore_mobjs(g: &mut GameState, mobjs: Vec<Mobj>) {
+fn restore_mobjs(g: &mut Sim, mobjs: Vec<Mobj>) {
     // drop the things the level started with
     for i in 0..g.world.thinkers.thinkers.len() {
         let mobj = g.world.thinkers.thinker_mobj(i);

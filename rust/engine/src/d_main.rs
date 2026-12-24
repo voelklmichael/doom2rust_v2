@@ -1,4 +1,6 @@
 //! Game startup, command line / WAD setup and the main display/loop driver (C: d_main.c).
+use crate::overlay::Overlay;
+use crate::sim::Sim;
 use crate::am_map::am_drawer;
 use crate::d_event::pop_event;
 use crate::d_iwad::identify_iwad_by_name;
@@ -93,7 +95,7 @@ pub fn d_display(g: &mut GameState) {
             f_drawer(g);
         }
         GameStateKind::Demoscreen => {
-            page_drawer(g);
+            page_drawer(&mut g.overlay());
         }
         _ => {}
     }
@@ -206,7 +208,7 @@ pub fn doom_loop(g: &mut GameState) {
     try_run_tics(g);
     set_window_title(&mut *g.host, g.doomstat.gamedescription);
     graphics_check_command_line();
-    init_graphics(g);
+    init_graphics(&mut g.overlay());
     enable_loading_disk();
     restore_buffer(g);
     execute_set_view_size(g);
@@ -216,13 +218,13 @@ pub fn doom_loop(g: &mut GameState) {
     }
     doomgeneric_tick(g);
 }
-pub fn page_ticker(g: &mut GameState) {
+pub fn page_ticker(g: &mut Sim) {
     g.d_main.pagetic -= 1;
     if g.d_main.pagetic < 0 {
         advance_demo(&mut g.d_main);
     }
 }
-pub fn page_drawer(g: &mut GameState) {
+pub fn page_drawer(g: &mut Overlay) {
     v_draw_patch(g, 0, 0, g.w_wad.patch(g.d_main.pagename));
 }
 pub fn advance_demo(d_main: &mut crate::d_main::StartState) {
@@ -297,7 +299,7 @@ pub fn do_advance_demo(g: &mut GameState) {
         g.d_main.pagename = "INTERPIC";
     }
 }
-pub fn start_title(g: &mut GameState) {
+pub fn start_title(g: &mut Sim) {
     g.requests.gameaction = GameAction::Nothing;
     g.d_main.demosequence = -1;
     advance_demo(&mut g.d_main);
@@ -430,7 +432,7 @@ fn init_game_version(
         doomstat.gamemission = GameMission::Doom2;
     }
 }
-pub fn print_game_version(g: &mut GameState) {
+pub fn print_game_version(g: &mut Sim) {
     for (description, _, version) in GAME_VERSIONS.iter().take(9) {
         if *version == g.doomstat.gameversion {
             host_println!(
@@ -541,7 +543,7 @@ fn apply_start_options(g: &mut GameState) {
 /// Boots the game from `g.config`, then runs the first frame.
 pub fn doom_main(g: &mut GameState) {
     at_exit(&mut g.i_system, d_endoom, false);
-    print_banner(g, PACKAGE_STRING);
+    print_banner(&mut g.sim(), PACKAGE_STRING);
     host_println!(g, "Z_Init: Init zone memory allocation daemon. ");
     g.d_main.nomonsters = g.config.nomonsters;
     g.d_main.respawnparm = g.config.respawn;
@@ -576,7 +578,7 @@ pub fn doom_main(g: &mut GameState) {
     if g.w_wad.check_num_for_name("SS_START").is_some()
         || g.w_wad.check_num_for_name("FF_END").is_some()
     {
-        print_divider(g);
+        print_divider(&mut g.sim());
         host_print!(g, " WARNING: The loaded WAD file contains modified sprites or\n floor textures. You may want to use the '-merge' command\n line option instead of '-file'.\n");
     }
     print_startup_banner(g, g.doomstat.gamedescription);
@@ -584,7 +586,7 @@ pub fn doom_main(g: &mut GameState) {
         && g.w_wad.check_num_for_name("FREEDM").is_none()
     {
         host_print!(g, " WARNING: You are playing using one of the Freedoom IWAD\n files, which might not work in this port. See this page\n for more information on how to play using Freedoom:\n http://www.chocolate-doom.org/wiki/index.php/Freedoom\n");
-        print_divider(g);
+        print_divider(&mut g.sim());
     }
     host_println!(g, "I_Init: Setting up machine state.");
     check_is_screensaver();
@@ -603,7 +605,7 @@ pub fn doom_main(g: &mut GameState) {
     s_init(g, g.s_sound.sfx_volume * 8, g.s_sound.music_volume * 8);
     host_println!(g, "D_CheckNetGame: Checking network game status.");
     check_net_game(g);
-    print_game_version(g);
+    print_game_version(&mut g.sim());
     host_println!(g, "HU_Init: Setting up heads up display.");
     hu_init(&mut g.overlay());
     host_println!(g, "ST_Init: Init status bar.");
@@ -639,7 +641,7 @@ pub fn doom_main(g: &mut GameState) {
                 g.d_main.startmap,
             );
         } else {
-            start_title(g);
+            start_title(&mut g.sim());
         }
     }
     doom_loop(g);
