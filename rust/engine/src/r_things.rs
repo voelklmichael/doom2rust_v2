@@ -23,7 +23,7 @@ pub fn new_vis_sprite(s: &mut Scene) -> usize {
 ///
 /// A post is: the row it starts at, its length, a padding byte, the pixels, a padding byte.
 pub fn draw_masked_column(s: &mut Scene, column: Column, scale: Fixed) {
-    let screen_top = s.view.main.centeryfrac - column.texture_mid * scale;
+    let screen_top = s.view.window.center_y - column.texture_mid * scale;
     let mut at = column.start;
     loop {
         let posts = column.source.pixels(s.lumps, &s.assets.textures);
@@ -65,7 +65,7 @@ pub fn draw_vis_sprite(s: &mut Scene, vis: Vissprite) {
             source: Src::Lump(lump),
             start: rd_i32(patch, 8 + 4 * texturecolumn as usize) as usize,
             texture_mid: vis.texturemid,
-            step: vis.xiscale.wrapping_abs().sar(s.view.main.detailshift),
+            step: vis.xiscale.wrapping_abs().sar(s.view.window.detail_shift),
             style: vis.style,
         };
         draw_masked_column(s, column, vis.scale);
@@ -78,24 +78,24 @@ pub fn project_sprite(s: &mut Scene, thing_ref: MobjRef) {
     let lump: usize;
     let flip: bool;
 
-    let tr_x: Fixed = thing.x - s.view.main.viewx;
-    let tr_y: Fixed = thing.y - s.view.main.viewy;
-    let mut gxt: Fixed = tr_x * s.view.main.viewcos;
-    let mut gyt: Fixed = -(tr_y * s.view.main.viewsin);
+    let tr_x: Fixed = thing.x - s.view.pov.x;
+    let tr_y: Fixed = thing.y - s.view.pov.y;
+    let mut gxt: Fixed = tr_x * s.view.pov.angle.cos();
+    let mut gyt: Fixed = -(tr_y * s.view.pov.angle.sin());
     let tz: Fixed = gxt - gyt;
     if tz < MINZ {
         return;
     }
-    let xscale: Fixed = s.view.main.projection / tz;
-    gxt = -(tr_x * s.view.main.viewsin);
-    gyt = tr_y * s.view.main.viewcos;
+    let xscale: Fixed = s.view.window.center_x / tz;
+    gxt = -(tr_x * s.view.pov.angle.sin());
+    gyt = tr_y * s.view.pov.angle.cos();
     let mut tx: Fixed = -(gyt + gxt);
     if tx.0.wrapping_abs() > (tz << 2).0 {
         return;
     }
     let sprframe = s.assets.sprite_frame(thing.sprite, thing.frame);
     if sprframe.rotate {
-        let ang: Angle = s.view.main.point_to_angle(thing.x, thing.y);
+        let ang: Angle = s.view.pov.angle_to(thing.x, thing.y);
         let rot: u32 = ang
             .wrapping_sub(thing.angle)
             .wrapping_add((ANG45 / 2).wrapping_mul(Angle(9)))
@@ -108,26 +108,25 @@ pub fn project_sprite(s: &mut Scene, thing_ref: MobjRef) {
     }
     let picture = s.assets.sprite_lumps[lump];
     tx -= picture.offset;
-    let x1: i32 = (s.view.main.centerxfrac + (tx * xscale)) >> FRACBITS;
-    if x1 > s.view.draw.viewwidth {
+    let x1: i32 = (s.view.window.center_x + (tx * xscale)) >> FRACBITS;
+    if x1 > s.view.window.columns {
         return;
     }
     tx += picture.width;
-    let x2: i32 = ((s.view.main.centerxfrac + (tx * xscale)) >> FRACBITS) - 1;
+    let x2: i32 = ((s.view.window.center_x + (tx * xscale)) >> FRACBITS) - 1;
     if x2 < 0 {
         return;
     }
     let vis: usize = new_vis_sprite(s);
-    s.view.things.vissprites[vis].scale = xscale << s.view.main.detailshift;
+    s.view.things.vissprites[vis].scale = xscale << s.view.window.detail_shift;
     s.view.things.vissprites[vis].gx = thing.x;
     s.view.things.vissprites[vis].gy = thing.y;
     s.view.things.vissprites[vis].gz = thing.z;
     s.view.things.vissprites[vis].gzt = thing.z + picture.top_offset;
-    s.view.things.vissprites[vis].texturemid =
-        s.view.things.vissprites[vis].gzt - s.view.main.viewz;
+    s.view.things.vissprites[vis].texturemid = s.view.things.vissprites[vis].gzt - s.view.pov.z;
     s.view.things.vissprites[vis].x1 = if x1 < 0 { 0 } else { x1 };
-    s.view.things.vissprites[vis].x2 = if x2 >= s.view.draw.viewwidth {
-        s.view.draw.viewwidth - 1
+    s.view.things.vissprites[vis].x2 = if x2 >= s.view.window.columns {
+        s.view.window.columns - 1
     } else {
         x2
     };
@@ -147,13 +146,12 @@ pub fn project_sprite(s: &mut Scene, thing_ref: MobjRef) {
     s.view.things.vissprites[vis].style = if thing.has(MobjFlags::SHADOW) {
         ColumnStyle::Fuzz
     } else {
-        let light = s.view.main.fixed_light.unwrap_or_else(|| {
-            if thing.frame & crate::info::BRIGHT != 0 {
-                return Light::FULL;
-            }
-            let index = xscale >> (LIGHTSCALESHIFT - s.view.main.detailshift);
-            s.view.things.spritelights[index.min(MAXLIGHTSCALE - 1) as usize]
-        });
+        let light = if thing.frame & crate::info::BRIGHT != 0 {
+            s.view.pov.fixed_light.unwrap_or(Light::FULL)
+        } else {
+            let scale = s.view.things.vissprites[vis].scale;
+            s.view.light(s.view.things.light_level, scale)
+        };
         match (thing.flags & MobjFlags::TRANSLATION).bits() >> MF_TRANSSHIFT {
             0 => ColumnStyle::Lit(light),
             player => ColumnStyle::Suit(light, SUIT_COLORS[player as usize - 1]),
@@ -165,9 +163,7 @@ pub fn add_sprites(s: &mut Scene, sec: SectorRef) {
         return;
     }
     s.level[sec].validcount = s.level.validcount;
-    let lightnum: i32 = (s.level[sec].lightlevel >> LIGHTSEGSHIFT) + s.view.main.extralight;
-    s.view.things.spritelights =
-        s.view.main.scalelight[lightnum.clamp(0, LIGHTLEVELS - 1) as usize];
+    s.view.things.light_level = s.view.pov.light_level(s.level[sec].lightlevel, 0);
     let mut next = s.level[sec].thinglist;
     while let Some(thing) = next {
         project_sprite(s, thing);
@@ -195,57 +191,55 @@ pub fn draw_p_sprite(s: &mut Scene, psp: Pspdef, state: &State) {
     let mut tx: Fixed = psp.sx - 160 * FRACUNIT;
     let picture = s.assets.sprite_lumps[lump];
     tx -= picture.offset;
-    let x1: i32 = (s.view.main.centerxfrac + (tx * s.view.things.pspritescale)) >> FRACBITS;
-    if x1 > s.view.draw.viewwidth {
+    let x1: i32 = (s.view.window.center_x + (tx * s.view.window.weapon_scale())) >> FRACBITS;
+    if x1 > s.view.window.columns {
         return;
     }
     tx += picture.width;
-    let x2: i32 = ((s.view.main.centerxfrac + (tx * s.view.things.pspritescale)) >> FRACBITS) - 1;
+    let x2: i32 = ((s.view.window.center_x + (tx * s.view.window.weapon_scale())) >> FRACBITS) - 1;
     if x2 < 0 {
         return;
     }
     vis.texturemid = Fixed(BASEYCENTER << FRACBITS) + FRACUNIT / 2 - (psp.sy - picture.top_offset);
     vis.x1 = if x1 < 0 { 0 } else { x1 };
-    vis.x2 = if x2 >= s.view.draw.viewwidth {
-        s.view.draw.viewwidth - 1
+    vis.x2 = if x2 >= s.view.window.columns {
+        s.view.window.columns - 1
     } else {
         x2
     };
-    vis.scale = s.view.things.pspritescale << s.view.main.detailshift;
+    vis.scale = s.view.window.weapon_scale() << s.view.window.detail_shift;
     if flip {
-        vis.xiscale = -s.view.things.pspriteiscale;
+        vis.xiscale = -s.view.window.weapon_step();
         vis.startfrac = picture.width - Fixed(1);
     } else {
-        vis.xiscale = s.view.things.pspriteiscale;
+        vis.xiscale = s.view.window.weapon_step();
         vis.startfrac = Fixed(0);
     }
     if vis.x1 > x1 {
         vis.startfrac += vis.xiscale * (vis.x1 - x1);
     }
     vis.patch = lump;
-    let player = &s.roster.players[s.view.main.viewplayer];
+    let player = &s.roster.players[s.view.pov.player];
     vis.style = if player.shows_power(PowerType::Invisibility) {
         ColumnStyle::Fuzz
     } else {
-        ColumnStyle::Lit(s.view.main.fixed_light.unwrap_or_else(|| {
-            if state.frame & crate::info::BRIGHT != 0 {
-                return Light::FULL;
-            }
-            s.view.things.spritelights[(MAXLIGHTSCALE - 1) as usize]
-        }))
+        ColumnStyle::Lit(if state.frame & crate::info::BRIGHT != 0 {
+            s.view.pov.fixed_light.unwrap_or(Light::FULL)
+        } else {
+            // as light as something very near
+            s.view.light(s.view.things.light_level, Fixed::MAX)
+        })
     };
     draw_vis_sprite(s, vis);
 }
 pub fn draw_player_sprites(s: &mut Scene) {
-    let mo = s.roster.players[s.view.main.viewplayer].mobj();
+    let mo = s.roster.players[s.view.pov.player].mobj();
     let sub = s.thinkers[mo].subsector;
     let sector = s.level[sub].sector;
-    let lightnum = (s.level[sector].lightlevel >> LIGHTSEGSHIFT) + s.view.main.extralight;
-    s.view.things.spritelights =
-        s.view.main.scalelight[lightnum.clamp(0, LIGHTLEVELS - 1) as usize];
+    s.view.things.light_level = s.view.pov.light_level(s.level[sector].lightlevel, 0);
     s.view.things.mfloorclip = CLIP_SCREENH;
     s.view.things.mceilingclip = CLIP_NEGONE;
-    for psp in s.roster.players[s.view.main.viewplayer].psprites {
+    for psp in s.roster.players[s.view.pov.player].psprites {
         if let Some(state) = psp.state {
             draw_p_sprite(s, psp, state.info());
         }
@@ -297,8 +291,7 @@ pub fn draw_sprite(s: &mut Scene, spri: usize) {
             if scale < spr.scale
                 || lowscale < spr.scale
                     && s.level
-                        .point_on_seg_side(spr.gx, spr.gy, s.view.bsp.drawsegs[dsi].curline)
-                        == 0
+                        .is_in_front_of_seg(spr.gx, spr.gy, s.view.bsp.drawsegs[dsi].curline)
             {
                 if s.view.bsp.drawsegs[dsi].maskedtexturecol != CLIP_NULL {
                     render_masked_seg_range(s, dsi, r1, r2);
@@ -356,7 +349,7 @@ pub fn draw_sprite(s: &mut Scene, spri: usize) {
     x = spr.x1;
     while x <= spr.x2 {
         if s.view.plane.clipmem[(CLIP_BOT + x as isize) as usize] as i32 == -2 {
-            s.view.plane.clipmem[(CLIP_BOT + x as isize) as usize] = s.view.draw.viewheight as i16;
+            s.view.plane.clipmem[(CLIP_BOT + x as isize) as usize] = s.view.window.height as i16;
         }
         if s.view.plane.clipmem[(CLIP_TOP + x as isize) as usize] as i32 == -2 {
             s.view.plane.clipmem[(CLIP_TOP + x as isize) as usize] = -1_i16;
@@ -382,15 +375,11 @@ pub fn draw_masked(s: &mut Scene) {
         }
         ds -= 1;
     }
-    if crate::r_main::VIEWANGLEOFFSET == 0 {
-        draw_player_sprites(s);
-    }
+    draw_player_sprites(s);
 }
 
 pub struct SpriteState {
-    pub pspritescale: Fixed,
-    pub pspriteiscale: Fixed,
-    pub spritelights: [Light; 48],
+    pub light_level: i32,
     pub vissprites: [Vissprite; 129],
     pub vissprite_p: usize,
     pub mfloorclip: isize,
@@ -400,9 +389,7 @@ pub struct SpriteState {
 impl SpriteState {
     pub const fn new() -> Self {
         Self {
-            pspritescale: Fixed(0),
-            pspriteiscale: Fixed(0),
-            spritelights: [Light::FULL; 48],
+            light_level: 0,
             vissprites: [Vissprite {
                 x1: 0,
                 x2: 0,

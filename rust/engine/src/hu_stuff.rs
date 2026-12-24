@@ -292,10 +292,10 @@ fn type_character(text: &mut String, character: u8) -> bool {
 
 /// Takes the text of the last frame off the border of the view.
 pub fn erase_hud(g: &mut GameState) {
-    let view = &g.renderer.draw;
+    let view = &g.renderer.window;
     let hud = &mut g.ui.hud;
     // Only a small view has a border. The automap covers everything.
-    let can_erase = !g.ui.automap.is_active() && view.viewwindowx != 0;
+    let can_erase = !g.ui.automap.is_active() && view.left != 0;
     let line_height = g.ui.font.line_height(&g.w_wad) + 1;
     let mut erase = |line: &TextLine| {
         if can_erase {

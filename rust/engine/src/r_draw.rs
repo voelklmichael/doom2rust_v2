@@ -92,24 +92,23 @@ impl Span {
 impl Scene<'_> {
     /// Draws a column, two pixels wide in low detail. Pixels past the end of the source are 0.
     pub fn draw_column(&mut self, column: Column) {
-        let low_detail = self.view.main.detailshift != 0;
+        let low_detail = self.view.window.detail_shift != 0;
         let (mut top, mut bottom) = (column.top, column.bottom);
         let is_fuzz = matches!(column.style, ColumnStyle::Fuzz);
         if is_fuzz {
             // the rows above and below are read as well
             top = top.max(1);
-            bottom = bottom.min(self.view.draw.viewheight - 2);
+            bottom = bottom.min(self.view.window.height - 2);
         }
         if top > bottom {
             return;
         }
-        let x = column.x << self.view.main.detailshift;
+        let x = column.x << self.view.window.detail_shift;
         if x < 0 || x + low_detail as i32 >= SCREENWIDTH || top < 0 || bottom >= SCREENHEIGHT {
             let kind = if is_fuzz { "Fuzz" } else { "" };
             panic!("R_Draw{kind}Column: {top} to {bottom} at {x}");
         }
-        let first =
-            self.view.draw.ylookup[top as usize] + self.view.draw.columnofs[x as usize] as usize;
+        let first = self.view.window.offset(column.x, top);
         let count = (bottom - top + 1) as usize;
 
         let colormaps = &self.assets.colormaps;
@@ -119,7 +118,7 @@ impl Scene<'_> {
             let at = column.start.wrapping_add(row);
             pixels.get(at).copied().unwrap_or(0)
         };
-        let mut position = column.texture_mid + column.step * (top - self.view.main.centery);
+        let mut position = column.texture_mid + column.step * (top - self.view.window.height / 2);
         let mut next_row = || {
             let row = position >> FRACBITS;
             position += column.step;
@@ -152,7 +151,7 @@ impl Scene<'_> {
     /// Replaces pixels by darkened ones from the row above or below.
     fn draw_fuzz(&mut self, first: usize, rows: usize, width: usize) {
         let colormap = Light::FUZZ.colormap(&self.assets.colormaps);
-        let next = &mut self.view.draw.fuzz;
+        let next = &mut self.view.fuzz;
         for row in 0..rows {
             let left = first + row * SCREENWIDTH as usize;
             for at in left..left + width {
@@ -174,12 +173,11 @@ impl Scene<'_> {
             position = position.wrapping_add(step);
             colormap[flat.get(at).copied().unwrap_or(0) as usize]
         };
-        let detailshift = self.view.main.detailshift;
-        let first = self.view.draw.ylookup[span.y as usize]
-            + self.view.draw.columnofs[(span.x1 << detailshift) as usize] as usize;
-        let width = ((span.x2 - span.x1 + 1) << detailshift) as usize;
+        let detail_shift = self.view.window.detail_shift;
+        let first = self.view.window.offset(span.x1, span.y);
+        let width = ((span.x2 - span.x1 + 1) << detail_shift) as usize;
         let row = &mut self.video[first..first + width];
-        if detailshift == 0 {
+        if detail_shift == 0 {
             for pixel in row {
                 *pixel = next_color();
             }
@@ -206,25 +204,10 @@ fn fill_rows<'a>(
     }
 }
 
-pub fn init_buffer(g: &mut GameState, width: i32, height: i32) {
-    g.renderer.draw.viewwindowx = (SCREENWIDTH - width) >> 1;
-    for i in 0..width {
-        g.renderer.draw.columnofs[i as usize] = g.renderer.draw.viewwindowx + i;
-    }
-    if width == SCREENWIDTH {
-        g.renderer.draw.viewwindowy = 0;
-    } else {
-        g.renderer.draw.viewwindowy = (SCREENHEIGHT - SBARHEIGHT - height) >> 1;
-    }
-    for i in 0..height {
-        g.renderer.draw.ylookup[i as usize] =
-            ((i + g.renderer.draw.viewwindowy) * SCREENWIDTH) as usize;
-    }
-}
 pub fn fill_back_screen(g: &mut GameState) {
     let name1: &str = "FLOOR7_2";
     let name2: &str = "GRNROCK";
-    if g.renderer.draw.scaledviewwidth == SCREENWIDTH {
+    if g.renderer.window.width == SCREENWIDTH {
         g.v_video.background = Vec::new();
         return;
     }
@@ -254,9 +237,9 @@ pub fn fill_back_screen(g: &mut GameState) {
         }
         dest += rem;
     }
-    let view = &g.renderer.draw;
-    let (left, top) = (view.viewwindowx, view.viewwindowy);
-    let (width, height) = (view.scaledviewwidth, view.viewheight);
+    let view = &g.renderer.window;
+    let (left, top) = (view.left, view.top);
+    let (width, height) = (view.width, view.height);
     let mut canvas = Canvas {
         pixels: &mut g.v_video.background,
         wad: &g.w_wad,
@@ -286,13 +269,13 @@ pub fn video_erase(
     }
 }
 pub fn draw_view_border(g: &mut GameState) {
-    if g.renderer.draw.scaledviewwidth == SCREENWIDTH {
+    if g.renderer.window.width == SCREENWIDTH {
         return;
     }
-    let top: i32 = (SCREENHEIGHT - SBARHEIGHT - g.renderer.draw.viewheight) / 2;
-    let mut side: i32 = (SCREENWIDTH - g.renderer.draw.scaledviewwidth) / 2;
+    let top: i32 = (SCREENHEIGHT - SBARHEIGHT - g.renderer.window.height) / 2;
+    let mut side: i32 = (SCREENWIDTH - g.renderer.window.width) / 2;
     video_erase(&g.v_video, &mut g.i_video, 0_u32, top * SCREENWIDTH + side);
-    let mut ofs: i32 = (g.renderer.draw.viewheight + top) * SCREENWIDTH - side;
+    let mut ofs: i32 = (g.renderer.window.height + top) * SCREENWIDTH - side;
     video_erase(
         &g.v_video,
         &mut g.i_video,
@@ -301,35 +284,9 @@ pub fn draw_view_border(g: &mut GameState) {
     );
     ofs = top * SCREENWIDTH + SCREENWIDTH - side;
     side <<= 1;
-    for _ in 1..g.renderer.draw.viewheight {
+    for _ in 1..g.renderer.window.height {
         video_erase(&g.v_video, &mut g.i_video, ofs as u32, side);
         ofs += SCREENWIDTH;
-    }
-}
-
-pub struct DrawState {
-    pub viewwidth: i32,
-    pub scaledviewwidth: i32,
-    pub viewheight: i32,
-    pub viewwindowx: i32,
-    pub viewwindowy: i32,
-    pub ylookup: [usize; 832],
-    pub columnofs: [i32; 1120],
-    /// The next entry of `FUZZ_ROWS`.
-    fuzz: usize,
-}
-impl DrawState {
-    pub const fn new() -> Self {
-        Self {
-            viewwidth: 0,
-            scaledviewwidth: 0,
-            viewheight: 0,
-            viewwindowx: 0,
-            viewwindowy: 0,
-            ylookup: [0; 832],
-            columnofs: [0; 1120],
-            fuzz: 0,
-        }
     }
 }
 

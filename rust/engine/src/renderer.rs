@@ -4,12 +4,12 @@ use crate::p_setup::Level;
 use crate::p_tick::Thinkers;
 use crate::r_bsp::BspState;
 use crate::r_data::Assets;
-use crate::r_draw::DrawState;
-use crate::r_main::ViewState;
+use crate::r_draw::Light;
+use crate::r_main::{ViewSize, ViewWindow, Viewpoint};
 use crate::r_plane::PlaneState;
-use crate::r_sky::SkyState;
 use crate::r_things::SpriteState;
 use crate::roster::RosterState;
+use crate::types::Fixed;
 use crate::w_wad::Lump;
 
 /// What drawing the 3D view works on. Things, players and game data can only be read.
@@ -39,22 +39,35 @@ pub fn scene(g: &mut GameState) -> Scene<'_> {
 }
 
 pub struct Renderer {
+    /// The size chosen in the menu, until it is applied to the window.
+    pub new_size: Option<ViewSize>,
+    pub window: ViewWindow,
+    pub sky_texture: usize,
+    pub pov: Viewpoint,
+    /// The next row of the pattern of the fuzz. It goes on from column to column and frame to frame.
+    pub fuzz: usize,
     pub bsp: BspState,
-    pub main: ViewState,
     pub plane: PlaneState,
     pub things: SpriteState,
-    pub draw: DrawState,
-    pub sky: SkyState,
 }
 impl Renderer {
-    pub const fn new() -> Self {
+    pub fn new() -> Self {
         Self {
+            new_size: None,
+            window: ViewWindow::default(),
+            sky_texture: 0,
+            pov: Viewpoint::default(),
+            fuzz: 0,
             bsp: BspState::new(),
-            main: ViewState::new(),
             plane: PlaneState::new(),
             things: SpriteState::new(),
-            draw: DrawState::new(),
-            sky: SkyState::new(),
         }
+    }
+
+    /// The light of something drawn in this size, in a sector of this light level.
+    pub fn light(&self, level: i32, scale: Fixed) -> Light {
+        self.pov
+            .fixed_light
+            .unwrap_or_else(|| self.window.light_at_scale(level, scale))
     }
 }

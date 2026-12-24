@@ -17,7 +17,7 @@ use crate::m_controls::{
     KEY_MENU_SAVE, KEY_MENU_SCREENSHOT, KEY_MENU_UP, KEY_MENU_VOLUME,
 };
 use crate::prelude::*;
-use crate::r_main::set_view_size;
+use crate::r_main::ViewSize;
 use crate::requests::GameAction;
 use crate::rules::GameRules;
 use crate::s_sound::Cues;
@@ -503,13 +503,11 @@ impl MenuState {
         self.help_drawn
     }
 
-    /// Width of the view in blocks of 32 pixels.
-    pub fn view_blocks(&self) -> i32 {
-        self.screen_size + 3
-    }
-
-    pub fn low_detail(&self) -> bool {
-        self.low_detail
+    pub fn view_size(&self) -> ViewSize {
+        ViewSize {
+            blocks: self.screen_size + 3,
+            low_detail: self.low_detail,
+        }
     }
 
     pub fn show_messages(&self) -> bool {
@@ -1311,17 +1309,9 @@ fn carry_out(g: &mut GameState, request: Request) {
         Request::EndGame => start_title(g),
         Request::Quit => i_quit(g),
         Request::ScreenShot => g.requests.action = Some(GameAction::Screenshot),
-        Request::ResizeView => set_view_size(
-            &mut g.renderer.main,
-            menu.view_blocks(),
-            menu.low_detail as i32,
-        ),
+        Request::ResizeView => g.renderer.new_size = Some(menu.view_size()),
         Request::ChangeDetail => {
-            set_view_size(
-                &mut g.renderer.main,
-                menu.view_blocks(),
-                menu.low_detail as i32,
-            );
+            g.renderer.new_size = Some(menu.view_size());
             let detail = if menu.low_detail {
                 "Low detail"
             } else {

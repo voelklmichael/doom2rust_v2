@@ -1,41 +1,43 @@
 //! Floor/ceiling visplane rendering (C: r_plane.c).
 use crate::r_draw::{Column, ColumnStyle, Light, Span};
+use crate::r_sky::SKY_MID;
 use crate::renderer::Scene;
 use crate::types::*;
 pub fn map_plane(s: &mut Scene, y: i32, x1: i32, x2: i32) {
     let distance: Fixed;
 
-    if x2 < x1 || x1 < 0 || x2 >= s.view.draw.viewwidth || y > s.view.draw.viewheight {
+    if x2 < x1 || x1 < 0 || x2 >= s.view.window.columns || y > s.view.window.height {
         panic!("R_MapPlane: {}, {} at {}", x1, x2, y);
     }
     if s.view.plane.planeheight != s.view.plane.cachedheight[y as usize] {
         s.view.plane.cachedheight[y as usize] = s.view.plane.planeheight;
         s.view.plane.cacheddistance[y as usize] =
-            s.view.plane.planeheight * s.view.plane.yslope[y as usize];
+            s.view.plane.planeheight * s.view.window.row_distance[y as usize];
         distance = s.view.plane.cacheddistance[y as usize];
         s.view.plane.cachedxstep[y as usize] = distance * s.view.plane.basexscale;
         s.view.plane.cachedystep[y as usize] = distance * s.view.plane.baseyscale;
     } else {
         distance = s.view.plane.cacheddistance[y as usize];
     }
-    let length: Fixed = distance * s.view.plane.distscale[x1 as usize];
+    let length: Fixed = distance * s.view.window.column_stretch[x1 as usize];
     let angle: Angle = s
         .view
-        .main
-        .viewangle
-        .wrapping_add(s.view.main.xtoviewangle[x1 as usize]);
-    let light = s.view.main.fixed_light.unwrap_or_else(|| {
-        let index = (distance >> LIGHTZSHIFT) as u32;
-        s.view.plane.planezlight[index.min(MAXLIGHTZ as u32 - 1) as usize]
-    });
+        .pov
+        .angle
+        .wrapping_add(s.view.window.x_to_angle[x1 as usize]);
+    let light = s
+        .view
+        .pov
+        .fixed_light
+        .unwrap_or_else(|| Light::at_distance(s.view.plane.light_level, distance));
     s.draw_span(&Span {
         y,
         x1,
         x2,
         flat: s.view.plane.flat,
         start: (
-            s.view.main.viewx + angle.cos() * length,
-            -s.view.main.viewy - angle.sin() * length,
+            s.view.pov.x + angle.cos() * length,
+            -s.view.pov.y - angle.sin() * length,
         ),
         step: (
             s.view.plane.cachedxstep[y as usize],
@@ -45,16 +47,19 @@ pub fn map_plane(s: &mut Scene, y: i32, x1: i32, x2: i32) {
     });
 }
 pub fn clear_planes(s: &mut Scene) {
-    for i in 0..s.view.draw.viewwidth {
-        s.view.plane.floorclip[i as usize] = s.view.draw.viewheight as i16;
+    for i in 0..s.view.window.columns {
+        s.view.plane.floorclip[i as usize] = s.view.window.height as i16;
         s.view.plane.ceilingclip[i as usize] = -1_i16;
     }
+    s.view.plane.clipmem[CLIP_NEGONE as usize..CLIP_SCREENH as usize].fill(-1);
+    s.view.plane.clipmem[CLIP_SCREENH as usize..CLIP_BOT as usize]
+        .fill(s.view.window.height as i16);
     s.view.plane.lastvisplane = 0;
     s.view.plane.lastopening = CLIP_OPENINGS;
     s.view.plane.cachedheight = [Fixed(0); 200];
-    let angle: Angle = s.view.main.viewangle.wrapping_sub(ANG90);
-    s.view.plane.basexscale = angle.cos() / s.view.main.centerxfrac;
-    s.view.plane.baseyscale = -(angle.sin() / s.view.main.centerxfrac);
+    let angle: Angle = s.view.pov.angle.wrapping_sub(ANG90);
+    s.view.plane.basexscale = angle.cos() / s.view.window.center_x;
+    s.view.plane.baseyscale = -(angle.sin() / s.view.window.center_x);
 }
 pub fn find_plane(s: &mut Scene, mut height: Fixed, picnum: usize, mut lightlevel: i32) -> usize {
     if picnum == s.assets.sky_flat {
@@ -181,12 +186,12 @@ pub fn draw_planes(s: &mut Scene) {
                 }
                 let angle = s
                     .view
-                    .main
-                    .viewangle
-                    .wrapping_add(s.view.main.xtoviewangle[x as usize]);
+                    .pov
+                    .angle
+                    .wrapping_add(s.view.window.x_to_angle[x as usize]);
                 let (source, start) = s.assets.texture_column(
                     s.lumps,
-                    s.view.sky.skytexture,
+                    s.view.sky_texture,
                     (angle >> ANGLETOSKYSHIFT) as i32,
                 );
                 s.draw_column(Column {
@@ -195,8 +200,8 @@ pub fn draw_planes(s: &mut Scene) {
                     bottom: bottom as i32,
                     source,
                     start,
-                    texture_mid: Fixed(s.view.sky.skytexturemid),
-                    step: Fixed(s.view.things.pspriteiscale >> s.view.main.detailshift),
+                    texture_mid: SKY_MID,
+                    step: Fixed(s.view.window.weapon_step() >> s.view.window.detail_shift),
                     // the sky ignores even the light of invulnerability, as in vanilla
                     style: ColumnStyle::Lit(Light::FULL),
                 });
@@ -204,16 +209,11 @@ pub fn draw_planes(s: &mut Scene) {
         } else {
             s.view.plane.flat = s.assets.flat_lump(picnum);
             s.view.plane.planeheight =
-                (s.view.plane.visplanes[pli].height - s.view.main.viewz).wrapping_abs();
-            let mut light =
-                (s.view.plane.visplanes[pli].lightlevel >> LIGHTSEGSHIFT) + s.view.main.extralight;
-            if light >= LIGHTLEVELS {
-                light = LIGHTLEVELS - 1;
-            }
-            if light < 0 {
-                light = 0;
-            }
-            s.view.plane.planezlight = s.view.main.zlight[light as usize];
+                (s.view.plane.visplanes[pli].height - s.view.pov.z).wrapping_abs();
+            s.view.plane.light_level = s
+                .view
+                .pov
+                .light_level(s.view.plane.visplanes[pli].lightlevel, 0);
             s.view.plane.visplanes[pli].top[(maxx + 1 + 1) as usize] = 0xff;
             s.view.plane.visplanes[pli].top[(minx - 1 + 1) as usize] = 0xff;
             let stop = maxx + 1;
@@ -284,10 +284,8 @@ pub struct PlaneState {
     pub spanstart: [i32; 200],
     /// The lump of the flat of the plane being drawn.
     pub flat: usize,
-    pub planezlight: [Light; 128],
+    pub light_level: i32,
     pub planeheight: Fixed,
-    pub yslope: [Fixed; 200],
-    pub distscale: [Fixed; 320],
     pub basexscale: Fixed,
     pub baseyscale: Fixed,
     pub cachedheight: [Fixed; 200],
@@ -308,10 +306,8 @@ impl PlaneState {
             ceilingclip: [0; 320],
             spanstart: [0; 200],
             flat: 0,
-            planezlight: [Light::FULL; 128],
+            light_level: 0,
             planeheight: Fixed(0),
-            yslope: [Fixed(0); 200],
-            distscale: [Fixed(0); 320],
             basexscale: Fixed(0),
             baseyscale: Fixed(0),
             cachedheight: [Fixed(0); 200],
@@ -319,11 +315,6 @@ impl PlaneState {
             cachedxstep: [Fixed(0); 200],
             cachedystep: [Fixed(0); 200],
         }
-    }
-    /// Fills the clip array that lets everything through at the top; the others follow the size
-    /// of the view.
-    pub fn init_clip_arrays(&mut self) {
-        self.clipmem[CLIP_NEGONE as usize..CLIP_SCREENH as usize].fill(-1);
     }
 }
 

@@ -1,31 +1,41 @@
 //! Wall segment rendering (C: r_segs.c).
 use crate::p_setup::Side;
 use crate::r_draw::{Column, ColumnStyle, Light};
-use crate::r_main::scale_from_global_angle;
 use crate::r_plane::{CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH, check_plane};
 use crate::r_things::draw_masked_column;
-use crate::renderer::Scene;
+use crate::renderer::{Renderer, Scene};
 use crate::types::LineFlags;
 use crate::types::SegRef;
 use crate::types::{
-    ANG90, ANG180, Angle, Byte, FRACBITS, Fixed, INT_MAX, INT_MIN, LIGHTLEVELS, LIGHTSCALESHIFT,
-    LIGHTSEGSHIFT, MAXDRAWSEGS, MAXLIGHTSCALE, SIL_BOTTOM, SIL_TOP, SectorRef,
+    ANG90, ANG180, Angle, Byte, FRACBITS, FRACUNIT, Fixed, INT_MAX, INT_MIN, MAXDRAWSEGS,
+    SIL_BOTTOM, SIL_TOP, SectorRef,
 };
-/// Wall light table for a segment in a sector of this light level.
-fn wall_lights(s: &Scene, curline: SegRef, lightlevel: i32) -> [Light; 48] {
-    if let Some(light) = s.view.main.fixed_light {
-        return [light; 48];
-    }
-    let mut lightnum = (lightlevel >> LIGHTSEGSHIFT) + s.view.main.extralight;
+/// The light level of a wall in a sector as bright as this.
+fn wall_light_level(s: &Scene, curline: SegRef, lightlevel: i32) -> i32 {
     let seg = &s.level[curline];
     let (v1, v2) = (&s.level[seg.v1], &s.level[seg.v2]);
     // fake contrast: horizontal walls darker, vertical ones brighter
-    if v1.y == v2.y {
-        lightnum -= 1;
+    let contrast = if v1.y == v2.y {
+        -1
     } else if v1.x == v2.x {
-        lightnum += 1;
+        1
+    } else {
+        0
+    };
+    s.view.pov.light_level(lightlevel, contrast)
+}
+
+/// How large a wall is drawn that is seen at `angle`; `normal` is at a right angle to the wall, and
+/// `distance` that of the line it is part of.
+fn wall_scale(view: &Renderer, angle: Angle, normal: Angle, distance: Fixed) -> Fixed {
+    let size = (view.window.center_x * (ANG90 + angle - normal).sin()) << view.window.detail_shift;
+    let depth = distance * (ANG90 + angle - view.pov.angle).sin();
+    let largest = 64 * FRACUNIT;
+    if depth.0 > size >> FRACBITS {
+        (size / depth).clamp(Fixed(256), largest)
+    } else {
+        largest
     }
-    s.view.main.scalelight[lightnum.clamp(0, LIGHTLEVELS - 1) as usize]
 }
 
 /// Draws the see-through middle texture of drawseg `ds` between columns `x1` and `x2`.
@@ -49,21 +59,21 @@ pub fn render_masked_seg_range(s: &mut Scene, ds: usize, x1: i32, x2: i32) {
     let lightlevel = front.lightlevel;
 
     let texnum = s.assets.texturetranslation[side.midtexture];
-    let lights = wall_lights(s, drawseg.curline, lightlevel);
+    let light_level = wall_light_level(s, drawseg.curline, lightlevel);
     let masked_col = drawseg.maskedtexturecol;
     let mut scale = drawseg.scale1 + (x1 - drawseg.x1) * drawseg.scalestep;
 
     let pegged_bottom = s.level[linedef].flags.intersects(LineFlags::DONTPEGBOTTOM);
     let texture_mid = if pegged_bottom {
-        front_floor.max(back_floor) + s.assets.textures[texnum].height - s.view.main.viewz
+        front_floor.max(back_floor) + s.assets.textures[texnum].height - s.view.pov.z
     } else {
-        front_ceiling.min(back_ceiling) - s.view.main.viewz
+        front_ceiling.min(back_ceiling) - s.view.pov.z
     };
     for x in x1..=x2 {
         let clip = |array: isize| (array + x as isize) as usize;
         let column = s.view.plane.clipmem[clip(masked_col)] as i32;
         if column != SHRT_MAX {
-            let index = (scale >> LIGHTSCALESHIFT) as u32;
+            let light = s.view.light(light_level, scale);
             let (source, start) = s.assets.texture_column(s.lumps, texnum, column);
             let column = Column {
                 x,
@@ -74,7 +84,7 @@ pub fn render_masked_seg_range(s: &mut Scene, ds: usize, x1: i32, x2: i32) {
                 start: start.wrapping_sub(3),
                 texture_mid: texture_mid + side.rowoffset,
                 step: Fixed((0xffffffff_u32.wrapping_div(scale.0 as u32)) as i32),
-                style: ColumnStyle::Lit(lights[index.min(MAXLIGHTSCALE as u32 - 1) as usize]),
+                style: ColumnStyle::Lit(light),
             };
             draw_masked_column(s, column, scale);
             s.view.plane.clipmem[clip(masked_col)] = SHRT_MAX as i16;
@@ -114,7 +124,7 @@ struct Wall {
     top_step: Fixed,
     bottom_frac: Fixed,
     bottom_step: Fixed,
-    lights: [Light; 48],
+    light_level: i32,
 }
 
 /// What the columns of all textures of a wall have in common at one `x`.
@@ -182,7 +192,7 @@ fn render_seg_loop(s: &mut Scene, wall: &mut Wall) {
         if wall.textured {
             let angle = wall
                 .center_angle
-                .wrapping_add(s.view.main.xtoviewangle[x])
+                .wrapping_add(s.view.window.x_to_angle[x])
                 .fine();
             // Vanilla indexes finetangent[4096] with angle 0..8191; the upper half reads past the table,
             // into the table that follows it in the C binary (finesine). Reproduce that (docs/DEVIATIONS.md).
@@ -192,14 +202,13 @@ fn render_seg_loop(s: &mut Scene, wall: &mut Wall) {
                 crate::tables::FINESINE[angle - crate::tables::FINETANGENT.len()]
             };
             stripe.texture_column = (wall.offset - (Fixed(tan.0) * wall.distance)) >> FRACBITS;
-            let index = (wall.scale >> LIGHTSCALESHIFT) as u32;
-            stripe.light = wall.lights[index.min(MAXLIGHTSCALE as u32 - 1) as usize];
+            stripe.light = s.view.light(wall.light_level, wall.scale);
             stripe.step = Fixed((0xffffffff_u32.wrapping_div(wall.scale.0 as u32)) as i32);
         }
 
         if wall.mid_texture != 0 {
             draw_wall_column(s, stripe, wall.mid_texture, wall.mid_texturemid, yl, yh);
-            s.view.plane.ceilingclip[x] = s.view.draw.viewheight as i16;
+            s.view.plane.ceilingclip[x] = s.view.window.height as i16;
             s.view.plane.floorclip[x] = -1;
         } else {
             if wall.top_texture != 0 {
@@ -264,7 +273,7 @@ fn save_clip(s: &mut Scene, floor: bool, start: i32, stop_x: i32) -> isize {
 /// vertex, and records them as a drawseg.
 /// A wall with a single side: it closes off everything behind it.
 fn one_sided_wall(s: &mut Scene, wall: &mut Wall, ds: usize, side: &Side, flags: LineFlags) {
-    let viewz = s.view.main.viewz;
+    let viewz = s.view.pov.z;
     let front = &s.level[s.view.bsp.frontsector];
     let (front_floor, world_top) = (front.floorheight, front.ceilingheight - viewz);
     wall.mid_texture = s.assets.texturetranslation[side.midtexture];
@@ -295,7 +304,7 @@ fn two_sided_wall(
     back: SectorRef,
     flags: LineFlags,
 ) -> (Fixed, Fixed, Fixed) {
-    let viewz = s.view.main.viewz;
+    let viewz = s.view.pov.z;
     let start = wall.x;
     let front = &s.level[s.view.bsp.frontsector];
     let (front_floor, front_ceiling) = (front.floorheight, front.ceilingheight);
@@ -398,9 +407,9 @@ fn align_texture(
     }
     wall.offset += offset;
     wall.center_angle = ANG90
-        .wrapping_add(s.view.main.viewangle)
+        .wrapping_add(s.view.pov.angle)
         .wrapping_sub(normalangle);
-    wall.lights = wall_lights(
+    wall.light_level = wall_light_level(
         s,
         s.view.bsp.curline,
         s.level[s.view.bsp.frontsector].lightlevel,
@@ -416,7 +425,7 @@ fn project_heights(
     world_back: Option<(Fixed, Fixed)>,
 ) {
     let (scale, scale_step) = (wall.scale, wall.scale_step);
-    let center = s.view.main.centeryfrac.sar(4);
+    let center = s.view.window.center_y.sar(4);
     world_top >>= 4;
     world_bottom >>= 4;
     wall.top_step = -(scale_step * Fixed(world_top.0));
@@ -466,7 +475,7 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
     if s.view.bsp.ds_p == MAXDRAWSEGS {
         return;
     }
-    if start >= s.view.draw.viewwidth || start > stop {
+    if start >= s.view.window.columns || start > stop {
         panic!("Bad R_RenderWallRange: {} to {}", start, stop);
     }
     let ds = s.view.bsp.ds_p;
@@ -482,15 +491,15 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
     let normalangle = seg_angle.wrapping_add(ANG90);
     let offsetangle =
         Angle(normalangle.wrapping_sub(angle1).signed().wrapping_abs() as u32).min(ANG90);
-    let hyp = s.view.main.point_to_dist(v1x, v1y);
+    let hyp = s.view.pov.distance_to(v1x, v1y);
     let distance = hyp * ANG90.wrapping_sub(offsetangle).sin();
 
     let start_angle = s
         .view
-        .main
-        .viewangle
-        .wrapping_add(s.view.main.xtoviewangle[start as usize]);
-    let scale = scale_from_global_angle(s, start_angle, normalangle, distance);
+        .pov
+        .angle
+        .wrapping_add(s.view.window.x_to_angle[start as usize]);
+    let scale = wall_scale(s.view, start_angle, normalangle, distance);
     s.view.bsp.drawsegs[ds].x1 = start;
     s.view.bsp.drawsegs[ds].x2 = stop;
     s.view.bsp.drawsegs[ds].curline = curline;
@@ -499,10 +508,10 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
     if stop > start {
         let stop_angle = s
             .view
-            .main
-            .viewangle
-            .wrapping_add(s.view.main.xtoviewangle[stop as usize]);
-        let scale2 = scale_from_global_angle(s, stop_angle, normalangle, distance);
+            .pov
+            .angle
+            .wrapping_add(s.view.window.x_to_angle[stop as usize]);
+        let scale2 = wall_scale(s.view, stop_angle, normalangle, distance);
         scale_step = (scale2 - scale) / (stop - start);
         s.view.bsp.drawsegs[ds].scale2 = scale2;
         s.view.bsp.drawsegs[ds].scalestep = scale_step;
@@ -536,10 +545,10 @@ pub fn store_wall_range(s: &mut Scene, angle1: Angle, start: i32, stop: i32) {
         top_step: Fixed(0),
         bottom_frac: Fixed(0),
         bottom_step: Fixed(0),
-        lights: [Light::FULL; 48],
+        light_level: 0,
     };
 
-    let viewz = s.view.main.viewz;
+    let viewz = s.view.pov.z;
     let front = &s.level[s.view.bsp.frontsector];
     let (front_floor, front_ceiling) = (front.floorheight, front.ceilingheight);
     let front_ceilingpic = front.ceilingpic;

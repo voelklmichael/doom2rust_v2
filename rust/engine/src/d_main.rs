@@ -21,7 +21,7 @@ use crate::error::DoomError;
 use crate::game::GameState;
 use crate::p_setup::p_init;
 use crate::r_draw::{draw_view_border, fill_back_screen};
-use crate::r_main::{execute_set_view_size, r_init, render_player_view};
+use crate::r_main::{r_init, render_player_view};
 use crate::s_sound::{init_music, play_cues, update_sounds};
 use crate::savegame::save_game_file;
 use crate::st_stuff::draw_status_bar;
@@ -45,8 +45,7 @@ pub fn d_display(g: &mut GameState) {
         return;
     }
     let mut redrawsbar: bool = false;
-    if g.renderer.main.setsizeneeded {
-        execute_set_view_size(g);
+    if g.renderer.apply_new_size() {
         g.d_main.oldgamestate = GameStateKind::ForceWipe;
         g.d_main.borderdrawcount = 3;
     }
@@ -67,17 +66,17 @@ pub fn d_display(g: &mut GameState) {
                     let automap = &g.ui.automap;
                     automap.draw(&mut canvas, &g.world, &g.rules, g.demo.is_single);
                 }
-                if wipe || g.renderer.draw.viewheight != 200 && g.d_main.fullscreen {
+                if wipe || g.renderer.window.height != 200 && g.d_main.fullscreen {
                     redrawsbar = true;
                 }
                 if g.d_main.inhelpscreensstate && !g.ui.menu.help_drawn() {
                     redrawsbar = true;
                 }
                 {
-                    let fullscreen = g.renderer.draw.viewheight == 200;
+                    let fullscreen = g.renderer.window.height == 200;
                     draw_status_bar(g, fullscreen, redrawsbar);
                 }
-                g.d_main.fullscreen = g.renderer.draw.viewheight == 200;
+                g.d_main.fullscreen = g.renderer.window.height == 200;
             }
         }
         GameStateKind::Intermission => {
@@ -120,7 +119,7 @@ pub fn d_display(g: &mut GameState) {
     }
     if g.g_game.gamestate == GameStateKind::Level
         && !g.ui.automap.is_active()
-        && g.renderer.draw.scaledviewwidth != 320
+        && g.renderer.window.width != 320
     {
         if g.ui.menu.is_open() || g.d_main.menuactivestate || !g.d_main.viewactivestate {
             g.d_main.borderdrawcount = 3;
@@ -139,9 +138,9 @@ pub fn d_display(g: &mut GameState) {
         let y: i32 = if g.ui.automap.is_active() {
             4
         } else {
-            g.renderer.draw.viewwindowy + 4
+            g.renderer.window.top + 4
         };
-        let x = g.renderer.draw.viewwindowx + (g.renderer.draw.scaledviewwidth - 68) / 2;
+        let x = g.renderer.window.left + (g.renderer.window.width - 68) / 2;
         g.canvas().draw_named(x, y, "M_PAUSE");
     }
     draw_menu(g);
@@ -208,7 +207,7 @@ pub fn doom_loop(g: &mut GameState) {
         "I_InitGraphics: Auto-scaling factor: {}",
         DOOMGENERIC_RESX / SCREENWIDTH
     );
-    execute_set_view_size(g);
+    g.renderer.apply_new_size();
     start_game_loop(g);
     if g.g_game.testcontrols {
         g.d_main.wipegamestate = g.g_game.gamestate;
