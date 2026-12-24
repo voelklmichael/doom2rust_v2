@@ -49,7 +49,7 @@ impl GameState {
             input: crate::input::InputState::new(),
             host,
             world: crate::world::World::new(),
-            renderer: crate::renderer::Renderer::new(),
+            renderer: crate::renderer::Renderer::default(),
             ui: crate::ui::Ui::new(),
             m_random: RandomState::new(),
             is_shift_down: false,

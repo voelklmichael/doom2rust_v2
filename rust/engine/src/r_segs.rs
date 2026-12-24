@@ -4,7 +4,6 @@ use crate::prelude::*;
 use crate::r_bsp::Front;
 use crate::r_draw::{Column, ColumnStyle, Light};
 use crate::r_main::ViewWindow;
-use crate::r_things::draw_masked_column;
 use crate::renderer::{Renderer, Scene};
 use crate::tables::{FINESINE, FINETANGENT};
 use crate::types::*;
@@ -576,7 +575,7 @@ impl Scene<'_> {
                 step: texture_step(scale),
                 style,
             };
-            draw_masked_column(self, column, scale);
+            self.draw_masked_column(column, scale);
         }
     }
 }
