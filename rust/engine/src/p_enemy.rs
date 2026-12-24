@@ -429,7 +429,7 @@ pub fn scream(g: &mut Sim, mo: MobjRef) {
 }
 pub fn player_scream(g: &mut Sim, mo: MobjRef) {
     let is_gibbed = g.world[mo].health < -50;
-    let sound = if is_gibbed && g.doomstat.gamemode == GameMode::Commercial {
+    let sound = if is_gibbed && g.edition.mode == GameMode::Commercial {
         Sfx::Pdiehi
     } else {
         Sfx::Pldeth

@@ -219,7 +219,7 @@ pub fn player_think(g: &mut Sim, player: PlayerRef) {
         player_in_special_sector(g, player);
     }
 
-    let gamemode = g.doomstat.gamemode;
+    let gamemode = g.edition.mode;
     let p = &mut g.world[player];
     if p.cmd.buttons & BT_SPECIAL != 0 {
         p.cmd.buttons = 0;

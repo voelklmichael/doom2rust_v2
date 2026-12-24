@@ -227,7 +227,7 @@ pub fn fill_back_screen(g: &mut GameState) {
     if window.width == SCREENWIDTH {
         return;
     }
-    let name = if g.doomstat.gamemode == GameMode::Commercial {
+    let name = if g.edition.mode == GameMode::Commercial {
         "GRNROCK"
     } else {
         "FLOOR7_2"

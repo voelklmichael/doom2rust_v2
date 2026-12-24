@@ -42,7 +42,7 @@ pub fn ev_teleport(g: &mut Sim, tag: i32, side: i32, thing: MobjRef) -> bool {
         return false;
     }
     let mobj = &mut g.world.thinkers[thing];
-    if g.doomstat.gameversion != GameVersion::Final {
+    if g.edition.version != GameVersion::Final {
         mobj.z = mobj.floorz;
     }
     if let Some(player) = mobj.player {

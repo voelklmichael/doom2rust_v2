@@ -39,18 +39,15 @@ fn sky_name(rules: &GameRules, gamemode: GameMode) -> &'static str {
 /// Vanilla picks the sky when a game starts and keeps it for all levels; only the last version of
 /// Final Doom also does this for each level.
 fn set_sky(g: &mut GameState) -> Result<(), DoomError> {
-    let name = sky_name(&g.rules, g.doomstat.gamemode);
+    let name = sky_name(&g.rules, g.edition.mode);
     g.renderer.sky_texture = g.assets.texture(name)?;
     Ok(())
 }
 
 /// Starts the level that the rules name.
 fn load_level(g: &mut GameState) -> Result<(), DoomError> {
-    if g.doomstat.gamemode == GameMode::Commercial
-        && matches!(
-            g.doomstat.gameversion,
-            GameVersion::Final2 | GameVersion::Chex
-        )
+    if g.edition.mode == GameMode::Commercial
+        && matches!(g.edition.version, GameVersion::Final2 | GameVersion::Chex)
     {
         set_sky(g)?;
     }
@@ -325,7 +322,7 @@ fn tick_level(g: &mut GameState) {
     g.ui.hud.tick(
         &mut g.world.roster,
         &g.rules,
-        g.doomstat.gamemode,
+        g.edition.mode,
         g.ui.menu.show_messages(),
         &mut g.cues,
     );
@@ -359,7 +356,7 @@ fn level_after(g: &GameState, secret: bool) -> After {
         gamemap,
         ..
     } = g.rules;
-    let next = if g.doomstat.gamemode == GameMode::Commercial {
+    let next = if g.edition.mode == GameMode::Commercial {
         match (gamemap, secret) {
             (15, true) => Some(31),
             (31, true) => Some(32),
@@ -367,7 +364,7 @@ fn level_after(g: &GameState, secret: bool) -> After {
             (31 | 32, false) => Some(16),
             (_, false) => Some(gamemap + 1),
         }
-    } else if gamemap == 8 || gamemap == 5 && g.doomstat.gameversion == GameVersion::Chex {
+    } else if gamemap == 8 || gamemap == 5 && g.edition.version == GameVersion::Chex {
         return After::Victory;
     } else if secret {
         Some(9)
@@ -397,7 +394,7 @@ fn par_time(rules: &GameRules, gamemode: GameMode) -> i32 {
 
 /// Leaves the level for the intermission, or for the finale of the episode.
 fn complete_level(g: &mut GameState, secret: bool) {
-    let commercial = g.doomstat.gamemode == GameMode::Commercial;
+    let commercial = g.edition.mode == GameMode::Commercial;
     // some releases of Doom II lack the secret levels
     let secret = secret && !(commercial && g.w_wad.check_num_for_name("map31").is_none());
     let roster = &mut g.world.roster;
@@ -432,7 +429,7 @@ fn complete_level(g: &mut GameState, secret: bool) {
         kills: roster.totalkills,
         items: roster.totalitems,
         secrets: roster.totalsecret,
-        par_time: TICRATE * par_time(&g.rules, g.doomstat.gamemode),
+        par_time: TICRATE * par_time(&g.rules, g.edition.mode),
         time: leveltime,
         player: g.rules.consoleplayer,
         players: core::array::from_fn(|i| {
@@ -458,7 +455,7 @@ fn leave_intermission(g: &mut GameState) {
     if secret {
         g.world.roster.players[g.rules.consoleplayer].didsecret = true;
     }
-    let has_text = g.doomstat.gamemode == GameMode::Commercial
+    let has_text = g.edition.mode == GameMode::Commercial
         && match g.rules.gamemap {
             15 | 31 => secret,
             6 | 11 | 20 | 30 => true,
@@ -532,17 +529,17 @@ pub fn init_new(
         g.g_game.paused = false;
         g.cues.resume();
     }
-    if g.doomstat.gameversion >= GameVersion::Ultimate {
+    if g.edition.version >= GameVersion::Ultimate {
         if episode == 0 {
             episode = 4;
         }
     } else {
         episode = episode.clamp(1, 3);
     }
-    if episode > 1 && g.doomstat.gamemode == GameMode::Shareware {
+    if episode > 1 && g.edition.mode == GameMode::Shareware {
         episode = 1;
     }
-    let map = if g.doomstat.gamemode == GameMode::Commercial {
+    let map = if g.edition.mode == GameMode::Commercial {
         map.max(1)
     } else {
         map.clamp(1, 9)

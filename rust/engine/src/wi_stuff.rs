@@ -870,7 +870,7 @@ fn key_pressed(roster: &mut RosterState) -> bool {
 pub fn start_intermission(g: &mut GameState) {
     let marked = g.ui.intermission.as_ref().is_some_and(|old| old.marked);
     let level = &g.g_game.finished;
-    let gamemode = g.doomstat.gamemode;
+    let gamemode = g.edition.mode;
     let random = &mut g.m_random;
     let new = Intermission::new(level, &g.rules, gamemode, &g.w_wad, random, marked);
     g.ui.intermission = Some(new);

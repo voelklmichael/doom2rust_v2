@@ -3,8 +3,8 @@
 //! The menus are constant tables. [`MenuState`] has what changes; it returns a [`Request`] for what the rest
 //! of the game has to do, and [`menu_responder`] does it.
 use crate::d_main::StartState;
-use crate::doomstat::DoomstatState;
 use crate::dstrings::{DOOM1_ENDMSG, DOOM2_ENDMSG};
+use crate::edition::Edition;
 use crate::game::GameState;
 use crate::host::Host;
 use crate::hu_lib::Font;
@@ -52,17 +52,17 @@ enum MenuId {
 impl MenuId {
     const COUNT: usize = MenuId::Save as usize + 1;
 
-    fn menu(self, doomstat: &DoomstatState) -> &'static Menu {
-        let commercial = doomstat.gamemode == GameMode::Commercial;
+    fn menu(self, edition: &Edition) -> &'static Menu {
+        let commercial = edition.mode == GameMode::Commercial;
         match self {
             MenuId::Main if commercial => &MAIN_MENU_COMMERCIAL,
             MenuId::Main => &MAIN_MENU,
-            MenuId::Episode if doomstat.gameversion < GameVersion::Ultimate => &THREE_EPISODES_MENU,
+            MenuId::Episode if edition.version < GameVersion::Ultimate => &THREE_EPISODES_MENU,
             MenuId::Episode => &EPISODE_MENU,
             MenuId::Skill if commercial => &SKILL_MENU_COMMERCIAL,
             MenuId::Skill => &SKILL_MENU,
             MenuId::Options => &OPTIONS_MENU,
-            MenuId::Help1 => match doomstat.gameversion {
+            MenuId::Help1 => match edition.version {
                 GameVersion::Doom1_666
                 | GameVersion::Doom1_7
                 | GameVersion::Doom1_8
@@ -76,7 +76,6 @@ impl MenuId {
                 }
                 GameVersion::Ultimate | GameVersion::Chex => &HELP1_MENU,
                 GameVersion::Final | GameVersion::Final2 => &HELP1_MENU_FINAL,
-                _ => panic!("Unhandled game version"),
             },
             MenuId::Help2 => &HELP2_MENU,
             MenuId::Sound => &SOUND_MENU,
@@ -411,7 +410,7 @@ impl MouseTravel {
 /// What the menu needs of the rest of the game.
 struct Surroundings<'a> {
     rules: &'a GameRules,
-    doomstat: &'a DoomstatState,
+    edition: &'a Edition,
     start: &'a StartState,
     /// A game is being played, not a demo.
     usergame: bool,
@@ -724,8 +723,8 @@ impl MenuState {
                     self.tell(
                         "you can't start a new game\nwhile in a network game.\n\npress a key.",
                     );
-                } else if around.doomstat.gamemode == GameMode::Commercial
-                    || around.doomstat.gameversion == GameVersion::Chex
+                } else if around.edition.mode == GameMode::Commercial
+                    || around.edition.version == GameVersion::Chex
                 {
                     self.switch_to(MenuId::Skill);
                 } else {
@@ -750,8 +749,8 @@ impl MenuState {
             }
             Action::ReadThis => self.switch_to(MenuId::Help1),
             Action::NextHelp => {
-                let two_pages = around.doomstat.gameversion <= GameVersion::Doom1_9
-                    && around.doomstat.gamemode != GameMode::Commercial;
+                let two_pages = around.edition.version <= GameVersion::Doom1_9
+                    && around.edition.mode != GameMode::Commercial;
                 self.switch_to(if two_pages {
                     MenuId::Help2
                 } else {
@@ -769,7 +768,7 @@ impl MenuState {
     }
 
     fn choose_episode(&mut self, episode: usize, around: &mut Surroundings) {
-        let gamemode = around.doomstat.gamemode;
+        let gamemode = around.edition.mode;
         if gamemode == GameMode::Shareware && episode != 1 {
             self.tell(
                 "this is the shareware version of doom.\n\nyou need to order the entire trilogy.\n\npress a key.",
@@ -808,7 +807,7 @@ impl MenuState {
     }
 
     fn ask_quit(&mut self, around: &Surroundings) {
-        let goodbyes = if around.doomstat.gamemission.base() == GameMission::Doom {
+        let goodbyes = if around.edition.mission.base() == GameMission::Doom {
             &DOOM1_ENDMSG
         } else {
             &DOOM2_ENDMSG
@@ -860,7 +859,7 @@ impl MenuState {
             }
             Question::Quit => {
                 if !around.rules.netgame {
-                    let sounds = if around.doomstat.gamemode == GameMode::Commercial {
+                    let sounds = if around.edition.mode == GameMode::Commercial {
                         &QUIT_SOUNDS_COMMERCIAL
                     } else {
                         &QUIT_SOUNDS
@@ -994,7 +993,7 @@ impl MenuState {
             }
             KEY_MENU_HELP => {
                 self.open();
-                self.current = if around.doomstat.gamemode == GameMode::Retail {
+                self.current = if around.edition.mode == GameMode::Retail {
                     MenuId::Help2
                 } else {
                     MenuId::Help1
@@ -1054,7 +1053,7 @@ impl MenuState {
 
     /// A key pressed while a menu is open.
     fn navigate(&mut self, key: u8, typed: u8, around: &mut Surroundings) -> Reaction {
-        let menu = self.current.menu(around.doomstat);
+        let menu = self.current.menu(around.edition);
         match key {
             KEY_MENU_DOWN => self.move_cursor(menu, 1, around.cues),
             KEY_MENU_UP => self.move_cursor(menu, menu.items.len() - 1, around.cues),
@@ -1137,13 +1136,13 @@ fn is_lock_key(key: u8) -> bool {
 
 /// Drawing.
 impl MenuState {
-    pub fn draw(&mut self, canvas: &mut Canvas, font: &Font, doomstat: &DoomstatState) {
+    pub fn draw(&mut self, canvas: &mut Canvas, font: &Font, edition: &Edition) {
         self.help_drawn = false;
         if let Some(message) = &self.message {
             message.draw(canvas, font);
         } else if self.open {
             self.help_drawn = matches!(self.current, MenuId::Help1 | MenuId::Help2);
-            self.draw_menu(self.current.menu(doomstat), canvas, font);
+            self.draw_menu(self.current.menu(edition), canvas, font);
         }
     }
 
@@ -1255,7 +1254,7 @@ pub fn menu_responder(g: &mut GameState, event: &Event) -> bool {
     let menu = &mut g.ui.menu;
     let mut around = Surroundings {
         rules: &g.rules,
-        doomstat: &g.doomstat,
+        edition: &g.edition,
         start: &g.d_main,
         usergame: g.g_game.usergame,
         in_level: g.g_game.gamestate == GameStateKind::Level,
@@ -1343,7 +1342,7 @@ pub fn draw_menu(g: &mut GameState) {
         pixels: &mut g.i_video.video,
         wad: &g.w_wad,
     };
-    g.ui.menu.draw(&mut canvas, &g.ui.font, &g.doomstat);
+    g.ui.menu.draw(&mut canvas, &g.ui.font, &g.edition);
 }
 
 const GAMMA_MESSAGES: [&str; 5] = [

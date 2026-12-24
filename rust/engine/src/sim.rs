@@ -1,6 +1,6 @@
 //! What the game simulation works on: a view of the game state without the renderer, menus,
 //! HUD, status bar, automap or screen.
-use crate::doomstat::DoomstatState;
+use crate::edition::Edition;
 use crate::game::GameState;
 use crate::m_random::RandomState;
 use crate::r_data::Assets;
@@ -13,7 +13,7 @@ pub struct Sim<'a> {
     pub rules: &'a GameRules,
     pub requests: &'a mut Requests,
     pub m_random: &'a mut RandomState,
-    pub doomstat: &'a DoomstatState,
+    pub edition: &'a Edition,
     pub assets: &'a mut Assets,
     pub cues: &'a mut Cues,
 }
@@ -25,7 +25,7 @@ impl AsSim for GameState {
             rules: &self.rules,
             requests: &mut self.requests,
             m_random: &mut self.m_random,
-            doomstat: &self.doomstat,
+            edition: &self.edition,
             assets: &mut self.assets,
             cues: &mut self.cues,
         }
@@ -43,7 +43,7 @@ impl AsSim for Sim<'_> {
             rules: self.rules,
             requests: self.requests,
             m_random: self.m_random,
-            doomstat: self.doomstat,
+            edition: self.edition,
             assets: self.assets,
             cues: self.cues,
         }

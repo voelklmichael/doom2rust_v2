@@ -1,7 +1,7 @@
 //! `GameState`: everything the engine knows, one field per part.
 use crate::d_loop::LoopState;
 use crate::d_main::StartState;
-use crate::doomstat::DoomstatState;
+use crate::edition::Edition;
 use crate::g_game::FlowState;
 use crate::i_video::VideoState;
 use crate::m_random::RandomState;
@@ -30,7 +30,7 @@ pub struct GameState {
     pub i_video: VideoState,
     pub assets: Assets,
     pub config: crate::config::Config,
-    pub doomstat: DoomstatState,
+    pub edition: Edition,
     pub g_game: FlowState,
     pub cues: Cues,
     pub audio: Audio,
@@ -58,7 +58,7 @@ impl GameState {
             i_video: VideoState::new(),
             assets: Assets::default(),
             config: crate::config::Config::new(crate::config::WadFile::default()),
-            doomstat: DoomstatState::new(),
+            edition: Edition::new(),
             g_game: FlowState::new(),
             cues: Cues::new(),
             audio: Audio::new(),

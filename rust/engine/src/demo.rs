@@ -100,14 +100,13 @@ fn decode(bytes: &[u8], command: &mut Ticcmd) {
     command.buttons = buttons;
 }
 
-/// The version that the demos of a game have; Doom 1.2 does not write any.
-fn version_code(version: GameVersion) -> Result<u8, DoomError> {
+/// The version that the demos of a game have.
+fn version_code(version: GameVersion) -> u8 {
     match version {
-        GameVersion::Doom1_2 => Err(DoomError::NoDemoVersion),
-        GameVersion::Doom1_666 => Ok(106),
-        GameVersion::Doom1_7 => Ok(107),
-        GameVersion::Doom1_8 => Ok(108),
-        _ => Ok(109),
+        GameVersion::Doom1_666 => 106,
+        GameVersion::Doom1_7 => 107,
+        GameVersion::Doom1_8 => 108,
+        _ => 109,
     }
 }
 fn version_description(version: u8) -> String {
@@ -125,12 +124,12 @@ fn version_description(version: u8) -> String {
 }
 
 /// Records the game from now on.
-pub fn start_recording(g: &mut GameState, name: &str) -> Result<(), DoomError> {
+pub fn start_recording(g: &mut GameState, name: &str) {
     let long_turns = g.config.longtics;
     let version = if long_turns {
         LONG_TURNS_VERSION
     } else {
-        version_code(g.doomstat.gameversion)?
+        version_code(g.edition.version)
     };
     let rules = &g.rules;
     let mut data = vec![
@@ -151,7 +150,6 @@ pub fn start_recording(g: &mut GameState, name: &str) -> Result<(), DoomError> {
         file: format!("{name}.lmp"),
         data,
     });
-    Ok(())
 }
 
 /// Records the command of a player, and changes it to what the demo has stored.
@@ -191,7 +189,7 @@ pub fn play_demo(g: &mut GameState, lump: &str) -> Result<(), DoomError> {
         player,
         in_game @ ..,
     ] = header;
-    let expected = version_code(g.doomstat.gameversion)?;
+    let expected = version_code(g.edition.version);
     if version == expected {
         g.demo.long_turns = false;
     } else if version == LONG_TURNS_VERSION {

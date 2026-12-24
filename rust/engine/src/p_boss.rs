@@ -1,5 +1,5 @@
 //! What the death of bosses does to a level, and the last boss of Doom 2 (C: p_enemy.c).
-use crate::doomstat::DoomstatState;
+use crate::edition::Edition;
 use crate::m_random::{p_random, random_difference};
 use crate::p_doors::ev_do_door;
 use crate::p_enemy::{fall, look_for_players};
@@ -36,8 +36,8 @@ enum Reward {
     ExitLevel,
 }
 /// The reward for killing all things of `kind`, if they are the bosses of this level.
-fn boss_reward(doomstat: &DoomstatState, rules: &GameRules, kind: MobjKind) -> Option<Reward> {
-    if doomstat.gamemode == GameMode::Commercial {
+fn boss_reward(edition: &Edition, rules: &GameRules, kind: MobjKind) -> Option<Reward> {
+    if edition.mode == GameMode::Commercial {
         return match (rules.gamemap, kind) {
             (7, MobjKind::Fatso) => Some(Reward::LowerFloor),
             (7, MobjKind::Baby) => Some(Reward::RaiseFloor),
@@ -45,7 +45,7 @@ fn boss_reward(doomstat: &DoomstatState, rules: &GameRules, kind: MobjKind) -> O
         };
     }
     let level = (rules.gameepisode, rules.gamemap);
-    let is_boss = if doomstat.gameversion < GameVersion::Ultimate {
+    let is_boss = if edition.version < GameVersion::Ultimate {
         // any boss will do, but Barons only in the first episode
         rules.gamemap == 8 && (kind != MobjKind::Bruiser || rules.gameepisode == 1)
     } else {
@@ -65,7 +65,7 @@ fn boss_reward(doomstat: &DoomstatState, rules: &GameRules, kind: MobjKind) -> O
     is_boss.then_some(reward)
 }
 pub fn boss_death(g: &mut Sim, mo: MobjRef) {
-    let Some(reward) = boss_reward(g.doomstat, g.rules, g.world[mo].kind) else {
+    let Some(reward) = boss_reward(g.edition, g.rules, g.world[mo].kind) else {
         return;
     };
     let roster = &g.world.roster;

@@ -98,7 +98,7 @@ pub fn check_ammo(g: &mut Sim, player: PlayerRef) -> bool {
     if ammo.is_none_or(|ammo| p.ammo[ammo] >= needed) {
         return true;
     }
-    p.pendingweapon = Some(best_weapon(p, g.doomstat.gamemode));
+    p.pendingweapon = Some(best_weapon(p, g.edition.mode));
     drop_weapon(g, player);
     false
 }

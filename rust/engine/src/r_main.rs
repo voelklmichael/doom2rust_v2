@@ -332,7 +332,7 @@ impl Renderer {
 }
 
 pub fn r_init(g: &mut GameState) -> Result<(), DoomError> {
-    g.assets = Assets::load(&g.w_wad, g.doomstat.modifiedgame, g.host.as_mut())?;
+    g.assets = Assets::load(&g.w_wad, g.edition.is_modified, g.host.as_mut())?;
     g.renderer.new_size = Some(g.ui.menu.view_size());
     Ok(())
 }
