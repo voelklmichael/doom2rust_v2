@@ -1,7 +1,6 @@
 //! Walking the map from near to far, and finding where its walls can be seen (C: r_bsp.c).
 use crate::prelude::*;
 use crate::r_plane::Surface;
-use crate::r_things::add_sprites;
 use crate::renderer::{Renderer, Scene};
 use crate::types::*;
 
@@ -184,7 +183,7 @@ impl Scene<'_> {
             floor,
             ceiling,
         };
-        add_sprites(self, subsector.sector);
+        self.add_sprites(subsector.sector);
         let first = subsector.firstline as usize;
         for seg in first..first + subsector.numlines as usize {
             self.draw_seg(&mut front, SegRef(seg));

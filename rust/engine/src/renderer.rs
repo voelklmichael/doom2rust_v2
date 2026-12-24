@@ -2,13 +2,14 @@
 use crate::game::GameState;
 use crate::p_setup::Level;
 use crate::p_tick::Thinkers;
+use crate::prelude::*;
 use crate::r_bsp::SolidColumns;
 use crate::r_data::Assets;
 use crate::r_draw::Light;
 use crate::r_main::{ViewSize, ViewWindow, Viewpoint};
 use crate::r_plane::Planes;
 use crate::r_segs::Walls;
-use crate::r_things::SpriteState;
+use crate::r_things::Vissprite;
 use crate::roster::RosterState;
 use crate::types::Fixed;
 use crate::w_wad::Lump;
@@ -39,34 +40,24 @@ pub fn scene(g: &mut GameState) -> Scene<'_> {
     }
 }
 
+/// Everything that is kept for drawing the 3D view.
+#[derive(Default)]
 pub struct Renderer {
     /// The size chosen in the menu, until it is applied to the window.
     pub new_size: Option<ViewSize>,
     pub window: ViewWindow,
     pub sky_texture: usize,
-    pub pov: Viewpoint,
     /// The next row of the pattern of the fuzz. It goes on from column to column and frame to frame.
     pub fuzz: usize,
+
+    // What belongs to a single frame, collected while its walls are drawn.
+    pub pov: Viewpoint,
     pub solid: SolidColumns,
     pub planes: Planes,
     pub walls: Walls,
-    pub things: SpriteState,
+    pub sprites: Vec<Vissprite>,
 }
 impl Renderer {
-    pub fn new() -> Self {
-        Self {
-            new_size: None,
-            window: ViewWindow::default(),
-            sky_texture: 0,
-            pov: Viewpoint::default(),
-            fuzz: 0,
-            solid: SolidColumns::default(),
-            planes: Planes::default(),
-            walls: Walls::default(),
-            things: SpriteState::new(),
-        }
-    }
-
     /// The light of something drawn in this size, in a sector of this light level.
     pub fn light(&self, level: i32, scale: Fixed) -> Light {
         self.pov

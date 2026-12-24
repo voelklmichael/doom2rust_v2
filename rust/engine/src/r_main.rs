@@ -6,7 +6,6 @@ use crate::p_setup::Level;
 use crate::prelude::*;
 use crate::r_data::Assets;
 use crate::r_draw::Light;
-use crate::r_things::draw_masked;
 use crate::renderer::{Renderer, scene};
 use crate::tables::{FINETANGENT, TANTOANGLE, slope_div};
 use crate::types::*;
@@ -328,7 +327,7 @@ impl Renderer {
         self.solid.clear(self.window.columns);
         self.planes.clear();
         self.walls.clear(&self.window);
-        self.things.vissprite_p = 0;
+        self.sprites.clear();
     }
 }
 
@@ -348,6 +347,6 @@ pub fn render_player_view(g: &mut GameState, number: usize) {
     net_update(g);
     scene(g).draw_planes();
     net_update(g);
-    draw_masked(&mut scene(g));
+    scene(g).draw_masked();
     net_update(g);
 }

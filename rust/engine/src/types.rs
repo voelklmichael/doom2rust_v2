@@ -54,7 +54,7 @@ pub enum Event {
     /// The window was closed.
     Quit,
 }
-pub use crate::info::{MobjInfo, MobjKind, SpriteNum, State, StateId};
+pub use crate::info::{MobjInfo, MobjKind, SpriteNum, StateId};
 pub use crate::p_setup::{LineRef, SectorRef, SegRef, SideRef, SubsectorRef, VertexRef};
 pub use crate::p_tick::{MobjRef, SpecialRef};
 pub use crate::roster::PlayerRef;
