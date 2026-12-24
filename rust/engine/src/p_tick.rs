@@ -78,15 +78,18 @@ special!(LightFlash, LightFlash);
 special!(Strobe, Strobe);
 special!(Glow, Glow);
 
+/// The accessors of one kind of special; `$get` only where something just reads it.
 macro_rules! special_access {
-    ($get:ident, $get_mut:ident, $t:ty, $v:ident) => {
+    ($t:ty, $v:ident, $get_mut:ident $(, $get:ident)?) => {
         impl Thinkers {
-            pub fn $get(&self, r: SpecialRef) -> &$t {
-                match &self.thinkers[self.special_idx(r)].kind {
-                    Thinker::$v(b) => b,
-                    _ => panic!("special of the wrong kind"),
+            $(
+                pub fn $get(&self, r: SpecialRef) -> &$t {
+                    match &self.thinkers[self.special_idx(r)].kind {
+                        Thinker::$v(b) => b,
+                        _ => panic!("special of the wrong kind"),
+                    }
                 }
-            }
+            )?
             pub fn $get_mut(&mut self, r: SpecialRef) -> &mut $t {
                 let i = self.special_idx(r);
                 match &mut self.thinkers[i].kind {
@@ -97,14 +100,14 @@ macro_rules! special_access {
         }
     };
 }
-special_access!(door, door_mut, Door, Door);
-special_access!(floor, floor_mut, FloorMover, Floor);
-special_access!(ceiling, ceiling_mut, Ceiling, Ceiling);
-special_access!(plat, plat_mut, Plat, Plat);
-special_access!(flicker, flicker_mut, Fireflicker, FireFlicker);
-special_access!(flash, flash_mut, LightFlash, LightFlash);
-special_access!(strobe, strobe_mut, Strobe, Strobe);
-special_access!(glow, glow_mut, Glow, Glow);
+special_access!(Door, Door, door_mut, door);
+special_access!(FloorMover, Floor, floor_mut, floor);
+special_access!(Ceiling, Ceiling, ceiling_mut, ceiling);
+special_access!(Plat, Plat, plat_mut, plat);
+special_access!(Fireflicker, FireFlicker, flicker_mut);
+special_access!(LightFlash, LightFlash, flash_mut);
+special_access!(Strobe, Strobe, strobe_mut);
+special_access!(Glow, Glow, glow_mut);
 
 #[allow(deprecated)]
 pub fn init_thinkers(thinkers: &mut Thinkers) {

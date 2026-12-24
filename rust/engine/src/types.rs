@@ -931,7 +931,6 @@ pub struct Glow {
     pub maxlight: i32,
     pub direction: Direction,
 }
-pub const SLOWDARK: i32 = 35;
 #[derive(Copy, Clone)]
 pub struct Divline {
     pub x: Fixed,

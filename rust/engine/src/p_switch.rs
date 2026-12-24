@@ -145,12 +145,12 @@ pub fn use_special_line(g: &mut Sim, thing: MobjRef, line: LineRef, side: i32) -
             return true;
         }
         LineSpecial::SR_LIGHTS_TO_255 => {
-            ev_light_turn_on(g, line, 255);
+            ev_light_turn_on(g, g.world.level[line].tag, 255);
             change_switch_texture(g, line, true);
             return true;
         }
         LineSpecial::SR_LIGHTS_TO_35 => {
-            ev_light_turn_on(g, line, 35);
+            ev_light_turn_on(g, g.world.level[line].tag, 35);
             change_switch_texture(g, line, true);
             return true;
         }

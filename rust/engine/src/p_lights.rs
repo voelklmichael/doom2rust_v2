@@ -1,182 +1,184 @@
 //! Light effects: flicker, strobe, glow (C: p_lights.c).
 use crate::m_random::p_random;
-use crate::p_spec::{find_min_surrounding_light, find_sector_from_line_tag, surrounding};
-use crate::p_tick::add_special;
+use crate::p_setup::Level;
+use crate::p_spec::{TaggedSectors, find_min_surrounding_light, surrounding};
+use crate::p_tick::Thinkers;
 use crate::sim::Sim;
-use crate::types::LineRef;
-use crate::types::SectorRef;
 use crate::types::*;
-pub fn think_fire_flicker(g: &mut Sim, flick: SpecialRef) {
-    g.world.thinkers.flicker_mut(flick).count -= 1;
-    if g.world.thinkers.flicker(flick).count != 0 {
+
+/// Light levels a glowing light changes by each tic.
+const GLOWSPEED: i32 = 8;
+/// Tics a strobe stays bright.
+const STROBEBRIGHT: i32 = 5;
+/// Tics a fast and a slow strobe stay dark.
+pub const FASTDARK: i32 = 15;
+pub const SLOWDARK: i32 = 35;
+
+/// Runs a flickering light for one tic.
+pub fn think_fire_flicker(g: &mut Sim, r: SpecialRef) {
+    let flicker = g.world.thinkers.flicker_mut(r);
+    flicker.count -= 1;
+    if flicker.count != 0 {
         return;
     }
-    let amount: i32 = (p_random(g) & 3) * 16;
-    if g.world.level[g.world.thinkers.flicker(flick).sector].lightlevel - amount
-        < g.world.thinkers.flicker(flick).minlight
-    {
-        g.world.level[g.world.thinkers.flicker(flick).sector].lightlevel =
-            g.world.thinkers.flicker(flick).minlight;
+    flicker.count = 4;
+    let flicker = *flicker;
+    let amount = (p_random(g) & 3) * 16;
+    let sector = &mut g.world.level[flicker.sector];
+    sector.lightlevel = if sector.lightlevel - amount < flicker.minlight {
+        flicker.minlight
     } else {
-        g.world.level[g.world.thinkers.flicker(flick).sector].lightlevel =
-            g.world.thinkers.flicker(flick).maxlight - amount;
-    }
-    g.world.thinkers.flicker_mut(flick).count = 4;
+        flicker.maxlight - amount
+    };
 }
+
+/// Gives `sector` a flickering light.
 pub fn spawn_fire_flicker(g: &mut Sim, sector: SectorRef) {
     g.world.level[sector].special = SectorSpecial::NONE;
-    let flick: SpecialRef = add_special::<Fireflicker>(g);
-    g.world.thinkers.flicker_mut(flick).sector = sector;
-    g.world.thinkers.flicker_mut(flick).maxlight = g.world.level[sector].lightlevel;
-    g.world.thinkers.flicker_mut(flick).minlight =
-        find_min_surrounding_light(&g.world.level, sector, g.world.level[sector].lightlevel) + 16;
-    g.world.thinkers.flicker_mut(flick).count = 4;
+    let light = g.world.level[sector].lightlevel;
+    g.world.thinkers.add_special(Fireflicker {
+        sector,
+        count: 4,
+        maxlight: light,
+        minlight: find_min_surrounding_light(&g.world.level, sector, light) + 16,
+    });
 }
-pub fn think_light_flash(g: &mut Sim, flash: SpecialRef) {
-    g.world.thinkers.flash_mut(flash).count -= 1;
-    if g.world.thinkers.flash(flash).count != 0 {
+
+/// Runs a randomly blinking light for one tic.
+pub fn think_light_flash(g: &mut Sim, r: SpecialRef) {
+    let flash = g.world.thinkers.flash_mut(r);
+    flash.count -= 1;
+    if flash.count != 0 {
         return;
     }
-    if g.world.level[g.world.thinkers.flash(flash).sector].lightlevel
-        == g.world.thinkers.flash(flash).maxlight
-    {
-        g.world.level[g.world.thinkers.flash(flash).sector].lightlevel =
-            g.world.thinkers.flash(flash).minlight;
-        g.world.thinkers.flash_mut(flash).count =
-            (p_random(g) & g.world.thinkers.flash(flash).mintime) + 1;
+    let flash = *flash;
+    let sector = &mut g.world.level[flash.sector];
+    let (light, time) = if sector.lightlevel == flash.maxlight {
+        (flash.minlight, flash.mintime)
     } else {
-        g.world.level[g.world.thinkers.flash(flash).sector].lightlevel =
-            g.world.thinkers.flash(flash).maxlight;
-        g.world.thinkers.flash_mut(flash).count =
-            (p_random(g) & g.world.thinkers.flash(flash).maxtime) + 1;
+        (flash.maxlight, flash.maxtime)
     };
+    sector.lightlevel = light;
+    let count = (p_random(g) & time) + 1;
+    g.world.thinkers.flash_mut(r).count = count;
 }
+
+/// Gives `sector` a randomly blinking light.
 pub fn spawn_light_flash(g: &mut Sim, sector: SectorRef) {
     g.world.level[sector].special = SectorSpecial::NONE;
-    let flash: SpecialRef = add_special::<LightFlash>(g);
-    g.world.thinkers.flash_mut(flash).sector = sector;
-    g.world.thinkers.flash_mut(flash).maxlight = g.world.level[sector].lightlevel;
-    g.world.thinkers.flash_mut(flash).minlight =
-        find_min_surrounding_light(&g.world.level, sector, g.world.level[sector].lightlevel);
-    g.world.thinkers.flash_mut(flash).maxtime = 64;
-    g.world.thinkers.flash_mut(flash).mintime = 7;
-    g.world.thinkers.flash_mut(flash).count =
-        (p_random(g) & g.world.thinkers.flash(flash).maxtime) + 1;
+    let light = g.world.level[sector].lightlevel;
+    let minlight = find_min_surrounding_light(&g.world.level, sector, light);
+    let maxtime = 64;
+    let count = (p_random(g) & maxtime) + 1;
+    g.world.thinkers.add_special(LightFlash {
+        sector,
+        count,
+        maxlight: light,
+        minlight,
+        maxtime,
+        mintime: 7,
+    });
 }
-pub fn think_strobe_flash(
-    thinkers: &mut crate::p_tick::Thinkers,
-    level: &mut crate::p_setup::Level,
-    flash: SpecialRef,
-) {
-    thinkers.strobe_mut(flash).count -= 1;
-    if thinkers.strobe(flash).count != 0 {
+
+/// Runs a strobe light for one tic.
+pub fn think_strobe_flash(thinkers: &mut Thinkers, level: &mut Level, r: SpecialRef) {
+    let strobe = thinkers.strobe_mut(r);
+    strobe.count -= 1;
+    if strobe.count != 0 {
         return;
     }
-    if level[thinkers.strobe(flash).sector].lightlevel == thinkers.strobe(flash).minlight {
-        level[thinkers.strobe(flash).sector].lightlevel = thinkers.strobe(flash).maxlight;
-        thinkers.strobe_mut(flash).count = thinkers.strobe(flash).brighttime;
+    let sector = &mut level[strobe.sector];
+    (sector.lightlevel, strobe.count) = if sector.lightlevel == strobe.minlight {
+        (strobe.maxlight, strobe.brighttime)
     } else {
-        level[thinkers.strobe(flash).sector].lightlevel = thinkers.strobe(flash).minlight;
-        thinkers.strobe_mut(flash).count = thinkers.strobe(flash).darktime;
+        (strobe.minlight, strobe.darktime)
     };
 }
-pub fn spawn_strobe_flash(g: &mut Sim, sector: SectorRef, fast_or_slow: i32, in_sync: i32) {
-    let flash: SpecialRef = add_special::<Strobe>(g);
-    g.world.thinkers.strobe_mut(flash).sector = sector;
-    g.world.thinkers.strobe_mut(flash).darktime = fast_or_slow;
-    g.world.thinkers.strobe_mut(flash).brighttime = STROBEBRIGHT;
-    g.world.thinkers.strobe_mut(flash).maxlight = g.world.level[sector].lightlevel;
-    g.world.thinkers.strobe_mut(flash).minlight =
-        find_min_surrounding_light(&g.world.level, sector, g.world.level[sector].lightlevel);
-    if g.world.thinkers.strobe(flash).minlight == g.world.thinkers.strobe(flash).maxlight {
-        g.world.thinkers.strobe_mut(flash).minlight = 0;
+
+/// Gives `sector` a strobe light that is dark for `darktime` tics. Those `in_sync` start in the
+/// same tic, the others at a random time.
+pub fn spawn_strobe_flash(g: &mut Sim, sector: SectorRef, darktime: i32, in_sync: bool) {
+    let maxlight = g.world.level[sector].lightlevel;
+    let mut minlight = find_min_surrounding_light(&g.world.level, sector, maxlight);
+    if minlight == maxlight {
+        minlight = 0;
     }
     g.world.level[sector].special = SectorSpecial::NONE;
-    if in_sync == 0 {
-        g.world.thinkers.strobe_mut(flash).count = (p_random(g) & 7) + 1;
-    } else {
-        g.world.thinkers.strobe_mut(flash).count = 1;
-    };
+    let count = if in_sync { 1 } else { (p_random(g) & 7) + 1 };
+    g.world.thinkers.add_special(Strobe {
+        sector,
+        count,
+        minlight,
+        maxlight,
+        darktime,
+        brighttime: STROBEBRIGHT,
+    });
 }
-pub fn ev_start_light_strobing(g: &mut Sim, line: LineRef) {
-    let mut secnum: Option<SectorRef> = None;
-    loop {
-        secnum = find_sector_from_line_tag(g, line, secnum);
-        let Some(found) = secnum else {
-            break;
-        };
-        let sec: SectorRef = found;
-        if g.world.level[sec].specialdata.is_some() {
-            continue;
-        }
-        spawn_strobe_flash(g, sec, SLOWDARK, 0);
+
+/// Starts slow strobes in the sectors with `tag` that have no special running.
+pub fn ev_start_light_strobing(g: &mut Sim, tag: i32) {
+    let mut tagged = TaggedSectors::new(tag);
+    while let Some(sector) = tagged.next_idle(&g.world.level) {
+        spawn_strobe_flash(g, sector, SLOWDARK, false);
     }
 }
-pub fn ev_turn_tag_lights_off(g: &mut Sim, line: LineRef) {
-    let mut sector: SectorRef = SectorRef(0);
-    let mut j: usize = 0;
-    while j < g.world.level.numsectors {
-        if g.world.level[sector].tag == g.world.level[line].tag {
-            let light = g.world.level[sector].lightlevel;
-            g.world.level[sector].lightlevel =
-                find_min_surrounding_light(&g.world.level, sector, light);
-        }
-        j += 1;
-        sector = SectorRef(sector.0 + 1);
+
+/// Sets the sectors with `tag` to the lowest light level around them.
+pub fn ev_turn_tag_lights_off(g: &mut Sim, tag: i32) {
+    let mut tagged = TaggedSectors::new(tag);
+    while let Some(sector) = tagged.next(&g.world.level) {
+        let light = g.world.level[sector].lightlevel;
+        g.world.level[sector].lightlevel =
+            find_min_surrounding_light(&g.world.level, sector, light);
     }
 }
-pub fn ev_light_turn_on(g: &mut Sim, line: LineRef, mut bright: i32) {
-    let mut sector: SectorRef = SectorRef(0);
-    let mut i: usize = 0;
-    while i < g.world.level.numsectors {
-        if g.world.level[sector].tag == g.world.level[line].tag {
-            if bright == 0 {
-                bright = surrounding(&g.world.level, sector)
-                    .map(|other| other.lightlevel)
-                    .fold(0, i32::max);
-            }
-            g.world.level[sector].lightlevel = bright;
+
+/// Sets the sectors with `tag` to `bright`, or for 0 to the highest light level around them.
+pub fn ev_light_turn_on(g: &mut Sim, tag: i32, mut bright: i32) {
+    let mut tagged = TaggedSectors::new(tag);
+    while let Some(sector) = tagged.next(&g.world.level) {
+        // vanilla bug, kept: the level found for one sector is used for the following ones
+        if bright == 0 {
+            bright = surrounding(&g.world.level, sector)
+                .map(|other| other.lightlevel)
+                .fold(0, i32::max);
         }
-        i += 1;
-        sector = SectorRef(sector.0 + 1);
+        g.world.level[sector].lightlevel = bright;
     }
 }
-pub fn think_glow(
-    thinkers: &mut crate::p_tick::Thinkers,
-    level: &mut crate::p_setup::Level,
-    gl: SpecialRef,
-) {
-    match thinkers.glow(gl).direction {
+
+/// Runs a glowing light for one tic.
+pub fn think_glow(thinkers: &mut Thinkers, level: &mut Level, r: SpecialRef) {
+    let glow = thinkers.glow_mut(r);
+    let light = &mut level[glow.sector].lightlevel;
+    match glow.direction {
         Direction::Down => {
-            level[thinkers.glow(gl).sector].lightlevel =
-                level[thinkers.glow(gl).sector].lightlevel - GLOWSPEED;
-            if level[thinkers.glow(gl).sector].lightlevel <= thinkers.glow(gl).minlight {
-                level[thinkers.glow(gl).sector].lightlevel =
-                    level[thinkers.glow(gl).sector].lightlevel + GLOWSPEED;
-                thinkers.glow_mut(gl).direction = Direction::Up;
+            *light -= GLOWSPEED;
+            if *light <= glow.minlight {
+                *light += GLOWSPEED;
+                glow.direction = Direction::Up;
             }
         }
         Direction::Up => {
-            level[thinkers.glow(gl).sector].lightlevel =
-                level[thinkers.glow(gl).sector].lightlevel + GLOWSPEED;
-            if level[thinkers.glow(gl).sector].lightlevel >= thinkers.glow(gl).maxlight {
-                level[thinkers.glow(gl).sector].lightlevel =
-                    level[thinkers.glow(gl).sector].lightlevel - GLOWSPEED;
-                thinkers.glow_mut(gl).direction = Direction::Down;
+            *light += GLOWSPEED;
+            if *light >= glow.maxlight {
+                *light -= GLOWSPEED;
+                glow.direction = Direction::Down;
             }
         }
-        _ => {}
-    };
-}
-pub fn spawn_glowing_light(g: &mut Sim, sector: SectorRef) {
-    let gl: SpecialRef = add_special::<Glow>(g);
-    g.world.thinkers.glow_mut(gl).sector = sector;
-    g.world.thinkers.glow_mut(gl).minlight =
-        find_min_surrounding_light(&g.world.level, sector, g.world.level[sector].lightlevel);
-    g.world.thinkers.glow_mut(gl).maxlight = g.world.level[sector].lightlevel;
-    g.world.thinkers.glow_mut(gl).direction = Direction::Down;
-    g.world.level[sector].special = SectorSpecial::NONE;
+        Direction::Still | Direction::InitialWait => {}
+    }
 }
 
-pub const GLOWSPEED: i32 = 8;
-pub const STROBEBRIGHT: i32 = 5;
+/// Gives `sector` a glowing light.
+pub fn spawn_glowing_light(g: &mut Sim, sector: SectorRef) {
+    let maxlight = g.world.level[sector].lightlevel;
+    let minlight = find_min_surrounding_light(&g.world.level, sector, maxlight);
+    g.world.thinkers.add_special(Glow {
+        sector,
+        minlight,
+        maxlight,
+        direction: Direction::Down,
+    });
+    g.world.level[sector].special = SectorSpecial::NONE;
+}
