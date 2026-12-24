@@ -2072,6 +2072,7 @@ static unsigned level_sig(void)
     return h;
 }
 static unsigned next_sig; static int next_rnd;
+static int owned_mask(player_t *p) { int m = 0; for (int i = 0; i < NUMWEAPONS; i++) m |= (p->weaponowned[i] != 0) << i; return m; }
 static void log_events(long tic)
 {
     #define f evf
@@ -2083,9 +2084,10 @@ static void log_events(long tic)
     if (fresh && leveltime >= 1) {      // DG_BOT_START=MAP,HEALTH,ARMOUR: does a recorded level also work when the one before ends differently?
         int sm, sh, sa; const char *e = getenv("DG_BOT_START"); if (e && sscanf(e, "%d,%d,%d", &sm, &sh, &sa) == 3 && sm == lm) { p->health = p->mo->health = sh; p->armorpoints = sa; p->armortype = sa > 100 ? 2 : sa > 0; }
     }
-    if (fresh && leveltime >= 1) { fresh = 0; fprintf(f, "%ld start %d sig=%x rnd=%d weapon=%d health=%d armor=%d bullets=%d shells=%d cells=%d rockets=%d\n", tic, lm, level_sig(), prndindex, p->readyweapon, p->health, p->armorpoints, p->ammo[am_clip], p->ammo[am_shell], p->ammo[am_cell], p->ammo[am_misl]); }
+    if (fresh && leveltime >= 1) { fresh = 0; fprintf(f, "%ld start %d sig=%x rnd=%d weapon=%d health=%d armor=%d bullets=%d shells=%d cells=%d rockets=%d refire=%d down=%d%d type=%d owned=%x\n", tic, lm, level_sig(), prndindex, p->readyweapon, p->health, p->armorpoints, p->ammo[am_clip], p->ammo[am_shell], p->ammo[am_cell], p->ammo[am_misl], p->refire, p->attackdown != 0, p->usedown != 0, p->armortype, owned_mask(p)); }
     { static int v = -1; if (v < 0) v = getenv("DG_BOT_EVRND") != NULL; if (v) { int mh = 0, n = 0; for (thinker_t *t = thinkercap.next; t != &thinkercap; t = t->next) if (t->function.acp1 == (actionf_p1)P_MobjThinker) { mobj_t *m = (mobj_t *)t; mh = mh * 31 + (m->x >> 8) + (m->y >> 8) * 7 + m->tics + m->health * 3 * (m != p->mo) + m->reactiontime + m->threshold * 5 + m->movecount * 3; n++; } fprintf(f, "%ld rnd %d lt=%d things=%d hash=%x sprite=%d,%d\n", tic, prndindex, leveltime, n, mh, (int)(p->psprites[0].state - states), p->psprites[0].tics); } }
     { static int low = 999; if (leveltime <= 1) low = 999; if (p->health < low && p->health > 0 && getenv("DG_BOT_EVHP")) { low = p->health; fprintf(f, "%ld low %d\n", tic, low); } }      // lowest health of the level so far
+    { static int la[NUMAMMO]; if (getenv("DG_BOT_EVHP") && memcmp(la, p->ammo, sizeof la)) { memcpy(la, p->ammo, sizeof la); fprintf(f, "%ld ammo %d %d %d %d\n", tic, la[am_clip], la[am_shell], la[am_cell], la[am_misl]); } }
     if (p->killcount != lk) { lk = p->killcount; fprintf(f, "%ld kill %d at %d %d\n", tic, lk, px, py); }
     { static int lc; int c = 0; for (int i = 0; i < NUMCARDS; i++) c += p->cards[i]; if (c != lc) { lc = c; fprintf(f, "%ld card %d at %d %d\n", tic, c, px, py); } }
     { static int ws = -2, wc; if (ws == -2) ws = getenv("DG_BOT_WATCH") ? atoi(getenv("DG_BOT_WATCH")) : -1;      // DG_BOT_WATCH=SECTOR: every change of its ceiling, for doors that do not open
