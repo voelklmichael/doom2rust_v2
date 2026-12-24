@@ -571,25 +571,14 @@ pub enum GameMission {
     PackPlut = 3,
     PackChex = 4,
     PackHacx = 5,
-    Heretic = 6,
-    Hexen = 7,
-    Strife = 8,
-    None_ = 9,
 }
 impl GameMission {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => GameMission::Doom,
-            1 => GameMission::Doom2,
-            2 => GameMission::PackTnt,
-            3 => GameMission::PackPlut,
-            4 => GameMission::PackChex,
-            5 => GameMission::PackHacx,
-            6 => GameMission::Heretic,
-            7 => GameMission::Hexen,
-            8 => GameMission::Strife,
-            9 => GameMission::None_,
-            _ => panic!("invalid GameMission_t: {}", v),
+    /// Chex Quest plays as Doom, Hacx as Doom II.
+    pub fn base(self) -> Self {
+        match self {
+            Self::PackChex => Self::Doom,
+            Self::PackHacx => Self::Doom2,
+            other => other,
         }
     }
 }
@@ -664,31 +653,6 @@ pub enum GameVersion {
     Final = 7,
     Final2 = 8,
     Chex = 9,
-    Heretic1_3 = 10,
-    Hexen1_1 = 11,
-    Strife1_2 = 12,
-    Strife1_31 = 13,
-}
-impl GameVersion {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => GameVersion::Doom1_2,
-            1 => GameVersion::Doom1_666,
-            2 => GameVersion::Doom1_7,
-            3 => GameVersion::Doom1_8,
-            4 => GameVersion::Doom1_9,
-            5 => GameVersion::Hacx,
-            6 => GameVersion::Ultimate,
-            7 => GameVersion::Final,
-            8 => GameVersion::Final2,
-            9 => GameVersion::Chex,
-            10 => GameVersion::Heretic1_3,
-            11 => GameVersion::Hexen1_1,
-            12 => GameVersion::Strife1_2,
-            13 => GameVersion::Strife1_31,
-            _ => panic!("invalid GameVersion_t: {}", v),
-        }
-    }
 }
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
 pub enum Skill {

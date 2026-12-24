@@ -1,6 +1,7 @@
 //! Low-level column and span drawing routines (C: r_draw.c).
 use crate::game::GameState;
 use crate::prelude::*;
+use crate::r_data::Texture;
 use crate::renderer::Scene;
 use crate::types::{Byte, FRACBITS, Fixed, GameMode, SCREENHEIGHT, SCREENWIDTH};
 use crate::v_video::{Screen, restore_buffer, use_screen, v_draw_patch};
@@ -16,11 +17,11 @@ pub enum Src {
     Composite(usize),
 }
 /// The bytes behind a `Src` (empty for `Src::None`).
-pub fn src_bytes<'a>(lumps: &'a [Lump], composites: &'a [Vec<u8>], s: Src) -> &'a [u8] {
+pub fn src_bytes<'a>(lumps: &'a [Lump], textures: &'a [Texture], s: Src) -> &'a [u8] {
     match s {
         Src::None => &[],
         Src::Lump(i) => &lumps[i].data,
-        Src::Composite(t) => &composites[t],
+        Src::Composite(t) => &textures[t].composite,
     }
 }
 /// Colormap offset meaning "no colormap".
@@ -57,7 +58,7 @@ fn draw_column(s: &mut Scene, xs: [i32; 2], n: usize, translated: bool) {
     let mut frac = s.view.draw.dc_texturemid.wrapping_add(Fixed(
         (s.view.draw.dc_yl - s.view.main.centery).wrapping_mul(fracstep.0),
     ));
-    let src = src_bytes(s.lumps, &s.assets.texturecomposite, s.view.draw.dc_source);
+    let src = src_bytes(s.lumps, &s.assets.textures, s.view.draw.dc_source);
     let sofs = s.view.draw.dc_source_ofs;
     let cm = &s.assets.colormaps;
     let dcm = s.view.draw.dc_colormap;

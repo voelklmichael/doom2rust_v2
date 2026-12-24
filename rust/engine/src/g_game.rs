@@ -1,6 +1,7 @@
 //! Game flow: new game, level transitions, demos, save/load and player input (C: g_game.c).
 use crate::am_map::{am_responder, am_stop, am_ticker};
 use crate::d_main::{advance_demo, page_ticker};
+use crate::error::DoomError;
 use crate::f_finale::{f_responder, f_ticker, start_finale};
 use crate::game::GameState;
 use crate::hu_stuff::{dequeue_chat_char, hu_responder, hu_ticker};
@@ -34,15 +35,7 @@ fn weapon_selectable(
     rules: &GameRules,
     weapon: WeaponType,
 ) -> bool {
-    if weapon == WeaponType::Supershotgun
-        && (if doomstat.gamemission == GameMission::PackChex {
-            GameMission::Doom
-        } else if doomstat.gamemission == GameMission::PackHacx {
-            GameMission::Doom2
-        } else {
-            doomstat.gamemission
-        }) == GameMission::Doom
-    {
+    if weapon == WeaponType::Supershotgun && doomstat.gamemission.base() == GameMission::Doom {
         return false;
     }
     if (weapon == WeaponType::Plasma || weapon == WeaponType::Bfg)
@@ -938,14 +931,16 @@ pub fn g_load_game(g_game: &mut FlowState, requests: &mut crate::requests::Reque
 }
 pub fn do_load_game(g: &mut GameState) {
     g.requests.gameaction = GameAction::Nothing;
-    let Some(data) = g.host.read_file(&g.g_game.savename) else {
-        return;
-    };
-    let (header, save) = match savegame::parse(&data) {
-        Ok(Some(savegame)) => savegame,
+    if let Some(data) = g.host.read_file(&g.g_game.savename)
+        && let Err(e) = load_game(g, &data)
+    {
+        i_error(g, &e.to_string());
+    }
+}
+fn load_game(g: &mut GameState, data: &[u8]) -> Result<(), DoomError> {
+    let Some((header, save)) = savegame::parse(data)? else {
         // another format or version
-        Ok(None) => return,
-        Err(e) => i_error(g, &::alloc::format!("Bad savegame: {e}")),
+        return Ok(());
     };
     // Set before init_new, as in vanilla: it then sees no change of skill.
     g.rules.gameskill = header.skill;
@@ -954,11 +949,12 @@ pub fn do_load_game(g: &mut GameState) {
     g.world.roster.playeringame = header.playeringame;
     init_new(g, header.skill, header.episode, header.map);
     g.world.thinkers.leveltime = header.leveltime;
-    savegame::restore(g, save);
+    savegame::restore(g, save)?;
     if g.renderer.main.setsizeneeded {
         execute_set_view_size(g);
     }
     fill_back_screen(g);
+    Ok(())
 }
 pub fn g_save_game(g_game: &mut FlowState, slot: usize, description: &str) {
     g_game.savegameslot = slot;
@@ -972,7 +968,10 @@ pub fn do_save_game(g: &mut GameState) {
     let slot = g.g_game.savegameslot;
     let savegame_file = save_game_file(&g.d_main, slot);
     let description = g.g_game.savedescription.clone();
-    let data = savegame::write(g, &description);
+    let data = match savegame::write(g, &description) {
+        Ok(data) => data,
+        Err(e) => i_error(g, &e.to_string()),
+    };
     if !g.host.write_file(&temp_savegame_file, &data) {
         let recovery = temp_file("recovery.dsg");
         if !g.host.write_file(&recovery, &data) {

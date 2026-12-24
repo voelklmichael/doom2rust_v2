@@ -1,9 +1,10 @@
 //! Renderer setup, view transform and frame driver (C: r_main.c).
 use crate::d_loop::net_update;
+use crate::error::DoomError;
 use crate::game::GameState;
 use crate::p_setup::Level;
 use crate::r_bsp::{clear_clip_segs, clear_draw_segs, render_bsp_node};
-use crate::r_data::r_init_data;
+use crate::r_data::Assets;
 use crate::r_draw::ColumnStyle;
 use crate::r_draw::{CM_NULL, init_buffer, init_translation_tables};
 use crate::r_plane::{CLIP_SCREENH, clear_planes, draw_planes};
@@ -248,23 +249,19 @@ pub fn execute_set_view_size(g: &mut GameState) {
         }
     }
 }
-pub fn r_init(g: &mut GameState) {
-    r_init_data(g);
-    host_print!(g, ".");
-    host_print!(g, ".");
-    host_print!(g, ".");
+pub fn r_init(g: &mut GameState) -> Result<(), DoomError> {
+    g.assets = Assets::load(&g.w_wad, g.doomstat.modifiedgame, g.host.as_mut())?;
+    g.renderer.plane.init_clip_arrays();
     set_view_size(
         &mut g.renderer.main,
         g.ui.menu.screenblocks,
         g.ui.menu.detail_level,
     );
-    host_print!(g, ".");
     init_light_tables(&mut g.renderer.main);
-    host_print!(g, ".");
     init_sky_map(&mut g.renderer.sky);
     init_translation_tables(&mut g.renderer.draw);
-    host_print!(g, ".");
     g.renderer.main.framecount = 0;
+    Ok(())
 }
 pub fn setup_frame(s: &mut Scene, player_num: usize) {
     let player = &s.roster.players[player_num];

@@ -33,13 +33,7 @@ pub fn hu_start(g: &mut Overlay) {
         .w_message
         .init(HU_MSGX, HU_MSGY, HU_MSGHEIGHT, font_h, HU_FONTSTART);
     g.ui.hud.w_title.init(HU_TITLEX, 167 - font_h, HU_FONTSTART);
-    match if g.doomstat.gamemission == GameMission::PackChex {
-        GameMission::Doom
-    } else if g.doomstat.gamemission == GameMission::PackHacx {
-        GameMission::Doom2
-    } else {
-        g.doomstat.gamemission
-    } {
+    match g.doomstat.gamemission.base() {
         GameMission::Doom => {
             s = MAPNAMES[(g.rules.gameepisode - 1) * 9 + g.rules.gamemap - 1];
         }

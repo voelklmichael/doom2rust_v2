@@ -12,14 +12,7 @@ pub fn start_finale(g: &mut GameState) {
     g.g_game.gamestate = GameStateKind::Finale;
     g.g_game.viewactive = false;
     g.ui.automap.automapactive = false;
-    if (if g.doomstat.gamemission == GameMission::PackChex {
-        GameMission::Doom
-    } else if g.doomstat.gamemission == GameMission::PackHacx {
-        GameMission::Doom2
-    } else {
-        g.doomstat.gamemission
-    }) == GameMission::Doom
-    {
+    if g.doomstat.gamemission.base() == GameMission::Doom {
         g.cues.music(Music::Victor, true);
     } else {
         g.cues.music(Music::ReadM, true);
@@ -32,20 +25,8 @@ pub fn start_finale(g: &mut GameState) {
         if g.doomstat.gameversion == GameVersion::Chex && screen.mission == GameMission::Doom {
             screen.level = 5;
         }
-        if (if g.doomstat.gamemission == GameMission::PackChex {
-            GameMission::Doom
-        } else if g.doomstat.gamemission == GameMission::PackHacx {
-            GameMission::Doom2
-        } else {
-            g.doomstat.gamemission
-        }) == screen.mission
-            && ((if g.doomstat.gamemission == GameMission::PackChex {
-                GameMission::Doom
-            } else if g.doomstat.gamemission == GameMission::PackHacx {
-                GameMission::Doom2
-            } else {
-                g.doomstat.gamemission
-            }) != GameMission::Doom
+        if g.doomstat.gamemission.base() == screen.mission
+            && (g.doomstat.gamemission.base() != GameMission::Doom
                 || g.rules.gameepisode == screen.episode)
             && g.rules.gamemap == screen.level
         {
@@ -291,8 +272,8 @@ pub fn cast_drawer(g: &mut GameState) {
         let text = CASTORDER[g.ui.finale.castnum].name;
         cast_print(&mut g.overlay(), text);
     }
-    let sprframe = g.renderer.things.sprites[g.ui.finale.caststate.info().sprite as usize]
-        .spriteframes[(g.ui.finale.caststate.info().frame & FF_FRAMEMASK) as usize];
+    let state = g.ui.finale.caststate.info();
+    let sprframe = g.assets.sprite_frame(state.sprite, state.frame);
     let lump = sprframe.lump[0];
     let flip = sprframe.flip[0];
     let patch: PatchH = g.w_wad.patch_num(lump + g.assets.firstspritelump);

@@ -9,7 +9,6 @@ use crate::p_spec::spawn_specials;
 use crate::p_tick::init_thinkers;
 use crate::prelude::*;
 use crate::r_data::Assets;
-use crate::r_things::init_sprites;
 use crate::s_sound::music_of_level;
 use crate::sim::AsSim;
 use crate::types::*;
@@ -376,7 +375,6 @@ pub fn setup_level(g: &mut GameState) -> Result<(), DoomError> {
 pub fn p_init(g: &mut GameState) -> Result<(), DoomError> {
     g.world.switches.load(&g.assets, g.doomstat.gamemode)?;
     g.world.specials.load_anims(&g.assets, &g.w_wad)?;
-    init_sprites(g, SpriteNum::NAMES);
     Ok(())
 }
 

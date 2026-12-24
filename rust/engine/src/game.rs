@@ -68,14 +68,14 @@ impl GameState {
             d_loop: LoopState::new(),
             d_main: StartState::new(),
             i_video: VideoState::new(),
-            assets: Assets::new(),
+            assets: Assets::default(),
             v_video: ScreenState::new(),
             config: crate::config::Config::new(crate::config::WadFile::default()),
             doomstat: DoomstatState::new(),
             g_game: FlowState::new(),
             cues: Cues::new(),
             audio: Audio::new(),
-            w_wad: Wad::new(),
+            w_wad: Wad::default(),
             i_system: ExitState::new(),
         }
     }

@@ -1,6 +1,4 @@
 //! Sprite and player-weapon rendering (C: r_things.c).
-use crate::game::GameState;
-use crate::i_system::i_error;
 use crate::prelude::*;
 use crate::r_draw::ColumnStyle;
 use crate::r_draw::r_column;
@@ -10,167 +8,6 @@ use crate::r_segs::render_masked_seg_range;
 use crate::renderer::Scene;
 use crate::types::SectorRef;
 use crate::types::*;
-const MAX_SPRITE_FRAMES: usize = 29;
-
-/// A frame while its lumps are being collected.
-#[derive(Copy, Clone)]
-struct FrameLumps {
-    /// Unknown until the first lump of the frame is seen.
-    rotates: Option<bool>,
-    lump: [Option<usize>; 8],
-    flip: [bool; 8],
-}
-
-/// The frames of one sprite, gathered from the lumps named after it.
-struct SpriteBuilder {
-    name: &'static str,
-    frames: [FrameLumps; MAX_SPRITE_FRAMES],
-    /// One more than the highest frame seen.
-    count: usize,
-}
-
-fn frame_letter(frame: usize) -> char {
-    char::from(b'A' + frame as u8)
-}
-
-impl SpriteBuilder {
-    fn new(name: &'static str) -> Self {
-        SpriteBuilder {
-            name,
-            frames: [FrameLumps {
-                rotates: None,
-                lump: [None; 8],
-                flip: [false; 8],
-            }; MAX_SPRITE_FRAMES],
-            count: 0,
-        }
-    }
-
-    /// Records sprite lump `lump` for `frame` seen from `rotation` (0: from every direction).
-    fn install(
-        &mut self,
-        lump: usize,
-        frame: usize,
-        rotation: usize,
-        flipped: bool,
-    ) -> Result<(), String> {
-        if frame >= MAX_SPRITE_FRAMES || rotation > 8 {
-            return Err(format!(
-                "R_InstallSpriteLump: Bad frame characters in lump {}",
-                lump
-            ));
-        }
-        self.count = self.count.max(frame + 1);
-        let (name, letter) = (self.name, frame_letter(frame));
-        let entry = &mut self.frames[frame];
-        if rotation == 0 {
-            match entry.rotates {
-                Some(false) => {
-                    return Err(format!(
-                        "R_InitSprites: Sprite {name} frame {letter} has multip rot=0 lump"
-                    ));
-                }
-                Some(true) => {
-                    return Err(format!(
-                        "R_InitSprites: Sprite {name} frame {letter} has rotations and a rot=0 lump"
-                    ));
-                }
-                None => {}
-            }
-            entry.rotates = Some(false);
-            entry.lump = [Some(lump); 8];
-            entry.flip = [flipped; 8];
-            return Ok(());
-        }
-        if entry.rotates == Some(false) {
-            return Err(format!(
-                "R_InitSprites: Sprite {name} frame {letter} has rotations and a rot=0 lump"
-            ));
-        }
-        entry.rotates = Some(true);
-        let direction = rotation - 1;
-        if entry.lump[direction].is_some() {
-            return Err(format!(
-                "R_InitSprites: Sprite {name} : {letter} : {rotation} has two lumps mapped to it"
-            ));
-        }
-        entry.lump[direction] = Some(lump);
-        entry.flip[direction] = flipped;
-        Ok(())
-    }
-
-    /// The finished sprite; every frame up to the highest must be complete.
-    fn finish(&self) -> Result<Spritedef, String> {
-        let name = self.name;
-        let mut spriteframes = Vec::with_capacity(self.count);
-        for (frame, entry) in self.frames[..self.count].iter().enumerate() {
-            let letter = frame_letter(frame);
-            let Some(rotate) = entry.rotates else {
-                return Err(format!(
-                    "R_InitSprites: No patches found for {name} frame {letter}"
-                ));
-            };
-            let mut lump = [0; 8];
-            for (to, from) in lump.iter_mut().zip(entry.lump) {
-                *to = from.ok_or_else(|| {
-                    format!("R_InitSprites: Sprite {name} frame {letter} is missing rotations")
-                })?;
-            }
-            spriteframes.push(Spriteframe {
-                rotate,
-                lump,
-                flip: entry.flip,
-            });
-        }
-        Ok(Spritedef { spriteframes })
-    }
-}
-
-/// Collects the frames of the sprite `name` from all sprite lumps.
-fn build_sprite(
-    assets: &crate::r_data::Assets,
-    w_wad: &crate::w_wad::Wad,
-    doomstat: &crate::doomstat::DoomstatState,
-    name: &'static str,
-) -> Result<Spritedef, String> {
-    let mut sprite = SpriteBuilder::new(name);
-    let first = assets.firstspritelump;
-    for l in first..=assets.lastspritelump {
-        let lump_name = w_wad.lumps[l].name;
-        if !lump_name[..4].eq_ignore_ascii_case(&name.as_bytes()[..4]) {
-            continue;
-        }
-        // frame letter and rotation digit; characters before 'A' or '0' wrap to a bad value
-        let part = |at: usize, zero: u8| lump_name[at].wrapping_sub(zero) as usize;
-        let patched = if doomstat.modifiedgame {
-            w_wad.get_num_for_name(&crate::w_wad::name8(&lump_name))
-        } else {
-            l
-        };
-        sprite.install(patched - first, part(4, b'A'), part(5, b'0'), false)?;
-        if lump_name[6] != 0 {
-            sprite.install(l - first, part(6, b'A'), part(7, b'0'), true)?;
-        }
-    }
-    sprite.finish()
-}
-
-pub fn init_sprite_defs(g: &mut GameState, namelist: &[&'static str]) {
-    let mut sprites = Vec::new();
-    for &name in namelist.iter().take_while(|name| !name.is_empty()) {
-        match build_sprite(&g.assets, &g.w_wad, &g.doomstat, name) {
-            Ok(sprite) => sprites.push(sprite),
-            Err(message) => i_error(g, &message),
-        }
-    }
-    g.renderer.things.sprites = sprites;
-}
-pub fn init_sprites(g: &mut GameState, namelist: &[&'static str]) {
-    for i in 0..SCREENWIDTH {
-        g.renderer.plane.clipmem[(CLIP_NEGONE + i as isize) as usize] = -1_i16;
-    }
-    init_sprite_defs(g, namelist);
-}
 pub fn clear_sprites(s: &mut Scene) {
     s.view.things.vissprite_p = 0;
 }
@@ -189,7 +26,7 @@ pub fn draw_masked_column(s: &mut Scene, src: Src, col_ofs: usize) {
     let mut p = col_ofs;
     loop {
         let (topdelta, length) = {
-            let d = src_bytes(s.lumps, &s.assets.texturecomposite, src);
+            let d = src_bytes(s.lumps, &s.assets.textures, src);
             (
                 d.get(p).copied().unwrap_or(0xff) as i32,
                 d.get(p.wrapping_add(1)).copied().unwrap_or(0) as i32,
@@ -288,15 +125,7 @@ pub fn project_sprite(s: &mut Scene, thing_ref: MobjRef) {
     if tx.0.wrapping_abs() > (tz << 2).0 {
         return;
     }
-    let sprdef = &s.view.things.sprites[thing.sprite as usize];
-    if (thing.frame & FF_FRAMEMASK) as usize >= sprdef.spriteframes.len() {
-        panic!(
-            "R_ProjectSprite: invalid sprite frame {:?} : {} ",
-            { thing.sprite },
-            thing.frame
-        );
-    }
-    let sprframe = sprdef.spriteframes[(thing.frame & FF_FRAMEMASK) as usize];
+    let sprframe = s.assets.sprite_frame(thing.sprite, thing.frame);
     if sprframe.rotate {
         let ang: Angle = s.view.main.point_to_angle(thing.x, thing.y);
         let rot: u32 = ang
@@ -309,12 +138,13 @@ pub fn project_sprite(s: &mut Scene, thing_ref: MobjRef) {
         lump = sprframe.lump[0];
         flip = sprframe.flip[0];
     }
-    tx -= s.assets.spriteoffset[lump];
+    let picture = s.assets.sprite_lumps[lump];
+    tx -= picture.offset;
     let x1: i32 = (s.view.main.centerxfrac + (tx * xscale)) >> FRACBITS;
     if x1 > s.view.draw.viewwidth {
         return;
     }
-    tx += s.assets.spritewidth[lump];
+    tx += picture.width;
     let x2: i32 = ((s.view.main.centerxfrac + (tx * xscale)) >> FRACBITS) - 1;
     if x2 < 0 {
         return;
@@ -325,7 +155,7 @@ pub fn project_sprite(s: &mut Scene, thing_ref: MobjRef) {
     s.view.things.vissprites[vis].gx = thing.x;
     s.view.things.vissprites[vis].gy = thing.y;
     s.view.things.vissprites[vis].gz = thing.z;
-    s.view.things.vissprites[vis].gzt = thing.z + s.assets.spritetopoffset[lump];
+    s.view.things.vissprites[vis].gzt = thing.z + picture.top_offset;
     s.view.things.vissprites[vis].texturemid =
         s.view.things.vissprites[vis].gzt - s.view.main.viewz;
     s.view.things.vissprites[vis].x1 = if x1 < 0 { 0 } else { x1 };
@@ -336,7 +166,7 @@ pub fn project_sprite(s: &mut Scene, thing_ref: MobjRef) {
     };
     let iscale: Fixed = FRACUNIT / xscale;
     if flip {
-        s.view.things.vissprites[vis].startfrac = s.assets.spritewidth[lump] - Fixed(1);
+        s.view.things.vissprites[vis].startfrac = picture.width - Fixed(1);
         s.view.things.vissprites[vis].xiscale = -iscale;
     } else {
         s.view.things.vissprites[vis].startfrac = Fixed(0);
@@ -391,31 +221,23 @@ pub fn draw_p_sprite(s: &mut Scene, psp: Pspdef, state: &State) {
         colormap: CM_NULL,
         mobjflags: MobjFlags::empty(),
     };
-    let sprdef = &s.view.things.sprites[state.sprite as usize];
-    if (state.frame & FF_FRAMEMASK) as usize >= sprdef.spriteframes.len() {
-        panic!(
-            "R_ProjectSprite: invalid sprite frame {:?} : {} ",
-            { state.sprite },
-            state.frame
-        );
-    }
-    let sprframe = sprdef.spriteframes[(state.frame & FF_FRAMEMASK) as usize];
+    let sprframe = s.assets.sprite_frame(state.sprite, state.frame);
     let lump = sprframe.lump[0];
     let flip = sprframe.flip[0];
     let mut tx: Fixed = psp.sx - 160 * FRACUNIT;
-    tx -= s.assets.spriteoffset[lump];
+    let picture = s.assets.sprite_lumps[lump];
+    tx -= picture.offset;
     let x1: i32 = (s.view.main.centerxfrac + (tx * s.view.things.pspritescale)) >> FRACBITS;
     if x1 > s.view.draw.viewwidth {
         return;
     }
-    tx += s.assets.spritewidth[lump];
+    tx += picture.width;
     let x2: i32 = ((s.view.main.centerxfrac + (tx * s.view.things.pspritescale)) >> FRACBITS) - 1;
     if x2 < 0 {
         return;
     }
     vis.mobjflags = MobjFlags::empty();
-    vis.texturemid =
-        Fixed(BASEYCENTER << FRACBITS) + FRACUNIT / 2 - (psp.sy - s.assets.spritetopoffset[lump]);
+    vis.texturemid = Fixed(BASEYCENTER << FRACBITS) + FRACUNIT / 2 - (psp.sy - picture.top_offset);
     vis.x1 = if x1 < 0 { 0 } else { x1 };
     vis.x2 = if x2 >= s.view.draw.viewwidth {
         s.view.draw.viewwidth - 1
@@ -425,7 +247,7 @@ pub fn draw_p_sprite(s: &mut Scene, psp: Pspdef, state: &State) {
     vis.scale = s.view.things.pspritescale << s.view.main.detailshift;
     if flip {
         vis.xiscale = -s.view.things.pspriteiscale;
-        vis.startfrac = s.assets.spritewidth[lump] - Fixed(1);
+        vis.startfrac = picture.width - Fixed(1);
     } else {
         vis.xiscale = s.view.things.pspriteiscale;
         vis.startfrac = Fixed(0);
@@ -600,7 +422,6 @@ pub struct SpriteState {
     pub pspritescale: Fixed,
     pub pspriteiscale: Fixed,
     pub spritelights: [usize; 48],
-    pub sprites: Vec<Spritedef>,
     pub vissprites: [Vissprite; 129],
     pub vissprite_p: usize,
     pub mfloorclip: isize,
@@ -615,7 +436,6 @@ impl SpriteState {
             pspritescale: Fixed(0),
             pspriteiscale: Fixed(0),
             spritelights: [0; 48],
-            sprites: Vec::new(),
             vissprites: [Vissprite {
                 x1: 0,
                 x2: 0,
@@ -641,18 +461,6 @@ impl SpriteState {
     }
 }
 
-#[derive(Copy, Clone)]
-pub struct Spriteframe {
-    /// Whether the frame looks different from each of 8 directions.
-    pub rotate: bool,
-    /// Lump of each direction, counted from the first sprite lump.
-    pub lump: [usize; 8],
-    pub flip: [bool; 8],
-}
-#[derive(Clone, Default)]
-pub struct Spritedef {
-    pub spriteframes: Vec<Spriteframe>,
-}
 #[derive(Copy, Clone)]
 pub struct Vissprite {
     pub x1: i32,

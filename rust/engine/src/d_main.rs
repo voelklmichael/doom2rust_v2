@@ -1,7 +1,8 @@
 //! Game startup, command line / WAD setup and the main display/loop driver (C: d_main.c).
 use crate::am_map::am_drawer;
+use crate::config::WadFile;
 use crate::d_event::pop_event;
-use crate::d_iwad::identify_iwad_by_name;
+use crate::d_iwad::{check_correct_iwad, identify_iwad_by_maps, identify_iwad_by_name};
 use crate::d_loop::{net_update, start_game_loop, try_run_tics};
 use crate::d_net::{check_net_game, connect_net_game};
 use crate::f_finale::f_drawer;
@@ -19,6 +20,7 @@ use crate::overlay::Overlay;
 use crate::prelude::*;
 use crate::types::*;
 
+use crate::error::DoomError;
 use crate::game::GameState;
 use crate::p_setup::p_init;
 use crate::r_draw::{draw_view_border, fill_back_screen};
@@ -27,7 +29,7 @@ use crate::s_sound::{init_music, play_cues, update_sounds};
 use crate::savegame::save_game_file;
 use crate::st_stuff::{st_drawer, st_init};
 use crate::v_video::{draw_mouse_speed_box, draw_patch_direct, restore_buffer, v_draw_patch};
-use crate::w_wad::{check_correct_iwad, generate_hash_table, w_add_file};
+use crate::w_wad::{Wad, name8};
 use crate::wi_stuff::wi_drawer;
 pub fn process_events(g: &mut GameState) {
     if g.d_main.storedemo {
@@ -294,60 +296,33 @@ pub fn start_title(g: &mut GameState) {
     g.d_main.demosequence = -1;
     advance_demo(&mut g.d_main);
 }
-pub fn identify_version(g: &mut GameState) {
-    if g.doomstat.gamemission == GameMission::None_ {
-        let mut i = 0;
-        while i < g.w_wad.numlumps {
-            if crate::w_wad::lumpname_matches(&g.w_wad.lumps[i].name, b"MAP01") {
-                g.doomstat.gamemission = GameMission::Doom2;
-                break;
-            } else if crate::w_wad::lumpname_matches(&g.w_wad.lumps[i].name, b"E1M1") {
-                g.doomstat.gamemission = GameMission::Doom;
-                break;
-            }
-            i += 1;
-        }
-        if g.doomstat.gamemission == GameMission::None_ {
-            i_error(g, "Unknown or invalid IWAD file.");
-        }
-    }
-    if (if g.doomstat.gamemission == GameMission::PackChex {
-        GameMission::Doom
-    } else if g.doomstat.gamemission == GameMission::PackHacx {
-        GameMission::Doom2
-    } else {
-        g.doomstat.gamemission
-    }) == GameMission::Doom
-    {
-        if g.w_wad.check_num_for_name("E4M1").is_some() {
-            g.doomstat.gamemode = GameMode::Retail;
-        } else if g.w_wad.check_num_for_name("E3M1").is_some() {
-            g.doomstat.gamemode = GameMode::Registered;
-        } else {
-            g.doomstat.gamemode = GameMode::Shareware;
-        }
-    } else {
+/// Works out which game the IWAD is for, and which edition of it.
+fn identify_version(g: &mut GameState) -> Result<(), DoomError> {
+    let mission = identify_iwad_by_name(&g.config.iwad.name)
+        .or_else(|| identify_iwad_by_maps(&g.w_wad))
+        .ok_or(DoomError::UnknownIwad)?;
+    let has = |map| g.w_wad.check_num_for_name(map).is_some();
+    g.doomstat.gamemission = mission;
+    if mission.base() != GameMission::Doom {
         g.doomstat.gamemode = GameMode::Commercial;
         if let Some(pack) = g.config.pack {
             g.doomstat.gamemission = pack;
         }
-    };
+    } else if has("E4M1") {
+        g.doomstat.gamemode = GameMode::Retail;
+    } else if has("E3M1") {
+        g.doomstat.gamemode = GameMode::Registered;
+    } else {
+        g.doomstat.gamemode = GameMode::Shareware;
+    }
+    Ok(())
 }
-pub fn set_game_description(
-    w_wad: &mut crate::w_wad::Wad,
-    doomstat: &mut crate::doomstat::DoomstatState,
-) {
+pub fn set_game_description(w_wad: &Wad, doomstat: &mut crate::doomstat::DoomstatState) {
     let is_freedoom = w_wad.check_num_for_name("FREEDOOM").is_some();
     let is_freedm = w_wad.check_num_for_name("FREEDM").is_some();
     doomstat.gamedescription = "Unknown";
     // Chex Quest plays as Doom, Hacx as Doom II.
-    let mission = if doomstat.gamemission == GameMission::PackChex {
-        GameMission::Doom
-    } else if doomstat.gamemission == GameMission::PackHacx {
-        GameMission::Doom2
-    } else {
-        doomstat.gamemission
-    };
+    let mission = doomstat.gamemission.base();
     if mission == GameMission::Doom {
         if is_freedoom {
             doomstat.gamedescription = "Freedoom: Phase 1";
@@ -372,9 +347,9 @@ pub fn set_game_description(
         doomstat.gamedescription = "DOOM 2: TNT - Evilution";
     }
 }
-fn add_file(g: &mut GameState, wad: crate::config::WadFile) {
-    host_println!(g, " adding {}", wad.name);
-    w_add_file(g, &wad.name, &wad.data);
+fn add_file(g: &mut GameState, file: &WadFile) -> Result<(), DoomError> {
+    host_println!(g, " adding {}", file.name);
+    g.w_wad.add(&file.name, &file.data)
 }
 static GAME_VERSIONS: [(&str, &str, GameVersion); 10] = [
     ("Doom 1.666", "1.666", GameVersion::Doom1_666),
@@ -447,53 +422,51 @@ fn d_endoom(g: &mut GameState) {
     g.host.quit()
 }
 /// Loads the IWAD and the extra WADs from `g.config` and works out the game mode and version.
-fn load_wads(g: &mut GameState) {
-    g.doomstat.gamemission = identify_iwad_by_name(&g.config.iwad.name);
+fn load_wads(g: &mut GameState) -> Result<(), DoomError> {
     g.d_main.iwadfile = g.config.iwad.name.clone();
-    g.doomstat.modifiedgame = false;
     host_println!(g, "W_Init: Init WADfiles.");
-    add_file(g, g.config.iwad.clone());
-    check_correct_iwad(g, GameMission::Doom);
-    identify_version(g);
+    add_file(g, &g.config.iwad.clone())?;
+    check_correct_iwad(&g.w_wad)?;
+    identify_version(g)?;
     init_game_version(&mut g.config, &mut g.doomstat);
     if g.w_wad.check_num_for_name("dmenupic").is_some() {
         host_println!(g, "BFG Edition: Using workarounds as needed.");
         g.d_main.bfgedition = true;
     }
     g.doomstat.modifiedgame = !g.config.pwads.is_empty();
-    for wad in g.config.pwads.clone() {
-        add_file(g, wad);
+    for wad in &g.config.pwads.clone() {
+        add_file(g, wad)?;
     }
+    Ok(())
 }
 /// Adds the demo file, if any, and returns the name of its lump.
-fn load_demo(g: &mut GameState) -> String {
+fn load_demo(g: &mut GameState) -> Result<String, DoomError> {
     let Some(demo) = g.config.demo.clone() else {
-        return String::new();
+        return Ok(String::new());
     };
     host_println!(g, "Playing demo {}.", demo.file.name);
-    add_file(g, demo.file);
-    let l = g.w_wad.lumps.last().expect("lump just added");
-    crate::w_wad::name8(&l.name)
+    add_file(g, &demo.file)?;
+    let lump = g.w_wad.lumps.last();
+    Ok(lump.map_or(String::new(), |lump| name8(&lump.name)))
 }
-/// Checks that a modified game is allowed with this IWAD.
-fn check_modified_game(g: &mut GameState) {
-    let name: [&str; 23] = [
+/// Checks that this IWAD may be used with other WADs.
+fn check_modified_game(wad: &Wad, mode: GameMode) -> Result<(), DoomError> {
+    /// Lumps that the shareware game lacks.
+    const REGISTERED_LUMPS: [&str; 22] = [
         "e2m1", "e2m2", "e2m3", "e2m4", "e2m5", "e2m6", "e2m7", "e2m8", "e2m9", "e3m1", "e3m3",
-        "e3m3", "e3m4", "e3m5", "e3m6", "e3m7", "e3m8", "e3m9", "dphoof", "bfgga0", "heada1",
-        "cybra1", "spida1d1",
+        "e3m4", "e3m5", "e3m6", "e3m7", "e3m8", "e3m9", "dphoof", "bfgga0", "heada1", "cybra1",
+        "spida1d1",
     ];
-    if g.doomstat.gamemode == GameMode::Shareware {
-        i_error(
-            g,
-            "\nYou cannot -file with the shareware version. Register!",
-        );
-    }
-    if g.doomstat.gamemode == GameMode::Registered {
-        for n in name {
-            if g.w_wad.check_num_for_name(n).is_none() {
-                i_error(g, "\nThis is not the registered version.");
-            }
+    match mode {
+        GameMode::Shareware => Err(DoomError::SharewareWithFiles),
+        GameMode::Registered
+            if REGISTERED_LUMPS
+                .iter()
+                .any(|lump| wad.check_num_for_name(lump).is_none()) =>
+        {
+            Err(DoomError::NotRegistered)
         }
+        _ => Ok(()),
     }
 }
 /// Sets the level to start in from the configuration.
@@ -531,6 +504,12 @@ fn apply_start_options(g: &mut GameState) {
 }
 /// Boots the game from `g.config`, then runs the first frame.
 pub fn doom_main(g: &mut GameState) {
+    if let Err(e) = start(g) {
+        i_error(g, &e.to_string());
+    }
+    doom_loop(g);
+}
+fn start(g: &mut GameState) -> Result<(), DoomError> {
     at_exit(&mut g.i_system, d_endoom, false);
     print_banner(g, PACKAGE_STRING);
     host_println!(g, "Z_Init: Init zone memory allocation daemon. ");
@@ -553,15 +532,14 @@ pub fn doom_main(g: &mut GameState) {
     host_println!(g, "V_Init: allocate screens.");
     bind_variables(&mut g.m_controls);
     at_exit(&mut g.i_system, exit_check_demo_status, true);
-    load_wads(g);
-    let demolumpname = load_demo(g);
-    generate_hash_table(&mut g.w_wad);
-    set_game_description(&mut g.w_wad, &mut g.doomstat);
+    load_wads(g)?;
+    let demolumpname = load_demo(g)?;
+    set_game_description(&g.w_wad, &mut g.doomstat);
     g.d_main.savegamedir = String::from("./.savegame/");
     g.host.create_dir("./.savegame/");
     host_println!(g, "Using {} for savegames", g.d_main.savegamedir);
     if g.doomstat.modifiedgame {
-        check_modified_game(g);
+        check_modified_game(&g.w_wad, g.doomstat.gamemode)?;
     }
     if g.w_wad.check_num_for_name("SS_START").is_some()
         || g.w_wad.check_num_for_name("FF_END").is_some()
@@ -589,11 +567,9 @@ pub fn doom_main(g: &mut GameState) {
     host_println!(g, "M_Init: Init miscellaneous info.");
     m_init(&mut g.ui.menu, &mut g.doomstat);
     host_print!(g, "R_Init: Init DOOM refresh daemon - ");
-    r_init(g);
+    r_init(g)?;
     host_print!(g, "\nP_Init: Init Playloop state.\n");
-    if let Err(e) = p_init(g) {
-        i_error(g, &e.to_string());
-    }
+    p_init(g)?;
     host_println!(g, "S_Init: Setting up sound.");
     g.cues.set_sfx_volume(g.ui.menu.sfx_volume * 8);
     g.cues.set_music_volume(g.ui.menu.music_volume * 8);
@@ -626,8 +602,7 @@ pub fn doom_main(g: &mut GameState) {
             g.demo.singledemo = true;
             defered_play_demo(&mut g.demo, &mut g.requests, &demolumpname);
         }
-        doom_loop(g);
-        return;
+        return Ok(());
     }
     if let Some(slot) = g.d_main.startloadgame.and_then(|n| usize::try_from(n).ok()) {
         let savefile = save_game_file(&g.d_main, slot);
@@ -645,7 +620,7 @@ pub fn doom_main(g: &mut GameState) {
             start_title(g);
         }
     }
-    doom_loop(g);
+    Ok(())
 }
 
 pub struct StartState {

@@ -1,6 +1,5 @@
 //! Wall segment rendering (C: r_segs.c).
 use crate::p_setup::Side;
-use crate::r_data::get_column;
 use crate::r_draw::CM_NULL;
 use crate::r_draw::r_column;
 use crate::r_main::scale_from_global_angle;
@@ -56,7 +55,7 @@ pub fn render_masked_seg_range(s: &mut Scene, ds: usize, x1: i32, x2: i32) {
 
     let pegged_bottom = s.level[linedef].flags.intersects(LineFlags::DONTPEGBOTTOM);
     s.view.draw.dc_texturemid = if pegged_bottom {
-        front_floor.max(back_floor) + s.assets.textureheight[texnum] - s.view.main.viewz
+        front_floor.max(back_floor) + s.assets.textures[texnum].height - s.view.main.viewz
     } else {
         front_ceiling.min(back_ceiling) - s.view.main.viewz
     };
@@ -77,7 +76,7 @@ pub fn render_masked_seg_range(s: &mut Scene, ds: usize, x1: i32, x2: i32) {
             s.view.draw.dc_iscale =
                 Fixed((0xffffffff_u32.wrapping_div(s.view.things.spryscale.0 as u32)) as i32);
             let column = s.view.plane.clipmem[clip] as i32;
-            let (csrc, cofs) = get_column(s, texnum, column);
+            let (csrc, cofs) = s.assets.texture_column(s.lumps, texnum, column);
             // the column header sits 3 bytes before the data (vanilla: pointer arithmetic)
             draw_masked_column(s, csrc, cofs.wrapping_sub(3));
             s.view.plane.clipmem[clip] = SHRT_MAX as i16;
@@ -131,7 +130,8 @@ fn draw_wall_column(
     s.view.draw.dc_yl = yl;
     s.view.draw.dc_yh = yh;
     s.view.draw.dc_texturemid = texturemid;
-    (s.view.draw.dc_source, s.view.draw.dc_source_ofs) = get_column(s, texture, column);
+    (s.view.draw.dc_source, s.view.draw.dc_source_ofs) =
+        s.assets.texture_column(s.lumps, texture, column);
     r_column(s);
 }
 
@@ -253,7 +253,7 @@ fn one_sided_wall(s: &mut Scene, wall: &mut Wall, ds: usize, side: &Side, flags:
     wall.mark_floor = true;
     wall.mark_ceiling = true;
     wall.mid_texturemid = if flags.intersects(LineFlags::DONTPEGBOTTOM) {
-        front_floor + s.assets.textureheight[side.midtexture] - viewz
+        front_floor + s.assets.textures[side.midtexture].height - viewz
     } else {
         world_top
     };
@@ -339,7 +339,7 @@ fn two_sided_wall(
         wall.top_texturemid = if flags.intersects(LineFlags::DONTPEGTOP) {
             world_top
         } else {
-            back_ceiling + s.assets.textureheight[side.toptexture] - viewz
+            back_ceiling + s.assets.textures[side.toptexture].height - viewz
         };
     }
     if world_low > world_bottom {
