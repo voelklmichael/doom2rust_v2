@@ -209,9 +209,33 @@ fn xy_movement(g: &mut Sim, mo: MobjRef) {
         }
         return;
     }
+    let player = thing.player;
+    if !move_by_momentum(g, mo) {
+        return;
+    }
+    if player.is_some_and(|p| g.world[p].cheats.intersects(CheatFlags::NO_MOMENTUM)) {
+        g.world[mo].stop_sliding();
+        return;
+    }
+    let thing = &g.world[mo];
+    if thing.has(MobjFlags::MISSILE | MobjFlags::SKULL_FLY) || thing.z > thing.floor_z {
+        // no friction in the air
+        return;
+    }
+    let floor = g.world.level.sector_at(thing.subsector).floor_height;
+    if thing.has(MobjFlags::CORPSE) && thing.is_faster_than(FRACUNIT / 4) && thing.floor_z != floor
+    {
+        // a corpse halfway off a step slides on
+        return;
+    }
+    slow_down(g, mo);
+}
+
+/// Moves a thing as far as its momentum takes it in a tic; false if it disappears into the sky.
+fn move_by_momentum(g: &mut Sim, mo: MobjRef) -> bool {
+    let thing = &mut g.world[mo];
     thing.mom_x = thing.mom_x.clamp(-MAX_MOVE, MAX_MOVE);
     thing.mom_y = thing.mom_y.clamp(-MAX_MOVE, MAX_MOVE);
-    let player = thing.player;
     let (mut xmove, mut ymove) = (thing.mom_x, thing.mom_y);
     while xmove != Fixed(0) || ymove != Fixed(0) {
         let thing = &g.world[mo];
@@ -230,24 +254,16 @@ fn xy_movement(g: &mut Sim, mo: MobjRef) {
         }
         let attempt = try_move(g, mo, x, y);
         if !attempt.moved && !hit_wall(g, mo, attempt.clip.ceiling_line) {
-            return;
+            return false;
         }
     }
-    if player.is_some_and(|p| g.world[p].cheats.intersects(CheatFlags::NO_MOMENTUM)) {
-        g.world[mo].stop_sliding();
-        return;
-    }
+    true
+}
+
+/// Lets the ground slow a thing down, or stop it if it is slow already and nobody makes it walk.
+fn slow_down(g: &mut Sim, mo: MobjRef) {
     let thing = &g.world[mo];
-    if thing.has(MobjFlags::MISSILE | MobjFlags::SKULL_FLY) || thing.z > thing.floor_z {
-        // no friction in the air
-        return;
-    }
-    let floor = g.world.level.sector_at(thing.subsector).floor_height;
-    if thing.has(MobjFlags::CORPSE) && thing.is_faster_than(FRACUNIT / 4) && thing.floor_z != floor
-    {
-        // a corpse halfway off a step slides on
-        return;
-    }
+    let player = thing.player;
     let stands = player.is_none_or(|p| {
         let cmd = &g.world[p].cmd;
         cmd.forward_move == 0 && cmd.side_move == 0
@@ -299,44 +315,13 @@ fn z_movement(g: &mut Sim, mo: MobjRef) {
     }
     let thing = &mut g.world[mo];
     thing.z += thing.mom_z;
-    let (target, thing) = (thing.target, *thing);
-    if thing.has(MobjFlags::FLOAT)
-        && !thing.has(MobjFlags::SKULL_FLY | MobjFlags::IN_FLOAT)
-        && let Some(target) = g.world.thinkers.get(target)
-    {
-        // floats to the height of its target if that is not far
-        let distance = approximate_distance(thing.x - target.x, thing.y - target.y);
-        let delta = target.z + Fixed(thing.height >> 1) - thing.z;
-        if delta < Fixed(0) && distance < -(delta * 3) {
-            g.world[mo].z -= FLOAT_SPEED;
-        } else if delta > Fixed(0) && distance < delta * 3 {
-            g.world[mo].z += FLOAT_SPEED;
-        }
+    if thing.has(MobjFlags::FLOAT) && !thing.has(MobjFlags::SKULL_FLY | MobjFlags::IN_FLOAT) {
+        float_to_target(g, mo);
     }
 
     let thing = &mut g.world[mo];
     if thing.z <= thing.floor_z {
-        // older versions turn a skull around only after the floor has stopped it
-        let bounces_first = g.edition.version >= GameVersion::Ultimate;
-        if bounces_first && thing.has(MobjFlags::SKULL_FLY) {
-            thing.bounce();
-        }
-        let fall = thing.mom_z;
-        if fall < Fixed(0) {
-            thing.mom_z = Fixed(0);
-        }
-        thing.z = thing.floor_z;
-        if !bounces_first && thing.has(MobjFlags::SKULL_FLY) {
-            thing.bounce();
-        }
-        let explodes = thing.explodes_on_contact();
-        if let Some(player) = thing.player.filter(|_| fall < -GRAVITY * 8) {
-            // the player hits the ground hard
-            g.world[player].view_height_change = Fixed(fall >> 3);
-            start_sound(g, SoundOrigin::Mobj(mo), Sfx::Oof);
-        }
-        if explodes {
-            explode_missile(g, mo);
+        if land(g, mo) {
             return;
         }
     } else if !thing.has(MobjFlags::NO_GRAVITY) {
@@ -358,6 +343,49 @@ fn z_movement(g: &mut Sim, mo: MobjRef) {
             explode_missile(g, mo);
         }
     }
+}
+
+/// Brings a floating thing to the height of its target if that is not far.
+fn float_to_target(g: &mut Sim, mo: MobjRef) {
+    let thing = &g.world[mo];
+    let Some(target) = g.world.thinkers.get(thing.target) else {
+        return;
+    };
+    let distance = approximate_distance(thing.x - target.x, thing.y - target.y);
+    let delta = target.z + Fixed(thing.height >> 1) - thing.z;
+    if delta < Fixed(0) && distance < -(delta * 3) {
+        g.world[mo].z -= FLOAT_SPEED;
+    } else if delta > Fixed(0) && distance < delta * 3 {
+        g.world[mo].z += FLOAT_SPEED;
+    }
+}
+
+/// Stops a thing at the floor; true if it exploded there.
+fn land(g: &mut Sim, mo: MobjRef) -> bool {
+    let thing = &mut g.world[mo];
+    // older versions turn a skull around only after the floor has stopped it
+    let bounces_first = g.edition.version >= GameVersion::Ultimate;
+    if bounces_first && thing.has(MobjFlags::SKULL_FLY) {
+        thing.bounce();
+    }
+    let fall = thing.mom_z;
+    if fall < Fixed(0) {
+        thing.mom_z = Fixed(0);
+    }
+    thing.z = thing.floor_z;
+    if !bounces_first && thing.has(MobjFlags::SKULL_FLY) {
+        thing.bounce();
+    }
+    let explodes = thing.explodes_on_contact();
+    if let Some(player) = thing.player.filter(|_| fall < -GRAVITY * 8) {
+        // the player hits the ground hard
+        g.world[player].view_height_change = Fixed(fall >> 3);
+        start_sound(g, SoundOrigin::Mobj(mo), Sfx::Oof);
+    }
+    if explodes {
+        explode_missile(g, mo);
+    }
+    explodes
 }
 
 /// Puts a dead monster back where it started, if there is room.

@@ -4,8 +4,7 @@ use crate::game::GameState;
 use crate::game::main_loop::net_update;
 use crate::math::fixed::ANGLE_TO_FINE_SHIFT;
 use crate::math::tables::{FINETANGENT, TANTOANGLE, slope_div};
-use crate::play::level::Level;
-use crate::play::level::Node;
+use crate::play::level::{Level, Node};
 use crate::prelude::*;
 use crate::render::assets::Assets;
 use crate::render::draw::Light;
@@ -51,6 +50,33 @@ pub struct ViewWindow {
     pub column_stretch: Vec<Fixed>,
 }
 
+/// The column of each fine angle of the half turn ahead, and the angle of each column's left edge.
+fn angle_tables(center_x: Fixed, columns: i32) -> (Vec<i32>, Vec<Angle>) {
+    // -1 and `columns + 1` stand for angles outside the view until all columns are found
+    let focal_length = center_x / FINETANGENT[FINETANGENT.len() * 3 / 4];
+    let column = |&tangent: &Fixed| {
+        if tangent > 2 * FRACUNIT {
+            -1
+        } else if tangent < -2 * FRACUNIT {
+            columns + 1
+        } else {
+            let x = center_x - tangent * focal_length + FRACUNIT - Fixed(1);
+            (x >> FRACBITS).clamp(-1, columns + 1)
+        }
+    };
+    let mut angle_to_x: Vec<i32> = FINETANGENT.iter().map(column).collect();
+    let first_angle = |x| {
+        let angle = angle_to_x.iter().position(|&at| at <= x);
+        let angle = angle.expect("the last angle is left of the view");
+        Angle((angle as u32) << ANGLE_TO_FINE_SHIFT) - ANG90
+    };
+    let x_to_angle: Vec<Angle> = (0..=columns).map(first_angle).collect();
+    for x in &mut angle_to_x {
+        *x = (*x).clamp(0, columns);
+    }
+    (angle_to_x, x_to_angle)
+}
+
 impl ViewWindow {
     fn new(size: &ViewSize) -> Self {
         let (width, height) = if size.blocks == 11 {
@@ -62,29 +88,7 @@ impl ViewWindow {
         let columns = width >> detail_shift;
         let center_x = Fixed::from_int(columns / 2);
 
-        // -1 and `columns + 1` stand for angles outside the view until all columns are found
-        let focal_length = center_x / FINETANGENT[FINETANGENT.len() * 3 / 4];
-        let column = |&tangent: &Fixed| {
-            if tangent > 2 * FRACUNIT {
-                -1
-            } else if tangent < -2 * FRACUNIT {
-                columns + 1
-            } else {
-                let x = center_x - tangent * focal_length + FRACUNIT - Fixed(1);
-                (x >> FRACBITS).clamp(-1, columns + 1)
-            }
-        };
-        let mut angle_to_x: Vec<i32> = FINETANGENT.iter().map(column).collect();
-        let first_angle = |x| {
-            let angle = angle_to_x.iter().position(|&at| at <= x);
-            let angle = angle.expect("the last angle is left of the view");
-            Angle((angle as u32) << ANGLE_TO_FINE_SHIFT) - ANG90
-        };
-        let x_to_angle: Vec<Angle> = (0..=columns).map(first_angle).collect();
-        for x in &mut angle_to_x {
-            *x = (*x).clamp(0, columns);
-        }
-
+        let (angle_to_x, x_to_angle) = angle_tables(center_x, columns);
         Self {
             left: (SCREEN_WIDTH - width) / 2,
             top: if width == SCREEN_WIDTH {
