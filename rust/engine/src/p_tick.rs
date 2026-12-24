@@ -13,6 +13,7 @@ use crate::prelude::*;
 use crate::sim::AsSim;
 use crate::sim::Sim;
 use crate::types::*;
+use crate::world::World;
 use core::num::NonZeroU32;
 
 /// Handle of a mobj in `g.world.thinkers.mobjs`: 1 + (generation << 24 | index). Indices are never reused within a
@@ -111,12 +112,12 @@ pub fn init_thinkers(thinkers: &mut Thinkers) {
     thinkers.prev_mobjs = ::core::mem::take(&mut thinkers.mobjs);
     thinkers.mobj_gen = (thinkers.mobj_gen + 1) & 0xff;
 }
-/// Allocates a zeroed mobj in the arena (not yet in the thinker list; see `add_thinker`).
-pub fn new_mobj(g: &mut Sim) -> MobjRef {
-    let thinkers = &mut g.world.thinkers;
+/// Stores a new mobj, which is not yet in the thinker list (see `add_thinker`).
+pub fn new_mobj(world: &mut World, mobj: Mobj) -> MobjRef {
+    let thinkers = &mut world.thinkers;
     let id = (thinkers.mobj_gen << 24) | thinkers.mobjs.len() as u32;
     thinkers.mobjs.push(MobjEntry {
-        mobj: Box::new(crate::p_mobj::mobj_zero()),
+        mobj: Box::new(mobj),
     });
     MobjRef(NonZeroU32::MIN.saturating_add(id))
 }

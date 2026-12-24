@@ -139,9 +139,9 @@ pub fn p_move(g: &mut Sim, actor: MobjRef) -> bool {
     if !try_ok {
         if g.world.thinkers[actor].flags.intersects(MobjFlags::FLOAT) && attempt.floatok {
             if g.world.thinkers[actor].z < attempt.clip.floorz {
-                g.world.thinkers[actor].z += FLOATSPEED;
+                g.world.thinkers[actor].z += crate::p_mobj::FLOATSPEED;
             } else {
-                g.world.thinkers[actor].z -= FLOATSPEED;
+                g.world.thinkers[actor].z -= crate::p_mobj::FLOATSPEED;
             }
             g.world.thinkers[actor].flags |= MobjFlags::INFLOAT;
             return true;

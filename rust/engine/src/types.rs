@@ -150,7 +150,6 @@ pub struct Mobj {
     pub momx: Fixed,
     pub momy: Fixed,
     pub momz: Fixed,
-    pub validcount: i32,
     pub kind: MobjKind,
     pub tics: i32,
     /// None once the mobj is removed.
@@ -212,11 +211,6 @@ pub struct Player {
     pub colormap: i32,
     pub psprites: [Pspdef; 2],
     pub didsecret: bool,
-}
-impl Mobj {
-    pub fn info(&self) -> &'static MobjInfo {
-        self.kind.info()
-    }
 }
 impl Player {
     /// The player's body. Only for a player in the level.
@@ -991,7 +985,6 @@ pub enum FloorKind {
     RaiseFloor512 = 12,
 }
 pub const ANG180: Angle = Angle(0x80000000);
-pub const FLOATSPEED: Fixed = Fixed::from_int(4);
 pub const MAPBLOCKSHIFT: i32 = FRACBITS + 7;
 pub const MELEERANGE: Fixed = Fixed::from_int(64);
 pub const MISSILERANGE: Fixed = Fixed::from_int(32 * 64);
@@ -1012,7 +1005,6 @@ pub struct FloorMover {
     pub speed: Fixed,
 }
 pub const FLOORSPEED: i32 = FRACUNIT.0;
-pub const ONFLOORZ: i32 = INT_MIN;
 #[derive(Copy, Clone, Default)]
 pub struct Fireflicker {
     pub sector: SectorRef,

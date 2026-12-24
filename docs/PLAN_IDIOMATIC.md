@@ -50,6 +50,9 @@ This file is the plan and the rules for the work; delete it when all steps are d
 
 `p_doors.rs` and `p_mobj.rs` are the worked examples.
 
+**Handles index the world.** `g.world[mo]`, `g.world[player]`, `g.world[line]`; `g.world.level` and
+`g.world.thinkers` directly only where another part of the world is borrowed at the same time.
+
 **Borrow once.** Bind the object, then use its fields. Copy what is needed after a call that takes `g`.
 
 ```rust

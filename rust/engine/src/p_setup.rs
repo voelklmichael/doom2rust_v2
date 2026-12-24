@@ -368,8 +368,7 @@ pub fn setup_level(g: &mut GameState) -> Result<(), DoomError> {
             }
         }
     }
-    g.world.respawn.iquehead = 0;
-    g.world.respawn.iquetail = 0;
+    g.world.respawn.clear();
     spawn_specials(&mut g.sim());
     Ok(())
 }
@@ -434,6 +433,9 @@ impl Level {
             bmaporgx: Fixed(0),
             bmaporgy: Fixed(0),
         }
+    }
+    pub fn sector_at(&self, subsector: SubsectorRef) -> &Sector {
+        &self[self[subsector].sector]
     }
     /// The lines around `sector`.
     pub fn lines_of(&self, sector: SectorRef) -> &[LineRef] {

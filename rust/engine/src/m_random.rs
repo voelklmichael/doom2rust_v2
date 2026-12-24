@@ -1,8 +1,13 @@
 //! Deterministic random number tables: p_random/random_2 (C: m_random.c).
 use crate::sim::Sim;
+/// A number from 0 to 255, the next of the sequence that decides what happens in the game.
 pub fn p_random(g: &mut Sim) -> i32 {
-    g.m_random.prndindex = (g.m_random.prndindex + 1) & 0xff;
-    RNDTABLE[g.m_random.prndindex] as i32
+    g.m_random.p_random()
+}
+/// The difference of two random numbers: mostly near 0.
+pub fn random_difference(g: &mut Sim) -> i32 {
+    let first = p_random(g);
+    first - p_random(g)
 }
 pub fn clear_random(m_random: &mut RandomState) {
     m_random.prndindex = 0;
@@ -48,6 +53,10 @@ pub static RNDTABLE: [u8; 256] = [
 ];
 
 impl RandomState {
+    pub fn p_random(&mut self) -> i32 {
+        self.prndindex = (self.prndindex + 1) & 0xff;
+        RNDTABLE[self.prndindex] as i32
+    }
     pub fn random_2(&mut self) -> i32 {
         self.rndindex = (self.rndindex + 1) & 0xff;
         RNDTABLE[self.rndindex] as i32

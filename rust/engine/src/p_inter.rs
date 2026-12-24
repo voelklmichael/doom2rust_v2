@@ -1,6 +1,6 @@
 //! Object interaction: pickups, damage, kills (C: p_inter.c).
 use crate::m_random::p_random;
-use crate::p_mobj::{remove_mobj, set_mobj_state, spawn_mobj};
+use crate::p_mobj::{remove_mobj, set_mobj_state, spawn_on_floor};
 use crate::p_pspr::drop_weapon;
 use crate::r_main::point_to_angle2;
 use crate::s_sound::{SoundOrigin, s_start_sound};
@@ -454,14 +454,9 @@ pub fn kill_mobj(g: &mut Sim, source: Option<MobjRef>, target: MobjRef) {
         MobjKind::Chainguy => MobjKind::Chaingun,
         _ => return,
     };
-    let mo: MobjRef = spawn_mobj(
-        g,
-        g.world.thinkers[target].x,
-        g.world.thinkers[target].y,
-        Fixed(ONFLOORZ),
-        item,
-    );
-    g.world.thinkers[mo].flags |= MobjFlags::DROPPED;
+    let Mobj { x, y, .. } = g.world[target];
+    let mo = spawn_on_floor(g, x, y, item);
+    g.world[mo].flags |= MobjFlags::DROPPED;
 }
 /// Hurts `target`. `inflictor` is what hit it (the attacker or a missile) and `source` who is to blame; both are
 /// none for damage by the level.
