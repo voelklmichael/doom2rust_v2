@@ -658,6 +658,7 @@ static int stand_cell_for_line(line_t *l, double *fx, double *fy)
     int best = -1, bd = 1 << 30;
     for (int side = 0; side < 2; side++) {
         if (side == 1 && (l->sidenum[1] == -1 || (nocheat() && !walk_line(l->special)))) break;      // a switch works from its front only
+        if (nocheat() && walk_spec(l->special) && l->backsector && (side ? l->frontsector->floorheight - l->backsector->floorheight : l->backsector->floorheight - l->frontsector->floorheight) > 24 * FRACUNIT) continue;      // the edge of a ledge: crossed from above only
         double sx = side ? -nx : nx, sy = side ? -ny : ny;
         for (double off = fast_mode() ? 16 : 20; off <= (fast_mode() && !walk_line(l->special) ? 34 : 44); off += fast_mode() ? 4 : 6)      // use reaches 64 units
             for (double al = -0.5; al <= 0.5; al += 0.25) {
@@ -1276,10 +1277,11 @@ static int step_useless(int i)
     for (int k = 0; k < steps[i].n; k++) if (steps[i].op[k].op == 'h') { jumps++; want += wanted_at(steps[i].op[k].a, steps[i].op[k].b); }
     return jumps && !want;
 }
+static int exit_dead;       // everything is done, but the exit cannot be reached by walking
 static int step_pick(int start, int late)
 {
     if (!plan_loaded) plan_pick(start, 0);
-    { static long full; if (nroute && players[consoleplayer].itemcount >= totalitems && players[consoleplayer].killcount >= totalkills) { if (!full) full = cur_tic; if (cur_tic - full < 1400) return 0; } else full = 0; }      // everything done: to the exit, a step that was left out (a bridge that fell) is not needed
+    { static long full; if (nroute && players[consoleplayer].itemcount >= totalitems && players[consoleplayer].killcount >= totalkills) { if (!full) full = cur_tic; if (cur_tic - full < 1400 && !exit_dead) return 0; } else full = 0; }      // everything done: to the exit, a step that was left out (a bridge that fell) is not needed
     int pend = 0; for (int i = 0; i < nsteps; i++) pend += !steps[i].done && (late || !steps[i].late);
     if (!pend) return 0;
     for (int drop = 0; drop < 2; drop++) {      // the start of a special route may lie below a ledge
@@ -1547,7 +1549,7 @@ static void plan_goal(long tic)
             if (!got && !left && !tele_open) {
                 exit_ok = 1; rebuild(); okc[start] = 1;
                 for (int ps = 1; ps < 3 && !got; ps++) { pass_mode = ps ? 1 : 0; allow_drop = ps == 2; dijkstra(start); got = pick_goal(2); }
-                if (!got) { exit_ok = 0; rebuild(); okc[start] = 1; }
+                if (!got) { exit_ok = 0; rebuild(); okc[start] = 1; exit_dead = 1; got = step_pick(start, 1); exit_dead = 0; }      // no way to the exit on foot: the manoeuvre that leads there (E3M6: the jump), at once
             }
         }
         if (!got) got = (tcur >= 0 && timed[tcur].state == 1) ? timed_pick(start) : 0;   // a timed run goes on until it succeeds or fails
