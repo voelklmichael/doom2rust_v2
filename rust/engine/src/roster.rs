@@ -8,7 +8,7 @@ pub struct RosterState {
     pub totalitems: i32,
     pub totalsecret: i32,
     pub bodyque: [MobjRef; 32],
-    pub bodyqueslot: i32,
+    pub bodyqueslot: usize,
     /// Statistics of the finished level, for the intermission screen.
     pub wminfo: Wbstartstruct,
 }
