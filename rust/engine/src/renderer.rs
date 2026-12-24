@@ -2,11 +2,12 @@
 use crate::game::GameState;
 use crate::p_setup::Level;
 use crate::p_tick::Thinkers;
-use crate::r_bsp::{BspState, SolidColumns};
+use crate::r_bsp::SolidColumns;
 use crate::r_data::Assets;
 use crate::r_draw::Light;
 use crate::r_main::{ViewSize, ViewWindow, Viewpoint};
-use crate::r_plane::{PlaneState, Planes};
+use crate::r_plane::Planes;
+use crate::r_segs::Walls;
 use crate::r_things::SpriteState;
 use crate::roster::RosterState;
 use crate::types::Fixed;
@@ -47,9 +48,8 @@ pub struct Renderer {
     /// The next row of the pattern of the fuzz. It goes on from column to column and frame to frame.
     pub fuzz: usize,
     pub solid: SolidColumns,
-    pub bsp: BspState,
     pub planes: Planes,
-    pub plane: PlaneState,
+    pub walls: Walls,
     pub things: SpriteState,
 }
 impl Renderer {
@@ -61,9 +61,8 @@ impl Renderer {
             pov: Viewpoint::default(),
             fuzz: 0,
             solid: SolidColumns::default(),
-            bsp: BspState::new(),
             planes: Planes::default(),
-            plane: PlaneState::new(),
+            walls: Walls::default(),
             things: SpriteState::new(),
         }
     }

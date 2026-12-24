@@ -2,14 +2,10 @@
 use crate::prelude::*;
 use crate::r_data::{rd_i16, rd_i32};
 use crate::r_draw::{Column, ColumnStyle, Light, Src};
-use crate::r_plane::{CLIP_BOT, CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH, CLIP_TOP};
-use crate::r_segs::render_masked_seg_range;
+use crate::r_segs::{Clip, Drawseg};
 use crate::renderer::Scene;
 use crate::types::SectorRef;
 use crate::types::*;
-pub fn clear_sprites(s: &mut Scene) {
-    s.view.things.vissprite_p = 0;
-}
 /// Index of a new vissprite; at the limit the extra overflow slot (index MAXVISSPRITES) is reused.
 pub fn new_vis_sprite(s: &mut Scene) -> usize {
     if s.view.things.vissprite_p == MAXVISSPRITES {
@@ -47,7 +43,7 @@ pub fn draw_masked_column(s: &mut Scene, column: Column, scale: Fixed) {
         at += length as usize + 4;
     }
 }
-pub fn draw_vis_sprite(s: &mut Scene, vis: Vissprite) {
+pub fn draw_vis_sprite(s: &mut Scene, vis: Vissprite, clips: &SpriteClips) {
     let lump = vis.patch + s.assets.firstspritelump;
     let patch = &s.lumps[lump].data;
     let width = rd_i16(patch, 0) as i32;
@@ -57,11 +53,10 @@ pub fn draw_vis_sprite(s: &mut Scene, vis: Vissprite) {
         if !(0..width).contains(&texturecolumn) {
             panic!("R_DrawSpriteRange: bad texturecolumn");
         }
-        let clip = |array: isize| s.view.plane.clipmem[(array + x as isize) as usize] as i32;
         let column = Column {
             x,
-            top: clip(s.view.things.mceilingclip) + 1,
-            bottom: clip(s.view.things.mfloorclip) - 1,
+            top: clips.top[x as usize] as i32 + 1,
+            bottom: clips.bottom[x as usize] as i32 - 1,
             source: Src::Lump(lump),
             start: rd_i32(patch, 8 + 4 * texturecolumn as usize) as usize,
             texture_mid: vis.texturemid,
@@ -170,7 +165,7 @@ pub fn add_sprites(s: &mut Scene, sec: SectorRef) {
         next = s.thinkers[thing].snext;
     }
 }
-pub fn draw_p_sprite(s: &mut Scene, psp: Pspdef, state: &State) {
+pub fn draw_p_sprite(s: &mut Scene, psp: Pspdef, state: &State, clips: &SpriteClips) {
     let mut vis: Vissprite = Vissprite {
         x1: 0,
         x2: 0,
@@ -230,18 +225,17 @@ pub fn draw_p_sprite(s: &mut Scene, psp: Pspdef, state: &State) {
             s.view.light(s.view.things.light_level, Fixed::MAX)
         })
     };
-    draw_vis_sprite(s, vis);
+    draw_vis_sprite(s, vis, clips);
 }
 pub fn draw_player_sprites(s: &mut Scene) {
     let mo = s.roster.players[s.view.pov.player].mobj();
     let sub = s.thinkers[mo].subsector;
     let sector = s.level[sub].sector;
     s.view.things.light_level = s.view.pov.light_level(s.level[sector].lightlevel, 0);
-    s.view.things.mfloorclip = CLIP_SCREENH;
-    s.view.things.mceilingclip = CLIP_NEGONE;
+    let clips = SpriteClips::new(-1, s.view.window.height as i16);
     for psp in s.roster.players[s.view.pov.player].psprites {
         if let Some(state) = psp.state {
-            draw_p_sprite(s, psp, state.info());
+            draw_p_sprite(s, psp, state.info(), &clips);
         }
     }
 }
@@ -252,129 +246,88 @@ pub fn sort_vis_sprites(s: &mut Scene) {
     order.sort_by_key(|&i| s.view.things.vissprites[i].scale);
     s.view.things.vsprsorted = order;
 }
-pub fn draw_sprite(s: &mut Scene, spri: usize) {
-    let spr = &s.view.things.vissprites[spri].clone();
-    let mut x: i32 = spr.x1;
-    while x <= spr.x2 {
-        s.view.plane.clipmem[(CLIP_TOP + x as isize) as usize] = -2_i16;
-        s.view.plane.clipmem[(CLIP_BOT + x as isize) as usize] =
-            s.view.plane.clipmem[(CLIP_TOP + x as isize) as usize];
-        x += 1;
+
+/// The rows that hide a sprite: in each column the last one above and the first one below what can be
+/// seen of it.
+pub struct SpriteClips {
+    top: [i16; SCREENWIDTH as usize],
+    bottom: [i16; SCREENWIDTH as usize],
+}
+
+impl SpriteClips {
+    /// Not clipped by a wall yet. As in vanilla, a wall whose own clip has this value does not hide
+    /// anything.
+    const OPEN: i16 = -2;
+
+    fn new(top: i16, bottom: i16) -> Self {
+        Self {
+            top: [top; SCREENWIDTH as usize],
+            bottom: [bottom; SCREENWIDTH as usize],
+        }
     }
-    let mut ds: isize = s.view.bsp.ds_p as isize - 1;
-    while ds >= 0 {
-        let dsi = ds as usize;
-        if !(s.view.bsp.drawsegs[dsi].x1 > spr.x2
-            || s.view.bsp.drawsegs[dsi].x2 < spr.x1
-            || s.view.bsp.drawsegs[dsi].silhouette == 0
-                && s.view.bsp.drawsegs[dsi].maskedtexturecol == CLIP_NULL)
+
+    /// Replaces the clips of some columns where no nearer wall has set them.
+    fn close(rows: &mut [i16], mut clip: impl FnMut(i32) -> i16) {
+        for (column, row) in rows.iter_mut().enumerate() {
+            if *row == Self::OPEN {
+                *row = clip(column as i32);
+            }
+        }
+    }
+}
+
+/// Draws a sprite where the walls in front of it leave it to be seen. See-through walls behind it are
+/// drawn first.
+fn draw_sprite(s: &mut Scene, spr: Vissprite, walls: &[Drawseg]) {
+    let mut clips = SpriteClips::new(SpriteClips::OPEN, SpriteClips::OPEN);
+    for wall in walls.iter().rev() {
+        let first = wall.first.max(spr.x1);
+        let last = wall.last.min(spr.x2);
+        if first > last {
+            continue;
+        }
+        let near = wall.scale.start.max(wall.last_scale);
+        let far = wall.scale.start.min(wall.last_scale);
+        let is_behind = near < spr.scale
+            || far < spr.scale && s.level.is_in_front_of_seg(spr.gx, spr.gy, wall.seg);
+        if is_behind {
+            s.draw_masked_wall(wall, first, last);
+            continue;
+        }
+        let columns = first as usize..=last as usize;
+        let row = |clip: Clip| {
+            let openings = &s.view.walls.openings;
+            move |column| clip.row(openings, column + first - wall.first)
+        };
+        if let Some(bottom) = wall.bottom
+            && spr.gz < bottom.height
         {
-            let lowscale: Fixed;
-            let scale: Fixed;
-            let r1: i32 = if s.view.bsp.drawsegs[dsi].x1 < spr.x1 {
-                spr.x1
-            } else {
-                s.view.bsp.drawsegs[dsi].x1
-            };
-            let r2: i32 = if s.view.bsp.drawsegs[dsi].x2 > spr.x2 {
-                spr.x2
-            } else {
-                s.view.bsp.drawsegs[dsi].x2
-            };
-            if s.view.bsp.drawsegs[dsi].scale1 > s.view.bsp.drawsegs[dsi].scale2 {
-                lowscale = s.view.bsp.drawsegs[dsi].scale2;
-                scale = s.view.bsp.drawsegs[dsi].scale1;
-            } else {
-                lowscale = s.view.bsp.drawsegs[dsi].scale1;
-                scale = s.view.bsp.drawsegs[dsi].scale2;
-            }
-            if scale < spr.scale
-                || lowscale < spr.scale
-                    && s.level
-                        .is_in_front_of_seg(spr.gx, spr.gy, s.view.bsp.drawsegs[dsi].curline)
-            {
-                if s.view.bsp.drawsegs[dsi].maskedtexturecol != CLIP_NULL {
-                    render_masked_seg_range(s, dsi, r1, r2);
-                }
-            } else {
-                let mut silhouette: i32 = s.view.bsp.drawsegs[dsi].silhouette;
-                if spr.gz >= s.view.bsp.drawsegs[dsi].bsilheight {
-                    silhouette &= !SIL_BOTTOM;
-                }
-                if spr.gzt <= s.view.bsp.drawsegs[dsi].tsilheight {
-                    silhouette &= !SIL_TOP;
-                }
-                if silhouette == 1 {
-                    x = r1;
-                    while x <= r2 {
-                        if s.view.plane.clipmem[(CLIP_BOT + x as isize) as usize] as i32 == -2 {
-                            s.view.plane.clipmem[(CLIP_BOT + x as isize) as usize] =
-                                s.view.plane.clipmem[(s.view.bsp.drawsegs[dsi].sprbottomclip
-                                    + x as isize)
-                                    as usize];
-                        }
-                        x += 1;
-                    }
-                } else if silhouette == 2 {
-                    x = r1;
-                    while x <= r2 {
-                        if s.view.plane.clipmem[(CLIP_TOP + x as isize) as usize] as i32 == -2 {
-                            s.view.plane.clipmem[(CLIP_TOP + x as isize) as usize] =
-                                s.view.plane.clipmem
-                                    [(s.view.bsp.drawsegs[dsi].sprtopclip + x as isize) as usize];
-                        }
-                        x += 1;
-                    }
-                } else if silhouette == 3 {
-                    x = r1;
-                    while x <= r2 {
-                        if s.view.plane.clipmem[(CLIP_BOT + x as isize) as usize] as i32 == -2 {
-                            s.view.plane.clipmem[(CLIP_BOT + x as isize) as usize] =
-                                s.view.plane.clipmem[(s.view.bsp.drawsegs[dsi].sprbottomclip
-                                    + x as isize)
-                                    as usize];
-                        }
-                        if s.view.plane.clipmem[(CLIP_TOP + x as isize) as usize] as i32 == -2 {
-                            s.view.plane.clipmem[(CLIP_TOP + x as isize) as usize] =
-                                s.view.plane.clipmem
-                                    [(s.view.bsp.drawsegs[dsi].sprtopclip + x as isize) as usize];
-                        }
-                        x += 1;
-                    }
-                }
-            }
+            SpriteClips::close(&mut clips.bottom[columns.clone()], row(bottom.clip));
         }
-        ds -= 1;
+        if let Some(top) = wall.top
+            && spr.gzt > top.height
+        {
+            SpriteClips::close(&mut clips.top[columns], row(top.clip));
+        }
     }
-    x = spr.x1;
-    while x <= spr.x2 {
-        if s.view.plane.clipmem[(CLIP_BOT + x as isize) as usize] as i32 == -2 {
-            s.view.plane.clipmem[(CLIP_BOT + x as isize) as usize] = s.view.window.height as i16;
-        }
-        if s.view.plane.clipmem[(CLIP_TOP + x as isize) as usize] as i32 == -2 {
-            s.view.plane.clipmem[(CLIP_TOP + x as isize) as usize] = -1_i16;
-        }
-        x += 1;
-    }
-    s.view.things.mfloorclip = CLIP_BOT;
-    s.view.things.mceilingclip = CLIP_TOP;
-    draw_vis_sprite(s, *spr);
+    let height = s.view.window.height as i16;
+    SpriteClips::close(&mut clips.bottom, |_| height);
+    SpriteClips::close(&mut clips.top, |_| -1);
+    draw_vis_sprite(s, spr, &clips);
 }
 pub fn draw_masked(s: &mut Scene) {
     sort_vis_sprites(s);
+    let walls = core::mem::take(&mut s.view.walls.drawsegs);
     for k in 0..s.view.things.vsprsorted.len() {
         let spr = s.view.things.vsprsorted[k];
-        draw_sprite(s, spr);
+        draw_sprite(s, s.view.things.vissprites[spr], &walls);
     }
-    let mut ds: isize = s.view.bsp.ds_p as isize - 1;
-    while ds >= 0 {
-        let dsi = ds as usize;
-        if s.view.bsp.drawsegs[dsi].maskedtexturecol != CLIP_NULL {
-            let (dx1, dx2) = (s.view.bsp.drawsegs[dsi].x1, s.view.bsp.drawsegs[dsi].x2);
-            render_masked_seg_range(s, dsi, dx1, dx2);
-        }
-        ds -= 1;
+    // what is left of the see-through walls
+    for wall in walls.iter().rev() {
+        s.draw_masked_wall(wall, wall.first, wall.last);
     }
+    // keeps its memory for the next frame
+    s.view.walls.drawsegs = walls;
     draw_player_sprites(s);
 }
 
@@ -382,8 +335,6 @@ pub struct SpriteState {
     pub light_level: i32,
     pub vissprites: [Vissprite; 129],
     pub vissprite_p: usize,
-    pub mfloorclip: isize,
-    pub mceilingclip: isize,
     pub vsprsorted: Vec<usize>,
 }
 impl SpriteState {
@@ -405,8 +356,6 @@ impl SpriteState {
                 style: ColumnStyle::Fuzz,
             }; 129],
             vissprite_p: 0,
-            mfloorclip: CLIP_NULL,
-            mceilingclip: CLIP_NULL,
             vsprsorted: Vec::new(),
         }
     }
