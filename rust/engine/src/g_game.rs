@@ -751,7 +751,7 @@ pub fn do_reborn(g: &mut GameState, playernum: usize) {
     if !g.rules.netgame {
         g.requests.gameaction = GameAction::Loadlevel;
     } else {
-        g.world.thinkers[g.world.roster.players[playernum].mo].player = PlayerRef::NONE;
+        g.world.thinkers[g.world.roster.players[playernum].mo].player = None;
         if g.rules.deathmatch != 0 {
             death_match_spawn_player(g, playernum);
             return;
@@ -1378,18 +1378,7 @@ impl FlowState {
     }
 }
 
-crate::arr_ref!(PlayerRef, Player, RosterState, players, usize);
-impl core::ops::Index<PlayerRef> for RosterState {
-    type Output = Player;
-    fn index(&self, r: PlayerRef) -> &Player {
-        &self.players[r.index()]
-    }
-}
-impl core::ops::IndexMut<PlayerRef> for RosterState {
-    fn index_mut(&mut self, r: PlayerRef) -> &mut Player {
-        &mut self.players[r.index()]
-    }
-}
+crate::index_ref!(PlayerRef, Player, RosterState, players);
 
 pub static WEAPON_ORDER_TABLE: [WeaponOrder; 9] = [
     WeaponOrder {

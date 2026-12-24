@@ -110,7 +110,7 @@ fn power_cheats(g: &mut GameState, typed: u8) {
     for (i, &power) in POWERS.iter().enumerate() {
         if g.ui.status_bar.cheat_powerup[i].check(typed) {
             if status_player(g).powers[power] == 0 {
-                let player = PlayerRef::from_index(g.ui.status_bar.plyr);
+                let player = PlayerRef(g.ui.status_bar.plyr);
                 give_power(&mut g.sim(), player, power);
             } else if power != PowerType::Strength {
                 status_player(g).powers[power] = 1;
@@ -155,7 +155,7 @@ fn cheat_codes(g: &mut GameState, typed: u8) {
         status_player(g).powers[PowerType::Invulnerability] = 1;
         status_player(g).message = Some("... doesn't suck - GM");
     } else if g.ui.status_bar.cheat_mypos.check(typed) {
-        let console = PlayerRef::from_index(g.rules.consoleplayer);
+        let console = PlayerRef(g.rules.consoleplayer);
         let mo = g.world.player_mobj(console);
         let buf_0 = ::alloc::format!("ang=0x{:x};x,y=(0x{:x},0x{:x})", mo.angle.0, mo.x, mo.y);
         status_player(g).message = Some(crate::cstr::intern(g, &buf_0));

@@ -84,7 +84,7 @@ pub fn give_weapon(g: &mut Sim, player: PlayerRef, weapon: WeaponType, dropped: 
             give_ammo(g, player, crate::d_items::WEAPONINFO[weapon].ammo, 2);
         }
         g.world.roster[player].pendingweapon = weapon;
-        if player == PlayerRef::from_index(g.rules.consoleplayer) {
+        if player.0 == g.rules.consoleplayer {
             s_start_sound(g, SoundOrigin::None, SFX_WPNUP);
         }
         return false;
@@ -366,10 +366,12 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
     if delta > g.world.thinkers[toucher].height || delta < -8 * FRACUNIT {
         return;
     }
-    let player: PlayerRef = g.world.thinkers[toucher].player;
     if g.world.thinkers[toucher].health <= 0 {
         return;
     }
+    let player = g.world.thinkers[toucher]
+        .player
+        .expect("only players pick things up");
     let sprite = g.world.thinkers[special].sprite;
     let flags = g.world.thinkers[special].flags;
     let dropped = flags.intersects(MobjFlags::DROPPED);
@@ -397,7 +399,7 @@ pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
     }
     remove_mobj(g, special);
     g.world.roster[player].bonuscount += BONUSADD;
-    if player == PlayerRef::from_index(g.rules.consoleplayer) {
+    if player.0 == g.rules.consoleplayer {
         s_start_sound(g, SoundOrigin::None, sound);
     }
 }
@@ -410,33 +412,33 @@ pub fn kill_mobj(g: &mut Sim, source: MobjRef, target: MobjRef) {
     }
     g.world.thinkers[target].flags |= MobjFlags::CORPSE | MobjFlags::DROPOFF;
     g.world.thinkers[target].height >>= 2;
-    if !source.is_none() && !g.world.thinkers[source].player.is_none() {
-        if g.world.thinkers[target]
-            .flags
-            .intersects(MobjFlags::COUNTKILL)
-        {
-            g.world.roster[g.world.thinkers[source].player].killcount += 1;
+    let player = g.world.thinkers[target].player;
+    let killer = if source.is_none() {
+        None
+    } else {
+        g.world.thinkers[source].player
+    };
+    let counts = g.world.thinkers[target]
+        .flags
+        .intersects(MobjFlags::COUNTKILL);
+    if let Some(killer) = killer {
+        if counts {
+            g.world.roster[killer].killcount += 1;
         }
-        if !g.world.thinkers[target].player.is_none() {
-            g.world.roster[g.world.thinkers[source].player].frags
-                [g.world.thinkers[target].player.index()] += 1;
+        if let Some(player) = player {
+            g.world.roster[killer].frags[player.0] += 1;
         }
-    } else if !g.rules.netgame
-        && g.world.thinkers[target]
-            .flags
-            .intersects(MobjFlags::COUNTKILL)
-    {
+    } else if !g.rules.netgame && counts {
         g.world.roster.players[0_usize].killcount += 1;
     }
-    if !g.world.thinkers[target].player.is_none() {
+    if let Some(player) = player {
         if source.is_none() {
-            g.world.roster[g.world.thinkers[target].player].frags
-                [g.world.thinkers[target].player.index()] += 1;
+            g.world.roster[player].frags[player.0] += 1;
         }
         g.world.thinkers[target].flags.remove(MobjFlags::SOLID);
-        g.world.roster[g.world.thinkers[target].player].playerstate = PlayerState::Dead;
-        drop_weapon(g, g.world.thinkers[target].player);
-        if g.world.thinkers[target].player == PlayerRef::from_index(g.rules.consoleplayer) {
+        g.world.roster[player].playerstate = PlayerState::Dead;
+        drop_weapon(g, player);
+        if player.0 == g.rules.consoleplayer {
             // the game ticker closes the automap after this tic
             g.requests.stop_automap = true;
         }
@@ -494,15 +496,16 @@ pub fn damage_mobj(
         g.world.thinkers[target].momy = g.world.thinkers[target].momz;
         g.world.thinkers[target].momx = g.world.thinkers[target].momy;
     }
-    let player: PlayerRef = g.world.thinkers[target].player;
-    if !player.is_none() && g.rules.gameskill == Skill::Baby {
+    let player = g.world.thinkers[target].player;
+    if player.is_some() && g.rules.gameskill == Skill::Baby {
         damage >>= 1;
     }
     if !inflictor.is_none()
         && !g.world.thinkers[target].flags.intersects(MobjFlags::NOCLIP)
         && (source.is_none()
-            || g.world.thinkers[source].player.is_none()
-            || g.world.roster[g.world.thinkers[source].player].readyweapon != WeaponType::Chainsaw)
+            || g.world.thinkers[source]
+                .player
+                .is_none_or(|p| g.world.roster[p].readyweapon != WeaponType::Chainsaw))
     {
         let mut ang: Angle = point_to_angle2(
             g.world.thinkers[inflictor].x,
@@ -523,7 +526,7 @@ pub fn damage_mobj(
         g.world.thinkers[target].momx += thrust * ang.cos();
         g.world.thinkers[target].momy += thrust * ang.sin();
     }
-    if !player.is_none() {
+    if let Some(player) = player {
         if g.world.level[g.world.level[g.world.thinkers[target].subsector].sector].special
             == SectorSpecial::DAMAGE_20_AND_EXIT
             && damage >= g.world.thinkers[target].health

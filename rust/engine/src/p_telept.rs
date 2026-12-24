@@ -43,10 +43,9 @@ pub fn ev_teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> boo
                             if g.doomstat.gameversion != GameVersion::Final {
                                 g.world.thinkers[thing].z = g.world.thinkers[thing].floorz;
                             }
-                            if !g.world.thinkers[thing].player.is_none() {
-                                g.world.roster[g.world.thinkers[thing].player].viewz =
-                                    g.world.thinkers[thing].z
-                                        + g.world.roster[g.world.thinkers[thing].player].viewheight;
+                            if let Some(player) = g.world.thinkers[thing].player {
+                                let player = &mut g.world.roster[player];
+                                player.viewz = g.world.thinkers[thing].z + player.viewheight;
                             }
                             let mut fog: MobjRef = spawn_mobj(g, oldx, oldy, oldz, MobjKind::Tfog);
                             s_start_sound(g, SoundOrigin::Mobj(fog), SFX_TELEPT);
@@ -59,7 +58,7 @@ pub fn ev_teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> boo
                                 MobjKind::Tfog,
                             );
                             s_start_sound(g, SoundOrigin::Mobj(fog), SFX_TELEPT);
-                            if !g.world.thinkers[thing].player.is_none() {
+                            if g.world.thinkers[thing].player.is_some() {
                                 g.world.thinkers[thing].reactiontime = 18;
                             }
                             g.world.thinkers[thing].angle = g.world.thinkers[m].angle;
