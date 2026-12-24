@@ -253,9 +253,9 @@ pub fn do_advance_demo(g: &mut GameState) {
             g.g_game.gamestate = GameStateKind::Demoscreen;
             g.d_main.pagename = "TITLEPIC";
             if g.doomstat.gamemode == GameMode::Commercial {
-                g.cues.music(MUS_DM2TTL, false);
+                g.cues.music(Music::Dm2ttl, false);
             } else {
-                g.cues.music(MUS_INTRO, false);
+                g.cues.music(Music::Intro, false);
             }
         }
         1 => {
@@ -274,7 +274,7 @@ pub fn do_advance_demo(g: &mut GameState) {
             if g.doomstat.gamemode == GameMode::Commercial {
                 g.d_main.pagetic = TICRATE * 11;
                 g.d_main.pagename = "TITLEPIC";
-                g.cues.music(MUS_DM2TTL, false);
+                g.cues.music(Music::Dm2ttl, false);
             } else {
                 g.d_main.pagetic = 200;
                 if g.doomstat.gamemode == GameMode::Retail {
@@ -718,7 +718,6 @@ impl StartState {
 
 pub const SHOW_ENDOOM: i32 = 1;
 
-pub const MUS_DM2TTL: usize = 66;
 pub const WIPE_MELT: i32 = 1;
 pub const PACKAGE_STRING: &str = "Doom Generic 0.1";
 pub const D_DEVSTR: &str = "Development mode ON.\n";

@@ -14,7 +14,6 @@ use crate::i_input::ShiftState;
 use crate::i_system::ExitState;
 use crate::i_timer::TimerState;
 use crate::i_video::VideoState;
-use crate::info::InfoState;
 use crate::m_controls::ControlsState;
 use crate::m_random::RandomState;
 use crate::r_data::Assets;
@@ -42,7 +41,6 @@ pub struct GameState {
     pub m_controls: ControlsState,
     pub d_loop: LoopState,
     pub d_main: StartState,
-    pub info: InfoState,
     pub i_video: VideoState,
     pub assets: Assets,
     pub v_video: ScreenState,
@@ -86,7 +84,6 @@ impl GameState {
             m_controls: ControlsState::new(),
             d_loop: LoopState::new(),
             d_main: StartState::new(),
-            info: InfoState::new(),
             i_video: VideoState::new(),
             assets: Assets::new(),
             v_video: ScreenState::new(),

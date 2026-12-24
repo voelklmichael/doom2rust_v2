@@ -4,7 +4,6 @@ use crate::d_loop::LoopState;
 use crate::d_main::StartState;
 use crate::doomstat::DoomstatState;
 use crate::game::GameState;
-use crate::info::InfoState;
 use crate::m_random::RandomState;
 use crate::prelude::Box;
 use crate::r_data::Assets;
@@ -19,7 +18,6 @@ pub struct Sim<'a> {
     pub rules: &'a GameRules,
     pub requests: &'a mut Requests,
     pub m_random: &'a mut RandomState,
-    pub info: &'a mut InfoState,
     pub doomstat: &'a mut DoomstatState,
     pub assets: &'a mut Assets,
     pub cues: &'a mut Cues,
@@ -37,7 +35,6 @@ impl AsSim for GameState {
             rules: &self.rules,
             requests: &mut self.requests,
             m_random: &mut self.m_random,
-            info: &mut self.info,
             doomstat: &mut self.doomstat,
             assets: &mut self.assets,
             cues: &mut self.cues,
@@ -61,7 +58,6 @@ impl AsSim for Sim<'_> {
             rules: self.rules,
             requests: self.requests,
             m_random: self.m_random,
-            info: self.info,
             doomstat: self.doomstat,
             assets: self.assets,
             cues: self.cues,

@@ -22,9 +22,9 @@ pub fn think_vertical_door(g: &mut Sim, r: SpecialRef) {
                 return;
             }
             let (direction, sound) = match door.type_0 {
-                DoorKind::BlazeRaise => (Direction::Down, SFX_BDCLS),
-                DoorKind::Normal => (Direction::Down, SFX_DORCLS),
-                DoorKind::Close30thenOpen => (Direction::Up, SFX_DOROPN),
+                DoorKind::BlazeRaise => (Direction::Down, Sfx::Bdcls),
+                DoorKind::Normal => (Direction::Down, Sfx::Dorcls),
+                DoorKind::Close30thenOpen => (Direction::Up, Sfx::Doropn),
                 _ => return,
             };
             door.direction = direction;
@@ -37,7 +37,7 @@ pub fn think_vertical_door(g: &mut Sim, r: SpecialRef) {
                 door.direction = Direction::Up;
                 door.type_0 = DoorKind::Normal;
                 let sector = door.sector;
-                s_start_sound(g, SoundOrigin::sector(sector), SFX_DOROPN);
+                s_start_sound(g, SoundOrigin::sector(sector), Sfx::Doropn);
             }
         }
         Direction::Down => close(g, r),
@@ -61,7 +61,7 @@ fn close(g: &mut Sim, r: SpecialRef) {
     match (moved, door.type_0) {
         (ResultKind::Pastdest, DoorKind::BlazeRaise | DoorKind::BlazeClose) => {
             finish(g, r);
-            s_start_sound(g, SoundOrigin::sector(door.sector), SFX_BDCLS);
+            s_start_sound(g, SoundOrigin::sector(door.sector), Sfx::Bdcls);
         }
         (ResultKind::Pastdest, DoorKind::Normal | DoorKind::Close) => finish(g, r),
         (ResultKind::Pastdest, DoorKind::Close30thenOpen) => {
@@ -74,7 +74,7 @@ fn close(g: &mut Sim, r: SpecialRef) {
         (ResultKind::Crushed, DoorKind::BlazeClose | DoorKind::Close) => {}
         (ResultKind::Crushed, _) => {
             g.world.thinkers.door_mut(r).direction = Direction::Up;
-            s_start_sound(g, SoundOrigin::sector(door.sector), SFX_DOROPN);
+            s_start_sound(g, SoundOrigin::sector(door.sector), Sfx::Doropn);
         }
         (ResultKind::Moved, _) => {}
     }
@@ -135,7 +135,7 @@ fn lock_of(special: LineSpecial) -> Option<KeyColor> {
 /// Tells the player that they need a key.
 fn refuse(g: &mut Sim, player: PlayerRef, message: &'static str) {
     g.world.roster[player].message = Some(message);
-    s_start_sound(g, SoundOrigin::None, SFX_OOF);
+    s_start_sound(g, SoundOrigin::None, Sfx::Oof);
 }
 
 /// Opens the doors with the tag of a locked switch, if `thing` is a player with the key.
@@ -184,14 +184,14 @@ pub fn ev_do_door(g: &mut Sim, line: LineRef, kind: DoorKind) -> bool {
         // An opening door that is open already makes no sound.
         let opens = ceiling != open_height;
         let (direction, topheight, sound) = match kind {
-            DoorKind::BlazeClose => (Direction::Down, open_height, Some(SFX_BDCLS)),
-            DoorKind::Close => (Direction::Down, open_height, Some(SFX_DORCLS)),
-            DoorKind::Close30thenOpen => (Direction::Down, ceiling, Some(SFX_DORCLS)),
+            DoorKind::BlazeClose => (Direction::Down, open_height, Some(Sfx::Bdcls)),
+            DoorKind::Close => (Direction::Down, open_height, Some(Sfx::Dorcls)),
+            DoorKind::Close30thenOpen => (Direction::Down, ceiling, Some(Sfx::Dorcls)),
             DoorKind::BlazeRaise | DoorKind::BlazeOpen => {
-                (Direction::Up, open_height, opens.then_some(SFX_BDOPN))
+                (Direction::Up, open_height, opens.then_some(Sfx::Bdopn))
             }
             DoorKind::Normal | DoorKind::Open => {
-                (Direction::Up, open_height, opens.then_some(SFX_DOROPN))
+                (Direction::Up, open_height, opens.then_some(Sfx::Doropn))
             }
             DoorKind::RaiseIn5mins => (Direction::Still, Fixed(0), None),
         };
@@ -253,10 +253,10 @@ pub fn ev_vertical_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
         LineSpecial::D1_DOOR_OPEN
         | LineSpecial::D1_DOOR_OPEN_BLUE_KEY
         | LineSpecial::D1_DOOR_OPEN_RED_KEY
-        | LineSpecial::D1_DOOR_OPEN_YELLOW_KEY => (DoorKind::Open, DOOR_SPEED, SFX_DOROPN),
-        LineSpecial::DR_BLAZE_DOOR => (DoorKind::BlazeRaise, BLAZE_SPEED, SFX_BDOPN),
-        LineSpecial::D1_BLAZE_DOOR_OPEN => (DoorKind::BlazeOpen, BLAZE_SPEED, SFX_BDOPN),
-        _ => (DoorKind::Normal, DOOR_SPEED, SFX_DOROPN),
+        | LineSpecial::D1_DOOR_OPEN_YELLOW_KEY => (DoorKind::Open, DOOR_SPEED, Sfx::Doropn),
+        LineSpecial::DR_BLAZE_DOOR => (DoorKind::BlazeRaise, BLAZE_SPEED, Sfx::Bdopn),
+        LineSpecial::D1_BLAZE_DOOR_OPEN => (DoorKind::BlazeOpen, BLAZE_SPEED, Sfx::Bdopn),
+        _ => (DoorKind::Normal, DOOR_SPEED, Sfx::Doropn),
     };
     s_start_sound(g, SoundOrigin::sector(sector), sound);
     if matches!(kind, DoorKind::Open | DoorKind::BlazeOpen) {
@@ -358,8 +358,3 @@ pub fn spawn_door_raise_in5_mins(g: &mut Sim, sector: SectorRef) {
         },
     );
 }
-
-pub const SFX_BDCLS: SfxId = 89;
-pub const SFX_BDOPN: SfxId = 88;
-pub const SFX_DORCLS: SfxId = 21;
-pub const SFX_DOROPN: SfxId = 20;

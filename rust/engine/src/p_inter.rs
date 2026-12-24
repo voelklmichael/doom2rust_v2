@@ -85,7 +85,7 @@ pub fn give_weapon(g: &mut Sim, player: PlayerRef, weapon: WeaponType, dropped: 
         }
         g.world.roster[player].pendingweapon = weapon;
         if player.0 == g.rules.consoleplayer {
-            s_start_sound(g, SoundOrigin::None, SFX_WPNUP);
+            s_start_sound(g, SoundOrigin::None, Sfx::Wpnup);
         }
         return false;
     }
@@ -181,25 +181,25 @@ fn health_of_thing_follows_player(
 }
 
 /// The `pick_up_*` functions return the sound to play, or `None` if the thing stays.
-fn pick_up_health_or_armor(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) -> Option<SfxId> {
+fn pick_up_health_or_armor(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) -> Option<Sfx> {
     let (message, sound) = match sprite {
         SpriteNum::Arm1 => {
             if !give_armor(&mut g.world.roster, player, DEH_GREEN_ARMOR_CLASS) {
                 return None;
             }
-            ("Picked up the armor.", SFX_ITEMUP)
+            ("Picked up the armor.", Sfx::Itemup)
         }
         SpriteNum::Arm2 => {
             if !give_armor(&mut g.world.roster, player, DEH_BLUE_ARMOR_CLASS) {
                 return None;
             }
-            ("Picked up the MegaArmor!", SFX_ITEMUP)
+            ("Picked up the MegaArmor!", Sfx::Itemup)
         }
         SpriteNum::Bon1 => {
             let p = &mut g.world.roster[player];
             p.health = (p.health + 1).min(DEH_MAX_HEALTH);
             health_of_thing_follows_player(&mut g.world.roster, &mut g.world.thinkers, player);
-            ("Picked up a health bonus.", SFX_ITEMUP)
+            ("Picked up a health bonus.", Sfx::Itemup)
         }
         SpriteNum::Bon2 => {
             let p = &mut g.world.roster[player];
@@ -207,13 +207,13 @@ fn pick_up_health_or_armor(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) ->
             if p.armortype == 0 {
                 p.armortype = 1;
             }
-            ("Picked up an armor bonus.", SFX_ITEMUP)
+            ("Picked up an armor bonus.", Sfx::Itemup)
         }
         SpriteNum::Soul => {
             let p = &mut g.world.roster[player];
             p.health = (p.health + DEH_SOULSPHERE_HEALTH).min(DEH_MAX_SOULSPHERE);
             health_of_thing_follows_player(&mut g.world.roster, &mut g.world.thinkers, player);
-            ("Supercharge!", SFX_GETPOW)
+            ("Supercharge!", Sfx::Getpow)
         }
         SpriteNum::Mega => {
             if g.doomstat.gamemode != GameMode::Commercial {
@@ -222,13 +222,13 @@ fn pick_up_health_or_armor(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) ->
             g.world.roster[player].health = DEH_MEGASPHERE_HEALTH;
             health_of_thing_follows_player(&mut g.world.roster, &mut g.world.thinkers, player);
             give_armor(&mut g.world.roster, player, 2);
-            ("MegaSphere!", SFX_GETPOW)
+            ("MegaSphere!", Sfx::Getpow)
         }
         SpriteNum::Stim => {
             if !give_body(g.world, player, 10) {
                 return None;
             }
-            ("Picked up a stimpack.", SFX_ITEMUP)
+            ("Picked up a stimpack.", Sfx::Itemup)
         }
         SpriteNum::Medi => {
             if !give_body(g.world, player, 25) {
@@ -236,9 +236,9 @@ fn pick_up_health_or_armor(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) ->
             }
             // Tests the health after the medikit, as vanilla does.
             if g.world.roster[player].health < 25 {
-                ("Picked up a medikit that you REALLY need!", SFX_ITEMUP)
+                ("Picked up a medikit that you REALLY need!", Sfx::Itemup)
             } else {
-                ("Picked up a medikit.", SFX_ITEMUP)
+                ("Picked up a medikit.", Sfx::Itemup)
             }
         }
         _ => unreachable!("not health or armor: {sprite:?}"),
@@ -248,7 +248,7 @@ fn pick_up_health_or_armor(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) ->
 }
 
 /// Keys show their message only the first time and stay for the others in a net game.
-fn pick_up_key(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) -> Option<SfxId> {
+fn pick_up_key(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) -> Option<Sfx> {
     let (card, message) = match sprite {
         SpriteNum::Bkey => (Card::Bluecard, "Picked up a blue keycard."),
         SpriteNum::Ykey => (Card::Yellowcard, "Picked up a yellow keycard."),
@@ -262,10 +262,10 @@ fn pick_up_key(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) -> Option<SfxI
         set_message(&mut g.world.roster, player, message);
     }
     give_card(&mut g.world.roster, player, card);
-    (!g.rules.netgame).then_some(SFX_ITEMUP)
+    (!g.rules.netgame).then_some(Sfx::Itemup)
 }
 
-fn pick_up_power(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) -> Option<SfxId> {
+fn pick_up_power(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) -> Option<Sfx> {
     let (power, message) = match sprite {
         SpriteNum::Pinv => (PowerType::Invulnerability, "Invulnerability!"),
         SpriteNum::Pstr => (PowerType::Strength, "Berserk!"),
@@ -285,10 +285,10 @@ fn pick_up_power(g: &mut Sim, player: PlayerRef, sprite: SpriteNum) -> Option<Sf
         }
     }
     set_message(&mut g.world.roster, player, message);
-    Some(SFX_GETPOW)
+    Some(Sfx::Getpow)
 }
 
-fn pick_up_ammo(g: &mut Sim, player: PlayerRef, sprite: SpriteNum, dropped: bool) -> Option<SfxId> {
+fn pick_up_ammo(g: &mut Sim, player: PlayerRef, sprite: SpriteNum, dropped: bool) -> Option<Sfx> {
     // The number of clips; 0 is half of one.
     let (ammo, clips, message) = match sprite {
         SpriteNum::Clip => (AmmoType::Clip, i32::from(!dropped), "Picked up a clip."),
@@ -305,11 +305,11 @@ fn pick_up_ammo(g: &mut Sim, player: PlayerRef, sprite: SpriteNum, dropped: bool
         return None;
     }
     set_message(&mut g.world.roster, player, message);
-    Some(SFX_ITEMUP)
+    Some(Sfx::Itemup)
 }
 
 /// A backpack doubles what can be carried, once, and holds a clip of each ammo.
-fn pick_up_backpack(g: &mut Sim, player: PlayerRef) -> Option<SfxId> {
+fn pick_up_backpack(g: &mut Sim, player: PlayerRef) -> Option<Sfx> {
     let p = &mut g.world.roster[player];
     if !p.backpack {
         for max in &mut p.maxammo {
@@ -330,15 +330,10 @@ fn pick_up_backpack(g: &mut Sim, player: PlayerRef) -> Option<SfxId> {
         player,
         "Picked up a backpack full of ammo!",
     );
-    Some(SFX_ITEMUP)
+    Some(Sfx::Itemup)
 }
 
-fn pick_up_weapon(
-    g: &mut Sim,
-    player: PlayerRef,
-    sprite: SpriteNum,
-    dropped: bool,
-) -> Option<SfxId> {
+fn pick_up_weapon(g: &mut Sim, player: PlayerRef, sprite: SpriteNum, dropped: bool) -> Option<Sfx> {
     // Only the guns monsters drop give less ammo when dropped.
     let (weapon, dropped, message) = match sprite {
         SpriteNum::Bfug => (WeaponType::Bfg, false, "You got the BFG9000!  Oh, yes."),
@@ -358,7 +353,7 @@ fn pick_up_weapon(
         return None;
     }
     set_message(&mut g.world.roster, player, message);
-    Some(SFX_WPNUP)
+    Some(Sfx::Wpnup)
 }
 
 pub fn touch_special_thing(g: &mut Sim, special: MobjRef, toucher: MobjRef) {
@@ -439,12 +434,12 @@ pub fn kill_mobj(g: &mut Sim, source: Option<MobjRef>, target: MobjRef) {
             g.requests.stop_automap = true;
         }
     }
-    if g.world.thinkers[target].health < -g.info[g.world.thinkers[target].info].spawnhealth
-        && g.info[g.world.thinkers[target].info].xdeathstate != 0
+    if g.world.thinkers[target].health < -g.world.thinkers[target].info().spawnhealth
+        && g.world.thinkers[target].info().xdeathstate.is_some()
     {
-        set_mobj_state(g, target, g.info[g.world.thinkers[target].info].xdeathstate);
+        set_mobj_state(g, target, g.world.thinkers[target].info().xdeathstate);
     } else {
-        set_mobj_state(g, target, g.info[g.world.thinkers[target].info].deathstate);
+        set_mobj_state(g, target, g.world.thinkers[target].info().deathstate);
     }
     g.world.thinkers[target].tics -= p_random(g) & 3;
     if g.world.thinkers[target].tics < 1 {
@@ -510,7 +505,7 @@ pub fn damage_mobj(
             g.world.thinkers[target].y,
         );
         let mut thrust: Fixed =
-            Fixed(damage * (FRACUNIT >> 3) * 100 / g.info[g.world.thinkers[target].info].mass);
+            Fixed(damage * (FRACUNIT >> 3) * 100 / g.world.thinkers[target].info().mass);
         if damage < 40
             && damage > g.world.thinkers[target].health
             && g.world.thinkers[target].z - g.world.thinkers[inflictor].z > 64 * FRACUNIT
@@ -566,13 +561,13 @@ pub fn damage_mobj(
         kill_mobj(g, source, target);
         return;
     }
-    if p_random(g) < g.info[g.world.thinkers[target].info].painchance
+    if p_random(g) < g.world.thinkers[target].info().painchance
         && !g.world.thinkers[target]
             .flags
             .intersects(MobjFlags::SKULLFLY)
     {
         g.world.thinkers[target].flags |= MobjFlags::JUSTHIT;
-        set_mobj_state(g, target, g.info[g.world.thinkers[target].info].painstate);
+        set_mobj_state(g, target, g.world.thinkers[target].info().painstate);
     }
     g.world.thinkers[target].reactiontime = 0;
     let turns = g.world.thinkers[target].threshold == 0
@@ -583,11 +578,10 @@ pub fn damage_mobj(
     if foe.is_some() {
         g.world.thinkers[target].target = foe;
         g.world.thinkers[target].threshold = BASETHRESHOLD;
-        if g.world.thinkers[target].state
-            == Some(StateRef(g.info[g.world.thinkers[target].info].spawnstate))
-            && g.info[g.world.thinkers[target].info].seestate != S_NULL
+        if g.world.thinkers[target].state == g.world.thinkers[target].info().spawnstate
+            && g.world.thinkers[target].info().seestate.is_some()
         {
-            set_mobj_state(g, target, g.info[g.world.thinkers[target].info].seestate);
+            set_mobj_state(g, target, g.world.thinkers[target].info().seestate);
         }
     }
 }
@@ -595,8 +589,6 @@ pub fn damage_mobj(
 pub static CLIPAMMO: [i32; 4] = [10, 4, 20, 1];
 pub static MAXAMMO: [i32; 4] = [200, 50, 300, 50];
 
-pub const SFX_WPNUP: SfxId = 33;
-pub const SFX_ITEMUP: SfxId = 32;
 pub const IRONTICS: i32 = 2100;
 pub const INFRATICS: i32 = 4200;
 pub const INVISTICS: i32 = 2100;

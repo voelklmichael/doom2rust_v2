@@ -7,7 +7,6 @@ use crate::host::{Host, SoundCmd};
 use crate::prelude::*;
 use crate::r_main::point_to_angle2;
 use crate::sim::Sim;
-use crate::sounds::{MUSIC, SFX};
 use crate::types::*;
 use crate::w_wad::Wad;
 use crate::world::World;
@@ -93,19 +92,19 @@ impl Placement {
 /// Something to be heard, or a change to what is heard.
 enum Cue {
     Start {
-        sfx: SfxId,
+        sfx: Sfx,
         origin: SoundOrigin,
         placement: Option<Placement>,
     },
     /// Stops the sound of `origin`.
     Stop(SoundOrigin),
     Music {
-        music: usize,
+        music: Music,
         looping: bool,
     },
     /// Stops all sounds and starts the music of a level.
     Level {
-        music: usize,
+        music: Music,
     },
     Pause,
     Resume,
@@ -120,7 +119,7 @@ impl Cues {
         Cues(Vec::new())
     }
     /// A sound of the menus, the intermission or the HUD: full volume, centred.
-    pub fn start(&mut self, sfx: SfxId) {
+    pub fn start(&mut self, sfx: Sfx) {
         self.0.push(Cue::Start {
             sfx,
             origin: SoundOrigin::None,
@@ -131,10 +130,10 @@ impl Cues {
         self.0.push(Cue::Stop(origin));
     }
     /// Changes the music, unless it is already playing.
-    pub fn music(&mut self, music: usize, looping: bool) {
+    pub fn music(&mut self, music: Music, looping: bool) {
         self.0.push(Cue::Music { music, looping });
     }
-    pub fn level_music(&mut self, music: usize) {
+    pub fn level_music(&mut self, music: Music) {
         self.0.push(Cue::Level { music });
     }
     pub fn pause(&mut self) {
@@ -154,7 +153,7 @@ impl Cues {
 }
 
 /// Starts a sound in the level, heard by the console player from where both are now.
-pub fn s_start_sound(g: &mut Sim, origin: SoundOrigin, sfx: SfxId) {
+pub fn s_start_sound(g: &mut Sim, origin: SoundOrigin, sfx: Sfx) {
     let listener = g.world.roster.players[g.rules.consoleplayer].mo;
     let placement = Placement::new(g.world, listener, origin);
     g.cues.0.push(Cue::Start {
@@ -165,15 +164,24 @@ pub fn s_start_sound(g: &mut Sim, origin: SoundOrigin, sfx: SfxId) {
 }
 
 /// The music of the level `rules` are set to.
-pub fn music_of_level(rules: &crate::rules::GameRules, gamemode: GameMode) -> usize {
+pub fn music_of_level(rules: &crate::rules::GameRules, gamemode: GameMode) -> Music {
+    let track = |first: Music, n: usize| first.plus(n).expect("every level has music");
     if gamemode == GameMode::Commercial {
-        return MUS_RUNNIN + rules.gamemap - 1;
+        return track(Music::Runnin, rules.gamemap - 1);
     }
     if rules.gameepisode < 4 {
-        return MUS_E1M1 + (rules.gameepisode - 1) * 9 + rules.gamemap - 1;
+        return track(Music::E1m1, (rules.gameepisode - 1) * 9 + rules.gamemap - 1);
     }
     [
-        MUS_E3M4, MUS_E3M2, MUS_E3M3, MUS_E1M5, MUS_E2M7, MUS_E2M4, MUS_E2M6, MUS_E2M5, MUS_E1M9,
+        Music::E3m4,
+        Music::E3m2,
+        Music::E3m3,
+        Music::E1m5,
+        Music::E2m7,
+        Music::E2m4,
+        Music::E2m6,
+        Music::E2m5,
+        Music::E1m9,
     ][rules.gamemap - 1]
 }
 
@@ -194,7 +202,7 @@ pub fn update_sounds(g: &mut GameState) {
 
 #[derive(Copy, Clone)]
 struct Playing {
-    sfx: SfxId,
+    sfx: Sfx,
     origin: SoundOrigin,
 }
 
@@ -203,10 +211,10 @@ pub struct Audio {
     channels: [Option<Playing>; SND_CHANNELS],
     /// 0..=127
     sfx_volume: i32,
-    music: Option<usize>,
+    music: Option<Music>,
     music_paused: bool,
     /// The lump of each sound effect, looked up when it first plays.
-    sfx_lumps: [Option<usize>; NUMSFX],
+    sfx_lumps: [Option<usize>; Sfx::COUNT],
 }
 impl Audio {
     pub const fn new() -> Self {
@@ -215,7 +223,7 @@ impl Audio {
             sfx_volume: 0,
             music: None,
             music_paused: false,
-            sfx_lumps: [None; NUMSFX],
+            sfx_lumps: [None; Sfx::COUNT],
         }
     }
 
@@ -254,7 +262,7 @@ impl Audio {
 
     fn start(
         &mut self,
-        sfx: SfxId,
+        sfx: Sfx,
         origin: SoundOrigin,
         placement: Option<Placement>,
         gamemap: usize,
@@ -273,18 +281,18 @@ impl Audio {
             },
         };
         self.stop(origin, host);
-        let Some(channel) = self.free_channel(origin, SFX[sfx].priority, host) else {
+        let Some(channel) = self.free_channel(origin, sfx.info().priority, host) else {
             return;
         };
         self.channels[channel] = Some(Playing { sfx, origin });
-        let lump = match self.sfx_lumps[sfx] {
+        let lump = match self.sfx_lumps[sfx as usize] {
             Some(lump) => lump,
             None => {
-                let name = SFX[SFX[sfx].link.unwrap_or(sfx)].name;
+                let name = sfx.lump_name();
                 let Some(lump) = wad.check_num_for_name(&format!("ds{name}")) else {
                     return;
                 };
-                self.sfx_lumps[sfx] = Some(lump);
+                self.sfx_lumps[sfx as usize] = Some(lump);
                 lump
             }
         };
@@ -298,8 +306,8 @@ impl Audio {
     }
 
     /// A sound that plays the lump of another one is dropped at volume 0 instead of playing silently.
-    fn is_muted(&self, sfx: SfxId) -> bool {
-        SFX[sfx].link.is_some() && self.sfx_volume < 1
+    fn is_muted(&self, sfx: Sfx) -> bool {
+        sfx.like().is_some() && self.sfx_volume < 1
     }
 
     fn stop(&mut self, origin: SoundOrigin, host: &mut dyn Host) {
@@ -328,7 +336,7 @@ impl Audio {
             Some(c) => origin != SoundOrigin::None && c.origin == origin,
         };
         let less_important =
-            |c: &Option<Playing>| c.is_some_and(|c| SFX[c.sfx].priority >= priority);
+            |c: &Option<Playing>| c.is_some_and(|c| c.sfx.info().priority >= priority);
         let channel = self
             .channels
             .iter()
@@ -363,16 +371,13 @@ impl Audio {
         }
     }
 
-    fn change_music(&mut self, music: usize, looping: bool, wad: &Wad, host: &mut dyn Host) {
+    fn change_music(&mut self, music: Music, looping: bool, wad: &Wad, host: &mut dyn Host) {
         // The title music has a version for OPL cards, which is what the music player emulates.
-        let music = if music == MUS_INTRO {
-            MUS_INTROA
+        let music = if music == Music::Intro {
+            Music::Introa
         } else {
             music
         };
-        if music == MUS_NONE || music >= NUMMUSIC {
-            panic!("Bad music number {}", music);
-        }
         if self.music == Some(music) {
             return;
         }
@@ -382,7 +387,7 @@ impl Audio {
             }
             host.sound(SoundCmd::StopSong);
         }
-        let lump = wad.get_num_for_name(&format!("d_{}", MUSIC[music]));
+        let lump = wad.get_num_for_name(&format!("d_{}", music.lump_name()));
         host.sound(SoundCmd::PlaySong {
             data: wad.lump_data(lump),
             looping,
@@ -402,19 +407,6 @@ pub fn init_music(wad: &Wad, host: &mut dyn Host) {
 
 pub const SND_CHANNELS: usize = 8;
 
-pub const NUMMUSIC: usize = 68;
-pub const MUS_INTROA: usize = 32;
-pub const MUS_E3M4: usize = 22;
-pub const MUS_E3M3: usize = 21;
-pub const MUS_E3M2: usize = 20;
-pub const MUS_E2M7: usize = 16;
-pub const MUS_E2M6: usize = 15;
-pub const MUS_E2M5: usize = 14;
-pub const MUS_E2M4: usize = 13;
-pub const MUS_E1M9: usize = 9;
-pub const MUS_E1M5: usize = 5;
-pub const MUS_NONE: usize = 0;
-pub const NUMSFX: SfxId = 109;
 pub const S_CLIPPING_DIST: Fixed = Fixed::from_int(1200);
 pub const S_CLOSE_DIST: Fixed = Fixed::from_int(200);
 pub const S_ATTENUATOR: i32 = (S_CLIPPING_DIST.0 - S_CLOSE_DIST.0) >> FRACBITS;

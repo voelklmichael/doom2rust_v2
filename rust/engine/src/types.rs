@@ -100,9 +100,10 @@ pub struct Cheatseq {
 }
 
 pub use crate::g_game::PlayerRef;
-pub use crate::info::{InfoRef, StateRef};
+pub use crate::info::{MobjInfo, MobjKind, SpriteNum, State, StateId};
 pub use crate::p_setup::{LineRef, SectorRef, SegRef, SideRef, SubsectorRef, VertexRef};
 pub use crate::p_tick::{MobjRef, SpecialRef};
+pub use crate::sounds::{Music, Sfx};
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct Mapthing {
     pub x: i16,
@@ -110,510 +111,6 @@ pub struct Mapthing {
     pub angle: i32,
     pub type_0: i32,
     pub options: i32,
-}
-/// Sprite names, in the order of `SPRNAMES`.
-#[derive(Copy, Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
-pub enum SpriteNum {
-    #[default]
-    Troo,
-    Shtg,
-    Pung,
-    Pisg,
-    Pisf,
-    Shtf,
-    Sht2,
-    Chgg,
-    Chgf,
-    Misg,
-    Misf,
-    Sawg,
-    Plsg,
-    Plsf,
-    Bfgg,
-    Bfgf,
-    Blud,
-    Puff,
-    Bal1,
-    Bal2,
-    Plss,
-    Plse,
-    Misl,
-    Bfs1,
-    Bfe1,
-    Bfe2,
-    Tfog,
-    Ifog,
-    Play,
-    Poss,
-    Spos,
-    Vile,
-    Fire,
-    Fatb,
-    Fbxp,
-    Skel,
-    Manf,
-    Fatt,
-    Cpos,
-    Sarg,
-    Head,
-    Bal7,
-    Boss,
-    Bos2,
-    Skul,
-    Spid,
-    Bspi,
-    Apls,
-    Apbx,
-    Cybr,
-    Pain,
-    Sswv,
-    Keen,
-    Bbrn,
-    Bosf,
-    Arm1,
-    Arm2,
-    Bar1,
-    Bexp,
-    Fcan,
-    Bon1,
-    Bon2,
-    Bkey,
-    Rkey,
-    Ykey,
-    Bsku,
-    Rsku,
-    Ysku,
-    Stim,
-    Medi,
-    Soul,
-    Pinv,
-    Pstr,
-    Pins,
-    Mega,
-    Suit,
-    Pmap,
-    Pvis,
-    Clip,
-    Ammo,
-    Rock,
-    Brok,
-    Cell,
-    Celp,
-    Shel,
-    Sbox,
-    Bpak,
-    Bfug,
-    Mgun,
-    Csaw,
-    Laun,
-    Plas,
-    Shot,
-    Sgn2,
-    Colu,
-    Smt2,
-    Gor1,
-    Pol2,
-    Pol5,
-    Pol4,
-    Pol3,
-    Pol1,
-    Pol6,
-    Gor2,
-    Gor3,
-    Gor4,
-    Gor5,
-    Smit,
-    Col1,
-    Col2,
-    Col3,
-    Col4,
-    Cand,
-    Cbra,
-    Col6,
-    Tre1,
-    Tre2,
-    Elec,
-    Ceye,
-    Fsku,
-    Col5,
-    Tblu,
-    Tgrn,
-    Tred,
-    Smbt,
-    Smgt,
-    Smrt,
-    Hdb1,
-    Hdb2,
-    Hdb3,
-    Hdb4,
-    Hdb5,
-    Hdb6,
-    Pob1,
-    Pob2,
-    Brs1,
-    Tlmp,
-    Tlp2,
-}
-pub type StateId = usize;
-pub const S_GIBS: StateId = 895;
-pub const S_SARG_PAIN2: StateId = 489;
-pub const S_SARG_RUN1: StateId = 477;
-pub const S_PLAY_ATK1: StateId = 154;
-pub const S_PLAY_RUN1: StateId = 150;
-pub const S_PLAY: StateId = 149;
-pub const S_PUFF3: StateId = 95;
-pub const S_BLOOD3: StateId = 92;
-pub const S_BLOOD2: StateId = 91;
-pub const S_BFGUP: StateId = 83;
-pub const S_BFGDOWN: StateId = 82;
-pub const S_BFG: StateId = 81;
-pub const S_PLASMAUP: StateId = 76;
-pub const S_PLASMADOWN: StateId = 75;
-pub const S_PLASMA: StateId = 74;
-pub const S_SAWUP: StateId = 70;
-pub const S_SAWDOWN: StateId = 69;
-pub const S_SAW: StateId = 67;
-pub const S_MISSILEUP: StateId = 59;
-pub const S_MISSILEDOWN: StateId = 58;
-pub const S_MISSILE: StateId = 57;
-pub const S_CHAIN1: StateId = 52;
-pub const S_CHAINUP: StateId = 51;
-pub const S_CHAINDOWN: StateId = 50;
-pub const S_CHAIN: StateId = 49;
-pub const S_DSGUNUP: StateId = 34;
-pub const S_DSGUNDOWN: StateId = 33;
-pub const S_DSGUN: StateId = 32;
-pub const S_SGUNUP: StateId = 20;
-pub const S_SGUNDOWN: StateId = 19;
-pub const S_SGUN: StateId = 18;
-pub const S_PISTOLUP: StateId = 12;
-pub const S_PISTOLDOWN: StateId = 11;
-pub const S_PISTOL: StateId = 10;
-pub const S_PUNCHUP: StateId = 4;
-pub const S_PUNCHDOWN: StateId = 3;
-pub const S_PUNCH: StateId = 2;
-pub const S_NULL: StateId = 0;
-#[derive(Copy, Clone)]
-pub struct State {
-    pub sprite: SpriteNum,
-    pub frame: i32,
-    pub tics: i32,
-    pub action: crate::action::Action,
-    pub nextstate: StateId,
-    pub misc1: i32,
-    pub misc2: i32,
-}
-/// Kinds of things.
-#[allow(dead_code)] // many kinds only appear in the info table
-#[derive(Copy, Clone, PartialEq, Eq, Hash, Debug, Default, Serialize, Deserialize)]
-pub enum MobjKind {
-    #[default]
-    Player,
-    Possessed,
-    Shotguy,
-    Vile,
-    Fire,
-    Undead,
-    Tracer,
-    Smoke,
-    Fatso,
-    Fatshot,
-    Chainguy,
-    Troop,
-    Sergeant,
-    Shadows,
-    Head,
-    Bruiser,
-    Bruisershot,
-    Knight,
-    Skull,
-    Spider,
-    Baby,
-    Cyborg,
-    Pain,
-    Wolfss,
-    Keen,
-    Bossbrain,
-    Bossspit,
-    Bosstarget,
-    Spawnshot,
-    Spawnfire,
-    Barrel,
-    Troopshot,
-    Headshot,
-    Rocket,
-    Plasma,
-    Bfg,
-    Arachplaz,
-    Puff,
-    Blood,
-    Tfog,
-    Ifog,
-    Teleportman,
-    Extrabfg,
-    Misc0,
-    Misc1,
-    Misc2,
-    Misc3,
-    Misc4,
-    Misc5,
-    Misc6,
-    Misc7,
-    Misc8,
-    Misc9,
-    Misc10,
-    Misc11,
-    Misc12,
-    Inv,
-    Misc13,
-    Ins,
-    Misc14,
-    Misc15,
-    Misc16,
-    Mega,
-    Clip,
-    Misc17,
-    Misc18,
-    Misc19,
-    Misc20,
-    Misc21,
-    Misc22,
-    Misc23,
-    Misc24,
-    Misc25,
-    Chaingun,
-    Misc26,
-    Misc27,
-    Misc28,
-    Shotgun,
-    Supershotgun,
-    Misc29,
-    Misc30,
-    Misc31,
-    Misc32,
-    Misc33,
-    Misc34,
-    Misc35,
-    Misc36,
-    Misc37,
-    Misc38,
-    Misc39,
-    Misc40,
-    Misc41,
-    Misc42,
-    Misc43,
-    Misc44,
-    Misc45,
-    Misc46,
-    Misc47,
-    Misc48,
-    Misc49,
-    Misc50,
-    Misc51,
-    Misc52,
-    Misc53,
-    Misc54,
-    Misc55,
-    Misc56,
-    Misc57,
-    Misc58,
-    Misc59,
-    Misc60,
-    Misc61,
-    Misc62,
-    Misc63,
-    Misc64,
-    Misc65,
-    Misc66,
-    Misc67,
-    Misc68,
-    Misc69,
-    Misc70,
-    Misc71,
-    Misc72,
-    Misc73,
-    Misc74,
-    Misc75,
-    Misc76,
-    Misc77,
-    Misc78,
-    Misc79,
-    Misc80,
-    Misc81,
-    Misc82,
-    Misc83,
-    Misc84,
-    Misc85,
-    Misc86,
-}
-impl MobjKind {
-    /// All kinds in table order.
-    pub const ALL: [MobjKind; NUMMOBJTYPES] = [
-        MobjKind::Player,
-        MobjKind::Possessed,
-        MobjKind::Shotguy,
-        MobjKind::Vile,
-        MobjKind::Fire,
-        MobjKind::Undead,
-        MobjKind::Tracer,
-        MobjKind::Smoke,
-        MobjKind::Fatso,
-        MobjKind::Fatshot,
-        MobjKind::Chainguy,
-        MobjKind::Troop,
-        MobjKind::Sergeant,
-        MobjKind::Shadows,
-        MobjKind::Head,
-        MobjKind::Bruiser,
-        MobjKind::Bruisershot,
-        MobjKind::Knight,
-        MobjKind::Skull,
-        MobjKind::Spider,
-        MobjKind::Baby,
-        MobjKind::Cyborg,
-        MobjKind::Pain,
-        MobjKind::Wolfss,
-        MobjKind::Keen,
-        MobjKind::Bossbrain,
-        MobjKind::Bossspit,
-        MobjKind::Bosstarget,
-        MobjKind::Spawnshot,
-        MobjKind::Spawnfire,
-        MobjKind::Barrel,
-        MobjKind::Troopshot,
-        MobjKind::Headshot,
-        MobjKind::Rocket,
-        MobjKind::Plasma,
-        MobjKind::Bfg,
-        MobjKind::Arachplaz,
-        MobjKind::Puff,
-        MobjKind::Blood,
-        MobjKind::Tfog,
-        MobjKind::Ifog,
-        MobjKind::Teleportman,
-        MobjKind::Extrabfg,
-        MobjKind::Misc0,
-        MobjKind::Misc1,
-        MobjKind::Misc2,
-        MobjKind::Misc3,
-        MobjKind::Misc4,
-        MobjKind::Misc5,
-        MobjKind::Misc6,
-        MobjKind::Misc7,
-        MobjKind::Misc8,
-        MobjKind::Misc9,
-        MobjKind::Misc10,
-        MobjKind::Misc11,
-        MobjKind::Misc12,
-        MobjKind::Inv,
-        MobjKind::Misc13,
-        MobjKind::Ins,
-        MobjKind::Misc14,
-        MobjKind::Misc15,
-        MobjKind::Misc16,
-        MobjKind::Mega,
-        MobjKind::Clip,
-        MobjKind::Misc17,
-        MobjKind::Misc18,
-        MobjKind::Misc19,
-        MobjKind::Misc20,
-        MobjKind::Misc21,
-        MobjKind::Misc22,
-        MobjKind::Misc23,
-        MobjKind::Misc24,
-        MobjKind::Misc25,
-        MobjKind::Chaingun,
-        MobjKind::Misc26,
-        MobjKind::Misc27,
-        MobjKind::Misc28,
-        MobjKind::Shotgun,
-        MobjKind::Supershotgun,
-        MobjKind::Misc29,
-        MobjKind::Misc30,
-        MobjKind::Misc31,
-        MobjKind::Misc32,
-        MobjKind::Misc33,
-        MobjKind::Misc34,
-        MobjKind::Misc35,
-        MobjKind::Misc36,
-        MobjKind::Misc37,
-        MobjKind::Misc38,
-        MobjKind::Misc39,
-        MobjKind::Misc40,
-        MobjKind::Misc41,
-        MobjKind::Misc42,
-        MobjKind::Misc43,
-        MobjKind::Misc44,
-        MobjKind::Misc45,
-        MobjKind::Misc46,
-        MobjKind::Misc47,
-        MobjKind::Misc48,
-        MobjKind::Misc49,
-        MobjKind::Misc50,
-        MobjKind::Misc51,
-        MobjKind::Misc52,
-        MobjKind::Misc53,
-        MobjKind::Misc54,
-        MobjKind::Misc55,
-        MobjKind::Misc56,
-        MobjKind::Misc57,
-        MobjKind::Misc58,
-        MobjKind::Misc59,
-        MobjKind::Misc60,
-        MobjKind::Misc61,
-        MobjKind::Misc62,
-        MobjKind::Misc63,
-        MobjKind::Misc64,
-        MobjKind::Misc65,
-        MobjKind::Misc66,
-        MobjKind::Misc67,
-        MobjKind::Misc68,
-        MobjKind::Misc69,
-        MobjKind::Misc70,
-        MobjKind::Misc71,
-        MobjKind::Misc72,
-        MobjKind::Misc73,
-        MobjKind::Misc74,
-        MobjKind::Misc75,
-        MobjKind::Misc76,
-        MobjKind::Misc77,
-        MobjKind::Misc78,
-        MobjKind::Misc79,
-        MobjKind::Misc80,
-        MobjKind::Misc81,
-        MobjKind::Misc82,
-        MobjKind::Misc83,
-        MobjKind::Misc84,
-        MobjKind::Misc85,
-        MobjKind::Misc86,
-    ];
-}
-pub const NUMMOBJTYPES: usize = 137;
-#[derive(Copy, Clone)]
-pub struct MobjInfo {
-    pub doomednum: i32,
-    pub spawnstate: StateId,
-    pub spawnhealth: i32,
-    pub seestate: StateId,
-    pub seesound: SfxId,
-    pub reactiontime: i32,
-    pub attacksound: SfxId,
-    pub painstate: StateId,
-    pub painchance: i32,
-    pub painsound: SfxId,
-    pub meleestate: StateId,
-    pub missilestate: StateId,
-    pub deathstate: StateId,
-    pub xdeathstate: StateId,
-    pub deathsound: SfxId,
-    pub speed: i32,
-    pub radius: Fixed,
-    pub height: Fixed,
-    pub mass: i32,
-    pub damage: i32,
-    pub activesound: SfxId,
-    pub flags: MobjFlags,
-    pub raisestate: StateId,
 }
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
 pub struct Mobj {
@@ -645,11 +142,9 @@ pub struct Mobj {
     pub momz: Fixed,
     pub validcount: i32,
     pub type_0: MobjKind,
-    #[serde(skip)]
-    pub info: InfoRef,
     pub tics: i32,
     /// None once the mobj is removed.
-    pub state: Option<StateRef>,
+    pub state: Option<StateId>,
     pub flags: MobjFlags,
     pub health: i32,
     pub movedir: crate::p_enemy::Dirtype,
@@ -707,6 +202,11 @@ pub struct Player {
     pub colormap: i32,
     pub psprites: [Pspdef; 2],
     pub didsecret: bool,
+}
+impl Mobj {
+    pub fn info(&self) -> &'static MobjInfo {
+        self.type_0.info()
+    }
 }
 impl Player {
     /// The player's body. Only for a player in the level.
@@ -777,7 +277,7 @@ impl Player {
 #[derive(Copy, Clone, Serialize, Deserialize)]
 pub struct Pspdef {
     /// None while nothing is shown.
-    pub state: Option<StateRef>,
+    pub state: Option<StateId>,
     pub tics: i32,
     pub sx: Fixed,
     pub sy: Fixed,
@@ -1274,9 +774,6 @@ pub enum GameAction {
     Screenshot = 9,
 }
 impl GameAction {}
-pub const MUS_RUNNIN: usize = 33;
-pub const MUS_INTRO: usize = 29;
-pub const MUS_E1M1: usize = 1;
 pub const ANG90: Angle = Angle(0x40000000);
 pub const ANG270: Angle = Angle(0xc0000000);
 pub type Pixel = u32;
@@ -1309,46 +806,6 @@ pub const KEY_F12: u8 = 0x80 + 0x58;
 pub const KEY_RSHIFT: u8 = 0x80 + 0x36;
 pub const KEY_RCTRL: u8 = 0x80 + 0x1d;
 pub const KEY_RALT: u8 = 0x80 + 0x38;
-pub type SfxId = usize;
-pub const SFX_SKEATK: SfxId = 107;
-pub const SFX_BOSDTH: SfxId = 98;
-pub const SFX_BOSPN: SfxId = 97;
-pub const SFX_BOSCUB: SfxId = 95;
-pub const SFX_BOSPIT: SfxId = 94;
-pub const SFX_GETPOW: SfxId = 93;
-pub const SFX_BAREXP: SfxId = 82;
-pub const SFX_VILACT: SfxId = 80;
-pub const SFX_BSPACT: SfxId = 78;
-pub const SFX_KNTDTH: SfxId = 72;
-pub const SFX_BGDTH1: SfxId = 62;
-pub const SFX_PODTH2: SfxId = 60;
-pub const SFX_PODTH1: SfxId = 59;
-pub const SFX_PLDETH: SfxId = 57;
-pub const SFX_SKESWG: SfxId = 56;
-pub const SFX_CLAW: SfxId = 55;
-pub const SFX_VILATK: SfxId = 54;
-pub const SFX_SKEPCH: SfxId = 53;
-pub const SFX_SGTATK: SfxId = 52;
-pub const SFX_SKLATK: SfxId = 51;
-pub const SFX_BGSIT1: SfxId = 39;
-pub const SFX_POSIT3: SfxId = 38;
-pub const SFX_POSIT2: SfxId = 37;
-pub const SFX_POSIT1: SfxId = 36;
-pub const SFX_TELEPT: SfxId = 35;
-pub const SFX_OOF: SfxId = 34;
-pub const SFX_SLOP: SfxId = 31;
-pub const SFX_POPAIN: SfxId = 27;
-pub const SFX_DMPAIN: SfxId = 26;
-pub const SFX_SWTCHX: SfxId = 24;
-pub const SFX_SWTCHN: SfxId = 23;
-pub const SFX_STNMOV: SfxId = 22;
-pub const SFX_PSTOP: SfxId = 19;
-pub const SFX_FIRSHT: SfxId = 16;
-pub const SFX_RLAUNC: SfxId = 14;
-pub const SFX_PLASMA: SfxId = 8;
-pub const SFX_DSHTGN: SfxId = 4;
-pub const SFX_SHOTGN: SfxId = 2;
-pub const SFX_PISTOL: SfxId = 1;
 pub const FF_FRAMEMASK: i32 = 0x7fff_i32;
 pub const HU_FONTSTART: i32 = '!' as i32;
 pub const HU_FONTEND: i32 = '_' as i32;

@@ -149,9 +149,9 @@ pub fn hu_ticker(g: &mut Overlay) {
                             g.ui.hud.message_on = true;
                             g.ui.hud.message_counter = HU_MSGTIMEOUT;
                             if g.doomstat.gamemode == GameMode::Commercial {
-                                g.cues.start(SFX_RADIO);
+                                g.cues.start(Sfx::Radio);
                             } else {
-                                g.cues.start(SFX_TINK);
+                                g.cues.start(Sfx::Tink);
                             }
                         }
                         g.ui.hud.w_inputbuffer[i].reset();
@@ -372,8 +372,6 @@ pub static MAPNAMES_COMMERCIAL: [&str; 96] = [
     THUSTR_32,
 ];
 
-pub const SFX_RADIO: SfxId = 108;
-pub const SFX_TINK: SfxId = 87;
 pub const KEY_LALT: u8 = KEY_RALT;
 pub const HU_BROADCAST: u8 = 5;
 pub const HU_MSGX: i32 = 0;

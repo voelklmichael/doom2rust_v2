@@ -81,9 +81,9 @@ pub fn move_player(g: &mut Sim, player: PlayerRef) {
     }
     if (g.world.roster[player].cmd.forwardmove as i32 != 0
         || g.world.roster[player].cmd.sidemove as i32 != 0)
-        && g.world.player_mobj(player).state == Some(StateRef(S_PLAY))
+        && g.world.player_mobj(player).state == Some(StateId::Play)
     {
-        set_mobj_state(g, g.world.roster[player].mobj(), S_PLAY_RUN1);
+        set_mobj_state(g, g.world.roster[player].mobj(), Some(StateId::PlayRun1));
     }
 }
 pub fn death_think(g: &mut Sim, player: PlayerRef) {
