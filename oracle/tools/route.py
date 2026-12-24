@@ -80,7 +80,9 @@ def close(q):
         n = {need[i] for i in q if i in need} - q
         if not n: return q
         q |= n
-st += [i for i in {pt(q) for q in HAND.get('add', [])} | {i for g in glue for i in g} if i not in st]
+for i in {pt(q) for q in HAND.get('add', [])} | {i for g in glue for i in g}:
+    if i in D and i in first: st += [i] * (i not in st)
+    else: hidden.append(i); first.setdefault(i, (S + 6, 1))      # not reachable on foot: beside the closest stop
 st = sorted(close(st + reps + ([exi] if exi is not None else [])) - {exi}); 
 def cost(o):
     c = sd(o[0]) if o else 0; pos = {i: k for k, i in enumerate(o)}
@@ -109,7 +111,7 @@ for w in its:
         if pp: walk += ((int(w[2]) - pp[0]) ** 2 + (int(w[3]) - pp[1]) ** 2) ** .5
         pp = int(w[2]), int(w[3])
 print(f'E{m[0]}M{m[1]} run {(X - S) // 2100}:{(X - S) // 35 % 60:02d}, walked {walk:.0f}; order of the run {c0}, best order {c}; {len(o)} stops with {len(mons)} monsters, exit {exi is not None and name(exi)}')
-miss = [i for i in P if (P[i][0] == 'i' or name(i) in KEYS) and i not in st]; print('  never reachable by walking:', ' '.join(f'{name(i)}@{P[i][2]},{P[i][3]}' for i in miss) or '-', '| placed by hand rule:', ' '.join(f'{name(i)}@{P[i][2]},{P[i][3]}' for i in hidden if i in o) or '-', '| monsters:', ' '.join(f'{P[i][2]},{P[i][3]}' for i in P if P[i][0] == 'm' and i not in first) or '-')
+miss = [i for i in P if (P[i][0] == 'i' or name(i) in WANT) and i not in st]; print('  never reachable by walking:', ' '.join(f'{name(i)}@{P[i][2]},{P[i][3]}' for i in miss) or '-', '| placed by hand rule:', ' '.join(f'{name(i)}@{P[i][2]},{P[i][3]}' for i in hidden if i in o) or '-', '| monsters:', ' '.join(f'{P[i][2]},{P[i][3]}' for i in P if P[i][0] == 'm' and i not in first) or '-')
 print('  needs:', ' '.join(f'{name(a)}@{P[a][2]},{P[a][3]}<-' + '/'.join(sorted({name(i) + (f'@{P[i][2]},{P[i][3]}' if P[i][0] != 'l' else '') for i in need if need[i] == a and i in st + [exi]})[:9]) for a in sorted(set(need.values()), key=lambda a: first.get(a, (0,))[0]) if any(need[i] == a for i in st + [exi] if i in need)))
 tok = [('Rl%d' % P[i][5]) if P[i][0] == 'l' else ('Rm%d,%d' if P[i][0] == 'm' else 'Ri%d,%d') % P[i][2:4] for i in o]; print('  route:', ' '.join(f'{a}({name(i)})' for a, i in zip(tok, o)))
 STEP = {pt(q): k for q, k in HAND.get('step', {}).items()}; tok = [f'Rk{STEP[i]}' if i in STEP else t for t, i in zip(tok, o)]      # "step": {"l511": 0}: this lever or item is reached by manoeuvre 0 (S token) of the plan
