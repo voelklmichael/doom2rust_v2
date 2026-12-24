@@ -1,7 +1,7 @@
 //! Automap: line/thing drawing, panning, zoom and marks (C: am_map.c).
 use crate::game::GameState;
 use crate::game::controls::*;
-use crate::play::blockmap::MAPBLOCKUNITS;
+use crate::play::blockmap::MAP_BLOCK_UNITS;
 use crate::play::level::Level;
 use crate::play::rules::GameRules;
 use crate::play::world::World;
@@ -10,9 +10,9 @@ use crate::ui::canvas::Canvas;
 use crate::ui::cheats::{Cheat, type_cheat};
 use alloc::borrow::Cow;
 
-const FRAME_WIDTH: i32 = SCREENWIDTH;
+const FRAME_WIDTH: i32 = SCREEN_WIDTH;
 /// The status bar stays visible.
-const FRAME_HEIGHT: i32 = SCREENHEIGHT - 32;
+const FRAME_HEIGHT: i32 = SCREEN_HEIGHT - 32;
 
 const BACKGROUND: u8 = 0;
 const WALL_COLOR: u8 = 176;
@@ -26,7 +26,7 @@ const THING_COLOR: u8 = 112;
 const CROSSHAIR_COLOR: u8 = 96;
 const PLAYER_COLOR: u8 = 209;
 /// The players of a net game: green, gray, brown, red.
-const NET_PLAYER_COLORS: [u8; MAXPLAYERS] = [112, 96, 64, 176];
+const NET_PLAYER_COLORS: [u8; MAX_PLAYERS] = [112, 96, 64, 176];
 const INVISIBLE_PLAYER_COLOR: u8 = 246;
 
 /// Zoom of one tic while the key is held.
@@ -34,7 +34,7 @@ const ZOOM_IN: Fixed = Fixed((1.02 * FRACUNIT.0 as f64) as i32);
 const ZOOM_OUT: Fixed = Fixed((FRACUNIT.0 as f64 / 1.02) as i32);
 /// Pixels that the map moves per tic while a key is held.
 const PAN_SPEED: Fixed = Fixed::from_int(4);
-const GRID_STEP: Fixed = Fixed::from_int(MAPBLOCKUNITS);
+const GRID_STEP: Fixed = Fixed::from_int(MAP_BLOCK_UNITS);
 /// The view cannot become smaller than two players.
 const SMALLEST_VIEW: Fixed = Fixed::from_int(2 * 16);
 
@@ -137,16 +137,16 @@ struct View {
     height: Fixed,
 }
 impl View {
-    fn centre(&self) -> Point {
+    fn center(&self) -> Point {
         Point {
             x: self.x + self.width / 2,
             y: self.y + self.height / 2,
         }
     }
 
-    fn centre_on(&mut self, centre: Point) {
-        self.x = centre.x - self.width / 2;
-        self.y = centre.y - self.height / 2;
+    fn center_on(&mut self, center: Point) {
+        self.x = center.x - self.width / 2;
+        self.y = center.y - self.height / 2;
     }
 }
 
@@ -307,7 +307,7 @@ impl Automap {
             in_game.iter().position(|&playing| playing).unwrap_or(0)
         };
         self.fit_view_to_scale();
-        self.view.centre_on(self.player_position(world));
+        self.view.center_on(self.player_position(world));
         self.keep_in_bounds();
         self.old_view = self.view;
     }
@@ -338,9 +338,9 @@ impl Automap {
     /// Changes the scale without moving the centre of the view.
     fn set_scale(&mut self, scale: Fixed) {
         self.scale = scale;
-        let centre = self.view.centre();
+        let center = self.view.center();
         self.fit_view_to_scale();
-        self.view.centre_on(centre);
+        self.view.center_on(center);
     }
 
     /// Moves the centre of the view back into the level.
@@ -369,13 +369,13 @@ impl Automap {
         }
         self.view = self.old_view;
         if self.following {
-            self.view.centre_on(self.player_position(world));
+            self.view.center_on(self.player_position(world));
         }
         self.scale = Fixed::from_int(FRAME_WIDTH) / self.view.width;
     }
 
     fn mark(&mut self) {
-        self.marks[self.next_mark] = Some(self.view.centre());
+        self.marks[self.next_mark] = Some(self.view.center());
         self.next_mark = (self.next_mark + 1) % Self::MARKS;
     }
 
@@ -399,13 +399,13 @@ impl Automap {
                     _ => self.pan.y = -distance,
                 }
             }
-            KEY_MAP_ZOOMOUT => self.zoom = ZOOM_OUT,
-            KEY_MAP_ZOOMIN => self.zoom = ZOOM_IN,
+            KEY_MAP_ZOOM_OUT => self.zoom = ZOOM_OUT,
+            KEY_MAP_ZOOM_IN => self.zoom = ZOOM_IN,
             KEY_MAP_TOGGLE => {
                 self.zoomed_out = false;
                 return KeyUse::Closes;
             }
-            KEY_MAP_MAXZOOM => self.toggle_whole_level(world),
+            KEY_MAP_MAX_ZOOM => self.toggle_whole_level(world),
             KEY_MAP_FOLLOW => {
                 self.following = !self.following;
                 self.followed_to = None;
@@ -428,7 +428,7 @@ impl Automap {
                 self.mark();
                 return KeyUse::Says(message.into());
             }
-            KEY_MAP_CLEARMARK => {
+            KEY_MAP_CLEAR_MARKS => {
                 self.clear_marks();
                 return KeyUse::Says("All Marks Cleared".into());
             }
@@ -442,7 +442,7 @@ impl Automap {
         match key {
             KEY_MAP_EAST | KEY_MAP_WEST if !self.following => self.pan.x = Fixed(0),
             KEY_MAP_NORTH | KEY_MAP_SOUTH if !self.following => self.pan.y = Fixed(0),
-            KEY_MAP_ZOOMOUT | KEY_MAP_ZOOMIN => self.zoom = FRACUNIT,
+            KEY_MAP_ZOOM_OUT | KEY_MAP_ZOOM_IN => self.zoom = FRACUNIT,
             _ => {}
         }
     }
@@ -493,17 +493,17 @@ impl Automap {
         let round = |value: Fixed| {
             Fixed::from_int((value * self.scale) >> FRACBITS) * self.units_per_pixel()
         };
-        let centre = Point {
+        let center = Point {
             x: round(position.x),
             y: round(position.y),
         };
-        self.view.centre_on(centre);
+        self.view.center_on(center);
         self.followed_to = Some(position);
     }
 }
 
 /// Lets the automap react to an event; false if it has no use for it.
-pub fn automap_responder(g: &mut GameState, event: &Event) -> bool {
+pub fn respond_automap(g: &mut GameState, event: &Event) -> bool {
     let automap = &mut g.ui.automap;
     let (key, typed) = match *event {
         Event::KeyDown { key, typed } => (key, typed),
@@ -771,7 +771,7 @@ impl Automap {
     ) -> Option<u8> {
         let cheating = self.revealed != Revealed::Nothing;
         if !cheating {
-            if wall.flags.intersects(LineFlags::DONTDRAW) {
+            if wall.flags.intersects(LineFlags::DONT_DRAW) {
                 return None;
             }
             if !wall.flags.intersects(LineFlags::MAPPED) {
@@ -865,7 +865,7 @@ impl Automap {
             while let Some(thing) = next {
                 let mobj = &world.thinkers[thing];
                 self.draw_figure(canvas, &THING_TRIANGLE, THING_SCALE, mobj, THING_COLOR);
-                next = mobj.snext;
+                next = mobj.sector_next;
             }
         }
     }

@@ -6,7 +6,7 @@ use crate::prelude::*;
 use serde::{Deserialize, Serialize};
 
 #[derive(Copy, Clone)]
-pub struct Fireflicker {
+pub struct FireFlicker {
     pub sector: SectorRef,
     pub count: i32,
     max_light: i32,
@@ -42,12 +42,12 @@ pub struct Glow {
 }
 
 /// Light levels a glowing light changes by each tic.
-const GLOWSPEED: i32 = 8;
+const GLOW_SPEED: i32 = 8;
 /// Tics a strobe stays bright.
-const STROBEBRIGHT: i32 = 5;
+const STROBE_BRIGHT: i32 = 5;
 /// Tics a fast and a slow strobe stay dark.
-pub const FASTDARK: i32 = 15;
-pub const SLOWDARK: i32 = 35;
+pub const FAST_DARK: i32 = 15;
+pub const SLOW_DARK: i32 = 35;
 
 /// Runs a flickering light for one tic.
 pub fn think_fire_flicker(g: &mut Sim, r: SpecialRef) {
@@ -71,7 +71,7 @@ pub fn think_fire_flicker(g: &mut Sim, r: SpecialRef) {
 pub fn spawn_fire_flicker(g: &mut Sim, sector: SectorRef) {
     g.world.level[sector].special = SectorSpecial::NONE;
     let light = g.world.level[sector].light_level;
-    g.world.thinkers.add_special(Fireflicker {
+    g.world.thinkers.add_special(FireFlicker {
         sector,
         count: 4,
         max_light: light,
@@ -116,7 +116,7 @@ pub fn spawn_light_flash(g: &mut Sim, sector: SectorRef) {
 }
 
 /// Runs a strobe light for one tic.
-pub fn think_strobe_flash(g: &mut Sim, r: SpecialRef) {
+pub fn think_strobe(g: &mut Sim, r: SpecialRef) {
     let strobe = g.world.thinkers.strobe_mut(r);
     strobe.count -= 1;
     if strobe.count != 0 {
@@ -146,7 +146,7 @@ pub fn spawn_strobe_flash(g: &mut Sim, sector: SectorRef, dark_time: i32, in_syn
         min_light,
         max_light,
         dark_time,
-        bright_time: STROBEBRIGHT,
+        bright_time: STROBE_BRIGHT,
     });
 }
 
@@ -154,7 +154,7 @@ pub fn spawn_strobe_flash(g: &mut Sim, sector: SectorRef, dark_time: i32, in_syn
 pub fn start_strobes(g: &mut Sim, tag: i32) {
     let mut tagged = TaggedSectors::new(tag);
     while let Some(sector) = tagged.next_idle(&g.world.level) {
-        spawn_strobe_flash(g, sector, SLOWDARK, false);
+        spawn_strobe_flash(g, sector, SLOW_DARK, false);
     }
 }
 
@@ -188,16 +188,16 @@ pub fn think_glow(g: &mut Sim, r: SpecialRef) {
     let light = &mut g.world.level[glow.sector].light_level;
     match glow.direction {
         Direction::Down => {
-            *light -= GLOWSPEED;
+            *light -= GLOW_SPEED;
             if *light <= glow.min_light {
-                *light += GLOWSPEED;
+                *light += GLOW_SPEED;
                 glow.direction = Direction::Up;
             }
         }
         Direction::Up => {
-            *light += GLOWSPEED;
+            *light += GLOW_SPEED;
             if *light >= glow.max_light {
-                *light -= GLOWSPEED;
+                *light -= GLOW_SPEED;
                 glow.direction = Direction::Down;
             }
         }

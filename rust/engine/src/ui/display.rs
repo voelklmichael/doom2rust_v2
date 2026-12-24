@@ -16,9 +16,9 @@ use crate::ui::video::finish_update;
 /// What has to be known of the last frame to draw the next one.
 pub struct Display {
     /// What was shown. None if the next frame melts in, whatever it shows.
-    shown: Option<GameStateKind>,
+    shown: Option<Showing>,
     /// What the palette and the border were made for. None if they have to be made again.
-    prepared: Option<GameStateKind>,
+    prepared: Option<Showing>,
     /// In how many frames the border is still drawn. Menus and messages can cover it.
     border_frames: i32,
     was_fullscreen: bool,
@@ -30,7 +30,7 @@ pub struct Display {
 impl Display {
     pub const fn new() -> Self {
         Self {
-            shown: Some(GameStateKind::Demoscreen),
+            shown: Some(Showing::Demoscreen),
             prepared: None,
             border_frames: 0,
             was_fullscreen: false,
@@ -47,13 +47,13 @@ impl Display {
 
     /// Lets a new level melt in, even if the last frame showed a level too.
     pub fn melt_into_level(&mut self) {
-        if self.shown == Some(GameStateKind::Level) {
+        if self.shown == Some(Showing::Level) {
             self.melt();
         }
     }
 
     /// Shows the next frame at once.
-    pub fn skip_melting(&mut self, next: GameStateKind) {
+    pub fn skip_melting(&mut self, next: Showing) {
         self.shown = Some(next);
     }
 }
@@ -70,12 +70,12 @@ pub fn show_frame(g: &mut GameState) {
     let state = g.flow.state;
     let old = (g.display.shown != Some(state)).then(|| g.video.pixels.clone());
     match state {
-        GameStateKind::Level => {
+        Showing::Level => {
             if g.world.gametic != 0 {
                 draw_level(g, old.is_some());
             }
         }
-        GameStateKind::Intermission => {
+        Showing::Intermission => {
             if let Some(intermission) = &g.ui.intermission {
                 intermission.draw(&mut Canvas {
                     pixels: &mut g.video.pixels,
@@ -83,10 +83,10 @@ pub fn show_frame(g: &mut GameState) {
                 });
             }
         }
-        GameStateKind::Finale => draw_finale(g),
-        GameStateKind::Demoscreen => draw_title(g),
+        Showing::Finale => draw_finale(g),
+        Showing::Demoscreen => draw_title(g),
     }
-    if state == GameStateKind::Level {
+    if state == Showing::Level {
         if g.display.prepared != Some(state) {
             g.display.was_view_active = false;
             fill_back_screen(g);
@@ -122,7 +122,7 @@ fn draw_level(g: &mut GameState, is_melting: bool) {
         let automap = &g.ui.automap;
         automap.draw(&mut canvas, &g.world, &g.rules, g.demo.is_single);
     }
-    let is_fullscreen = g.renderer.window.height == SCREENHEIGHT;
+    let is_fullscreen = g.renderer.window.height == SCREEN_HEIGHT;
     let was_covered = !is_fullscreen && g.display.was_fullscreen
         || g.display.was_help_drawn && !g.ui.menu.help_drawn();
     draw_status_bar(g, is_fullscreen, is_melting || was_covered);
@@ -141,7 +141,7 @@ fn draw_level(g: &mut GameState, is_melting: bool) {
 
 /// Draws the border of a small view, as long as something may have covered it.
 fn draw_border(g: &mut GameState) {
-    if g.ui.automap.is_active() || g.renderer.window.width == SCREENWIDTH {
+    if g.ui.automap.is_active() || g.renderer.window.width == SCREEN_WIDTH {
         return;
     }
     let display = &mut g.display;

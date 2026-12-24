@@ -2,7 +2,7 @@
 use serde::{Deserialize, Serialize};
 
 #[derive(Copy, Clone, Serialize, Deserialize)]
-pub struct Ticcmd {
+pub struct TicCommand {
     pub forward_move: i8,
     pub side_move: i8,
     pub angle_turn: i16,
@@ -11,7 +11,7 @@ pub struct Ticcmd {
     pub consistency: u8,
 }
 
-impl Ticcmd {
+impl TicCommand {
     pub const fn zeroed() -> Self {
         Self {
             forward_move: 0,
@@ -24,7 +24,7 @@ impl Ticcmd {
     }
 }
 
-pub const BT_WEAPONSHIFT: u8 = 3;
+pub const BT_WEAPON_SHIFT: u8 = 3;
 pub const BT_CHANGE: u8 = 4;
 pub const BT_SPECIAL: u8 = 128;
 pub const BT_USE: u8 = 2;

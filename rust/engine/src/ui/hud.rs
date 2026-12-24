@@ -35,8 +35,8 @@ pub struct Hud {
     /// How often the player tried to chat with himself.
     monologues: u32,
     /// Whom each of the other players writes to, and what he has written so far.
-    recipients: [u8; MAXPLAYERS],
-    incoming: [String; MAXPLAYERS],
+    recipients: [u8; MAX_PLAYERS],
+    incoming: [String; MAX_PLAYERS],
 }
 
 impl Hud {
@@ -51,8 +51,8 @@ impl Hud {
             alt_down: false,
             outgoing: VecDeque::new(),
             monologues: 0,
-            recipients: [0; MAXPLAYERS],
-            incoming: [const { String::new() }; MAXPLAYERS],
+            recipients: [0; MAX_PLAYERS],
+            incoming: [const { String::new() }; MAX_PLAYERS],
         }
     }
 
@@ -89,7 +89,7 @@ impl Hud {
         &mut self,
         roster: &mut RosterState,
         rules: &GameRules,
-        gamemode: GameMode,
+        mode: GameMode,
         show_messages: bool,
         cues: &mut Cues,
     ) {
@@ -108,13 +108,13 @@ impl Hud {
             }
         }
         if rules.netgame {
-            for i in 0..MAXPLAYERS {
+            for i in 0..MAX_PLAYERS {
                 if !roster.in_game[i] || i == rules.console_player {
                     continue;
                 }
                 let character = core::mem::take(&mut roster.players[i].cmd.chat_char);
                 if character != 0 && self.receive(i, character, rules.console_player) {
-                    let commercial = gamemode == GameMode::Commercial;
+                    let commercial = mode == GameMode::Commercial;
                     cues.start(if commercial { Sfx::Radio } else { Sfx::Tink });
                 }
             }
@@ -163,15 +163,15 @@ impl Hud {
     /// Reacts to an event; false if the HUD has no use for it.
     pub fn respond(&mut self, event: &Event, roster: &mut RosterState, rules: &GameRules) -> bool {
         let (key, typed) = match *event {
-            Event::KeyDown { key: KEY_RALT, .. } => {
+            Event::KeyDown { key: KEY_ALT, .. } => {
                 self.alt_down = true;
                 return false;
             }
-            Event::KeyUp { key: KEY_RALT } => {
+            Event::KeyUp { key: KEY_ALT } => {
                 self.alt_down = false;
                 return false;
             }
-            Event::KeyDown { key, typed } if key != KEY_RSHIFT => (key, typed),
+            Event::KeyDown { key, typed } if key != KEY_SHIFT => (key, typed),
             _ => return false,
         };
         if !self.is_chatting() {
@@ -328,8 +328,8 @@ fn level_title(rules: &GameRules, edition: &Edition) -> &'static str {
 }
 
 /// The keys that start a chat with one of the players.
-const CHAT_KEYS: [u8; MAXPLAYERS] = *b"gibr";
-pub const PLAYER_NAMES: [&str; MAXPLAYERS] = ["Green: ", "Indigo: ", "Brown: ", "Red: "];
+const CHAT_KEYS: [u8; MAX_PLAYERS] = *b"gibr";
+pub const PLAYER_NAMES: [&str; MAX_PLAYERS] = ["Green: ", "Indigo: ", "Brown: ", "Red: "];
 /// What alt and a digit say.
 static SENTENCES: [&str; 10] = [
     "No",

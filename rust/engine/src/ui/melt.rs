@@ -4,7 +4,7 @@ use crate::prelude::*;
 
 /// The old picture slides down in columns of this width.
 const COLUMN_WIDTH: usize = 2;
-const COLUMNS: usize = SCREENWIDTH as usize / COLUMN_WIDTH;
+const COLUMNS: usize = SCREEN_WIDTH as usize / COLUMN_WIDTH;
 
 pub struct Melt {
     old: Vec<u8>,
@@ -23,7 +23,7 @@ impl Melt {
             *next = offset;
         }
         // Vanilla has offsets for each pixel, and uses the first half of them.
-        for _ in COLUMNS..SCREENWIDTH as usize {
+        for _ in COLUMNS..SCREEN_WIDTH as usize {
             random.show_random();
         }
         Self { old, new, offsets }
@@ -34,7 +34,7 @@ impl Melt {
         let mut done = true;
         for _ in 0..tics {
             for (column, offset) in self.offsets.iter_mut().enumerate() {
-                if *offset >= SCREENHEIGHT {
+                if *offset >= SCREEN_HEIGHT {
                     continue;
                 }
                 done = false;
@@ -44,9 +44,9 @@ impl Melt {
                 }
                 let speed = if *offset < 16 { *offset + 1 } else { 8 };
                 let from = *offset;
-                *offset = (from + speed).min(SCREENHEIGHT);
+                *offset = (from + speed).min(SCREEN_HEIGHT);
                 copy_column(screen, &self.new, column, (from, from), *offset - from);
-                let rest = SCREENHEIGHT - *offset;
+                let rest = SCREEN_HEIGHT - *offset;
                 copy_column(screen, &self.old, column, (0, *offset), rest);
             }
         }
@@ -56,7 +56,7 @@ impl Melt {
 
 /// Copies `rows` rows of a column from row `from` of `source` to row `to` of `screen`.
 fn copy_column(screen: &mut [u8], source: &[u8], column: usize, (from, to): (i32, i32), rows: i32) {
-    let at = |row: i32| (row * SCREENWIDTH) as usize + column * COLUMN_WIDTH;
+    let at = |row: i32| (row * SCREEN_WIDTH) as usize + column * COLUMN_WIDTH;
     for row in 0..rows {
         let pixels = &source[at(from + row)..][..COLUMN_WIDTH];
         screen[at(to + row)..][..COLUMN_WIDTH].copy_from_slice(pixels);

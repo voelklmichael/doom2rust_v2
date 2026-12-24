@@ -5,7 +5,7 @@ use crate::play::level::{
     Level, Line, LineFlags, MapThing, Node, Sector, Seg, Side, SideRef, Slope, SoundPoint,
     Subsector, Vertex, VertexRef,
 };
-use crate::play::movement::MAXRADIUS;
+use crate::play::movement::MAX_RADIUS;
 use crate::play::player_start::spawn_deathmatch_player;
 use crate::play::sim::AsSim;
 use crate::play::spawning::spawn_map_thing;
@@ -214,7 +214,7 @@ impl Level {
                 index: linedef,
             })?;
             let back = line.sides[side ^ 1].filter(|&back| back < self.sides.len());
-            let back_sector = if !line.flags.intersects(LineFlags::TWOSIDED) {
+            let back_sector = if !line.flags.intersects(LineFlags::TWO_SIDED) {
                 None
             } else if let Some(back) = back {
                 Some(self.sides[back].sector)
@@ -265,7 +265,7 @@ impl Level {
             let ends = |&line: &LineRef| [self[line].v1, self[line].v2];
             let vertices = self.sector_lines[i].iter().flat_map(ends);
             let bounds = Bounds::of_points(vertices.map(|v| (self[v].x, self[v].y)));
-            let (columns, rows) = self.blocks_around(&bounds, MAXRADIUS);
+            let (columns, rows) = self.blocks_around(&bounds, MAX_RADIUS);
             let blocks = Bounds {
                 top: *rows.end().min(&(self.blockmap_height - 1)),
                 bottom: *rows.start().max(&0),
@@ -289,8 +289,8 @@ impl Level {
             return;
         }
         // the memory that followed a too short lump in vanilla: a heap block header, then unused bytes
-        let totallines: usize = self.sector_lines.iter().map(Vec::len).sum();
-        let header = [((totallines * 4 + 3) & !3) + 24, 0, 50, 0x1d4a11];
+        let line_total: usize = self.sector_lines.iter().map(Vec::len).sum();
+        let header = [((line_total * 4 + 3) & !3) + 24, 0, 50, 0x1d4a11];
         let header = header.iter().flat_map(|&word| (word as u32).to_le_bytes());
         let missing = size - lump.len();
         self.reject.extend(header.take(missing));
@@ -325,7 +325,7 @@ fn load_things(g: &mut GameState, map: usize) -> Result<(), DoomError> {
 }
 
 /// Loads the level that the rules name, and puts everything in it.
-pub fn setup_level(g: &mut GameState) -> Result<(), DoomError> {
+pub fn set_up_level(g: &mut GameState) -> Result<(), DoomError> {
     let roster = &mut g.world.roster;
     roster.total_kills = 0;
     roster.total_items = 0;
@@ -355,7 +355,7 @@ pub fn setup_level(g: &mut GameState) -> Result<(), DoomError> {
     g.world.roster.bodies.clear();
     load_things(g, map)?;
     if g.rules.deathmatch != 0 {
-        for i in 0..MAXPLAYERS {
+        for i in 0..MAX_PLAYERS {
             if g.world.roster.in_game[i] {
                 g.world.roster.players[i].mo = None;
                 spawn_deathmatch_player(g, i)?;

@@ -5,7 +5,7 @@ use crate::prelude::*;
 /// The sector on the other side of `line`, seen from `sec`.
 pub fn get_next_sector(level: &Level, line: LineRef, sec: SectorRef) -> Option<SectorRef> {
     let line = &level[line];
-    if !line.flags.intersects(LineFlags::TWOSIDED) {
+    if !line.flags.intersects(LineFlags::TWO_SIDED) {
         return None;
     }
     if line.front_sector == sec {

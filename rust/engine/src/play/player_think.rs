@@ -1,37 +1,37 @@
 //! Player movement, view bobbing and per-tic player thinking (C: p_user.c).
-use crate::game::command::{BT_CHANGE, BT_WEAPONSHIFT};
-use crate::math::fixed::{FINEANGLES, FINEMASK};
+use crate::game::command::{BT_CHANGE, BT_WEAPON_SHIFT};
+use crate::math::fixed::{FINE_ANGLES, FINE_MASK};
 use crate::math::tables::FINESINE;
 use crate::play::mobj::set_mobj_state;
-use crate::play::player::VIEWHEIGHT;
+use crate::play::player::VIEW_HEIGHT;
 use crate::play::shooting::use_lines;
 use crate::play::sim::Sim;
 use crate::play::specials::player_in_special_sector;
-use crate::play::weapons::move_psprites;
+use crate::play::weapons::move_weapon_sprites;
 use crate::play::world::World;
 use crate::prelude::*;
 use crate::render::draw::Light;
 use crate::render::view::point_to_angle2;
 
-const BT_WEAPONMASK: u8 = 56;
+const BT_WEAPON_MASK: u8 = 56;
 /// The colormap that shows everything in inverted gray.
-const MAXBOB: Fixed = Fixed::from_int(16);
+const MAX_BOB: Fixed = Fixed::from_int(16);
 const ANG5: Angle = Angle(ANG90.0 / 18);
 /// How close the eyes get to the ceiling.
 const CEILING_DISTANCE: Fixed = Fixed::from_int(4);
 /// The height of the eyes of a dead player.
-const DEAD_VIEWHEIGHT: Fixed = Fixed::from_int(6);
+const DEAD_VIEW_HEIGHT: Fixed = Fixed::from_int(6);
 
 impl Player {
     /// Moves the eyes up or down to their normal height, after a step or a fall.
     fn settle_view(&mut self) {
         self.view_height += self.view_height_change;
-        if self.view_height > VIEWHEIGHT {
-            self.view_height = VIEWHEIGHT;
+        if self.view_height > VIEW_HEIGHT {
+            self.view_height = VIEW_HEIGHT;
             self.view_height_change = Fixed(0);
         }
-        if self.view_height < VIEWHEIGHT / 2 {
-            self.view_height = VIEWHEIGHT / 2;
+        if self.view_height < VIEW_HEIGHT / 2 {
+            self.view_height = VIEW_HEIGHT / 2;
             if self.view_height_change <= Fixed(0) {
                 self.view_height_change = Fixed(1);
             }
@@ -58,7 +58,7 @@ impl Player {
         self.shows_power(power).then_some(light)
     }
     /// The weapon of a number key, which may stand for two weapons.
-    fn weapon_for_number(&self, number: u8, gamemode: GameMode) -> WeaponType {
+    fn weapon_for_number(&self, number: u8, mode: GameMode) -> WeaponType {
         let owns = |weapon| self.owned_weapons[weapon];
         match number {
             0 => {
@@ -72,7 +72,7 @@ impl Player {
                 }
             }
             1 => WeaponType::Pistol,
-            2 if gamemode == GameMode::Commercial
+            2 if mode == GameMode::Commercial
                 && owns(WeaponType::Supershotgun)
                 && self.ready_weapon != WeaponType::Supershotgun =>
             {
@@ -86,10 +86,10 @@ impl Player {
             _ => WeaponType::Chainsaw,
         }
     }
-    fn change_weapon(&mut self, number: u8, gamemode: GameMode) {
-        let weapon = self.weapon_for_number(number, gamemode);
-        let is_missing = gamemode == GameMode::Shareware
-            && matches!(weapon, WeaponType::Plasma | WeaponType::Bfg);
+    fn change_weapon(&mut self, number: u8, mode: GameMode) {
+        let weapon = self.weapon_for_number(number, mode);
+        let is_missing =
+            mode == GameMode::Shareware && matches!(weapon, WeaponType::Plasma | WeaponType::Bfg);
         if self.owned_weapons[weapon] && weapon != self.ready_weapon && !is_missing {
             self.pending_weapon = Some(weapon);
         }
@@ -97,7 +97,7 @@ impl Player {
 }
 
 /// Finds the height of the eyes, which bob while the player walks.
-fn calc_height(world: &mut World, player: PlayerRef) {
+fn update_view_height(world: &mut World, player: PlayerRef) {
     let Mobj {
         z,
         ceiling_z,
@@ -106,10 +106,10 @@ fn calc_height(world: &mut World, player: PlayerRef) {
         ..
     } = *world.player_mobj(player);
     let on_ground = world.user.on_ground;
-    let angle = ((FINEANGLES / 20 * world.thinkers.level_time) & FINEMASK) as usize;
+    let angle = ((FINE_ANGLES / 20 * world.thinkers.level_time) & FINE_MASK) as usize;
     let p = &mut world[player];
-    p.bob = (mom_x * mom_x + mom_y * mom_y).sar(2).min(MAXBOB);
-    if p.cheats.intersects(CheatFlags::NOMOMENTUM) || !on_ground {
+    p.bob = (mom_x * mom_x + mom_y * mom_y).sar(2).min(MAX_BOB);
+    if p.cheats.intersects(CheatFlags::NO_MOMENTUM) || !on_ground {
         // vanilla bug, kept: the ceiling does not limit the view here
         p.view_z = z + p.view_height;
         return;
@@ -130,7 +130,7 @@ fn move_player(g: &mut Sim, player: PlayerRef) {
     const STEP: i32 = 2048;
     let on_ground = is_on_ground(g.world, player);
     g.world.user.on_ground = on_ground;
-    let Ticcmd {
+    let TicCommand {
         forward_move,
         side_move,
         angle_turn,
@@ -153,12 +153,12 @@ fn move_player(g: &mut Sim, player: PlayerRef) {
 }
 /// A dead player falls down, looks at the killer, and waits for the use key.
 fn death_think(g: &mut Sim, player: PlayerRef) {
-    move_psprites(g, player);
+    move_weapon_sprites(g, player);
     let p = &mut g.world[player];
-    p.view_height = (p.view_height - FRACUNIT).max(DEAD_VIEWHEIGHT);
+    p.view_height = (p.view_height - FRACUNIT).max(DEAD_VIEW_HEIGHT);
     p.view_height_change = Fixed(0);
     g.world.user.on_ground = is_on_ground(g.world, player);
-    calc_height(g.world, player);
+    update_view_height(g.world, player);
 
     let p = &g.world[player];
     let (mo, attacker) = (p.mobj(), p.attacker);
@@ -191,12 +191,12 @@ fn death_think(g: &mut Sim, player: PlayerRef) {
 /// Runs a player for one tic.
 pub fn player_think(g: &mut Sim, player: PlayerRef) {
     let mo = g.world[player].mobj();
-    let noclip = g.world[player].cheats.intersects(CheatFlags::NOCLIP);
+    let noclip = g.world[player].cheats.intersects(CheatFlags::NO_CLIP);
     let body = &mut g.world[mo];
-    body.flags.set(MobjFlags::NOCLIP, noclip);
-    if body.has(MobjFlags::JUSTATTACKED) {
+    body.flags.set(MobjFlags::NO_CLIP, noclip);
+    if body.has(MobjFlags::JUST_ATTACKED) {
         // the chainsaw pulls the player forward
-        body.flags.remove(MobjFlags::JUSTATTACKED);
+        body.flags.remove(MobjFlags::JUST_ATTACKED);
         let cmd = &mut g.world[player].cmd;
         cmd.angle_turn = 0;
         cmd.forward_move = 100;
@@ -213,20 +213,20 @@ pub fn player_think(g: &mut Sim, player: PlayerRef) {
     } else {
         move_player(g, player);
     }
-    calc_height(g.world, player);
+    update_view_height(g.world, player);
     let sector = g.world.level.sector_at(g.world[mo].subsector);
     if sector.special != SectorSpecial::NONE {
         player_in_special_sector(g, player);
     }
 
-    let gamemode = g.edition.mode;
+    let mode = g.edition.mode;
     let p = &mut g.world[player];
     if p.cmd.buttons & BT_SPECIAL != 0 {
         p.cmd.buttons = 0;
     }
     let buttons = p.cmd.buttons;
     if buttons & BT_CHANGE != 0 {
-        p.change_weapon((buttons & BT_WEAPONMASK) >> BT_WEAPONSHIFT, gamemode);
+        p.change_weapon((buttons & BT_WEAPON_MASK) >> BT_WEAPON_SHIFT, mode);
     }
     if buttons & BT_USE == 0 {
         p.use_down = false;
@@ -234,7 +234,7 @@ pub fn player_think(g: &mut Sim, player: PlayerRef) {
         use_lines(g, player);
         g.world[player].use_down = true;
     }
-    move_psprites(g, player);
+    move_weapon_sprites(g, player);
     count_down(g.world, player);
 }
 /// Counts the tics of powers and of screen flashes.

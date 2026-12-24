@@ -5,8 +5,8 @@ use crate::prelude::*;
 use crate::render::assets::rd_i32;
 use crate::wad::{Patch, Wad};
 
-pub const SCREENWIDTH: i32 = 320;
-pub const SCREENHEIGHT: i32 = 200;
+pub const SCREEN_WIDTH: i32 = 320;
+pub const SCREEN_HEIGHT: i32 = 200;
 
 /// A buffer as wide as the screen, and the WAD with the patches to draw on it.
 pub struct Canvas<'a> {
@@ -30,11 +30,11 @@ fn byte_at(d: &[u8], i: usize) -> u8 {
 
 /// Is the rectangle completely on the screen?
 fn on_screen((x, y): (i32, i32), (width, height): (i32, i32)) -> bool {
-    x >= 0 && x + width <= SCREENWIDTH && y >= 0 && y + height <= SCREENHEIGHT
+    x >= 0 && x + width <= SCREEN_WIDTH && y >= 0 && y + height <= SCREEN_HEIGHT
 }
 
 fn offset(x: i32, y: i32) -> usize {
-    (y * SCREENWIDTH + x) as usize
+    (y * SCREEN_WIDTH + x) as usize
 }
 
 impl Canvas<'_> {
@@ -80,8 +80,8 @@ impl Canvas<'_> {
 
     fn draw_patch(&mut self, x: i32, y: i32, patch: Patch, flipped: bool) {
         let (width, height) = (self.wad.patch_width(patch), self.wad.patch_height(patch));
-        let left = x - self.wad.patch_leftoffset(patch);
-        let top = y - self.wad.patch_topoffset(patch);
+        let left = x - self.wad.patch_left_offset(patch);
+        let top = y - self.wad.patch_top_offset(patch);
         assert!(
             on_screen((left, top), (width, height)),
             "Bad V_DrawPatch x={left} y={top} patch.width={width} patch.height={height}"
@@ -101,7 +101,7 @@ impl Canvas<'_> {
                     if let Some(pixel) = self.pixels.get_mut(to) {
                         *pixel = byte_at(data, post + 3 + i);
                     }
-                    to += SCREENWIDTH as usize;
+                    to += SCREEN_WIDTH as usize;
                 }
                 post += length + 4;
             }
@@ -111,7 +111,7 @@ impl Canvas<'_> {
 
 /// `pixels` as a PCX file.
 fn pcx_file(pixels: &[u8], palette: &[u8]) -> Vec<u8> {
-    let (width, height) = (SCREENWIDTH as u16, SCREENHEIGHT as u16);
+    let (width, height) = (SCREEN_WIDTH as u16, SCREEN_HEIGHT as u16);
     let mut file = vec![0; 128];
     // manufacturer, version, run length encoding, bits per pixel
     file[..4].copy_from_slice(&[10, 5, 1, 8]);

@@ -4,14 +4,15 @@ use crate::game::random::play_random;
 use crate::play::ceilings::{CeilingKind, start_ceilings, stop_crushers};
 use crate::play::damage::damage_mobj;
 use crate::play::doors::{
-    spawn_door_close_in30, spawn_door_raise_in5_mins, start_doors, start_locked_doors,
+    spawn_door_closing_in_30_seconds, spawn_door_opening_in_5_minutes, start_doors,
+    start_locked_doors,
 };
 use crate::play::floors::{FLOOR_SPEED, Stair, add_floor, build_stairs, start_floors};
 use crate::play::lights::{
-    FASTDARK, SLOWDARK, spawn_fire_flicker, spawn_glowing_light, spawn_light_flash,
+    FAST_DARK, SLOW_DARK, spawn_fire_flicker, spawn_glowing_light, spawn_light_flash,
     spawn_strobe_flash, start_strobes, turn_lights_off, turn_lights_on,
 };
-use crate::play::platforms::{PlatKind, start_platforms, stop_platforms};
+use crate::play::platforms::{PlatformKind, start_platforms, stop_platforms};
 use crate::play::sim::Sim;
 use crate::play::surroundings::{TaggedSectors, get_next_sector};
 use crate::play::switches::{change_switch_texture, update_buttons};
@@ -23,9 +24,9 @@ use crate::wad::Wad;
 /// An animated floor or wall: a run of pictures that take turns.
 #[derive(Copy, Clone)]
 struct Anim {
-    istexture: bool,
-    basepic: usize,
-    numpics: usize,
+    is_texture: bool,
+    first_picture: usize,
+    picture_count: usize,
 }
 
 /// Projectiles trigger nothing and other monsters only teleports, lifts and doors.
@@ -68,7 +69,7 @@ pub enum LineAction {
     Ceiling(CeilingKind),
     RaiseCeilingLowerFloor,
     /// With the height in map units for `RaiseAndChange`.
-    Plat(PlatKind, i32),
+    Platform(PlatformKind, i32),
     StopPlats,
     StopCrushers,
     Stairs(Stair),
@@ -104,7 +105,7 @@ pub fn perform(
             let lowered = start_floors(g, line, FloorKind::LowerFloorToLowest);
             raised || lowered
         }
-        LineAction::Plat(kind, amount) => start_platforms(g, line, kind, amount),
+        LineAction::Platform(kind, amount) => start_platforms(g, line, kind, amount),
         LineAction::StopPlats => {
             stop_platforms(g, tag);
             true
@@ -149,14 +150,16 @@ fn walk_action(special: LineSpecial) -> Option<(LineAction, bool)> {
             (Ceiling(CeilingKind::FastCrushAndRaise), false)
         }
         LineSpecial::W1_STAIRS_BUILD_8 => (Stairs(Stair::Build8), false),
-        LineSpecial::W1_PLAT_DOWN_WAIT_UP_STAY => (Plat(PlatKind::DownWaitUpStay, 0), false),
+        LineSpecial::W1_PLAT_DOWN_WAIT_UP_STAY => {
+            (Platform(PlatformKind::DownWaitUpStay, 0), false)
+        }
         LineSpecial::W1_LIGHTS_ON => (LightsOn(0), false),
         LineSpecial::W1_LIGHTS_TO_255 => (LightsOn(255), false),
-        LineSpecial::W1_DOOR_CLOSE_30_THEN_OPEN => (Door(DoorKind::Close30thenOpen), false),
+        LineSpecial::W1_DOOR_CLOSE_30_THEN_OPEN => (Door(DoorKind::CloseThenOpen), false),
         LineSpecial::W1_LIGHTS_STROBE => (Strobe, false),
         LineSpecial::W1_FLOOR_LOWER => (Floor(FloorKind::LowerFloor), false),
         LineSpecial::W1_PLAT_RAISE_TO_NEAREST_AND_CHANGE => {
-            (Plat(PlatKind::RaiseToNearestAndChange, 0), false)
+            (Platform(PlatformKind::RaiseToNearestAndChange, 0), false)
         }
         LineSpecial::W1_CEILING_CRUSH_AND_RAISE => (Ceiling(CeilingKind::CrushAndRaise), false),
         LineSpecial::W1_FLOOR_RAISE_TO_TEXTURE => (Floor(FloorKind::RaiseToTexture), false),
@@ -168,13 +171,13 @@ fn walk_action(special: LineSpecial) -> Option<(LineAction, bool)> {
         LineSpecial::W1_CEILING_RAISE_FLOOR_LOWER => (RaiseCeilingLowerFloor, false),
         LineSpecial::W1_CEILING_LOWER_AND_CRUSH => (Ceiling(CeilingKind::LowerAndCrush), false),
         LineSpecial::W1_EXIT => (Exit, true),
-        LineSpecial::W1_PLAT_PERPETUAL_RAISE => (Plat(PlatKind::PerpetualRaise, 0), false),
+        LineSpecial::W1_PLAT_PERPETUAL_RAISE => (Platform(PlatformKind::PerpetualRaise, 0), false),
         LineSpecial::W1_PLAT_STOP => (StopPlats, false),
         LineSpecial::W1_FLOOR_RAISE_CRUSH => (Floor(FloorKind::RaiseFloorCrush), false),
         LineSpecial::W1_CRUSHER_STOP => (StopCrushers, false),
         LineSpecial::W1_FLOOR_RAISE_24 => (Floor(FloorKind::RaiseFloor24), false),
         LineSpecial::W1_FLOOR_RAISE_24_AND_CHANGE => {
-            (Floor(FloorKind::RaiseFloor24andChange), false)
+            (Floor(FloorKind::RaiseFloor24AndChange), false)
         }
         LineSpecial::W1_LIGHTS_OFF => (LightsOff, false),
         LineSpecial::W1_DOOR_BLAZE_RAISE => (Door(DoorKind::BlazeRaise), false),
@@ -182,7 +185,7 @@ fn walk_action(special: LineSpecial) -> Option<(LineAction, bool)> {
         LineSpecial::W1_STAIRS_TURBO_16 => (Stairs(Stair::Turbo16), false),
         LineSpecial::W1_DOOR_BLAZE_CLOSE => (Door(DoorKind::BlazeClose), false),
         LineSpecial::W1_FLOOR_RAISE_TO_NEAREST => (Floor(FloorKind::RaiseFloorToNearest), false),
-        LineSpecial::W1_PLAT_BLAZE_DWUS => (Plat(PlatKind::BlazeDownWaitUpStay, 0), false),
+        LineSpecial::W1_PLAT_BLAZE_DWUS => (Platform(PlatformKind::BlazeDownWaitUpStay, 0), false),
         LineSpecial::W1_SECRET_EXIT => (SecretExit, true),
         LineSpecial::W1_MONSTER_TELEPORT => (MonsterTeleport, false),
         LineSpecial::W1_FLOOR_RAISE_TURBO => (Floor(FloorKind::RaiseFloorTurbo), false),
@@ -193,7 +196,7 @@ fn walk_action(special: LineSpecial) -> Option<(LineAction, bool)> {
         LineSpecial::WR_CEILING_CRUSH_AND_RAISE => (Ceiling(CeilingKind::CrushAndRaise), true),
         LineSpecial::WR_CRUSHER_STOP => (StopCrushers, true),
         LineSpecial::WR_DOOR_CLOSE => (Door(DoorKind::Close), true),
-        LineSpecial::WR_DOOR_CLOSE_30_THEN_OPEN => (Door(DoorKind::Close30thenOpen), true),
+        LineSpecial::WR_DOOR_CLOSE_30_THEN_OPEN => (Door(DoorKind::CloseThenOpen), true),
         LineSpecial::WR_CEILING_FAST_CRUSH_AND_RAISE => {
             (Ceiling(CeilingKind::FastCrushAndRaise), true)
         }
@@ -204,18 +207,18 @@ fn walk_action(special: LineSpecial) -> Option<(LineAction, bool)> {
         LineSpecial::WR_FLOOR_LOWER => (Floor(FloorKind::LowerFloor), true),
         LineSpecial::WR_FLOOR_LOWER_AND_CHANGE => (Floor(FloorKind::LowerAndChange), true),
         LineSpecial::WR_DOOR_OPEN => (Door(DoorKind::Open), true),
-        LineSpecial::WR_PLAT_PERPETUAL_RAISE => (Plat(PlatKind::PerpetualRaise, 0), true),
-        LineSpecial::WR_PLAT_DOWN_WAIT_UP_STAY => (Plat(PlatKind::DownWaitUpStay, 0), true),
+        LineSpecial::WR_PLAT_PERPETUAL_RAISE => (Platform(PlatformKind::PerpetualRaise, 0), true),
+        LineSpecial::WR_PLAT_DOWN_WAIT_UP_STAY => (Platform(PlatformKind::DownWaitUpStay, 0), true),
         LineSpecial::WR_PLAT_STOP => (StopPlats, true),
         LineSpecial::WR_DOOR_NORMAL => (Door(DoorKind::Normal), true),
         LineSpecial::WR_FLOOR_RAISE => (Floor(FloorKind::RaiseFloor), true),
         LineSpecial::WR_FLOOR_RAISE_24 => (Floor(FloorKind::RaiseFloor24), true),
         LineSpecial::WR_FLOOR_RAISE_24_AND_CHANGE => {
-            (Floor(FloorKind::RaiseFloor24andChange), true)
+            (Floor(FloorKind::RaiseFloor24AndChange), true)
         }
         LineSpecial::WR_FLOOR_RAISE_CRUSH => (Floor(FloorKind::RaiseFloorCrush), true),
         LineSpecial::WR_PLAT_RAISE_TO_NEAREST_AND_CHANGE => {
-            (Plat(PlatKind::RaiseToNearestAndChange, 0), true)
+            (Platform(PlatformKind::RaiseToNearestAndChange, 0), true)
         }
         LineSpecial::WR_FLOOR_RAISE_TO_TEXTURE => (Floor(FloorKind::RaiseToTexture), true),
         LineSpecial::WR_TELEPORT => (Teleport, true),
@@ -223,7 +226,7 @@ fn walk_action(special: LineSpecial) -> Option<(LineAction, bool)> {
         LineSpecial::WR_DOOR_BLAZE_RAISE => (Door(DoorKind::BlazeRaise), true),
         LineSpecial::WR_DOOR_BLAZE_OPEN => (Door(DoorKind::BlazeOpen), true),
         LineSpecial::WR_DOOR_BLAZE_CLOSE => (Door(DoorKind::BlazeClose), true),
-        LineSpecial::WR_PLAT_BLAZE_DWUS => (Plat(PlatKind::BlazeDownWaitUpStay, 0), true),
+        LineSpecial::WR_PLAT_BLAZE_DWUS => (Platform(PlatformKind::BlazeDownWaitUpStay, 0), true),
         LineSpecial::WR_MONSTER_TELEPORT => (MonsterTeleport, true),
         LineSpecial::WR_FLOOR_RAISE_TO_NEAREST => (Floor(FloorKind::RaiseFloorToNearest), true),
         LineSpecial::WR_FLOOR_RAISE_TURBO => (Floor(FloorKind::RaiseFloorTurbo), true),
@@ -260,7 +263,7 @@ pub fn shoot_special_line(g: &mut Sim, thing: MobjRef, line: LineRef) {
         LineSpecial::G1_FLOOR_RAISE => (LineAction::Floor(FloorKind::RaiseFloor), false),
         LineSpecial::GR_DOOR_OPEN => (LineAction::Door(DoorKind::Open), true),
         LineSpecial::G1_PLAT_RAISE_TO_NEAREST_AND_CHANGE => (
-            LineAction::Plat(PlatKind::RaiseToNearestAndChange, 0),
+            LineAction::Platform(PlatformKind::RaiseToNearestAndChange, 0),
             false,
         ),
         _ => return,
@@ -301,7 +304,7 @@ pub fn player_in_special_sector(g: &mut Sim, player: PlayerRef) {
             g.world.level[sector].special = SectorSpecial::NONE;
         }
         SectorSpecial::DAMAGE_20_AND_EXIT => {
-            g.world.roster[player].cheats.remove(CheatFlags::GODMODE);
+            g.world.roster[player].cheats.remove(CheatFlags::GOD_MODE);
             if hurts {
                 burn(g, player, 20);
             }
@@ -327,10 +330,10 @@ pub fn update_specials(g: &mut Sim) {
         }
     }
     for anim in &g.world.specials.anims {
-        for i in anim.basepic..anim.basepic + anim.numpics {
+        for i in anim.first_picture..anim.first_picture + anim.picture_count {
             let frame = (g.world.thinkers.level_time / ANIM_SPEED) as usize;
-            let pic = anim.basepic + (frame + i) % anim.numpics;
-            if anim.istexture {
+            let pic = anim.first_picture + (frame + i) % anim.picture_count;
+            if anim.is_texture {
                 g.assets.texture_translation[i] = pic;
             } else {
                 g.assets.flat_translation[i] = pic;
@@ -412,18 +415,18 @@ pub fn spawn_specials(g: &mut Sim) {
     for sector in (0..g.world.level.sector_count).map(SectorRef) {
         match g.world.level[sector].special {
             SectorSpecial::LIGHT_BLINK_RANDOM => spawn_light_flash(g, sector),
-            SectorSpecial::STROBE_FAST => spawn_strobe_flash(g, sector, FASTDARK, false),
-            SectorSpecial::STROBE_SLOW => spawn_strobe_flash(g, sector, SLOWDARK, false),
+            SectorSpecial::STROBE_FAST => spawn_strobe_flash(g, sector, FAST_DARK, false),
+            SectorSpecial::STROBE_SLOW => spawn_strobe_flash(g, sector, SLOW_DARK, false),
             SectorSpecial::STROBE_FAST_DAMAGE_20 => {
-                spawn_strobe_flash(g, sector, FASTDARK, false);
+                spawn_strobe_flash(g, sector, FAST_DARK, false);
                 g.world.level[sector].special = SectorSpecial::STROBE_FAST_DAMAGE_20;
             }
             SectorSpecial::GLOW => spawn_glowing_light(g, sector),
             SectorSpecial::SECRET => g.world.roster.total_secrets += 1,
-            SectorSpecial::DOOR_CLOSE_IN_30S => spawn_door_close_in30(g, sector),
-            SectorSpecial::STROBE_SLOW_SYNC => spawn_strobe_flash(g, sector, SLOWDARK, true),
-            SectorSpecial::STROBE_FAST_SYNC => spawn_strobe_flash(g, sector, FASTDARK, true),
-            SectorSpecial::DOOR_RAISE_IN_5MIN => spawn_door_raise_in5_mins(g, sector),
+            SectorSpecial::DOOR_CLOSE_IN_30S => spawn_door_closing_in_30_seconds(g, sector),
+            SectorSpecial::STROBE_SLOW_SYNC => spawn_strobe_flash(g, sector, SLOW_DARK, true),
+            SectorSpecial::STROBE_FAST_SYNC => spawn_strobe_flash(g, sector, FAST_DARK, true),
+            SectorSpecial::DOOR_RAISE_IN_5MIN => spawn_door_opening_in_5_minutes(g, sector),
             SectorSpecial::FIRE_FLICKER => spawn_fire_flicker(g, sector),
             _ => {}
         }
@@ -433,11 +436,11 @@ pub fn spawn_specials(g: &mut Sim) {
         .filter(|(_, line)| line.special == LineSpecial::SCROLL_LEFT)
         .map(|(i, _)| LineRef(i))
         .collect();
-    if g.world.specials.scrollers.len() > MAXLINEANIMS {
+    if g.world.specials.scrollers.len() > MAX_LINE_ANIMS {
         panic!("Too many scrolling wall linedefs! (Vanilla limit is 64)");
     }
     g.world.ceilings.clear();
-    g.world.plats.clear();
+    g.world.platforms.clear();
     g.world.switches.release_buttons();
 }
 
@@ -470,7 +473,7 @@ impl Specials {
     }
     fn add_anim(
         &mut self,
-        istexture: bool,
+        is_texture: bool,
         [first, last]: [&'static str; 2],
         pictures: (usize, usize),
     ) -> Result<(), DoomError> {
@@ -478,9 +481,9 @@ impl Specials {
             return Err(DoomError::BadAnimation { first, last });
         }
         self.anims.push(Anim {
-            istexture,
-            basepic: pictures.0,
-            numpics: pictures.1 - pictures.0 + 1,
+            is_texture,
+            first_picture: pictures.0,
+            picture_count: pictures.1 - pictures.0 + 1,
         });
         Ok(())
     }
@@ -526,7 +529,7 @@ static ANIMATED_TEXTURES: [[&str; 2]; 13] = [
 ];
 
 /// Vanilla limit of scrolling walls.
-const MAXLINEANIMS: usize = 64;
+const MAX_LINE_ANIMS: usize = 64;
 
 /// vanilla bug, kept: a donut with no sector outside takes these from past the level, as vanilla
 /// finds them there by default.

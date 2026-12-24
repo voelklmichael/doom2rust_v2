@@ -151,10 +151,10 @@ impl Wad {
     pub fn patch_height(&self, patch: Patch) -> i32 {
         self.patch_field(patch, 2)
     }
-    pub fn patch_leftoffset(&self, patch: Patch) -> i32 {
+    pub fn patch_left_offset(&self, patch: Patch) -> i32 {
         self.patch_field(patch, 4)
     }
-    pub fn patch_topoffset(&self, patch: Patch) -> i32 {
+    pub fn patch_top_offset(&self, patch: Patch) -> i32 {
         self.patch_field(patch, 6)
     }
 }

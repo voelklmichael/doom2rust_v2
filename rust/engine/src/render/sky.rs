@@ -1,12 +1,12 @@
 //! The sky (C: r_sky.c).
 use crate::prelude::Fixed;
 use crate::render::draw::{Column, ColumnStyle, Light};
-use crate::render::planes::Visplane;
+use crate::render::planes::VisiblePlane;
 use crate::render::scene::Scene;
 
 impl Scene<'_> {
     /// Draws the sky in the visible parts of a plane.
-    pub fn draw_sky(&mut self, plane: &Visplane) {
+    pub fn draw_sky(&mut self, plane: &VisiblePlane) {
         let window = &self.view.window;
         let step = window.weapon_step().sar(window.detail_shift);
         for (x, rows) in plane.columns() {

@@ -45,13 +45,13 @@ bitflags::bitflags! {
     #[derive(Copy, Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
     pub struct LineFlags: i32 {
         const BLOCKING = 1;
-        const BLOCKMONSTERS = 2;
-        const TWOSIDED = 4;
-        const DONTPEGTOP = 8;
-        const DONTPEGBOTTOM = 16;
+        const BLOCK_MONSTERS = 2;
+        const TWO_SIDED = 4;
+        const DONT_PEG_TOP = 8;
+        const DONT_PEG_BOTTOM = 16;
         const SECRET = 32;
-        const SOUNDBLOCK = 64;
-        const DONTDRAW = 128;
+        const SOUND_BLOCK = 64;
+        const DONT_DRAW = 128;
         const MAPPED = 256;
     }
 }
@@ -97,7 +97,7 @@ pub struct Level {
     pub lines: Vec<Line>,
     pub sides: Vec<Side>,
     pub block_lists: Vec<i16>,
-    /// The first mobj in each block of the map; `bnext` leads to the others.
+    /// The first mobj in each block of the map; `block_next` leads to the others.
     pub block_things: Vec<Option<MobjRef>>,
     /// Pairs of sectors that cannot see each other, one bit each.
     pub reject: Vec<u8>,
@@ -204,7 +204,7 @@ pub struct Sector {
     pub blocks: Bounds<i32>,
     pub sound_origin: SoundPoint,
     pub valid_count: i32,
-    /// The first mobj in the sector; `snext` leads to the others.
+    /// The first mobj in the sector; `sector_next` leads to the others.
     pub things: Option<MobjRef>,
     /// The mover running in this sector.
     pub special_data: Option<SpecialRef>,

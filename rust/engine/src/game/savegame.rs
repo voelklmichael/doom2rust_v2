@@ -11,7 +11,7 @@ use crate::game::GameState;
 use crate::play::lights::{Glow, LightFlash};
 use crate::play::sim::{AsSim, Sim};
 use crate::play::spawning::remove_mobj;
-use crate::play::thinkers::{Sched, Thinker};
+use crate::play::thinkers::{Thinker, ThinkerState};
 use crate::prelude::*;
 use crate::prelude::{LineSpecial, SectorSpecial};
 use serde::{Deserialize, Serialize};
@@ -90,7 +90,7 @@ enum SavedSpecial {
     },
     Door(Door),
     Floor(FloorMover),
-    Plat(Plat),
+    Platform(Platform),
     LightFlash(LightFlash),
     Strobe(Strobe),
     Glow(Glow),
@@ -181,10 +181,10 @@ fn snapshot(g: &Sim) -> SaveBody {
         .thinkers
         .iter()
         .filter_map(|slot| {
-            if slot.sched == Sched::Removed {
+            if slot.state == ThinkerState::Removed {
                 return None;
             }
-            let running = slot.sched == Sched::Active;
+            let running = slot.state == ThinkerState::Active;
             Some(match &slot.kind {
                 Thinker::Ceiling(c) => SavedSpecial::Ceiling {
                     ceiling: **c,
@@ -192,7 +192,7 @@ fn snapshot(g: &Sim) -> SaveBody {
                 },
                 Thinker::Door(d) if running => SavedSpecial::Door(**d),
                 Thinker::Floor(f) if running => SavedSpecial::Floor(**f),
-                Thinker::Plat(p) if running => SavedSpecial::Plat(**p),
+                Thinker::Platform(p) if running => SavedSpecial::Platform(**p),
                 Thinker::LightFlash(l) if running => SavedSpecial::LightFlash(**l),
                 Thinker::Strobe(l) if running => SavedSpecial::Strobe(**l),
                 Thinker::Glow(l) if running => SavedSpecial::Glow(**l),
@@ -308,10 +308,10 @@ fn restore_specials(g: &mut Sim, specials: Vec<SavedSpecial>) {
             SavedSpecial::Floor(floor) => {
                 g.world.level[floor.sector].special_data = Some(thinkers.add_special(floor));
             }
-            SavedSpecial::Plat(plat) => {
-                let handle = thinkers.add_special(plat);
-                g.world.level[plat.sector].special_data = Some(handle);
-                g.world.plats.add(handle);
+            SavedSpecial::Platform(platform) => {
+                let handle = thinkers.add_special(platform);
+                g.world.level[platform.sector].special_data = Some(handle);
+                g.world.platforms.add(handle);
             }
             SavedSpecial::LightFlash(flash) => {
                 thinkers.add_special(flash);

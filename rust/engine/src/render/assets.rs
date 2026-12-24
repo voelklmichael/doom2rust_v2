@@ -3,11 +3,11 @@ use crate::error::DoomError;
 use crate::host::Host;
 use crate::prelude::*;
 use crate::render::draw::Src;
-use crate::render::sprites::{Spritedef, Spriteframe, load_sprites};
+use crate::render::sprites::{SpriteDefinition, SpriteFrame, load_sprites};
 use crate::wad::{Lump, Wad, name_key, name8};
 
 /// The bits of a frame without the "full brightness" one.
-const FF_FRAMEMASK: i32 = 0x7fff;
+const FF_FRAME_MASK: i32 = 0x7fff;
 
 /// Little-endian reads from a lump; bytes past the end read as 0 (vanilla read past the lump).
 fn rd_u8(b: &[u8], at: usize) -> u8 {
@@ -217,7 +217,7 @@ pub struct Assets {
     pub flat_translation: Vec<usize>,
     pub first_sprite_lump: usize,
     pub sprite_lumps: Vec<SpriteLump>,
-    sprites: Vec<Spritedef>,
+    sprites: Vec<SpriteDefinition>,
     pub colormaps: Vec<u8>,
 }
 
@@ -306,9 +306,9 @@ impl Assets {
     }
 
     /// The pictures of a thing or weapon; `frame` may have the "full brightness" bit.
-    pub fn sprite_frame(&self, sprite: SpriteNum, frame: i32) -> Spriteframe {
+    pub fn sprite_frame(&self, sprite: SpriteNum, frame: i32) -> SpriteFrame {
         let frames = &self.sprites[sprite as usize].sprite_frames;
-        match frames.get((frame & FF_FRAMEMASK) as usize) {
+        match frames.get((frame & FF_FRAME_MASK) as usize) {
             Some(frame) => *frame,
             None => panic!("R_ProjectSprite: invalid sprite frame {sprite:?} : {frame} "),
         }

@@ -65,7 +65,7 @@ impl DemoState {
 
 impl Playback {
     /// Replaces what a demo stores of a command; false at the end of the demo.
-    fn next(&mut self, command: &mut Ticcmd, long_turns: bool) -> bool {
+    fn next(&mut self, command: &mut TicCommand, long_turns: bool) -> bool {
         let length = if long_turns { 5 } else { 4 };
         let rest = &self.data[self.position..];
         if rest.first() == Some(&MARKER) || rest.len() < length {
@@ -77,7 +77,7 @@ impl Playback {
     }
 }
 
-fn encode(command: &Ticcmd, long_turns: bool) -> Vec<u8> {
+fn encode(command: &TicCommand, long_turns: bool) -> Vec<u8> {
     let forward = command.forward_move.cast_unsigned();
     let side = command.side_move.cast_unsigned();
     let [low, high] = command.angle_turn.to_le_bytes();
@@ -87,7 +87,7 @@ fn encode(command: &Ticcmd, long_turns: bool) -> Vec<u8> {
         vec![forward, side, high, command.buttons]
     }
 }
-fn decode(bytes: &[u8], command: &mut Ticcmd) {
+fn decode(bytes: &[u8], command: &mut TicCommand) {
     let (forward, side, turn, buttons) = match *bytes {
         [forward, side, high, buttons] => (forward, side, [0, high], buttons),
         [forward, side, low, high, buttons] => (forward, side, [low, high], buttons),

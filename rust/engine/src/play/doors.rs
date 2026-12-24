@@ -4,7 +4,7 @@ use crate::play::level::Level;
 use crate::play::player::KeyColor;
 use crate::play::sim::Sim;
 use crate::play::surroundings::{TaggedSectors, find_lowest_ceiling_surrounding};
-use crate::play::thinkers::{Sched, Thinker};
+use crate::play::thinkers::{Thinker, ThinkerState};
 use crate::prelude::*;
 use crate::sound::channels::{SoundOrigin, start_sound};
 use serde::{Deserialize, Serialize};
@@ -12,10 +12,10 @@ use serde::{Deserialize, Serialize};
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum DoorKind {
     Normal,
-    Close30thenOpen,
+    CloseThenOpen,
     Close,
     Open,
-    RaiseIn5mins,
+    OpenIn5Minutes,
     BlazeRaise,
     BlazeOpen,
     BlazeClose,
@@ -92,7 +92,7 @@ fn close(g: &mut Sim, r: SpecialRef) {
             start_sound(g, SoundOrigin::sector(door.sector), Sfx::Bdcls);
         }
         (Progress::Arrived, DoorKind::Normal | DoorKind::Close) => finish(g, r),
-        (Progress::Arrived, DoorKind::Close30thenOpen) => {
+        (Progress::Arrived, DoorKind::CloseThenOpen) => {
             g.world.thinkers.door_mut(r).status = DoorStatus::Waiting { tics: 30 * TICRATE };
         }
         (Progress::Arrived, _) => {}
@@ -125,7 +125,7 @@ fn open(g: &mut Sim, r: SpecialRef) {
             let tics = door.top_wait;
             g.world.thinkers.door_mut(r).status = DoorStatus::Waiting { tics };
         }
-        DoorKind::Close30thenOpen | DoorKind::BlazeOpen | DoorKind::Open => finish(g, r),
+        DoorKind::CloseThenOpen | DoorKind::BlazeOpen | DoorKind::Open => finish(g, r),
         _ => {}
     }
 }
@@ -206,7 +206,7 @@ pub fn start_doors(g: &mut Sim, tag: i32, kind: DoorKind) -> bool {
         let (status, top_height, sound) = match kind {
             DoorKind::BlazeClose => (DoorStatus::Closing, open_height, Some(Sfx::Bdcls)),
             DoorKind::Close => (DoorStatus::Closing, open_height, Some(Sfx::Dorcls)),
-            DoorKind::Close30thenOpen => (DoorStatus::Closing, ceiling, Some(Sfx::Dorcls)),
+            DoorKind::CloseThenOpen => (DoorStatus::Closing, ceiling, Some(Sfx::Dorcls)),
             DoorKind::BlazeRaise | DoorKind::BlazeOpen => (
                 DoorStatus::Opening,
                 open_height,
@@ -217,7 +217,7 @@ pub fn start_doors(g: &mut Sim, tag: i32, kind: DoorKind) -> bool {
                 open_height,
                 opens.then_some(Sfx::Doropn),
             ),
-            DoorKind::RaiseIn5mins => unreachable!("made by spawn_door_raise_in5_mins"),
+            DoorKind::OpenIn5Minutes => unreachable!("made by spawn_door_raise_in5_mins"),
         };
         let blaze = matches!(
             kind,
@@ -304,13 +304,13 @@ pub fn use_door(g: &mut Sim, line: LineRef, thing: MobjRef) {
 /// a player can close an opening one.
 ///
 /// The special may be of any kind, and vanilla reads and writes it as a door. The word it takes for
-/// the direction is `count` of a plat and `speed` of a ceiling; in a floor it is padding.
+/// the direction is `count` of a platform and `speed` of a ceiling; in a floor it is padding.
 fn turn_round(g: &mut Sim, r: SpecialRef, thing: MobjRef) {
     let is_player = g.world[thing].player.is_some();
     let Some(slot) = g.world.thinkers.special(r) else {
         return;
     };
-    let is_paused = slot.sched == Sched::Paused;
+    let is_paused = slot.state == ThinkerState::Paused;
     let opens_again = match &mut slot.kind {
         Thinker::Door(door) => {
             if door.status == DoorStatus::Closing {
@@ -320,8 +320,8 @@ fn turn_round(g: &mut Sim, r: SpecialRef, thing: MobjRef) {
             }
             return;
         }
-        Thinker::Plat(plat) if plat.count == -1 => {
-            plat.count = 1;
+        Thinker::Platform(platform) if platform.count == -1 => {
+            platform.count = 1;
             true
         }
         Thinker::Ceiling(ceiling) if ceiling.speed == Fixed(-1) => {
@@ -329,12 +329,12 @@ fn turn_round(g: &mut Sim, r: SpecialRef, thing: MobjRef) {
             true
         }
         _ if !is_player => return,
-        Thinker::Plat(plat) if is_paused => {
-            plat.count = -1;
+        Thinker::Platform(platform) if is_paused => {
+            platform.count = -1;
             false
         }
-        Thinker::Plat(plat) => {
-            plat.wait = -1;
+        Thinker::Platform(platform) => {
+            platform.wait = -1;
             return;
         }
         Thinker::Ceiling(ceiling) => {
@@ -355,7 +355,7 @@ fn turn_round(g: &mut Sim, r: SpecialRef, thing: MobjRef) {
 }
 
 /// A door that closes 30 seconds into the level.
-pub fn spawn_door_close_in30(g: &mut Sim, sector: SectorRef) {
+pub fn spawn_door_closing_in_30_seconds(g: &mut Sim, sector: SectorRef) {
     g.world.level[sector].special = SectorSpecial::NONE;
     add_door(
         g,
@@ -371,13 +371,13 @@ pub fn spawn_door_close_in30(g: &mut Sim, sector: SectorRef) {
 }
 
 /// A door that opens 5 minutes into the level.
-pub fn spawn_door_raise_in5_mins(g: &mut Sim, sector: SectorRef) {
+pub fn spawn_door_opening_in_5_minutes(g: &mut Sim, sector: SectorRef) {
     g.world.level[sector].special = SectorSpecial::NONE;
     let top_height = open_height(&g.world.level, sector);
     add_door(
         g,
         Door {
-            kind: DoorKind::RaiseIn5mins,
+            kind: DoorKind::OpenIn5Minutes,
             sector,
             top_height,
             speed: DOOR_SPEED,

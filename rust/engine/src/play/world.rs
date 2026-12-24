@@ -4,7 +4,7 @@ use crate::play::bosses::Monsters;
 use crate::play::ceilings::ActiveCeilings;
 use crate::play::level::{Level, Sector, Seg, Side, SideRef, Subsector, Vertex, VertexRef};
 use crate::play::movement::Movement;
-use crate::play::platforms::ActivePlats;
+use crate::play::platforms::ActivePlatforms;
 use crate::play::player_think::UserMovement;
 use crate::play::roster::{PlayerRef, RosterState};
 use crate::play::spawning::Respawn;
@@ -26,7 +26,7 @@ pub struct World {
     pub respawn: Respawn,
     pub specials: Specials,
     pub ceilings: ActiveCeilings,
-    pub plats: ActivePlats,
+    pub platforms: ActivePlatforms,
     pub switches: Switches,
     pub monsters: Monsters,
     pub weapons: Weapons,
@@ -44,7 +44,7 @@ impl World {
             respawn: Respawn::new(),
             specials: Specials::new(),
             ceilings: ActiveCeilings::new(),
-            plats: ActivePlats::new(),
+            platforms: ActivePlatforms::new(),
             switches: Switches::new(),
             monsters: Monsters::new(),
             weapons: Weapons::new(),

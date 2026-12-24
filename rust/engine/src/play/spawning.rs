@@ -3,11 +3,11 @@ use crate::error::DoomError;
 use crate::game::GameState;
 use crate::game::random::{play_random, random_difference};
 use crate::play::level::MapThing;
-use crate::play::mobj::{MF_TRANSSHIFT, Mobj, MobjFlags, set_mobj_state};
+use crate::play::mobj::{Mobj, MobjFlags, TRANSLATION_SHIFT, set_mobj_state};
 use crate::play::monsters::Heading;
-use crate::play::player::VIEWHEIGHT;
+use crate::play::player::VIEW_HEIGHT;
 use crate::play::sim::{AsSim, Sim};
-use crate::play::weapons::setup_psprites;
+use crate::play::weapons::set_up_weapon_sprites;
 use crate::prelude::*;
 use crate::sound::channels::{SoundOrigin, start_sound};
 use crate::ui;
@@ -48,7 +48,7 @@ pub enum SpawnHeight {
 impl SpawnHeight {
     /// Where things of this kind belong.
     pub fn of(kind: MobjKind) -> Self {
-        if kind.info().flags.intersects(MobjFlags::SPAWNCEILING) {
+        if kind.info().flags.intersects(MobjFlags::SPAWN_CEILING) {
             Self::OnCeiling
         } else {
             Self::OnFloor
@@ -81,7 +81,7 @@ pub fn spawn_at(g: &mut Sim, x: Fixed, y: Fixed, height: SpawnHeight, kind: Mobj
         } else {
             info.reaction_time
         },
-        last_look: g.random.play_random() as usize % MAXPLAYERS,
+        last_look: g.random.play_random() as usize % MAX_PLAYERS,
         move_dir: Some(Heading::East),
         state,
         tics: state.map_or(-1, |state| state.tics(g.rules.fast_monsters)),
@@ -158,7 +158,7 @@ pub fn spawn_player(g: &mut GameState, start: MapThing) {
     let health = g.world[p].health;
     let body = &mut g.world[mo];
     // the color of the suit
-    body.flags |= MobjFlags::from_bits_retain((number as i32) << MF_TRANSSHIFT);
+    body.flags |= MobjFlags::from_bits_retain((number as i32) << TRANSLATION_SHIFT);
     body.angle = start.facing();
     body.player = Some(p);
     body.health = health;
@@ -172,8 +172,8 @@ pub fn spawn_player(g: &mut GameState, start: MapThing) {
     player.bonus_count = 0;
     player.extra_light = 0;
     player.fixed_light = None;
-    player.view_height = VIEWHEIGHT;
-    setup_psprites(&mut g.sim(), p);
+    player.view_height = VIEW_HEIGHT;
+    set_up_weapon_sprites(&mut g.sim(), p);
     if g.rules.deathmatch != 0 {
         g.world[p].cards.fill(true);
     }
@@ -217,10 +217,10 @@ pub fn spawn_map_thing(g: &mut GameState, start: MapThing) -> Result<(), DoomErr
         y: start.y,
     })?;
     let flags = kind.info().flags;
-    if g.rules.deathmatch != 0 && flags.intersects(MobjFlags::NOTDMATCH) {
+    if g.rules.deathmatch != 0 && flags.intersects(MobjFlags::NOT_DEATHMATCH) {
         return Ok(());
     }
-    if g.rules.no_monsters && (kind == MobjKind::Skull || flags.intersects(MobjFlags::COUNTKILL)) {
+    if g.rules.no_monsters && (kind == MobjKind::Skull || flags.intersects(MobjFlags::COUNT_KILL)) {
         return Ok(());
     }
 
@@ -239,10 +239,10 @@ pub fn spawn_map_thing(g: &mut GameState, start: MapThing) -> Result<(), DoomErr
         thing.flags |= MobjFlags::AMBUSH;
     }
     let roster = &mut g.world.roster;
-    if flags.intersects(MobjFlags::COUNTKILL) {
+    if flags.intersects(MobjFlags::COUNT_KILL) {
         roster.total_kills += 1;
     }
-    if flags.intersects(MobjFlags::COUNTITEM) {
+    if flags.intersects(MobjFlags::COUNT_ITEM) {
         roster.total_items += 1;
     }
     Ok(())
@@ -263,7 +263,7 @@ fn spawn_hit(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, kind: MobjKind, rise: Fi
 #[allow(deprecated)]
 pub fn spawn_puff(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed) {
     let mo = spawn_hit(g, x, y, z, MobjKind::Puff, FRACUNIT);
-    if g.world.movement.attack_range == MELEERANGE {
+    if g.world.movement.attack_range == MELEE_RANGE {
         // a punch makes no sparks
         set_mobj_state(g, mo, Some(StateId::Puff3));
     }

@@ -12,7 +12,7 @@ use crate::ui::video::VideoState;
 use crate::wad::{Patch, Wad};
 
 pub const ST_HEIGHT: i32 = 32;
-pub const ST_Y: i32 = SCREENHEIGHT - ST_HEIGHT;
+pub const ST_Y: i32 = SCREEN_HEIGHT - ST_HEIGHT;
 
 /// Where the parts of the status bar are. The numbers end there.
 const AMMO_AT: (i32, i32) = (44, 171);
@@ -203,7 +203,7 @@ impl Face {
             }
         }
         if self.priority < 5
-            && (player.cheats.intersects(CheatFlags::GODMODE)
+            && (player.cheats.intersects(CheatFlags::GOD_MODE)
                 || player.powers[PowerType::Invulnerability] != 0)
         {
             self.show(Expression::God, health, 1, 4);
@@ -331,7 +331,7 @@ impl StatusBar {
                     canvas.draw(FACE_AT.0, 0, pictures.face_background);
                 }
             });
-            background.restore(canvas, (0, ST_Y), (SCREENWIDTH, ST_HEIGHT));
+            background.restore(canvas, (0, ST_Y), (SCREEN_WIDTH, ST_HEIGHT));
         }
         let background = &self.background;
         let (large, small) = (&pictures.large_digits, &pictures.small_digits);

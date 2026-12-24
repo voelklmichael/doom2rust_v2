@@ -12,8 +12,8 @@ use crate::ui::title::change_part;
 /// What a player tells a server when joining.
 #[expect(dead_code, reason = "there is no network yet")]
 struct ConnectData {
-    pub gamemode: GameMode,
-    gamemission: GameMission,
+    pub mode: GameMode,
+    mission: GameMission,
     lowres_turn: bool,
     max_players: usize,
     pub is_freedoom: bool,
@@ -49,10 +49,10 @@ fn turns_in_steps(g: &GameState) -> bool {
 /// Joins a net game, if there is one.
 pub fn connect_net_game(g: &mut GameState) {
     let data = ConnectData {
-        gamemode: g.edition.mode,
-        gamemission: g.edition.mission,
+        mode: g.edition.mode,
+        mission: g.edition.mission,
         lowres_turn: turns_in_steps(g),
-        max_players: MAXPLAYERS,
+        max_players: MAX_PLAYERS,
         is_freedoom: g.wad.has("FREEDOOM"),
         wad_checksum: g.wad.checksum(),
     };
@@ -135,7 +135,7 @@ fn load_game_settings(g: &mut GameState, settings: &NetGameSettings) {
 
 /// Runs one tic of the game with the commands of all players.
 pub fn run_tic(g: &mut GameState, tic: &TicCommands) {
-    for player in 0..MAXPLAYERS {
+    for player in 0..MAX_PLAYERS {
         if !g.demo.is_playing() && g.world.roster.in_game[player] && !tic.in_game[player] {
             player_quit_game(g, player);
         }

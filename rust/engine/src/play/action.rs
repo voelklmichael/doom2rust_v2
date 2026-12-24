@@ -95,7 +95,7 @@ impl Action {
             Action::BrainPain => bosses::brain_pain(g),
             Action::BrainScream => bosses::brain_scream(g, mobj),
             Action::BrainSpit => bosses::brain_spit(g, mobj),
-            Action::BruisAttack => attacks::bruis_attack(g, mobj),
+            Action::BruisAttack => attacks::bruiser_attack(g, mobj),
             Action::BspiAttack => attacks::fire_missile(g, mobj, MobjKind::Arachplaz),
             Action::CPosAttack => attacks::shotgun_attack(g, mobj, 1),
             Action::CPosRefire => attacks::refire(g, mobj, 40),

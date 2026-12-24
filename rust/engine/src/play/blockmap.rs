@@ -6,8 +6,8 @@ use crate::play::world::World;
 use crate::prelude::*;
 use core::ops::RangeInclusive;
 
-pub const MAPBLOCKUNITS: i32 = 128;
-const MAPBLOCKSHIFT: i32 = FRACBITS + 7;
+pub const MAP_BLOCK_UNITS: i32 = 128;
+const MAP_BLOCK_SHIFT: i32 = FRACBITS + 7;
 
 #[derive(Copy, Clone)]
 pub struct Intercept {
@@ -23,16 +23,16 @@ pub enum InterceptTarget {
 }
 
 /// Turns a position in the blockmap into one in blocks, as a fixed-point number.
-const MAPBTOFRAC: i32 = MAPBLOCKSHIFT - FRACBITS;
+const MAP_BLOCK_TO_FRAC: i32 = MAP_BLOCK_SHIFT - FRACBITS;
 /// How many intercepts fit into vanilla's array.
-const MAXINTERCEPTS_ORIGINAL: usize = 128;
+const MAX_INTERCEPTS_ORIGINAL: usize = 128;
 /// A path is followed through this many blocks at most.
 const MAX_PATH_BLOCKS: usize = 64;
 /// Longer paths are compared with lines at a lower precision, to avoid overflows.
 const LONG_PATH: Fixed = Fixed::from_int(16);
 
 /// About the length of the vector, without a square root.
-pub fn aprox_distance(dx: Fixed, dy: Fixed) -> Fixed {
+pub fn approximate_distance(dx: Fixed, dy: Fixed) -> Fixed {
     let (dx, dy) = (dx.abs(), dy.abs());
     dx + dy - dx.min(dy).sar(1)
 }
@@ -50,11 +50,11 @@ pub struct LineOpening {
 impl Level {
     /// The column of the blockmap that holds `x`, which may be outside of it.
     pub fn block_column(&self, x: Fixed) -> i32 {
-        (x - self.blockmap_x) >> MAPBLOCKSHIFT
+        (x - self.blockmap_x) >> MAP_BLOCK_SHIFT
     }
     /// The row of the blockmap that holds `y`, which may be outside of it.
     pub fn block_row(&self, y: Fixed) -> i32 {
-        (y - self.blockmap_y) >> MAPBLOCKSHIFT
+        (y - self.blockmap_y) >> MAP_BLOCK_SHIFT
     }
     /// Where the block is in the lists, if it is in the map.
     fn block_index(&self, column: i32, row: i32) -> Option<usize> {
@@ -136,27 +136,27 @@ impl World {
     pub fn unlink_mobj(&mut self, mo: MobjRef) {
         let (thinkers, level) = (&mut self.thinkers, &mut self.level);
         let thing = thinkers[mo];
-        if !thing.has(MobjFlags::NOSECTOR) {
-            if let Some(next) = thinkers.get_mut(thing.snext) {
-                next.sprev = thing.sprev;
+        if !thing.has(MobjFlags::NO_SECTOR) {
+            if let Some(next) = thinkers.get_mut(thing.sector_next) {
+                next.sector_previous = thing.sector_previous;
             }
-            if let Some(prev) = thinkers.get_mut(thing.sprev) {
-                prev.snext = thing.snext;
+            if let Some(prev) = thinkers.get_mut(thing.sector_previous) {
+                prev.sector_next = thing.sector_next;
             } else {
                 let sector = level[thing.subsector].sector;
-                level[sector].things = thing.snext;
+                level[sector].things = thing.sector_next;
             }
         }
-        if !thing.has(MobjFlags::NOBLOCKMAP) {
-            if let Some(next) = thinkers.get_mut(thing.bnext) {
-                next.bprev = thing.bprev;
+        if !thing.has(MobjFlags::NO_BLOCKMAP) {
+            if let Some(next) = thinkers.get_mut(thing.block_next) {
+                next.block_previous = thing.block_previous;
             }
-            if let Some(prev) = thinkers.get_mut(thing.bprev) {
-                prev.bnext = thing.bnext;
+            if let Some(prev) = thinkers.get_mut(thing.block_previous) {
+                prev.block_next = thing.block_next;
             } else {
                 let (column, row) = (level.block_column(thing.x), level.block_row(thing.y));
                 if let Some(block) = level.block_index(column, row) {
-                    level.block_things[block] = thing.bnext;
+                    level.block_things[block] = thing.block_next;
                 }
             }
         }
@@ -168,23 +168,23 @@ impl World {
         let (x, y, flags) = (thing.x, thing.y, thing.flags);
         let subsector = level.point_in_subsector(x, y);
         thing.subsector = subsector;
-        if !flags.intersects(MobjFlags::NOSECTOR) {
+        if !flags.intersects(MobjFlags::NO_SECTOR) {
             let sector = level[subsector].sector;
             let head = level[sector].things.replace(mo);
-            thing.sprev = None;
-            thing.snext = head;
+            thing.sector_previous = None;
+            thing.sector_next = head;
             if let Some(head) = thinkers.get_mut(head) {
-                head.sprev = Some(mo);
+                head.sector_previous = Some(mo);
             }
         }
-        if !flags.intersects(MobjFlags::NOBLOCKMAP) {
+        if !flags.intersects(MobjFlags::NO_BLOCKMAP) {
             let block = level.block_index(level.block_column(x), level.block_row(y));
             let head = block.and_then(|block| level.block_things[block].replace(mo));
             let thing = &mut thinkers[mo];
-            thing.bprev = None;
-            thing.bnext = head;
+            thing.block_previous = None;
+            thing.block_next = head;
             if let Some(head) = head {
-                thinkers[head].bprev = Some(mo);
+                thinkers[head].block_previous = Some(mo);
             }
         }
     }
@@ -237,7 +237,7 @@ pub fn block_things_iterator(
             return false;
         }
         // `func` may have moved or removed the thing
-        next = g.world[mo].bnext;
+        next = g.world[mo].block_next;
     }
     true
 }
@@ -294,8 +294,8 @@ fn add_intercept(g: &mut Sim, frac: Fixed, target: InterceptTarget) {
     let intercept = Intercept { frac, target };
     let number = g.world.traversal.intercepts.len();
     g.world.traversal.intercepts.push(intercept);
-    if number > MAXINTERCEPTS_ORIGINAL {
-        intercepts_overrun(g, number - MAXINTERCEPTS_ORIGINAL - 1, intercept);
+    if number > MAX_INTERCEPTS_ORIGINAL {
+        intercepts_overrun(g, number - MAX_INTERCEPTS_ORIGINAL - 1, intercept);
     }
 }
 
@@ -409,10 +409,10 @@ struct PathAxis {
 impl PathAxis {
     /// The path goes from `from` to `to`, and by `other` along the other axis.
     fn new(from: Fixed, to: Fixed, other: Fixed) -> Self {
-        let block = from >> MAPBLOCKSHIFT;
-        let last_block = to >> MAPBLOCKSHIFT;
+        let block = from >> MAP_BLOCK_SHIFT;
+        let last_block = to >> MAP_BLOCK_SHIFT;
         let step = (last_block - block).signum();
-        let in_block = from.sar(MAPBTOFRAC) & (FRACUNIT - Fixed(1));
+        let in_block = from.sar(MAP_BLOCK_TO_FRAC) & (FRACUNIT - Fixed(1));
         let partial = match step {
             1 => FRACUNIT - in_block,
             -1 => in_block,
@@ -450,7 +450,7 @@ pub fn path_traverse(
     let level = &mut g.world.level;
     level.valid_count += 1;
     // a path along the border of two blocks would miss one of them
-    let on_border = |distance: Fixed| distance.0 & ((1 << MAPBLOCKSHIFT) - 1) == 0;
+    let on_border = |distance: Fixed| distance.0 & ((1 << MAP_BLOCK_SHIFT) - 1) == 0;
     if on_border(x1 - level.blockmap_x) {
         x1 += FRACUNIT;
     }
@@ -471,8 +471,8 @@ pub fn path_traverse(
     let columns = PathAxis::new(x1, x2, trace.dy);
     let rows = PathAxis::new(y1, y2, trace.dx);
     // where the path crosses the next border of a column and of a row
-    let mut yintercept = y1.sar(MAPBTOFRAC) + columns.partial * columns.slope;
-    let mut xintercept = x1.sar(MAPBTOFRAC) + rows.partial * rows.slope;
+    let mut yintercept = y1.sar(MAP_BLOCK_TO_FRAC) + columns.partial * columns.slope;
+    let mut xintercept = x1.sar(MAP_BLOCK_TO_FRAC) + rows.partial * rows.slope;
     let (mut column, mut row) = (columns.block, rows.block);
     for _ in 0..MAX_PATH_BLOCKS {
         block_lines_iterator(g, column, row, |g, line| {

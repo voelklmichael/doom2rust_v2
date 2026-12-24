@@ -9,7 +9,7 @@ use crate::render::assets::Assets;
 use crate::render::bsp::SolidColumns;
 use crate::render::draw::{Border, Light};
 use crate::render::planes::Planes;
-use crate::render::things::Vissprite;
+use crate::render::things::VisibleSprite;
 use crate::render::view::{ViewSize, ViewWindow, Viewpoint};
 use crate::render::walls::Walls;
 use crate::wad::Lump;
@@ -56,7 +56,7 @@ pub struct Renderer {
     pub solid: SolidColumns,
     pub planes: Planes,
     pub walls: Walls,
-    pub sprites: Vec<Vissprite>,
+    pub sprites: Vec<VisibleSprite>,
 }
 impl Renderer {
     /// The light of something drawn in this size, in a sector of this light level.

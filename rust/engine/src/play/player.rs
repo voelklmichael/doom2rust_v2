@@ -33,7 +33,7 @@ pub struct Player {
     #[serde(skip)]
     pub mo: Option<MobjRef>,
     pub player_state: PlayerState,
-    pub cmd: Ticcmd,
+    pub cmd: TicCommand,
     pub view_z: Fixed,
     pub view_height: Fixed,
     pub view_height_change: Fixed,
@@ -91,7 +91,7 @@ impl Player {
         Player {
             mo: None,
             player_state: PlayerState::Live,
-            cmd: Ticcmd {
+            cmd: TicCommand {
                 forward_move: 0,
                 side_move: 0,
                 angle_turn: 0,
@@ -182,13 +182,13 @@ bitflags::bitflags! {
     /// A player's cheats.
     #[derive(Copy, Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
     pub struct CheatFlags: i32 {
-        const NOCLIP = 1;
-        const GODMODE = 2;
-        const NOMOMENTUM = 4;
+        const NO_CLIP = 1;
+        const GOD_MODE = 2;
+        const NO_MOMENTUM = 4;
     }
 }
 
-pub const MAXPLAYERS: usize = 4;
+pub const MAX_PLAYERS: usize = 4;
 
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub enum AmmoType {
@@ -224,7 +224,7 @@ pub enum KeyColor {
     Red,
 }
 
-pub const VIEWHEIGHT: Fixed = Fixed::from_int(41);
+pub const VIEW_HEIGHT: Fixed = Fixed::from_int(41);
 
 /// Lets the arrays with one slot per variant be indexed by the enum itself.
 macro_rules! index_by_enum {

@@ -36,7 +36,7 @@ enum Stage {
 pub struct Finale {
     episode: usize,
     map: usize,
-    gamemode: GameMode,
+    mode: GameMode,
     text: &'static str,
     /// The flat behind the text.
     flat: &'static str,
@@ -56,7 +56,7 @@ impl Finale {
         cues: &mut Cues,
     ) -> Option<Request> {
         let mut request = None;
-        let commercial = self.gamemode == GameMode::Commercial;
+        let commercial = self.mode == GameMode::Commercial;
         let pressed = || roster.players.iter().any(|p| p.cmd.buttons != 0);
         if commercial && self.tics > MINIMUM_TICS && pressed() {
             if self.map == LAST_COMMERCIAL_LEVEL {
@@ -101,7 +101,7 @@ impl Finale {
     fn draw_text(&self, canvas: &mut Canvas, font: &Font) {
         let wad = canvas.wad;
         let flat = wad.data_of(self.flat);
-        for (y, row) in canvas.pixels.chunks_mut(SCREENWIDTH as usize).enumerate() {
+        for (y, row) in canvas.pixels.chunks_mut(SCREEN_WIDTH as usize).enumerate() {
             let flat_row = &flat[(y % 64) * 64..][..64];
             for part in row.chunks_mut(64) {
                 part.copy_from_slice(flat_row);
@@ -114,7 +114,7 @@ impl Finale {
 
     fn draw_art(&mut self, canvas: &mut Canvas, cues: &mut Cues) {
         let picture = match self.episode {
-            1 if self.gamemode == GameMode::Retail => "CREDIT",
+            1 if self.mode == GameMode::Retail => "CREDIT",
             1 => "HELP2",
             2 => "VICTORY2",
             3 => return self.draw_bunny(canvas, cues),
@@ -127,13 +127,13 @@ impl Finale {
     /// Scrolls from one picture to another one, and then shoots holes into the words "The End".
     fn draw_bunny(&mut self, canvas: &mut Canvas, cues: &mut Cues) {
         let (left, right) = (canvas.wad.patch("PFUB2"), canvas.wad.patch("PFUB1"));
-        let scrolled = (SCREENWIDTH - (self.tics - 230) / 2).clamp(0, SCREENWIDTH);
-        for x in 0..SCREENWIDTH {
+        let scrolled = (SCREEN_WIDTH - (self.tics - 230) / 2).clamp(0, SCREEN_WIDTH);
+        for x in 0..SCREEN_WIDTH {
             let column = x + scrolled;
-            if column < SCREENWIDTH {
+            if column < SCREEN_WIDTH {
                 draw_column(canvas, x, left, column);
             } else {
-                draw_column(canvas, x, right, column - SCREENWIDTH);
+                draw_column(canvas, x, right, column - SCREEN_WIDTH);
             }
         }
         if self.tics < 1130 {
@@ -144,7 +144,7 @@ impl Finale {
             cues.start(Sfx::Pistol);
             self.end_frame = frame;
         }
-        let at = ((SCREENWIDTH - 13 * 8) / 2, (SCREENHEIGHT - 8 * 8) / 2);
+        let at = ((SCREEN_WIDTH - 13 * 8) / 2, (SCREEN_HEIGHT - 8 * 8) / 2);
         canvas.draw_named(at.0, at.1, &format!("END{frame}"));
     }
 }
@@ -156,7 +156,7 @@ fn draw_column(canvas: &mut Canvas, x: i32, patch: Patch, column: i32) {
     while data[post] != 0xff {
         let (first_row, length) = (data[post] as usize, data[post + 1] as usize);
         for (i, &pixel) in data[post + 3..][..length].iter().enumerate() {
-            canvas.pixels[(first_row + i) * SCREENWIDTH as usize + x as usize] = pixel;
+            canvas.pixels[(first_row + i) * SCREEN_WIDTH as usize + x as usize] = pixel;
         }
         post += length + 4;
     }
@@ -259,7 +259,7 @@ impl Cast {
     fn draw(&self, canvas: &mut Canvas, font: &Font, sprite: Patch, flipped: bool) {
         canvas.draw_named(0, 0, "BOSSBACK");
         let name = CAST[self.member].0;
-        let left = SCREENWIDTH / 2 - font.text_width(canvas.wad, name) / 2;
+        let left = SCREEN_WIDTH / 2 - font.text_width(canvas.wad, name) / 2;
         font.draw(canvas, (left, 180), 0, name.bytes());
         if flipped {
             canvas.draw_flipped(160, 170, sprite);
@@ -312,7 +312,7 @@ fn attack_sound(state: StateId) -> Option<Sfx> {
 
 pub fn start_finale(g: &mut GameState) {
     g.requests.action = None;
-    g.flow.state = GameStateKind::Finale;
+    g.flow.state = Showing::Finale;
     g.flow.is_view_active = false;
     g.ui.automap.hide();
     let mission = g.edition.mission.base();
@@ -324,7 +324,7 @@ pub fn start_finale(g: &mut GameState) {
     g.ui.finale = Some(Finale {
         episode,
         map,
-        gamemode: g.edition.mode,
+        mode: g.edition.mode,
         text,
         flat,
         stage: Stage::Text,

@@ -1,12 +1,12 @@
 //! Drawing things, and the weapon in front of the view (C: r_things.c).
 use crate::play::info::BRIGHT;
-use crate::play::mobj::MF_TRANSSHIFT;
+use crate::play::mobj::TRANSLATION_SHIFT;
 use crate::prelude::*;
 use crate::render::assets::{SpriteLump, rd_i16, rd_i32};
 use crate::render::draw::{Column, ColumnStyle, Light, Src};
 use crate::render::scene::Scene;
 use crate::render::view::ViewWindow;
-use crate::render::walls::{Clip, Drawseg};
+use crate::render::walls::{Clip, WallSegment};
 
 /// Vanilla draws no more things than this in a frame.
 const MAX_SPRITES: usize = 128;
@@ -68,7 +68,7 @@ struct Picture {
 }
 
 /// A thing in the view.
-pub struct Vissprite {
+pub struct VisibleSprite {
     x: Fixed,
     y: Fixed,
     top: Fixed,
@@ -79,8 +79,8 @@ pub struct Vissprite {
 /// The rows that hide a sprite: in each column the last one above and the first one below what can be
 /// seen of it.
 struct SpriteClips {
-    top: [i16; SCREENWIDTH as usize],
-    bottom: [i16; SCREENWIDTH as usize],
+    top: [i16; SCREEN_WIDTH as usize],
+    bottom: [i16; SCREEN_WIDTH as usize],
 }
 
 impl SpriteClips {
@@ -90,8 +90,8 @@ impl SpriteClips {
 
     fn new(top: i16, bottom: i16) -> Self {
         Self {
-            top: [top; SCREENWIDTH as usize],
-            bottom: [bottom; SCREENWIDTH as usize],
+            top: [top; SCREEN_WIDTH as usize],
+            bottom: [bottom; SCREEN_WIDTH as usize],
         }
     }
 
@@ -123,12 +123,12 @@ impl Scene<'_> {
             {
                 self.view.sprites.push(sprite);
             }
-            next = thing.snext;
+            next = thing.sector_next;
         }
     }
 
     /// Where and how a thing is drawn, if it is in the view.
-    fn project_thing(&self, thing: &Mobj, light_level: i32) -> Option<Vissprite> {
+    fn project_thing(&self, thing: &Mobj, light_level: i32) -> Option<VisibleSprite> {
         let pov = &self.view.pov;
         let window = &self.view.window;
         let (dx, dy) = (thing.x - pov.x, thing.y - pov.y);
@@ -165,12 +165,12 @@ impl Scene<'_> {
             ColumnStyle::Fuzz
         } else {
             let light = self.picture_light(thing.frame, light_level, scale);
-            match (thing.flags & MobjFlags::TRANSLATION).bits() >> MF_TRANSSHIFT {
+            match (thing.flags & MobjFlags::TRANSLATION).bits() >> TRANSLATION_SHIFT {
                 0 => ColumnStyle::Lit(light),
                 player => ColumnStyle::Suit(light, SUIT_COLORS[player as usize - 1]),
             }
         };
-        Some(Vissprite {
+        Some(VisibleSprite {
             x: thing.x,
             y: thing.y,
             top,
@@ -197,7 +197,7 @@ impl Scene<'_> {
     /// Draws the things and see-through walls from far to near, and then the weapon.
     pub fn draw_masked(&mut self) {
         let mut sprites = core::mem::take(&mut self.view.sprites);
-        let walls = core::mem::take(&mut self.view.walls.drawsegs);
+        let walls = core::mem::take(&mut self.view.walls.wall_segments);
         // keeps the order of things that are equally far away, as vanilla does
         sprites.sort_by_key(|sprite| sprite.picture.scale);
         for sprite in &sprites {
@@ -209,13 +209,13 @@ impl Scene<'_> {
         }
         // both keep their memory for the next frame
         self.view.sprites = sprites;
-        self.view.walls.drawsegs = walls;
+        self.view.walls.wall_segments = walls;
         self.draw_weapon();
     }
 
     /// Draws a sprite where the walls in front of it leave it to be seen. See-through walls behind it
     /// are drawn first.
-    fn draw_sprite(&mut self, sprite: &Vissprite, walls: &[Drawseg]) {
+    fn draw_sprite(&mut self, sprite: &VisibleSprite, walls: &[WallSegment]) {
         let mut clips = SpriteClips::new(SpriteClips::OPEN, SpriteClips::OPEN);
         let picture = &sprite.picture;
         for wall in walls.iter().rev() {
@@ -271,13 +271,13 @@ impl Scene<'_> {
             let number = frame.lump[0];
             let picture = &self.assets.sprite_lumps[number];
             // positions are those on a screen of 320 by 200 pixels
-            let x = sprite.sx - Fixed::from_int(SCREENWIDTH / 2);
+            let x = sprite.sx - Fixed::from_int(SCREEN_WIDTH / 2);
             let window = &self.view.window;
             let Some(columns) = PictureColumns::new(window, picture, frame.flip[0], x, scale, step)
             else {
                 continue;
             };
-            let middle = Fixed::from_int(SCREENHEIGHT / 2) + FRACUNIT / 2;
+            let middle = Fixed::from_int(SCREEN_HEIGHT / 2) + FRACUNIT / 2;
             let style = if is_invisible {
                 ColumnStyle::Fuzz
             } else {

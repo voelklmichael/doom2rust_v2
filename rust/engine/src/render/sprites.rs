@@ -8,7 +8,7 @@ use core::ops::Range;
 const MAX_SPRITE_FRAMES: usize = 29;
 
 #[derive(Copy, Clone)]
-pub struct Spriteframe {
+pub struct SpriteFrame {
     /// Whether the frame looks different from each of 8 directions.
     pub rotate: bool,
     /// Lump of each direction, counted from the first sprite lump.
@@ -16,8 +16,8 @@ pub struct Spriteframe {
     pub flip: [bool; 8],
 }
 
-pub struct Spritedef {
-    pub sprite_frames: Vec<Spriteframe>,
+pub struct SpriteDefinition {
+    pub sprite_frames: Vec<SpriteFrame>,
 }
 
 /// A frame while its lumps are being collected.
@@ -95,7 +95,7 @@ impl SpriteBuilder {
     }
 
     /// The finished sprite; every frame up to the highest must be complete.
-    fn finish(&self) -> Result<Spritedef, DoomError> {
+    fn finish(&self) -> Result<SpriteDefinition, DoomError> {
         let mut sprite_frames = Vec::with_capacity(self.count);
         for (frame, entry) in self.frames[..self.count].iter().enumerate() {
             let rotate = entry
@@ -105,13 +105,13 @@ impl SpriteBuilder {
             for (to, from) in lump.iter_mut().zip(entry.lump) {
                 *to = from.ok_or_else(|| self.error(frame, "is missing rotations"))?;
             }
-            sprite_frames.push(Spriteframe {
+            sprite_frames.push(SpriteFrame {
                 rotate,
                 lump,
                 flip: entry.flip,
             });
         }
-        Ok(Spritedef { sprite_frames })
+        Ok(SpriteDefinition { sprite_frames })
     }
 }
 
@@ -122,7 +122,7 @@ fn load_sprite(
     lumps: Range<usize>,
     modified: bool,
     name: &'static str,
-) -> Result<Spritedef, DoomError> {
+) -> Result<SpriteDefinition, DoomError> {
     let mut sprite = SpriteBuilder::new(name);
     for number in lumps.clone() {
         let lump_name = wad.lumps[number].name;
@@ -150,7 +150,7 @@ pub fn load_sprites(
     wad: &Wad,
     lumps: Range<usize>,
     modified: bool,
-) -> Result<Vec<Spritedef>, DoomError> {
+) -> Result<Vec<SpriteDefinition>, DoomError> {
     SpriteNum::NAMES
         .iter()
         .map(|name| load_sprite(wad, lumps.clone(), modified, name))

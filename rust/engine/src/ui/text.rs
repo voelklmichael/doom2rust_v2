@@ -70,7 +70,7 @@ impl Font {
                 y += line_step;
             } else if let Some(glyph) = self.glyph(character) {
                 let width = canvas.wad.patch_width(glyph);
-                if x + width > SCREENWIDTH {
+                if x + width > SCREEN_WIDTH {
                     break;
                 }
                 canvas.draw(x, y, glyph);
@@ -212,7 +212,7 @@ impl ToggledLine {
 pub fn erase_rows(view: &ViewWindow, border: &Border, video: &mut [u8], top: i32, height: i32) {
     let view_rows = view.top..view.top + view.height;
     for y in top..top + height {
-        let row = (y * SCREENWIDTH) as usize;
+        let row = (y * SCREEN_WIDTH) as usize;
         if view_rows.contains(&y) {
             let side = view.left as usize;
             border.show(video, row..row + side);
@@ -220,7 +220,7 @@ pub fn erase_rows(view: &ViewWindow, border: &Border, video: &mut [u8], top: i32
             let right = row + side + view.columns as usize;
             border.show(video, right..right + side);
         } else {
-            border.show(video, row..row + SCREENWIDTH as usize);
+            border.show(video, row..row + SCREEN_WIDTH as usize);
         }
     }
 }

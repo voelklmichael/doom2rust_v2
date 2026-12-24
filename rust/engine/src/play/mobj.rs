@@ -1,11 +1,11 @@
 //! Things in the level: what they are, their states and how they fly and fall (C: p_mobj.c).
 use crate::game::random::play_random;
-use crate::play::blockmap::aprox_distance;
+use crate::play::blockmap::approximate_distance;
 use crate::play::info::MobjInfo;
 use crate::play::level::MapThing;
 use crate::play::monsters::Heading;
 use crate::play::movement::{check_position, slide_move, try_move};
-use crate::play::player::VIEWHEIGHT;
+use crate::play::player::VIEW_HEIGHT;
 use crate::play::sim::Sim;
 use crate::play::spawning::{
     MTF_AMBUSH, SpawnHeight, remove_mobj, spawn_at, spawn_mobj, spawn_on_floor,
@@ -23,16 +23,16 @@ pub struct Mobj {
     pub y: Fixed,
     pub z: Fixed,
     #[serde(skip)]
-    pub snext: Option<MobjRef>,
+    pub sector_next: Option<MobjRef>,
     #[serde(skip)]
-    pub sprev: Option<MobjRef>,
+    pub sector_previous: Option<MobjRef>,
     pub angle: Angle,
     pub sprite: SpriteNum,
     pub frame: i32,
     #[serde(skip)]
-    pub bnext: Option<MobjRef>,
+    pub block_next: Option<MobjRef>,
     #[serde(skip)]
-    pub bprev: Option<MobjRef>,
+    pub block_previous: Option<MobjRef>,
     #[serde(skip)]
     pub subsector: SubsectorRef,
     pub floor_z: Fixed,
@@ -70,45 +70,45 @@ bitflags::bitflags! {
         const SPECIAL = 1;
         const SOLID = 2;
         const SHOOTABLE = 4;
-        const NOSECTOR = 8;
-        const NOBLOCKMAP = 16;
+        const NO_SECTOR = 8;
+        const NO_BLOCKMAP = 16;
         const AMBUSH = 32;
-        const JUSTHIT = 64;
-        const JUSTATTACKED = 128;
-        const SPAWNCEILING = 256;
-        const NOGRAVITY = 512;
-        const DROPOFF = 1024;
+        const JUST_HIT = 64;
+        const JUST_ATTACKED = 128;
+        const SPAWN_CEILING = 256;
+        const NO_GRAVITY = 512;
+        const DROP_OFF = 1024;
         const PICKUP = 2048;
-        const NOCLIP = 4096;
+        const NO_CLIP = 4096;
         const FLOAT = 16384;
         const TELEPORT = 32768;
         const MISSILE = 65536;
         const DROPPED = 131072;
         const SHADOW = 262144;
-        const NOBLOOD = 524288;
+        const NO_BLOOD = 524288;
         const CORPSE = 1048576;
-        const INFLOAT = 2097152;
-        const COUNTKILL = 4194304;
-        const COUNTITEM = 8388608;
-        const SKULLFLY = 16777216;
-        const NOTDMATCH = 33554432;
+        const IN_FLOAT = 2097152;
+        const COUNT_KILL = 4194304;
+        const COUNT_ITEM = 8388608;
+        const SKULL_FLY = 16777216;
+        const NOT_DEATHMATCH = 33554432;
         const TRANSLATION = 201326592;
     }
 }
 
-pub const MF_TRANSSHIFT: i32 = 26;
+pub const TRANSLATION_SHIFT: i32 = 26;
 const GRAVITY: Fixed = FRACUNIT;
 
 /// The fastest that something moves in one tic, on either axis.
-const MAXMOVE: Fixed = Fixed::from_int(30);
+const MAX_MOVE: Fixed = Fixed::from_int(30);
 
 /// Slower things stop.
-const STOPSPEED: Fixed = Fixed(0x1000);
+const STOP_SPEED: Fixed = Fixed(0x1000);
 
 /// What is left of the speed after a tic on the ground.
 const FRICTION: Fixed = Fixed(0xe800);
 
-pub const FLOATSPEED: Fixed = Fixed::from_int(4);
+pub const FLOAT_SPEED: Fixed = Fixed::from_int(4);
 
 impl Mobj {
     pub fn info(&self) -> &'static MobjInfo {
@@ -157,7 +157,7 @@ impl Mobj {
     }
     /// A missile that flies into a floor or ceiling explodes.
     fn explodes_on_contact(&self) -> bool {
-        self.has(MobjFlags::MISSILE) && !self.has(MobjFlags::NOCLIP)
+        self.has(MobjFlags::MISSILE) && !self.has(MobjFlags::NO_CLIP)
     }
 }
 
@@ -200,24 +200,24 @@ pub fn explode_missile(g: &mut Sim, mo: MobjRef) {
 fn xy_movement(g: &mut Sim, mo: MobjRef) {
     let thing = &mut g.world[mo];
     if !thing.is_sliding() {
-        if thing.has(MobjFlags::SKULLFLY) {
+        if thing.has(MobjFlags::SKULL_FLY) {
             // the skull slammed into something
-            thing.flags.remove(MobjFlags::SKULLFLY);
+            thing.flags.remove(MobjFlags::SKULL_FLY);
             thing.stop();
             let state = thing.info().spawn_state;
             set_mobj_state(g, mo, state);
         }
         return;
     }
-    thing.mom_x = thing.mom_x.clamp(-MAXMOVE, MAXMOVE);
-    thing.mom_y = thing.mom_y.clamp(-MAXMOVE, MAXMOVE);
+    thing.mom_x = thing.mom_x.clamp(-MAX_MOVE, MAX_MOVE);
+    thing.mom_y = thing.mom_y.clamp(-MAX_MOVE, MAX_MOVE);
     let player = thing.player;
     let (mut xmove, mut ymove) = (thing.mom_x, thing.mom_y);
     while xmove != Fixed(0) || ymove != Fixed(0) {
         let thing = &g.world[mo];
         let (x, y);
         // vanilla bug, kept: fast moves to the west and south are not split
-        if xmove > MAXMOVE / 2 || ymove > MAXMOVE / 2 {
+        if xmove > MAX_MOVE / 2 || ymove > MAX_MOVE / 2 {
             x = thing.x + xmove / 2;
             y = thing.y + ymove / 2;
             xmove >>= 1;
@@ -233,12 +233,12 @@ fn xy_movement(g: &mut Sim, mo: MobjRef) {
             return;
         }
     }
-    if player.is_some_and(|p| g.world[p].cheats.intersects(CheatFlags::NOMOMENTUM)) {
+    if player.is_some_and(|p| g.world[p].cheats.intersects(CheatFlags::NO_MOMENTUM)) {
         g.world[mo].stop_sliding();
         return;
     }
     let thing = &g.world[mo];
-    if thing.has(MobjFlags::MISSILE | MobjFlags::SKULLFLY) || thing.z > thing.floor_z {
+    if thing.has(MobjFlags::MISSILE | MobjFlags::SKULL_FLY) || thing.z > thing.floor_z {
         // no friction in the air
         return;
     }
@@ -252,7 +252,7 @@ fn xy_movement(g: &mut Sim, mo: MobjRef) {
         let cmd = &g.world[p].cmd;
         cmd.forward_move == 0 && cmd.side_move == 0
     });
-    if stands && thing.is_slower_than(STOPSPEED) {
+    if stands && thing.is_slower_than(STOP_SPEED) {
         if let Some(player) = player {
             let body = g.world[player].mobj();
             let state = g.world[body].state;
@@ -295,22 +295,22 @@ fn z_movement(g: &mut Sim, mo: MobjRef) {
         let step = thing.floor_z - thing.z;
         let player = &mut g.world[player];
         player.view_height -= step;
-        player.view_height_change = Fixed((VIEWHEIGHT - player.view_height) >> 3);
+        player.view_height_change = Fixed((VIEW_HEIGHT - player.view_height) >> 3);
     }
     let thing = &mut g.world[mo];
     thing.z += thing.mom_z;
     let (target, thing) = (thing.target, *thing);
     if thing.has(MobjFlags::FLOAT)
-        && !thing.has(MobjFlags::SKULLFLY | MobjFlags::INFLOAT)
+        && !thing.has(MobjFlags::SKULL_FLY | MobjFlags::IN_FLOAT)
         && let Some(target) = g.world.thinkers.get(target)
     {
         // floats to the height of its target if that is not far
-        let distance = aprox_distance(thing.x - target.x, thing.y - target.y);
+        let distance = approximate_distance(thing.x - target.x, thing.y - target.y);
         let delta = target.z + Fixed(thing.height >> 1) - thing.z;
         if delta < Fixed(0) && distance < -(delta * 3) {
-            g.world[mo].z -= FLOATSPEED;
+            g.world[mo].z -= FLOAT_SPEED;
         } else if delta > Fixed(0) && distance < delta * 3 {
-            g.world[mo].z += FLOATSPEED;
+            g.world[mo].z += FLOAT_SPEED;
         }
     }
 
@@ -318,7 +318,7 @@ fn z_movement(g: &mut Sim, mo: MobjRef) {
     if thing.z <= thing.floor_z {
         // older versions turn a skull around only after the floor has stopped it
         let bounces_first = g.edition.version >= GameVersion::Ultimate;
-        if bounces_first && thing.has(MobjFlags::SKULLFLY) {
+        if bounces_first && thing.has(MobjFlags::SKULL_FLY) {
             thing.bounce();
         }
         let fall = thing.mom_z;
@@ -326,7 +326,7 @@ fn z_movement(g: &mut Sim, mo: MobjRef) {
             thing.mom_z = Fixed(0);
         }
         thing.z = thing.floor_z;
-        if !bounces_first && thing.has(MobjFlags::SKULLFLY) {
+        if !bounces_first && thing.has(MobjFlags::SKULL_FLY) {
             thing.bounce();
         }
         let explodes = thing.explodes_on_contact();
@@ -339,7 +339,7 @@ fn z_movement(g: &mut Sim, mo: MobjRef) {
             explode_missile(g, mo);
             return;
         }
-    } else if !thing.has(MobjFlags::NOGRAVITY) {
+    } else if !thing.has(MobjFlags::NO_GRAVITY) {
         thing.mom_z -= if thing.mom_z == Fixed(0) {
             GRAVITY * 2
         } else {
@@ -351,7 +351,7 @@ fn z_movement(g: &mut Sim, mo: MobjRef) {
     if thing.z + thing.height > thing.ceiling_z {
         thing.mom_z = thing.mom_z.min(Fixed(0));
         thing.z = thing.ceiling_z - thing.height;
-        if thing.has(MobjFlags::SKULLFLY) {
+        if thing.has(MobjFlags::SKULL_FLY) {
             thing.bounce();
         }
         if thing.explodes_on_contact() {
@@ -386,9 +386,9 @@ fn nightmare_respawn(g: &mut Sim, mo: MobjRef) {
 }
 
 /// Runs a thing for one tic.
-pub fn mobj_thinker(g: &mut Sim, mo: MobjRef) {
+pub fn think_mobj(g: &mut Sim, mo: MobjRef) {
     let thing = &g.world[mo];
-    if thing.is_sliding() || thing.has(MobjFlags::SKULLFLY) {
+    if thing.is_sliding() || thing.has(MobjFlags::SKULL_FLY) {
         xy_movement(g, mo);
         if g.world[mo].removed {
             return;
@@ -411,7 +411,7 @@ pub fn mobj_thinker(g: &mut Sim, mo: MobjRef) {
         return;
     }
     // a corpse, or something that never changes
-    if !thing.has(MobjFlags::COUNTKILL) || !g.rules.respawn_monsters {
+    if !thing.has(MobjFlags::COUNT_KILL) || !g.rules.respawn_monsters {
         return;
     }
     thing.move_count += 1;

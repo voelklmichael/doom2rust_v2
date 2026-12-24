@@ -4,7 +4,7 @@ use crate::play::ceilings::CeilingKind;
 use crate::play::doors::use_door;
 use crate::play::floors::Stair;
 use crate::play::level::Side;
-use crate::play::platforms::PlatKind;
+use crate::play::platforms::PlatformKind;
 use crate::play::sim::Sim;
 use crate::play::specials::{LineAction, perform};
 use crate::prelude::*;
@@ -12,9 +12,9 @@ use crate::render::assets::Assets;
 use crate::sound::channels::{SoundOrigin, start_sound};
 
 /// Tics until a button pops out again.
-const BUTTONTIME: i32 = 35;
+const BUTTON_TIME: i32 = 35;
 /// Vanilla limit of buttons that are pressed in at once.
-const MAXBUTTONS: usize = 16;
+const MAX_BUTTONS: usize = 16;
 
 /// The texture of a side that a switch is drawn with.
 #[derive(Copy, Clone)]
@@ -57,7 +57,7 @@ fn start_button(g: &mut Sim, line: LineRef, part: SidePart, texture: usize) {
         line,
         part,
         texture,
-        timer: BUTTONTIME,
+        timer: BUTTON_TIME,
         sound_origin,
     });
 }
@@ -86,7 +86,7 @@ pub fn change_switch_texture(g: &mut Sim, line: LineRef, use_again: bool) {
 
 /// Counts the pressed buttons down and pops out those whose time is up.
 pub fn update_buttons(g: &mut Sim) {
-    for i in 0..MAXBUTTONS {
+    for i in 0..MAX_BUTTONS {
         let Some(button) = &mut g.world.switches.buttons[i] else {
             continue;
         };
@@ -135,13 +135,19 @@ fn switch_action(special: LineSpecial) -> Option<(LineAction, bool)> {
         | LineSpecial::SR_BLAZE_OPEN_YELLOW_KEY => (LockedDoor(DoorKind::BlazeOpen), true),
         LineSpecial::S1_STAIRS_BUILD_8 => (Stairs(Stair::Build8), false),
         LineSpecial::S1_DONUT => (Donut, false),
-        LineSpecial::S1_PLAT_RAISE_AND_CHANGE_32 => (Plat(PlatKind::RaiseAndChange, 32), false),
-        LineSpecial::S1_PLAT_RAISE_AND_CHANGE_24 => (Plat(PlatKind::RaiseAndChange, 24), false),
+        LineSpecial::S1_PLAT_RAISE_AND_CHANGE_32 => {
+            (Platform(PlatformKind::RaiseAndChange, 32), false)
+        }
+        LineSpecial::S1_PLAT_RAISE_AND_CHANGE_24 => {
+            (Platform(PlatformKind::RaiseAndChange, 24), false)
+        }
         LineSpecial::S1_FLOOR_RAISE_TO_NEAREST => (Floor(FloorKind::RaiseFloorToNearest), false),
         LineSpecial::S1_PLAT_RAISE_TO_NEAREST_AND_CHANGE => {
-            (Plat(PlatKind::RaiseToNearestAndChange, 0), false)
+            (Platform(PlatformKind::RaiseToNearestAndChange, 0), false)
         }
-        LineSpecial::S1_PLAT_DOWN_WAIT_UP_STAY => (Plat(PlatKind::DownWaitUpStay, 0), false),
+        LineSpecial::S1_PLAT_DOWN_WAIT_UP_STAY => {
+            (Platform(PlatformKind::DownWaitUpStay, 0), false)
+        }
         LineSpecial::S1_FLOOR_LOWER_TO_LOWEST => (Floor(FloorKind::LowerFloorToLowest), false),
         LineSpecial::S1_DOOR_NORMAL => (Door(DoorKind::Normal), false),
         LineSpecial::S1_CEILING_LOWER_TO_FLOOR => (Ceiling(CeilingKind::LowerToFloor), false),
@@ -155,7 +161,7 @@ fn switch_action(special: LineSpecial) -> Option<(LineAction, bool)> {
         LineSpecial::S1_DOOR_BLAZE_RAISE => (Door(DoorKind::BlazeRaise), false),
         LineSpecial::S1_DOOR_BLAZE_OPEN => (Door(DoorKind::BlazeOpen), false),
         LineSpecial::S1_DOOR_BLAZE_CLOSE => (Door(DoorKind::BlazeClose), false),
-        LineSpecial::S1_PLAT_BLAZE_DWUS => (Plat(PlatKind::BlazeDownWaitUpStay, 0), false),
+        LineSpecial::S1_PLAT_BLAZE_DWUS => (Platform(PlatformKind::BlazeDownWaitUpStay, 0), false),
         LineSpecial::S1_STAIRS_TURBO_16 => (Stairs(Stair::Turbo16), false),
         LineSpecial::S1_FLOOR_RAISE_TURBO => (Floor(FloorKind::RaiseFloorTurbo), false),
         LineSpecial::S1_FLOOR_RAISE_512 => (Floor(FloorKind::RaiseFloor512), false),
@@ -164,21 +170,25 @@ fn switch_action(special: LineSpecial) -> Option<(LineAction, bool)> {
         LineSpecial::SR_FLOOR_LOWER => (Floor(FloorKind::LowerFloor), true),
         LineSpecial::SR_FLOOR_LOWER_TO_LOWEST => (Floor(FloorKind::LowerFloorToLowest), true),
         LineSpecial::SR_DOOR_OPEN => (Door(DoorKind::Open), true),
-        LineSpecial::SR_PLAT_DOWN_WAIT_UP_STAY => (Plat(PlatKind::DownWaitUpStay, 0), true),
+        LineSpecial::SR_PLAT_DOWN_WAIT_UP_STAY => (Platform(PlatformKind::DownWaitUpStay, 0), true),
         LineSpecial::SR_DOOR_NORMAL => (Door(DoorKind::Normal), true),
         LineSpecial::SR_FLOOR_RAISE => (Floor(FloorKind::RaiseFloor), true),
         LineSpecial::SR_FLOOR_RAISE_CRUSH => (Floor(FloorKind::RaiseFloorCrush), true),
-        LineSpecial::SR_PLAT_RAISE_AND_CHANGE_24 => (Plat(PlatKind::RaiseAndChange, 24), true),
-        LineSpecial::SR_PLAT_RAISE_AND_CHANGE_32 => (Plat(PlatKind::RaiseAndChange, 32), true),
+        LineSpecial::SR_PLAT_RAISE_AND_CHANGE_24 => {
+            (Platform(PlatformKind::RaiseAndChange, 24), true)
+        }
+        LineSpecial::SR_PLAT_RAISE_AND_CHANGE_32 => {
+            (Platform(PlatformKind::RaiseAndChange, 32), true)
+        }
         LineSpecial::SR_PLAT_RAISE_TO_NEAREST_AND_CHANGE => {
-            (Plat(PlatKind::RaiseToNearestAndChange, 0), true)
+            (Platform(PlatformKind::RaiseToNearestAndChange, 0), true)
         }
         LineSpecial::SR_FLOOR_RAISE_TO_NEAREST => (Floor(FloorKind::RaiseFloorToNearest), true),
         LineSpecial::SR_FLOOR_TURBO_LOWER => (Floor(FloorKind::TurboLower), true),
         LineSpecial::SR_DOOR_BLAZE_RAISE => (Door(DoorKind::BlazeRaise), true),
         LineSpecial::SR_DOOR_BLAZE_OPEN => (Door(DoorKind::BlazeOpen), true),
         LineSpecial::SR_DOOR_BLAZE_CLOSE => (Door(DoorKind::BlazeClose), true),
-        LineSpecial::SR_PLAT_BLAZE_DWUS => (Plat(PlatKind::BlazeDownWaitUpStay, 0), true),
+        LineSpecial::SR_PLAT_BLAZE_DWUS => (Platform(PlatformKind::BlazeDownWaitUpStay, 0), true),
         LineSpecial::SR_FLOOR_RAISE_TURBO => (Floor(FloorKind::RaiseFloorTurbo), true),
         _ => return None,
     })
@@ -219,13 +229,13 @@ pub struct Switches {
     /// The textures of the switches, in pairs: off and on.
     textures: Vec<usize>,
     /// The switches that pop out again after a while.
-    buttons: [Option<Button>; MAXBUTTONS],
+    buttons: [Option<Button>; MAX_BUTTONS],
 }
 impl Switches {
     pub const fn new() -> Self {
         Self {
             textures: Vec::new(),
-            buttons: [None; MAXBUTTONS],
+            buttons: [None; MAX_BUTTONS],
         }
     }
     /// Forgets the pressed buttons.
@@ -245,8 +255,8 @@ impl Switches {
         })
     }
     /// Looks up the textures of the switches that this version of the game has.
-    pub fn load(&mut self, assets: &Assets, gamemode: GameMode) -> Result<(), DoomError> {
-        let used = match gamemode {
+    pub fn load(&mut self, assets: &Assets, mode: GameMode) -> Result<(), DoomError> {
+        let used = match mode {
             GameMode::Commercial => SWITCHES.len(),
             GameMode::Registered | GameMode::Retail => REGISTERED_SWITCHES,
             _ => SHAREWARE_SWITCHES,

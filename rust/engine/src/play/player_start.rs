@@ -5,7 +5,7 @@ use crate::game::random::play_random;
 use crate::math::tables::{FINESINE, FINETANGENT};
 use crate::play::level::MapThing;
 use crate::play::movement::check_position;
-use crate::play::pickups::MAXAMMO;
+use crate::play::pickups::MAX_AMMO;
 use crate::play::requests::GameAction;
 use crate::play::sim::AsSim;
 use crate::play::spawning::{remove_mobj, spawn_mobj, spawn_player};
@@ -38,7 +38,7 @@ impl Player {
             health: INITIAL_HEALTH,
             ready_weapon: WeaponType::Pistol,
             pending_weapon: Some(WeaponType::Pistol),
-            max_ammo: MAXAMMO,
+            max_ammo: MAX_AMMO,
             ..Self::zeroed()
         };
         new.owned_weapons[WeaponType::Fist] = true;

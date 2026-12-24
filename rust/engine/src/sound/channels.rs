@@ -66,7 +66,7 @@ impl Placement {
         let distance = adx + ady - Fixed(adx.min(ady) >> 1);
         // The last map of an episode can be heard from everywhere.
         let boss_map = map == 8;
-        if !boss_map && distance > S_CLIPPING_DIST {
+        if !boss_map && distance > CLIPPING_DISTANCE {
             return None;
         }
         let angle = point_to_angle2(x, y, sx, sy);
@@ -75,14 +75,14 @@ impl Placement {
         } else {
             angle + (Angle(0xffffffff) - self.facing)
         };
-        let separation = (Fixed(128) - Fixed((S_STEREO_SWING * angle.sin()) >> FRACBITS)).0;
-        let volume = if distance < S_CLOSE_DIST {
+        let separation = (Fixed(128) - Fixed((STEREO_SWING * angle.sin()) >> FRACBITS)).0;
+        let volume = if distance < CLOSE_DISTANCE {
             volume
         } else if boss_map {
-            let distance = distance.min(S_CLIPPING_DIST);
-            15 + (volume - 15) * ((S_CLIPPING_DIST - distance) >> FRACBITS) / S_ATTENUATOR
+            let distance = distance.min(CLIPPING_DISTANCE);
+            15 + (volume - 15) * ((CLIPPING_DISTANCE - distance) >> FRACBITS) / ATTENUATOR
         } else {
-            volume * ((S_CLIPPING_DIST - distance) >> FRACBITS) / S_ATTENUATOR
+            volume * ((CLIPPING_DISTANCE - distance) >> FRACBITS) / ATTENUATOR
         };
         (volume > 0).then_some((volume, separation))
     }
@@ -168,9 +168,9 @@ pub fn mobj_sound(g: &mut Sim, mo: MobjRef, sfx: Sfx) {
 }
 
 /// The music of the level `rules` are set to.
-pub fn music_of_level(rules: &crate::play::rules::GameRules, gamemode: GameMode) -> Music {
+pub fn music_of_level(rules: &crate::play::rules::GameRules, mode: GameMode) -> Music {
     let track = |first: Music, n: usize| first.plus(n).expect("every level has music");
-    if gamemode == GameMode::Commercial {
+    if mode == GameMode::Commercial {
         return track(Music::Runnin, rules.map - 1);
     }
     if rules.episode < 4 {
@@ -410,8 +410,8 @@ pub fn init_music(wad: &Wad, host: &mut dyn Host) {
 
 const SND_CHANNELS: usize = 8;
 
-const S_CLIPPING_DIST: Fixed = Fixed::from_int(1200);
-const S_CLOSE_DIST: Fixed = Fixed::from_int(200);
-const S_ATTENUATOR: i32 = (S_CLIPPING_DIST.0 - S_CLOSE_DIST.0) >> FRACBITS;
-const S_STEREO_SWING: Fixed = Fixed::from_int(96);
+const CLIPPING_DISTANCE: Fixed = Fixed::from_int(1200);
+const CLOSE_DISTANCE: Fixed = Fixed::from_int(200);
+const ATTENUATOR: i32 = (CLIPPING_DISTANCE.0 - CLOSE_DISTANCE.0) >> FRACBITS;
+const STEREO_SWING: Fixed = Fixed::from_int(96);
 const NORM_SEP: i32 = 128;

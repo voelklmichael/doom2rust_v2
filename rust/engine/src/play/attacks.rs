@@ -1,12 +1,12 @@
 //! The attacks of monsters (C: p_enemy.c).
 use crate::game::random::{play_random, random_difference};
-use crate::play::blockmap::{aprox_distance, block_things_iterator};
+use crate::play::blockmap::{approximate_distance, block_things_iterator};
 use crate::play::damage::damage_mobj;
-use crate::play::missiles::{spawn_missile, subst_null_mobj};
+use crate::play::missiles::{or_dummy_mobj, spawn_missile};
 use crate::play::mobj::set_mobj_state;
 use crate::play::monsters::{chase, face, face_target, fall, is_in_melee_range};
-use crate::play::movement::{MAXRADIUS, check_position, try_move};
-use crate::play::shooting::{MISSILERANGE, aim_line_attack, line_attack, radius_attack};
+use crate::play::movement::{MAX_RADIUS, check_position, try_move};
+use crate::play::shooting::{MISSILE_RANGE, aim_line_attack, line_attack, radius_attack};
 use crate::play::sight::check_sight;
 use crate::play::sim::Sim;
 use crate::play::spawning::{spawn_mobj, spawn_puff};
@@ -15,10 +15,10 @@ use crate::render::view::point_to_angle2;
 use crate::sound::channels::mobj_sound;
 
 /// How far the missile of a Revenant turns in a step.
-const TRACEANGLE: Angle = Angle(0xc000000);
+const TRACE_ANGLE: Angle = Angle(0xc000000);
 /// The angle between the shots of a Mancubus.
-const FATSPREAD: Angle = Angle(ANG90.0 / 8);
-const SKULLSPEED: Fixed = Fixed::from_int(20);
+const FAT_SPREAD: Angle = Angle(ANG90.0 / 8);
+const SKULL_SPEED: Fixed = Fixed::from_int(20);
 /// With more skulls than this in the level, a Pain Elemental spits no new ones.
 const MAX_SKULLS: usize = 20;
 /// How far the fire of an Arch-vile is from its victim.
@@ -28,7 +28,7 @@ const FIRE_DISTANCE: Fixed = Fixed::from_int(24);
 fn shoot(g: &mut Sim, mo: MobjRef, angle: Angle, slope: Fixed) {
     let angle = angle + Angle((random_difference(g) << 20) as u32);
     let damage = (play_random(g) % 5 + 1) * 3;
-    line_attack(g, mo, angle, MISSILERANGE, slope, damage);
+    line_attack(g, mo, angle, MISSILE_RANGE, slope, damage);
 }
 /// Bites or hits: a throw of a die with so many sides, times `strength`.
 fn hit(g: &mut Sim, mo: MobjRef, target: MobjRef, sides: i32, strength: i32) {
@@ -50,7 +50,7 @@ pub fn pos_attack(g: &mut Sim, mo: MobjRef) {
     };
     face(g, mo, target);
     let angle = g.world[mo].angle;
-    let slope = aim_line_attack(g, mo, angle, MISSILERANGE).slope;
+    let slope = aim_line_attack(g, mo, angle, MISSILE_RANGE).slope;
     mobj_sound(g, mo, Sfx::Pistol);
     shoot(g, mo, angle, slope);
 }
@@ -62,7 +62,7 @@ pub fn shotgun_attack(g: &mut Sim, mo: MobjRef, bullets: usize) {
     mobj_sound(g, mo, Sfx::Shotgn);
     face(g, mo, target);
     let angle = g.world[mo].angle;
-    let slope = aim_line_attack(g, mo, angle, MISSILERANGE).slope;
+    let slope = aim_line_attack(g, mo, angle, MISSILE_RANGE).slope;
     for _ in 0..bullets {
         shoot(g, mo, angle, slope);
     }
@@ -111,7 +111,7 @@ pub fn head_attack(g: &mut Sim, mo: MobjRef) {
         spawn_missile(g, mo, target, MobjKind::Headshot);
     }
 }
-pub fn bruis_attack(g: &mut Sim, mo: MobjRef) {
+pub fn bruiser_attack(g: &mut Sim, mo: MobjRef) {
     let Some(target) = g.world.thinkers.target_of(mo) else {
         return;
     };
@@ -162,19 +162,19 @@ pub fn trace(g: &mut Sim, mo: MobjRef) {
     let mut angle = missile.angle;
     if exact != angle {
         if exact - angle > ANG180 {
-            angle = angle - TRACEANGLE;
+            angle = angle - TRACE_ANGLE;
             if exact - angle < ANG180 {
                 angle = exact;
             }
         } else {
-            angle += TRACEANGLE;
+            angle += TRACE_ANGLE;
             if exact - angle > ANG180 {
                 angle = exact;
             }
         }
     }
     let speed = missile.info().speed;
-    let distance = aprox_distance(target.x - missile.x, target.y - missile.y);
+    let distance = approximate_distance(target.x - missile.x, target.y - missile.y);
     let tics = (distance / speed).0.max(1);
     let slope = (target.z + Fixed::from_int(40) - missile.z) / tics;
     let missile = &mut g.world[mo];
@@ -222,7 +222,7 @@ fn can_raise(g: &mut Sim, mo: MobjRef, x: Fixed, y: Fixed) -> bool {
     fits
 }
 fn find_corpse(g: &mut Sim, x: Fixed, y: Fixed) -> Option<MobjRef> {
-    let reach = MAXRADIUS * 2;
+    let reach = MAX_RADIUS * 2;
     let level = &g.world.level;
     let columns = level.block_column(x - reach)..=level.block_column(x + reach);
     let rows = level.block_row(y - reach)..=level.block_row(y + reach);
@@ -275,7 +275,7 @@ pub fn fire(g: &mut Sim, mo: MobjRef) {
     let Some(victim) = g.world[mo].tracer else {
         return;
     };
-    let vile = subst_null_mobj(g, g.world[mo].target);
+    let vile = or_dummy_mobj(g, g.world[mo].target);
     if !check_sight(g, vile, victim) {
         return;
     }
@@ -340,22 +340,22 @@ fn fat_attack(g: &mut Sim, mo: MobjRef, turn: Angle, beside: Angle) {
     let thing = &mut g.world[mo];
     thing.angle += turn;
     let target = thing.target;
-    let target = subst_null_mobj(g, target);
+    let target = or_dummy_mobj(g, target);
     spawn_missile(g, mo, target, MobjKind::Fatshot);
     fire_beside(g, mo, target, beside);
 }
 pub fn fat_attack1(g: &mut Sim, mo: MobjRef) {
-    fat_attack(g, mo, FATSPREAD, FATSPREAD);
+    fat_attack(g, mo, FAT_SPREAD, FAT_SPREAD);
 }
 pub fn fat_attack2(g: &mut Sim, mo: MobjRef) {
-    fat_attack(g, mo, -FATSPREAD, -(FATSPREAD * 2));
+    fat_attack(g, mo, -FAT_SPREAD, -(FAT_SPREAD * 2));
 }
 /// Fires on both sides of the target.
 pub fn fat_attack3(g: &mut Sim, mo: MobjRef) {
     face_target(g, mo);
-    let target = subst_null_mobj(g, g.world[mo].target);
-    fire_beside(g, mo, target, -(FATSPREAD / 2));
-    fire_beside(g, mo, target, FATSPREAD / 2);
+    let target = or_dummy_mobj(g, g.world[mo].target);
+    fire_beside(g, mo, target, -(FAT_SPREAD / 2));
+    fire_beside(g, mo, target, FAT_SPREAD / 2);
 }
 
 /// A skull flies at its target.
@@ -364,16 +364,16 @@ pub fn skull_attack(g: &mut Sim, mo: MobjRef) {
         return;
     };
     let skull = &mut g.world[mo];
-    skull.flags |= MobjFlags::SKULLFLY;
+    skull.flags |= MobjFlags::SKULL_FLY;
     if let Some(sound) = skull.info().attack_sound {
         mobj_sound(g, mo, sound);
     }
     face(g, mo, target);
     let target = g.world[target];
     let skull = &mut g.world[mo];
-    skull.thrust_to(skull.angle, SKULLSPEED);
-    let distance = aprox_distance(target.x - skull.x, target.y - skull.y);
-    let tics = (distance.0 / SKULLSPEED.0).max(1);
+    skull.thrust_to(skull.angle, SKULL_SPEED);
+    let distance = approximate_distance(target.x - skull.x, target.y - skull.y);
+    let tics = (distance.0 / SKULL_SPEED.0).max(1);
     skull.mom_z = (target.z + target.height.sar(1) - skull.z) / tics;
 }
 /// A Pain Elemental spits a skull, which dies at once if there is no room for it.

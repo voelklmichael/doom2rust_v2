@@ -152,8 +152,8 @@ pub fn type_cheat(g: &mut GameState, typed: u8) {
     let player = &mut g.world.roster[console];
     let message = match effect {
         Effect::God => {
-            player.cheats ^= CheatFlags::GODMODE;
-            if player.cheats.intersects(CheatFlags::GODMODE) {
+            player.cheats ^= CheatFlags::GOD_MODE;
+            if player.cheats.intersects(CheatFlags::GOD_MODE) {
                 player.health = 100;
                 if let Some(mobj) = g.world.thinkers.get_mut(player.mo) {
                     mobj.health = 100;
@@ -180,8 +180,8 @@ pub fn type_cheat(g: &mut GameState, typed: u8) {
             None => "IMPOSSIBLE SELECTION",
         },
         Effect::NoClip | Effect::NoClip2 => {
-            player.cheats ^= CheatFlags::NOCLIP;
-            if player.cheats.intersects(CheatFlags::NOCLIP) {
+            player.cheats ^= CheatFlags::NO_CLIP;
+            if player.cheats.intersects(CheatFlags::NO_CLIP) {
                 "No Clipping Mode ON"
             } else {
                 "No Clipping Mode OFF"

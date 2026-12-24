@@ -39,21 +39,21 @@ pub struct Surface {
 }
 
 /// The visible parts of a floor or ceiling, at most one in each column.
-pub struct Visplane {
+pub struct VisiblePlane {
     surface: Surface,
     /// The range of columns that has parts.
     first: i32,
     last: i32,
-    rows: [Rows; SCREENWIDTH as usize],
+    rows: [Rows; SCREEN_WIDTH as usize],
 }
 
-impl Visplane {
+impl VisiblePlane {
     fn new(surface: Surface, first: i32, last: i32) -> Self {
         Self {
             surface,
             first,
             last,
-            rows: [Rows::NONE; SCREENWIDTH as usize],
+            rows: [Rows::NONE; SCREEN_WIDTH as usize],
         }
     }
 
@@ -73,7 +73,7 @@ impl Visplane {
 
 /// The planes seen in a frame.
 #[derive(Default)]
-pub struct Planes(Vec<Visplane>);
+pub struct Planes(Vec<VisiblePlane>);
 
 impl Planes {
     /// How many planes vanilla has room for.
@@ -91,7 +91,7 @@ impl Planes {
         if self.0.len() == Self::MAX {
             panic!("R_FindPlane: no more visplanes");
         }
-        self.0.push(Visplane::new(surface, SCREENWIDTH, -1));
+        self.0.push(VisiblePlane::new(surface, SCREEN_WIDTH, -1));
         self.0.len() - 1
     }
 
@@ -108,7 +108,7 @@ impl Planes {
         if self.0.len() == Self::MAX {
             panic!("R_CheckPlane: no more visplanes");
         }
-        self.0.push(Visplane::new(surface, first, last));
+        self.0.push(VisiblePlane::new(surface, first, last));
         self.0.len() - 1
     }
 
@@ -161,7 +161,7 @@ impl Scene<'_> {
     }
 
     /// Fills a plane row by row, as all of a row is at the same distance.
-    fn draw_plane(&mut self, plane: &Visplane) {
+    fn draw_plane(&mut self, plane: &VisiblePlane) {
         let pov = &self.view.pov;
         let right = pov.angle - ANG90;
         let scale = self.view.window.center_x;
@@ -172,7 +172,7 @@ impl Scene<'_> {
             step: (right.cos() / scale, -(right.sin() / scale)),
         };
         // the column where each row that goes on began
-        let mut starts = [0; SCREENHEIGHT as usize];
+        let mut starts = [0; SCREEN_HEIGHT as usize];
         let mut previous = Rows::NONE;
         for (x, rows) in plane.columns().chain([(plane.last + 1, Rows::NONE)]) {
             for y in previous.without(rows) {

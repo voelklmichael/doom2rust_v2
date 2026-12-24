@@ -18,15 +18,15 @@ enum Part {
 }
 
 /// The parts that are shown in turn.
-fn part(number: usize, gamemode: GameMode) -> Part {
-    let is_doom2 = gamemode == GameMode::Commercial;
+fn part(number: usize, mode: GameMode) -> Part {
+    let is_doom2 = mode == GameMode::Commercial;
     match number {
         0 | 4 if is_doom2 => Part::Picture("TITLEPIC", 11 * TICRATE),
         0 => Part::Picture("TITLEPIC", 170),
         1 => Part::Demo("demo1"),
         2 => Part::Picture("CREDIT", 200),
         3 => Part::Demo("demo2"),
-        4 if gamemode == GameMode::Retail => Part::Picture("CREDIT", 200),
+        4 if mode == GameMode::Retail => Part::Picture("CREDIT", 200),
         4 => Part::Picture("HELP2", 200),
         5 => Part::Demo("demo3"),
         _ => Part::Demo("demo4"),
@@ -93,7 +93,7 @@ pub fn change_part(g: &mut GameState) {
         g.cues.music(music, false);
     }
     g.title.tics = tics;
-    g.flow.state = GameStateKind::Demoscreen;
+    g.flow.state = Showing::Demoscreen;
     let is_missing = g.edition.is_bfg && !g.wad.has(picture);
     g.title.picture = if is_missing { "INTERPIC" } else { picture };
 }

@@ -1161,7 +1161,7 @@ kinds! {
         death_sound: Some(Sfx::Pldeth),
         radius: Fixed::from_int(16),
         height: Fixed::from_int(56),
-        flags: flags!(SOLID | SHOOTABLE | DROPOFF | PICKUP | NOTDMATCH),
+        flags: flags!(SOLID | SHOOTABLE | DROP_OFF | PICKUP | NOT_DEATHMATCH),
     }
     Possessed {
         editor_number: 3004,
@@ -1180,7 +1180,7 @@ kinds! {
         speed: 8,
         height: Fixed::from_int(56),
         active_sound: Some(Sfx::Posact),
-        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        flags: flags!(SOLID | SHOOTABLE | COUNT_KILL),
         raise_state: Some(StateId::PossRaise1),
     }
     Shotguy {
@@ -1199,7 +1199,7 @@ kinds! {
         speed: 8,
         height: Fixed::from_int(56),
         active_sound: Some(Sfx::Posact),
-        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        flags: flags!(SOLID | SHOOTABLE | COUNT_KILL),
         raise_state: Some(StateId::SposRaise1),
     }
     Vile {
@@ -1218,11 +1218,11 @@ kinds! {
         height: Fixed::from_int(56),
         mass: 500,
         active_sound: Some(Sfx::Vilact),
-        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        flags: flags!(SOLID | SHOOTABLE | COUNT_KILL),
     }
     Fire {
         spawn_state: Some(StateId::Fire1),
-        flags: flags!(NOBLOCKMAP | NOGRAVITY),
+        flags: flags!(NO_BLOCKMAP | NO_GRAVITY),
     }
     Undead {
         editor_number: 66,
@@ -1241,7 +1241,7 @@ kinds! {
         height: Fixed::from_int(56),
         mass: 500,
         active_sound: Some(Sfx::Skeact),
-        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        flags: flags!(SOLID | SHOOTABLE | COUNT_KILL),
         raise_state: Some(StateId::SkelRaise1),
     }
     Tracer {
@@ -1253,11 +1253,11 @@ kinds! {
         radius: Fixed::from_int(11),
         height: Fixed::from_int(8),
         damage: 10,
-        flags: flags!(NOBLOCKMAP | MISSILE | DROPOFF | NOGRAVITY),
+        flags: flags!(NO_BLOCKMAP | MISSILE | DROP_OFF | NO_GRAVITY),
     }
     Smoke {
         spawn_state: Some(StateId::Smoke1),
-        flags: flags!(NOBLOCKMAP | NOGRAVITY),
+        flags: flags!(NO_BLOCKMAP | NO_GRAVITY),
     }
     Fatso {
         editor_number: 67,
@@ -1276,7 +1276,7 @@ kinds! {
         height: Fixed::from_int(64),
         mass: 1000,
         active_sound: Some(Sfx::Posact),
-        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        flags: flags!(SOLID | SHOOTABLE | COUNT_KILL),
         raise_state: Some(StateId::FattRaise1),
     }
     Fatshot {
@@ -1288,7 +1288,7 @@ kinds! {
         radius: Fixed::from_int(6),
         height: Fixed::from_int(8),
         damage: 8,
-        flags: flags!(NOBLOCKMAP | MISSILE | DROPOFF | NOGRAVITY),
+        flags: flags!(NO_BLOCKMAP | MISSILE | DROP_OFF | NO_GRAVITY),
     }
     Chainguy {
         editor_number: 65,
@@ -1306,7 +1306,7 @@ kinds! {
         speed: 8,
         height: Fixed::from_int(56),
         active_sound: Some(Sfx::Posact),
-        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        flags: flags!(SOLID | SHOOTABLE | COUNT_KILL),
         raise_state: Some(StateId::CposRaise1),
     }
     Troop {
@@ -1326,7 +1326,7 @@ kinds! {
         speed: 8,
         height: Fixed::from_int(56),
         active_sound: Some(Sfx::Bgact),
-        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        flags: flags!(SOLID | SHOOTABLE | COUNT_KILL),
         raise_state: Some(StateId::TrooRaise1),
     }
     Sergeant {
@@ -1347,7 +1347,7 @@ kinds! {
         height: Fixed::from_int(56),
         mass: 400,
         active_sound: Some(Sfx::Dmact),
-        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        flags: flags!(SOLID | SHOOTABLE | COUNT_KILL),
         raise_state: Some(StateId::SargRaise1),
     }
     Shadows {
@@ -1368,7 +1368,7 @@ kinds! {
         height: Fixed::from_int(56),
         mass: 400,
         active_sound: Some(Sfx::Dmact),
-        flags: flags!(SOLID | SHOOTABLE | SHADOW | COUNTKILL),
+        flags: flags!(SOLID | SHOOTABLE | SHADOW | COUNT_KILL),
         raise_state: Some(StateId::SargRaise1),
     }
     Head {
@@ -1388,7 +1388,7 @@ kinds! {
         height: Fixed::from_int(56),
         mass: 400,
         active_sound: Some(Sfx::Dmact),
-        flags: flags!(SOLID | SHOOTABLE | FLOAT | NOGRAVITY | COUNTKILL),
+        flags: flags!(SOLID | SHOOTABLE | FLOAT | NO_GRAVITY | COUNT_KILL),
         raise_state: Some(StateId::HeadRaise1),
     }
     Bruiser {
@@ -1408,7 +1408,7 @@ kinds! {
         height: Fixed::from_int(64),
         mass: 1000,
         active_sound: Some(Sfx::Dmact),
-        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        flags: flags!(SOLID | SHOOTABLE | COUNT_KILL),
         raise_state: Some(StateId::BossRaise1),
     }
     Bruisershot {
@@ -1420,7 +1420,7 @@ kinds! {
         radius: Fixed::from_int(6),
         height: Fixed::from_int(8),
         damage: 8,
-        flags: flags!(NOBLOCKMAP | MISSILE | DROPOFF | NOGRAVITY),
+        flags: flags!(NO_BLOCKMAP | MISSILE | DROP_OFF | NO_GRAVITY),
     }
     Knight {
         editor_number: 69,
@@ -1440,7 +1440,7 @@ kinds! {
         height: Fixed::from_int(64),
         mass: 1000,
         active_sound: Some(Sfx::Dmact),
-        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        flags: flags!(SOLID | SHOOTABLE | COUNT_KILL),
         raise_state: Some(StateId::Bos2Raise1),
     }
     Skull {
@@ -1461,7 +1461,7 @@ kinds! {
         mass: 50,
         damage: 3,
         active_sound: Some(Sfx::Dmact),
-        flags: flags!(SOLID | SHOOTABLE | FLOAT | NOGRAVITY),
+        flags: flags!(SOLID | SHOOTABLE | FLOAT | NO_GRAVITY),
     }
     Spider {
         editor_number: 7,
@@ -1481,7 +1481,7 @@ kinds! {
         height: Fixed::from_int(100),
         mass: 1000,
         active_sound: Some(Sfx::Dmact),
-        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        flags: flags!(SOLID | SHOOTABLE | COUNT_KILL),
     }
     Baby {
         editor_number: 68,
@@ -1500,7 +1500,7 @@ kinds! {
         height: Fixed::from_int(64),
         mass: 600,
         active_sound: Some(Sfx::Bspact),
-        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        flags: flags!(SOLID | SHOOTABLE | COUNT_KILL),
         raise_state: Some(StateId::BspiRaise1),
     }
     Cyborg {
@@ -1520,7 +1520,7 @@ kinds! {
         height: Fixed::from_int(110),
         mass: 1000,
         active_sound: Some(Sfx::Dmact),
-        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        flags: flags!(SOLID | SHOOTABLE | COUNT_KILL),
     }
     Pain {
         editor_number: 71,
@@ -1539,7 +1539,7 @@ kinds! {
         height: Fixed::from_int(56),
         mass: 400,
         active_sound: Some(Sfx::Dmact),
-        flags: flags!(SOLID | SHOOTABLE | FLOAT | NOGRAVITY | COUNTKILL),
+        flags: flags!(SOLID | SHOOTABLE | FLOAT | NO_GRAVITY | COUNT_KILL),
         raise_state: Some(StateId::PainRaise1),
     }
     Wolfss {
@@ -1558,7 +1558,7 @@ kinds! {
         speed: 8,
         height: Fixed::from_int(56),
         active_sound: Some(Sfx::Posact),
-        flags: flags!(SOLID | SHOOTABLE | COUNTKILL),
+        flags: flags!(SOLID | SHOOTABLE | COUNT_KILL),
         raise_state: Some(StateId::SswvRaise1),
     }
     Keen {
@@ -1573,7 +1573,7 @@ kinds! {
         radius: Fixed::from_int(16),
         height: Fixed::from_int(72),
         mass: 10000000,
-        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY | SHOOTABLE | COUNTKILL),
+        flags: flags!(SOLID | SPAWN_CEILING | NO_GRAVITY | SHOOTABLE | COUNT_KILL),
     }
     Bossbrain {
         editor_number: 88,
@@ -1593,12 +1593,12 @@ kinds! {
         spawn_state: Some(StateId::Braineye),
         see_state: Some(StateId::Braineyesee),
         height: Fixed::from_int(32),
-        flags: flags!(NOBLOCKMAP | NOSECTOR),
+        flags: flags!(NO_BLOCKMAP | NO_SECTOR),
     }
     Bosstarget {
         editor_number: 87,
         height: Fixed::from_int(32),
-        flags: flags!(NOBLOCKMAP | NOSECTOR),
+        flags: flags!(NO_BLOCKMAP | NO_SECTOR),
     }
     Spawnshot {
         spawn_state: Some(StateId::Spawn1),
@@ -1608,11 +1608,11 @@ kinds! {
         radius: Fixed::from_int(6),
         height: Fixed::from_int(32),
         damage: 3,
-        flags: flags!(NOBLOCKMAP | MISSILE | DROPOFF | NOGRAVITY | NOCLIP),
+        flags: flags!(NO_BLOCKMAP | MISSILE | DROP_OFF | NO_GRAVITY | NO_CLIP),
     }
     Spawnfire {
         spawn_state: Some(StateId::Spawnfire1),
-        flags: flags!(NOBLOCKMAP | NOGRAVITY),
+        flags: flags!(NO_BLOCKMAP | NO_GRAVITY),
     }
     Barrel {
         editor_number: 2035,
@@ -1622,7 +1622,7 @@ kinds! {
         death_sound: Some(Sfx::Barexp),
         radius: Fixed::from_int(10),
         height: Fixed::from_int(42),
-        flags: flags!(SOLID | SHOOTABLE | NOBLOOD),
+        flags: flags!(SOLID | SHOOTABLE | NO_BLOOD),
     }
     Troopshot {
         spawn_state: Some(StateId::Tball1),
@@ -1633,7 +1633,7 @@ kinds! {
         radius: Fixed::from_int(6),
         height: Fixed::from_int(8),
         damage: 3,
-        flags: flags!(NOBLOCKMAP | MISSILE | DROPOFF | NOGRAVITY),
+        flags: flags!(NO_BLOCKMAP | MISSILE | DROP_OFF | NO_GRAVITY),
     }
     Headshot {
         spawn_state: Some(StateId::Rball1),
@@ -1644,7 +1644,7 @@ kinds! {
         radius: Fixed::from_int(6),
         height: Fixed::from_int(8),
         damage: 5,
-        flags: flags!(NOBLOCKMAP | MISSILE | DROPOFF | NOGRAVITY),
+        flags: flags!(NO_BLOCKMAP | MISSILE | DROP_OFF | NO_GRAVITY),
     }
     Rocket {
         spawn_state: Some(StateId::Rocket),
@@ -1655,7 +1655,7 @@ kinds! {
         radius: Fixed::from_int(11),
         height: Fixed::from_int(8),
         damage: 20,
-        flags: flags!(NOBLOCKMAP | MISSILE | DROPOFF | NOGRAVITY),
+        flags: flags!(NO_BLOCKMAP | MISSILE | DROP_OFF | NO_GRAVITY),
     }
     Plasma {
         spawn_state: Some(StateId::Plasball),
@@ -1666,7 +1666,7 @@ kinds! {
         radius: Fixed::from_int(13),
         height: Fixed::from_int(8),
         damage: 5,
-        flags: flags!(NOBLOCKMAP | MISSILE | DROPOFF | NOGRAVITY),
+        flags: flags!(NO_BLOCKMAP | MISSILE | DROP_OFF | NO_GRAVITY),
     }
     Bfg {
         spawn_state: Some(StateId::Bfgshot),
@@ -1676,7 +1676,7 @@ kinds! {
         radius: Fixed::from_int(13),
         height: Fixed::from_int(8),
         damage: 100,
-        flags: flags!(NOBLOCKMAP | MISSILE | DROPOFF | NOGRAVITY),
+        flags: flags!(NO_BLOCKMAP | MISSILE | DROP_OFF | NO_GRAVITY),
     }
     Arachplaz {
         spawn_state: Some(StateId::ArachPlaz),
@@ -1687,31 +1687,31 @@ kinds! {
         radius: Fixed::from_int(13),
         height: Fixed::from_int(8),
         damage: 5,
-        flags: flags!(NOBLOCKMAP | MISSILE | DROPOFF | NOGRAVITY),
+        flags: flags!(NO_BLOCKMAP | MISSILE | DROP_OFF | NO_GRAVITY),
     }
     Puff {
         spawn_state: Some(StateId::Puff1),
-        flags: flags!(NOBLOCKMAP | NOGRAVITY),
+        flags: flags!(NO_BLOCKMAP | NO_GRAVITY),
     }
     Blood {
         spawn_state: Some(StateId::Blood1),
-        flags: flags!(NOBLOCKMAP),
+        flags: flags!(NO_BLOCKMAP),
     }
     Tfog {
         spawn_state: Some(StateId::Tfog),
-        flags: flags!(NOBLOCKMAP | NOGRAVITY),
+        flags: flags!(NO_BLOCKMAP | NO_GRAVITY),
     }
     Ifog {
         spawn_state: Some(StateId::Ifog),
-        flags: flags!(NOBLOCKMAP | NOGRAVITY),
+        flags: flags!(NO_BLOCKMAP | NO_GRAVITY),
     }
     Teleportman {
         editor_number: 14,
-        flags: flags!(NOBLOCKMAP | NOSECTOR),
+        flags: flags!(NO_BLOCKMAP | NO_SECTOR),
     }
     Extrabfg {
         spawn_state: Some(StateId::Bfgexp),
-        flags: flags!(NOBLOCKMAP | NOGRAVITY),
+        flags: flags!(NO_BLOCKMAP | NO_GRAVITY),
     }
     Misc0 {
         editor_number: 2018,
@@ -1726,42 +1726,42 @@ kinds! {
     Misc2 {
         editor_number: 2014,
         spawn_state: Some(StateId::Bon1),
-        flags: flags!(SPECIAL | COUNTITEM),
+        flags: flags!(SPECIAL | COUNT_ITEM),
     }
     Misc3 {
         editor_number: 2015,
         spawn_state: Some(StateId::Bon2),
-        flags: flags!(SPECIAL | COUNTITEM),
+        flags: flags!(SPECIAL | COUNT_ITEM),
     }
     Misc4 {
         editor_number: 5,
         spawn_state: Some(StateId::Bkey),
-        flags: flags!(SPECIAL | NOTDMATCH),
+        flags: flags!(SPECIAL | NOT_DEATHMATCH),
     }
     Misc5 {
         editor_number: 13,
         spawn_state: Some(StateId::Rkey),
-        flags: flags!(SPECIAL | NOTDMATCH),
+        flags: flags!(SPECIAL | NOT_DEATHMATCH),
     }
     Misc6 {
         editor_number: 6,
         spawn_state: Some(StateId::Ykey),
-        flags: flags!(SPECIAL | NOTDMATCH),
+        flags: flags!(SPECIAL | NOT_DEATHMATCH),
     }
     Misc7 {
         editor_number: 39,
         spawn_state: Some(StateId::Yskull),
-        flags: flags!(SPECIAL | NOTDMATCH),
+        flags: flags!(SPECIAL | NOT_DEATHMATCH),
     }
     Misc8 {
         editor_number: 38,
         spawn_state: Some(StateId::Rskull),
-        flags: flags!(SPECIAL | NOTDMATCH),
+        flags: flags!(SPECIAL | NOT_DEATHMATCH),
     }
     Misc9 {
         editor_number: 40,
         spawn_state: Some(StateId::Bskull),
-        flags: flags!(SPECIAL | NOTDMATCH),
+        flags: flags!(SPECIAL | NOT_DEATHMATCH),
     }
     Misc10 {
         editor_number: 2011,
@@ -1776,22 +1776,22 @@ kinds! {
     Misc12 {
         editor_number: 2013,
         spawn_state: Some(StateId::Soul),
-        flags: flags!(SPECIAL | COUNTITEM),
+        flags: flags!(SPECIAL | COUNT_ITEM),
     }
     Inv {
         editor_number: 2022,
         spawn_state: Some(StateId::Pinv),
-        flags: flags!(SPECIAL | COUNTITEM),
+        flags: flags!(SPECIAL | COUNT_ITEM),
     }
     Misc13 {
         editor_number: 2023,
         spawn_state: Some(StateId::Pstr),
-        flags: flags!(SPECIAL | COUNTITEM),
+        flags: flags!(SPECIAL | COUNT_ITEM),
     }
     Ins {
         editor_number: 2024,
         spawn_state: Some(StateId::Pins),
-        flags: flags!(SPECIAL | COUNTITEM),
+        flags: flags!(SPECIAL | COUNT_ITEM),
     }
     Misc14 {
         editor_number: 2025,
@@ -1801,17 +1801,17 @@ kinds! {
     Misc15 {
         editor_number: 2026,
         spawn_state: Some(StateId::Pmap),
-        flags: flags!(SPECIAL | COUNTITEM),
+        flags: flags!(SPECIAL | COUNT_ITEM),
     }
     Misc16 {
         editor_number: 2045,
         spawn_state: Some(StateId::Pvis),
-        flags: flags!(SPECIAL | COUNTITEM),
+        flags: flags!(SPECIAL | COUNT_ITEM),
     }
     Mega {
         editor_number: 83,
         spawn_state: Some(StateId::Mega),
-        flags: flags!(SPECIAL | COUNTITEM),
+        flags: flags!(SPECIAL | COUNT_ITEM),
     }
     Clip {
         editor_number: 2007,
@@ -2028,65 +2028,65 @@ kinds! {
         spawn_state: Some(StateId::Bloodytwitch),
         radius: Fixed::from_int(16),
         height: Fixed::from_int(68),
-        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY),
+        flags: flags!(SOLID | SPAWN_CEILING | NO_GRAVITY),
     }
     Misc52 {
         editor_number: 50,
         spawn_state: Some(StateId::Meat2),
         radius: Fixed::from_int(16),
         height: Fixed::from_int(84),
-        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY),
+        flags: flags!(SOLID | SPAWN_CEILING | NO_GRAVITY),
     }
     Misc53 {
         editor_number: 51,
         spawn_state: Some(StateId::Meat3),
         radius: Fixed::from_int(16),
         height: Fixed::from_int(84),
-        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY),
+        flags: flags!(SOLID | SPAWN_CEILING | NO_GRAVITY),
     }
     Misc54 {
         editor_number: 52,
         spawn_state: Some(StateId::Meat4),
         radius: Fixed::from_int(16),
         height: Fixed::from_int(68),
-        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY),
+        flags: flags!(SOLID | SPAWN_CEILING | NO_GRAVITY),
     }
     Misc55 {
         editor_number: 53,
         spawn_state: Some(StateId::Meat5),
         radius: Fixed::from_int(16),
         height: Fixed::from_int(52),
-        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY),
+        flags: flags!(SOLID | SPAWN_CEILING | NO_GRAVITY),
     }
     Misc56 {
         editor_number: 59,
         spawn_state: Some(StateId::Meat2),
         height: Fixed::from_int(84),
-        flags: flags!(SPAWNCEILING | NOGRAVITY),
+        flags: flags!(SPAWN_CEILING | NO_GRAVITY),
     }
     Misc57 {
         editor_number: 60,
         spawn_state: Some(StateId::Meat4),
         height: Fixed::from_int(68),
-        flags: flags!(SPAWNCEILING | NOGRAVITY),
+        flags: flags!(SPAWN_CEILING | NO_GRAVITY),
     }
     Misc58 {
         editor_number: 61,
         spawn_state: Some(StateId::Meat3),
         height: Fixed::from_int(52),
-        flags: flags!(SPAWNCEILING | NOGRAVITY),
+        flags: flags!(SPAWN_CEILING | NO_GRAVITY),
     }
     Misc59 {
         editor_number: 62,
         spawn_state: Some(StateId::Meat5),
         height: Fixed::from_int(52),
-        flags: flags!(SPAWNCEILING | NOGRAVITY),
+        flags: flags!(SPAWN_CEILING | NO_GRAVITY),
     }
     Misc60 {
         editor_number: 63,
         spawn_state: Some(StateId::Bloodytwitch),
         height: Fixed::from_int(68),
-        flags: flags!(SPAWNCEILING | NOGRAVITY),
+        flags: flags!(SPAWN_CEILING | NO_GRAVITY),
     }
     Misc61 {
         editor_number: 22,
@@ -2175,56 +2175,56 @@ kinds! {
         spawn_state: Some(StateId::Hangnoguts),
         radius: Fixed::from_int(16),
         height: Fixed::from_int(88),
-        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY),
+        flags: flags!(SOLID | SPAWN_CEILING | NO_GRAVITY),
     }
     Misc79 {
         editor_number: 74,
         spawn_state: Some(StateId::Hangbnobrain),
         radius: Fixed::from_int(16),
         height: Fixed::from_int(88),
-        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY),
+        flags: flags!(SOLID | SPAWN_CEILING | NO_GRAVITY),
     }
     Misc80 {
         editor_number: 75,
         spawn_state: Some(StateId::Hangtlookdn),
         radius: Fixed::from_int(16),
         height: Fixed::from_int(64),
-        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY),
+        flags: flags!(SOLID | SPAWN_CEILING | NO_GRAVITY),
     }
     Misc81 {
         editor_number: 76,
         spawn_state: Some(StateId::Hangtskull),
         radius: Fixed::from_int(16),
         height: Fixed::from_int(64),
-        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY),
+        flags: flags!(SOLID | SPAWN_CEILING | NO_GRAVITY),
     }
     Misc82 {
         editor_number: 77,
         spawn_state: Some(StateId::Hangtlookup),
         radius: Fixed::from_int(16),
         height: Fixed::from_int(64),
-        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY),
+        flags: flags!(SOLID | SPAWN_CEILING | NO_GRAVITY),
     }
     Misc83 {
         editor_number: 78,
         spawn_state: Some(StateId::Hangtnobrain),
         radius: Fixed::from_int(16),
         height: Fixed::from_int(64),
-        flags: flags!(SOLID | SPAWNCEILING | NOGRAVITY),
+        flags: flags!(SOLID | SPAWN_CEILING | NO_GRAVITY),
     }
     Misc84 {
         editor_number: 79,
         spawn_state: Some(StateId::Colongibs),
-        flags: flags!(NOBLOCKMAP),
+        flags: flags!(NO_BLOCKMAP),
     }
     Misc85 {
         editor_number: 80,
         spawn_state: Some(StateId::Smallpool),
-        flags: flags!(NOBLOCKMAP),
+        flags: flags!(NO_BLOCKMAP),
     }
     Misc86 {
         editor_number: 81,
         spawn_state: Some(StateId::Brainstem),
-        flags: flags!(NOBLOCKMAP),
+        flags: flags!(NO_BLOCKMAP),
     }
 }

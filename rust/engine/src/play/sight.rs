@@ -7,10 +7,10 @@ use core::cmp::Ordering;
 /// One line of sight from a looker's eyes to a target, narrowed by the openings it crosses.
 struct SightTrace {
     /// Eye height of the looker.
-    zstart: Fixed,
+    eye_z: Fixed,
     /// Highest and lowest slope from the eyes that still reaches the target.
-    topslope: Fixed,
-    bottomslope: Fixed,
+    top_slope: Fixed,
+    bottom_slope: Fixed,
     /// From the looker to the target.
     line: Divline,
     target: (Fixed, Fixed),
@@ -88,7 +88,7 @@ impl SightTrace {
                 continue;
             }
             if level[line].back_sector.is_none()
-                || !level[line].flags.intersects(LineFlags::TWOSIDED)
+                || !level[line].flags.intersects(LineFlags::TWO_SIDED)
             {
                 return false;
             }
@@ -102,19 +102,19 @@ impl SightTrace {
             {
                 continue;
             }
-            let opentop = front.ceiling_height.min(back.ceiling_height);
-            let openbottom = front.floor_height.max(back.floor_height);
-            if openbottom >= opentop {
+            let open_top = front.ceiling_height.min(back.ceiling_height);
+            let open_bottom = front.floor_height.max(back.floor_height);
+            if open_bottom >= open_top {
                 return false;
             }
             let frac = self.line.crossing(wall);
             if front.floor_height != back.floor_height {
-                self.bottomslope = self.bottomslope.max((openbottom - self.zstart) / frac);
+                self.bottom_slope = self.bottom_slope.max((open_bottom - self.eye_z) / frac);
             }
             if front.ceiling_height != back.ceiling_height {
-                self.topslope = self.topslope.min((opentop - self.zstart) / frac);
+                self.top_slope = self.top_slope.min((open_top - self.eye_z) / frac);
             }
-            if self.topslope <= self.bottomslope {
+            if self.top_slope <= self.bottom_slope {
                 return false;
             }
         }
@@ -151,18 +151,18 @@ pub fn check_sight(g: &mut Sim, t1: MobjRef, t2: MobjRef) -> bool {
     // The REJECT lump rules out most sector pairs.
     let s1 = g.world.level[looker.subsector].sector.0;
     let s2 = g.world.level[target.subsector].sector.0;
-    let pnum = s1 * g.world.level.sector_count + s2;
-    let reject = g.world.level.reject.get(pnum >> 3);
-    if reject.copied().unwrap_or(0) as i32 & (1 << (pnum & 7)) != 0 {
+    let pair = s1 * g.world.level.sector_count + s2;
+    let reject = g.world.level.reject.get(pair >> 3);
+    if reject.copied().unwrap_or(0) as i32 & (1 << (pair & 7)) != 0 {
         return false;
     }
 
     g.world.level.valid_count += 1;
-    let zstart = looker.z + looker.height - Fixed(looker.height >> 2);
+    let eye_z = looker.z + looker.height - Fixed(looker.height >> 2);
     let mut trace = SightTrace {
-        zstart,
-        topslope: target.z + target.height - zstart,
-        bottomslope: target.z - zstart,
+        eye_z,
+        top_slope: target.z + target.height - eye_z,
+        bottom_slope: target.z - eye_z,
         line: Divline {
             x: looker.x,
             y: looker.y,
