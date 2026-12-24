@@ -2278,7 +2278,8 @@ static void bot_tick(long tic)
         static int inited;
         if (!inited) {
             // first play tic: scan the level
-            level_init(); level_start_scan(); cur_tic = tic; load_state(); after_replay(); inited = 1; next_plan = 0; goal_kind = G_NONE; lastpos_tic = tic;
+            level_init(); level_start_scan(); cur_tic = tic; load_state(); after_replay(); for (int k = '1'; k <= '9'; k++) emit(tic, 0, k); inited = 1;      // (a weapon key that was down where the replay was cut would stay down and undo every weapon change)
+            next_plan = 0; goal_kind = G_NONE; lastpos_tic = tic;
             if (getenv("DG_BOT_PROBE")) {
                 int x0, x1, y, st; sscanf(getenv("DG_BOT_PROBE"), "%d,%d,%d,%d", &x0, &x1, &y, &st);
                 rebuild();
