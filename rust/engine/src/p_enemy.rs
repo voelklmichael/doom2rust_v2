@@ -26,7 +26,7 @@ use serde::{Deserialize, Serialize};
 use crate::p_sight::check_sight;
 use crate::p_switch::use_special_line;
 use crate::r_main::point_to_angle2;
-use crate::s_sound::{s_start_sound, SoundOrigin};
+use crate::s_sound::{SoundOrigin, s_start_sound};
 pub fn recursive_sound(g: &mut Sim, target: MobjRef, sec: SectorRef, soundblocks: i32) {
     if g.world.level[sec].validcount == g.world.level.validcount
         && g.world.level[sec].soundtraversed <= soundblocks + 1

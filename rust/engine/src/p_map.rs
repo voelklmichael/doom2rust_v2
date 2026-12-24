@@ -17,7 +17,7 @@ use crate::p_sight::check_sight;
 use crate::p_spec::{cross_special_line, shoot_special_line};
 use crate::p_switch::use_special_line;
 use crate::r_main::point_to_angle2;
-use crate::s_sound::{s_start_sound, SoundOrigin};
+use crate::s_sound::{SoundOrigin, s_start_sound};
 /// A position check: the box tested, and what was found there.
 pub struct Clip {
     thing: MobjRef,

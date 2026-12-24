@@ -2,9 +2,9 @@
 use crate::game::GameState;
 use crate::i_system::i_error;
 use crate::prelude::*;
-use crate::r_draw::r_column;
 use crate::r_draw::ColumnStyle;
-use crate::r_draw::{src_bytes, Src, CM_NULL};
+use crate::r_draw::r_column;
+use crate::r_draw::{CM_NULL, Src, src_bytes};
 use crate::r_plane::{CLIP_BOT, CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH, CLIP_TOP};
 use crate::r_segs::render_masked_seg_range;
 use crate::renderer::Scene;
@@ -68,12 +68,12 @@ impl SpriteBuilder {
                 Some(false) => {
                     return Err(format!(
                         "R_InitSprites: Sprite {name} frame {letter} has multip rot=0 lump"
-                    ))
+                    ));
                 }
                 Some(true) => {
                     return Err(format!(
                         "R_InitSprites: Sprite {name} frame {letter} has rotations and a rot=0 lump"
-                    ))
+                    ));
                 }
                 None => {}
             }

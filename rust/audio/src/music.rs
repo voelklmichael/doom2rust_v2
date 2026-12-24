@@ -498,7 +498,7 @@ impl MusicPlayer {
         let v = &self.voices[i];
         let ch = v.owner.map_or(0, |(c, _)| c as usize);
         let bend = self.channels[ch].bend as i32 - 128; // -128..127
-                                                        // pitch in 1/64 semitones
+        // pitch in 1/64 semitones
         let p = (v.pitch_note * 64 + bend).max(0) as u64;
         let semis = (p / 64) as usize;
         let frac = p % 64;
@@ -506,7 +506,7 @@ impl MusicPlayer {
         let a = SEMITONES[s];
         let b = SEMITONES[s + 1];
         let mult = a * 64 + (b - a) * frac; // 2^(s/12) * 1024 * 64
-                                            // block 0, f-number x16 for MIDI note 0 (8.1758 Hz): 172.44 * 16
+        // block 0, f-number x16 for MIDI note 0 (8.1758 Hz): 172.44 * 16
         let f0 = (2759u64 * mult << oct) >> 16;
         // the lowest block whose f-number (rounded to nearest) fits its 10 bits
         let rounded = |block: u8| (f0 + (8 << block)) >> (4 + block);

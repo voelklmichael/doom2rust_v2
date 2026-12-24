@@ -19,7 +19,7 @@ use crate::r_data::{flat_num_for_name, texture_num_for_name};
 use crate::r_draw::fill_back_screen;
 use crate::r_main::execute_set_view_size;
 use crate::roster::RosterState;
-use crate::s_sound::{s_start_sound, SoundOrigin};
+use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::savegame::{self, save_game_file, temp_save_game_file};
 use crate::sim::AsSim;
 use crate::st_stuff::{st_responder, st_ticker};
@@ -970,7 +970,14 @@ pub fn do_save_game(g: &mut GameState) {
                 ),
             );
         }
-        i_error(g, &::alloc::format!("Failed to open savegame file '{}' for writing.\nBut your game has been saved to '{}' for recovery.", temp_savegame_file, recovery));
+        i_error(
+            g,
+            &::alloc::format!(
+                "Failed to open savegame file '{}' for writing.\nBut your game has been saved to '{}' for recovery.",
+                temp_savegame_file,
+                recovery
+            ),
+        );
     }
     g.host.remove_file(&savegame_file);
     g.host.rename_file(&temp_savegame_file, &savegame_file);
@@ -1217,7 +1224,8 @@ pub fn do_play_demo(g: &mut GameState) {
     } else if demoversion == DOOM_191_VERSION {
         g.demo.longtics = true;
     } else {
-        host_print!(g,
+        host_print!(
+            g,
             "Demo is from a different game version!\n(read {}, should be {})\n\n*** You may need to upgrade your version of Doom to v1.9. ***\n    See: https://www.doomworld.com/classicdoom/info/patches.php\n    This appears to be {}.",
             demoversion,
             vanilla_version_code(g),

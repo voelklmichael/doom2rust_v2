@@ -4,7 +4,7 @@ use crate::hu_stuff::hu_start;
 use crate::i_system::i_error;
 use crate::m_random::p_random;
 use crate::p_enemy::Dirtype;
-use crate::p_map::{aim_line_attack, check_position, slide_move, try_move, AimTarget};
+use crate::p_map::{AimTarget, aim_line_attack, check_position, slide_move, try_move};
 use crate::p_maputl::{aprox_distance, set_thing_position, unset_thing_position};
 use crate::p_pspr::setup_psprites;
 use crate::sim::AsSim;
@@ -16,7 +16,7 @@ use crate::types::*;
 use crate::game::GameState;
 use crate::p_tick::{add_thinker, new_mobj};
 use crate::r_main::point_to_angle2;
-use crate::s_sound::{s_start_sound, SoundOrigin};
+use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::st_stuff::st_start;
 /// Puts a thing into a state and runs its action, and goes on at once from states without a duration.
 /// Without a next state the thing is removed; returns whether it is still there.

@@ -13,7 +13,7 @@ use crate::p_maputl::set_thing_position;
 use crate::p_mobj::remove_mobj;
 use crate::p_plats::add_active_plat;
 use crate::p_tick::{
-    add_special, add_thinker, init_thinkers, new_mobj, set_stasis, Sched, Thinker,
+    Sched, Thinker, add_special, add_thinker, init_thinkers, new_mobj, set_stasis,
 };
 use crate::prelude::*;
 use crate::sim::{AsSim, Sim};

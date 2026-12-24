@@ -1,7 +1,7 @@
 //! Status bar widget library: numbers, icons, percents (C: st_lib.c).
 use crate::overlay::Overlay;
 use crate::types::*;
-use crate::v_video::{copy_rect, v_draw_patch, Screen};
+use crate::v_video::{Screen, copy_rect, v_draw_patch};
 use crate::w_wad::PatchH;
 
 /// Which game value a status bar widget displays.

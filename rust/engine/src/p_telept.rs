@@ -1,7 +1,7 @@
 //! Teleporters (C: p_telept.c).
 use crate::p_map::teleport_move;
 use crate::p_mobj::spawn_mobj;
-use crate::s_sound::{s_start_sound, SoundOrigin};
+use crate::s_sound::{SoundOrigin, s_start_sound};
 use crate::sim::Sim;
 use crate::types::*;
 pub fn ev_teleport(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) -> bool {

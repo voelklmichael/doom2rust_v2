@@ -1,6 +1,6 @@
 //! BSP traversal and wall/sector clipping for rendering (C: r_bsp.c).
 use crate::r_main::point_on_side;
-use crate::r_plane::{find_plane, NOPLANE};
+use crate::r_plane::{NOPLANE, find_plane};
 use crate::r_segs::store_wall_range;
 use crate::r_things::add_sprites;
 use crate::renderer::Scene;

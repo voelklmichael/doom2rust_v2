@@ -1,13 +1,13 @@
 //! State of everything drawn over or instead of the 3D view: menu, HUD, status bar, automap,
 //! intermission, finale and screen wipe.
-use crate::am_map::{am_map_static_init, AmMapState};
+use crate::am_map::{AmMapState, am_map_static_init};
 use crate::f_finale::FinaleState;
 use crate::f_wipe::WipeState;
 use crate::hu_stuff::HudState;
-use crate::m_menu::{m_menu_static_init, MenuState};
+use crate::m_menu::{MenuState, m_menu_static_init};
 use crate::st_lib::WidgetState;
-use crate::st_stuff::{st_stuff_static_init, StatusBarState};
-use crate::wi_stuff::{wi_stuff_static_init, IntermissionState};
+use crate::st_stuff::{StatusBarState, st_stuff_static_init};
+use crate::wi_stuff::{IntermissionState, wi_stuff_static_init};
 
 pub struct Ui {
     pub menu: MenuState,

@@ -23,7 +23,10 @@ pub fn print_startup_banner(g: &mut GameState, gamedescription: &str) {
     print_divider(&mut g.sim());
     print_banner(&mut g.sim(), gamedescription);
     print_divider(&mut g.sim());
-    host_print!(g, " Doom Generic is free software, covered by the GNU General Public\n License. There is NO warranty; not even for MERCHANTABILITY or FITNESS\n FOR A PARTICULAR PURPOSE. You are welcome to change and distribute\n copies under certain conditions. See the source for more information.\n");
+    host_print!(
+        g,
+        " Doom Generic is free software, covered by the GNU General Public\n License. There is NO warranty; not even for MERCHANTABILITY or FITNESS\n FOR A PARTICULAR PURPOSE. You are welcome to change and distribute\n copies under certain conditions. See the source for more information.\n"
+    );
     print_divider(&mut g.sim());
 }
 pub fn console_stdout() -> bool {

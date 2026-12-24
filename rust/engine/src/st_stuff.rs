@@ -10,10 +10,10 @@ use crate::game::GameState;
 use crate::p_inter::give_power;
 use crate::r_main::point_to_angle2;
 use crate::st_lib::{
-    stlib_init, update_bin_icon, update_mult_icon, update_num, update_percent, StBinicon, StFont,
-    StMulticon, StNumber, StOn, StPercent, StVal,
+    StBinicon, StFont, StMulticon, StNumber, StOn, StPercent, StVal, stlib_init, update_bin_icon,
+    update_mult_icon, update_num, update_percent,
 };
-use crate::v_video::{copy_rect, restore_buffer, use_screen, v_draw_patch, Screen};
+use crate::v_video::{Screen, copy_rect, restore_buffer, use_screen, v_draw_patch};
 pub fn refresh_background(g: &mut Overlay) {
     if g.ui.status_bar.st_statusbaron {
         use_screen(g, Screen::StBacking);

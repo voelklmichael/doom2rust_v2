@@ -2,8 +2,8 @@
 use crate::game::GameState;
 use crate::prelude::*;
 use crate::renderer::Scene;
-use crate::types::{Byte, Fixed, GameMode, FRACBITS, SCREENHEIGHT, SCREENWIDTH};
-use crate::v_video::{restore_buffer, use_screen, v_draw_patch, Screen};
+use crate::types::{Byte, FRACBITS, Fixed, GameMode, SCREENHEIGHT, SCREENWIDTH};
+use crate::v_video::{Screen, restore_buffer, use_screen, v_draw_patch};
 use crate::w_wad::Lump;
 
 /// Where the column drawers read their source bytes from.

@@ -1,6 +1,6 @@
 //! Shared types and constants.
 pub use crate::fixed::Angle;
-pub use crate::fixed::{Fixed, FRACBITS, FRACUNIT};
+pub use crate::fixed::{FRACBITS, FRACUNIT, Fixed};
 use crate::game::GameState;
 use alloc::borrow::Cow;
 use serde::{Deserialize, Serialize};

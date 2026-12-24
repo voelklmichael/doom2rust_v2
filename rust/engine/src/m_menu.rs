@@ -755,7 +755,12 @@ pub fn choose_skill(g: &mut GameState, choice: usize) {
 }
 pub fn m_episode(g: &mut GameState, choice: usize) {
     if g.doomstat.gamemode == GameMode::Shareware && choice != 0 {
-        start_message(&mut g.ui.menu, "this is the shareware version of doom.\n\nyou need to order the entire trilogy.\n\npress a key.", None, false);
+        start_message(
+            &mut g.ui.menu,
+            "this is the shareware version of doom.\n\nyou need to order the entire trilogy.\n\npress a key.",
+            None,
+            false,
+        );
         setup_next_menu(&mut g.ui.menu, MENU_READ1);
         return;
     }

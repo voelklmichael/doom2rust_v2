@@ -582,7 +582,10 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
         rtn = true;
         let next = get_next_sector(&g.world.level, s1.line(&g.world.level, 0), s1);
         let Some(s2) = next else {
-            host_eprintln!(g, "EV_DoDonut: linedef had no second sidedef! Unexpected behavior may occur in Vanilla Doom. ");
+            host_eprintln!(
+                g,
+                "EV_DoDonut: linedef had no second sidedef! Unexpected behavior may occur in Vanilla Doom. "
+            );
             break;
         };
         let mut i: usize = 0;
@@ -597,7 +600,10 @@ pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
                     s3_floorheight = g.world.level[s3].floorheight;
                     s3_floorpic = g.world.level[s3].floorpic;
                 } else {
-                    host_eprintln!(g, "EV_DoDonut: WARNING: emulating buffer overrun due to NULL back sector. Unexpected behavior may occur in Vanilla Doom.");
+                    host_eprintln!(
+                        g,
+                        "EV_DoDonut: WARNING: emulating buffer overrun due to NULL back sector. Unexpected behavior may occur in Vanilla Doom."
+                    );
                     (s3_floorheight, s3_floorpic) = donut_overrun(&mut g.world.specials);
                 }
                 let mut floor: SpecialRef = add_special::<FloorMover>(g);

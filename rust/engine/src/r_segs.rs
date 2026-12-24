@@ -1,17 +1,17 @@
 //! Wall segment rendering (C: r_segs.c).
 use crate::p_setup::Side;
 use crate::r_data::get_column;
-use crate::r_draw::r_column;
 use crate::r_draw::CM_NULL;
+use crate::r_draw::r_column;
 use crate::r_main::scale_from_global_angle;
-use crate::r_plane::{check_plane, CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH};
+use crate::r_plane::{CLIP_NEGONE, CLIP_NULL, CLIP_SCREENH, check_plane};
 use crate::r_things::draw_masked_column;
 use crate::renderer::Scene;
 use crate::types::LineFlags;
 use crate::types::SegRef;
 use crate::types::{
-    Angle, Byte, Fixed, SectorRef, ANG180, ANG90, FRACBITS, INT_MAX, INT_MIN, LIGHTLEVELS,
-    LIGHTSCALESHIFT, LIGHTSEGSHIFT, MAXDRAWSEGS, MAXLIGHTSCALE, SIL_BOTTOM, SIL_TOP,
+    ANG90, ANG180, Angle, Byte, FRACBITS, Fixed, INT_MAX, INT_MIN, LIGHTLEVELS, LIGHTSCALESHIFT,
+    LIGHTSEGSHIFT, MAXDRAWSEGS, MAXLIGHTSCALE, SIL_BOTTOM, SIL_TOP, SectorRef,
 };
 /// Wall light table for a segment in a sector of this light level.
 fn wall_lights(s: &Scene, curline: SegRef, lightlevel: i32) -> [usize; 48] {

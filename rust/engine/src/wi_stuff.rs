@@ -7,7 +7,7 @@ use crate::w_wad::PatchH;
 
 use crate::game::GameState;
 
-use crate::types::{GameMode, BT_ATTACK, BT_USE, MAXPLAYERS, SCREENHEIGHT, SCREENWIDTH, TICRATE};
+use crate::types::{BT_ATTACK, BT_USE, GameMode, MAXPLAYERS, SCREENHEIGHT, SCREENWIDTH, TICRATE};
 use crate::v_video::v_draw_patch;
 #[derive(Copy, Clone)]
 pub struct Anim {
