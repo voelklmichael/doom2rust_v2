@@ -4,16 +4,14 @@ use crate::d_loop::LoopState;
 use crate::d_main::StartState;
 use crate::doomstat::DoomstatState;
 use crate::game::GameState;
-use crate::i_sound::SongState;
 use crate::i_video::VideoState;
 use crate::info::InfoState;
 use crate::m_random::RandomState;
 use crate::prelude::Box;
 use crate::r_data::Assets;
 use crate::r_sky::SkyState;
-use crate::s_sound::ChannelState;
+use crate::s_sound::Cues;
 use crate::sim::{AsSim, Sim};
-use crate::sounds::SoundsState;
 use crate::v_video::{Canvas, ScreenState};
 use crate::w_wad::Wad;
 
@@ -26,9 +24,7 @@ pub struct Overlay<'a> {
     pub i_video: &'a mut VideoState,
     pub v_video: &'a mut ScreenState,
     pub w_wad: &'a mut Wad,
-    pub s_sound: &'a mut ChannelState,
-    pub i_sound: &'a mut SongState,
-    pub sounds: &'a mut SoundsState,
+    pub cues: &'a mut Cues,
     pub host: &'a mut Box<dyn crate::host::Host>,
     pub m_random: &'a mut RandomState,
     pub info: &'a mut InfoState,
@@ -50,9 +46,7 @@ impl GameState {
             i_video: &mut self.i_video,
             v_video: &mut self.v_video,
             w_wad: &mut self.w_wad,
-            s_sound: &mut self.s_sound,
-            i_sound: &mut self.i_sound,
-            sounds: &mut self.sounds,
+            cues: &mut self.cues,
             host: &mut self.host,
             m_random: &mut self.m_random,
             info: &mut self.info,
@@ -74,9 +68,7 @@ impl AsSim for Overlay<'_> {
             info: self.info,
             doomstat: self.doomstat,
             assets: self.assets,
-            s_sound: self.s_sound,
-            i_sound: self.i_sound,
-            sounds: self.sounds,
+            cues: self.cues,
             host: self.host,
             w_wad: self.w_wad,
             d_main: self.d_main,

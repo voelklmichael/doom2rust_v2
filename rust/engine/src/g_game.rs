@@ -19,7 +19,7 @@ use crate::r_data::{flat_num_for_name, texture_num_for_name};
 use crate::r_draw::fill_back_screen;
 use crate::r_main::execute_set_view_size;
 use crate::roster::RosterState;
-use crate::s_sound::{pause_sound, resume_sound, s_start_sound, SoundOrigin};
+use crate::s_sound::{s_start_sound, SoundOrigin};
 use crate::savegame::{self, save_game_file, temp_save_game_file};
 use crate::sim::AsSim;
 use crate::st_stuff::{st_responder, st_ticker};
@@ -576,9 +576,9 @@ pub fn g_ticker(g: &mut GameState) {
                 1 => {
                     g.g_game.paused ^= true;
                     if g.g_game.paused {
-                        pause_sound(&mut g.s_sound, &mut *g.host);
+                        g.cues.pause();
                     } else {
-                        resume_sound(&mut g.sim());
+                        g.cues.resume();
                     }
                 }
                 2 => {
@@ -1017,7 +1017,7 @@ pub fn init_new(g: &mut GameState, mut skill: Skill, mut episode: usize, mut map
     let skytexturename: &str;
     if g.g_game.paused {
         g.g_game.paused = false;
-        resume_sound(&mut g.sim());
+        g.cues.resume();
     }
     if skill > Skill::Nightmare {
         skill = Skill::Nightmare;

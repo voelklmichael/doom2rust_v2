@@ -11,7 +11,6 @@ use crate::doomstat::DoomstatState;
 use crate::dummy::DummyState;
 use crate::g_game::FlowState;
 use crate::i_input::ShiftState;
-use crate::i_sound::SongState;
 use crate::i_system::ExitState;
 use crate::i_timer::TimerState;
 use crate::i_video::VideoState;
@@ -19,8 +18,7 @@ use crate::info::InfoState;
 use crate::m_controls::ControlsState;
 use crate::m_random::RandomState;
 use crate::r_data::Assets;
-use crate::s_sound::ChannelState;
-use crate::sounds::SoundsState;
+use crate::s_sound::{Audio, Cues};
 use crate::v_video::ScreenState;
 use crate::w_wad::Wad;
 
@@ -35,13 +33,11 @@ pub struct GameState {
     pub renderer: crate::renderer::Renderer,
     pub ui: crate::ui::Ui,
     pub m_random: RandomState,
-    pub sounds: SoundsState,
     pub d_event: EventQueue,
     pub d_net: NetState,
     pub doomgeneric: DoomgenericState,
     pub dummy: DummyState,
     pub i_input: ShiftState,
-    pub i_sound: SongState,
     pub i_timer: TimerState,
     pub m_controls: ControlsState,
     pub d_loop: LoopState,
@@ -53,7 +49,8 @@ pub struct GameState {
     pub config: crate::config::Config,
     pub doomstat: DoomstatState,
     pub g_game: FlowState,
-    pub s_sound: ChannelState,
+    pub cues: Cues,
+    pub audio: Audio,
     pub w_wad: Wad,
     pub i_system: ExitState,
 }
@@ -80,13 +77,11 @@ impl GameState {
             renderer: crate::renderer::Renderer::new(),
             ui: crate::ui::Ui::new(),
             m_random: RandomState::new(),
-            sounds: SoundsState::new(),
             d_event: EventQueue::new(),
             d_net: NetState::new(),
             doomgeneric: DoomgenericState::new(),
             dummy: DummyState::new(),
             i_input: ShiftState::new(),
-            i_sound: SongState::new(),
             i_timer: TimerState::new(),
             m_controls: ControlsState::new(),
             d_loop: LoopState::new(),
@@ -98,7 +93,8 @@ impl GameState {
             config: crate::config::Config::new(crate::config::WadFile::default()),
             doomstat: DoomstatState::new(),
             g_game: FlowState::new(),
-            s_sound: ChannelState::new(),
+            cues: Cues::new(),
+            audio: Audio::new(),
             w_wad: Wad::new(),
             i_system: ExitState::new(),
         }

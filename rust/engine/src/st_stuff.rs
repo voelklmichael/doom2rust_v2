@@ -9,7 +9,6 @@ use crate::w_wad::PatchH;
 use crate::game::GameState;
 use crate::p_inter::give_power;
 use crate::r_main::point_to_angle2;
-use crate::s_sound::change_music;
 use crate::st_lib::{
     stlib_init, update_bin_icon, update_mult_icon, update_num, update_percent, StBinicon, StFont,
     StMulticon, StNumber, StOn, StPercent, StVal,
@@ -77,7 +76,7 @@ fn change_music_cheat(g: &mut Overlay) {
         if number > 35 {
             g.world.roster.players[g.ui.status_bar.plyr].message = Some("IMPOSSIBLE SELECTION");
         } else {
-            change_music(g, musnum, true);
+            g.cues.music(musnum, true);
         }
     } else {
         let number = (buf[0] as i32 - '1' as i32) * 9 + buf[1] as i32 - '1' as i32;
@@ -85,7 +84,7 @@ fn change_music_cheat(g: &mut Overlay) {
         if number > 31 {
             g.world.roster.players[g.ui.status_bar.plyr].message = Some("IMPOSSIBLE SELECTION");
         } else {
-            change_music(g, musnum, true);
+            g.cues.music(musnum, true);
         }
     }
 }

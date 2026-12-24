@@ -1352,12 +1352,6 @@ pub const HU_FONTEND: i32 = '_' as i32;
 pub const HU_FONTSIZE: i32 = HU_FONTEND - HU_FONTSTART + 1;
 pub const MF_TRANSSHIFT: i32 = 26;
 pub const ANG45: Angle = Angle(0x20000000);
-#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
-pub enum Snddevice {
-    Adlib = 2,
-    Sb = 3,
-}
-impl Snddevice {}
 pub const BOXRIGHT: usize = 3;
 pub const BOXLEFT: usize = 2;
 pub const BOXBOTTOM: usize = 1;

@@ -37,7 +37,6 @@ mod hu_stuff;
 mod i_cdmus;
 mod i_input;
 mod i_joystick;
-mod i_sound;
 mod i_system;
 mod i_timer;
 mod i_video;

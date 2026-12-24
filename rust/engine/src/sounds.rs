@@ -140,15 +140,3 @@ pub static MUSIC: [&str; 68] = [
     "count2", "ddtbl3", "ampie", "theda3", "adrian", "messg2", "romer2", "tense", "shawn3",
     "openin", "evil", "ultima", "read_m", "dm2ttl", "dm2int",
 ];
-
-pub struct SoundsState {
-    /// The lump of each sound effect, looked up when it first plays.
-    pub sfx_lumps: [Option<usize>; 109],
-}
-impl SoundsState {
-    pub const fn new() -> Self {
-        Self {
-            sfx_lumps: [None; 109],
-        }
-    }
-}

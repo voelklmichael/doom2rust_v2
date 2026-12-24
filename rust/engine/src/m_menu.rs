@@ -18,7 +18,6 @@ use crate::types::*;
 
 use crate::game::GameState;
 use crate::r_main::set_view_size;
-use crate::s_sound::{s_set_music_volume, set_sfx_volume, start_sound_no_origin};
 use crate::savegame::{self, save_game_file};
 use crate::v_video::draw_patch_direct;
 pub const MENU_MAIN: usize = 0;
@@ -538,12 +537,12 @@ pub fn quick_save_response(g: &mut GameState, key: u8) {
         if let QuickSlot::Slot(slot) = g.ui.menu.quick_save_slot {
             do_save(g, slot);
         }
-        start_sound_no_origin(g, SFX_SWTCHX);
+        g.cues.start(SFX_SWTCHX);
     }
 }
 pub fn quick_save(g: &mut GameState) {
     if !g.g_game.usergame {
-        start_sound_no_origin(g, SFX_OOF);
+        g.cues.start(SFX_OOF);
         return;
     }
     if g.g_game.gamestate != GameStateKind::Level {
@@ -570,7 +569,7 @@ pub fn quick_load_response(g: &mut GameState, key: u8) {
         if let QuickSlot::Slot(slot) = g.ui.menu.quick_save_slot {
             load_select(g, slot);
         }
-        start_sound_no_origin(g, SFX_SWTCHX);
+        g.cues.start(SFX_SWTCHX);
     }
 }
 pub fn quick_load(g: &mut Overlay) {
@@ -647,14 +646,14 @@ pub fn draw_sound(g: &mut GameState) {
         g.ui.menu.menus[MENU_SOUND].x,
         g.ui.menu.menus[MENU_SOUND].row_y(SFX_VOL + 1),
         16,
-        g.s_sound.sfx_volume,
+        g.ui.menu.sfx_volume,
     );
     draw_thermo(
         g,
         g.ui.menu.menus[MENU_SOUND].x,
         g.ui.menu.menus[MENU_SOUND].row_y(MUSIC_VOL + 1),
         16,
-        g.s_sound.music_volume,
+        g.ui.menu.music_volume,
     );
 }
 pub fn m_sound(g: &mut GameState, _choice: usize) {
@@ -663,30 +662,30 @@ pub fn m_sound(g: &mut GameState, _choice: usize) {
 pub fn m_sfx_vol(g: &mut GameState, choice: usize) {
     match choice {
         0 => {
-            if g.s_sound.sfx_volume != 0 {
-                g.s_sound.sfx_volume -= 1;
+            if g.ui.menu.sfx_volume != 0 {
+                g.ui.menu.sfx_volume -= 1;
             }
         }
-        1 if g.s_sound.sfx_volume < 15 => {
-            g.s_sound.sfx_volume += 1;
+        1 if g.ui.menu.sfx_volume < 15 => {
+            g.ui.menu.sfx_volume += 1;
         }
         _ => {}
     }
-    set_sfx_volume(g, g.s_sound.sfx_volume * 8);
+    g.cues.set_sfx_volume(g.ui.menu.sfx_volume * 8);
 }
 pub fn m_music_vol(g: &mut GameState, choice: usize) {
     match choice {
         0 => {
-            if g.s_sound.music_volume != 0 {
-                g.s_sound.music_volume -= 1;
+            if g.ui.menu.music_volume != 0 {
+                g.ui.menu.music_volume -= 1;
             }
         }
-        1 if g.s_sound.music_volume < 15 => {
-            g.s_sound.music_volume += 1;
+        1 if g.ui.menu.music_volume < 15 => {
+            g.ui.menu.music_volume += 1;
         }
         _ => {}
     }
-    s_set_music_volume(g, g.s_sound.music_volume * 8);
+    g.cues.set_music_volume(g.ui.menu.music_volume * 8);
 }
 pub fn draw_main_menu(g: &mut GameState) {
     draw_patch_direct(g, 94, 2, g.w_wad.patch("M_DOOM"));
@@ -818,7 +817,7 @@ pub fn end_game_response(g: &mut GameState, key: u8) {
 }
 pub fn end_game(g: &mut GameState, _choice: usize) {
     if !g.g_game.usergame {
-        start_sound_no_origin(g, SFX_OOF);
+        g.cues.start(SFX_OOF);
         return;
     }
     if g.rules.netgame {
@@ -857,9 +856,11 @@ pub fn quit_response(g: &mut GameState, key: u8) {
     }
     if !g.rules.netgame {
         if g.doomstat.gamemode == GameMode::Commercial {
-            start_sound_no_origin(g, QUITSOUNDS2[(g.d_loop.gametic >> 2 & 7) as usize]);
+            g.cues
+                .start(QUITSOUNDS2[(g.d_loop.gametic >> 2 & 7) as usize]);
         } else {
-            start_sound_no_origin(g, QUITSOUNDS[(g.d_loop.gametic >> 2 & 7) as usize]);
+            g.cues
+                .start(QUITSOUNDS[(g.d_loop.gametic >> 2 & 7) as usize]);
         }
     }
     i_quit(g);
@@ -1141,7 +1142,7 @@ fn answer_message(g: &mut GameState, key: u8) -> bool {
             .expect("non-null function pointer")(g, key);
     }
     g.ui.menu.menuactive = false;
-    start_sound_no_origin(g, SFX_SWTCHX);
+    g.cues.start(SFX_SWTCHX);
     true
 }
 
@@ -1153,7 +1154,7 @@ fn shortcut_key(g: &mut GameState, key: u8) -> bool {
                 return false;
             }
             size_display(g, 0);
-            start_sound_no_origin(g, SFX_STNMOV);
+            g.cues.start(SFX_STNMOV);
             true
         }
         KEY_MENU_INCSCREEN => {
@@ -1161,7 +1162,7 @@ fn shortcut_key(g: &mut GameState, key: u8) -> bool {
                 return false;
             }
             size_display(g, 1);
-            start_sound_no_origin(g, SFX_STNMOV);
+            g.cues.start(SFX_STNMOV);
             true
         }
         KEY_MENU_HELP => {
@@ -1172,18 +1173,18 @@ fn shortcut_key(g: &mut GameState, key: u8) -> bool {
                 g.ui.menu.current_menu = MENU_READ1;
             }
             g.ui.menu.item_on = 0;
-            start_sound_no_origin(g, SFX_SWTCHN);
+            g.cues.start(SFX_SWTCHN);
             true
         }
         KEY_MENU_SAVE => {
             start_control_panel(&mut g.ui.menu);
-            start_sound_no_origin(g, SFX_SWTCHN);
+            g.cues.start(SFX_SWTCHN);
             m_save_game(g, 0);
             true
         }
         KEY_MENU_LOAD => {
             start_control_panel(&mut g.ui.menu);
-            start_sound_no_origin(g, SFX_SWTCHN);
+            g.cues.start(SFX_SWTCHN);
             m_load_game(g, 0);
             true
         }
@@ -1191,36 +1192,36 @@ fn shortcut_key(g: &mut GameState, key: u8) -> bool {
             start_control_panel(&mut g.ui.menu);
             g.ui.menu.current_menu = MENU_SOUND;
             g.ui.menu.item_on = SFX_VOL;
-            start_sound_no_origin(g, SFX_SWTCHN);
+            g.cues.start(SFX_SWTCHN);
             true
         }
         KEY_MENU_DETAIL => {
             change_detail(g, 0);
-            start_sound_no_origin(g, SFX_SWTCHN);
+            g.cues.start(SFX_SWTCHN);
             true
         }
         KEY_MENU_QSAVE => {
-            start_sound_no_origin(g, SFX_SWTCHN);
+            g.cues.start(SFX_SWTCHN);
             quick_save(g);
             true
         }
         KEY_MENU_ENDGAME => {
-            start_sound_no_origin(g, SFX_SWTCHN);
+            g.cues.start(SFX_SWTCHN);
             end_game(g, 0);
             true
         }
         KEY_MENU_MESSAGES => {
             change_messages(g, 0);
-            start_sound_no_origin(g, SFX_SWTCHN);
+            g.cues.start(SFX_SWTCHN);
             true
         }
         KEY_MENU_QLOAD => {
-            start_sound_no_origin(g, SFX_SWTCHN);
+            g.cues.start(SFX_SWTCHN);
             quick_load(&mut g.overlay());
             true
         }
         KEY_MENU_QUIT => {
-            start_sound_no_origin(g, SFX_SWTCHN);
+            g.cues.start(SFX_SWTCHN);
             quit_doom(g, 0);
             true
         }
@@ -1236,7 +1237,7 @@ fn shortcut_key(g: &mut GameState, key: u8) -> bool {
         }
         KEY_MENU_ACTIVATE => {
             start_control_panel(&mut g.ui.menu);
-            start_sound_no_origin(g, SFX_SWTCHN);
+            g.cues.start(SFX_SWTCHN);
             true
         }
         _ => false,
@@ -1249,7 +1250,7 @@ fn move_cursor(g: &mut Overlay, down: bool) {
         let count = g.ui.menu.menus[g.ui.menu.current_menu].numitems;
         let step = if down { 1 } else { count - 1 };
         g.ui.menu.item_on = (g.ui.menu.item_on + step) % count;
-        start_sound_no_origin(g, SFX_PSTOP);
+        g.cues.start(SFX_PSTOP);
         if g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on].kind != ItemKind::Spacer
         {
             break;
@@ -1260,7 +1261,7 @@ fn move_cursor(g: &mut Overlay, down: bool) {
 fn move_slider(g: &mut GameState, choice: usize) {
     let item = &g.ui.menu.menus[g.ui.menu.current_menu].items[g.ui.menu.item_on];
     if let (Some(routine), ItemKind::Slider) = (item.routine, item.kind) {
-        start_sound_no_origin(g, SFX_STNMOV);
+        g.cues.start(SFX_STNMOV);
         routine(g, choice);
     }
 }
@@ -1277,10 +1278,10 @@ fn select_item(g: &mut GameState) {
     g.ui.menu.menus[g.ui.menu.current_menu].last_on = g.ui.menu.item_on;
     if kind == ItemKind::Slider {
         routine(g, 1);
-        start_sound_no_origin(g, SFX_STNMOV);
+        g.cues.start(SFX_STNMOV);
     } else {
         routine(g, g.ui.menu.item_on);
-        start_sound_no_origin(g, SFX_PISTOL);
+        g.cues.start(SFX_PISTOL);
     }
 }
 
@@ -1295,7 +1296,7 @@ fn navigate_menu(g: &mut GameState, key: u8, ch: u8) -> bool {
         KEY_MENU_ACTIVATE => {
             g.ui.menu.menus[g.ui.menu.current_menu].last_on = g.ui.menu.item_on;
             clear_menus(&mut g.ui.menu);
-            start_sound_no_origin(g, SFX_SWTCHX);
+            g.cues.start(SFX_SWTCHX);
         }
         KEY_MENU_BACK => {
             let menu = &mut g.ui.menu.menus[g.ui.menu.current_menu];
@@ -1303,7 +1304,7 @@ fn navigate_menu(g: &mut GameState, key: u8, ch: u8) -> bool {
             if let Some(previous) = menu.prev_menu {
                 g.ui.menu.current_menu = previous;
                 g.ui.menu.item_on = g.ui.menu.menus[previous].last_on;
-                start_sound_no_origin(g, SFX_SWTCHN);
+                g.cues.start(SFX_SWTCHN);
             }
         }
         _ if ch != 0 || is_null_key(key) => return jump_to_hotkey(&mut g.overlay(), ch),
@@ -1321,7 +1322,7 @@ fn jump_to_hotkey(g: &mut Overlay, ch: u8) -> bool {
         .find(|&i| menu.items[i].alpha_key == ch);
     if let Some(i) = found {
         g.ui.menu.item_on = i;
-        start_sound_no_origin(g, SFX_PSTOP);
+        g.cues.start(SFX_PSTOP);
     }
     found.is_some()
 }
@@ -1350,7 +1351,7 @@ pub fn m_responder(g: &mut GameState, ev: &Event) -> bool {
         {
             quit_response(g, crate::m_controls::KEY_MENU_CONFIRM);
         } else {
-            start_sound_no_origin(g, SFX_SWTCHN);
+            g.cues.start(SFX_SWTCHN);
             quit_doom(g, 0);
         }
         return true;
@@ -1508,6 +1509,10 @@ pub struct MenuState {
     mousewait: i32,
     joywait: i32,
     pub mouse_sensitivity: i32,
+    /// 0..=15
+    pub sfx_volume: i32,
+    /// 0..=15
+    pub music_volume: i32,
     pub show_messages: bool,
     pub detail_level: i32,
     pub screenblocks: i32,
@@ -1544,6 +1549,8 @@ impl MenuState {
             mousewait: 0,
             joywait: 0,
             mouse_sensitivity: 5,
+            sfx_volume: 8,
+            music_volume: 8,
             show_messages: true,
             detail_level: 0,
             screenblocks: 10,

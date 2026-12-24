@@ -9,7 +9,6 @@ use crate::types::*;
 use crate::w_wad::PatchH;
 
 use crate::game::GameState;
-use crate::s_sound::start_sound_no_origin;
 pub fn hu_init(g: &mut Overlay) {
     for (j, font) in (HU_FONTSTART..).zip(g.ui.hud.hu_font.iter_mut()) {
         let buffer_s: String = ::alloc::format!("STCFN{:03}", j);
@@ -150,9 +149,9 @@ pub fn hu_ticker(g: &mut Overlay) {
                             g.ui.hud.message_on = true;
                             g.ui.hud.message_counter = HU_MSGTIMEOUT;
                             if g.doomstat.gamemode == GameMode::Commercial {
-                                start_sound_no_origin(g, SFX_RADIO);
+                                g.cues.start(SFX_RADIO);
                             } else {
-                                start_sound_no_origin(g, SFX_TINK);
+                                g.cues.start(SFX_TINK);
                             }
                         }
                         g.ui.hud.w_inputbuffer[i].reset();

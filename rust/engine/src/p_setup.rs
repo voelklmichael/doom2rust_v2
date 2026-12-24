@@ -10,7 +10,7 @@ use crate::p_tick::init_thinkers;
 use crate::prelude::*;
 use crate::r_data::{flat_num_for_name, texture_num_for_name};
 use crate::r_things::init_sprites;
-use crate::s_sound::s_start;
+use crate::s_sound::music_of_level;
 use crate::sim::AsSim;
 use crate::sim::Sim;
 use crate::types::MobjRef;
@@ -393,7 +393,8 @@ pub fn setup_level(g: &mut GameState, episode: usize, map: usize, _playermask: i
         player.killcount = 0;
     }
     g.world.roster.players[g.rules.consoleplayer].viewz = Fixed(1);
-    s_start(&mut g.sim());
+    g.cues
+        .level_music(music_of_level(&g.rules, g.doomstat.gamemode));
     init_thinkers(&mut g.sim().world.thinkers);
     let lumpname_s: String = if g.doomstat.gamemode == GameMode::Commercial {
         if map < 10 {
