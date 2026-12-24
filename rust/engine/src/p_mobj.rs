@@ -305,8 +305,8 @@ pub fn nightmare_respawn(g: &mut Sim, mobj: MobjRef) {
     };
     mo = spawn_mobj(g, x, y, z, g.world.thinkers.mobj(mobj).type_0);
     g.world.thinkers.mobj_mut(mo).spawnpoint = g.world.thinkers.mobj(mobj).spawnpoint;
-    g.world.thinkers.mobj_mut(mo).angle = ANG45 * ((mthing.angle as i32 / 45) as u32);
-    if mthing.options as i32 & MTF_AMBUSH != 0 {
+    g.world.thinkers.mobj_mut(mo).angle = ANG45 * ((mthing.angle / 45) as u32);
+    if mthing.options & MTF_AMBUSH != 0 {
         g.world.thinkers.mobj_mut(mo).flags |= MF_AMBUSH;
     }
     g.world.thinkers.mobj_mut(mo).reactiontime = 18;
@@ -458,11 +458,11 @@ pub fn respawn_specials(g: &mut Sim) {
     };
     mo = spawn_mobj(g, x, y, z, kind);
     g.world.thinkers.mobj_mut(mo).spawnpoint = mthing;
-    g.world.thinkers.mobj_mut(mo).angle = ANG45 * ((mthing.angle as i32 / 45) as u32);
+    g.world.thinkers.mobj_mut(mo).angle = ANG45 * ((mthing.angle / 45) as u32);
     g.world.respawn.iquetail = (g.world.respawn.iquetail + 1) & (ITEMQUESIZE - 1);
 }
 pub fn spawn_player(g: &mut GameState, mthing: Mapthing) {
-    if mthing.type_0 as i32 == 0 {
+    if mthing.type_0 == 0 {
         return;
     }
     let n = mthing.type_0 as usize - 1;
@@ -477,10 +477,10 @@ pub fn spawn_player(g: &mut GameState, mthing: Mapthing) {
     let y: Fixed = Fixed::from_map(mthing.y);
     let z: Fixed = Fixed(ONFLOORZ);
     let mobj: MobjRef = spawn_mobj(&mut g.sim(), x, y, z, MobjKind::Player);
-    if mthing.type_0 as i32 > 1 {
-        g.world.thinkers.mobj_mut(mobj).flags |= (mthing.type_0 as i32 - 1) << MF_TRANSSHIFT;
+    if mthing.type_0 > 1 {
+        g.world.thinkers.mobj_mut(mobj).flags |= (mthing.type_0 - 1) << MF_TRANSSHIFT;
     }
-    g.world.thinkers.mobj_mut(mobj).angle = ANG45 * ((mthing.angle as i32 / 45) as u32);
+    g.world.thinkers.mobj_mut(mobj).angle = ANG45 * ((mthing.angle / 45) as u32);
     g.world.thinkers.mobj_mut(mobj).player = p;
     g.world.thinkers.mobj_mut(mobj).health = p.get(&g.world.roster).health;
     p.get_mut(&mut g.world.roster).mo = mobj;
@@ -504,24 +504,24 @@ pub fn spawn_player(g: &mut GameState, mthing: Mapthing) {
     }
 }
 pub fn spawn_map_thing(g: &mut GameState, mthing: Mapthing) {
-    if mthing.type_0 as i32 == 11 {
+    if mthing.type_0 == 11 {
         if g.world.level.deathmatch_n < 10 {
             g.world.level.deathmatchstarts[g.world.level.deathmatch_n] = mthing;
             g.world.level.deathmatch_n += 1;
         }
         return;
     }
-    if mthing.type_0 as i32 <= 0 {
+    if mthing.type_0 <= 0 {
         return;
     }
-    if mthing.type_0 as i32 <= 4 {
-        g.world.level.playerstarts[(mthing.type_0 as i32 - 1) as usize] = mthing;
+    if mthing.type_0 <= 4 {
+        g.world.level.playerstarts[(mthing.type_0 - 1) as usize] = mthing;
         if g.rules.deathmatch == 0 {
             spawn_player(g, mthing);
         }
         return;
     }
-    if !g.rules.netgame && mthing.options as i32 & 16 != 0 {
+    if !g.rules.netgame && mthing.options & 16 != 0 {
         return;
     }
     let bit: i32 = if g.rules.gameskill == Skill::Baby {
@@ -531,7 +531,7 @@ pub fn spawn_map_thing(g: &mut GameState, mthing: Mapthing) {
     } else {
         1 << (g.rules.gameskill as i32 - 1)
     };
-    if mthing.options as i32 & bit == 0 {
+    if mthing.options & bit == 0 {
         return;
     }
     let found = MobjKind::ALL
@@ -575,8 +575,8 @@ pub fn spawn_map_thing(g: &mut GameState, mthing: Mapthing) {
     if g.world.thinkers.mobj(mobj).flags & MF_COUNTITEM != 0 {
         g.world.roster.totalitems += 1;
     }
-    g.world.thinkers.mobj_mut(mobj).angle = ANG45 * ((mthing.angle as i32 / 45) as u32);
-    if mthing.options as i32 & MTF_AMBUSH != 0 {
+    g.world.thinkers.mobj_mut(mobj).angle = ANG45 * ((mthing.angle / 45) as u32);
+    if mthing.options & MTF_AMBUSH != 0 {
         g.world.thinkers.mobj_mut(mobj).flags |= MF_AMBUSH;
     }
 }

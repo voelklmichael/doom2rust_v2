@@ -279,20 +279,20 @@ pub fn r_subsector(s: &mut Scene, num: usize) {
         line = SegRef(line.0 + 1);
     }
 }
-pub fn render_bsp_node(s: &mut Scene, bspnum: i32) {
+pub fn render_bsp_node(s: &mut Scene, bspnum: usize) {
     if bspnum & NF_SUBSECTOR != 0 {
-        if bspnum == -1 {
+        if bspnum == usize::MAX {
             r_subsector(s, 0);
         } else {
-            r_subsector(s, (bspnum & !NF_SUBSECTOR) as usize);
+            r_subsector(s, bspnum & !NF_SUBSECTOR);
         }
         return;
     }
-    let bsp = s.level.nodes[bspnum as usize];
+    let bsp = s.level.nodes[bspnum];
     let side = point_on_side(s.view.main.viewx, s.view.main.viewy, &bsp);
-    render_bsp_node(s, bsp.children[side as usize] as i32);
+    render_bsp_node(s, bsp.children[side as usize]);
     if check_b_box(s, bsp.bbox[(side ^ 1) as usize]) {
-        render_bsp_node(s, bsp.children[(side ^ 1) as usize] as i32);
+        render_bsp_node(s, bsp.children[(side ^ 1) as usize]);
     }
 }
 

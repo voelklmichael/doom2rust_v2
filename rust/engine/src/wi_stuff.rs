@@ -773,16 +773,17 @@ pub fn init_netgame_stats(g: &mut Overlay) {
     g.ui.intermission.acceleratestage = false;
     g.ui.intermission.ng_state = 1;
     g.ui.intermission.cnt_pause = TICRATE;
+    let mut frags = 0;
     for i in 0..MAXPLAYERS {
         if !(!g.world.roster.playeringame[i]) {
             g.ui.intermission.cnt_frags[i] = 0;
             g.ui.intermission.cnt_secret[i] = g.ui.intermission.cnt_frags[i];
             g.ui.intermission.cnt_items[i] = g.ui.intermission.cnt_secret[i];
             g.ui.intermission.cnt_kills[i] = g.ui.intermission.cnt_items[i];
-            g.ui.intermission.dofrags += frag_sum(g, i);
+            frags += frag_sum(g, i);
         }
     }
-    g.ui.intermission.dofrags = (g.ui.intermission.dofrags != 0) as i32;
+    g.ui.intermission.dofrags = frags != 0;
     init_animated_back(g);
 }
 pub fn update_netgame_stats(g: &mut Overlay) {
@@ -798,7 +799,7 @@ pub fn update_netgame_stats(g: &mut Overlay) {
                     g.world.roster.wminfo.plyr[i].sitems * 100 / g.world.roster.wminfo.maxitems;
                 g.ui.intermission.cnt_secret[i] =
                     g.world.roster.wminfo.plyr[i].ssecret * 100 / g.world.roster.wminfo.maxsecret;
-                if g.ui.intermission.dofrags != 0 {
+                if g.ui.intermission.dofrags {
                     g.ui.intermission.cnt_frags[i] = frag_sum(g, i);
                 }
             }
@@ -870,7 +871,7 @@ pub fn update_netgame_stats(g: &mut Overlay) {
         }
         if !stillticking {
             start_sound_no_origin(g, SFX_BAREXP);
-            g.ui.intermission.ng_state += 1 + 2 * (g.ui.intermission.dofrags == 0) as i32;
+            g.ui.intermission.ng_state += 1 + if g.ui.intermission.dofrags { 0 } else { 2 };
         }
     } else if g.ui.intermission.ng_state == 8 {
         if g.ui.intermission.bcnt & 3 == 0 {
@@ -917,7 +918,7 @@ pub fn draw_netgame_stats(g: &mut Overlay) {
     v_draw_patch(
         g,
         32 + patch_width(g.w_wad, g.ui.intermission.star) / 2
-            + 32 * (g.ui.intermission.dofrags == 0) as i32
+            + if g.ui.intermission.dofrags { 0 } else { 32 }
             + NG_SPACINGX
             - patch_width(g.w_wad, g.ui.intermission.kills),
         NG_STATSY,
@@ -926,7 +927,7 @@ pub fn draw_netgame_stats(g: &mut Overlay) {
     v_draw_patch(
         g,
         32 + patch_width(g.w_wad, g.ui.intermission.star) / 2
-            + 32 * (g.ui.intermission.dofrags == 0) as i32
+            + if g.ui.intermission.dofrags { 0 } else { 32 }
             + 2 * NG_SPACINGX
             - patch_width(g.w_wad, g.ui.intermission.items),
         NG_STATSY,
@@ -935,17 +936,17 @@ pub fn draw_netgame_stats(g: &mut Overlay) {
     v_draw_patch(
         g,
         32 + patch_width(g.w_wad, g.ui.intermission.star) / 2
-            + 32 * (g.ui.intermission.dofrags == 0) as i32
+            + if g.ui.intermission.dofrags { 0 } else { 32 }
             + 3 * NG_SPACINGX
             - patch_width(g.w_wad, g.ui.intermission.secret),
         NG_STATSY,
         g.ui.intermission.secret,
     );
-    if g.ui.intermission.dofrags != 0 {
+    if g.ui.intermission.dofrags {
         v_draw_patch(
             g,
             32 + patch_width(g.w_wad, g.ui.intermission.star) / 2
-                + 32 * (g.ui.intermission.dofrags == 0) as i32
+                + if g.ui.intermission.dofrags { 0 } else { 32 }
                 + 4 * NG_SPACINGX
                 - patch_width(g.w_wad, g.ui.intermission.frags),
             NG_STATSY,
@@ -957,7 +958,7 @@ pub fn draw_netgame_stats(g: &mut Overlay) {
         if !(!g.world.roster.playeringame[i]) {
             let mut x: i32 = 32
                 + patch_width(g.w_wad, g.ui.intermission.star) / 2
-                + 32 * (g.ui.intermission.dofrags == 0) as i32;
+                + if g.ui.intermission.dofrags { 0 } else { 32 };
             v_draw_patch(
                 g,
                 x - patch_width(g.w_wad, g.ui.intermission.p[i]),
@@ -979,7 +980,7 @@ pub fn draw_netgame_stats(g: &mut Overlay) {
             x += NG_SPACINGX;
             draw_percent(g, x - pwidth, y + 10, Some(g.ui.intermission.cnt_secret[i]));
             x += NG_SPACINGX;
-            if g.ui.intermission.dofrags != 0 {
+            if g.ui.intermission.dofrags {
                 wi_draw_num(g, x, y + 10, g.ui.intermission.cnt_frags[i], None);
             }
             y += WI_SPACINGY;
@@ -1426,7 +1427,7 @@ pub struct IntermissionState {
     dm_frags: [[i32; 4]; 4],
     dm_totals: [i32; 4],
     cnt_frags: [i32; 4],
-    dofrags: i32,
+    dofrags: bool,
     ng_state: i32,
     sp_state: i32,
 }
@@ -1482,7 +1483,7 @@ impl IntermissionState {
             dm_frags: [[0; 4]; 4],
             dm_totals: [0; 4],
             cnt_frags: [0; 4],
-            dofrags: 0,
+            dofrags: false,
             ng_state: 0,
             sp_state: 0,
         }

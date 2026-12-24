@@ -644,7 +644,7 @@ pub fn check_spot(g: &mut GameState, playernum: usize, mthing: Mapthing) -> bool
     let xa: Fixed;
     let ya: Fixed;
 
-    let an: i32 = (ANG45.0 >> ANGLETOFINESHIFT) as i32 * (mthing.angle as i32 / 45);
+    let an: i32 = (ANG45.0 >> ANGLETOFINESHIFT) as i32 * (mthing.angle / 45);
     match an {
         4096 => {
             xa = crate::tables::FINETANGENT[2048_usize];
@@ -702,7 +702,7 @@ pub fn death_match_spawn_player(g: &mut GameState, playernum: usize) {
         let i = p_random(&mut g.sim()) as usize % selections;
         let start = g.world.level.deathmatchstarts[i];
         if check_spot(g, playernum, start) {
-            g.world.level.deathmatchstarts[i].type_0 = (playernum + 1) as i16;
+            g.world.level.deathmatchstarts[i].type_0 = (playernum + 1) as i32;
             spawn_player(g, g.world.level.deathmatchstarts[i]);
             return;
         }
@@ -727,9 +727,9 @@ pub fn do_reborn(g: &mut GameState, playernum: usize) {
         }
         for i in 0..MAXPLAYERS {
             if check_spot(g, playernum, g.world.level.playerstarts[i]) {
-                g.world.level.playerstarts[i].type_0 = (playernum + 1) as i16;
+                g.world.level.playerstarts[i].type_0 = (playernum + 1) as i32;
                 spawn_player(g, g.world.level.playerstarts[i]);
-                g.world.level.playerstarts[i].type_0 = (i + 1) as i16;
+                g.world.level.playerstarts[i].type_0 = (i + 1) as i32;
                 return;
             }
         }

@@ -127,16 +127,16 @@ impl SightTrace {
     }
 
     /// False if something below BSP node `bspnum` blocks the sight.
-    fn cross_bsp_node(&mut self, level: &mut Level, bspnum: i32) -> bool {
+    fn cross_bsp_node(&mut self, level: &mut Level, bspnum: usize) -> bool {
         if bspnum & NF_SUBSECTOR != 0 {
-            let num = if bspnum == -1 {
+            let num = if bspnum == usize::MAX {
                 0
             } else {
                 bspnum & !NF_SUBSECTOR
             };
-            return self.cross_subsector(level, num as usize);
+            return self.cross_subsector(level, num);
         }
-        let bsp = level.nodes[bspnum as usize];
+        let bsp = level.nodes[bspnum];
         let partition = Divline {
             x: bsp.x,
             y: bsp.y,
@@ -147,13 +147,13 @@ impl SightTrace {
         if side == 2 {
             side = 0;
         }
-        if !self.cross_bsp_node(level, bsp.children[side as usize] as i32) {
+        if !self.cross_bsp_node(level, bsp.children[side as usize]) {
             return false;
         }
         if side == divline_side(self.t2x, self.t2y, partition) {
             return true;
         }
-        self.cross_bsp_node(level, bsp.children[(side ^ 1) as usize] as i32)
+        self.cross_bsp_node(level, bsp.children[(side ^ 1) as usize])
     }
 }
 
@@ -187,6 +187,6 @@ pub fn check_sight(g: &mut Sim, t1: MobjRef, t2: MobjRef) -> bool {
         t2y: target.y,
         validcount: g.world.level.validcount,
     };
-    let root = g.world.level.numnodes - 1;
+    let root = g.world.level.numnodes.wrapping_sub(1);
     trace.cross_bsp_node(&mut g.world.level, root)
 }
