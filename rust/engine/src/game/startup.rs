@@ -8,7 +8,7 @@ use crate::game::exit::fail;
 use crate::game::flow::init_new;
 use crate::game::main_loop::{start_game_loop, try_run_tics};
 use crate::game::net::{check_net_game, connect_net_game};
-use crate::game::savegame::{SAVEGAME_DIR, save_game_file};
+use crate::game::savegame::{self, SAVEGAME_DIR, save_game_file};
 use crate::play::level_loading::init_play;
 use crate::play::requests::GameAction;
 use crate::prelude::*;
@@ -166,14 +166,30 @@ fn load_and_begin(g: &mut GameState) -> Result<(), DoomError> {
 
     if let Some(lump) = demo {
         g.requests.play_demo(&lump);
-    } else if let Some(slot) = options.savegame {
-        g.requests.action = Some(GameAction::LoadGame(save_game_file(slot)));
+    } else if let Some(file) = options.savegame.and_then(|slot| loadable_savegame(g, slot)) {
+        g.requests.action = Some(GameAction::LoadGame(file));
     } else if options.is_level || g.rules.netgame {
         init_new(g, options.skill, options.episode, options.map)?;
     } else {
         start_title(g);
     }
     Ok(())
+}
+
+/// The file of a slot, if it holds a savegame; else says why not. Asked before anything begins, because
+/// a game that skips the title for a savegame and then has none is in a level without players.
+fn loadable_savegame(g: &mut GameState, slot: usize) -> Option<String> {
+    let file = save_game_file(slot);
+    let problem = match g.host.read_file(&file) {
+        None => "cannot be read".to_string(),
+        Some(data) => match savegame::parse(&data) {
+            Ok(Some(_)) => return Some(file),
+            Ok(None) => "is not a savegame of this version".to_string(),
+            Err(e) => e.to_string(),
+        },
+    };
+    host_eprintln!(g, "-loadgame: {file} {problem}");
+    None
 }
 
 /// Takes over the rules from the configuration.
