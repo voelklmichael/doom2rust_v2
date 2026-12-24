@@ -3,7 +3,9 @@ use crate::error::DoomError;
 use crate::g_game::{exit_level, secret_exit_level};
 use crate::m_random::p_random;
 use crate::p_ceilng::{ev_ceiling_crush_stop, ev_do_ceiling};
-use crate::p_doors::{ev_do_door, spawn_door_close_in30, spawn_door_raise_in5_mins};
+use crate::p_doors::{
+    ev_do_door, ev_do_locked_door, spawn_door_close_in30, spawn_door_raise_in5_mins,
+};
 use crate::p_floor::{ev_build_stairs, ev_do_floor};
 use crate::p_inter::damage_mobj;
 use crate::p_lights::{
@@ -12,12 +14,11 @@ use crate::p_lights::{
 };
 use crate::p_plats::{ev_do_plat, ev_stop_plat};
 use crate::p_setup::{Level, Sector};
-use crate::p_switch::change_switch_texture;
+use crate::p_switch::{change_switch_texture, update_buttons};
 use crate::p_telept::ev_teleport;
 use crate::p_tick::add_special;
 use crate::prelude::*;
 use crate::r_data::Assets;
-use crate::s_sound::s_start_sound;
 use crate::sim::Sim;
 use crate::types::*;
 use crate::w_wad::Wad;
@@ -116,18 +117,6 @@ impl TaggedSectors {
         None
     }
 }
-/// The first sector after `after` with the tag of `line`.
-pub fn find_sector_from_line_tag(
-    g: &mut Sim,
-    line: LineRef,
-    after: Option<SectorRef>,
-) -> Option<SectorRef> {
-    let tag = g.world.level[line].tag;
-    let start = after.map_or(0, |sector| sector.0 + 1);
-    (start..g.world.level.numsectors)
-        .find(|&i| g.world.level.sectors[i].tag == tag)
-        .map(SectorRef)
-}
 /// The lowest light level around `sector`, at most `max`.
 pub fn find_min_surrounding_light(level: &Level, sector: SectorRef, max: i32) -> i32 {
     surrounding(level, sector)
@@ -160,280 +149,210 @@ fn may_cross(thinkers: &crate::p_tick::Thinkers, special: LineSpecial, thing: Mo
     )
 }
 
-/// The lines that work once; true if it is now used up.
-fn cross_once(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing: MobjRef) -> bool {
-    match special {
-        LineSpecial::W1_DOOR_OPEN => {
-            ev_do_door(g, g.world.level[line].tag, DoorKind::Open);
+/// What the special of a line starts.
+#[derive(Copy, Clone)]
+pub enum LineAction {
+    Door(DoorKind),
+    /// A door that takes a key.
+    LockedDoor(DoorKind),
+    Floor(FloorKind),
+    Ceiling(CeilingKind),
+    RaiseCeilingLowerFloor,
+    /// With the height in map units for `RaiseAndChange`.
+    Plat(PlatAction, i32),
+    StopPlats,
+    StopCrushers,
+    Stairs(Stair),
+    Donut,
+    /// To a light level, or for 0 to that of the brightest neighbour.
+    LightsOn(i32),
+    LightsOff,
+    Strobe,
+    Teleport,
+    /// A teleporter that players cannot use.
+    MonsterTeleport,
+    Exit,
+    SecretExit,
+}
+
+/// Does `action` for the special of `line`, which `thing` triggered from `side`; false if nothing
+/// came of it.
+pub fn perform(g: &mut Sim, action: LineAction, line: LineRef, side: i32, thing: MobjRef) -> bool {
+    let tag = g.world.level[line].tag;
+    match action {
+        LineAction::Door(kind) => ev_do_door(g, tag, kind),
+        LineAction::LockedDoor(kind) => ev_do_locked_door(g, line, kind, thing),
+        LineAction::Floor(kind) => ev_do_floor(g, line, kind),
+        LineAction::Ceiling(kind) => ev_do_ceiling(g, tag, kind),
+        LineAction::RaiseCeilingLowerFloor => {
+            let raised = ev_do_ceiling(g, tag, CeilingKind::RaiseToHighest);
+            let lowered = ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
+            raised || lowered
         }
-        LineSpecial::W1_DOOR_CLOSE => {
-            ev_do_door(g, g.world.level[line].tag, DoorKind::Close);
+        LineAction::Plat(kind, amount) => ev_do_plat(g, line, kind, amount),
+        LineAction::StopPlats => {
+            ev_stop_plat(g, tag);
+            true
         }
-        LineSpecial::W1_DOOR_NORMAL => {
-            ev_do_door(g, g.world.level[line].tag, DoorKind::Normal);
+        LineAction::StopCrushers => ev_ceiling_crush_stop(g, tag),
+        LineAction::Stairs(kind) => ev_build_stairs(g, tag, kind),
+        LineAction::Donut => ev_do_donut(g, tag),
+        LineAction::LightsOn(bright) => {
+            ev_light_turn_on(g, tag, bright);
+            true
         }
-        LineSpecial::W1_FLOOR_RAISE => {
-            ev_do_floor(g, line, FloorKind::RaiseFloor);
+        LineAction::LightsOff => {
+            ev_turn_tag_lights_off(g, tag);
+            true
         }
-        LineSpecial::W1_CEILING_FAST_CRUSH_AND_RAISE => {
-            ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::FastCrushAndRaise);
+        LineAction::Strobe => {
+            ev_start_light_strobing(g, tag);
+            true
         }
-        LineSpecial::W1_STAIRS_BUILD_8 => {
-            ev_build_stairs(g, g.world.level[line].tag, Stair::Build8);
-        }
-        LineSpecial::W1_PLAT_DOWN_WAIT_UP_STAY => {
-            ev_do_plat(g, line, PlatAction::DownWaitUpStay, 0);
-        }
-        LineSpecial::W1_LIGHTS_ON => {
-            ev_light_turn_on(g, g.world.level[line].tag, 0);
-        }
-        LineSpecial::W1_LIGHTS_TO_255 => {
-            ev_light_turn_on(g, g.world.level[line].tag, 255);
-        }
-        LineSpecial::W1_DOOR_CLOSE_30_THEN_OPEN => {
-            ev_do_door(g, g.world.level[line].tag, DoorKind::Close30thenOpen);
-        }
-        LineSpecial::W1_LIGHTS_STROBE => {
-            ev_start_light_strobing(g, g.world.level[line].tag);
-        }
-        LineSpecial::W1_FLOOR_LOWER => {
-            ev_do_floor(g, line, FloorKind::LowerFloor);
-        }
-        LineSpecial::W1_PLAT_RAISE_TO_NEAREST_AND_CHANGE => {
-            ev_do_plat(g, line, PlatAction::RaiseToNearestAndChange, 0);
-        }
-        LineSpecial::W1_CEILING_CRUSH_AND_RAISE => {
-            ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::CrushAndRaise);
-        }
-        LineSpecial::W1_FLOOR_RAISE_TO_TEXTURE => {
-            ev_do_floor(g, line, FloorKind::RaiseToTexture);
-        }
-        LineSpecial::W1_LIGHTS_TO_35 => {
-            ev_light_turn_on(g, g.world.level[line].tag, 35);
-        }
-        LineSpecial::W1_FLOOR_TURBO_LOWER => {
-            ev_do_floor(g, line, FloorKind::TurboLower);
-        }
-        LineSpecial::W1_FLOOR_LOWER_AND_CHANGE => {
-            ev_do_floor(g, line, FloorKind::LowerAndChange);
-        }
-        LineSpecial::W1_FLOOR_LOWER_TO_LOWEST => {
-            ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
-        }
-        LineSpecial::W1_TELEPORT => {
-            ev_teleport(g, g.world.level[line].tag, side, thing);
-        }
-        LineSpecial::W1_CEILING_RAISE_FLOOR_LOWER => {
-            ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::RaiseToHighest);
-            ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
-        }
-        LineSpecial::W1_CEILING_LOWER_AND_CRUSH => {
-            ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::LowerAndCrush);
-        }
-        LineSpecial::W1_EXIT => {
+        LineAction::Teleport | LineAction::MonsterTeleport => ev_teleport(g, tag, side, thing),
+        LineAction::Exit => {
             exit_level(g.requests);
-            return false;
+            true
         }
-        LineSpecial::W1_PLAT_PERPETUAL_RAISE => {
-            ev_do_plat(g, line, PlatAction::PerpetualRaise, 0);
-        }
-        LineSpecial::W1_PLAT_STOP => {
-            ev_stop_plat(g, g.world.level[line].tag);
-        }
-        LineSpecial::W1_FLOOR_RAISE_CRUSH => {
-            ev_do_floor(g, line, FloorKind::RaiseFloorCrush);
-        }
-        LineSpecial::W1_CRUSHER_STOP => {
-            ev_ceiling_crush_stop(g, g.world.level[line].tag);
-        }
-        LineSpecial::W1_FLOOR_RAISE_24 => {
-            ev_do_floor(g, line, FloorKind::RaiseFloor24);
-        }
-        LineSpecial::W1_FLOOR_RAISE_24_AND_CHANGE => {
-            ev_do_floor(g, line, FloorKind::RaiseFloor24andChange);
-        }
-        LineSpecial::W1_LIGHTS_OFF => {
-            ev_turn_tag_lights_off(g, g.world.level[line].tag);
-        }
-        LineSpecial::W1_DOOR_BLAZE_RAISE => {
-            ev_do_door(g, g.world.level[line].tag, DoorKind::BlazeRaise);
-        }
-        LineSpecial::W1_DOOR_BLAZE_OPEN => {
-            ev_do_door(g, g.world.level[line].tag, DoorKind::BlazeOpen);
-        }
-        LineSpecial::W1_STAIRS_TURBO_16 => {
-            ev_build_stairs(g, g.world.level[line].tag, Stair::Turbo16);
-        }
-        LineSpecial::W1_DOOR_BLAZE_CLOSE => {
-            ev_do_door(g, g.world.level[line].tag, DoorKind::BlazeClose);
-        }
-        LineSpecial::W1_FLOOR_RAISE_TO_NEAREST => {
-            ev_do_floor(g, line, FloorKind::RaiseFloorToNearest);
-        }
-        LineSpecial::W1_PLAT_BLAZE_DWUS => {
-            ev_do_plat(g, line, PlatAction::BlazeDwus, 0);
-        }
-        LineSpecial::W1_SECRET_EXIT => {
+        LineAction::SecretExit => {
             secret_exit_level(g.requests);
-            return false;
+            true
         }
-        LineSpecial::W1_MONSTER_TELEPORT => {
-            let monster = g.world.thinkers[thing].player.is_none();
-            if monster {
-                ev_teleport(g, g.world.level[line].tag, side, thing);
-            }
-            return monster;
+    }
+}
+
+/// What walking over a line starts, and whether it does so every time.
+fn walk_action(special: LineSpecial) -> Option<(LineAction, bool)> {
+    use LineAction::*;
+    // vanilla bug, kept: the exit lines are never used up
+    Some(match special {
+        LineSpecial::W1_DOOR_OPEN => (Door(DoorKind::Open), false),
+        LineSpecial::W1_DOOR_CLOSE => (Door(DoorKind::Close), false),
+        LineSpecial::W1_DOOR_NORMAL => (Door(DoorKind::Normal), false),
+        LineSpecial::W1_FLOOR_RAISE => (Floor(FloorKind::RaiseFloor), false),
+        LineSpecial::W1_CEILING_FAST_CRUSH_AND_RAISE => {
+            (Ceiling(CeilingKind::FastCrushAndRaise), false)
         }
-        LineSpecial::W1_FLOOR_RAISE_TURBO => {
-            ev_do_floor(g, line, FloorKind::RaiseFloorTurbo);
+        LineSpecial::W1_STAIRS_BUILD_8 => (Stairs(Stair::Build8), false),
+        LineSpecial::W1_PLAT_DOWN_WAIT_UP_STAY => (Plat(PlatAction::DownWaitUpStay, 0), false),
+        LineSpecial::W1_LIGHTS_ON => (LightsOn(0), false),
+        LineSpecial::W1_LIGHTS_TO_255 => (LightsOn(255), false),
+        LineSpecial::W1_DOOR_CLOSE_30_THEN_OPEN => (Door(DoorKind::Close30thenOpen), false),
+        LineSpecial::W1_LIGHTS_STROBE => (Strobe, false),
+        LineSpecial::W1_FLOOR_LOWER => (Floor(FloorKind::LowerFloor), false),
+        LineSpecial::W1_PLAT_RAISE_TO_NEAREST_AND_CHANGE => {
+            (Plat(PlatAction::RaiseToNearestAndChange, 0), false)
         }
+        LineSpecial::W1_CEILING_CRUSH_AND_RAISE => (Ceiling(CeilingKind::CrushAndRaise), false),
+        LineSpecial::W1_FLOOR_RAISE_TO_TEXTURE => (Floor(FloorKind::RaiseToTexture), false),
+        LineSpecial::W1_LIGHTS_TO_35 => (LightsOn(35), false),
+        LineSpecial::W1_FLOOR_TURBO_LOWER => (Floor(FloorKind::TurboLower), false),
+        LineSpecial::W1_FLOOR_LOWER_AND_CHANGE => (Floor(FloorKind::LowerAndChange), false),
+        LineSpecial::W1_FLOOR_LOWER_TO_LOWEST => (Floor(FloorKind::LowerFloorToLowest), false),
+        LineSpecial::W1_TELEPORT => (Teleport, false),
+        LineSpecial::W1_CEILING_RAISE_FLOOR_LOWER => (RaiseCeilingLowerFloor, false),
+        LineSpecial::W1_CEILING_LOWER_AND_CRUSH => (Ceiling(CeilingKind::LowerAndCrush), false),
+        LineSpecial::W1_EXIT => (Exit, true),
+        LineSpecial::W1_PLAT_PERPETUAL_RAISE => (Plat(PlatAction::PerpetualRaise, 0), false),
+        LineSpecial::W1_PLAT_STOP => (StopPlats, false),
+        LineSpecial::W1_FLOOR_RAISE_CRUSH => (Floor(FloorKind::RaiseFloorCrush), false),
+        LineSpecial::W1_CRUSHER_STOP => (StopCrushers, false),
+        LineSpecial::W1_FLOOR_RAISE_24 => (Floor(FloorKind::RaiseFloor24), false),
+        LineSpecial::W1_FLOOR_RAISE_24_AND_CHANGE => {
+            (Floor(FloorKind::RaiseFloor24andChange), false)
+        }
+        LineSpecial::W1_LIGHTS_OFF => (LightsOff, false),
+        LineSpecial::W1_DOOR_BLAZE_RAISE => (Door(DoorKind::BlazeRaise), false),
+        LineSpecial::W1_DOOR_BLAZE_OPEN => (Door(DoorKind::BlazeOpen), false),
+        LineSpecial::W1_STAIRS_TURBO_16 => (Stairs(Stair::Turbo16), false),
+        LineSpecial::W1_DOOR_BLAZE_CLOSE => (Door(DoorKind::BlazeClose), false),
+        LineSpecial::W1_FLOOR_RAISE_TO_NEAREST => (Floor(FloorKind::RaiseFloorToNearest), false),
+        LineSpecial::W1_PLAT_BLAZE_DWUS => (Plat(PlatAction::BlazeDwus, 0), false),
+        LineSpecial::W1_SECRET_EXIT => (SecretExit, true),
+        LineSpecial::W1_MONSTER_TELEPORT => (MonsterTeleport, false),
+        LineSpecial::W1_FLOOR_RAISE_TURBO => (Floor(FloorKind::RaiseFloorTurbo), false),
         LineSpecial::W1_CEILING_SILENT_CRUSH_AND_RAISE => {
-            ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::SilentCrushAndRaise);
+            (Ceiling(CeilingKind::SilentCrushAndRaise), false)
         }
-        _ => return false,
-    }
-    true
-}
-
-/// The lines that work every time.
-fn cross_repeatable(g: &mut Sim, line: LineRef, special: LineSpecial, side: i32, thing: MobjRef) {
-    match special {
-        LineSpecial::WR_CEILING_LOWER_AND_CRUSH => {
-            ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::LowerAndCrush);
-        }
-        LineSpecial::WR_CEILING_CRUSH_AND_RAISE => {
-            ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::CrushAndRaise);
-        }
-        LineSpecial::WR_CRUSHER_STOP => {
-            ev_ceiling_crush_stop(g, g.world.level[line].tag);
-        }
-        LineSpecial::WR_DOOR_CLOSE => {
-            ev_do_door(g, g.world.level[line].tag, DoorKind::Close);
-        }
-        LineSpecial::WR_DOOR_CLOSE_30_THEN_OPEN => {
-            ev_do_door(g, g.world.level[line].tag, DoorKind::Close30thenOpen);
-        }
+        LineSpecial::WR_CEILING_LOWER_AND_CRUSH => (Ceiling(CeilingKind::LowerAndCrush), true),
+        LineSpecial::WR_CEILING_CRUSH_AND_RAISE => (Ceiling(CeilingKind::CrushAndRaise), true),
+        LineSpecial::WR_CRUSHER_STOP => (StopCrushers, true),
+        LineSpecial::WR_DOOR_CLOSE => (Door(DoorKind::Close), true),
+        LineSpecial::WR_DOOR_CLOSE_30_THEN_OPEN => (Door(DoorKind::Close30thenOpen), true),
         LineSpecial::WR_CEILING_FAST_CRUSH_AND_RAISE => {
-            ev_do_ceiling(g, g.world.level[line].tag, CeilingKind::FastCrushAndRaise);
+            (Ceiling(CeilingKind::FastCrushAndRaise), true)
         }
-        LineSpecial::WR_LIGHTS_TO_35 => {
-            ev_light_turn_on(g, g.world.level[line].tag, 35);
-        }
-        LineSpecial::WR_LIGHTS_ON => {
-            ev_light_turn_on(g, g.world.level[line].tag, 0);
-        }
-        LineSpecial::WR_LIGHTS_TO_255 => {
-            ev_light_turn_on(g, g.world.level[line].tag, 255);
-        }
-        LineSpecial::WR_FLOOR_LOWER_TO_LOWEST => {
-            ev_do_floor(g, line, FloorKind::LowerFloorToLowest);
-        }
-        LineSpecial::WR_FLOOR_LOWER => {
-            ev_do_floor(g, line, FloorKind::LowerFloor);
-        }
-        LineSpecial::WR_FLOOR_LOWER_AND_CHANGE => {
-            ev_do_floor(g, line, FloorKind::LowerAndChange);
-        }
-        LineSpecial::WR_DOOR_OPEN => {
-            ev_do_door(g, g.world.level[line].tag, DoorKind::Open);
-        }
-        LineSpecial::WR_PLAT_PERPETUAL_RAISE => {
-            ev_do_plat(g, line, PlatAction::PerpetualRaise, 0);
-        }
-        LineSpecial::WR_PLAT_DOWN_WAIT_UP_STAY => {
-            ev_do_plat(g, line, PlatAction::DownWaitUpStay, 0);
-        }
-        LineSpecial::WR_PLAT_STOP => {
-            ev_stop_plat(g, g.world.level[line].tag);
-        }
-        LineSpecial::WR_DOOR_NORMAL => {
-            ev_do_door(g, g.world.level[line].tag, DoorKind::Normal);
-        }
-        LineSpecial::WR_FLOOR_RAISE => {
-            ev_do_floor(g, line, FloorKind::RaiseFloor);
-        }
-        LineSpecial::WR_FLOOR_RAISE_24 => {
-            ev_do_floor(g, line, FloorKind::RaiseFloor24);
-        }
+        LineSpecial::WR_LIGHTS_TO_35 => (LightsOn(35), true),
+        LineSpecial::WR_LIGHTS_ON => (LightsOn(0), true),
+        LineSpecial::WR_LIGHTS_TO_255 => (LightsOn(255), true),
+        LineSpecial::WR_FLOOR_LOWER_TO_LOWEST => (Floor(FloorKind::LowerFloorToLowest), true),
+        LineSpecial::WR_FLOOR_LOWER => (Floor(FloorKind::LowerFloor), true),
+        LineSpecial::WR_FLOOR_LOWER_AND_CHANGE => (Floor(FloorKind::LowerAndChange), true),
+        LineSpecial::WR_DOOR_OPEN => (Door(DoorKind::Open), true),
+        LineSpecial::WR_PLAT_PERPETUAL_RAISE => (Plat(PlatAction::PerpetualRaise, 0), true),
+        LineSpecial::WR_PLAT_DOWN_WAIT_UP_STAY => (Plat(PlatAction::DownWaitUpStay, 0), true),
+        LineSpecial::WR_PLAT_STOP => (StopPlats, true),
+        LineSpecial::WR_DOOR_NORMAL => (Door(DoorKind::Normal), true),
+        LineSpecial::WR_FLOOR_RAISE => (Floor(FloorKind::RaiseFloor), true),
+        LineSpecial::WR_FLOOR_RAISE_24 => (Floor(FloorKind::RaiseFloor24), true),
         LineSpecial::WR_FLOOR_RAISE_24_AND_CHANGE => {
-            ev_do_floor(g, line, FloorKind::RaiseFloor24andChange);
+            (Floor(FloorKind::RaiseFloor24andChange), true)
         }
-        LineSpecial::WR_FLOOR_RAISE_CRUSH => {
-            ev_do_floor(g, line, FloorKind::RaiseFloorCrush);
-        }
+        LineSpecial::WR_FLOOR_RAISE_CRUSH => (Floor(FloorKind::RaiseFloorCrush), true),
         LineSpecial::WR_PLAT_RAISE_TO_NEAREST_AND_CHANGE => {
-            ev_do_plat(g, line, PlatAction::RaiseToNearestAndChange, 0);
+            (Plat(PlatAction::RaiseToNearestAndChange, 0), true)
         }
-        LineSpecial::WR_FLOOR_RAISE_TO_TEXTURE => {
-            ev_do_floor(g, line, FloorKind::RaiseToTexture);
-        }
-        LineSpecial::WR_TELEPORT => {
-            ev_teleport(g, g.world.level[line].tag, side, thing);
-        }
-        LineSpecial::WR_FLOOR_TURBO_LOWER => {
-            ev_do_floor(g, line, FloorKind::TurboLower);
-        }
-        LineSpecial::WR_DOOR_BLAZE_RAISE => {
-            ev_do_door(g, g.world.level[line].tag, DoorKind::BlazeRaise);
-        }
-        LineSpecial::WR_DOOR_BLAZE_OPEN => {
-            ev_do_door(g, g.world.level[line].tag, DoorKind::BlazeOpen);
-        }
-        LineSpecial::WR_DOOR_BLAZE_CLOSE => {
-            ev_do_door(g, g.world.level[line].tag, DoorKind::BlazeClose);
-        }
-        LineSpecial::WR_PLAT_BLAZE_DWUS => {
-            ev_do_plat(g, line, PlatAction::BlazeDwus, 0);
-        }
-        LineSpecial::WR_MONSTER_TELEPORT => {
-            if g.world.thinkers[thing].player.is_none() {
-                ev_teleport(g, g.world.level[line].tag, side, thing);
-            }
-        }
-        LineSpecial::WR_FLOOR_RAISE_TO_NEAREST => {
-            ev_do_floor(g, line, FloorKind::RaiseFloorToNearest);
-        }
-        LineSpecial::WR_FLOOR_RAISE_TURBO => {
-            ev_do_floor(g, line, FloorKind::RaiseFloorTurbo);
-        }
-        _ => {}
-    }
+        LineSpecial::WR_FLOOR_RAISE_TO_TEXTURE => (Floor(FloorKind::RaiseToTexture), true),
+        LineSpecial::WR_TELEPORT => (Teleport, true),
+        LineSpecial::WR_FLOOR_TURBO_LOWER => (Floor(FloorKind::TurboLower), true),
+        LineSpecial::WR_DOOR_BLAZE_RAISE => (Door(DoorKind::BlazeRaise), true),
+        LineSpecial::WR_DOOR_BLAZE_OPEN => (Door(DoorKind::BlazeOpen), true),
+        LineSpecial::WR_DOOR_BLAZE_CLOSE => (Door(DoorKind::BlazeClose), true),
+        LineSpecial::WR_PLAT_BLAZE_DWUS => (Plat(PlatAction::BlazeDwus, 0), true),
+        LineSpecial::WR_MONSTER_TELEPORT => (MonsterTeleport, true),
+        LineSpecial::WR_FLOOR_RAISE_TO_NEAREST => (Floor(FloorKind::RaiseFloorToNearest), true),
+        LineSpecial::WR_FLOOR_RAISE_TURBO => (Floor(FloorKind::RaiseFloorTurbo), true),
+        _ => return None,
+    })
 }
 
-pub fn cross_special_line(g: &mut Sim, linenum: i32, side: i32, thing: MobjRef) {
-    let line: LineRef = LineRef(linenum as usize);
+/// `thing` has walked over `line` from `side`.
+pub fn cross_special_line(g: &mut Sim, line: LineRef, side: i32, thing: MobjRef) {
     let special = g.world.level[line].special;
     if !may_cross(&g.world.thinkers, special, thing) {
         return;
     }
-    if cross_once(g, line, special, side, thing) {
-        g.world.level[line].special = LineSpecial::NONE;
-    } else {
-        cross_repeatable(g, line, special, side, thing);
-    }
-}
-pub fn shoot_special_line(g: &mut Sim, thing: MobjRef, line: LineRef) {
-    // monsters can only shoot doors open
-    if g.world.thinkers[thing].player.is_none()
-        && g.world.level[line].special != LineSpecial::GR_DOOR_OPEN
-    {
+    let Some((action, again)) = walk_action(special) else {
+        return;
+    };
+    if matches!(action, LineAction::MonsterTeleport) && g.world.thinkers[thing].player.is_some() {
         return;
     }
-    match g.world.level[line].special {
-        LineSpecial::G1_FLOOR_RAISE => {
-            ev_do_floor(g, line, FloorKind::RaiseFloor);
-            change_switch_texture(g, line, false);
-        }
-        LineSpecial::GR_DOOR_OPEN => {
-            ev_do_door(g, g.world.level[line].tag, DoorKind::Open);
-            change_switch_texture(g, line, true);
-        }
-        LineSpecial::G1_PLAT_RAISE_TO_NEAREST_AND_CHANGE => {
-            ev_do_plat(g, line, PlatAction::RaiseToNearestAndChange, 0);
-            change_switch_texture(g, line, false);
-        }
-        _ => {}
+    perform(g, action, line, side, thing);
+    if !again {
+        g.world.level[line].special = LineSpecial::NONE;
+    }
+}
+
+/// `thing` has shot `line`.
+pub fn shoot_special_line(g: &mut Sim, thing: MobjRef, line: LineRef) {
+    let special = g.world.level[line].special;
+    // monsters can only shoot doors open
+    if g.world.thinkers[thing].player.is_none() && special != LineSpecial::GR_DOOR_OPEN {
+        return;
+    }
+    let (action, again) = match special {
+        LineSpecial::G1_FLOOR_RAISE => (LineAction::Floor(FloorKind::RaiseFloor), false),
+        LineSpecial::GR_DOOR_OPEN => (LineAction::Door(DoorKind::Open), true),
+        LineSpecial::G1_PLAT_RAISE_TO_NEAREST_AND_CHANGE => (
+            LineAction::Plat(PlatAction::RaiseToNearestAndChange, 0),
+            false,
+        ),
+        _ => return,
     };
+    // the switch flips whether or not anything started
+    perform(g, action, line, 0, thing);
+    change_switch_texture(g, line, again);
 }
 pub fn player_in_special_sector(g: &mut Sim, player: PlayerRef) {
     let sector: SectorRef = g.world.level[g.world.player_mobj(player).subsector].sector;
@@ -508,25 +427,7 @@ pub fn update_specials(g: &mut Sim) {
             g.world.level.sides[side].textureoffset += FRACUNIT;
         }
     }
-    for i in 0..MAXBUTTONS {
-        let Some(button) = &mut g.world.switches.buttonlist[i] else {
-            continue;
-        };
-        button.btimer -= 1;
-        if button.btimer != 0 {
-            continue;
-        }
-        let button = *button;
-        let side = g.world.level[button.line].side(0);
-        let side = &mut g.world.level.sides[side];
-        match button.where_0 {
-            Bwhere::Upper => side.toptexture = button.btexture,
-            Bwhere::Middle => side.midtexture = button.btexture,
-            Bwhere::Lower => side.bottomtexture = button.btexture,
-        }
-        s_start_sound(g, button.soundorg, Sfx::Swtchn);
-        g.world.switches.buttonlist[i] = None;
-    }
+    update_buttons(g);
 }
 #[allow(deprecated)]
 fn donut_overrun(specials: &mut Specials) -> (Fixed, usize) {
@@ -537,18 +438,10 @@ fn donut_overrun(specials: &mut Specials) -> (Fixed, usize) {
     }
     (Fixed(specials.tmp_s3_floorheight), specials.tmp_s3_floorpic)
 }
-pub fn ev_do_donut(g: &mut Sim, line: LineRef) -> bool {
-    let mut secnum: Option<SectorRef> = None;
+pub fn ev_do_donut(g: &mut Sim, tag: i32) -> bool {
+    let mut tagged = TaggedSectors::new(tag);
     let mut rtn = false;
-    loop {
-        secnum = find_sector_from_line_tag(g, line, secnum);
-        let Some(found) = secnum else {
-            break;
-        };
-        let s1: SectorRef = found;
-        if g.world.level[s1].specialdata.is_some() {
-            continue;
-        }
+    while let Some(s1) = tagged.next_idle(&g.world.level) {
         rtn = true;
         let next = get_next_sector(&g.world.level, s1.line(&g.world.level, 0), s1);
         let Some(s2) = next else {
@@ -657,7 +550,7 @@ pub fn spawn_specials(g: &mut Sim) {
     }
     g.world.ceilings.activeceilings.fill(None);
     g.world.plats.activeplats.fill(None);
-    g.world.switches.buttonlist.fill(None);
+    g.world.switches.release_buttons();
 }
 
 pub struct Specials {
