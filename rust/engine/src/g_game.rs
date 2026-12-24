@@ -435,10 +435,10 @@ pub fn g_responder(g: &mut GameState, ev: &Event) -> bool {
     if g.g_game.gamestate == GameStateKind::Finale && f_responder(&mut g.overlay(), ev) {
         return true;
     }
-    if let Event::Mouse { dx, .. } = *ev {
-        if g.g_game.testcontrols {
-            g.g_game.testcontrols_mousespeed = dx.wrapping_abs();
-        }
+    if let Event::Mouse { dx, .. } = *ev
+        && g.g_game.testcontrols
+    {
+        g.g_game.testcontrols_mousespeed = dx.wrapping_abs();
     }
     match *ev {
         Event::KeyDown { key, .. } if key == crate::m_controls::KEY_PREVWEAPON => {

@@ -2,4 +2,7 @@
 members = ["engine", "cli", "headless", "audio", "sdl", "wasm"]
 # `cargo build` builds what works everywhere; the SDL player needs libsdl2-dev, the wasm crate the wasm32 target
 default-members = ["engine", "cli", "headless", "audio"]
-resolver = "2"
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
