@@ -812,17 +812,6 @@ pub enum PlatKind {
     Waiting = 2,
     InStasis = 3,
 }
-impl PlatKind {
-    pub fn from_i32(v: i32) -> Self {
-        match v {
-            0 => PlatKind::Up,
-            1 => PlatKind::Down,
-            2 => PlatKind::Waiting,
-            3 => PlatKind::InStasis,
-            _ => panic!("invalid plat_e: {}", v),
-        }
-    }
-}
 #[derive(
     Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Default, Serialize, Deserialize,
 )]
@@ -964,7 +953,6 @@ pub enum InterceptTarget {
     Thing(MobjRef),
 }
 pub const VIEWHEIGHT: Fixed = Fixed::from_int(41);
-pub const MAXPLATS: usize = 30;
 pub const FINEANGLES: i32 = 8192;
 pub const FINEMASK: i32 = FINEANGLES - 1;
 #[derive(Copy, Clone, Default)]
