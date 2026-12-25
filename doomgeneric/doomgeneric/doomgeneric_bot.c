@@ -1269,12 +1269,14 @@ static int path_next(int from, int goal, double *tx, double *ty, int *steps)
 //   gX,Y drive there   rX,Y run there at full speed   hX,Y run and jump onto the pillar at X,Y   uN use line N
 //   pX,Y push towards X,Y for 30 tics (item behind a blocking line)
 //   kX,Y stay at X,Y and shoot until no monster is in sight
+//   uN,1 use line N and go on in the same moment
+//   lN wait until the lift behind line N is down
 //   w wait until the floor under us stops moving   fN / eN wait until our floor is >= N / <= N   zN wait N tics
 typedef struct { char op; int a, b; } op_t;
-static struct { int x, y, n, done, tries, late, left; op_t op[40]; } steps[12]; static int nsteps, scur = -1, sop, spre; static long sop_tic;
+static struct { int x, y, n, done, tries, late, left; op_t op[40]; } steps[32]; static int nsteps, scur = -1, sop, spre; static long sop_tic;
 static void parse_step(const char *t)
 {
-    if (nsteps >= 12) return;
+    if (nsteps >= 24) return;
     int off = 0; steps[nsteps].late = t[1] == '+'; steps[nsteps].left = 9999;
     if (t[1] == '=') { char *e; steps[nsteps].late = 1; steps[nsteps].left = strtol(t + 2, &e, 10); t = e - 1; }      // S=N@x,y: late, and no more than N monsters are left
     if (sscanf(t, "%*c%*[@+]%d,%d%n", &steps[nsteps].x, &steps[nsteps].y, &off) < 2) return;
@@ -1380,6 +1382,20 @@ static int step_pick(int start, int late)
     allow_drop = 0;
     return 0;
 }
+// stuck in a pit of poison with a lift whose switch is its own side (line 62 or 123): the manoeuvre that calls it and rides out
+static int lift_out(void)
+{
+    mobj_t *mo = players[consoleplayer].mo; double px = FI(mo->x), py = FI(mo->y), best = 400; int b = -1, slot = 31;
+    for (int i = 0; i < numlines; i++) {
+        line_t *l = &lines[i]; if ((l->special != 62 && l->special != 123) || !l->backsector || l->frontsector != mo->subsector->sector || l->backsector->tag != l->tag) continue;
+        double mx = (FI(l->v1->x) + FI(l->v2->x)) / 2.0, my = (FI(l->v1->y) + FI(l->v2->y)) / 2.0, q = hypot(mx - px, my - py); if (q < best) { best = q; b = i; }
+    }
+    if (b < 0) return 0;
+    line_t *l = &lines[b]; double ax = FI(l->v1->x), ay = FI(l->v1->y), dx = FI(l->v2->x) - ax, dy = FI(l->v2->y) - ay, len = hypot(dx, dy), nx = dy / len, ny = -dx / len, mx = ax + dx / 2, my = ay + dy / 2;
+    memset(&steps[slot], 0, sizeof steps[slot]); steps[slot].x = mx + nx * 32; steps[slot].y = my + ny * 32;
+    op_t o[] = {{'g', (int)(mx + nx * 32), (int)(my + ny * 32)}, {'u', b, 0}, {'l', b, 0}, {'g', (int)(mx - nx * 56), (int)(my - ny * 56)}, {'w', 0, 0}};
+    steps[slot].n = 5; memcpy(steps[slot].op, o, sizeof o); scur = slot; sop = 0; spre = 0; sop_tic = cur_tic; return 1;
+}
 // executes the current manoeuvre; returns 0 when it is over
 static int step_run(long tic)
 {
@@ -1387,6 +1403,7 @@ static int step_run(long tic)
     if (sop >= steps[scur].n) { steps[scur].done = 1; if (botlog) fprintf(botlog, "# %ld step %d done at %.0f %.0f z=%d\n", tic, scur, px, py, FI(mo->z)); return 0; }
     op_t o = steps[scur].op[sop]; double d = hypot(o.a - px, o.b - py); int next = 0; long t = tic - sop_tic;
     static double lx, ly;   // launch point of a jump
+    static long use_up; if (use_up && tic >= use_up) { emit(tic, 0, KEY_USE); use_up = 0; }
     aim_mo = NULL; aim_hold = 0; timed_run = 0; face_travel = 0;
     switch (o.op) {
     case 'g': drive(tic, o.a, o.b, 12); next = d < 10 && sp < 4; break;
@@ -1408,11 +1425,12 @@ static int step_run(long tic)
     case 'z': drive(tic, px, py, 0); next = t >= o.a; break;
     case 'f': drive(tic, px, py, 0); next = FI(mo->floorz) >= o.a; break;
     case 'e': drive(tic, px, py, 0); next = FI(mo->floorz) <= o.a; break;
+    case 'l': drive(tic, px, py, 0); next = lines[o.a].backsector->floorheight <= mo->floorz + 24 * FRACUNIT || t > 90; break;
     case 'u': { line_t *l = &lines[o.a]; double mx = (FI(l->v1->x) + FI(l->v2->x)) / 2.0, my = (FI(l->v1->y) + FI(l->v2->y)) / 2.0;
         double e = BAM2DEG(ang_to(mx - px, my - py) - mo->angle);
         emit(tic, 0, KEY_UPARROW); emit(tic, 0, KEY_DOWNARROW); emit(tic, 0, KEY_STRAFE_L); emit(tic, 0, KEY_STRAFE_R); emit(tic, 0, KEY_FIRE);
         if (!held[KEY_USE]) turn_to(tic, e, 1);
-        if (fabs(e) < 6 && !spre) { emit(tic, 1, KEY_USE); spre = 1; } else if (spre && ++spre > 4) { emit(tic, 0, KEY_USE); next = 1; }
+        if (fabs(e) < 6 && !spre) { emit(tic, 1, KEY_USE); spre = 1; if (o.b) { use_up = tic + 2; next = 1; } } else if (spre && ++spre > 4) { emit(tic, 0, KEY_USE); next = 1; }
         break; }
     case 'h':
         if (spre == 0) { double k = 26 / (d + 1e-6); lx = px - (o.a - px) * k; ly = py - (o.b - py) * k; spre = 1; }
@@ -1796,6 +1814,10 @@ static void bot_play(long tic)
     if (nocheat()) {      // standing in poison and getting nowhere: drop the goal and leave
         static double hx, hy; static long hs;
         if (scur >= 0 || !hurt_floor(mo->subsector->sector) || hypot(px - hx, py - hy) > 90) { hx = px; hy = py; hs = tic; }
+        else if (tic - hs > 70 && is_d2() && lift_out()) {
+            forced_line = forced_item = -1; walking = 0; goal_kind = G_NONE; next_plan = 0; hs = tic;
+            if (botlog) fprintf(botlog, "# %ld out of the poison by the lift at line %d\n", tic, steps[scur].op[1].a);
+        }
         else if (tic - hs > 70) {
             if ((goal_kind == G_USE || goal_kind == G_WALK) && goal_idx < 8192) line_tried[goal_idx] = 1;
             else if (goal_kind == G_ITEM) item_later[goal_idx] = tic + 500;
