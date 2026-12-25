@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""improve.py OUTDIR BOT=.. [W=9] [HOURS=8] [SEED=0] REC1=.. REC2=.. REC3=..
+"""improve.py OUTDIR BOT=.. [W=9] [HOURS=8] [SEED=0] [AT=from,to] REC1=.. REC2=.. REC3=..
 
 Makes whole-episode recordings faster, level by level, and never worse. A level that starts with the same fingerprint
 (DG_BOT_EVENTS "start .. sig=") plays the same with the same keys, so every level is improved on its own from its place in the
 existing recording: take a random moment, let the bot play on from there with other settings, keep it when the next level starts
 earlier with every kill and counted item, not more left behind, and a player in about the same shape.
+AT=from,to: go on only from moments between these tics of the level (with ONLY=<map>), to work on one bad stretch.
 OUTDIR/<map>/<n>.txt: the accepted recordings (keys up to the next level), .json what is known about them. Join them with join.py."""
 import glob, json, os, random, re, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 out = os.path.abspath(sys.argv[1]); opt = dict(a.split('=', 1) for a in sys.argv[2:]); BOT = os.path.abspath(opt['BOT']); W = int(opt.get('W', 9)); END = time.time() + 3600 * float(opt.get('HOURS', 8))
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); rnd = random.Random(opt.get('SEED', '0')); lock = threading.Lock()
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); rnd = random.Random(opt.get('SEED', '0')); lock = threading.Lock(); AT = [int(q) for q in opt['AT'].split(',')] if 'AT' in opt else None
 SP = {'P_RLOOK': [140, 180, 220, 260, 320], 'P_DIV': [4, 5, 6, 7], 'P_LEDGE': [5, 7, 9, 12], 'P_RELAX': [0, 100, 200, 350, 600], 'P_PLAN': [20, 35, 50, 70, 105, 140], 'P_HOLD': [200, 350, 500, 700, 900],
       'P_KPREF': [.4, .7, 1, 1.5, 2.5], 'P_LOWHP': [25, 35, 45, 60], 'P_SGDIST': [300, 500, 800], 'P_DODGE': [10, 18, 26], 'P_KEEP': [100, 160, 260, 400], 'P_PLASMA': [150, 400, 1000], 'P_BIGROCKET': [150, 200, 300, 99999],
       'P_EVADEHP': [400, 1000, 1000], 'P_EVADELOW': [0, 35, 50], 'P_BFG': [0, 300, 500, 800], 'P_TAIL': [0, 200, 600, 1500], 'P_NEARI': [100, 250, 500, 900], 'P_NEARK': [300, 700, 1000, 1500, 2500], 'P_TOUCH': [200, 450, 900, 1500]}
@@ -67,6 +68,7 @@ class Level:
         with lock:
             s.uid += 1; s.tries += 1; b = f'{s.dir}/t{os.getpid()}_{s.uid}'; rec, nxt, ref = s.base + '.txt', s.next, s.ref; r = rnd
             t = r.randrange(s.start, max(s.last, s.start + 1)) if r.random() < .85 else r.randrange(max(s.start, s.last - 1500), nxt - 60)
+            if AT: t = min(s.start + r.randrange(*AT), nxt - 60)
             x = {k: r.choice(SP[k]) for k in r.sample(list(SP), r.choice([1, 2, 3, 5]))}; later = [e for e in s.ev if e[0] > t + 300]
             if later and r.random() < .6: x['DG_BOT_BIAS'] = ';'.join(f'{e[2]},{e[3]},{r.choice([.2, .4, .6, 2, 4])}' for e in r.sample(later, min(len(later), r.choice([1, 1, 2, 3]))))
             x.update(DG_BOT_STATEEVERY=10 ** 8, DG_BOT_STATEOUT=b, DG_BOT_REF=ref, DG_BOT_REFLAG=r.choice([600, 1000, 1500, 2500]))

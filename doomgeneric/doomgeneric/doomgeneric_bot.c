@@ -2168,23 +2168,47 @@ static void log_events(long tic)
     fflush(f);
     #undef f
 }
-// what a replayed recording has done in this level: levers that moved something and the way walked; the bot goes on from there
+// what a replayed recording has done in this level: levers the player used or crossed, items stood on and the way walked; the bot goes on from there
 static unsigned char rep_line[8192];
-static void watch_replay(void)
+static struct { int x, y, type; long full; } rep_touch[600]; static int nrep_touch;      // full: when it was last refused
+static int seg_cross(double ax, double ay, double bx, double by, const line_t *l)
 {
-    static int lm; static unsigned char mv[4096]; if (gamestate != GS_LEVEL || !players[consoleplayer].mo) return;
-    int px = FI(players[consoleplayer].mo->x), py = FI(players[consoleplayer].mo->y);
+    double cx = l->v1->x / 65536.0, cy = l->v1->y / 65536.0, dx = l->v2->x / 65536.0, dy = l->v2->y / 65536.0;
+    double s1 = (dx - cx) * (ay - cy) - (dy - cy) * (ax - cx), s2 = (dx - cx) * (by - cy) - (dy - cy) * (bx - cx);
+    double s3 = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax), s4 = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax);
+    return (s1 > 0) != (s2 > 0) && (s3 > 0) != (s4 > 0);
+}
+static int line_moves(const line_t *l)      // something this line controls is moving
+{
+    if (!l->tag) return l->backsector && l->backsector->specialdata;
+    for (int i = 0; i < numsectors; i++) if (sectors[i].tag == l->tag && sectors[i].specialdata) return 1;
+    return 0;
+}
+static void watch_replay(long tic)
+{
+    static int lm, use0; static short sp0[8192]; static double x0, y0; if (gamestate != GS_LEVEL || !players[consoleplayer].mo) return;
+    mobj_t *mo = players[consoleplayer].mo; double x = mo->x / 65536.0, y = mo->y / 65536.0; int use = players[consoleplayer].usedown != 0;
     if (!trail) trail = malloc(sizeof *trail * 100000);
-    if (gameepisode * 10 + gamemap != lm) { lm = gameepisode * 10 + gamemap; memset(rep_line, 0, sizeof rep_line); memset(mv, 0, sizeof mv); ntrail = 0; }
-    if (leveltime % 4 == 0 && ntrail < 100000) { trail[ntrail][0] = px; trail[ntrail++][1] = py; }
-    for (int i = 0; i < numsectors && i < 4096; i++) {
-        int m = sectors[i].specialdata != NULL;
-        if (m && !mv[i] && sectors[i].tag) {
-            int bl = -1; double bd = 120;
-            for (int k = 0; k < numlines && k < 8192; k++) if (lines[k].tag == sectors[i].tag) { double d = hypot((FI(lines[k].v1->x) + FI(lines[k].v2->x)) / 2.0 - px, (FI(lines[k].v1->y) + FI(lines[k].v2->y)) / 2.0 - py); if (d < bd) { bd = d; bl = k; } }
-            if (bl >= 0) rep_line[bl] = 1;
-        }
-        mv[i] = m;
+    if (gameepisode * 10 + gamemap != lm) {
+        lm = gameepisode * 10 + gamemap; memset(rep_line, 0, sizeof rep_line); ntrail = nrep_touch = 0; x0 = x; y0 = y; use0 = use;
+        for (int k = 0; k < numlines && k < 8192; k++) sp0[k] = lines[k].special;
+    }
+    if (leveltime % 4 == 0 && ntrail < 100000) { trail[ntrail][0] = FI(mo->x); trail[ntrail++][1] = FI(mo->y); }
+    // the specials of the tic before: a lever that works once has lost its own by now. Using reaches 64 units from where the tic began, shots go further
+    int walked = (x != x0 || y != y0) && hypot(x - x0, y - y0) < 60, used = use && !use0, shot = players[consoleplayer].attackdown != 0; double a = BAM2DEG(mo->angle) * M_PI / 180, ca = cos(a), sa = sin(a);
+    if (walked || used || shot) for (int k = 0; k < numlines && k < 8192; k++) {
+        int sp = sp0[k]; if (!sp || rep_line[k]) continue;
+        int gun = sp == 24 || sp == 46 || sp == 47, push = use_spec(sp) || manual_door(sp);
+        if (((gun && shot && seg_cross(x0, y0, x0 + ca * 2048, y0 + sa * 2048, &lines[k])) || (!gun && push && used && seg_cross(x0, y0, x0 + ca * 64, y0 + sa * 64, &lines[k])) || (!gun && !push && walked && seg_cross(x0, y0, x, y, &lines[k]))) && line_moves(&lines[k])) rep_line[k] = 1;
+    }
+    for (int k = 0; k < numlines && k < 8192; k++) sp0[k] = lines[k].special;
+    x0 = x; y0 = y; use0 = use;
+    for (thinker_t *t = thinkercap.next; t != &thinkercap; t = t->next) {      // the same test as in bot_play
+        if (t->function.acp1 != (actionf_p1)P_MobjThinker) continue;
+        mobj_t *m = (mobj_t *)t; int ix = FI(m->x), iy = FI(m->y), dz = FI(m->z) - FI(mo->z); if (!(m->flags & MF_SPECIAL) || fabs(ix - x) >= 34 || fabs(iy - y) >= 34 || dz > 56 || dz < -8) continue;
+        int k = 0; while (k < nrep_touch && !(rep_touch[k].x == ix && rep_touch[k].y == iy && rep_touch[k].type == (int)m->type)) k++;
+        if (k == nrep_touch) { if (k == 600) continue; rep_touch[k].x = ix; rep_touch[k].y = iy; rep_touch[k].type = m->type; rep_touch[k].full = 0; nrep_touch++; }
+        if (fabs(ix - x) < 30 && fabs(iy - y) < 30) rep_touch[k].full = tic;
     }
 }
 // distance of x,y from the way walked between two points of the trail (4 tics apart, up to 68 units)
@@ -2201,6 +2225,7 @@ static void after_replay(void)
     if (!plan_loaded) { rebuild(); plan_pick(cell_of(FI(players[consoleplayer].mo->x), FI(players[consoleplayer].mo->y)), 0); goal_kind = G_NONE; }
     for (int i = 0; i < numlines && i < 8192; i++) if (rep_line[i]) line_tried[i] = 1;
     for (int i = 0; i < ntimed; i++) if (timed[i].line >= 0 && timed[i].line < 8192 && rep_line[timed[i].line]) timed[i].done = 1;
+    for (int k = 0; k < nrep_touch; k++) for (int i = 0; i < nitems; i++) if (items[i].x == rep_touch[k].x && items[i].y == rep_touch[k].y && items[i].type == rep_touch[k].type) { touched[i] = 1; if (rep_touch[k].full) item_later[i] = rep_touch[k].full + 700; }
     for (int i = 0; i < nsteps; i++) {      // a special route is done when every point of it was walked (and its end, even when it is run to: two may begin alike)
         int pts = 0, was = 0, end = -1;
         for (int o = 0; o < steps[i].n; o++) if (steps[i].op[o].op == 'g' || steps[i].op[o].op == 'r') end = o;
@@ -2296,7 +2321,7 @@ static void bot_tick(long tic)
     measure_net(tic);
     if (forked && phase == 8) forked_replay(tic);
     log_events(tic);
-    if (phase == 8) watch_replay();
+    if (phase == 8) watch_replay(tic);
     { static int first = 1; if (first) { first = 0; const char *e = getenv("DG_BOT_SHOOT"); if (e) sscanf(e, "%d,%d,%c,%c", &sh_a, &sh_n, &sh_w1, &sh_w2); }
       fork_ends(tic);
       if (sh_n && sh_w1 && (phase == 4 || phase == 8) && (tic == sh_a || tic == sh_a + sh_n)) { ns = si = 0; sched_key(tic, tic == sh_a ? sh_w1 : sh_w2, 3); }      // DG_BOT_SHOOT=T,N[,A,B]: from tic T on fire for N tics, with weapon key A, then back to B (moves the random number position)
