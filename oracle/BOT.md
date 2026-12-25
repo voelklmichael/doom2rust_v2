@@ -241,3 +241,4 @@ Per level, in play order:
 | MAP03 | the BFG stash in the pool is only reached by a strafe-running jump from the east walkway onto the pool ledge; a ledge item by a running drop; out of the pit on lift 40 (switch line 498). Known waste: about four minutes of the run loop at that lift |
 | MAP04 | red key pillar: lower the neighbouring pillar by walking line 408, ride it up and walk across the narrow gaps; armour bonuses behind switch door line 216 |
 | MAP05 | Blazing lifts; a scripted step for the plasma gun and the east room, and a running jump out of the water room |
+| MAP06 | blue key pillar and its switch, then the far lift before it rises; jump from that lift to the ledge with the cells; red key platform; running jump into the north-west room, door line 914, and a walk past all its items (there is no second way in without another ride); super shotgun alcove |
