@@ -118,6 +118,7 @@ static int own_door(const line_t *l)
     int s = l->special;
     return (s == 29 || s == 61 || s == 63 || s == 103 || s == 111 || s == 112 || s == 114 || s == 115) && l->tag && l->backsector && l->backsector->tag == l->tag;
 }
+static int is_d2(void) { return gamemode == commercial; }
 static int lift_spec(int s) { return s == 10 || s == 21 || s == 62 || s == 88 || s == 120 || s == 121 || s == 122 || s == 123; }
 // DG_BOT_SECRET=1: leave through the secret exit
 static int secret_exit(void) { static int f = -1; if (f < 0) f = getenv("DG_BOT_SECRET") != NULL; return f; }
@@ -218,7 +219,7 @@ static void level_init(void)
     free(lift_self); lift_self = calloc(numsectors, 1);
     for (int i = 0; i < numlines; i++) {
         line_t *l = &lines[i];
-        if (l->special != 88 || !l->tag) continue;      // WR lift: crossing a border line of the lift pad lowers it
+        if ((l->special != 88 && !(is_d2() && l->special == 120)) || !l->tag) continue;      // WR lift: crossing a border line of the lift pad lowers it
         for (int s = 0; s < numsectors; s++)
             if (lift_s[s] && sectors[s].tag == l->tag && (l->frontsector == &sectors[s] || l->backsector == &sectors[s])) lift_self[s] = 1;
     }
@@ -569,7 +570,6 @@ static void dijkstra(int start)
 typedef struct { int x, y, type; int done; int z; mobj_t *mo; int spr, extra; } item_t;     // extra: dropped by a monster, useful but not counted
 static item_t items[600]; static int nitems;
 static unsigned char touched[600];     // the player stood on it (taken or refused)
-static int is_d2(void) { return gamemode == commercial; }
 static unsigned char tried[2048];
 static unsigned char line_tried[8192];
 
@@ -1962,8 +1962,8 @@ fast_goal:
                     int tl = -1;
                     for (int i = 0; i < numlines && i < 8192; i++) {
                         if (lines[i].tag != ps->tag) continue;
-                        if (!lift_self[psi] && lines[i].special == 62 && lines[i].frontsector == ps) { tl = i; break; }
-                        if (lift_self[psi] && lines[i].special == 88 && (lines[i].frontsector == ps || lines[i].backsector == ps)) { tl = i; break; }
+                        if (!lift_self[psi] && (lines[i].special == 62 || (is_d2() && lines[i].special == 123)) && lines[i].frontsector == ps) { tl = i; break; }
+                        if (lift_self[psi] && (lines[i].special == 88 || (is_d2() && lines[i].special == 120)) && (lines[i].frontsector == ps || lines[i].backsector == ps)) { tl = i; break; }
                     }
                     if (tl >= 0) {
                         double fx, fy; int c = stand_cell_for_line(&lines[tl], &fx, &fy);
