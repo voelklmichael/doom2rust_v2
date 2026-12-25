@@ -1653,7 +1653,7 @@ static void plan_goal(long tic)
             if (nocheat() && all_done_tic && cur_tic - all_done_tic > (long)tp(30, "P_TAIL", 1500)) left = 0;      // everything counted is done: leftovers and levers only for so long
             if (!left && all_done_tic && cur_tic - all_done_tic < 5000 && nocheat()) { pass_mode = 1; allow_drop = 0; dijkstra(start); got = pick_goal(0); }      // but what can be had without a lever is taken along
             if (!got && !left && is_d2() && forced_line >= 0) { pass_mode = 1; allow_drop = 0; dijkstra(start); got = pick_goal(0); }      // a lift on the way out: its switch first
-            if (!got && !left && !tele_open && nsteps) got = step_pick(start, 0);      // scripted steps still to do and reachable from here come before the exit
+            if (!got && !left && !tele_open && nsteps) got = step_pick(start, 1);      // scripted steps still to do come before the exit, through teleporters too
             if (!got && !left && !tele_open) {
                 exit_ok = 1; rebuild(); okc[start] = 1;
                 for (int ps = 1; ps < 3 && !got; ps++) { pass_mode = ps ? 1 : 0; allow_drop = ps == 2; dijkstra(start); got = pick_goal(2); }
@@ -2278,7 +2278,7 @@ static void after_replay(void)
     for (int i = 0; i < nsteps; i++) {      // a special route is done when every point of it was walked (and its end, even when it is run to: two may begin alike)
         int pts = 0, was = 0, end = -1;
         for (int o = 0; o < steps[i].n; o++) if (steps[i].op[o].op == 'g' || steps[i].op[o].op == 'r') end = o;
-        for (int o = 0; o < steps[i].n; o++) if (steps[i].op[o].op == 'g' || o == end) { pts++; for (int k = ntrail > 400 ? ntrail - 400 : 0; k < ntrail; k++) if (trail_dist(k, steps[i].op[o].a, steps[i].op[o].b) < 40) { was++; break; } }
+        for (int o = 0; o < steps[i].n; o++) if (steps[i].op[o].op == 'g' || o == end) { pts++; for (int k = ntrail > 100 ? ntrail - 100 : 0; k < ntrail; k++) if (trail_dist(k, steps[i].op[o].a, steps[i].op[o].b) < 40) { was++; break; } }
         if (pts && was == pts) steps[i].done = 1;
     }
 }
