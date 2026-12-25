@@ -572,6 +572,7 @@ static item_t items[600]; static int nitems;
 static unsigned char touched[600];     // the player stood on it (taken or refused)
 static unsigned char tried[2048];
 static unsigned char line_tried[8192];
+static unsigned char plan_excl[8192];   // lines a plan token Y<line> keeps the bot off, also when a lift is raised (forced trigger)
 
 enum { G_NONE, G_ITEM, G_USE, G_EXIT_USE, G_EXIT_WALK, G_WALK, G_KILL, G_STAGE, G_TIMED, G_STEP };
 static int walking; static double walk_s0;
@@ -1307,6 +1308,7 @@ static int plan_pick(int start, int allow_chain)
         if (fp) { char tok[600]; while (nplan < 256 && fscanf(fp, "%599s", tok) == 1) {
             if (tok[0] == 'S') { parse_step(tok); continue; }
             if (tok[0] == 'X') { int l = atoi(tok + 1); if (l >= 0 && l < 8192) line_tried[l] = 1; continue; }
+            if (tok[0] == 'Y') { int l = atoi(tok + 1); if (l >= 0 && l < 8192) { line_tried[l] = 1; plan_excl[l] = 1; } continue; }
             if (tok[0] == 'R' && nroute < 400) { route[nroute].kind = tok[1]; route[nroute].b = 0; if (sscanf(tok + 2, "%d,%d", &route[nroute].a, &route[nroute].b) < 1) continue;
                 if (tok[1] != 'x') { nroute++; continue; }
                 for (int i = 0; i < nitems; i++) if (abs(items[i].x - route[nroute].a) < 8 && abs(items[i].y - route[nroute].b) < 8) items[i].extra = 1;
@@ -1359,7 +1361,8 @@ static int wanted_at(int x, int y)
 static int step_useless(int i)
 {
     int jumps = 0, want = 0; if (!nocheat()) return 0;
-    for (int k = 0; k < steps[i].n; k++) if (steps[i].op[k].op == 'h') { jumps++; want += wanted_at(steps[i].op[k].a, steps[i].op[k].b); }
+    for (int k = 0; k < steps[i].n; k++) if (steps[i].op[k].op == 'h') {      // a jump counts when an item is wanted at its landing or on the way after it
+        jumps++; for (int q = k; q < steps[i].n && !want; q++) if (strchr("ghr", steps[i].op[q].op)) want = wanted_at(steps[i].op[q].a, steps[i].op[q].b); }
     return jumps && !want;
 }
 static int exit_dead;       // everything is done, but the exit cannot be reached by walking
@@ -1375,7 +1378,7 @@ static int step_pick(int start, int late)
         for (int i = 0; i < nsteps; i++) {
             if (steps[i].done || (steps[i].late && !late) || alive > steps[i].left || step_useless(i)) continue;
             int c = best_cell_near(steps[i].x, steps[i].y, 16); if (c < 0) continue;
-            if (!late && dist[c] >= TELE_COST) continue;       // not through a teleporter while this area is not finished
+            if (!late && dist[c] >= TELE_COST) continue;       // not through a teleporter while this area is not finished       // not through a teleporter while this area is not finished
             goal_kind = G_STEP; goal_idx = i; goal_cell = c; goal_fx = steps[i].x; goal_fy = steps[i].y; return 1;
         }
     }
@@ -1387,7 +1390,7 @@ static int lift_out(void)
 {
     mobj_t *mo = players[consoleplayer].mo; double px = FI(mo->x), py = FI(mo->y), best = 400; int b = -1, slot = 31;
     for (int i = 0; i < numlines; i++) {
-        line_t *l = &lines[i]; if ((l->special != 62 && l->special != 123) || !l->backsector || l->frontsector != mo->subsector->sector || l->backsector->tag != l->tag) continue;
+        line_t *l = &lines[i]; if ((l->special != 62 && l->special != 123) || !l->backsector || l->frontsector != mo->subsector->sector || l->backsector->tag != l->tag || plan_excl[i]) continue;
         double mx = (FI(l->v1->x) + FI(l->v2->x)) / 2.0, my = (FI(l->v1->y) + FI(l->v2->y)) / 2.0, q = hypot(mx - px, my - py); if (q < best) { best = q; b = i; }
     }
     if (b < 0) return 0;
@@ -2032,7 +2035,7 @@ fast_goal:
                 int tl = -1;
                 int tbd = 1 << 30;
                 if (fast_mode() && lift_ahead < 2048) { lift_dead[lift_ahead] = 1; grid_gen++; dijkstra(me); }      // only triggers on our side of the lift
-                for (int i = 0; i < numlines && i < 8192; i++) if (lift_spec(lines[i].special) && lines[i].tag == sectors[lift_ahead].tag) {
+                for (int i = 0; i < numlines && i < 8192; i++) if (lift_spec(lines[i].special) && lines[i].tag == sectors[lift_ahead].tag && !plan_excl[i]) {
                     if (!fast_mode()) { tl = i; break; }
                     double ax, ay; int c = stand_cell_for_line(&lines[i], &ax, &ay); if (c < 0) continue;
                     int dd = (int)hypot(ax - px, ay - py); if (dist[c] < TELE_COST * 4 && dd < tbd) { tbd = dd; tl = i; }   // near the lift, so that it is still down when we get there
