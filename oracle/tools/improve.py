@@ -89,7 +89,7 @@ def main():
         for l in open(f'{out}/rec{ep}.ev'):
             w = l.split()
             if w[1] == 'start': st.append((w[2], int(w[0]), {k: int(v, 16) if k == 'owned' else int(v) for k, v in (q.split('=') for q in w[4:])} | {'slack': 200}))
-            elif w[1] == 'low': st[-1][2]['slack'] = int(w[2])
+            elif w[1] == 'low' and st: st[-1][2]['slack'] = int(w[2])      # a run that starts on a later map logs its health before the first start
         for a, b in zip(st, st[1:]): L.append(Level(a[0], rec, a[1], b[1], b[2]))
     if opt.get('ONLY'): L = [l for l in L if l.m in opt['ONLY'].split(',')]
     log('levels', [(l.m, l.next - l.start, 'slack', l.want['slack']) for l in L])
