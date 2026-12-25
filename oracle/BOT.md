@@ -232,3 +232,4 @@ Per level, in play order:
 | Level | What needed a manoeuvre |
 |---|---|
 | MAP01 | rocket launcher: walk line 242 on a pillar: ride the lift (126) up and run off onto it |
+| MAP02 | the lower south part (red key, secret) is only entered by a running jump from the east walkway into a window; sweep the room behind it before climbing on |
