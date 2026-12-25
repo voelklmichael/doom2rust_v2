@@ -227,6 +227,9 @@ Per level, in play order:
 1. record: `oracle/tools/episode.py d2 OUT BOT=.. FROM=<index> TO=<index+1>`; manoeuvres go into `oracle/plans/nc_mapNN.txt`;
 2. order (when the way is bad): `oracle/tools/route.py mapNN REC START NEXT OUT BOT=.. WRITE=oracle/plans/nc_mapNN.txt`;
 3. improve: `oracle/tools/improve.py OUT BOT=.. REC0=REC ONLY=<10+map>`;
+   with `AT=from,to` it goes on only from moments between these tics of the level, to work on one bad stretch.
+   The bot takes over in the middle of any recording: while it replays, `watch_replay` notes the items stood on (also the
+   refused ones), the levers used or crossed and the way walked, and `after_replay` gives them to the bot as its memory;
 4. replay in the plain headless binary and look at the path map for detours; remove them before recording the next
    level (everything later depends on where this one ends). Small pickups the route leaves out are the usual cause.
    A weapon or item refused because the player was full is fetched again once the level is clear: that is meant.
