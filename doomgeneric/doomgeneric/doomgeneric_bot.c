@@ -662,7 +662,7 @@ static int stand_cell_for_line(line_t *l, double *fx, double *fy)
         if (side == 1 && (l->sidenum[1] == -1 || (nocheat() && !walk_line(l->special)))) break;      // a switch works from its front only
         if (nocheat() && walk_spec(l->special) && l->backsector && (side ? l->frontsector->floorheight - l->backsector->floorheight : l->backsector->floorheight - l->frontsector->floorheight) > 24 * FRACUNIT) continue;      // the edge of a ledge: crossed from above only
         double sx = side ? -nx : nx, sy = side ? -ny : ny;
-        for (double off = fast_mode() ? 16 : 20; off <= (fast_mode() && !walk_line(l->special) ? 34 : 44); off += fast_mode() ? 4 : 6)      // use reaches 64 units
+        for (double off = fast_mode() ? 16 : 20; off <= (fast_mode() && !walk_line(l->special) ? (is_d2() ? 50 : 34) : 44); off += fast_mode() ? 4 : 6)      // use reaches 64 units
             for (double al = -0.5; al <= 0.5; al += 0.25) {
                 double px = mx + sx * off + dx / len * al * fmin(len, 40), py = my + sy * off + dy / len * al * fmin(len, 40);
                 int cx = (int)((px - gx0 + CS / 2) / CS), cy = (int)((py - gy0 + CS / 2) / CS);
@@ -795,6 +795,7 @@ static int route_bias(int x, int y)
     int b = 0; for (int i = 0; i < n; i++) if (hypot(x - bx[i], y - by[i]) < 450) b += bw[i];
     return b;
 }
+static int have_key_for(int sp);
 static int pick_goal(int stage)
 {
     player_t *p = &players[consoleplayer]; mobj_t *mo = p->mo;
@@ -837,7 +838,7 @@ static int pick_goal(int stage)
         for (int lifts = 0; lifts < 2 && bl < 0; lifts++) for (int i = 0; i < numlines && i < 8192; i++) {      // no cheats: lift levers last, lifts are called when a path needs them
             line_t *l = &lines[i];
             if (nocheat() && lift_spec(l->special) != lifts) continue;
-            if (line_tried[i] || !use_spec(l->special) || (fast_mode() && own_door(l)) || (fast_mode() && close_spec(l->special)) || (oneway_line[i] && allow_drop && !allow_oneway)) continue;
+            if (line_tried[i] || !use_spec(l->special) || (is_d2() && !have_key_for(l->special)) || (fast_mode() && own_door(l)) || (fast_mode() && close_spec(l->special)) || (oneway_line[i] && allow_drop && !allow_oneway)) continue;
             double tx, ty; int c = stand_cell_for_line(l, &tx, &ty);
             if (c >= 0 && dist[c] < bd) { bd = dist[c]; bl = i; cell = c; fx = tx; fy = ty; }
         }
