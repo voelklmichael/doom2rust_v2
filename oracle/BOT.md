@@ -233,3 +233,4 @@ Per level, in play order:
 |---|---|
 | MAP01 | rocket launcher: walk line 242 on a pillar: ride the lift (126) up and run off onto it |
 | MAP02 | the lower south part (red key, secret) is only entered by a running jump from the east walkway into a window; sweep the room behind it before climbing on |
+| MAP03 | the BFG stash in the pool is only reached by a strafe-running jump from the east walkway onto the pool ledge; a ledge item by a running drop; out of the pit on lift 40 (switch line 498). Known waste: about four minutes of the run loop at that lift |
