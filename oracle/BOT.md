@@ -227,7 +227,9 @@ Per level, in play order:
 1. record: `oracle/tools/episode.py d2 OUT BOT=.. FROM=<index> TO=<index+1>`; manoeuvres go into `oracle/plans/nc_mapNN.txt`;
 2. order (when the way is bad): `oracle/tools/route.py mapNN REC START NEXT OUT BOT=.. WRITE=oracle/plans/nc_mapNN.txt`;
 3. improve: `oracle/tools/improve.py OUT BOT=.. REC0=REC ONLY=<10+map>`;
-4. replay in the plain headless binary and look at the path map for detours.
+4. replay in the plain headless binary and look at the path map for detours; remove them before recording the next
+   level (everything later depends on where this one ends). Small pickups the route leaves out are the usual cause.
+   A weapon or item refused because the player was full is fetched again once the level is clear: that is meant.
 
 | Level | What needed a manoeuvre |
 |---|---|
@@ -235,3 +237,4 @@ Per level, in play order:
 | MAP02 | the lower south part (red key, secret) is only entered by a running jump from the east walkway into a window; sweep the room behind it before climbing on |
 | MAP03 | the BFG stash in the pool is only reached by a strafe-running jump from the east walkway onto the pool ledge; a ledge item by a running drop; out of the pit on lift 40 (switch line 498). Known waste: about four minutes of the run loop at that lift |
 | MAP04 | red key pillar: lower the neighbouring pillar by walking line 408, ride it up and walk across the narrow gaps; armour bonuses behind switch door line 216 |
+| MAP05 | Blazing lifts; a scripted step for the plasma gun and the east room, and a running jump out of the water room |

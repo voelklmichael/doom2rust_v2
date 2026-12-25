@@ -1212,6 +1212,7 @@ static int path_next(int from, int goal, double *tx, double *ty, int *steps)
     int j = n - 1; double bd = 1e18;
     for (int i = n - 1; i >= 0 && i > n - 400; i--) {
         double qx = gx0 + (pth[i] % gw) * CS, qy = gy0 + (pth[i] / gw) * CS; double d = hypot(qx - px, qy - py);
+        if (is_d2() && flr[pth[i]] - FI(mo->z) > 24) continue;      // a ledge above the player is not where it is on the path, however near on the map
         if (d < bd - 1) { bd = d; j = i; }
     }
     if (j == 0) return 0;
@@ -1227,11 +1228,13 @@ static int path_next(int from, int goal, double *tx, double *ty, int *steps)
         double qx = gx0 + (pth[i] % gw) * CS, qy = gy0 + (pth[i] / gw) * CS;
         if (fast_mode() && nteles && tvia[pth[i]] >= 0 && par[pth[i]] == pth[i + 1]) break;
         if (hypot(qx - px, qy - py) > (rush || fast_mode() ? tp(8, "P_RLOOK", 260) : 100)) break;
+        if (is_d2() && flr[pth[i]] - FI(mo->z) > 24) break;      // never aim past a climb of more than a step: the way up to it is not straight
         if (los_clear(px, py, qx, qy) && floor_clear(px, py, qx, qy)) pick = i;
     }
     for (int i = pick; i >= 0; i--) {   // never aim at a target closer than 28 units: heading flips wildly
         double qx = gx0 + (pth[i] % gw) * CS, qy = gy0 + (pth[i] / gw) * CS;
         if (fast_mode() && nteles && i < pick && tvia[pth[i]] >= 0 && par[pth[i]] == pth[i + 1]) break;
+        if (is_d2() && i < j - 1 && flr[pth[i]] - FI(mo->z) > 24) break;
         pick = i;
         if (hypot(qx - px, qy - py) >= 28) break;
     }
@@ -1493,7 +1496,7 @@ static int route_pick(int start)
             if (cur_tic < rskip[r] || late[r] != lt) continue;
             int was = cell; cell = -1; int a = route[r].a, b = route[r].b;
             if (route[r].kind == 'i') {
-                for (int i = 0; i < nitems; i++) if (!items[i].done && !items[i].extra && !tried[i] && abs(items[i].x - a) < 8 && abs(items[i].y - b) < 8 && item_wanted(i)) { int c = best_cell_item(items[i].x, items[i].y, items[i].z); if (c >= 0 && dist[c] < (1 << 30)) { kind = G_ITEM; idx = i; cell = c; fx = items[i].x; fy = items[i].y; } }
+                for (int i = 0; i < nitems; i++) if (!items[i].done && !items[i].extra && !tried[i] && abs(items[i].x - a) < 8 && abs(items[i].y - b) < 8 && (item_wanted(i) || (is_d2() && !touched[i]))) { int c = best_cell_item(items[i].x, items[i].y, items[i].z); if (c >= 0 && dist[c] < (1 << 30)) { kind = G_ITEM; idx = i; cell = c; fx = items[i].x; fy = items[i].y; } }
             } else if (route[r].kind == 'l' && timed_for(a) >= 0) {      // a lift that is only down for a moment: the run over its trigger line
                 int t = timed_for(a), c; if (timed[t].done || timed[t].tries >= 6) { cell = was; continue; }
                 c = best_cell_near(timed[t].x, timed[t].y, 24); if (c >= 0 && dist[c] < (1 << 30)) { kind = G_STAGE; idx = t; cell = c; fx = timed[t].x; fy = timed[t].y; }
@@ -1606,6 +1609,7 @@ static void plan_goal(long tic)
             if (kill_mode()) for (int i = 0; i < nmons; i++) left += mon_alive(mons[i].mo);
             if (nocheat() && all_done_tic && cur_tic - all_done_tic > (long)tp(30, "P_TAIL", 1500)) left = 0;      // everything counted is done: leftovers and levers only for so long
             if (!left && all_done_tic && cur_tic - all_done_tic < 5000 && nocheat()) { pass_mode = 1; allow_drop = 0; dijkstra(start); got = pick_goal(0); }      // but what can be had without a lever is taken along
+            if (!got && !left && is_d2() && forced_line >= 0) { pass_mode = 1; allow_drop = 0; dijkstra(start); got = pick_goal(0); }      // a lift on the way out: its switch first
             if (!got && !left && !tele_open) {
                 exit_ok = 1; rebuild(); okc[start] = 1;
                 for (int ps = 1; ps < 3 && !got; ps++) { pass_mode = ps ? 1 : 0; allow_drop = ps == 2; dijkstra(start); got = pick_goal(2); }
@@ -2437,7 +2441,7 @@ void Bot_Summary(void)
             int st = cell_of(FI(p->mo->x), FI(p->mo->y)); refresh_items(); rebuild(); okc[st] = 1; pass_mode = 1; allow_drop = 1; dijkstra(st); double fx, fy; fprintf(stderr, "route:");
             for (int r = 0; r < nroute; r++) {
                 int a = route[r].a, b = route[r].b, c = -1, left = 0;
-                if (route[r].kind == 'i') { for (int i = 0; i < nitems; i++) if (!items[i].done && !items[i].extra && abs(items[i].x - a) < 8 && abs(items[i].y - b) < 8 && item_wanted(i)) { left = 1; c = best_cell_item(items[i].x, items[i].y, items[i].z); } }
+                if (route[r].kind == 'i') { for (int i = 0; i < nitems; i++) if (!items[i].done && !items[i].extra && abs(items[i].x - a) < 8 && abs(items[i].y - b) < 8 && (item_wanted(i) || (is_d2() && !touched[i]))) { left = 1; c = best_cell_item(items[i].x, items[i].y, items[i].z); } }
                 else if (route[r].kind == 'l') { if (a < numlines && a < 8192 && !line_tried[a] && lines[a].special) { left = 1; c = stand_cell_for_line(&lines[a], &fx, &fy); } }
                 else if (route[r].kind == 'm') { for (int i = 0; i < nmons; i++) if (mon_alive(mons[i].mo) && mons[i].mo->spawnpoint.x == a && mons[i].mo->spawnpoint.y == b) { left = 1; c = best_cell_near(FI(mons[i].mo->x), FI(mons[i].mo->y), 56); } }
                 else if (route[r].kind == 'k') { if (a < nsteps && !steps[a].done) { left = 1; c = best_cell_near(steps[a].x, steps[a].y, 16); } }
