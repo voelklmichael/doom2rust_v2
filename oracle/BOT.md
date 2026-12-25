@@ -242,3 +242,4 @@ Per level, in play order:
 | MAP04 | red key pillar: lower the neighbouring pillar by walking line 408, ride it up and walk across the narrow gaps; armour bonuses behind switch door line 216 |
 | MAP05 | Blazing lifts; a scripted step for the plasma gun and the east room, and a running jump out of the water room |
 | MAP06 | blue key pillar and its switch, then the far lift before it rises; jump from that lift to the ledge with the cells; red key platform; running jump into the north-west room, door line 914, and a walk past all its items (there is no second way in without another ride); super shotgun alcove |
+| MAP07 | the four weapon pedestals are lowered by switches in the opposite corners: pressed on the way round once the monsters are dead (route stops used only from the last kill on; from the start they get the bot killed); `Rx` leaves out the BFG and the cells in the multiplayer start room in the far west: its only door (line 169) opens from the inside |
