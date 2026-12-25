@@ -528,8 +528,10 @@ static void dijkstra_run(int start)
             }
             if (up < -24 && !allow_drop && !((doorc[nc] | doorc[c]) & 2)) continue;
             if (!allow_drop && !((doorc[nc] | doorc[c]) & 2) && FI(sectors[csecs[nc]].floorheight) < flr[nc] - 24) continue;
+            if (allow_drop && nocheat() && hurt_floor(&sectors[csecs[nc]]) && !hurt_floor(&sectors[csecs[c]]) && FI(sectors[csecs[nc]].floorheight) < flr[nc] - 24) continue;      // never drop from dry ground into poison: no way back up
             if (pass_mode == 0 && ledge[nc] && c != start) continue;
-            int cost = (ledge[nc] ? 30 : 0) + (k < 4 ? 10 : 14) + (nearw[nc] ? 6 : 0) + ((doorc[nc] & 1) ? 40 : 0) + (softc[nc] ? 25 : 0) + (solidc[nc] ? 300 : 0);
+            int cost = (ledge[nc] ? 30 : 0) + (k < 4 ? 10 : 14) + (nearw[nc] ? 6 : 0) + ((doorc[nc] & 1) ? 40 : 0) + (softc[nc] ? 25 : 0) + (solidc[nc] ? 300 : 0) + (nocheat() && hurt_floor(&sectors[csecs[nc]]) ? 400 : 0);      // poison only when there is no other way
+
             if (nc_run) cost += dangerc[nc];
             if (fast && (doorc[nc] & 2) && lift_s[csecs[nc]]) {     // keep clear of high edges beside a lift: the body is 32 wide and would catch on them
                 static const int mx[4] = {-24, 24, 0, 0}, my[4] = {0, 0, -24, 24}; int lf = FI(lift_low[csecs[nc]]);
@@ -723,9 +725,11 @@ static int saved_item(int i)
     return 0;
 }
 // would the game let us pick it up right now?
+static int in_poison_at(double x, double y);
 static int item_wanted(int i)
 {
     if (!nocheat()) return 1;
+    if (in_poison_at(items[i].x, items[i].y)) return 0;      // a pickup in poison is left for the end (see in_poison_at)
     if (cur_tic < item_later[i]) return 0;
     static int nskip = -1, sx[64], sy[64];       // DG_BOT_SKIP=x,y;x,y..: these may stay where they are
     if (nskip < 0) { nskip = 0; const char *e = getenv("DG_BOT_SKIP"); while (e && *e && nskip < 64) { if (sscanf(e, "%d,%d", &sx[nskip], &sy[nskip]) == 2) nskip++; e = strchr(e, ';'); if (e) e++; } }
@@ -861,6 +865,7 @@ static int pick_goal(int stage)
         for (int i = 0; i < numlines && i < 8192; i++) {
             line_t *l = &lines[i];
             if (!exit_normal(l->special) && !(tele_open && (l->special == 97 || l->special == 39))) continue;
+            if (plan_excl[i]) continue;      // Y<line> in the plan: not as the exit goal (the plan's own step uses it)
             double tx, ty;
             int c;
             if (l->special == 11 || l->special == 51) c = stand_cell_for_line(l, &tx, &ty);
@@ -1387,18 +1392,28 @@ static int step_pick(int start, int late)
     return 0;
 }
 // stuck in a pit of poison with a lift whose switch is its own side (line 62 or 123): the manoeuvre that calls it and rides out
+// the lift a switch line works: its back sector, or for a one-sided switch the sector with the line's tag
+static sector_t *lift_sector_for(line_t *l)
+{
+    if (l->backsector) return l->backsector;
+    for (int i = 0; i < numsectors; i++) if (sectors[i].tag == l->tag && &sectors[i] != l->frontsector) return &sectors[i];
+    return NULL;
+}
 static int lift_out(void)
 {
     mobj_t *mo = players[consoleplayer].mo; double px = FI(mo->x), py = FI(mo->y), best = 400; int b = -1, slot = 31;
     for (int i = 0; i < numlines; i++) {
-        line_t *l = &lines[i]; if ((l->special != 62 && l->special != 123) || !l->backsector || l->frontsector != mo->subsector->sector || l->backsector->tag != l->tag || plan_excl[i]) continue;
+        line_t *l = &lines[i]; if (l->special != 62 && l->special != 123) continue;
+        if (plan_excl[i]) continue;
+        if (l->backsector ? (l->frontsector != mo->subsector->sector || l->backsector->tag != l->tag)
+                          : (!hurt_floor(l->frontsector) || !hurt_floor(mo->subsector->sector) || !lift_sector_for(l))) continue;      // one-sided: a switch in the pit lowers the lift with its tag
         double mx = (FI(l->v1->x) + FI(l->v2->x)) / 2.0, my = (FI(l->v1->y) + FI(l->v2->y)) / 2.0, q = hypot(mx - px, my - py); if (q < best) { best = q; b = i; }
     }
     if (b < 0) return 0;
     line_t *l = &lines[b]; double ax = FI(l->v1->x), ay = FI(l->v1->y), dx = FI(l->v2->x) - ax, dy = FI(l->v2->y) - ay, len = hypot(dx, dy), nx = dy / len, ny = -dx / len, mx = ax + dx / 2, my = ay + dy / 2;
     memset(&steps[slot], 0, sizeof steps[slot]); steps[slot].x = mx + nx * 32; steps[slot].y = my + ny * 32;
-    op_t o[] = {{'g', (int)(mx + nx * 32), (int)(my + ny * 32)}, {'u', b, 0}, {'l', b, 0}, {'g', (int)(mx - nx * 56), (int)(my - ny * 56)}, {'w', 0, 0}};
-    steps[slot].n = 5; memcpy(steps[slot].op, o, sizeof o); scur = slot; sop = 0; spre = 0; sop_tic = cur_tic; return 1;
+    op_t o[] = {{'g', (int)(mx + nx * 32), (int)(my + ny * 32)}, {'u', b, 0}, {'l', b, 0}, {'w', 0, 0}};
+    steps[slot].n = 4; memcpy(steps[slot].op, o, sizeof o); scur = slot; sop = 0; spre = 0; sop_tic = cur_tic; return 1;
 }
 // executes the current manoeuvre; returns 0 when it is over
 static int step_run(long tic)
@@ -1429,7 +1444,7 @@ static int step_run(long tic)
     case 'z': drive(tic, px, py, 0); next = t >= o.a; break;
     case 'f': drive(tic, px, py, 0); next = FI(mo->floorz) >= o.a; break;
     case 'e': drive(tic, px, py, 0); next = FI(mo->floorz) <= o.a; break;
-    case 'l': drive(tic, px, py, 0); next = lines[o.a].backsector->floorheight <= mo->floorz + 24 * FRACUNIT || t > 90; break;
+    case 'l': { sector_t *ls = lift_sector_for(&lines[o.a]); drive(tic, px, py, 0); next = !ls || FI(ls->floorheight) <= FI(mo->floorz) + 24 || t > 90; break; }
     case 'u': { line_t *l = &lines[o.a]; double mx = (FI(l->v1->x) + FI(l->v2->x)) / 2.0, my = (FI(l->v1->y) + FI(l->v2->y)) / 2.0;
         double e = BAM2DEG(ang_to(mx - px, my - py) - mo->angle);
         emit(tic, 0, KEY_UPARROW); emit(tic, 0, KEY_DOWNARROW); emit(tic, 0, KEY_STRAFE_L); emit(tic, 0, KEY_STRAFE_R); emit(tic, 0, KEY_FIRE);
@@ -1495,11 +1510,13 @@ static int boss_later(mobj_t *m)
     return 0;
 }
 static int route_bias(int x, int y);
+// a monster or item standing in poison is not chased: the way back out is usually a lift the bot does not know (MAP09 NW pit)
+static int in_poison_at(double x, double y) { return nocheat() && hurt_floor(sector_at((int)x, (int)y)); }
 static int nearest_reachable_kill(int *cost)
 {
     int bi = -1, bc = -1, bd = 1 << 30;
     for (int i = 0; i < nmons; i++) {
-        mobj_t *m = mons[i].mo; if (!mon_alive(m) || cur_tic < mons[i].skip_until || mons[i].fails > 4 || boss_later(m)) continue;
+        mobj_t *m = mons[i].mo; if (!mon_alive(m) || cur_tic < mons[i].skip_until || mons[i].fails > 4 || boss_later(m) || in_poison_at(FI(m->x), FI(m->y))) continue;
         int c = best_cell_near(FI(m->x), FI(m->y), 56);
         if (c < 0 || dist[c] >= (1 << 30)) continue;
         int dc = dist[c] + route_bias(FI(m->x), FI(m->y)); if (dc < 1) dc = 1 + dist[c] / 50;
@@ -1570,7 +1587,7 @@ static int sight_kill(void)
 {
     int bi = -1, bc = -1, bd = 1 << 30; static mobj_t eye;
     for (int i = 0; i < nmons; i++) {
-        mobj_t *m = mons[i].mo; if (!mon_alive(m) || cur_tic < mons[i].skip_until || mons[i].fails > 4 || boss_later(m)) continue;
+        mobj_t *m = mons[i].mo; if (!mon_alive(m) || cur_tic < mons[i].skip_until || mons[i].fails > 4 || boss_later(m) || in_poison_at(FI(m->x), FI(m->y))) continue;
         for (int cy = 0; cy < gh; cy += 6) for (int cx = 0; cx < gw; cx += 6) {
             int c = IDX(cx, cy); if (!okc[c] || dist[c] >= bd || (doorc[c] & 3)) continue;
             double x = gx0 + cx * CS, y = gy0 + cy * CS, d = hypot(x - FI(m->x), y - FI(m->y));
