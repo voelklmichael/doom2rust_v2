@@ -125,8 +125,9 @@ def play(m, prefix, start):
             for f, _ in hist[-14]: 
                 if f and '/t_' in f: clean([{'file': f[:-4]}])
     return [b], []
-prefix, start = None, 0
+prefix, start = None, 0; WARP = int(os.environ.get('DG_WARP', 0))      # DG_WARP=<map>: a run that starts on this map (with DG_START_HEALTH), not on the first
 for n, m in enumerate(ORDER):
+    if WARP and n < ORDER.index(WARP): continue
     keep, meta = f'{out}/{n}_{name(m)}.txt', f'{out}/{n}_{name(m)}.json'
     if n < FROM: prefix, start = keep, int(json.load(open(meta))['next']); continue
     if n >= int(opt.get('TO', 99)): break

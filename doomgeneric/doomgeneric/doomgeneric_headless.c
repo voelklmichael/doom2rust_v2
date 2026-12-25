@@ -13,6 +13,8 @@
 //   DG_NORENDER  do not render at all (D_Display returns at once, no frame hash: column 2 of DG_TRACE is 0).
 //            Gameplay is identical (DG_POS matches a normal run tic by tic) but the state hash is NOT comparable,
 //            because the screen melt and other drawing consume M_Random. ~100x faster; for authoring and bots.
+//   DG_WARP  start on this map at once (Doom II map number, medium skill), as -warp <map> -skill 3 does: pistol, 50 bullets
+//   DG_START_HEALTH  health of the player at that start
 //   DG_INPUT input script: lines of "<tic> <down|up> <key>", '#' starts a
 //            comment. Events must be sorted by tic. An event is delivered
 //            before the ticcmd for <tic> (D_GetMakeTic) is built.
@@ -27,6 +29,7 @@
 
 #include "doomgeneric.h"
 #include "doomkeys.h"
+#include "doomstat.h"
 
 extern int gametic;
 int D_GetMakeTic(void);
@@ -228,7 +231,24 @@ int main(int argc, char **argv)
     }
 
     dg_norender = getenv("DG_NORENDER") != NULL;
+    char *args[argc + 5];
+    char *warp = getenv("DG_WARP");
+    if (warp) {
+        memcpy(args, argv, argc * sizeof *args);
+        args[argc] = "-warp"; args[argc + 1] = warp; args[argc + 2] = "-skill"; args[argc + 3] = "3"; args[argc + 4] = NULL;
+        argv = args;
+        argc += 4;
+    }
     doomgeneric_Create(argc, argv);
+    const char *health = getenv("DG_START_HEALTH");
+    if (warp && health) {
+        player_t *p = &players[consoleplayer];
+        if (gamestate != GS_LEVEL || !p->mo) {
+            fprintf(stderr, "DG_START_HEALTH: no player yet\n");
+            return 1;
+        }
+        p->health = p->mo->health = atoi(health);
+    }
     while (gametic < max_tics) {
         doomgeneric_Tick();
 #ifdef DG_BOT
