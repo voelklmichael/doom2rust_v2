@@ -1378,7 +1378,8 @@ static int step_pick(int start, int late)
         for (int i = 0; i < nsteps; i++) {
             if (steps[i].done || (steps[i].late && !late) || alive > steps[i].left || step_useless(i)) continue;
             int c = best_cell_near(steps[i].x, steps[i].y, 16); if (c < 0) continue;
-            if (!late && dist[c] >= TELE_COST) continue;       // not through a teleporter while this area is not finished       // not through a teleporter while this area is not finished
+            // not through a teleporter while this area is not finished (once all items and kills are in, the teleporter is allowed)
+            if (!late && dist[c] >= TELE_COST && !(players[consoleplayer].itemcount >= totalitems && players[consoleplayer].killcount >= totalkills)) continue;
             goal_kind = G_STEP; goal_idx = i; goal_cell = c; goal_fx = steps[i].x; goal_fy = steps[i].y; return 1;
         }
     }
