@@ -1274,6 +1274,7 @@ static struct { int trig, line, x, y, tx, ty, state, tries, done; } timed[8]; st
 static int timed_for(int line) { for (int i = 0; i < ntimed; i++) if (timed[i].line == line) return i; return -1; }
 static int plan_lines[256], plan_rush[256], nplan, plan_loaded;
 // plan tokens Ri<x>,<y> (item there), Rl<line>, Rk<number of the S token>: stops of a hand-made route, in this order
+// Rx<x>,<y>: this item cannot be reached in a single player game, do not count it
 static int rehearse_line = -1; static unsigned char rehearsed[8192];
 static int have_key_for(int sp)
 {
@@ -1288,7 +1289,10 @@ static int plan_pick(int start, int allow_chain)
     if (!plan_loaded) { plan_loaded = 1; const char *f = getenv("DG_BOT_PLAN"); FILE *fp = f ? fopen(f, "r") : NULL;
         if (fp) { char tok[600]; while (nplan < 256 && fscanf(fp, "%599s", tok) == 1) {
             if (tok[0] == 'S') { parse_step(tok); continue; }
-            if (tok[0] == 'R' && nroute < 400) { route[nroute].kind = tok[1]; route[nroute].b = 0; if (sscanf(tok + 2, "%d,%d", &route[nroute].a, &route[nroute].b) >= 1) nroute++; continue; }
+            if (tok[0] == 'R' && nroute < 400) { route[nroute].kind = tok[1]; route[nroute].b = 0; if (sscanf(tok + 2, "%d,%d", &route[nroute].a, &route[nroute].b) < 1) continue;
+                if (tok[1] != 'x') { nroute++; continue; }
+                for (int i = 0; i < nitems; i++) if (abs(items[i].x - route[nroute].a) < 8 && abs(items[i].y - route[nroute].b) < 8) items[i].extra = 1;
+                continue; }
             if (tok[0] == 'T' && ntimed < 8) { if (sscanf(tok, "T%d:%d:%d,%d:%d,%d", &timed[ntimed].trig, &timed[ntimed].line, &timed[ntimed].x, &timed[ntimed].y, &timed[ntimed].tx, &timed[ntimed].ty) == 6) ntimed++; continue; } plan_rush[nplan] = tok[0] == '!'; plan_lines[nplan++] = atoi(tok + (tok[0] == '!')); } fclose(fp); } }
     rush = 0;
     if (!nplan || forced_item >= 0 || forced_line >= 0) return 0;
