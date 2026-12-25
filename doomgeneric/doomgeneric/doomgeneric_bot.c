@@ -1008,18 +1008,31 @@ static int d2_fire(double want)
         return p->psprites[ps_weapon].state == &states[weaponinfo[w].readystate] && d < 1600;
     return 1;
 }
+static long weapon_tic; static char weapon_down;       // the weapon key being pressed
+// levers that are shot only react to bullets and shells: take such a weapon in hand first
+static int bullet_weapon(long tic)
+{
+    player_t *p = &players[consoleplayer]; weapontype_t w = p->readyweapon;
+    if (weapon_down && tic >= weapon_tic + 3) { emit(tic, 0, weapon_down); weapon_down = 0; }
+    if (p->pendingweapon != wp_nochange) return 0;
+    if (w == wp_pistol || w == wp_chaingun || w == wp_shotgun || w == wp_supershotgun) return 1;
+    int k = p->ammo[am_clip] > 0 ? (p->weaponowned[wp_chaingun] ? '4' : '2') : p->ammo[am_shell] > 1 ? '3' : 0;
+    if (!k) return 1;
+    if (!weapon_down && tic - weapon_tic >= 20) { weapon_tic = tic; weapon_down = k; emit(tic, 1, k); }
+    return 0;
+}
 static void choose_weapon(long tic, double d)
 {
-    static long last; static char kd; player_t *p = &players[consoleplayer];
-    if (kd && tic >= last + 3) { emit(tic, 0, kd); kd = 0; }
-    if (!nocheat() || tic - last < 20 || p->pendingweapon != wp_nochange) return;
+    player_t *p = &players[consoleplayer];
+    if (weapon_down && tic >= weapon_tic + 3) { emit(tic, 0, weapon_down); weapon_down = 0; }
+    if (!nocheat() || tic - weapon_tic < 20 || p->pendingweapon != wp_nochange) return;
     if (is_d2()) {
         if (!aim_mo) return;      // keep what is in the hands until there is something to shoot
         int w = d2_weapon(d), k = w == wp_supershotgun || w == wp_shotgun ? '3' : w == wp_chainsaw ? '8' : w == wp_fist ? '1' : '1' + w;
-        if ((int)p->readyweapon != w) { last = tic; kd = k; emit(tic, 1, k); }
+        if ((int)p->readyweapon != w) { weapon_tic = tic; weapon_down = k; emit(tic, 1, k); }
         return;
     }
-    if (tele_open && !aim_mo && goal_kind == G_EXIT_WALK && !is_d2() && gamemap == 8 && !in_end_room() && p->weaponowned[wp_missile]) { if (p->readyweapon != wp_missile) { last = tic; kd = '5'; emit(tic, 1, '5'); } return; }      // enter the end room with the launcher ready
+    if (tele_open && !aim_mo && goal_kind == G_EXIT_WALK && !is_d2() && gamemap == 8 && !in_end_room() && p->weaponowned[wp_missile]) { if (p->readyweapon != wp_missile) { weapon_tic = tic; weapon_down = '5'; emit(tic, 1, '5'); } return; }      // enter the end room with the launcher ready
     int w = wp_fist; char k = '1';
     if (p->weaponowned[wp_chainsaw]) w = wp_chainsaw;
     if (p->ammo[am_clip] > 0) { w = wp_pistol; k = '2'; }
@@ -1035,7 +1048,7 @@ static void choose_weapon(long tic, double d)
         if ((big && w != wp_missile) || p->health < 50) { w = wp_plasma; k = '6'; }
     }
     if (p->weaponowned[wp_bfg] && p->ammo[am_cell] >= 40 && aim_mo && aim_mo->info->spawnhealth >= 3000 && d < tp(32, "P_BFG", 500)) { w = wp_bfg; k = '7'; }
-    if ((int)p->readyweapon != w) { last = tic; kd = k; emit(tic, 1, k); }
+    if ((int)p->readyweapon != w) { weapon_tic = tic; weapon_down = k; emit(tic, 1, k); }
 }
 static void turn_to(long tic, double want_deg, int run)
 {
@@ -1258,12 +1271,13 @@ static int path_next(int from, int goal, double *tx, double *ty, int *steps)
 //   kX,Y stay at X,Y and shoot until no monster is in sight
 //   w wait until the floor under us stops moving   fN / eN wait until our floor is >= N / <= N   zN wait N tics
 typedef struct { char op; int a, b; } op_t;
-static struct { int x, y, n, done, tries, late; op_t op[40]; } steps[12]; static int nsteps, scur = -1, sop, spre; static long sop_tic;
+static struct { int x, y, n, done, tries, late, left; op_t op[40]; } steps[12]; static int nsteps, scur = -1, sop, spre; static long sop_tic;
 static void parse_step(const char *t)
 {
     if (nsteps >= 12) return;
-    int off = 0; steps[nsteps].late = t[1] == '+';
-    if (sscanf(t, "S%*[@+]%d,%d%n", &steps[nsteps].x, &steps[nsteps].y, &off) < 2) return;
+    int off = 0; steps[nsteps].late = t[1] == '+'; steps[nsteps].left = 9999;
+    if (t[1] == '=') { char *e; steps[nsteps].late = 1; steps[nsteps].left = strtol(t + 2, &e, 10); t = e - 1; }      // S=N@x,y: late, and no more than N monsters are left
+    if (sscanf(t, "%*c%*[@+]%d,%d%n", &steps[nsteps].x, &steps[nsteps].y, &off) < 2) return;
     for (t += off; *t == ';' && steps[nsteps].n < 40;) {
         op_t o = {t[1], 0, 0}; t += 2; if (*t == '-' || (*t >= '0' && *t <= '9')) { o.a = strtol(t, (char **)&t, 10); if (*t == ',') o.b = strtol(t + 1, (char **)&t, 10); }
         steps[nsteps].op[steps[nsteps].n++] = o;
@@ -1274,6 +1288,7 @@ static struct { int trig, line, x, y, tx, ty, state, tries, done; } timed[8]; st
 static int timed_for(int line) { for (int i = 0; i < ntimed; i++) if (timed[i].line == line) return i; return -1; }
 static int plan_lines[256], plan_rush[256], nplan, plan_loaded;
 // plan tokens Ri<x>,<y> (item there), Rl<line>, Rk<number of the S token>: stops of a hand-made route, in this order
+// X<line>: never go for this line, a scripted step crosses it
 // Rx<x>,<y>: this item cannot be reached in a single player game, do not count it
 static int rehearse_line = -1; static unsigned char rehearsed[8192];
 static int have_key_for(int sp)
@@ -1289,6 +1304,7 @@ static int plan_pick(int start, int allow_chain)
     if (!plan_loaded) { plan_loaded = 1; const char *f = getenv("DG_BOT_PLAN"); FILE *fp = f ? fopen(f, "r") : NULL;
         if (fp) { char tok[600]; while (nplan < 256 && fscanf(fp, "%599s", tok) == 1) {
             if (tok[0] == 'S') { parse_step(tok); continue; }
+            if (tok[0] == 'X') { int l = atoi(tok + 1); if (l >= 0 && l < 8192) line_tried[l] = 1; continue; }
             if (tok[0] == 'R' && nroute < 400) { route[nroute].kind = tok[1]; route[nroute].b = 0; if (sscanf(tok + 2, "%d,%d", &route[nroute].a, &route[nroute].b) < 1) continue;
                 if (tok[1] != 'x') { nroute++; continue; }
                 for (int i = 0; i < nitems; i++) if (abs(items[i].x - route[nroute].a) < 8 && abs(items[i].y - route[nroute].b) < 8) items[i].extra = 1;
@@ -1351,10 +1367,11 @@ static int step_pick(int start, int late)
     { static long full; if (nroute && players[consoleplayer].itemcount >= totalitems && players[consoleplayer].killcount >= totalkills) { if (!full) full = cur_tic; if (cur_tic - full < 1400 && !exit_dead) return 0; } else full = 0; }      // everything done: to the exit, a step that was left out (a bridge that fell) is not needed
     int pend = 0; for (int i = 0; i < nsteps; i++) pend += !steps[i].done && (late || !steps[i].late);
     if (!pend) return 0;
+    int alive = 0; for (int i = 0; i < nmons; i++) alive += mon_alive(mons[i].mo);
     for (int drop = 0; drop < 2; drop++) {      // the start of a special route may lie below a ledge
         pass_mode = 1; allow_drop = drop; dijkstra(start);
         for (int i = 0; i < nsteps; i++) {
-            if (steps[i].done || (steps[i].late && !late) || step_useless(i)) continue;
+            if (steps[i].done || (steps[i].late && !late) || alive > steps[i].left || step_useless(i)) continue;
             int c = best_cell_near(steps[i].x, steps[i].y, 16); if (c < 0) continue;
             if (!late && dist[c] >= TELE_COST) continue;       // not through a teleporter while this area is not finished
             goal_kind = G_STEP; goal_idx = i; goal_cell = c; goal_fx = steps[i].x; goal_fy = steps[i].y; return 1;
@@ -1901,6 +1918,7 @@ fast_goal:
         emit(tic, turn > 0, KEY_LEFTARROW); emit(tic, turn < 0, KEY_RIGHTARROW); turn_held = turn ? turn_held + 1 : 0;
         if (!turn) {
             int shoot = goal_kind == G_USE && (lines[goal_idx].special == 46 || lines[goal_idx].special == 24 || lines[goal_idx].special == 47);
+            if (shoot && !use_count && is_d2() && nocheat() && !bullet_weapon(tic)) return;
             if (shoot && !(use_count >= 5)) {      // gun trigger: fire in short bursts
                 if (tic - last_use_tic > 16) { emit(tic, 1, KEY_FIRE); last_use_tic = tic; use_count++; }
                 else if (tic - last_use_tic >= 3) emit(tic, 0, KEY_FIRE);
