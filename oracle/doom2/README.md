@@ -7,9 +7,9 @@ were made is in [../BOT.md](../BOT.md). They are not oracle scenarios yet.
 |---|---|---|---|---|
 | `part1_map01-11.txt` | MAP01 to MAP11, one run | 1:52, 2:54, 4:05, 3:49, 7:35, 9:04, 2:03, 10:00, 19:44, 15:19, 13:39 | 19, 70, 56, 38, 89, 90, 12, 109, 123, 152, 49 (all) | 9, 20, 9, 34, 3, 17, 6, 6, 47, 100, 21 |
 | `part2_map12-17.txt` | MAP12 to MAP17, one run from the MAP12 start (order MAP12, 13, 14, 15, 31, 32, 16, 17) | 17:19, 21:34, 11:30, 33:34, 7:05, 2:27, 12:38, 20:28 | 65/65, 84/84, 72/72, 152/152, 74/74, 15/15, 118/118, 87/87 | 5/5, 61/61, 3/3, 8/8, 64/64, 3/3, 5/5, 112/112 |
-| `part3_map21-26.txt` | MAP21 to MAP26, one run from the MAP21 start | 8:45, 5:12, 8:14, 24:49, 11:01, 18:56 | 84/84, 41/41, 77/77, 100/100, 91/89, 53/53 | 18/18, 7/7, 20/20, 49/49, 2/2, 58/58 |
+| `part3_map21-27.txt` | MAP21 to MAP27, one run from the MAP21 start | 8:45, 5:12, 8:14, 24:49, 11:01, 18:56, 28:14 | 84/84, 41/41, 77/77, 100/100, 91/89, 53/53, 126/115 | 18/18, 7/7, 20/20, 49/49, 2/2, 58/58, 92/93 |
 
-`part2_map12-17.txt` starts with a pistol and 20 health (MAP12); `part3_map21-26.txt` starts with a pistol, 50 bullets and 20 health (MAP21), and only replays with that start:
+`part2_map12-17.txt` starts with a pistol and 20 health (MAP12); `part3_map21-27.txt` starts with a pistol, 50 bullets and 20 health (MAP21), and only replays with that start:
 
     DG_WARP=12 DG_START_HEALTH=20 DG_NORENDER=1 DG_TICS=265896 DG_INPUT=part2_map12-17.txt DG_POS=pos.txt doomgeneric_headless -iwad DOOM2.WAD
 
