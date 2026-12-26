@@ -12,7 +12,7 @@ path = "src/main.rs"
 doom-engine = { path = "../engine" }
 doom-cli = { path = "../cli" }
 doom-audio = { path = "../audio" }
-sdl2 = { version = "0.37", features = ["unsafe_textures"] }
+sdl2 = "0.37"
 
 [lints]
 workspace = true

@@ -16,6 +16,8 @@ Doom in safe Rust, made from the C sources in `../doomgeneric` and frame-identic
 
     cargo run --release -p doom-sdl -- -iwad Doom1.WAD
 
+The window can have any size; the picture is shown in 4:3 and all of its rows are equally high.
+
 Arrows move and turn, Ctrl fires, Space uses, Shift runs, Alt (or `,` `.`) strafes, Esc opens the menu. No mouse yet.
 
 `-scale 2` draws the 3D view with twice as many pixels in both directions, `3` and `4` with even more. The game stays the same, and so do the menus,
