@@ -245,9 +245,9 @@ impl Host for Headless {
     }
 }
 
-fn dump_screen(pixels: &[u32], path: &std::ffi::OsStr) {
-    let mut out: Vec<u8> = b"P6\n640 400\n255\n".to_vec();
-    for &p in pixels {
+fn dump_screen(frame: &Frame, path: &std::ffi::OsStr) {
+    let mut out = format!("P6\n{} {}\n255\n", frame.width, frame.height).into_bytes();
+    for &p in frame.pixels {
         out.extend_from_slice(&[(p >> 16) as u8, (p >> 8) as u8, p as u8]);
     }
     if let Err(e) = std::fs::write(path, &out) {
@@ -312,12 +312,12 @@ fn main() {
         engine.tick();
     }
     if let Some(dump) = std::env::var_os("DG_DUMP") {
-        dump_screen(engine.screen(), &dump);
+        dump_screen(&engine.screen(), &dump);
     }
     println!(
         "tics={} frames={} hash={:016x}",
         engine.gametic(),
         frames.get(),
-        hash_pixels(engine.screen())
+        hash_pixels(engine.screen().pixels)
     );
 }

@@ -162,9 +162,10 @@ pub struct Game {
 
 #[wasm_bindgen]
 impl Game {
-    /// `wad`: the IWAD file; `sample_rate`: the AudioContext's rate; `now_ms`: `performance.now()`.
+    /// `wad`: the IWAD file; `sample_rate`: the AudioContext's rate; `now_ms`: `performance.now()`;
+    /// `scale`: how much finer the 3D view is drawn, from 1 to 4.
     #[wasm_bindgen(constructor)]
-    pub fn new(wad: Vec<u8>, sample_rate: u32, now_ms: f64) -> Game {
+    pub fn new(wad: Vec<u8>, sample_rate: u32, now_ms: f64, scale: usize) -> Game {
         let shared = Rc::new(RefCell::new(Shared {
             clock: now_ms,
             ..Default::default()
@@ -175,10 +176,11 @@ impl Game {
             audio: audio.clone(),
             line: String::new(),
         };
-        let config = Config::new(WadFile {
+        let mut config = Config::new(WadFile {
             name: "doom.wad".into(),
             data: wad,
         });
+        config.scale = scale;
         let engine = Engine::new(Box::new(host), config);
         Game {
             engine,
@@ -205,7 +207,7 @@ impl Game {
         true
     }
 
-    /// The last frame as 640x400 RGBA bytes.
+    /// The last frame as RGBA bytes.
     pub fn frame_rgba(&self) -> Vec<u8> {
         self.shared.borrow().rgba.clone()
     }
@@ -214,10 +216,10 @@ impl Game {
         self.engine.gametic()
     }
     pub fn width(&self) -> u32 {
-        DOOMGENERIC_RESX as u32
+        self.engine.screen().width as u32
     }
     pub fn height(&self) -> u32 {
-        DOOMGENERIC_RESY as u32
+        self.engine.screen().height as u32
     }
 
     /// `KeyboardEvent.code` of a key press/release.

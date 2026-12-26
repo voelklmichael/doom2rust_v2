@@ -111,7 +111,7 @@ pub fn start(g: &mut GameState) {
     host_println!(
         g,
         "I_InitGraphics: Auto-scaling factor: {}",
-        DOOMGENERIC_RESX / SCREEN_WIDTH
+        g.video.frame_scale()
     );
     g.renderer.apply_new_size();
     start_game_loop(g);

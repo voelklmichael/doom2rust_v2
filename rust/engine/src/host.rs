@@ -10,7 +10,10 @@ use alloc::vec::Vec;
 pub struct Frame<'a> {
     /// Game tic at which the frame was drawn.
     pub tic: i32,
-    /// `DOOMGENERIC_RESX * DOOMGENERIC_RESY` pixels, `0x00RRGGBB`.
+    /// 640 by 400 pixels, or more with [`Config::scale`](crate::Config::scale) above 2.
+    pub width: usize,
+    pub height: usize,
+    /// Row by row, `0x00RRGGBB`.
     pub pixels: &'a [Pixel],
     /// Hash of the game state; only computed if [`Host::wants_state_hash`] is true, else 0.
     pub state_hash: u64,

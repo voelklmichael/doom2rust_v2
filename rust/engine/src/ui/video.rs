@@ -8,15 +8,12 @@ use crate::wad::Wad;
 
 pub type Pixel = u32;
 
-pub const DOOMGENERIC_RESX: i32 = 640;
-pub const DOOMGENERIC_RESY: i32 = 400;
-
-/// How many pixels a pixel of the screen has in the frame in both directions.
-const SCALE: usize = 2;
-const _: () = assert!(
-    DOOMGENERIC_RESX == SCREEN_WIDTH * SCALE as i32
-        && DOOMGENERIC_RESY == SCREEN_HEIGHT * SCALE as i32
-);
+/// The frame has at least this many pixels for a pixel of the screen in both directions, as in
+/// doomgeneric.
+const MIN_FRAME_SCALE: usize = 2;
+/// The finest picture. In a finer one the columns in the middle would be closer to each other than the
+/// angles of the tables.
+const MAX_SCALE: usize = 4;
 
 pub struct VideoState {
     /// The picture, as numbers of colors in the palette.
@@ -26,21 +23,38 @@ pub struct VideoState {
     /// What each of them looks like, as `0x00RRGGBB`.
     colors: [Pixel; 256],
     /// The last picture that was shown, scaled up and in these colors.
-    pub frame: Vec<Pixel>,
+    frame: Vec<Pixel>,
     /// How much brighter than normal the colors are, from 0 to 4.
     pub gamma: usize,
 }
 
 impl VideoState {
-    /// The scale is at most that of the frame.
     pub fn new(scale: usize) -> Self {
-        let scale = scale.clamp(1, SCALE);
+        let scale = scale.clamp(1, MAX_SCALE);
+        let frame_scale = scale.max(MIN_FRAME_SCALE);
+        let screen = (SCREEN_WIDTH * SCREEN_HEIGHT) as usize;
         Self {
-            pixels: vec![0; (SCREEN_WIDTH * SCREEN_HEIGHT) as usize * scale * scale],
+            pixels: vec![0; screen * scale * scale],
             scale,
             colors: [0; 256],
-            frame: vec![0; (DOOMGENERIC_RESX * DOOMGENERIC_RESY) as usize],
+            frame: vec![0; screen * frame_scale * frame_scale],
             gamma: 0,
+        }
+    }
+
+    /// How many pixels a pixel of the screen has in the frame in both directions.
+    pub fn frame_scale(&self) -> usize {
+        self.scale.max(MIN_FRAME_SCALE)
+    }
+
+    /// The last picture that was shown.
+    pub fn shown(&self, tic: i32, state_hash: u64) -> Frame<'_> {
+        Frame {
+            tic,
+            width: SCREEN_WIDTH as usize * self.frame_scale(),
+            height: SCREEN_HEIGHT as usize * self.frame_scale(),
+            pixels: &self.frame,
+            state_hash,
         }
     }
 
@@ -59,15 +73,15 @@ impl VideoState {
     }
 
     fn scale_up(&mut self) {
-        const WIDTH: usize = DOOMGENERIC_RESX as usize;
-        let repeat = SCALE / self.scale;
+        let repeat = self.frame_scale() / self.scale;
+        let width = SCREEN_WIDTH as usize * self.frame_scale();
         let rows = self.pixels.chunks(SCREEN_WIDTH as usize * self.scale);
-        for (row, scaled) in rows.zip(self.frame.chunks_mut(WIDTH * repeat)) {
-            let (first, others) = scaled.split_at_mut(WIDTH);
+        for (row, scaled) in rows.zip(self.frame.chunks_mut(width * repeat)) {
+            let (first, others) = scaled.split_at_mut(width);
             for (pixels, &color) in first.chunks_mut(repeat).zip(row) {
                 pixels.fill(self.colors[color as usize]);
             }
-            for other in others.chunks_mut(WIDTH) {
+            for other in others.chunks_mut(width) {
                 other.copy_from_slice(first);
             }
         }
@@ -81,9 +95,5 @@ pub fn finish_update(g: &mut GameState) {
     } else {
         0
     };
-    g.host.present(&Frame {
-        tic: g.world.gametic,
-        pixels: &g.video.frame,
-        state_hash,
-    });
+    g.host.present(&g.video.shown(g.world.gametic, state_hash));
 }

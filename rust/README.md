@@ -18,11 +18,11 @@ Doom in safe Rust, made from the C sources in `../doomgeneric` and frame-identic
 
 Arrows move and turn, Ctrl fires, Space uses, Shift runs, Alt (or `,` `.`) strafes, Esc opens the menu. No mouse yet.
 
-`-scale 2` draws the 3D view with twice as many pixels in both directions. The game stays the same, and so do the menus,
+`-scale 2` draws the 3D view with twice as many pixels in both directions, `3` and `4` with even more. The game stays the same, and so do the menus,
 the status bar and the automap. The default is the original picture.
 
 For the browser, `wasm/build.sh` builds `wasm/web/pkg`. Serve `wasm/web` (e.g. `python3 -m http.server -d wasm/web`) and
-pick a WAD, or open `index.html?wad=doom1.wad`.
+pick a WAD, or open `index.html?wad=doom1.wad`. `?scale=2` does the same as `-scale 2`.
 
 ## The engine
 
@@ -54,7 +54,7 @@ trait (`engine/src/host.rs`).
   - monsters, movers, lines: `levels`, `monsters`, `demos`, `doom2_viles`
   - weapons, pickups, cheats: `weapons`, `cheats`
   - menu, automap, status bar: `ui`; intermission and finale: `finale`; savegames: `saveload`, `saveload2`
-- `oracle/run.sh full rust2x` checks that `-scale 2` changes nothing but the picture. It runs after changes to `render/`.
+- `oracle/run.sh full rust2x` (or `rust4x`) checks that `-scale` changes nothing but the picture. It runs after changes to `render/`.
 - "Same frames, but other sounds" is a failure too. Do not use `update-sound` to get rid of it.
 - A change to a type that `game/savegame.rs` stores needs a new `FORMAT`.
 - No `from`, `into` or `try_from` in place of an `as` cast: fix the declared type.

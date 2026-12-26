@@ -23,4 +23,3 @@ pub use game::edition::{GameMission, GameVersion};
 pub use game::keys::*;
 pub use host::{Frame, Host};
 pub use play::rules::Skill;
-pub use ui::video::{DOOMGENERIC_RESX, DOOMGENERIC_RESY};

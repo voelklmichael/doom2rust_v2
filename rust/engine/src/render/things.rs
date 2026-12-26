@@ -329,15 +329,12 @@ impl Scene<'_> {
     /// A post is: the row it starts at, its length, a padding byte, the pixels, a padding byte.
     pub fn draw_masked_column(&mut self, column: Column, scale: Fixed) {
         let window = &self.view.window;
-        let above_middle = (column.texture_mid.0 as i64 * scale.0 as i64) >> FRACBITS;
-        let screen_top = window.center_y.0 as i64 - above_middle;
-        // Very near things can be too far above or below the view for the numbers. In vanilla they come
-        // back at the other end; a larger scale would show that more often.
-        let end = Fixed::from_int(window.rows).0 as i64;
-        if window.scale > 1 && !(i32::MIN as i64..end).contains(&screen_top) {
-            return;
-        }
-        let screen_top = Fixed(screen_top as i32);
+        // Very near things can be too far above or below the view for 32 bits. In vanilla they come back at
+        // the other end; a finer picture would show that more often.
+        let is_original = window.scale == 1;
+        let fit = |row: i64| if is_original { row as i32 as i64 } else { row };
+        let scaled = |height: Fixed| (height.0 as i64 * scale.0 as i64) >> FRACBITS;
+        let screen_top = fit(window.center_y.0 as i64 - scaled(column.texture_mid));
         let mut at = column.start;
         loop {
             let posts = column.source.pixels(self.lumps, &self.assets.textures);
@@ -346,11 +343,11 @@ impl Scene<'_> {
                 Some(&row) => row as i32,
             };
             let length = posts.get(at + 1).copied().unwrap_or(0);
-            let top = screen_top + scale * row;
-            let bottom = top + scale * length as i32;
+            let top = fit(screen_top + scaled(Fixed::from_int(row)));
+            let bottom = fit(top + scaled(Fixed::from_int(length as i32)));
             let post = Column {
-                top: ((top + FRACUNIT - Fixed(1)) >> FRACBITS).max(column.top),
-                bottom: ((bottom - Fixed(1)) >> FRACBITS).min(column.bottom),
+                top: ((fit(top + FRACUNIT.0 as i64 - 1) >> FRACBITS) as i32).max(column.top),
+                bottom: ((fit(bottom - 1) >> FRACBITS) as i32).min(column.bottom),
                 start: at + 3,
                 texture_mid: column.texture_mid - Fixed::from_int(row),
                 ..column
