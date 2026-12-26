@@ -8,6 +8,7 @@ use doom_sim::command::BT_WEAPON_SHIFT;
 use doom_sim::edition::Edition;
 use doom_sim::roster::RosterState;
 use doom_sim::rules::GameRules;
+use doom_sim::steering::{Steer, SteerPace};
 
 /// The turn of one tic: normal, fast, and slow for the first tics that a key is held.
 const TURN: i16 = 640;
@@ -34,23 +35,6 @@ const WEAPON_ORDER: [(WeaponType, WeaponType); 9] = [
 enum WeaponChange {
     Previous,
     Next,
-}
-
-/// What a pointing device asks the player to do.
-#[derive(Clone, Copy, Debug)]
-pub struct Steer {
-    /// The direction to turn to.
-    pub heading: Angle,
-    pub pace: SteerPace,
-    pub attack: bool,
-    pub open: bool,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum SteerPace {
-    Stand,
-    Walk,
-    Run,
 }
 
 /// How far a player who is steered turns in one tic.

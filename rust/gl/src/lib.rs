@@ -1,0 +1,403 @@
+//! Drawing with OpenGL 3.3, as far as the game needs it: triangles with textures, and flat pictures that fill a part of the
+//! window. All of the unsafe code is in here.
+use glow::HasContext;
+use std::ffi::c_void;
+
+/// A corner of a triangle: position, texture coordinates, colour.
+pub type Vertex = [f32; 9];
+
+pub fn vertex(p: [f32; 3], uv: [f32; 2], c: [f32; 4]) -> Vertex {
+    [p[0], p[1], p[2], uv[0], uv[1], c[0], c[1], c[2], c[3]]
+}
+
+/// A part of the window in pixels: left, bottom, width, height.
+pub type Area = [f32; 4];
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Texture(glow::Texture);
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Filter {
+    /// Shows the pixels as they are.
+    Sharp,
+    /// For fine pictures, which are mostly made smaller.
+    Smooth,
+}
+
+/// How triangles are drawn.
+#[derive(Clone, Copy, Debug)]
+pub struct Style {
+    /// Column by column.
+    pub matrix: [f32; 16],
+    /// Leaves out what is behind something else.
+    pub depth: bool,
+    /// Leaves out triangles that are seen from behind, that is with their corners clockwise.
+    pub cull: bool,
+    /// Lets things behind show through where colours are not opaque.
+    pub blend: bool,
+    /// Sees through whatever is nearer than this: position in the window, depth and radius.
+    pub hole: Option<[f32; 4]>,
+    /// Darkens what cannot be seen from this spot on the ground; see [`Painter::set_sight`].
+    pub sight_from: Option<[f32; 2]>,
+}
+
+impl Style {
+    /// Flat shapes on top of everything.
+    pub fn flat(matrix: [f32; 16]) -> Self {
+        Self {
+            matrix,
+            depth: false,
+            cull: false,
+            blend: true,
+            hole: None,
+            sight_from: None,
+        }
+    }
+}
+
+const SCENE_VERTICES: &str = "#version 330 core
+layout(location = 0) in vec3 pos;
+layout(location = 1) in vec2 uv;
+layout(location = 2) in vec4 color;
+uniform mat4 mvp;
+out vec2 v_uv;
+out vec4 v_color;
+out vec2 v_ground;
+void main() {
+    gl_Position = mvp * vec4(pos, 1.0);
+    v_uv = uv;
+    v_color = color;
+    v_ground = pos.xy;
+}";
+
+const SCENE_PIXELS: &str = "#version 330 core
+in vec2 v_uv;
+in vec4 v_color;
+in vec2 v_ground;
+uniform sampler2D tex;
+// distance to the nearest wall in every direction from the player
+uniform sampler2D sight;
+// player position on the ground; z: dim what is out of sight
+uniform vec3 fog;
+// hole around the player: window position, depth and radius (0 = off)
+uniform vec4 hole;
+out vec4 frag;
+void main() {
+    vec4 c = texture(tex, v_uv) * v_color;
+    if (c.a < 0.1) discard;
+    if (hole.w > 0.0 && gl_FragCoord.z < hole.z && distance(gl_FragCoord.xy, hole.xy) < hole.w) {
+        ivec2 p = ivec2(gl_FragCoord.xy);
+        if ((p.x + 2 * p.y) % 4 != 0) discard;
+    }
+    if (fog.z > 0.0) {
+        vec2 d = v_ground - fog.xy;
+        float turn = atan(d.y, d.x) / 6.28318530718;
+        float wall = texture(sight, vec2(turn, 0.5)).r;
+        // the margin keeps the walls themselves and their tops lit
+        c.rgb *= mix(1.0, 0.35, smoothstep(wall + 28.0, wall + 52.0, length(d)));
+    }
+    frag = c;
+}";
+
+/// Two triangles that fill the viewport.
+const PICTURE_VERTICES: &str = "#version 330 core
+out vec2 at;
+void main() {
+    vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1);
+    at = vec2(corner.x, 1.0 - corner.y);
+    gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
+}";
+
+const PICTURE_PIXELS: &str = "#version 330 core
+in vec2 at;
+uniform sampler2D tex;
+// how often each pixel is repeated in both directions before the picture is smoothly made smaller
+uniform vec2 repeat;
+uniform bool opaque;
+out vec4 frag;
+vec4 pixel(vec2 p) {
+    ivec2 size = textureSize(tex, 0);
+    return texelFetch(tex, clamp(ivec2(floor(p / repeat)), ivec2(0), size - 1), 0);
+}
+void main() {
+    vec2 p = at * vec2(textureSize(tex, 0)) * repeat - 0.5;
+    vec2 corner = floor(p);
+    vec2 part = p - corner;
+    frag = mix(
+        mix(pixel(corner), pixel(corner + vec2(1.0, 0.0)), part.x),
+        mix(pixel(corner + vec2(0.0, 1.0)), pixel(corner + vec2(1.0, 1.0)), part.x),
+        part.y);
+    if (opaque) frag.a = 1.0;
+}";
+
+pub struct Painter {
+    gl: glow::Context,
+    scene: glow::Program,
+    picture: glow::Program,
+    buffer: glow::Buffer,
+    sight: glow::Texture,
+    screen: glow::Texture,
+}
+
+// SAFETY (all `unsafe` blocks below): plain OpenGL calls on the context that `new` was promised, with objects that this
+// painter created and slices that outlive the call.
+impl Painter {
+    /// # Safety
+    /// An OpenGL context of version 3.3 or later has to be current as long as the painter is used, and `load` has to
+    /// return the addresses of its functions.
+    pub unsafe fn new(load: impl FnMut(&str) -> *const c_void) -> Result<Self, String> {
+        unsafe {
+            let gl = glow::Context::from_loader_function(load);
+            let scene = program(&gl, SCENE_VERTICES, SCENE_PIXELS)?;
+            let picture = program(&gl, PICTURE_VERTICES, PICTURE_PIXELS)?;
+            let array = gl.create_vertex_array()?;
+            gl.bind_vertex_array(Some(array));
+            let buffer = gl.create_buffer()?;
+            gl.bind_buffer(glow::ARRAY_BUFFER, Some(buffer));
+            let stride = size_of::<Vertex>() as i32;
+            for (i, (size, offset)) in [(3, 0), (2, 12), (4, 20)].into_iter().enumerate() {
+                gl.enable_vertex_attrib_array(i as u32);
+                gl.vertex_attrib_pointer_f32(i as u32, size, glow::FLOAT, false, stride, offset);
+            }
+            let screen = gl.create_texture()?;
+            let sight = gl.create_texture()?;
+            for texture in [screen, sight] {
+                gl.bind_texture(glow::TEXTURE_2D, Some(texture));
+                set_filter(&gl, glow::NEAREST, glow::NEAREST);
+            }
+            // of the directions, the last is next to the first
+            gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_WRAP_S, glow::REPEAT as i32);
+            gl.use_program(Some(scene));
+            gl.uniform_1_i32(gl.get_uniform_location(scene, "sight").as_ref(), 1);
+            gl.pixel_store_i32(glow::PACK_ALIGNMENT, 1);
+            gl.front_face(glow::CCW);
+            gl.enable(glow::SCISSOR_TEST);
+            Ok(Self {
+                gl,
+                scene,
+                picture,
+                buffer,
+                sight,
+                screen,
+            })
+        }
+    }
+
+    /// A texture that repeats in both directions. `rgba` has four bytes for each pixel, the top row first.
+    pub fn upload(&self, (width, height): (usize, usize), rgba: &[u8], filter: Filter) -> Texture {
+        assert_eq!(rgba.len(), width * height * 4);
+        let gl = &self.gl;
+        unsafe {
+            let texture = gl.create_texture().expect("a texture");
+            gl.bind_texture(glow::TEXTURE_2D, Some(texture));
+            image(
+                gl,
+                (width, height),
+                glow::RGBA8,
+                glow::RGBA,
+                glow::UNSIGNED_BYTE,
+                rgba,
+            );
+            match filter {
+                Filter::Sharp => set_filter(gl, glow::NEAREST, glow::NEAREST),
+                Filter::Smooth => {
+                    // fine detail shimmers without mipmaps
+                    gl.generate_mipmap(glow::TEXTURE_2D);
+                    set_filter(gl, glow::LINEAR_MIPMAP_LINEAR, glow::LINEAR);
+                }
+            }
+            Texture(texture)
+        }
+    }
+
+    /// Limits drawing to a part of the window.
+    pub fn set_area(&self, area: Area) {
+        let [x, y, width, height] = area.map(|v| v.round() as i32);
+        unsafe {
+            self.gl.viewport(x, y, width, height);
+            self.gl.scissor(x, y, width, height);
+        }
+    }
+
+    /// Fills the area with a colour, and forgets what was in front.
+    pub fn clear(&self, [r, g, b]: [f32; 3]) {
+        unsafe {
+            self.gl.clear_color(r, g, b, 1.0);
+            self.gl
+                .clear(glow::COLOR_BUFFER_BIT | glow::DEPTH_BUFFER_BIT);
+        }
+    }
+
+    /// Sets how far one can see in each direction, counterclockwise from east.
+    pub fn set_sight(&self, distances: &[f32]) {
+        let bytes: Vec<u8> = distances.iter().flat_map(|d| d.to_ne_bytes()).collect();
+        unsafe {
+            self.gl.bind_texture(glow::TEXTURE_2D, Some(self.sight));
+            image(
+                &self.gl,
+                (distances.len(), 1),
+                glow::R32F,
+                glow::RED,
+                glow::FLOAT,
+                &bytes,
+            );
+        }
+    }
+
+    /// Sets how the next triangles are drawn.
+    pub fn set_style(&self, style: &Style) {
+        let gl = &self.gl;
+        unsafe {
+            for (what, is_on) in [
+                (glow::DEPTH_TEST, style.depth),
+                (glow::CULL_FACE, style.cull),
+                (glow::BLEND, style.blend),
+            ] {
+                if is_on {
+                    gl.enable(what);
+                } else {
+                    gl.disable(what);
+                }
+            }
+            gl.blend_func(glow::SRC_ALPHA, glow::ONE_MINUS_SRC_ALPHA);
+            gl.use_program(Some(self.scene));
+            let at = |name| gl.get_uniform_location(self.scene, name);
+            gl.uniform_matrix_4_f32_slice(at("mvp").as_ref(), false, &style.matrix);
+            gl.uniform_4_f32_slice(at("hole").as_ref(), &style.hole.unwrap_or([0.0; 4]));
+            let fog = style.sight_from.map_or([0.0; 3], |[x, y]| [x, y, 1.0]);
+            gl.uniform_3_f32_slice(at("fog").as_ref(), &fog);
+            gl.active_texture(glow::TEXTURE1);
+            gl.bind_texture(glow::TEXTURE_2D, Some(self.sight));
+            gl.active_texture(glow::TEXTURE0);
+        }
+    }
+
+    /// Draws triangles, three corners each.
+    pub fn draw(&self, texture: Texture, corners: &[Vertex]) {
+        let gl = &self.gl;
+        unsafe {
+            gl.bind_texture(glow::TEXTURE_2D, Some(texture.0));
+            gl.bind_buffer(glow::ARRAY_BUFFER, Some(self.buffer));
+            let bytes =
+                std::slice::from_raw_parts(corners.as_ptr().cast::<u8>(), size_of_val(corners));
+            gl.buffer_data_u8_slice(glow::ARRAY_BUFFER, bytes, glow::STREAM_DRAW);
+            gl.draw_arrays(glow::TRIANGLES, 0, corners.len() as i32);
+        }
+    }
+
+    /// Draws a picture that fills `area`: rows of `0xAARRGGBB`, the top one first. Each pixel is repeated until the
+    /// picture is too large, and then it is smoothly made smaller: rows and columns look equally large and keep their
+    /// edges. Without `opaque`, what was drawn before shows through where a pixel is 0.
+    pub fn draw_picture(
+        &self,
+        area: Area,
+        (width, height): (usize, usize),
+        pixels: &[u32],
+        opaque: bool,
+    ) {
+        assert_eq!(pixels.len(), width * height);
+        let bytes: Vec<u8> = pixels.iter().flat_map(|p| p.to_le_bytes()).collect();
+        self.set_area(area);
+        let repeat = [area[2] / width as f32, area[3] / height as f32].map(|n| n.ceil().max(1.0));
+        let gl = &self.gl;
+        unsafe {
+            gl.disable(glow::DEPTH_TEST);
+            gl.disable(glow::CULL_FACE);
+            gl.enable(glow::BLEND);
+            gl.blend_func(glow::ONE, glow::ONE_MINUS_SRC_ALPHA);
+            gl.use_program(Some(self.picture));
+            gl.bind_texture(glow::TEXTURE_2D, Some(self.screen));
+            let size = (width, height);
+            image(
+                gl,
+                size,
+                glow::RGBA8,
+                glow::BGRA,
+                glow::UNSIGNED_BYTE,
+                &bytes,
+            );
+            let at = |name| gl.get_uniform_location(self.picture, name);
+            gl.uniform_2_f32_slice(at("repeat").as_ref(), &repeat);
+            gl.uniform_1_i32(at("opaque").as_ref(), opaque as i32);
+            gl.draw_arrays(glow::TRIANGLE_STRIP, 0, 4);
+        }
+    }
+
+    /// What was drawn in the window: three bytes for each pixel, the bottom row first.
+    pub fn read(&self, (width, height): (usize, usize)) -> Vec<u8> {
+        let mut pixels = vec![0; width * height * 3];
+        unsafe {
+            self.gl.read_pixels(
+                0,
+                0,
+                width as i32,
+                height as i32,
+                glow::RGB,
+                glow::UNSIGNED_BYTE,
+                glow::PixelPackData::Slice(Some(&mut pixels)),
+            );
+        }
+        pixels
+    }
+}
+
+unsafe fn program(
+    gl: &glow::Context,
+    vertices: &str,
+    pixels: &str,
+) -> Result<glow::Program, String> {
+    unsafe {
+        let program = gl.create_program()?;
+        for (kind, source) in [
+            (glow::VERTEX_SHADER, vertices),
+            (glow::FRAGMENT_SHADER, pixels),
+        ] {
+            let shader = gl.create_shader(kind)?;
+            gl.shader_source(shader, source);
+            gl.compile_shader(shader);
+            if !gl.get_shader_compile_status(shader) {
+                return Err(gl.get_shader_info_log(shader));
+            }
+            gl.attach_shader(program, shader);
+        }
+        gl.link_program(program);
+        if !gl.get_program_link_status(program) {
+            return Err(gl.get_program_info_log(program));
+        }
+        Ok(program)
+    }
+}
+
+/// How the bound texture looks when it is made smaller and larger.
+unsafe fn set_filter(gl: &glow::Context, smaller: u32, larger: u32) {
+    for (parameter, value) in [
+        (glow::TEXTURE_MIN_FILTER, smaller),
+        (glow::TEXTURE_MAG_FILTER, larger),
+    ] {
+        unsafe { gl.tex_parameter_i32(glow::TEXTURE_2D, parameter, value as i32) };
+    }
+}
+
+/// Sets the picture of the bound texture.
+unsafe fn image(
+    gl: &glow::Context,
+    (width, height): (usize, usize),
+    stored_as: u32,
+    format: u32,
+    part: u32,
+    bytes: &[u8],
+) {
+    unsafe {
+        gl.tex_image_2d(
+            glow::TEXTURE_2D,
+            0,
+            stored_as as i32,
+            width as i32,
+            height as i32,
+            0,
+            format,
+            part,
+            glow::PixelUnpackData::Slice(Some(bytes)),
+        );
+    }
+}

@@ -12,7 +12,11 @@ path = "src/main.rs"
 doom-engine = { path = "../engine" }
 doom-cli = { path = "../cli" }
 doom-audio = { path = "../audio" }
+doom-gl = { path = "../gl" }
+doom-third-person = { path = "../third_person" }
 sdl2 = "0.37"
 
-[lints]
-workspace = true
+# as in the other crates, but one place may say that there is an OpenGL context
+[lints.rust]
+unsafe_code = "deny"
+unused_qualifications = "warn"

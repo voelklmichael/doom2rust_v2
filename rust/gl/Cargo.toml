@@ -1,0 +1,13 @@
+[package]
+name = "doom-gl"
+version = "0.0.0"
+publish = false
+edition.workspace = true
+
+[dependencies]
+glow = "0.17"
+
+# OpenGL cannot be called without it: this is the only crate with unsafe code, and it hides it
+[lints.rust]
+unsafe_code = "allow"
+unused_qualifications = "warn"

@@ -15,10 +15,10 @@ fn rd_name(b: &[u8], at: usize) -> [u8; 8] {
 
 /// A patch on a texture.
 #[derive(Clone, Copy)]
-struct TexturePatch {
-    x: i32,
-    y: i32,
-    lump: usize,
+pub(crate) struct TexturePatch {
+    pub(crate) x: i32,
+    pub(crate) y: i32,
+    pub(crate) lump: usize,
 }
 impl TexturePatch {
     /// The columns of a texture of this width that the patch covers, each with the offset of its
@@ -44,10 +44,10 @@ enum Column {
 }
 
 pub struct Texture {
-    name: [u8; 8],
-    width: i32,
+    pub name: [u8; 8],
+    pub(crate) width: i32,
     pub height: Fixed,
-    patches: Vec<TexturePatch>,
+    pub(crate) patches: Vec<TexturePatch>,
     columns: Vec<Column>,
     /// The columns that lie on several patches; empty until the first of them is drawn.
     pub composite: Vec<u8>,

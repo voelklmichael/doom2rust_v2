@@ -1,22 +1,33 @@
-//! Playable Doom: SDL2 window, keyboard, sound effects and OPL music.
+//! Playable Doom: a window, keyboard and mouse, sound effects and OPL music.
 //!
-//!     cargo run --release -p doom-sdl -- -iwad Doom1.WAD
+//!     cargo run --release -p doom-sdl -- -iwad Doom1.WAD [-third] [-textures <folder>] [-fullscreen]
+//!
+//! V switches between the original view and the one from above. In that one, the mouse plays too:
+//! - left button: walk to a spot (held: follow the mouse), attack an enemy, or select a weapon in the HUD
+//! - right button: turn to the mouse and shoot
+//! - middle button: drag to turn and tilt the camera; Q and E turn it too, and the wheel moves it nearer or farther
+mod keys;
+mod screen;
+mod testing;
+
 use doom_audio::Audio;
 use doom_engine::host::SoundCmd;
-use doom_engine::*;
-use doom_engine::{Engine, Frame, Host};
+use doom_engine::{Engine, Frame, Host, View};
+use doom_third_person::{Button, Mouse};
+use screen::Screen;
 use sdl2::EventPump;
-use sdl2::audio::{AudioCallback, AudioSpecDesired};
+use sdl2::audio::{AudioCallback, AudioDevice, AudioSpecDesired};
 use sdl2::event::Event;
-use sdl2::keyboard::{Keycode, Scancode};
-use sdl2::pixels::PixelFormatEnum;
-use sdl2::rect::Rect;
-use sdl2::render::{Canvas, Texture, TextureCreator};
-use sdl2::video::{Window, WindowContext};
+use sdl2::keyboard::Keycode;
+use sdl2::mouse::MouseButton;
+use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::io::Write;
+use std::path::PathBuf;
+use std::rc::Rc;
 use std::sync::{Arc, Mutex};
-use std::time::Instant;
+use std::time::{Duration, Instant};
+use testing::{Input, Script};
 
 struct Callback(Arc<Mutex<Audio>>);
 impl AudioCallback for Callback {
@@ -26,131 +37,168 @@ impl AudioCallback for Callback {
     }
 }
 
-/// Physical keys (layout independent, so alternative layouts such as Neo2
-/// keep the classic Doom positions); letters and digits fall back to keycodes.
-fn doom_key(sc: Option<Scancode>, k: Option<Keycode>) -> Option<u8> {
-    let k = match sc {
-        Some(Scancode::Comma) => return Some(KEY_STRAFE_L),
-        Some(Scancode::Period) => return Some(KEY_STRAFE_R),
-        Some(Scancode::Minus) => return Some(b'-'),
-        Some(Scancode::Equals) => return Some(b'='),
-        Some(Scancode::Space) => return Some(KEY_USE),
-        Some(Scancode::LCtrl | Scancode::RCtrl) => return Some(KEY_FIRE),
-        Some(Scancode::LShift | Scancode::RShift) => return Some(KEY_SHIFT),
-        Some(Scancode::LAlt | Scancode::RAlt) => return Some(KEY_ALT),
-        _ => k?,
-    };
-    Some(match k {
-        Keycode::UP => KEY_UP_ARROW,
-        Keycode::DOWN => KEY_DOWN_ARROW,
-        Keycode::LEFT => KEY_LEFT_ARROW,
-        Keycode::RIGHT => KEY_RIGHT_ARROW,
-        Keycode::LCTRL | Keycode::RCTRL => KEY_FIRE,
-        Keycode::LSHIFT | Keycode::RSHIFT => KEY_SHIFT,
-        Keycode::LALT | Keycode::RALT => KEY_ALT,
-        Keycode::SPACE => KEY_USE,
-        Keycode::RETURN | Keycode::KP_ENTER => KEY_ENTER,
-        Keycode::ESCAPE => KEY_ESCAPE,
-        Keycode::TAB => KEY_TAB,
-        Keycode::BACKSPACE => KEY_BACKSPACE,
-        Keycode::COMMA => KEY_STRAFE_L,
-        Keycode::PERIOD => KEY_STRAFE_R,
-        Keycode::MINUS | Keycode::KP_MINUS => b'-',
-        Keycode::EQUALS => b'=',
-        Keycode::F1 => KEY_F1,
-        Keycode::F2 => KEY_F2,
-        Keycode::F3 => KEY_F3,
-        Keycode::F4 => KEY_F4,
-        Keycode::F5 => KEY_F5,
-        Keycode::F6 => KEY_F6,
-        Keycode::F7 => KEY_F7,
-        Keycode::F8 => KEY_F8,
-        Keycode::F9 => KEY_F9,
-        Keycode::F10 => KEY_F10,
-        Keycode::F11 => KEY_F11,
-        Keycode::F12 => KEY_F12,
-        k => {
-            let n = k.into_i32();
-            // SDL keycodes of printable keys are their ASCII codes
-            if (b'a' as i32..=b'z' as i32).contains(&n) || (b'0' as i32..=b'9' as i32).contains(&n)
-            {
-                n as u8
-            } else {
-                return None;
-            }
-        }
-    })
+/// What the main loop needs of the host while the engine owns it.
+struct Shared {
+    screen: Screen,
+    mouse: Mouse,
 }
+
+/// How long the key of a weapon that was clicked is held: the game looks at keys only once per tic.
+const CLICK_TIME: Duration = Duration::from_millis(120);
 
 struct SdlHost {
     start: Instant,
     pump: EventPump,
-    canvas: Canvas<Window>,
-    creator: &'static TextureCreator<WindowContext>,
-    /// The frame.
-    texture: Texture<'static>,
-    /// The frame with each pixel repeated, to be shown a bit smaller.
-    enlarged: Option<Texture<'static>>,
+    shared: Rc<RefCell<Shared>>,
     keys: VecDeque<(bool, u8)>,
+    /// The key of a weapon that was clicked, and when.
+    clicked: Option<(Instant, u8)>,
     audio: Arc<Mutex<Audio>>,
-    bytes: Vec<u8>,
+    script: Option<Script>,
+    /// Takes the place of the real clock while a script runs.
+    clock: u32,
 }
 
 impl SdlHost {
-    /// Shows the frame as large as the window allows, at the 4:3 aspect of the original 320x200 mode. As
-    /// that is no whole multiple of its rows, each pixel is repeated until the frame is too large, and
-    /// then it is smoothly made smaller: rows and columns look equally large, and keep their edges.
-    fn show_texture(&mut self, (width, height): (u32, u32)) -> Result<(), String> {
-        let place = picture_place(self.canvas.output_size()?);
-        self.canvas.clear();
-        let enlarged = (
-            place.width().div_ceil(width) * width,
-            place.height().div_ceil(height) * height,
-        );
-        if enlarged == (place.width(), place.height()) {
-            self.canvas.copy(&self.texture, None, place)?;
-        } else {
-            if self.enlarged.as_ref().map(size_of) != Some(enlarged) {
-                self.enlarged = Some(enlarged_texture(self.creator, enlarged)?);
-            }
-            let target = self.enlarged.as_mut().expect("it was just made");
-            let frame = &self.texture;
-            let mut result = Ok(());
-            self.canvas
-                .with_texture_canvas(target, |canvas| result = canvas.copy(frame, None, None))
-                .map_err(|e| e.to_string())?;
-            result?;
-            self.canvas.copy(target, None, place)?;
-        }
-        self.canvas.present();
-        Ok(())
-    }
-
     fn pump_events(&mut self) {
         let events: Vec<Event> = self.pump.poll_iter().collect();
-        for e in events {
-            match e {
+        for event in events {
+            match event {
                 Event::Quit { .. } => self.quit(),
                 Event::KeyDown {
                     keycode,
                     scancode,
-                    repeat: false,
+                    repeat,
                     ..
                 } => {
-                    if let Some(k) = doom_key(scancode, keycode) {
-                        self.keys.push_back((true, k));
+                    self.turn_camera(keycode);
+                    if !repeat && let Some(key) = keys::doom_key(scancode, keycode) {
+                        self.press(key);
                     }
                 }
                 Event::KeyUp {
                     keycode, scancode, ..
                 } => {
-                    if let Some(k) = doom_key(scancode, keycode) {
-                        self.keys.push_back((false, k));
+                    if let Some(key) = keys::doom_key(scancode, keycode) {
+                        self.keys.push_back((false, key));
+                    }
+                }
+                Event::MouseButtonDown {
+                    mouse_btn, x, y, ..
+                } => self.click(mouse_btn, x, y),
+                Event::MouseButtonUp { mouse_btn, .. } => {
+                    let mouse = &mut self.shared.borrow_mut().mouse;
+                    match mouse_btn {
+                        MouseButton::Left => mouse.left = false,
+                        MouseButton::Right => mouse.right = false,
+                        _ => {}
+                    }
+                }
+                Event::MouseMotion {
+                    x,
+                    y,
+                    xrel,
+                    yrel,
+                    mousestate,
+                    ..
+                } => {
+                    let shared = &mut *self.shared.borrow_mut();
+                    shared.move_mouse(x, y);
+                    if shared.screen.is_mouse_used && mousestate.middle() {
+                        shared.screen.third_person.camera.drag(xrel, yrel);
+                    }
+                }
+                Event::MouseWheel { y, .. } => {
+                    let screen = &mut self.shared.borrow_mut().screen;
+                    if screen.is_mouse_used {
+                        screen.third_person.camera.zoom(y);
                     }
                 }
                 _ => {}
             }
         }
+        if let Some((_, key)) = self.clicked.take_if(|(at, _)| at.elapsed() >= CLICK_TIME) {
+            self.keys.push_back((false, key));
+        }
+    }
+
+    fn press(&mut self, key: u8) {
+        if keys::is_movement(key) {
+            self.shared.borrow_mut().screen.third_person.stop();
+        }
+        self.keys.push_back((true, key));
+    }
+
+    fn turn_camera(&mut self, key: Option<Keycode>) {
+        let screen = &mut self.shared.borrow_mut().screen;
+        let camera = &mut screen.third_person.camera;
+        match key {
+            _ if !screen.is_mouse_used => {}
+            Some(Keycode::Q) => camera.turn(1.0),
+            Some(Keycode::E) => camera.turn(-1.0),
+            _ => {}
+        }
+    }
+
+    fn click(&mut self, button: MouseButton, x: i32, y: i32) {
+        let shared = &mut *self.shared.borrow_mut();
+        if !shared.screen.is_mouse_used {
+            return;
+        }
+        shared.move_mouse(x, y);
+        match button {
+            MouseButton::Left => {
+                if let Some(key) = shared.screen.key_at(x, y) {
+                    self.keys.push_back((true, key));
+                    if let Some((_, last)) = self.clicked.replace((Instant::now(), key)) {
+                        self.keys.push_front((false, last));
+                    }
+                    return;
+                }
+                shared.mouse.left = true;
+                shared.mouse.pressed = Some(Button::Left);
+            }
+            MouseButton::Right => {
+                shared.mouse.right = true;
+                shared.mouse.pressed = Some(Button::Right);
+            }
+            _ => {}
+        }
+    }
+
+    /// Carries out what the script has for this tic.
+    fn follow_script(&mut self, tic: i32) {
+        while let Some(script) = &mut self.script
+            && let Some((_, input)) = script.pop_front_if(|(at, _)| *at <= tic)
+        {
+            match input {
+                Input::Key { is_down: true, key } => {
+                    self.press(key);
+                    return;
+                }
+                Input::Key { key, .. } => {
+                    self.keys.push_back((false, key));
+                    return;
+                }
+                Input::Click { is_right, x, y } => {
+                    let button = if is_right {
+                        MouseButton::Right
+                    } else {
+                        MouseButton::Left
+                    };
+                    self.click(button, x, y);
+                    let mouse = &mut self.shared.borrow_mut().mouse;
+                    (mouse.left, mouse.right) = (false, false);
+                }
+            }
+        }
+    }
+}
+
+impl Shared {
+    fn move_mouse(&mut self, x: i32, y: i32) {
+        let height = self.screen.window.size().1;
+        self.mouse.at = [x as f32, height as f32 - y as f32];
     }
 }
 
@@ -185,7 +233,7 @@ impl Host for SdlHost {
             sdl2::messagebox::MessageBoxFlag::ERROR,
             "Doom",
             msg,
-            self.canvas.window(),
+            &self.shared.borrow().screen.window,
         );
         std::process::exit(1)
     }
@@ -194,33 +242,32 @@ impl Host for SdlHost {
         std::process::exit(0)
     }
     fn ticks_ms(&mut self) -> u32 {
-        self.start.elapsed().as_millis() as u32
+        if self.script.is_some() {
+            self.clock
+        } else {
+            self.start.elapsed().as_millis() as u32
+        }
     }
     fn sleep_ms(&mut self, ms: u32) {
-        std::thread::sleep(std::time::Duration::from_millis(ms as u64));
+        if self.script.is_some() {
+            self.clock += ms;
+        } else {
+            std::thread::sleep(Duration::from_millis(ms as u64));
+        }
     }
-    fn poll_key(&mut self, _make_tic: i32) -> Option<(bool, u8)> {
+    fn poll_key(&mut self, make_tic: i32) -> Option<(bool, u8)> {
         self.pump_events();
+        self.follow_script(make_tic);
         self.keys.pop_front()
     }
     fn set_title(&mut self, title: &str) {
-        let _ = self.canvas.window_mut().set_title(title);
+        let _ = self.shared.borrow_mut().screen.window.set_title(title);
     }
     fn wants_state_hash(&self) -> bool {
         false
     }
     fn present(&mut self, frame: &Frame) {
-        let size = (frame.width as u32, frame.height as u32);
-        if size_of(&self.texture) != size {
-            self.texture = frame_texture(self.creator, size).expect("a texture");
-        }
-        self.bytes.clear();
-        self.bytes
-            .extend(frame.pixels.iter().flat_map(|p| p.to_ne_bytes()));
-        let _ = self.texture.update(None, &self.bytes, frame.width * 4);
-        if let Err(e) = self.show_texture(size) {
-            eprintln!("{e}");
-        }
+        self.shared.borrow_mut().screen.present(frame);
     }
     fn sound(&mut self, cmd: SoundCmd) {
         self.audio.lock().unwrap().command(cmd);
@@ -230,73 +277,42 @@ impl Host for SdlHost {
     }
 }
 
-fn size_of(texture: &Texture) -> (u32, u32) {
-    let query = texture.query();
-    (query.width, query.height)
+/// The options of the window; the others are left for the engine.
+struct Options {
+    view: View,
+    is_fullscreen: bool,
+    /// Finer pictures and models for the view from above.
+    textures: Option<PathBuf>,
 }
 
-/// The largest rectangle with an aspect of 4:3 in the middle of a window of this size.
-fn picture_place((width, height): (u32, u32)) -> Rect {
-    let picture_width = width.min(height * 4 / 3).max(1);
-    let picture_height = height.min(width * 3 / 4).max(1);
-    let left = width.saturating_sub(picture_width) / 2;
-    let top = height.saturating_sub(picture_height) / 2;
-    Rect::new(left as i32, top as i32, picture_width, picture_height)
+impl Options {
+    fn take(args: &mut Vec<String>) -> Result<Self, String> {
+        let mut take = |name: &str| {
+            let at = args.iter().position(|arg| arg.eq_ignore_ascii_case(name));
+            at.map(|at| (at, args.remove(at)).0)
+        };
+        let view = take("-third").map_or(View::FirstPerson, |_| View::ThirdPerson);
+        let is_fullscreen = take("-fullscreen").is_some();
+        let textures = match take("-textures") {
+            None => None,
+            Some(at) if at < args.len() => Some(PathBuf::from(args.remove(at))),
+            Some(_) => return Err("-textures: which folder?".into()),
+        };
+        if let Some(folder) = textures.as_ref().filter(|folder| !folder.is_dir()) {
+            return Err(format!("-textures: no folder {}", folder.display()));
+        }
+        Ok(Self {
+            view,
+            is_fullscreen,
+            textures,
+        })
+    }
 }
 
-/// Whether textures that are made from now on are smoothed when their size changes.
-fn set_smooth(is_smooth: bool) {
-    sdl2::hint::set(
-        "SDL_RENDER_SCALE_QUALITY",
-        if is_smooth { "1" } else { "0" },
-    );
-}
-
-/// A texture to draw enlarged frames on.
-fn enlarged_texture(
-    creator: &TextureCreator<WindowContext>,
-    (width, height): (u32, u32),
-) -> Result<Texture<'_>, String> {
-    set_smooth(true);
-    creator
-        .create_texture_target(PixelFormatEnum::ARGB8888, width, height)
-        .map_err(|e| e.to_string())
-}
-
-/// A texture for frames of this size.
-fn frame_texture(
-    creator: &TextureCreator<WindowContext>,
-    (width, height): (u32, u32),
-) -> Result<Texture<'_>, String> {
-    set_smooth(false);
-    creator
-        .create_texture_streaming(PixelFormatEnum::ARGB8888, width, height)
-        .map_err(|e| e.to_string())
-}
-
-fn main() -> Result<(), String> {
-    let args: Vec<String> = std::env::args().collect();
-    let sdl = sdl2::init()?;
-    let video = sdl.video()?;
-    let window = video
-        .window("Doom", 1280, 960)
-        .position_centered()
-        .resizable()
-        .build()
-        .map_err(|e| e.to_string())?;
-    let canvas = window
-        .into_canvas()
-        .present_vsync()
-        .build()
-        .map_err(|e| e.to_string())?;
-    // it is needed as long as the program runs
-    let creator = Box::leak(Box::new(canvas.texture_creator()));
-    let texture = frame_texture(creator, (640, 400))?;
-
+fn start_audio(sdl: &sdl2::Sdl) -> Result<(AudioDevice<Callback>, Arc<Mutex<Audio>>), String> {
     let rate = 44100;
     let audio = Arc::new(Mutex::new(Audio::new(rate)));
-    let audio_sub = sdl.audio()?;
-    let device = audio_sub.open_playback(
+    let device = sdl.audio()?.open_playback(
         None,
         &AudioSpecDesired {
             freq: Some(rate as i32),
@@ -309,22 +325,51 @@ fn main() -> Result<(), String> {
         },
     )?;
     device.resume();
+    Ok((device, audio))
+}
 
+fn main() -> Result<(), String> {
+    let mut args: Vec<String> = std::env::args().collect();
+    let options = Options::take(&mut args)?;
+    let mut config = doom_cli::parse(&args)?;
+    config.view = options.view;
+    config.has_third_person = true;
+
+    let sdl = sdl2::init()?;
+    let mut screen = Screen::new(&sdl.video()?, options.textures)?;
+    if options.is_fullscreen {
+        screen
+            .window
+            .set_fullscreen(sdl2::video::FullscreenType::Desktop)?;
+    }
+    let (_device, audio) = start_audio(&sdl)?;
+    let shared = Rc::new(RefCell::new(Shared {
+        screen,
+        mouse: Mouse::default(),
+    }));
     let host = SdlHost {
         start: Instant::now(),
         pump: sdl.event_pump()?,
-        canvas,
-        creator,
-        texture,
-        enlarged: None,
+        shared: shared.clone(),
         keys: VecDeque::new(),
-        audio: audio.clone(),
-        bytes: Vec::new(),
+        clicked: None,
+        audio,
+        script: testing::script_from_environment()?,
+        clock: 0,
     };
-    let config = doom_cli::parse(&args)?;
+    let is_scripted = host.script.is_some();
     let mut engine = Engine::new(Box::new(host), config);
     loop {
         engine.tick();
-        std::thread::sleep(std::time::Duration::from_millis(1));
+        let steer = engine.level().and_then(|scene| {
+            let Shared { screen, mouse } = &mut *shared.borrow_mut();
+            screen.show_level(&scene, mouse)
+        });
+        if let Some(steer) = steer {
+            engine.steer(steer);
+        }
+        if !is_scripted {
+            std::thread::sleep(Duration::from_millis(1));
+        }
     }
 }
