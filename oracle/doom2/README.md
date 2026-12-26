@@ -7,9 +7,9 @@ were made is in [../BOT.md](../BOT.md). They are not oracle scenarios yet.
 |---|---|---|---|---|
 | `part1_map01-11.txt` | MAP01 to MAP11, one run | 1:52, 2:54, 4:05, 3:49, 7:35, 9:04, 2:03, 10:00, 19:44, 15:19, 13:39 | 19, 70, 56, 38, 89, 90, 12, 109, 123, 152, 49 (all) | 9, 20, 9, 34, 3, 17, 6, 6, 47, 100, 21 |
 | `part2_map12-31.txt` | MAP12 to MAP31, one run from the MAP12 start | 17:19, 21:34, 11:30, 33:34, 7:05 | 65/65, 84/84, 72/72, 152/152, 74/74 | 5/5, 61/61, 3/3, 8/8, 64/64 |
-| `part3_map21-24.txt` | MAP21 to MAP24, one run from the MAP21 start | 8:45, 5:12, 8:14, 24:49 | 84/84, 41/41, 77/77, 100/100 | 18/18, 7/7, 20/20, 49/49 |
+| `part3_map21-25.txt` | MAP21 to MAP25, one run from the MAP21 start | 8:45, 5:12, 8:14, 24:49, 11:01 | 84/84, 41/41, 77/77, 100/100, 91/89 | 18/18, 7/7, 20/20, 49/49, 2/2 |
 
-`part2_map12-31.txt` starts with a pistol and 20 health (MAP12); `part3_map21-24.txt` starts with a pistol, 50 bullets and 20 health (MAP21), and only replays with that start:
+`part2_map12-31.txt` starts with a pistol and 20 health (MAP12); `part3_map21-25.txt` starts with a pistol, 50 bullets and 20 health (MAP21), and only replays with that start:
 
     DG_WARP=12 DG_START_HEALTH=20 DG_NORENDER=1 DG_TICS=191248 DG_INPUT=part2_map12-31.txt DG_POS=pos.txt doomgeneric_headless -iwad DOOM2.WAD
 
