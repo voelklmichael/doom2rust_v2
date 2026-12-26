@@ -83,16 +83,36 @@ pub struct Span {
     pub x2: i32,
     /// The lump of the flat.
     pub flat: usize,
-    /// The place in the flat of the first pixel, and how far to go for each pixel.
-    pub start: (Fixed, Fixed),
-    pub step: (Fixed, Fixed),
+    pub path: FlatPath,
     pub light: Light,
 }
-impl Span {
-    /// Two coordinates in one number: 6 bits before the point and 10 after it for each, as flats
-    /// repeat after 64 pixels.
-    fn pack((x, y): (Fixed, Fixed)) -> u32 {
-        (x << 10).0 as u32 & 0xffff0000 | (y >> 6 & 0xffff) as u32
+
+/// The place in a flat of the first pixel of a span, and how far to go for each pixel. Coordinates have
+/// 6 bits before the point, as flats repeat after 64 pixels.
+pub enum FlatPath {
+    /// As in vanilla: both coordinates in one number, with 10 bits after the point.
+    Packed { start: u32, step: u32 },
+    /// With 26 bits after the point.
+    Exact { start: [u32; 2], step: [u32; 2] },
+}
+
+impl FlatPath {
+    pub fn packed(start: (Fixed, Fixed), step: (Fixed, Fixed)) -> Self {
+        let pack =
+            |(x, y): (Fixed, Fixed)| (x << 10).0 as u32 & 0xffff0000 | (y >> 6 & 0xffff) as u32;
+        Self::Packed {
+            start: pack(start),
+            step: pack(step),
+        }
+    }
+
+    /// From coordinates with 32 bits after the point.
+    pub fn exact(start: [i64; 2], step: [i64; 2]) -> Self {
+        let cut = |at: i64| (at >> 6) as u32;
+        Self::Exact {
+            start: start.map(cut),
+            step: step.map(cut),
+        }
     }
 }
 
@@ -174,25 +194,43 @@ impl Scene<'_> {
     pub fn draw_span(&mut self, span: &Span) {
         let flat = &self.lumps[span.flat].data;
         let colormap = span.light.colormap(&self.assets.colormaps);
-        let mut position = Span::pack(span.start);
-        let step = Span::pack(span.step);
-        let mut next_color = || {
-            let at = (position >> 26 | position >> 4 & 0xfc0) as usize;
-            position = position.wrapping_add(step);
-            colormap[flat.get(at).copied().unwrap_or(0) as usize]
-        };
+        let color = |at: u32| colormap[flat.get(at as usize).copied().unwrap_or(0) as usize];
         let detail_shift = self.view.window.detail_shift;
         let first = self.view.window.offset(span.x1, span.y);
         let width = ((span.x2 - span.x1 + 1) << detail_shift) as usize;
         let row = &mut self.video[first..first + width];
-        if detail_shift == 0 {
-            for pixel in row {
-                *pixel = next_color();
+        let is_wide = detail_shift != 0;
+        match span.path {
+            FlatPath::Packed { start, step } => {
+                let mut position = start;
+                fill_columns(row, is_wide, || {
+                    let at = position >> 26 | position >> 4 & 0xfc0;
+                    position = position.wrapping_add(step);
+                    color(at)
+                });
             }
-        } else {
-            for pixels in row.as_chunks_mut::<2>().0 {
-                pixels.fill(next_color());
+            FlatPath::Exact { start, step } => {
+                let [mut x, mut y] = start;
+                fill_columns(row, is_wide, || {
+                    let at = x >> 26 | y >> 26 << 6;
+                    x = x.wrapping_add(step[0]);
+                    y = y.wrapping_add(step[1]);
+                    color(at)
+                });
             }
+        }
+    }
+}
+
+/// Sets each pixel, or each two of them.
+fn fill_columns(row: &mut [u8], two: bool, mut next_color: impl FnMut() -> u8) {
+    if two {
+        for pixels in row.as_chunks_mut::<2>().0 {
+            pixels.fill(next_color());
+        }
+    } else {
+        for pixel in row {
+            *pixel = next_color();
         }
     }
 }
