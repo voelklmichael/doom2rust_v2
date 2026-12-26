@@ -9,7 +9,6 @@ use crate::game::flow::init_new;
 use crate::game::main_loop::{start_game_loop, try_run_tics};
 use crate::game::net::{check_net_game, connect_net_game};
 use crate::game::savegame::{self, SAVEGAME_DIR, save_game_file};
-use crate::play::level_loading::init_play;
 use crate::play::requests::GameAction;
 use crate::prelude::*;
 use crate::render::view::init_render;
@@ -148,7 +147,8 @@ fn load_and_begin(g: &mut GameState) -> Result<(), DoomError> {
     host_print!(g, "R_Init: Init DOOM refresh daemon - ");
     init_render(g)?;
     host_print!(g, "\nP_Init: Init Playloop state.\n");
-    init_play(g)?;
+    g.world.switches.load(&g.assets, g.edition.mode)?;
+    g.world.specials.load_anims(&g.assets, &g.wad)?;
     host_println!(g, "S_Init: Setting up sound.");
     g.ui.menu.cue_volumes(&mut g.cues);
     play_cues(g);

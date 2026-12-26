@@ -1,6 +1,5 @@
 //! Loading a level from the WAD (C: p_setup.c).
 use crate::error::DoomError;
-use crate::game::GameState;
 use crate::play::cues::music_of_level;
 use crate::play::level::{
     Level, Line, LineFlags, MapThing, Node, Sector, Seg, Side, SideRef, Slope, SoundPoint,
@@ -8,7 +7,8 @@ use crate::play::level::{
 };
 use crate::play::movement::MAX_RADIUS;
 use crate::play::player_start::spawn_deathmatch_player;
-use crate::play::sim::AsSim;
+use crate::play::rules::GameRules;
+use crate::play::sim::Sim;
 use crate::play::spawning::spawn_map_thing;
 use crate::play::specials::spawn_specials;
 use crate::prelude::*;
@@ -120,14 +120,29 @@ fn null_sector() -> Sector {
     }
 }
 
-impl Level {
-    /// Loads the map whose name is that of lump `map`, without its things.
-    fn load(
+/// A map as it is in the WAD.
+pub struct Map {
+    level: Level,
+    things: Vec<MapThing>,
+    /// What is wrong with it, but does not keep it from being played.
+    warning: Option<String>,
+}
+
+impl Map {
+    /// Loads the map that the rules name.
+    pub fn load(
         wad: &Wad,
         assets: &Assets,
-        host: &mut dyn crate::host::Host,
-        map: usize,
-    ) -> Result<Level, DoomError> {
+        rules: &GameRules,
+        mode: GameMode,
+    ) -> Result<Self, DoomError> {
+        let (episode, map) = (rules.episode, rules.map);
+        let name = if mode == GameMode::Commercial {
+            format!("map{map:02}")
+        } else {
+            format!("E{episode}M{map}")
+        };
+        let map = wad.find(&name)?;
         let mut level = Level::new();
         level.load_block_map(wad.read(map + ML_BLOCKMAP)?);
         level.vertices = load_vertexes(wad.read(map + ML_VERTEXES)?);
@@ -139,10 +154,16 @@ impl Level {
         level.load_segs(wad.read(map + ML_SEGS)?)?;
         level.load_subsectors(wad.read(map + ML_SSECTORS)?)?;
         level.group_lines();
-        level.load_reject(wad.read(map + ML_REJECT)?, host);
-        Ok(level)
+        let warning = level.load_reject(wad.read(map + ML_REJECT)?);
+        Ok(Self {
+            level,
+            things: load_things(wad.read(map + ML_THINGS)?),
+            warning,
+        })
     }
+}
 
+impl Level {
     fn load_block_map(&mut self, lump: &[u8]) {
         self.block_lists = records(lump, 2).map(|r| r.short(0)).collect();
         let word = |i: usize| self.block_lists.get(i).copied().unwrap_or(0);
@@ -281,11 +302,12 @@ impl Level {
         }
     }
 
-    fn load_reject(&mut self, lump: &[u8], host: &mut dyn crate::host::Host) {
+    /// Returns a warning if the lump is much too short.
+    fn load_reject(&mut self, lump: &[u8]) -> Option<String> {
         self.reject = lump.to_vec();
         let size = (self.sector_count * self.sector_count).div_ceil(8);
         if lump.len() >= size {
-            return;
+            return None;
         }
         // the memory that followed a too short lump in vanilla: a heap block header, then unused bytes
         let line_total: usize = self.sector_lines.iter().map(Vec::len).sum();
@@ -294,37 +316,25 @@ impl Level {
         let missing = size - lump.len();
         self.reject.extend(header.take(missing));
         self.reject.resize(size, 0);
-        if missing > 16 {
-            host.eprint(&::alloc::format!(
-                "PadRejectArray: REJECT lump too short to pad! ({missing} > 16)\n"
-            ));
-        }
+        (missing > 16)
+            .then(|| format!("PadRejectArray: REJECT lump too short to pad! ({missing} > 16)"))
     }
 }
 
-fn load_things(g: &mut GameState, map: usize) -> Result<(), DoomError> {
-    let lump = g.wad.read(map + ML_THINGS)?.to_vec();
-    for r in records(&lump, 10) {
-        let thing = MapThing {
+fn load_things(lump: &[u8]) -> Vec<MapThing> {
+    records(lump, 10)
+        .map(|r| MapThing {
             x: r.short(0),
             y: r.short(2),
             angle: r.int(4),
             kind: r.int(6),
             options: r.int(8),
-        };
-        // Doom 1 (non-commercial): Doom 2 only monsters are not spawned, and loading stops there.
-        if g.edition.mode != GameMode::Commercial
-            && matches!(thing.kind, 64..=69 | 71 | 84 | 88 | 89)
-        {
-            break;
-        }
-        spawn_map_thing(g, thing)?;
-    }
-    Ok(())
+        })
+        .collect()
 }
 
-/// Loads the level that the rules name, and puts everything in it.
-pub fn set_up_level(g: &mut GameState) -> Result<(), DoomError> {
+/// Starts a level on this map, and puts everything in it.
+pub fn set_up_level(g: &mut Sim, map: Map) -> Result<(), DoomError> {
     let roster = &mut g.world.roster;
     roster.total_kills = 0;
     roster.total_items = 0;
@@ -335,24 +345,27 @@ pub fn set_up_level(g: &mut GameState) -> Result<(), DoomError> {
         player.secret_count = 0;
     }
     roster.players[g.rules.console_player].view_z = Fixed(1);
-    g.cues.level_music(music_of_level(&g.rules, g.edition.mode));
+    roster.bodies.clear();
+    g.cues.level_music(music_of_level(g.rules, g.edition.mode));
     g.world.thinkers.clear();
     g.world.thinkers.level_time = 0;
+    g.requests.warnings.extend(map.warning);
 
-    let (episode, map) = (g.rules.episode, g.rules.map);
-    let name = if g.edition.mode == GameMode::Commercial {
-        ::alloc::format!("map{map:02}")
-    } else {
-        ::alloc::format!("E{episode}M{map}")
-    };
-    let map = g.wad.find(&name)?;
-    let mut level = Level::load(&g.wad, &g.assets, g.host.as_mut(), map)?;
     // vanilla never forgets a start; it is used if this map lacks one
-    level.player_starts = g.world.level.player_starts;
-    g.world.level = level;
-
-    g.world.roster.bodies.clear();
-    load_things(g, map)?;
+    let player_starts = g.world.level.player_starts;
+    g.world.level = Level {
+        player_starts,
+        ..map.level
+    };
+    for thing in map.things {
+        // things that only Doom II has; the rest of the map stays empty
+        if g.edition.mode != GameMode::Commercial
+            && matches!(thing.kind, 64..=69 | 71 | 84 | 88 | 89)
+        {
+            break;
+        }
+        spawn_map_thing(g, thing)?;
+    }
     if g.rules.deathmatch != 0 {
         for i in 0..MAX_PLAYERS {
             if g.world.roster.in_game[i] {
@@ -362,13 +375,7 @@ pub fn set_up_level(g: &mut GameState) -> Result<(), DoomError> {
         }
     }
     g.world.respawn.clear();
-    spawn_specials(&mut g.sim());
-    Ok(())
-}
-
-pub fn init_play(g: &mut GameState) -> Result<(), DoomError> {
-    g.world.switches.load(&g.assets, g.edition.mode)?;
-    g.world.specials.load_anims(&g.assets, &g.wad)?;
+    spawn_specials(g);
     Ok(())
 }
 

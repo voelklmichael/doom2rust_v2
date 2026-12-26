@@ -1,6 +1,5 @@
 //! The program around the levels: start, main loop, input, demos and savegames.
 pub mod clock;
-pub mod command;
 pub mod controls;
 pub mod demo;
 pub mod edition;
@@ -27,6 +26,7 @@ use crate::play::cues::Cues;
 use crate::play::random::RandomState;
 use crate::play::requests::Requests;
 use crate::play::rules::GameRules;
+use crate::play::sim::Sim;
 use crate::play::world::World;
 use crate::prelude::*;
 use crate::render::assets::Assets;
@@ -91,6 +91,21 @@ impl GameState {
             audio: Audio::new(),
             wad: Wad::default(),
             is_failing: false,
+        }
+    }
+}
+
+impl GameState {
+    /// The part of the state that the simulation works on.
+    pub fn sim(&mut self) -> Sim<'_> {
+        Sim {
+            world: &mut self.world,
+            rules: &self.rules,
+            requests: &mut self.requests,
+            random: &mut self.random,
+            edition: &self.edition,
+            assets: &mut self.assets,
+            cues: &mut self.cues,
         }
     }
 }

@@ -1,10 +1,10 @@
 //! What is held down on the keyboard, the mouse and the joystick, and the commands made from it.
 use crate::game::GameState;
-use crate::game::command::BT_CHANGE;
-use crate::game::command::BT_WEAPON_SHIFT;
 use crate::game::controls::*;
 use crate::game::edition::Edition;
 use crate::game::main_loop::BACKUP_TICS;
+use crate::play::command::BT_CHANGE;
+use crate::play::command::BT_WEAPON_SHIFT;
 use crate::play::roster::RosterState;
 use crate::play::rules::GameRules;
 use crate::prelude::*;

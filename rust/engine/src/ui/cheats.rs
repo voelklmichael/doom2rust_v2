@@ -3,7 +3,7 @@ use crate::game::GameState;
 use crate::game::edition::Edition;
 use crate::play::pickups::give_power;
 use crate::play::player::Armor;
-use crate::play::sim::{AsSim, Sim};
+use crate::play::sim::Sim;
 use crate::play::world::World;
 use crate::prelude::*;
 

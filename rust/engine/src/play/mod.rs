@@ -4,6 +4,7 @@ pub mod attacks;
 pub mod blockmap;
 pub mod bosses;
 pub mod ceilings;
+pub mod command;
 pub mod cues;
 pub mod damage;
 pub mod doors;

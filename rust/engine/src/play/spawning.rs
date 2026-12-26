@@ -1,6 +1,5 @@
 //! Putting things into the level and taking them out again (C: p_mobj.c).
 use crate::error::DoomError;
-use crate::game::GameState;
 use crate::play::cues::{SoundOrigin, start_sound};
 use crate::play::level::MapThing;
 use crate::play::mobj::{Mobj, MobjFlags, TRANSLATION_SHIFT, set_mobj_state};
@@ -8,10 +7,9 @@ use crate::play::monsters::Heading;
 use crate::play::player::VIEW_HEIGHT;
 use crate::play::random::{play_random, random_difference};
 use crate::play::rules::GameRules;
-use crate::play::sim::{AsSim, Sim};
+use crate::play::sim::Sim;
 use crate::play::weapons::set_up_weapon_sprites;
 use crate::prelude::*;
-use crate::ui;
 
 /// Vanilla has room for no more.
 const MAX_DEATHMATCH_STARTS: usize = 10;
@@ -142,7 +140,7 @@ pub fn respawn_specials(g: &mut Sim) {
 }
 
 /// Puts the player that `start` belongs to into the level.
-pub fn spawn_player(g: &mut GameState, start: MapThing) {
+pub fn spawn_player(g: &mut Sim, start: MapThing) {
     if start.kind == 0 {
         return;
     }
@@ -155,7 +153,7 @@ pub fn spawn_player(g: &mut GameState, start: MapThing) {
         g.world[p].start_new_life();
     }
     let (x, y) = start.position();
-    let mo = spawn_on_floor(&mut g.sim(), x, y, MobjKind::Player);
+    let mo = spawn_on_floor(g, x, y, MobjKind::Player);
     let health = g.world[p].health;
     let body = &mut g.world[mo];
     // the color of the suit
@@ -174,12 +172,12 @@ pub fn spawn_player(g: &mut GameState, start: MapThing) {
     player.extra_light = 0;
     player.fixed_light = None;
     player.view_height = VIEW_HEIGHT;
-    set_up_weapon_sprites(&mut g.sim(), p);
+    set_up_weapon_sprites(g, p);
     if g.rules.deathmatch != 0 {
         g.world[p].cards.fill(true);
     }
     if number == g.rules.console_player {
-        ui::start_level(g);
+        g.requests.player_entered = true;
     }
 }
 
@@ -202,7 +200,7 @@ fn is_kind_wanted(rules: &GameRules, kind: MobjKind) -> bool {
 }
 
 /// Adds a thing of the map to the level, if it belongs into this kind of game.
-pub fn spawn_map_thing(g: &mut GameState, start: MapThing) -> Result<(), DoomError> {
+pub fn spawn_map_thing(g: &mut Sim, start: MapThing) -> Result<(), DoomError> {
     let level = &mut g.world.level;
     match start.kind {
         ..=0 => return Ok(()),
@@ -221,7 +219,7 @@ pub fn spawn_map_thing(g: &mut GameState, start: MapThing) -> Result<(), DoomErr
         }
         _ => {}
     }
-    if !has_options_for(&g.rules, start.options) {
+    if !has_options_for(g.rules, start.options) {
         return Ok(());
     }
     let kind = MobjKind::from_doomednum(start.kind).ok_or(DoomError::UnknownThing {
@@ -229,11 +227,10 @@ pub fn spawn_map_thing(g: &mut GameState, start: MapThing) -> Result<(), DoomErr
         x: start.x,
         y: start.y,
     })?;
-    if !is_kind_wanted(&g.rules, kind) {
+    if !is_kind_wanted(g.rules, kind) {
         return Ok(());
     }
 
-    let g = &mut g.sim();
     let (x, y) = start.position();
     let mo = spawn_at(g, x, y, SpawnHeight::of(kind), kind);
     let tics = g.world[mo].tics;
