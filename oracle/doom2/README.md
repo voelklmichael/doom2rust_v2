@@ -5,7 +5,7 @@ were made is in [../BOT.md](../BOT.md). They are not oracle scenarios yet.
 
 | File | Levels | Time | Kills | Counted items |
 |---|---|---|---|---|
-| `part1_map01-09.txt` | MAP01 to MAP09, one run | 1:52, 2:54, 4:05, 3:49, 7:35, 9:04, 2:03, 10:00, 19:32 | 19, 70, 56, 38, 89, 90, 12, 109, 123 (all) | 9, 20, 9, 34, 3, 17, 6, 6, 47 |
+| `part1_map01-10.txt` | MAP01 to MAP10, one run | 1:52, 2:54, 4:05, 3:49, 7:35, 9:04, 2:03, 10:00, 19:44, 15:19 | 19, 70, 56, 38, 89, 90, 12, 109, 123, 152 (all) | 9, 20, 9, 34, 3, 17, 6, 6, 47, 100 |
 | `part2_map12-13.txt` | MAP12 and MAP13, one run from the MAP12 start | 17:19, 21:34 | 65/65, 84/84 | 5/5, 61/61 |
 | `part3_map21-23.txt` | MAP21 to MAP23, one run from the MAP21 start | 8:45, 5:12, 8:14 | 84/84, 41/41, 77/77 | 18/18, 7/7, 20/20 |
 
