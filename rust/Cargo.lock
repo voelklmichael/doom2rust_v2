@@ -60,6 +60,7 @@ dependencies = [
  "bitflags 2.13.2",
  "doom-first-person",
  "doom-input",
+ "doom-menus",
  "doom-pictures",
  "doom-sim",
  "doom-wad",
@@ -95,6 +96,16 @@ dependencies = [
 [[package]]
 name = "doom-input"
 version = "0.0.0"
+
+[[package]]
+name = "doom-menus"
+version = "0.0.0"
+dependencies = [
+ "doom-input",
+ "doom-pictures",
+ "doom-sim",
+ "doom-wad",
+]
 
 [[package]]
 name = "doom-pictures"

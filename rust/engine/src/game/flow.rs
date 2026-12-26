@@ -7,12 +7,14 @@ use crate::game::{GameState, demo};
 use crate::prelude::*;
 use crate::ui::automap::{self, respond_automap};
 use crate::ui::cheats::type_cheat;
-use crate::ui::finale::{self, start_finale};
-use crate::ui::intermission::start_intermission;
+use crate::ui::screens::{start_finale, start_intermission};
 use crate::ui::screenshot::save_screen_shot;
 use crate::ui::start_level;
 use crate::ui::view::fill_back_screen;
 use doom_input::controls::{KEY_SPY, KEY_VIEW};
+use doom_menus::finale;
+use doom_menus::hud::PLAYER_NAMES;
+use doom_menus::intermission::{FinishedLevel, PlayerResult};
 use doom_sim::level_loading::{Map, set_up_level};
 use doom_sim::player_start::revive_player;
 use doom_sim::random::RandomState;
@@ -320,7 +322,7 @@ fn announce_turbo(g: &mut GameState, player: usize) {
     let is_turn =
         g.world.gametic % 32 == 0 && (g.world.gametic / 32) as usize % MAX_PLAYERS == player;
     if is_turn && core::mem::take(&mut g.flow.is_turbo[player]) {
-        let message = format!("{} is turbo!", crate::ui::hud::PLAYER_NAMES[player]);
+        let message = format!("{} is turbo!", PLAYER_NAMES[player]);
         g.world.roster.players[g.rules.console_player].message = Some(message.into());
     }
 }
@@ -703,60 +705,6 @@ impl FlowState {
 
 /// Whoever walks faster than this has used -turbo.
 const TURBO_THRESHOLD: i8 = 0x32;
-
-/// How a level ended, for the intermission.
-#[derive(Copy, Clone)]
-pub struct FinishedLevel {
-    pub episode: usize,
-    pub map: usize,
-    pub next_map: usize,
-    secret_exit: bool,
-    /// The player has been on the secret level of this episode.
-    pub did_secret: bool,
-    /// How much there was in the level.
-    pub kills: i32,
-    pub items: i32,
-    pub secrets: i32,
-    /// In tics, as `time`.
-    pub par_time: i32,
-    pub time: i32,
-    pub player: usize,
-    pub players: [PlayerResult; MAX_PLAYERS],
-}
-
-#[derive(Copy, Clone)]
-pub struct PlayerResult {
-    pub in_game: bool,
-    pub kills: i32,
-    pub items: i32,
-    pub secrets: i32,
-    pub frags: [i32; MAX_PLAYERS],
-}
-
-impl FinishedLevel {
-    const fn new() -> Self {
-        Self {
-            episode: 1,
-            map: 1,
-            next_map: 1,
-            secret_exit: false,
-            did_secret: false,
-            kills: 0,
-            items: 0,
-            secrets: 0,
-            par_time: 0,
-            time: 0,
-            player: 0,
-            players: [PlayerResult {
-                in_game: false,
-                kills: 0,
-                items: 0,
-                secrets: 0,
-                frags: [0; MAX_PLAYERS],
-            }; MAX_PLAYERS],
-        }
-    }
-}
 
 /// The par times of the levels of an episode, in seconds.
 static PARS: [[i32; 10]; 4] = [

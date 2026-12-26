@@ -11,6 +11,7 @@ path = "src/lib.rs"
 [dependencies]
 doom-first-person = { path = "../first_person" }
 doom-input = { path = "../input" }
+doom-menus = { path = "../menus" }
 doom-pictures = { path = "../pictures" }
 doom-sim = { path = "../sim" }
 doom-wad = { path = "../wad" }

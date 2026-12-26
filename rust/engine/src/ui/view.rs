@@ -3,9 +3,9 @@ use crate::error::DoomError;
 use crate::game::GameState;
 use crate::game::main_loop::net_update;
 use crate::prelude::*;
-use crate::ui::menu::MenuState;
 use doom_first_person::scene::Scene;
 use doom_first_person::view::{ViewSize, Viewpoint};
+use doom_menus::menu::MenuState;
 use doom_pictures::assets::Assets;
 
 /// The parts of the game state the 3D view works on.

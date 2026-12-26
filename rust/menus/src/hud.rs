@@ -1,7 +1,6 @@
 //! Heads-up display: messages, chat and level title (C: hu_stuff.c).
-use crate::game::GameState;
 use crate::prelude::*;
-use crate::ui::text::{TextLine, ToggledLine};
+use crate::text::{TextLine, ToggledLine};
 use alloc::collections::VecDeque;
 use doom_input::controls::{KEY_MESSAGE_REFRESH, KEY_MULTI_MSG};
 use doom_pictures::canvas::Canvas;
@@ -76,6 +75,13 @@ impl Hud {
     /// Shows the next message even if messages are off.
     pub fn force_message(&mut self) {
         self.forced = true;
+    }
+
+    /// Calls `erase` for each line of the last frame that is still on the border of the view.
+    pub fn fade(&mut self, mut erase: impl FnMut(&TextLine)) {
+        self.message.fade(&mut erase);
+        self.chat.fade(&mut erase);
+        self.title.fade(&mut erase);
     }
 
     pub fn draw(&self, canvas: &mut Canvas, font: &Font, automap: bool) {
@@ -290,32 +296,8 @@ fn type_character(text: &mut String, character: u8) -> bool {
     true
 }
 
-/// Takes the text of the last frame off the border of the view.
-pub fn erase_hud(g: &mut GameState) {
-    let view = &g.renderer.window;
-    let border = &g.renderer.border;
-    let hud = &mut g.ui.hud;
-    // Only a small view has a border. The automap covers everything.
-    let can_erase = !g.ui.automap.is_active() && view.left != 0;
-    let line_height = g.ui.font.line_height(&g.wad) + 1;
-    let mut canvas = g.video.canvas(&g.wad);
-    let mut erase = |line: &TextLine| {
-        if can_erase {
-            border.show_rows(&mut canvas, view, line.top(), line_height);
-        }
-    };
-    hud.message.fade(&mut erase);
-    hud.chat.fade(&mut erase);
-    hud.title.fade(&mut erase);
-}
-
-pub fn start_hud(g: &mut GameState) {
-    let line_height = g.ui.font.line_height(&g.wad);
-    let title = level_title(&g.rules, &g.edition);
-    g.ui.hud.start(title, line_height);
-}
-
-fn level_title(rules: &GameRules, edition: &Edition) -> &'static str {
+/// The name of the level, as the HUD and the automap show it.
+pub fn level_title(rules: &GameRules, edition: &Edition) -> &'static str {
     let map = rules.map - 1;
     if edition.version == GameVersion::Chex {
         return TITLES[map];

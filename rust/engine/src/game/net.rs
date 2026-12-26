@@ -8,7 +8,7 @@ use crate::game::startup::StartOptions;
 use crate::prelude::*;
 use crate::sha1::Sha1Digest;
 use crate::sha1::checksum;
-use crate::ui::title::change_part;
+use crate::ui::screens::change_part;
 
 /// What a player tells a server when joining.
 #[expect(dead_code, reason = "there is no network yet")]

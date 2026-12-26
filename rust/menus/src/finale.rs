@@ -1,13 +1,14 @@
 //! Finale: the text after an episode, its picture, and the cast of Doom II (C: f_finale.c).
-use crate::game::GameState;
 use crate::prelude::*;
+use doom_pictures::assets::Assets;
 use doom_pictures::canvas::Canvas;
 use doom_pictures::font::Font;
 use doom_sim::cues::Cues;
+use doom_sim::edition::Edition;
 use doom_sim::info::MobjKind;
 use doom_sim::roster::RosterState;
-use doom_wad::Patch;
 use doom_wad::bytes::read_i32;
+use doom_wad::{Patch, Wad};
 
 /// Tics until the next character of the text appears.
 const TEXT_SPEED: i32 = 3;
@@ -48,6 +49,51 @@ pub struct Finale {
 }
 
 impl Finale {
+    /// The finale after a level that has one.
+    pub fn new(edition: &Edition, episode: usize, map: usize) -> Self {
+        let text = text_after(edition.mission.base(), episode, map);
+        let (flat, text) = text.expect("there is a text for each finale");
+        Self {
+            episode,
+            map,
+            mode: edition.mode,
+            text,
+            flat,
+            stage: Stage::Text,
+            tics: 0,
+            end_frame: 0,
+        }
+    }
+
+    /// The music that starts with the text.
+    pub fn music(edition: &Edition) -> Music {
+        if edition.mission.base() == GameMission::Doom {
+            Music::Victor
+        } else {
+            Music::ReadM
+        }
+    }
+
+    pub fn draw(
+        &mut self,
+        canvas: &mut Canvas,
+        font: &Font,
+        assets: &Assets,
+        wad: &Wad,
+        cues: &mut Cues,
+    ) {
+        match &self.stage {
+            Stage::Text => self.draw_text(canvas, font),
+            Stage::Art => self.draw_art(canvas, cues),
+            Stage::Cast(cast) => {
+                let state = cast.state.info();
+                let frame = assets.sprite_frame(state.sprite, state.frame);
+                let sprite = wad.patch_of_lump(frame.lump[0] + assets.first_sprite_lump);
+                cast.draw(canvas, font, sprite, frame.flip[0]);
+            }
+        }
+    }
+
     /// One tic.
     pub fn tick(
         &mut self,
@@ -306,48 +352,6 @@ fn attack_sound(state: StateId) -> Option<Sfx> {
         StateId::PainAtk3 => Sfx::Sklatk,
         _ => return None,
     })
-}
-
-pub fn start_finale(g: &mut GameState) {
-    g.flow.action = None;
-    g.flow.state = Showing::Finale;
-    g.flow.is_view_active = false;
-    g.ui.automap.hide();
-    let mission = g.edition.mission.base();
-    let doom = mission == GameMission::Doom;
-    g.cues
-        .music(if doom { Music::Victor } else { Music::ReadM }, true);
-    let (episode, map) = (g.rules.episode, g.rules.map);
-    let (flat, text) = text_after(mission, episode, map).expect("there is a text for each finale");
-    g.ui.finale = Some(Finale {
-        episode,
-        map,
-        mode: g.edition.mode,
-        text,
-        flat,
-        stage: Stage::Text,
-        tics: 0,
-        end_frame: 0,
-    });
-}
-
-pub fn draw_finale(g: &mut GameState) {
-    let Some(finale) = &mut g.ui.finale else {
-        return;
-    };
-    let mut canvas = g.video.canvas(&g.wad);
-    match &finale.stage {
-        Stage::Text => finale.draw_text(&mut canvas, &g.ui.font),
-        Stage::Art => finale.draw_art(&mut canvas, &mut g.cues),
-        Stage::Cast(cast) => {
-            let state = cast.state.info();
-            let frame = g.assets.sprite_frame(state.sprite, state.frame);
-            let sprite = g
-                .wad
-                .patch_of_lump(frame.lump[0] + g.assets.first_sprite_lump);
-            cast.draw(&mut canvas, &g.ui.font, sprite, frame.flip[0]);
-        }
-    }
 }
 
 /// The flat and the text for the end of a level.
