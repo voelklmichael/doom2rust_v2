@@ -1,4 +1,5 @@
 //! The view in three dimensions.
+pub mod animations;
 pub mod assets;
 pub mod bsp;
 pub mod draw;

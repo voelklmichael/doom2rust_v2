@@ -292,7 +292,7 @@ fn hit_wall(g: &mut Sim, mo: MobjRef, ceiling_line: Option<LineRef>) -> bool {
     } else if thing.has(MobjFlags::MISSILE) {
         let level = &g.world.level;
         let behind = ceiling_line.and_then(|line| level[line].back_sector);
-        if behind.is_some_and(|sector| level[sector].ceiling_flat == g.assets.sky_flat) {
+        if behind.is_some_and(|sector| level[sector].ceiling_flat == g.surfaces.sky_flat) {
             remove_mobj(g, mo);
             return false;
         }

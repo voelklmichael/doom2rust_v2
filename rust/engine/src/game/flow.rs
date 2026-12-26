@@ -49,7 +49,7 @@ fn sky_name(rules: &GameRules, mode: GameMode) -> &'static str {
 /// Final Doom also does this for each level.
 fn set_sky(g: &mut GameState) -> Result<(), DoomError> {
     let name = sky_name(&g.rules, g.edition.mode);
-    g.renderer.sky_texture = g.assets.texture(name)?;
+    g.renderer.sky_texture = g.assets.surfaces.texture(name)?;
     Ok(())
 }
 
@@ -70,7 +70,7 @@ fn load_level(g: &mut GameState) -> Result<(), DoomError> {
         }
         player.frags.fill(0);
     }
-    let map = Map::load(&g.wad, &g.assets, &g.rules, g.edition.mode)?;
+    let map = Map::load(&g.wad, &g.assets.surfaces, &g.rules, g.edition.mode)?;
     set_up_level(&mut g.sim(), map)?;
     print_warnings(g);
     greet_player(g);
@@ -348,7 +348,9 @@ fn greet_player(g: &mut GameState) {
 
 fn tick_level(g: &mut GameState) {
     if !is_halted(g) {
+        let level_time = g.world.thinkers.level_time;
         tick_play(&mut g.sim());
+        g.animations.show(level_time, &mut g.assets);
     }
     print_warnings(g);
     if core::mem::take(&mut g.requests.stop_automap) && g.ui.automap.is_active() {

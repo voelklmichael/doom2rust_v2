@@ -174,7 +174,7 @@ impl Scene<'_> {
             })
         });
         let has_ceiling =
-            sector.ceiling_height > eye || sector.ceiling_flat == self.assets.sky_flat;
+            sector.ceiling_height > eye || sector.ceiling_flat == self.assets.surfaces.sky_flat;
         let ceiling = has_ceiling.then(|| {
             self.find_plane(Surface {
                 height: sector.ceiling_height,

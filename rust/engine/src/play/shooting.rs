@@ -153,7 +153,7 @@ impl Shot {
         let (x, y, z) = self.point_before(g, frac, 4);
         let line = &g.world[line];
         let front = &g.world[line.front_sector];
-        let is_sky = |sector: &Sector| sector.ceiling_flat == g.assets.sky_flat;
+        let is_sky = |sector: &Sector| sector.ceiling_flat == g.surfaces.sky_flat;
         let hits_sky = is_sky(front)
             && (z > front.ceiling_height
                 || line.back_sector.is_some_and(|back| is_sky(&g.world[back])));

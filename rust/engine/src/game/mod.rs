@@ -29,6 +29,7 @@ use crate::play::rules::GameRules;
 use crate::play::sim::Sim;
 use crate::play::world::World;
 use crate::prelude::*;
+use crate::render::animations::Animations;
 use crate::render::assets::Assets;
 use crate::render::scene::Renderer;
 use crate::sound::channels::Audio;
@@ -56,6 +57,7 @@ pub struct GameState {
     pub display: Display,
     pub video: VideoState,
     pub assets: Assets,
+    pub animations: Animations,
     pub config: Config,
     pub edition: Edition,
     pub flow: FlowState,
@@ -84,6 +86,7 @@ impl GameState {
             display: Display::new(),
             video: VideoState::new(1),
             assets: Assets::default(),
+            animations: Animations::default(),
             config: Config::new(WadFile::default()),
             edition: Edition::new(),
             flow: FlowState::new(),
@@ -104,7 +107,7 @@ impl GameState {
             requests: &mut self.requests,
             random: &mut self.random,
             edition: &self.edition,
-            assets: &mut self.assets,
+            surfaces: &self.assets.surfaces,
             cues: &mut self.cues,
         }
     }
