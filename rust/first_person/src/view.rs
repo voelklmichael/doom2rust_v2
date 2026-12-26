@@ -1,13 +1,9 @@
 //! The size of the view, where it is seen from, and the order in which it is drawn (C: r_main.c).
-use crate::error::DoomError;
-use crate::game::GameState;
-use crate::game::main_loop::net_update;
+use crate::draw::Light;
+use crate::planes::Planes;
 use crate::prelude::*;
-use crate::render::draw::Light;
-use crate::render::planes::Planes;
-use crate::render::scene::{Renderer, scene};
-use crate::ui::status_bar::ST_HEIGHT;
-use doom_pictures::assets::Assets;
+use crate::scene::Renderer;
+use crate::status_bar::ST_HEIGHT;
 use doom_sim::math::fixed::ANGLE_TO_FINE_SHIFT;
 use doom_sim::math::geometry::vector_angle;
 use doom_sim::math::tables::{FINETANGENT, TANTOANGLE};
@@ -194,7 +190,7 @@ pub struct Viewpoint {
 }
 
 impl Viewpoint {
-    fn new(number: usize, player: &Player, body: &Mobj) -> Self {
+    pub fn new(number: usize, player: &Player, body: &Mobj) -> Self {
         Self {
             player: number,
             x: body.x,
@@ -242,7 +238,7 @@ impl Renderer {
     }
 
     /// Forgets what was collected for the last frame.
-    fn start_frame(&mut self, pov: Viewpoint, sector_count: usize) {
+    pub fn start_frame(&mut self, pov: Viewpoint, sector_count: usize) {
         self.pov = pov;
         self.solid.clear(self.window.columns);
         self.planes
@@ -254,31 +250,4 @@ impl Renderer {
         self.seen_lines.clear();
         self.seen_subsectors.clear();
     }
-}
-
-pub fn init_render(g: &mut GameState) -> Result<(), DoomError> {
-    let mut warnings = Vec::new();
-    g.assets = Assets::load(&g.wad, g.release.is_modified, &mut warnings)?;
-    for warning in warnings {
-        host_println!(g, "{warning}");
-    }
-    g.renderer.scale = g.video.scale as i32;
-    g.renderer.new_size = Some(g.ui.menu.view_size());
-    Ok(())
-}
-
-pub fn render_player_view(g: &mut GameState, number: usize) {
-    let player = &g.world.roster.players[number];
-    let body = &g.world.thinkers[player.mobj()];
-    let sector_count = g.world.level.sectors.len();
-    g.renderer
-        .start_frame(Viewpoint::new(number, player, body), sector_count);
-    net_update(g);
-    scene(g).draw_map();
-    g.world.level.discover(&g.renderer.seen_lines);
-    net_update(g);
-    scene(g).draw_planes();
-    net_update(g);
-    scene(g).draw_masked();
-    net_update(g);
 }

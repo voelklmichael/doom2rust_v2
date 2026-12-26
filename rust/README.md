@@ -8,6 +8,8 @@ Doom in safe Rust, made from the C sources of doomgeneric (tag `c-reference`) an
 | `wad/` (`doom-wad`) | The data files: a directory of named lumps. |
 | `sim/` (`doom-sim`) | The simulation: level, things, monsters, weapons, doors and other movers. Commands of the players go in. It knows no files, clock, screen or sound. |
 | `pictures/` (`doom-pictures`) | Textures, flats, sprites and the font, and the canvas for menus and other flat screens. |
+| `input/` (`doom-input`) | Keys and other events, which key does what, and codes that are typed. |
+| `first_person/` (`doom-first-person`) | The original view: the 3D picture, the status bar and the automap. |
 | `engine/` (`doom-engine`) | The program around the simulation. No I/O of its own. |
 | `cli/` (`doom-cli`) | Makes the engine's `Config` from a command line. |
 | `headless/` (`doom-headless`) | The runner of the oracle: scripted input, hashes of frames and state (`DG_TICS`, `DG_INPUT`, `DG_TRACE`, `DG_DUMP`). |
@@ -51,11 +53,10 @@ trait (`engine/src/host.rs`).
 | folder | what is in it |
 |---|---|
 | `game/` | Main loop, what the program is showing, demos, input, savegames, which game it is |
-| `render/` | The 3D view |
-| `ui/` | Title, menu, status bar, automap, messages, intermission, finale |
+| `ui/` | Title, menu, messages, intermission, finale, and how a frame is put together |
 | `sound/` | Which sounds play how loud; the front end mixes them |
 
-`wad`, `sim`, `pictures` and `engine` are `no_std` + `alloc`. All crates but `gl` and `sdl` have `forbid(unsafe_code)`.
+All crates that `engine` uses are `no_std` + `alloc`, as it is itself. All crates but `gl` and `sdl` have `forbid(unsafe_code)`.
 
 A view that the host draws gets a `LevelScene` from `Engine::level`, and can only read it. The engine's frame is then an overlay: messages and
 the menu, and nothing where the level is. What a pointing device wants goes to `Engine::steer`, which turns it into the usual commands.
@@ -76,7 +77,7 @@ the menu, and nothing where the level is. What a pointing device wants goes to `
   - monsters, movers, lines: `levels`, `monsters`, `demos`, `doom2_viles`
   - weapons, pickups, cheats: `weapons`, `cheats`
   - menu, automap, status bar: `ui`; intermission and finale: `finale`; savegames: `saveload`, `saveload2`
-- `oracle/run.sh full 2x` (or `4x`) checks that `-scale` changes nothing but the picture. It runs after changes to `render/`.
+- `oracle/run.sh full 2x` (or `4x`) checks that `-scale` changes nothing but the picture. It runs after changes to `first_person/`.
 - "Same frames, but other sounds" is a failure too. Do not use `update` to get rid of it.
 - A change to a type that `sim/src/saving.rs` stores needs a new `FORMAT`.
 - No `from`, `into` or `try_from` in place of an `as` cast: fix the declared type.

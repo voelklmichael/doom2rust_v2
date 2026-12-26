@@ -1,7 +1,7 @@
 //! Walking the map from near to far, and finding where its walls can be seen (C: r_bsp.c).
+use crate::planes::Surface;
 use crate::prelude::*;
-use crate::render::planes::Surface;
-use crate::render::scene::{Renderer, Scene};
+use crate::scene::{Renderer, Scene};
 
 /// The columns that are filled from top to bottom, so that nothing farther away can be seen there:
 /// ranges with their first and last column, from left to right. There are gaps between them.

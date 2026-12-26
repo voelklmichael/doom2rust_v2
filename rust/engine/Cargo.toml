@@ -9,6 +9,8 @@ name = "doom_engine"
 path = "src/lib.rs"
 
 [dependencies]
+doom-first-person = { path = "../first_person" }
+doom-input = { path = "../input" }
 doom-pictures = { path = "../pictures" }
 doom-sim = { path = "../sim" }
 doom-wad = { path = "../wad" }

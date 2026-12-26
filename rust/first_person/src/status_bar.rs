@@ -1,8 +1,6 @@
 //! Status bar: numbers, icons, the face and the palette (C: st_stuff.c).
-use crate::game::GameState;
 use crate::prelude::*;
-use crate::ui::status_parts::{Background, Digits, Icon};
-use crate::ui::video::VideoState;
+use crate::status_parts::{Background, Digits, Icon};
 use doom_pictures::canvas::Canvas;
 use doom_sim::edition::Edition;
 use doom_sim::math::geometry::point_to_angle2;
@@ -321,7 +319,7 @@ impl StatusBar {
         self.frags = frags - 2 * player.frags[rules.console_player];
     }
 
-    fn draw(&mut self, canvas: &mut Canvas, player: &Player, rules: &GameRules, refresh: bool) {
+    pub fn draw(&mut self, canvas: &mut Canvas, player: &Player, rules: &GameRules, refresh: bool) {
         let pictures = self.pictures.as_ref().expect("the status bar is loaded");
         let background = &mut self.background;
         if refresh {
@@ -371,20 +369,21 @@ impl StatusBar {
         }
     }
 
-    /// Sets the palette for damage, bonuses and the radiation suit.
-    pub fn update_palette(
+    /// Whether all of it has to be drawn again. It says so only once.
+    pub fn take_redraw(&mut self) -> bool {
+        core::mem::take(&mut self.needs_redraw)
+    }
+
+    /// The palette for damage, bonuses and the radiation suit, if another one is needed than before.
+    pub fn new_palette<'a>(
         &mut self,
         player: &Player,
         edition: &Edition,
-        wad: &Wad,
-        video: &mut VideoState,
-    ) {
+        wad: &'a Wad,
+    ) -> Option<&'a [u8]> {
         let palette = palette_for(player, edition.version == GameVersion::Chex);
-        if self.palette != Some(palette) {
-            self.palette = Some(palette);
-            let palettes = wad.data_of("PLAYPAL");
-            video.set_palette(&palettes[palette * 768..][..768]);
-        }
+        let is_new = self.palette.replace(palette) != Some(palette);
+        is_new.then(|| &wad.data_of("PLAYPAL")[palette * 768..][..768])
     }
 }
 
@@ -425,17 +424,4 @@ fn palette_for(player: &Player, chex: bool) -> usize {
         0
     };
     palette as usize
-}
-
-/// Draws the status bar, or what changed of it. In a `fullscreen` view it is only shown with the automap.
-pub fn draw_status_bar(g: &mut GameState, fullscreen: bool, refresh: bool) {
-    let bar = &mut g.ui.status_bar;
-    let player = &g.world.roster.players[g.rules.console_player];
-    bar.update_palette(player, &g.edition, &g.wad, &mut g.video);
-    let refresh = core::mem::take(&mut bar.needs_redraw) || refresh;
-    if fullscreen && !g.ui.automap.is_active() {
-        return;
-    }
-    let mut canvas = g.video.canvas(&g.wad);
-    bar.draw(&mut canvas, player, &g.rules, refresh);
 }

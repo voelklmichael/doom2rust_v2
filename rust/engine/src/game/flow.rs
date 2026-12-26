@@ -1,18 +1,18 @@
 //! The flow of the game: levels, what follows on them, saving, and the tics (C: flow.c).
 use crate::error::DoomError;
-use crate::game::controls::{KEY_SPY, KEY_VIEW};
 use crate::game::exit::fail;
 use crate::game::main_loop::BACKUP_TICS;
 use crate::game::savegame::{self, save_game_file, temp_save_game_file};
 use crate::game::{GameState, demo};
 use crate::prelude::*;
-use crate::render::draw::fill_back_screen;
 use crate::ui::automap::{self, respond_automap};
 use crate::ui::cheats::type_cheat;
 use crate::ui::finale::{self, start_finale};
 use crate::ui::intermission::start_intermission;
 use crate::ui::screenshot::save_screen_shot;
 use crate::ui::start_level;
+use crate::ui::view::fill_back_screen;
+use doom_input::controls::{KEY_SPY, KEY_VIEW};
 use doom_sim::level_loading::{Map, set_up_level};
 use doom_sim::player_start::revive_player;
 use doom_sim::random::RandomState;

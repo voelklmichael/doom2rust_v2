@@ -1,13 +1,11 @@
 //! The program around the levels: start, main loop, input, demos and savegames.
 pub mod clock;
-pub mod controls;
 pub mod demo;
 pub mod edition;
 pub mod events;
 pub mod exit;
 pub mod flow;
 pub mod input;
-pub mod keys;
 pub mod main_loop;
 pub mod net;
 pub mod oracle;
@@ -23,12 +21,12 @@ use crate::game::input::InputState;
 use crate::game::main_loop::LoopState;
 use crate::host::Host;
 use crate::prelude::*;
-use crate::render::scene::Renderer;
 use crate::sound::channels::Audio;
 use crate::ui::Ui;
 use crate::ui::display::Display;
 use crate::ui::title::Title;
 use crate::ui::video::VideoState;
+use doom_first_person::scene::Renderer;
 use doom_pictures::animations::Animations;
 use doom_pictures::assets::Assets;
 use doom_sim::cues::Cues;

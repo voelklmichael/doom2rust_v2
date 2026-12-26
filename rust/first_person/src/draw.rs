@@ -1,12 +1,13 @@
 //! Drawing columns and spans of pixels into the view, and the border around it (C: r_draw.c).
-use crate::game::GameState;
 use crate::prelude::*;
 use crate::prelude::{FRACBITS, Fixed, GameMode, SCREEN_HEIGHT, SCREEN_WIDTH};
-use crate::render::scene::Scene;
-use crate::ui::status_bar::ST_Y;
+use crate::scene::Scene;
+use crate::status_bar::ST_Y;
+use crate::view::ViewWindow;
 use core::ops::Range;
 use doom_pictures::assets::Src;
 use doom_pictures::canvas::Canvas;
+use doom_wad::Wad;
 
 /// The number of a colormap, which darkens all colors: 0 is full brightness and 31 almost black.
 /// The one after these inverts the colors, for invulnerability.
@@ -239,68 +240,80 @@ fn fill_rows(
 pub struct Border(Vec<u8>);
 
 impl Border {
+    /// Draws the border for this size of the view, to be shown later.
+    pub fn prepare(&mut self, window: &ViewWindow, mode: GameMode, wad: &Wad) {
+        let border = &mut self.0;
+        border.clear();
+        if window.width == SCREEN_WIDTH {
+            return;
+        }
+        let name = if mode == GameMode::Commercial {
+            "GRNROCK"
+        } else {
+            "FLOOR7_2"
+        };
+        let flat = &wad.lumps[wad.expect(name)].data;
+        for y in 0..ST_Y {
+            for x in 0..SCREEN_WIDTH {
+                let at = (y % 64 * 64 + x % 64) as usize;
+                border.push(flat.get(at).copied().unwrap_or(0));
+            }
+        }
+        let mut canvas = Canvas::new(border, 1, wad);
+        let (left, top) = (window.left, window.top);
+        let (right, bottom) = (left + window.width, top + window.height);
+        for x in (left..right).step_by(8) {
+            canvas.draw_named(x, top - 8, "brdr_t");
+            canvas.draw_named(x, bottom, "brdr_b");
+        }
+        for y in (top..bottom).step_by(8) {
+            canvas.draw_named(left - 8, y, "brdr_l");
+            canvas.draw_named(right, y, "brdr_r");
+        }
+        canvas.draw_named(left - 8, top - 8, "brdr_tl");
+        canvas.draw_named(right, top - 8, "brdr_tr");
+        canvas.draw_named(left - 8, bottom, "brdr_bl");
+        canvas.draw_named(right, bottom, "brdr_br");
+    }
+
+    /// Shows the border on the screen, everywhere around the view.
+    pub fn draw(&self, canvas: &mut Canvas, window: &ViewWindow) {
+        if window.width == SCREEN_WIDTH {
+            return;
+        }
+        let view_rows = window.top..window.top + window.height;
+        for y in 0..ST_Y {
+            if view_rows.contains(&y) {
+                self.show(canvas, y, 0..window.left);
+                self.show(canvas, y, window.left + window.width..SCREEN_WIDTH);
+            } else {
+                self.show(canvas, y, 0..SCREEN_WIDTH);
+            }
+        }
+    }
+
+    /// Shows the border again in `height` rows from `top` on, on both sides of the view or, above and below
+    /// it, in the whole row.
+    pub fn show_rows(&self, canvas: &mut Canvas, view: &ViewWindow, top: i32, height: i32) {
+        let view_rows = view.top..view.top + view.height;
+        for y in top..top + height {
+            if view_rows.contains(&y) {
+                self.show(canvas, y, 0..view.left);
+                // in low detail this is too far to the left, as in vanilla
+                let right = view.left + (view.width >> view.detail_shift);
+                self.show(canvas, y, right..right + view.left);
+            } else {
+                self.show(canvas, y, 0..SCREEN_WIDTH);
+            }
+        }
+    }
+
     /// Shows these columns of a row of the border on the screen.
     pub fn show(&self, canvas: &mut Canvas, y: i32, columns: Range<i32>) {
         if !self.0.is_empty() {
             let row = &self.0[(y * SCREEN_WIDTH) as usize..];
             let colors = &row[columns.start as usize..columns.end as usize];
             canvas.put_row(columns.start, y, colors);
-        }
-    }
-}
-
-/// Draws the border for the size of the view, to be shown later.
-pub fn fill_back_screen(g: &mut GameState) {
-    let window = &g.renderer.window;
-    let border = &mut g.renderer.border.0;
-    border.clear();
-    if window.width == SCREEN_WIDTH {
-        return;
-    }
-    let name = if g.edition.mode == GameMode::Commercial {
-        "GRNROCK"
-    } else {
-        "FLOOR7_2"
-    };
-    let flat = &g.wad.lumps[g.wad.expect(name)].data;
-    for y in 0..ST_Y {
-        for x in 0..SCREEN_WIDTH {
-            let at = (y % 64 * 64 + x % 64) as usize;
-            border.push(flat.get(at).copied().unwrap_or(0));
-        }
-    }
-    let mut canvas = Canvas::new(border, 1, &g.wad);
-    let (left, top) = (window.left, window.top);
-    let (right, bottom) = (left + window.width, top + window.height);
-    for x in (left..right).step_by(8) {
-        canvas.draw_named(x, top - 8, "brdr_t");
-        canvas.draw_named(x, bottom, "brdr_b");
-    }
-    for y in (top..bottom).step_by(8) {
-        canvas.draw_named(left - 8, y, "brdr_l");
-        canvas.draw_named(right, y, "brdr_r");
-    }
-    canvas.draw_named(left - 8, top - 8, "brdr_tl");
-    canvas.draw_named(right, top - 8, "brdr_tr");
-    canvas.draw_named(left - 8, bottom, "brdr_bl");
-    canvas.draw_named(right, bottom, "brdr_br");
-}
-
-/// Shows the border on the screen, everywhere around the view.
-pub fn draw_view_border(g: &mut GameState) {
-    let window = &g.renderer.window;
-    if window.width == SCREEN_WIDTH {
-        return;
-    }
-    let border = &g.renderer.border;
-    let mut canvas = g.video.canvas(&g.wad);
-    let view_rows = window.top..window.top + window.height;
-    for y in 0..ST_Y {
-        if view_rows.contains(&y) {
-            border.show(&mut canvas, y, 0..window.left);
-            border.show(&mut canvas, y, window.left + window.width..SCREEN_WIDTH);
-        } else {
-            border.show(&mut canvas, y, 0..SCREEN_WIDTH);
         }
     }
 }

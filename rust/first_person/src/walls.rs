@@ -1,9 +1,9 @@
 //! Drawing walls column by column, and keeping what they hide of the sprites behind (C: r_segs.c).
+use crate::bsp::Front;
+use crate::draw::{Column, ColumnStyle, Light};
 use crate::prelude::*;
-use crate::render::bsp::Front;
-use crate::render::draw::{Column, ColumnStyle, Light};
-use crate::render::scene::{Renderer, Scene};
-use crate::render::view::ViewWindow;
+use crate::scene::{Renderer, Scene};
+use crate::view::ViewWindow;
 use doom_sim::level::{Sector, Seg, Side, Vertex};
 use doom_sim::math::tables::{FINESINE, FINETANGENT};
 

@@ -10,20 +10,19 @@ pub mod menu;
 pub mod menu_items;
 pub mod quit_messages;
 pub mod screenshot;
-pub mod status_bar;
-pub mod status_parts;
 pub mod text;
 pub mod title;
 pub mod video;
+pub mod view;
 
 use crate::game::GameState;
-use crate::ui::automap::Automap;
 use crate::ui::cheats::Cheats;
 use crate::ui::finale::Finale;
 use crate::ui::hud::{Hud, start_hud};
 use crate::ui::intermission::Intermission;
 use crate::ui::menu::MenuState;
-use crate::ui::status_bar::StatusBar;
+use doom_first_person::automap::Automap;
+use doom_first_person::status_bar::StatusBar;
 use doom_pictures::font::Font;
 
 pub struct Ui {

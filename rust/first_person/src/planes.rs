@@ -1,9 +1,9 @@
 //! Floors and ceilings: collected while the walls are drawn, and then filled (C: r_plane.c).
+use crate::draw::{FlatPath, Light, Span};
 use crate::prelude::*;
-use crate::render::draw::{FlatPath, Light, Span};
-use crate::render::scene::Scene;
-use crate::render::view::{ViewWindow, Viewpoint};
-use crate::render::walls::Walls;
+use crate::scene::Scene;
+use crate::view::{ViewWindow, Viewpoint};
+use crate::walls::Walls;
 
 /// The rows of a plane that are seen in a column, from `top` to `bottom`.
 #[derive(Clone, Copy)]
