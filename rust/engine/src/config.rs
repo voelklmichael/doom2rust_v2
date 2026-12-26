@@ -54,6 +54,9 @@ pub struct Config {
     pub long_turns: bool,
     pub no_draw: bool,
     pub test_controls: bool,
+    /// How many times finer than on the original screen of 320 by 200 pixels the 3D view is drawn, in both
+    /// directions (`-scale`): 1 is the original picture, 2 the most.
+    pub scale: usize,
 }
 
 impl Config {
@@ -80,6 +83,7 @@ impl Config {
             long_turns: false,
             no_draw: false,
             test_controls: false,
+            scale: 1,
         }
     }
 }

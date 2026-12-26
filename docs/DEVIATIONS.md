@@ -55,6 +55,9 @@ Vanilla reads whatever is in memory behind an array. The port does this instead:
 - Vanilla's other limits (planes, walls, openings, platforms, scrolling walls, buttons) are kept. Where vanilla ends with
   an error, the port panics with a similar message. More than 32 ranges of solid columns panic too; vanilla wrote past
   the end of the array.
+- With `-scale 2` the limits of the 3D view (planes, walls, openings, sprites, solid columns) do not apply, as a finer
+  picture shows more of them. Things too far above or below the view for the numbers are left out there; vanilla can
+  show them at the wrong place.
 - Using a door by hand whose sector is moved by something else: vanilla writes into the mover as if it were a door. The
   port does the same for platforms and ceilings, where this has an effect (`turn_round` in `play/doors.rs`).
 

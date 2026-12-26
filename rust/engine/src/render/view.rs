@@ -8,6 +8,7 @@ use crate::play::level::{Level, Node};
 use crate::prelude::*;
 use crate::render::assets::Assets;
 use crate::render::draw::Light;
+use crate::render::planes::Planes;
 use crate::render::scene::{Renderer, scene};
 use crate::ui::status_bar::ST_HEIGHT;
 
@@ -292,7 +293,7 @@ impl Renderer {
         let Some(size) = self.new_size.take() else {
             return false;
         };
-        self.window = ViewWindow::new(&size, 1);
+        self.window = ViewWindow::new(&size, self.scale);
         true
     }
 
@@ -300,7 +301,8 @@ impl Renderer {
     fn start_frame(&mut self, pov: Viewpoint) {
         self.pov = pov;
         self.solid.clear(self.window.columns);
-        self.planes.clear(self.window.columns);
+        self.planes
+            .clear(self.window.columns, self.limit(Planes::MAX));
         self.walls.clear(&self.window);
         self.sprites.clear();
     }
@@ -308,6 +310,7 @@ impl Renderer {
 
 pub fn init_render(g: &mut GameState) -> Result<(), DoomError> {
     g.assets = Assets::load(&g.wad, g.edition.is_modified, g.host.as_mut())?;
+    g.renderer.scale = g.video.scale as i32;
     g.renderer.new_size = Some(g.ui.menu.view_size());
     Ok(())
 }

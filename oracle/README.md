@@ -1,6 +1,6 @@
 # Oracle scenarios
 
-`oracle/run.sh <quick|full|superfull|episodes> [c|rust|update]` runs input scripts (`oracle/<name>.txt`, format in the header of
+`oracle/run.sh <quick|full|superfull|episodes> [c|rust|rust2x|update]` runs input scripts (`oracle/<name>.txt`, format in the header of
 `doomgeneric/doomgeneric/doomgeneric_headless.c`) for `oracle/<name>.tics` tics and compares the sha256 of the
 per-frame trace (frame hash + reduced game-state hash) with `oracle/<name>.sha256` (generated from the C reference).
 `SCEN="levels cheats" oracle/run.sh full rust` runs only some scenarios of the set.
@@ -15,6 +15,9 @@ cards and counters. It deliberately does not walk every mobj, so the engine may 
 Sound is not part of that trace. The Rust runner writes every sound and music command with its time to `DG_SOUND=f`,
 and `run.sh ... rust` compares it with `<name>.sound.sha256`. The C reference has no such trace: the hash is from the
 Rust port itself (`run.sh ... update-sound`), so it finds changes, not old mistakes.
+
+`run.sh ... rust2x` runs the Rust port with and without `-scale 2`. The hashes of the state and the sounds have to be the
+same; the pictures are not compared.
 
 Authoring aids: `DG_EVENTS=f` (map changes, damage, kills, death), `DG_POS=f` (per frame: tic, x, y, angle, health,
 kills, items, secrets of the console player), `DG_DUMP=f.ppm` (last frame). `oracle/probe.sh <scenario> [c|rust]` runs

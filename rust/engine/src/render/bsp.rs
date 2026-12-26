@@ -10,7 +10,7 @@ pub struct SolidColumns(Vec<(i32, i32)>);
 
 impl SolidColumns {
     /// How many ranges vanilla has room for.
-    const MAX_RANGES: usize = 32;
+    pub const MAX_RANGES: usize = 32;
 
     /// Leaves only what is outside of the view.
     pub fn clear(&mut self, columns: i32) {
@@ -39,7 +39,7 @@ impl SolidColumns {
         None
     }
 
-    fn add(&mut self, mut first: i32, mut last: i32) {
+    fn add(&mut self, mut first: i32, mut last: i32, max_ranges: usize) {
         // it becomes one range with those it touches
         let from = self.0.partition_point(|&(_, end)| end < first - 1);
         let to = self.0.partition_point(|&(start, _)| start <= last + 1);
@@ -48,7 +48,7 @@ impl SolidColumns {
             last = last.max(self.0[to - 1].1);
         }
         self.0.splice(from..to, [(first, last)]);
-        assert!(self.0.len() <= Self::MAX_RANGES, "no more solidsegs");
+        assert!(self.0.len() <= max_ranges, "no more solidsegs");
     }
 }
 
@@ -234,7 +234,8 @@ impl Scene<'_> {
             first = to + 1;
         }
         if is_solid {
-            self.view.solid.add(whole.0, whole.1);
+            let max_ranges = self.view.limit(SolidColumns::MAX_RANGES);
+            self.view.solid.add(whole.0, whole.1, max_ranges);
         }
     }
 }

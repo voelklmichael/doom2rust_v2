@@ -82,7 +82,7 @@ impl GameState {
             main_loop: LoopState::new(),
             title: Title::new(),
             display: Display::new(),
-            video: VideoState::new(),
+            video: VideoState::new(1),
             assets: Assets::default(),
             config: Config::new(WadFile::default()),
             edition: Edition::new(),

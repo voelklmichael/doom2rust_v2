@@ -150,5 +150,10 @@ pub fn parse(args: &[String]) -> Result<Config, String> {
     c.long_turns = has("-longtics");
     c.no_draw = has("-nodraw");
     c.test_controls = has("-testcontrols");
+    c.scale = match arg("-scale") {
+        None | Some("1") => 1,
+        Some("2") => 2,
+        Some(s) => return Err(format!("Unknown scale '{s}' (1 or 2)")),
+    };
     Ok(c)
 }

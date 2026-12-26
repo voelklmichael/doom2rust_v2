@@ -46,6 +46,8 @@ pub struct Renderer {
     /// The size chosen in the menu, until it is applied to the window.
     pub new_size: Option<ViewSize>,
     pub window: ViewWindow,
+    /// How many pixels are drawn for each one of the original screen, in both directions.
+    pub scale: i32,
     pub border: Border,
     pub sky_texture: usize,
     /// The next row of the pattern of the fuzz. It goes on from column to column and frame to frame.
@@ -59,6 +61,12 @@ pub struct Renderer {
     pub sprites: Vec<VisibleSprite>,
 }
 impl Renderer {
+    /// How many of something a frame may have. `vanilla` limits only the original picture, as a finer one
+    /// shows more.
+    pub fn limit(&self, vanilla: usize) -> usize {
+        if self.scale == 1 { vanilla } else { usize::MAX }
+    }
+
     /// The light of something drawn in this size, in a sector of this light level.
     pub fn light(&self, level: i32, scale: Fixed) -> Light {
         self.pov

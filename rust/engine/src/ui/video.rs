@@ -32,10 +32,12 @@ pub struct VideoState {
 }
 
 impl VideoState {
-    pub fn new() -> Self {
+    /// The scale is at most that of the frame.
+    pub fn new(scale: usize) -> Self {
+        let scale = scale.clamp(1, SCALE);
         Self {
-            pixels: vec![0; (SCREEN_WIDTH * SCREEN_HEIGHT) as usize],
-            scale: 1,
+            pixels: vec![0; (SCREEN_WIDTH * SCREEN_HEIGHT) as usize * scale * scale],
+            scale,
             colors: [0; 256],
             frame: vec![0; (DOOMGENERIC_RESX * DOOMGENERIC_RESY) as usize],
             gamma: 0,
