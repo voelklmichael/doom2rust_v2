@@ -5,6 +5,10 @@
 per-frame trace (frame hash + reduced game-state hash) with `oracle/<name>.sha256` (generated from the C reference).
 `SCEN="levels cheats" oracle/run.sh full rust` runs only some scenarios of the set.
 
+`run.sh play` plays all of these in the Rust port without drawing the 3D view (`DG_NORENDER=1`): 9 hours of game time in about
+a minute. It compares the states with `<name>.play.sha256`, which was made from runs with pictures that matched C, and the
+sounds with `<name>.sound.sha256`. Run it for every change.
+
 `superfull` is `full` plus `episodes`: the three episodes played from start to end without cheats (every monster, every
 counted item, 134 minutes of game time; see [BOT.md](BOT.md)). Use it for big changes, `full` for everything else.
 

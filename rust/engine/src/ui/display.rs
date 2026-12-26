@@ -120,7 +120,7 @@ fn draw_level(g: &mut GameState, is_melting: bool) {
         || g.display.was_help_drawn && !g.ui.menu.help_drawn();
     draw_status_bar(g, is_fullscreen, is_melting || was_covered);
     g.display.was_fullscreen = is_fullscreen;
-    if !g.ui.automap.is_active() {
+    if !g.ui.automap.is_active() && !g.config.no_view {
         render_player_view(g, g.flow.shown_player);
     }
     // drawing the view reacts to input, which can open the automap
