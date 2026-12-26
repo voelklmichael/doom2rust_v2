@@ -233,13 +233,16 @@ impl Renderer {
     }
 
     /// Forgets what was collected for the last frame.
-    fn start_frame(&mut self, pov: Viewpoint) {
+    fn start_frame(&mut self, pov: Viewpoint, sector_count: usize) {
         self.pov = pov;
         self.solid.clear(self.window.columns);
         self.planes
             .clear(self.window.columns, self.limit(Planes::MAX));
         self.walls.clear(&self.window);
         self.sprites.clear();
+        self.drawn_sectors.clear();
+        self.drawn_sectors.resize(sector_count, false);
+        self.seen_lines.clear();
     }
 }
 
@@ -253,10 +256,12 @@ pub fn init_render(g: &mut GameState) -> Result<(), DoomError> {
 pub fn render_player_view(g: &mut GameState, number: usize) {
     let player = &g.world.roster.players[number];
     let body = &g.world.thinkers[player.mobj()];
-    g.renderer.start_frame(Viewpoint::new(number, player, body));
-    g.world.level.valid_count += 1;
+    let sector_count = g.world.level.sectors.len();
+    g.renderer
+        .start_frame(Viewpoint::new(number, player, body), sector_count);
     net_update(g);
     scene(g).draw_map();
+    g.world.level.discover(&g.renderer.seen_lines);
     net_update(g);
     scene(g).draw_planes();
     net_update(g);

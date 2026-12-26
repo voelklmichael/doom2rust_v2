@@ -253,6 +253,13 @@ impl Node {
 }
 
 impl Level {
+    /// Puts lines that a player sees on the automap.
+    pub fn discover(&mut self, lines: &[LineRef]) {
+        for &line in lines {
+            self[line].flags |= LineFlags::MAPPED;
+        }
+    }
+
     pub fn is_in_front_of_seg(&self, x: Fixed, y: Fixed, seg: SegRef) -> bool {
         let seg = &self[seg];
         let (start, end) = (self[seg.v1], self[seg.v2]);

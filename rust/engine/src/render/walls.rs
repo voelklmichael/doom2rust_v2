@@ -358,7 +358,7 @@ impl Scene<'_> {
         let side = self.level[seg.sidedef];
         let start = self.level[seg.v1];
         // it is on the automap from now on
-        self.level[seg.linedef].flags |= LineFlags::MAPPED;
+        self.view.seen_lines.push(seg.linedef);
         let flags = self.level[seg.linedef].flags;
 
         let normal = seg.angle + ANG90;
