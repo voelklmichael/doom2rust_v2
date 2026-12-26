@@ -69,6 +69,8 @@ pub struct ThirdPerson {
     /// Height of the wall textures without holes, as far as it was asked for.
     solid: HashMap<usize, Option<f32>>,
     pilot: Pilot,
+    /// The player is dead, and there was a click since.
+    wants_restart: bool,
     shown: Option<Shown>,
 }
 
@@ -82,6 +84,7 @@ impl ThirdPerson {
             discovery: Discovery::default(),
             solid: HashMap::new(),
             pilot: Pilot::default(),
+            wants_restart: false,
             shown: None,
         }
     }
@@ -95,16 +98,18 @@ impl ThirdPerson {
     pub fn steer(&mut self, scene: &LevelScene, mouse: &Mouse) -> Option<Steer> {
         let level = Level { scene: *scene };
         if level.player().player_state == PlayerState::Dead {
-            // any click starts the level again
+            // any click starts the level again; not every picture gets a command, so keep asking
             self.pilot.stop();
+            self.wants_restart |= mouse.pressed.is_some();
             let heading = level.body()?.angle;
-            return mouse.pressed.is_some().then_some(Steer {
+            return self.wants_restart.then_some(Steer {
                 heading,
                 pace: SteerPace::Stand,
                 attack: false,
                 open: true,
             });
         }
+        self.wants_restart = false;
         let is_new = mouse.pressed == Some(Button::Left);
         if mouse.right || mouse.pressed == Some(Button::Right) {
             let enemy = self.enemy_at(mouse.at).map(|enemy| enemy.1);
