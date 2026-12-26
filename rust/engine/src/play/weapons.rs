@@ -3,7 +3,7 @@ use crate::game::random::{play_random, random_difference};
 use crate::math::fixed::{FINE_ANGLES, FINE_MASK};
 use crate::math::tables::FINESINE;
 use crate::play::damage::damage_mobj;
-use crate::play::missiles::{AIM_RANGE, aim_angles, or_dummy_mobj, spawn_player_missile};
+use crate::play::missiles::{AIM_RANGE, aim_angles, spawn_player_missile};
 use crate::play::mobj::set_mobj_state;
 use crate::play::monsters::noise_alert;
 use crate::play::player::{PlayerSprite, PlayerSpriteSlot};
@@ -362,10 +362,12 @@ pub fn fire_chaingun(g: &mut Sim, player: PlayerRef) {
 }
 /// When the BFG's ball explodes, its shooter hits all they see with 40 rays.
 pub fn bfg_spray(g: &mut Sim, mo: MobjRef) {
-    let Mobj { angle, target, .. } = g.world[mo];
+    let angle = g.world[mo].angle;
+    let Some(shooter) = g.world.thinkers.target_of(mo) else {
+        return;
+    };
     for i in 0..40 {
         let angle = angle - ANG90 / 2 + ANG90 / 40 * i;
-        let shooter = or_dummy_mobj(g, target);
         let Some(victim) = aim_line_attack(g, shooter, angle, AIM_RANGE).target else {
             continue;
         };
@@ -374,7 +376,7 @@ pub fn bfg_spray(g: &mut Sim, mo: MobjRef) {
         } = g.world[victim];
         spawn_mobj(g, x, y, z + height.sar(2), MobjKind::Extrabfg);
         let damage: i32 = (0..15).map(|_| (play_random(g) & 7) + 1).sum();
-        damage_mobj(g, victim, target, target, damage);
+        damage_mobj(g, victim, Some(shooter), Some(shooter), damage);
     }
 }
 

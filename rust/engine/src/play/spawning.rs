@@ -269,12 +269,10 @@ fn spawn_hit(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, kind: MobjKind, rise: Fi
     mo
 }
 
-/// The smoke of a bullet that hit a wall.
-#[allow(deprecated)]
-pub fn spawn_puff(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed) {
+/// The smoke of a bullet that hit a wall. A punch makes no sparks.
+pub fn spawn_puff(g: &mut Sim, x: Fixed, y: Fixed, z: Fixed, is_punch: bool) {
     let mo = spawn_hit(g, x, y, z, MobjKind::Puff, FRACUNIT);
-    if g.world.movement.attack_range == MELEE_RANGE {
-        // a punch makes no sparks
+    if is_punch {
         set_mobj_state(g, mo, Some(StateId::Puff3));
     }
 }

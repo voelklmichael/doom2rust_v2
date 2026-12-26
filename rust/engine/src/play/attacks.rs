@@ -2,7 +2,7 @@
 use crate::game::random::{play_random, random_difference};
 use crate::play::blockmap::{approximate_distance, block_things_iterator};
 use crate::play::damage::damage_mobj;
-use crate::play::missiles::{or_dummy_mobj, spawn_missile};
+use crate::play::missiles::spawn_missile;
 use crate::play::mobj::set_mobj_state;
 use crate::play::monsters::{chase, face, face_target, fall, is_in_melee_range};
 use crate::play::movement::{MAX_RADIUS, check_position, try_move};
@@ -144,7 +144,7 @@ pub fn trace(g: &mut Sim, mo: MobjRef) {
         return;
     }
     let missile = g.world[mo];
-    spawn_puff(g, missile.x, missile.y, missile.z);
+    spawn_puff(g, missile.x, missile.y, missile.z, false);
     let (x, y) = (missile.x - missile.mom_x, missile.y - missile.mom_y);
     let smoke = spawn_mobj(g, x, y, missile.z, MobjKind::Smoke);
     let tics = play_random(g) & 3;
@@ -275,7 +275,9 @@ pub fn fire(g: &mut Sim, mo: MobjRef) {
     let Some(victim) = g.world[mo].tracer else {
         return;
     };
-    let vile = or_dummy_mobj(g, g.world[mo].target);
+    let Some(vile) = g.world.thinkers.target_of(mo) else {
+        return;
+    };
     if !check_sight(g, vile, victim) {
         return;
     }
@@ -339,8 +341,9 @@ fn fat_attack(g: &mut Sim, mo: MobjRef, turn: Angle, beside: Angle) {
     face_target(g, mo);
     let thing = &mut g.world[mo];
     thing.angle += turn;
-    let target = thing.target;
-    let target = or_dummy_mobj(g, target);
+    let Some(target) = g.world.thinkers.target_of(mo) else {
+        return;
+    };
     spawn_missile(g, mo, target, MobjKind::Fatshot);
     fire_beside(g, mo, target, beside);
 }
@@ -353,7 +356,9 @@ pub fn fat_attack2(g: &mut Sim, mo: MobjRef) {
 /// Fires on both sides of the target.
 pub fn fat_attack3(g: &mut Sim, mo: MobjRef) {
     face_target(g, mo);
-    let target = or_dummy_mobj(g, g.world[mo].target);
+    let Some(target) = g.world.thinkers.target_of(mo) else {
+        return;
+    };
     fire_beside(g, mo, target, -(FAT_SPREAD / 2));
     fire_beside(g, mo, target, FAT_SPREAD / 2);
 }
