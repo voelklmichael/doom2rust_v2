@@ -1,6 +1,7 @@
 //! Loading a level from the WAD (C: p_setup.c).
 use crate::error::DoomError;
 use crate::game::GameState;
+use crate::play::cues::music_of_level;
 use crate::play::level::{
     Level, Line, LineFlags, MapThing, Node, Sector, Seg, Side, SideRef, Slope, SoundPoint,
     Subsector, Vertex, VertexRef,
@@ -12,7 +13,6 @@ use crate::play::spawning::spawn_map_thing;
 use crate::play::specials::spawn_specials;
 use crate::prelude::*;
 use crate::render::assets::Assets;
-use crate::sound::channels::music_of_level;
 use crate::wad::{Wad, name8};
 
 /// One entry of a map lump; fields are found by their offset.

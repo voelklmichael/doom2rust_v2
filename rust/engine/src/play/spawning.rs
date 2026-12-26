@@ -1,16 +1,16 @@
 //! Putting things into the level and taking them out again (C: p_mobj.c).
 use crate::error::DoomError;
 use crate::game::GameState;
-use crate::game::random::{play_random, random_difference};
+use crate::play::cues::{SoundOrigin, start_sound};
 use crate::play::level::MapThing;
 use crate::play::mobj::{Mobj, MobjFlags, TRANSLATION_SHIFT, set_mobj_state};
 use crate::play::monsters::Heading;
 use crate::play::player::VIEW_HEIGHT;
+use crate::play::random::{play_random, random_difference};
 use crate::play::rules::GameRules;
 use crate::play::sim::{AsSim, Sim};
 use crate::play::weapons::set_up_weapon_sprites;
 use crate::prelude::*;
-use crate::sound::channels::{SoundOrigin, start_sound};
 use crate::ui;
 
 /// Vanilla has room for no more.

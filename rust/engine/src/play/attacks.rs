@@ -1,18 +1,18 @@
 //! The attacks of monsters (C: p_enemy.c).
-use crate::game::random::{play_random, random_difference};
+use crate::math::geometry::point_to_angle2;
 use crate::play::blockmap::{approximate_distance, block_things_iterator};
+use crate::play::cues::mobj_sound;
 use crate::play::damage::damage_mobj;
 use crate::play::missiles::spawn_missile;
 use crate::play::mobj::set_mobj_state;
 use crate::play::monsters::{chase, face, face_target, fall, is_in_melee_range};
 use crate::play::movement::{MAX_RADIUS, check_position, try_move};
+use crate::play::random::{play_random, random_difference};
 use crate::play::shooting::{MISSILE_RANGE, aim_line_attack, line_attack, radius_attack};
 use crate::play::sight::check_sight;
 use crate::play::sim::Sim;
 use crate::play::spawning::{spawn_mobj, spawn_puff};
 use crate::prelude::*;
-use crate::render::view::point_to_angle2;
-use crate::sound::channels::mobj_sound;
 
 /// How far the missile of a Revenant turns in a step.
 const TRACE_ANGLE: Angle = Angle(0xc000000);

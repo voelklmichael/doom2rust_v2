@@ -1,11 +1,11 @@
 //! Picking things up (C: p_inter.c).
+use crate::play::cues::{SoundOrigin, start_sound};
 use crate::play::player::{Armor, Card};
 use crate::play::rules::GameRules;
 use crate::play::sim::Sim;
 use crate::play::spawning::remove_mobj;
 use crate::play::world::World;
 use crate::prelude::*;
-use crate::sound::channels::{SoundOrigin, start_sound};
 
 /// The ammo in a clip, and what a player can carry without a backpack.
 const CLIP_AMMO: [i32; 4] = [10, 4, 20, 1];

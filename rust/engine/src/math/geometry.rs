@@ -1,5 +1,6 @@
 //! Boxes and lines (C: m_bbox.c, p_maputl.c, r_main.c).
-use crate::prelude::{FRACBITS, Fixed};
+use crate::math::fixed::{ANG90, ANG180, ANG270, Angle, FRACBITS, Fixed};
+use crate::math::tables::{TANTOANGLE, slope_div};
 
 /// A box along the axes of the map, whose north is at the top.
 #[derive(Copy, Clone, Default)]
@@ -131,4 +132,36 @@ impl Divline {
         let num = (other.x - self.x).sar(8) * other.dy + (self.y - other.y).sar(8) * other.dx;
         num / den
     }
+}
+
+/// The direction of the vector `(x, y)`.
+pub fn vector_angle(x: Fixed, y: Fixed) -> Angle {
+    let zero = Fixed(0);
+    if x == zero && y == zero {
+        return Angle(0);
+    }
+    let (width, height) = (x.abs(), y.abs());
+    // the angle to the nearest axis; one less when it counts down, except to the right, as in vanilla
+    let is_flat = width > height;
+    let (short, long) = if is_flat {
+        (height, width)
+    } else {
+        (width, height)
+    };
+    let angle = TANTOANGLE[slope_div(short.0 as u32, long.0 as u32) as usize];
+    match (x >= zero, y >= zero, is_flat) {
+        (true, true, true) => angle,
+        (true, true, false) => ANG90 - Angle(1) - angle,
+        (false, true, false) => ANG90 + angle,
+        (false, true, true) => ANG180 - Angle(1) - angle,
+        (false, false, true) => ANG180 + angle,
+        (false, false, false) => ANG270 - Angle(1) - angle,
+        (true, false, false) => ANG270 + angle,
+        (true, false, true) => -angle,
+    }
+}
+
+/// Angle from `(x1, y1)` to `(x2, y2)`.
+pub fn point_to_angle2(x1: Fixed, y1: Fixed, x2: Fixed, y2: Fixed) -> Angle {
+    vector_angle(x2 - x1, y2 - y1)
 }

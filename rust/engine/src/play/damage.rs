@@ -1,12 +1,12 @@
 //! Damage, death and kills (C: p_inter.c).
-use crate::game::random::play_random;
+use crate::math::geometry::point_to_angle2;
 use crate::play::mobj::set_mobj_state;
+use crate::play::random::play_random;
 use crate::play::sim::Sim;
 use crate::play::spawning::spawn_on_floor;
 use crate::play::weapons::drop_weapon;
 use crate::play::world::World;
 use crate::prelude::*;
-use crate::render::view::point_to_angle2;
 
 /// The two kinds of armor.
 /// How long a monster stays angry at who hurt it.

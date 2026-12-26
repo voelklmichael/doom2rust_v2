@@ -1,11 +1,11 @@
 //! Intermission: the statistics of the finished level and the way to the next one (C: wi_stuff.c).
 use crate::game::GameState;
 use crate::game::flow::FinishedLevel;
-use crate::game::random::RandomState;
+use crate::play::cues::Cues;
+use crate::play::random::RandomState;
 use crate::play::roster::RosterState;
 use crate::play::rules::GameRules;
 use crate::prelude::*;
-use crate::sound::channels::Cues;
 use crate::ui::canvas::Canvas;
 use crate::wad::{Patch, Wad};
 

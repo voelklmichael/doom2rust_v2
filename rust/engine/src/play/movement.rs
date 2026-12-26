@@ -1,5 +1,5 @@
 //! Whether things can be where they want to go, and moving them there (C: p_map.c).
-use crate::game::random::{play_random, random_difference};
+use crate::math::geometry::point_to_angle2;
 use crate::play::blockmap::{
     Intercept, PathTargets, approximate_distance, block_lines_iterator, block_things_iterator,
     path_traverse,
@@ -8,12 +8,12 @@ use crate::play::damage::damage_mobj;
 use crate::play::level::{Level, Slope};
 use crate::play::mobj::set_mobj_state;
 use crate::play::pickups::touch_special_thing;
+use crate::play::random::{play_random, random_difference};
 use crate::play::sim::Sim;
 use crate::play::spawning::{remove_mobj, spawn_mobj};
 use crate::play::specials::cross_special_line;
 use crate::play::world::World;
 use crate::prelude::*;
-use crate::render::view::point_to_angle2;
 
 /// The largest radius of a thing. Things in a neighbouring block may reach this far.
 pub const MAX_RADIUS: Fixed = Fixed::from_int(32);

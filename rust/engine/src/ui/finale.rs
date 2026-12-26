@@ -1,10 +1,10 @@
 //! Finale: the text after an episode, its picture, and the cast of Doom II (C: f_finale.c).
 use crate::game::GameState;
+use crate::play::cues::Cues;
 use crate::play::info::MobjKind;
 use crate::play::roster::RosterState;
 use crate::prelude::*;
 use crate::render::assets::rd_i32;
-use crate::sound::channels::Cues;
 use crate::ui::canvas::Canvas;
 use crate::ui::text::Font;
 use crate::wad::Patch;

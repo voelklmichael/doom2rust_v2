@@ -1,3 +1,2 @@
-//! Sound effects and music.
+//! Plays the sound effects and the music.
 pub mod channels;
-pub mod list;

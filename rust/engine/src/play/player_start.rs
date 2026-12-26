@@ -1,16 +1,16 @@
 //! Bringing players into the level at their starts, again and again if they die (C: flow.c).
 use crate::error::DoomError;
 use crate::game::GameState;
-use crate::game::random::play_random;
 use crate::math::tables::{FINESINE, FINETANGENT};
+use crate::play::cues::{SoundOrigin, start_sound};
 use crate::play::level::MapThing;
 use crate::play::movement::check_position;
 use crate::play::pickups::MAX_AMMO;
+use crate::play::random::play_random;
 use crate::play::requests::GameAction;
 use crate::play::sim::AsSim;
 use crate::play::spawning::{remove_mobj, spawn_mobj, spawn_player};
 use crate::prelude::*;
-use crate::sound::channels::{SoundOrigin, start_sound};
 
 /// How many bodies of players lie around before the oldest one vanishes.
 const MAX_BODIES: usize = 32;

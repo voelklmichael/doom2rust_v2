@@ -2,11 +2,11 @@
 //! HUD, status bar, automap or screen.
 use crate::game::GameState;
 use crate::game::edition::Edition;
-use crate::game::random::RandomState;
+use crate::play::cues::Cues;
+use crate::play::random::RandomState;
 use crate::play::requests::Requests;
 use crate::play::rules::GameRules;
 use crate::render::assets::Assets;
-use crate::sound::channels::Cues;
 
 pub struct Sim<'a> {
     pub world: &'a mut crate::play::world::World,
