@@ -39,8 +39,11 @@ alt, f1 to f12), a single character, or a number (decimal or 0x..). `rust/headle
 | ui | 952 | options/help screens, automap, HUD toggles, quit prompt |
 
 ## Generated (`oracle/gen.py [name...]`, deterministic, seeded)
+The scripts of `levels` and `saveload2` are older than a fixed order of the keys released in the same tic. The game takes one
+released key in each tic, so with the order of today they play differently and need new hashes: only make them anew for a reason.
+
 `gen.py` writes `<name>.txt/.tics`; afterwards `SCEN="<name>" oracle/run.sh full update` and `... play update` write the hashes.
-`finale` can only be generated with the tag `c-reference`, as it reads positions from the C program.
+`finale` plays with `doom-headless` while it is made, so build that first (`cargo build --release` in `rust/`).
 All of them start with a new game (4x enter in the menu), type cheats key by key (3 tics per char), and run
 under 25 s of C time each.
 
@@ -53,7 +56,7 @@ under 25 s of C time each.
   and chaingun bursts while turning. Noclip means no line crossing; that is what `levels` is for. 3/1/2/5/3/10/2/5/11
   kills per map (E1M1..E1M9, 42 total): the noise wakes distant monsters only partly, more would need real
   navigation.
-* **finale** (5914 tics): `idclev18`, god+all weapons+noclip, closed-loop flight (gen.py re-runs C to read the real
+* **finale** (5914 tics): `idclev18`, god+all weapons+noclip, closed-loop flight (gen.py plays the script so far to read the real
   position, see `real_state`) to the Barons' arena, clipping back on, walk over the W1 lines that open the Baron
   closets, rockets + chaingun until both Barons die (`A_BossDeath`, floor tag 666 lowers), stairs switch (S1 build
   stairs), then noclip into the exit sector (special 11: removes god mode, damages, exits when health <= 10), the

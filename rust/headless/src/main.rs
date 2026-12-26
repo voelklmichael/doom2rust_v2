@@ -6,6 +6,8 @@
 //! `DG_SOUND` trace file of the sound and music commands, `DG_NORENDER` leaves out the 3D view: the trace has 0 for
 //! the hash of the picture and is made many times faster. `DG_THIRD` starts in the view of the third person, whose
 //! frames only have what is drawn over it; `DG_SWITCH` lets the key V switch to it.
+//!
+//! At the end it prints the hash of the last frame and, in a level, where the player is.
 use doom_engine::host::SoundCmd;
 use doom_engine::*;
 use doom_engine::{Engine, Frame, Host};
@@ -264,6 +266,15 @@ fn dump_screen(frame: &Frame, path: &std::ffi::OsStr) {
     }
 }
 
+/// Where the player is, in units of the map, and where they look, as a part of 2^32.
+fn player_position(engine: &Engine) -> Option<(f64, f64, u32)> {
+    let level = engine.level()?;
+    let player = &level.world.roster.players[level.rules.console_player];
+    let body = level.world.thinkers.get(player.mo)?;
+    let units = |at: i32| at as f64 / 65536.0;
+    Some((units(body.x.0), units(body.y.0), body.angle.0))
+}
+
 fn main() {
     let mut args: Vec<String> = std::env::args().collect();
     let warp = std::env::var("DG_WARP").ok();
@@ -345,4 +356,7 @@ fn main() {
         frames.get(),
         hash_pixels(engine.screen().pixels)
     );
+    if let Some((x, y, angle)) = player_position(&engine) {
+        println!("x={x} y={y} angle={angle}");
+    }
 }
