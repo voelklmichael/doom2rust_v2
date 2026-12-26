@@ -36,6 +36,29 @@ enum WeaponChange {
     Next,
 }
 
+/// What a pointing device asks the player to do.
+#[derive(Clone, Copy, Debug)]
+pub struct Steer {
+    /// The direction to turn to.
+    pub heading: Angle,
+    pub pace: SteerPace,
+    pub attack: bool,
+    pub open: bool,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum SteerPace {
+    Stand,
+    Walk,
+    Run,
+}
+
+/// How far a player who is steered turns in one tic.
+const STEER_TURN: i32 = 4096;
+/// Up to which difference to the heading (in 65536ths of a turn) one walks and shoots.
+const WALK_DEVIATION: i32 = 0x2000;
+const SHOOT_DEVIATION: i32 = 0x400;
+
 /// How far a player goes in one tic.
 #[derive(Clone, Copy)]
 struct Pace {
@@ -95,6 +118,7 @@ struct Joystick {
 }
 
 pub struct InputState {
+    pub steer: Option<Steer>,
     /// By key code.
     keys: [bool; 256],
     mouse_buttons: [bool; 8],
@@ -138,6 +162,7 @@ fn update_buttons(
 impl InputState {
     pub const fn new() -> Self {
         Self {
+            steer: None,
             keys: [false; 256],
             mouse_buttons: [false; 8],
             joystick_buttons: [false; 20],
@@ -284,6 +309,29 @@ impl InputState {
         command.side_move = side.min(limit).max(-limit) as i8;
     }
 
+    /// Turns the player, whose body looks in the direction `facing`, to where they are steered; once they look
+    /// there they walk and shoot.
+    fn add_steering(&self, command: &mut TicCommand, facing: Angle) {
+        let Some(steer) = self.steer else {
+            return;
+        };
+        let turn = (steer.heading - facing).0 as i32 >> 16;
+        command.angle_turn = turn.clamp(-STEER_TURN, STEER_TURN) as i16;
+        if turn.abs() < WALK_DEVIATION {
+            command.forward_move = match steer.pace {
+                SteerPace::Stand => 0,
+                SteerPace::Walk => self.walk.forward as i8,
+                SteerPace::Run => self.run.forward as i8,
+            };
+        }
+        if steer.attack && turn.abs() < SHOOT_DEVIATION {
+            command.buttons |= BT_ATTACK;
+        }
+        if steer.open {
+            command.buttons |= BT_USE;
+        }
+    }
+
     /// Fire, use, and what the number keys stand for.
     fn add_buttons(&mut self, command: &mut TicCommand, tics: i32) {
         if self.is_down(KEY_FIRE)
@@ -370,6 +418,12 @@ pub fn build_command(g: &mut GameState, make_tic: i32) -> TicCommand {
     };
     g.input.add_movement(&mut command, tics);
     g.input.add_buttons(&mut command, tics);
+    let player = &g.world.roster.players[g.rules.console_player];
+    if g.flow.state == Showing::Level
+        && let Some(body) = g.world.thinkers.get(player.mo)
+    {
+        g.input.add_steering(&mut command, body.angle);
+    }
 
     let change = g.input.weapon_change.take();
     let weapon = match change {

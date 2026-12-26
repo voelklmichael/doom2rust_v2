@@ -252,6 +252,7 @@ impl Renderer {
         self.drawn_sectors.clear();
         self.drawn_sectors.resize(sector_count, false);
         self.seen_lines.clear();
+        self.seen_subsectors.clear();
     }
 }
 

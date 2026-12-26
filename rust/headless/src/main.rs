@@ -4,7 +4,8 @@
 //! `DG_INPUT` key script, `DG_TRACE` per-frame trace file, `DG_DUMP` final frame as PPM,
 //! `DG_WARP` start on this Doom II map at once (medium skill), `DG_START_HEALTH` health at that start.
 //! `DG_SOUND` trace file of the sound and music commands, `DG_NORENDER` leaves out the 3D view: the trace has 0 for
-//! the hash of the picture and is made many times faster.
+//! the hash of the picture and is made many times faster. `DG_THIRD` starts in the view of the third person, whose
+//! frames only have what is drawn over it; `DG_SWITCH` lets the key V switch to it.
 use doom_engine::host::SoundCmd;
 use doom_engine::*;
 use doom_engine::{Engine, Frame, Host};
@@ -320,6 +321,11 @@ fn main() {
         std::process::exit(1);
     });
     config.no_view = h.no_view;
+    config.has_third_person = std::env::var_os("DG_SWITCH").is_some();
+    if std::env::var_os("DG_THIRD").is_some() {
+        config.view = View::ThirdPerson;
+        config.has_third_person = true;
+    }
     let mut engine = Engine::new(Box::new(h), config);
     if let (Some(_), Ok(health)) = (warp, std::env::var("DG_START_HEALTH"))
         && !engine.set_health(health.trim().parse().unwrap_or(0))

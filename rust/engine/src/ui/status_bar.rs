@@ -372,7 +372,7 @@ impl StatusBar {
     }
 
     /// Sets the palette for damage, bonuses and the radiation suit.
-    fn update_palette(
+    pub fn update_palette(
         &mut self,
         player: &Player,
         edition: &Edition,

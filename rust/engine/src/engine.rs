@@ -1,9 +1,11 @@
 //! Public entry point: create the engine on a [`Host`] and tick it.
 use crate::game::GameState;
+use crate::game::input::Steer;
 use crate::game::startup::{run_frame, start};
 use crate::host::{Frame, Host};
 use crate::prelude::*;
 use crate::ui::video::VideoState;
+use doom_pictures::scene::LevelScene;
 
 pub struct Engine {
     g: Box<GameState>,
@@ -14,6 +16,7 @@ impl Engine {
     pub fn new(host: Box<dyn Host>, config: crate::config::Config) -> Engine {
         let mut g = Box::new(GameState::new(host));
         g.video = VideoState::new(config.scale);
+        g.display.view = config.view;
         g.config = config;
         start(&mut g);
         Engine { g }
@@ -37,6 +40,23 @@ impl Engine {
         mobj.health = health;
         world.roster[player].health = health;
         true
+    }
+    /// The level that is being played, for a view that the host draws.
+    pub fn level(&self) -> Option<LevelScene<'_>> {
+        let g = &self.g;
+        let is_playing = g.flow.state == Showing::Level && !g.world.level.subsectors.is_empty();
+        is_playing.then(|| LevelScene {
+            world: &g.world,
+            rules: &g.rules,
+            assets: &g.assets,
+            wad: &g.wad,
+            seen: &g.renderer.seen_subsectors,
+            is_map_open: g.ui.automap.is_active(),
+        })
+    }
+    /// Sets what a pointing device asks the player to do, on top of the keys. It lasts until the next call.
+    pub fn steer(&mut self, steer: Option<Steer>) {
+        self.g.input.steer = steer;
     }
     /// The last frame, without the hash of the state.
     pub fn screen(&self) -> Frame<'_> {

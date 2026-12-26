@@ -163,6 +163,7 @@ impl Scene<'_> {
         if number >= count {
             panic!("R_Subsector: ss {number} with numss = {count}");
         }
+        self.view.seen_subsectors.push(number);
         let subsector = self.level.subsectors[number];
         let sector = self.level[subsector.sector];
         let eye = self.view.pov.z;

@@ -8,6 +8,8 @@ pub const SCREEN_HEIGHT: i32 = 200;
 /// A picture as wide as the screen, and the WAD with the patches to draw on it.
 pub struct Canvas<'a> {
     pixels: &'a mut [u8],
+    /// For each pixel whether something was drawn on it. Empty if nobody wants to know.
+    covered: &'a mut [bool],
     /// How many pixels a pixel of the screen has in both directions. Places and sizes are those on the
     /// screen.
     scale: usize,
@@ -25,7 +27,17 @@ fn offset(x: i32, y: i32) -> usize {
 
 impl<'a> Canvas<'a> {
     pub fn new(pixels: &'a mut [u8], scale: usize, wad: &'a Wad) -> Self {
-        Self { pixels, scale, wad }
+        Self {
+            pixels,
+            covered: &mut [],
+            scale,
+            wad,
+        }
+    }
+
+    /// Marks the pixels that are drawn on from now on in `covered`, which has one entry for each pixel.
+    pub fn marking(self, covered: &'a mut [bool]) -> Self {
+        Self { covered, ..self }
     }
 
     /// Sets a pixel of the screen. What lies below the picture is left out.
@@ -35,6 +47,9 @@ impl<'a> Canvas<'a> {
             let at = first + row * SCREEN_WIDTH as usize * self.scale;
             if let Some(pixels) = self.pixels.get_mut(at..at + self.scale) {
                 pixels.fill(color);
+            }
+            if let Some(covered) = self.covered.get_mut(at..at + self.scale) {
+                covered.fill(true);
             }
         }
     }
@@ -52,11 +67,21 @@ impl<'a> Canvas<'a> {
         for other in others.chunks_mut(width) {
             other[from..from + first.len()].copy_from_slice(first);
         }
+        if !self.covered.is_empty() {
+            let rows = &mut self.covered[y as usize * self.scale * width..][..self.scale * width];
+            for row in rows.chunks_mut(width) {
+                row[from..from + colors.len() * self.scale].fill(true);
+            }
+        }
     }
 
     /// Fills the first `rows` rows.
     pub fn fill_rows(&mut self, rows: i32, color: u8) {
-        self.pixels[..offset(0, rows) * self.scale * self.scale].fill(color);
+        let end = offset(0, rows) * self.scale * self.scale;
+        self.pixels[..end].fill(color);
+        if !self.covered.is_empty() {
+            self.covered[..end].fill(true);
+        }
     }
 
     /// Copies a rectangle from `source`, which is as wide as the screen. What lies below the end of

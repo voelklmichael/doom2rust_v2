@@ -139,15 +139,16 @@ impl Cheats {
     }
 }
 
-/// Feeds a character that was typed in a level to the cheats, and does what it completes.
-pub fn type_cheat(g: &mut GameState, typed: u8) {
+/// Feeds a character that was typed in a level to the cheats, and does what it completes. Returns whether it
+/// completed one.
+pub fn type_cheat(g: &mut GameState, typed: u8) -> bool {
     if g.rules.netgame {
-        return;
+        return false;
     }
     let nightmare = g.rules.skill == Skill::Nightmare;
     let doom2 = g.edition.mission.base() != GameMission::Doom;
     let Some((effect, parameter)) = g.ui.cheats.check(typed, nightmare, doom2) else {
-        return;
+        return false;
     };
     let console = PlayerRef(g.rules.console_player);
     let player = &mut g.world.roster[console];
@@ -199,11 +200,11 @@ pub fn type_cheat(g: &mut GameState, typed: u8) {
         Effect::Position => {
             let position = position_of(g.world.player_mobj(console));
             g.world.roster[console].message = Some(position.into());
-            return;
+            return true;
         }
         Effect::Level => {
             let Some((episode, map)) = chosen_level(parameter, &g.edition) else {
-                return;
+                return true;
             };
             let skill = g.rules.skill;
             g.flow.new_game(skill, episode, map);
@@ -211,6 +212,7 @@ pub fn type_cheat(g: &mut GameState, typed: u8) {
         }
     };
     g.world.roster[console].message = Some(message.into());
+    true
 }
 
 /// Full health for the player and their body.

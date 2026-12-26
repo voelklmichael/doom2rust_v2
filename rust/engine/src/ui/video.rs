@@ -15,6 +15,9 @@ const MIN_FRAME_SCALE: usize = 2;
 /// angles of the tables.
 const MAX_SCALE: usize = 4;
 
+/// What makes a pixel of an overlay visible.
+const OPAQUE: Pixel = 0xff00_0000;
+
 pub struct VideoState {
     /// The picture, as numbers of colors in the palette.
     pub pixels: Vec<u8>,
@@ -24,6 +27,8 @@ pub struct VideoState {
     colors: [Pixel; 256],
     /// The last picture that was shown, scaled up and in these colors.
     frame: Vec<Pixel>,
+    /// While only an overlay is drawn: which pixels are part of it. Else it is empty.
+    covered: Vec<bool>,
     /// How much brighter than normal the colors are, from 0 to 4.
     pub gamma: usize,
 }
@@ -38,6 +43,7 @@ impl VideoState {
             scale,
             colors: [0; 256],
             frame: vec![0; screen * frame_scale * frame_scale],
+            covered: Vec::new(),
             gamma: 0,
         }
     }
@@ -54,13 +60,29 @@ impl VideoState {
             width: SCREEN_WIDTH as usize * self.frame_scale(),
             height: SCREEN_HEIGHT as usize * self.frame_scale(),
             pixels: &self.frame,
+            is_overlay: self.is_overlay(),
             state_hash,
         }
     }
 
     /// The picture to draw on.
     pub fn canvas<'a>(&'a mut self, wad: &'a Wad) -> Canvas<'a> {
-        Canvas::new(&mut self.pixels, self.scale, wad)
+        Canvas::new(&mut self.pixels, self.scale, wad).marking(&mut self.covered)
+    }
+
+    /// Starts an overlay with nothing on it.
+    pub fn start_overlay(&mut self) {
+        self.covered.clear();
+        self.covered.resize(self.pixels.len(), false);
+    }
+
+    /// Starts a frame that is drawn on what the last one showed.
+    pub fn end_overlay(&mut self) {
+        self.covered.clear();
+    }
+
+    pub fn is_overlay(&self) -> bool {
+        !self.covered.is_empty()
     }
 
     /// `palette` holds 256 RGB triples.
@@ -76,10 +98,18 @@ impl VideoState {
         let repeat = self.frame_scale() / self.scale;
         let width = SCREEN_WIDTH as usize * self.frame_scale();
         let rows = self.pixels.chunks(SCREEN_WIDTH as usize * self.scale);
+        let mut covered = self.covered.chunks(SCREEN_WIDTH as usize * self.scale);
         for (row, scaled) in rows.zip(self.frame.chunks_mut(width * repeat)) {
             let (first, others) = scaled.split_at_mut(width);
             for (pixels, &color) in first.chunks_mut(repeat).zip(row) {
                 pixels.fill(self.colors[color as usize]);
+            }
+            if let Some(covered) = covered.next() {
+                for (pixels, &is_covered) in first.chunks_mut(repeat).zip(covered) {
+                    for pixel in pixels {
+                        *pixel = if is_covered { *pixel | OPAQUE } else { 0 };
+                    }
+                }
             }
             for other in others.chunks_mut(width) {
                 other.copy_from_slice(first);

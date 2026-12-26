@@ -62,6 +62,8 @@ pub struct Renderer {
     pub drawn_sectors: Vec<bool>,
     /// The lines that are on the automap from this frame on.
     pub seen_lines: Vec<LineRef>,
+    /// The subsectors that were looked into.
+    pub seen_subsectors: Vec<usize>,
 }
 impl Renderer {
     /// How many of something a frame may have. `vanilla` limits only the original picture, as a finer one

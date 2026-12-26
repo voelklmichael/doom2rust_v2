@@ -8,4 +8,5 @@ pub mod assets;
 pub mod canvas;
 pub mod error;
 pub mod font;
+pub mod scene;
 pub mod sprites;

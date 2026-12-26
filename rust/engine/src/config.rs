@@ -22,6 +22,15 @@ pub struct DemoFile {
     pub timedemo: bool,
 }
 
+/// From where a level is seen.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum View {
+    /// Through the eyes of the player.
+    FirstPerson,
+    /// From above. The host draws it.
+    ThirdPerson,
+}
+
 #[derive(Clone, Debug)]
 pub struct Config {
     /// The IWAD. Its file name identifies Chex Quest / Hacx / Plutonia / TNT.
@@ -59,6 +68,10 @@ pub struct Config {
     /// How many times finer than on the original screen of 320 by 200 pixels the 3D view is drawn, in both
     /// directions (`-scale`): 1 is the original picture, 4 the most.
     pub scale: usize,
+    /// The view at the start.
+    pub view: View,
+    /// The host can draw the view of the third person, so the player may switch to it.
+    pub has_third_person: bool,
 }
 
 impl Config {
@@ -87,6 +100,8 @@ impl Config {
             no_view: false,
             test_controls: false,
             scale: 1,
+            view: View::FirstPerson,
+            has_third_person: false,
         }
     }
 }
