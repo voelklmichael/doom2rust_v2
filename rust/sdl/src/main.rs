@@ -10,6 +10,7 @@ use sdl2::audio::{AudioCallback, AudioSpecDesired};
 use sdl2::event::Event;
 use sdl2::keyboard::{Keycode, Scancode};
 use sdl2::pixels::PixelFormatEnum;
+use sdl2::rect::Rect;
 use sdl2::render::{Canvas, Texture, TextureCreator};
 use sdl2::video::{Window, WindowContext};
 use std::collections::VecDeque;
@@ -85,14 +86,46 @@ struct SdlHost {
     start: Instant,
     pump: EventPump,
     canvas: Canvas<Window>,
-    creator: TextureCreator<WindowContext>,
-    texture: Texture,
+    creator: &'static TextureCreator<WindowContext>,
+    /// The frame.
+    texture: Texture<'static>,
+    /// The frame with each pixel repeated, to be shown a bit smaller.
+    enlarged: Option<Texture<'static>>,
     keys: VecDeque<(bool, u8)>,
     audio: Arc<Mutex<Audio>>,
     bytes: Vec<u8>,
 }
 
 impl SdlHost {
+    /// Shows the frame as large as the window allows, at the 4:3 aspect of the original 320x200 mode. As
+    /// that is no whole multiple of its rows, each pixel is repeated until the frame is too large, and
+    /// then it is smoothly made smaller: rows and columns look equally large, and keep their edges.
+    fn show_texture(&mut self, (width, height): (u32, u32)) -> Result<(), String> {
+        let place = picture_place(self.canvas.output_size()?);
+        self.canvas.clear();
+        let enlarged = (
+            place.width().div_ceil(width) * width,
+            place.height().div_ceil(height) * height,
+        );
+        if enlarged == (place.width(), place.height()) {
+            self.canvas.copy(&self.texture, None, place)?;
+        } else {
+            if self.enlarged.as_ref().map(size_of) != Some(enlarged) {
+                self.enlarged = Some(enlarged_texture(self.creator, enlarged)?);
+            }
+            let target = self.enlarged.as_mut().expect("it was just made");
+            let frame = &self.texture;
+            let mut result = Ok(());
+            self.canvas
+                .with_texture_canvas(target, |canvas| result = canvas.copy(frame, None, None))
+                .map_err(|e| e.to_string())?;
+            result?;
+            self.canvas.copy(target, None, place)?;
+        }
+        self.canvas.present();
+        Ok(())
+    }
+
     fn pump_events(&mut self) {
         let events: Vec<Event> = self.pump.poll_iter().collect();
         for e in events {
@@ -177,17 +210,17 @@ impl Host for SdlHost {
         false
     }
     fn present(&mut self, frame: &Frame) {
-        let (width, height) = (frame.width as u32, frame.height as u32);
-        if (self.texture.query().width, self.texture.query().height) != (width, height) {
-            self.texture = frame_texture(&self.creator, width, height).expect("a texture");
+        let size = (frame.width as u32, frame.height as u32);
+        if size_of(&self.texture) != size {
+            self.texture = frame_texture(self.creator, size).expect("a texture");
         }
         self.bytes.clear();
         self.bytes
             .extend(frame.pixels.iter().flat_map(|p| p.to_ne_bytes()));
         let _ = self.texture.update(None, &self.bytes, frame.width * 4);
-        self.canvas.clear();
-        let _ = self.canvas.copy(&self.texture, None, None);
-        self.canvas.present();
+        if let Err(e) = self.show_texture(size) {
+            eprintln!("{e}");
+        }
     }
     fn sound(&mut self, cmd: SoundCmd) {
         self.audio.lock().unwrap().command(cmd);
@@ -197,12 +230,45 @@ impl Host for SdlHost {
     }
 }
 
+fn size_of(texture: &Texture) -> (u32, u32) {
+    let query = texture.query();
+    (query.width, query.height)
+}
+
+/// The largest rectangle with an aspect of 4:3 in the middle of a window of this size.
+fn picture_place((width, height): (u32, u32)) -> Rect {
+    let picture_width = width.min(height * 4 / 3).max(1);
+    let picture_height = height.min(width * 3 / 4).max(1);
+    let left = width.saturating_sub(picture_width) / 2;
+    let top = height.saturating_sub(picture_height) / 2;
+    Rect::new(left as i32, top as i32, picture_width, picture_height)
+}
+
+/// Whether textures that are made from now on are smoothed when their size changes.
+fn set_smooth(is_smooth: bool) {
+    sdl2::hint::set(
+        "SDL_RENDER_SCALE_QUALITY",
+        if is_smooth { "1" } else { "0" },
+    );
+}
+
+/// A texture to draw enlarged frames on.
+fn enlarged_texture(
+    creator: &TextureCreator<WindowContext>,
+    (width, height): (u32, u32),
+) -> Result<Texture<'_>, String> {
+    set_smooth(true);
+    creator
+        .create_texture_target(PixelFormatEnum::ARGB8888, width, height)
+        .map_err(|e| e.to_string())
+}
+
 /// A texture for frames of this size.
 fn frame_texture(
     creator: &TextureCreator<WindowContext>,
-    width: u32,
-    height: u32,
-) -> Result<Texture, String> {
+    (width, height): (u32, u32),
+) -> Result<Texture<'_>, String> {
+    set_smooth(false);
     creator
         .create_texture_streaming(PixelFormatEnum::ARGB8888, width, height)
         .map_err(|e| e.to_string())
@@ -218,17 +284,14 @@ fn main() -> Result<(), String> {
         .resizable()
         .build()
         .map_err(|e| e.to_string())?;
-    let mut canvas = window
+    let canvas = window
         .into_canvas()
         .present_vsync()
         .build()
         .map_err(|e| e.to_string())?;
-    // the frame is shown at the 4:3 aspect of the original 320x200 mode
-    canvas
-        .set_logical_size(640, 480)
-        .map_err(|e| e.to_string())?;
-    let creator = canvas.texture_creator();
-    let texture = frame_texture(&creator, 640, 400)?;
+    // it is needed as long as the program runs
+    let creator = Box::leak(Box::new(canvas.texture_creator()));
+    let texture = frame_texture(creator, (640, 400))?;
 
     let rate = 44100;
     let audio = Arc::new(Mutex::new(Audio::new(rate)));
@@ -253,6 +316,7 @@ fn main() -> Result<(), String> {
         canvas,
         creator,
         texture,
+        enlarged: None,
         keys: VecDeque::new(),
         audio: audio.clone(),
         bytes: Vec::new(),
