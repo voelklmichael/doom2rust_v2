@@ -2,14 +2,9 @@
 //! and shoots. It only reads the level; what the mouse wants is handed to the engine as a [`Steer`].
 mod camera;
 mod discovery;
-mod geometry;
 mod hud;
-mod level;
 mod map;
-mod models;
 mod pilot;
-mod shapes;
-mod textures;
 mod walls;
 
 pub use camera::Camera;
@@ -17,19 +12,21 @@ pub use hud::key_at;
 
 use discovery::Discovery;
 use doom_gl::{Area, Painter, Style, vertex};
+use doom_level_3d::faces::Faces;
+use doom_level_3d::geometry::{Point, Sight, distance, is_inside};
+use doom_level_3d::level::{Level, Line, Thing, ground_of, radians, units};
+use doom_level_3d::models::{self, Models};
+use doom_level_3d::shapes::{gray, stroke};
+use doom_level_3d::sprites::{sprite_of, stand};
+use doom_level_3d::textures::{Batches, Key, Textures};
 use doom_pictures::scene::LevelScene;
-use doom_sim::prelude::{Mobj, MobjFlags, MobjRef, PlayerState};
+use doom_sim::prelude::{MobjFlags, MobjRef, PlayerState};
 use doom_sim::steering::{Steer, SteerPace};
-use geometry::{Point, Sight, distance, is_inside};
 use glam::{Mat4, Vec3};
-use level::{Level, Line, Thing, radians, units};
-use models::Models;
 use pilot::{Goal, Pilot};
-use shapes::{gray, quad, stroke};
 use std::collections::HashMap;
-use std::f32::consts::{FRAC_PI_4, PI, TAU};
+use std::f32::consts::{FRAC_PI_4, TAU};
 use std::path::PathBuf;
-use textures::{Batches, Key, Textures};
 use walls::Walls;
 
 /// Monsters this near are noticed even if they cannot be seen.
@@ -96,7 +93,7 @@ impl ThirdPerson {
 
     /// What the mouse makes the player do next.
     pub fn steer(&mut self, scene: &LevelScene, mouse: &Mouse) -> Option<Steer> {
-        let level = Level { scene: *scene };
+        let level = Level::new(scene);
         if level.player().player_state == PlayerState::Dead {
             // any click starts the level again; not every picture gets a command, so keep asking
             self.pilot.stop();
@@ -136,12 +133,12 @@ impl ThirdPerson {
     pub fn draw(&mut self, painter: &Painter, scene: &LevelScene, area: Area) {
         painter.set_area(area);
         painter.clear(BACKGROUND);
-        let level = Level { scene: *scene };
+        let level = Level::new(scene);
         let Some(body) = level.body() else {
             return;
         };
         let aspect = area[2] / area[3];
-        let player = level::ground_of(body);
+        let player = ground_of(body);
         let lines = self.lines_from(&level, player);
         let opaque = lines.iter().filter(|line| line.is_opaque());
         let sight = Sight::new(player, opaque.map(|line| (line.a, line.b)));
@@ -196,10 +193,13 @@ impl ThirdPerson {
         (target, matrix, area): (Vec3, Mat4, Area),
     ) {
         let floors = self.floors(painter, level);
-        let walls = Walls {
+        let faces = Faces {
             painter,
             textures: &mut self.textures,
             level,
+        };
+        let walls = Walls {
+            faces,
             eye: self.camera.ground(target),
         }
         .build(lines, &self.discovery.walls, sight.from);
@@ -222,12 +222,10 @@ impl ThirdPerson {
         ];
         painter.set_sight(&sight.distances);
         let ground = Style {
-            matrix: matrix.to_cols_array(),
             depth: true,
-            cull: false,
             blend: false,
-            hole: None,
             sight_from: Some(sight.from),
+            ..Style::flat(matrix.to_cols_array())
         };
         // walls seen from behind are left out, which opens up the rooms towards the camera
         let wall = Style {
@@ -255,7 +253,12 @@ impl ThirdPerson {
 
     fn floors(&mut self, painter: &Painter, level: &Level) -> Batches {
         let mut floors = Batches::new();
-        let pieces = self.discovery.shapes.iter().zip(&self.discovery.floors);
+        let pieces = self
+            .discovery
+            .pieces
+            .shapes
+            .iter()
+            .zip(&self.discovery.floors);
         for (number, (shape, _)) in pieces.enumerate().filter(|(_, (_, is_seen))| **is_seen) {
             let sector = level.sector_of(number);
             let flat = level.scene.assets.flat_translation[sector.floor_flat];
@@ -288,10 +291,8 @@ impl ThirdPerson {
         {
             return;
         }
-        let Some((lump, is_mirrored)) = self.sprite_of(level, mobj, facing) else {
-            return;
-        };
-        let key = Key::Sprite(lump);
+        let sprite = sprite_of(level, mobj, facing, self.camera.yaw);
+        let key = Key::Sprite(sprite.0);
         let picture = self.textures.get(painter, level, key);
         if thing.is_barrel() {
             models::barrel(out, key, position, thing.light);
@@ -302,40 +303,9 @@ impl ThirdPerson {
         } else {
             gray(thing.light)
         };
-        // an upright picture facing the camera, stretched to make up for looking down on it
-        let right = [self.camera.yaw.sin(), -self.camera.yaw.cos()];
-        let (x0, x1) = (-picture.left, picture.width - picture.left);
-        let z0 = position[2] + (picture.top - picture.height).max(0.0);
-        let z1 = z0 + picture.height / self.camera.pitch.cos();
-        let (u0, u1) = if is_mirrored { (1.0, 0.0) } else { (0.0, 1.0) };
-        let corner = |x: f32, z: f32, uv| {
-            let at = [position[0] + right[0] * x, position[1] + right[1] * x, z];
-            vertex(at, uv, color)
-        };
-        quad(
-            out.entry(key).or_default(),
-            [
-                corner(x0, z0, [u0, 1.0]),
-                corner(x1, z0, [u1, 1.0]),
-                corner(x1, z1, [u1, 0.0]),
-                corner(x0, z1, [u0, 0.0]),
-            ],
-        );
-    }
-
-    /// The lump that shows a thing from the camera, and whether it is mirrored.
-    fn sprite_of(&self, level: &Level, mobj: &Mobj, facing: f32) -> Option<(usize, bool)> {
-        let assets = level.scene.assets;
-        let frame = assets.sprite_frame(mobj.sprite, mobj.frame);
-        let rotation = if frame.rotate {
-            // 0 faces the camera, then counterclockwise in steps of 45 degrees
-            let turns = (self.camera.yaw + PI - facing) / TAU;
-            ((turns.rem_euclid(1.0) * 8.0 + 0.5) as usize) % 8
-        } else {
-            0
-        };
-        let lump = assets.first_sprite_lump + frame.lump[rotation];
-        Some((lump, frame.flip[rotation]))
+        // stretched to make up for looking down on it
+        let look = (self.camera.yaw, 1.0 / self.camera.pitch.cos());
+        stand(out, sprite, picture, position, look, color);
     }
 
     /// The lines as they appear to someone standing at `p`.
@@ -386,7 +356,7 @@ impl ThirdPerson {
             let p = near + ray * t;
             (t > 0.0).then_some((t, [p.x, p.y]))
         };
-        let shapes = self.discovery.shapes.iter();
+        let shapes = self.discovery.pieces.shapes.iter();
         let floor = shapes
             .zip(&self.discovery.floors)
             .enumerate()

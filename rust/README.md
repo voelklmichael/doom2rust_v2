@@ -15,6 +15,7 @@ Doom in safe Rust, made from the C sources of doomgeneric (tag `c-reference`) an
 | `cli/` (`doom-cli`) | Makes the engine's `Config` from a command line. |
 | `headless/` (`doom-headless`) | The runner of the oracle: scripted input, hashes of frames and state (`DG_TICS`, `DG_INPUT`, `DG_TRACE`, `DG_DUMP`). |
 | `audio/` (`doom-audio`) | `no_std` sound for the engine's `SoundCmd`s: a mixer, and a MUS player on an emulated OPL2 (`oplon`) with the `GENMIDI` bank of the WAD. `examples/mus2wav.rs` turns a lump into a WAV. |
+| `level_3d/` (`doom-level-3d`) | What views in 3D need: the level in handy numbers, textures, shapes and models. |
 | `third_person/` (`doom-third-person`) | The level from above, with a HUD and a mouse that walks and shoots. It only reads the simulation, and does not know the engine. |
 | `gl/` (`doom-gl`) | Drawing with OpenGL 3.3. All unsafe code but one line is in here. |
 | `sdl/` (`doom-sdl`) | The game in a window, with both views (needs libsdl2-dev and OpenGL 3.3). |

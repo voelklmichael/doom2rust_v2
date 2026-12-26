@@ -1,5 +1,5 @@
 //! Where the view is seen from.
-use crate::geometry::Point;
+use doom_level_3d::geometry::Point;
 use glam::{Mat4, Vec3};
 
 /// Looks at a target (so far always the player) from a direction and a distance that can be changed.

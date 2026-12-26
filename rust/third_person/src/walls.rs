@@ -1,9 +1,10 @@
 //! Walls with a thickness: blocks for solid ones, and slabs over openings.
-use crate::geometry::{Point, distance, outward, right_of};
-use crate::level::{Level, Line, Side};
-use crate::shapes::{gray, quad};
-use crate::textures::{Batches, Key, Textures};
-use doom_gl::{Painter, vertex};
+use doom_gl::vertex;
+use doom_level_3d::faces::{Faces, Paint};
+use doom_level_3d::geometry::{Point, distance, outward, right_of};
+use doom_level_3d::level::{Line, Side};
+use doom_level_3d::shapes::quad;
+use doom_level_3d::textures::{Batches, Key};
 use doom_sim::prelude::LineFlags;
 use std::collections::HashMap;
 
@@ -21,9 +22,7 @@ const CAP: [f32; 3] = [0.52, 0.47, 0.40];
 
 /// Builds the walls of a level, for a camera above the spot `eye`.
 pub struct Walls<'a> {
-    pub painter: &'a Painter,
-    pub textures: &'a mut Textures,
-    pub level: &'a Level<'a>,
+    pub faces: Faces<'a>,
     pub eye: Point,
 }
 
@@ -80,9 +79,6 @@ pub struct WallShapes {
     pub blocking: Batches,
 }
 
-/// A picture on a wall: whose side it belongs to, and which texture.
-type Paint<'a> = (&'a Side, usize);
-
 impl Walls<'_> {
     /// All `lines` that were `seen`, for a player at `player`.
     pub fn build(&mut self, lines: &[Line], seen: &[bool], player: Point) -> WallShapes {
@@ -123,7 +119,8 @@ impl Walls<'_> {
                 far.floor
             };
             let step = (near.floor, far.floor);
-            self.face(out, ends, (&near, near.bottom), step, |_| top, false);
+            self.faces
+                .add(out, ends, (&near, near.bottom), step, |_| top, false);
             if far.ceiling < near.ceiling && !(near.has_sky && far.has_sky) {
                 self.arch(out, ends, &near, &far, line.flags);
             }
@@ -136,7 +133,8 @@ impl Walls<'_> {
                     high
                 }
             };
-            self.face(out, ends, (&near, near.middle), (low, high), top, true);
+            self.faces
+                .add(out, ends, (&near, near.middle), (low, high), top, true);
         }
     }
 
@@ -208,12 +206,12 @@ impl Walls<'_> {
     ) {
         let [a, b, c, d] = around;
         for ends in [(a, b), (c, d), (d, a), (b, c)] {
-            self.face(out, ends, paint, (low, high), &top, false);
+            self.faces.add(out, ends, paint, (low, high), &top, false);
         }
         // the picture on top runs along the wall
         let length = distance(a, b) / 128.0;
         let light = 0.6 + 0.4 * paint.0.light;
-        let color = if self.textures.has_cap() {
+        let color = if self.faces.textures.has_cap() {
             [light, light, light, 1.0]
         } else {
             [CAP[0] * light, CAP[1] * light, CAP[2] * light, 1.0]
@@ -226,53 +224,6 @@ impl Walls<'_> {
                 corner(b, [length, 0.0]),
                 corner(c, [length, 1.0]),
                 corner(d, [0.0, 1.0]),
-            ],
-        );
-    }
-
-    /// An upright piece of wall between two heights, facing the right of the way from `a` to `b`. `top` tells for the
-    /// height of the picture where its first row is. The picture is repeated unless it `hangs` there only once.
-    fn face(
-        &mut self,
-        out: &mut Batches,
-        (a, b): (Point, Point),
-        (side, texture): Paint,
-        (mut low, mut high): (f32, f32),
-        top: impl Fn(f32) -> f32,
-        hangs: bool,
-    ) {
-        if texture == 0 || high <= low {
-            return;
-        }
-        let key = Key::Wall(texture);
-        let picture = self.textures.get(self.painter, self.level, key);
-        let top = top(picture.height) + side.y_offset;
-        if hangs {
-            (low, high) = (low.max(top - picture.height), high.min(top));
-            if high <= low {
-                return;
-            }
-        }
-        let u0 = side.x_offset / picture.width;
-        let u1 = u0 + distance(a, b) / picture.width;
-        let (v0, v1) = ((top - low) / picture.height, (top - high) / picture.height);
-        // walls running north-south are a bit brighter, as in the original
-        let shade = if a[0] == b[0] {
-            0.06
-        } else if a[1] == b[1] {
-            -0.06
-        } else {
-            0.0
-        };
-        let color = gray((side.light + shade).clamp(0.0, 1.0));
-        let corner = |p: Point, z, uv| vertex([p[0], p[1], z], uv, color);
-        quad(
-            out.entry(key).or_default(),
-            [
-                corner(a, low, [u0, v0]),
-                corner(b, low, [u1, v0]),
-                corner(b, high, [u1, v1]),
-                corner(a, high, [u0, v1]),
             ],
         );
     }

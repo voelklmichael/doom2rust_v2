@@ -22,7 +22,7 @@ pub fn angle(radians: f32) -> Angle {
 }
 
 /// One side of a line and the sector on it.
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Default)]
 pub struct Side {
     pub floor: f32,
     pub ceiling: f32,
@@ -48,14 +48,19 @@ pub struct Line {
 impl Line {
     /// A wall, a shut door, or a secret passage that is made to look like a wall.
     pub fn is_opaque(&self) -> bool {
-        self.back.is_none_or(|back| {
-            self.front.floor.max(back.floor) >= self.front.ceiling.min(back.ceiling)
-                || self.is_secret() && (self.front.middle > 0 || back.middle > 0)
-        })
+        let has_middle = |back: Side| self.front.middle > 0 || back.middle > 0;
+        self.is_shut() || self.is_secret() && self.back.is_some_and(has_middle)
     }
 
     pub fn is_secret(&self) -> bool {
         self.flags.intersects(LineFlags::SECRET)
+    }
+
+    /// Nothing can be seen past it.
+    pub fn is_shut(&self) -> bool {
+        self.back.is_none_or(|back| {
+            self.front.floor.max(back.floor) >= self.front.ceiling.min(back.ceiling)
+        })
     }
 
     /// A door that is still shut and is not a secret one (those are for the player to find).
@@ -126,9 +131,25 @@ impl Thing<'_> {
 #[derive(Copy, Clone)]
 pub struct Level<'a> {
     pub scene: LevelScene<'a>,
+    /// How much lighter everything is than its sector, from 0 to 1.
+    pub extra_light: f32,
 }
 
 impl<'a> Level<'a> {
+    pub fn new(scene: &LevelScene<'a>) -> Self {
+        Self {
+            scene: *scene,
+            extra_light: 0.0,
+        }
+    }
+
+    /// With the light of the player's shots.
+    pub fn lit_by_shots(scene: &LevelScene<'a>) -> Self {
+        let mut level = Self::new(scene);
+        level.extra_light = level.player().extra_light as f32 * 16.0 / 255.0;
+        level
+    }
+
     pub fn player(&self) -> &'a Player {
         &self.scene.world.roster.players[self.scene.rules.console_player]
     }
@@ -207,7 +228,7 @@ impl<'a> Level<'a> {
         if self.player().vision.is_some() {
             1.0
         } else {
-            sector.light_level as f32 / 255.0
+            sector.light_level as f32 / 255.0 + self.extra_light
         }
     }
 
@@ -262,20 +283,13 @@ pub fn ground_of(mobj: &Mobj) -> Point {
 }
 
 #[cfg(test)]
-pub mod tests {
+mod tests {
     use super::*;
 
-    pub fn line(a: Point, b: Point, back_ceiling: Option<f32>) -> Line {
+    fn line(a: Point, b: Point, back_ceiling: Option<f32>) -> Line {
         let side = |ceiling| Side {
-            floor: 0.0,
             ceiling,
-            light: 1.0,
-            has_sky: false,
-            top: 0,
-            middle: 0,
-            bottom: 0,
-            x_offset: 0.0,
-            y_offset: 0.0,
+            ..Side::default()
         };
         Line {
             a,

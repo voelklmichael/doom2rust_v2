@@ -1,14 +1,12 @@
 //! What the player has seen of the level: the view shows nothing else.
-use crate::geometry::{Point, Sight, outward};
-use crate::level::{Level, Line};
+use doom_level_3d::geometry::{Point, Sight, outward};
+use doom_level_3d::level::{Level, Line};
+use doom_level_3d::pieces::Pieces;
 use doom_sim::prelude::LineFlags;
 
 #[derive(Default)]
 pub struct Discovery {
-    /// The level and how old it was, to notice that another one has started.
-    level: Option<(usize, usize, i32)>,
-    /// The shape of the floor of each subsector.
-    pub shapes: Vec<Vec<Point>>,
+    pub pieces: Pieces,
     /// The subsectors that were seen.
     pub floors: Vec<bool>,
     /// The lines that were seen and stand next to such a floor.
@@ -18,21 +16,13 @@ pub struct Discovery {
 impl Discovery {
     /// Adds what the player sees now. `lines` are those of the level as the player sees them.
     pub fn update(&mut self, level: &Level, lines: &[Line], sight: &Sight) {
-        let (rules, time) = (level.scene.rules, level.time());
-        // another level, or the same one started again
-        let is_same = |(episode, map, before)| {
-            (episode, map) == (rules.episode, rules.map)
-                && time >= before
-                && self.walls.len() == lines.len()
-        };
-        if !self.level.is_some_and(is_same) {
+        if self.pieces.update(level) {
             self.start(level, lines);
         }
-        self.level = Some((rules.episode, rules.map, time));
 
         // The eyes of the player also look into pieces that turn out to be wholly behind a wall.
         for &floor in level.scene.seen {
-            if !self.floors[floor] && sight.reaches_piece(&self.shapes[floor]) {
+            if !self.floors[floor] && sight.reaches_piece(&self.pieces.shapes[floor]) {
                 self.floors[floor] = true;
             }
         }
@@ -45,8 +35,7 @@ impl Discovery {
 
     /// Forgets the last level. A savegame knows which walls were seen: what is in front of them was seen too.
     fn start(&mut self, level: &Level, lines: &[Line]) {
-        self.shapes = level.floor_shapes();
-        self.floors = vec![false; self.shapes.len()];
+        self.floors = vec![false; self.pieces.shapes.len()];
         self.walls = vec![false; lines.len()];
         let was_seen = |line: &&Line| line.flags.intersects(LineFlags::MAPPED);
         for line in lines.iter().filter(was_seen) {
@@ -79,10 +68,24 @@ fn borders(line: &Line, mut is_floor: impl FnMut(Point) -> bool) -> bool {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::*;
-    use crate::geometry::is_inside;
-    use crate::level::tests::line;
+    use doom_level_3d::geometry::is_inside;
+    use doom_level_3d::level::Side;
+
+    pub fn line(a: Point, b: Point, back_ceiling: Option<f32>) -> Line {
+        let side = |ceiling| Side {
+            ceiling,
+            ..Side::default()
+        };
+        Line {
+            a,
+            b,
+            front: side(128.0),
+            back: back_ceiling.map(side),
+            flags: LineFlags::MAPPED,
+        }
+    }
 
     #[test]
     fn walls_away_from_seen_floor_are_left_out() {

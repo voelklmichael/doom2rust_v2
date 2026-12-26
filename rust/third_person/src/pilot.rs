@@ -1,7 +1,7 @@
 //! The mouse as a controller: walk to a spot (finding a way around the walls), attack an enemy, or just shoot in a
 //! direction.
-use crate::geometry::{Point, Sight, distance, distance_to_line};
-use crate::level::{Level, Line, angle, radians};
+use doom_level_3d::geometry::{Point, Sight, distance, distance_to_line};
+use doom_level_3d::level::{Level, Line, angle, radians};
 use doom_sim::prelude::{LineFlags, MobjRef, PlayerState, WeaponType};
 use doom_sim::steering::{Steer, SteerPace};
 use std::cmp::Reverse;
@@ -275,7 +275,7 @@ impl Pilot {
             return None;
         }
         let body = level.body()?;
-        let at = crate::level::ground_of(body);
+        let at = doom_level_3d::level::ground_of(body);
         let heading = |to: Point| (to[1] - at[1]).atan2(to[0] - at[0]);
         let shoot = |to: Point| Steer {
             heading: angle(heading(to)),
@@ -355,7 +355,7 @@ impl Pilot {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::level::tests::line;
+    use crate::discovery::tests::line;
 
     #[test]
     fn walks_around_a_wall() {
