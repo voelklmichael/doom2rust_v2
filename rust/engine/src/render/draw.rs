@@ -105,13 +105,15 @@ impl Scene<'_> {
         if is_fuzz {
             // the rows above and below are read as well
             top = top.max(1);
-            bottom = bottom.min(self.view.window.height - 2);
+            bottom = bottom.min(self.view.window.rows - 2);
         }
         if top > bottom {
             return;
         }
         let x = column.x << self.view.window.detail_shift;
-        if x < 0 || x + low_detail as i32 >= SCREEN_WIDTH || top < 0 || bottom >= SCREEN_HEIGHT {
+        let stride = self.view.window.stride();
+        let height = SCREEN_HEIGHT * self.view.window.scale;
+        if x < 0 || x + low_detail as i32 >= stride as i32 || top < 0 || bottom >= height {
             let kind = if is_fuzz { "Fuzz" } else { "" };
             panic!("R_Draw{kind}Column: {top} to {bottom} at {x}");
         }
@@ -120,27 +122,26 @@ impl Scene<'_> {
 
         let colormaps = &self.assets.colormaps;
         let pixels = column.source.pixels(self.lumps, &self.assets.textures);
-        let mut position = column.texture_mid + column.step * (top - self.view.window.height / 2);
+        let mut position = column.texture_mid + column.step * (top - self.view.window.rows / 2);
         let mut next_row = || {
             let row = position >> FRACBITS;
             position += column.step;
             row as usize
         };
-        let rows = self.video[first..]
-            .chunks_mut(SCREEN_WIDTH as usize)
-            .take(count);
+        let rows = (first..).step_by(stride).take(count);
+        let video = &mut *self.video;
         match column.style {
             ColumnStyle::Lit(light) => {
                 let colormap = light.colormap(colormaps);
                 let pixels = pixels.get(column.start..).unwrap_or(&[]);
-                fill_rows(rows, low_detail, || {
+                fill_rows(video, rows, low_detail, || {
                     let pixel = pixels.get(next_row() & 127).copied().unwrap_or(0);
                     colormap[pixel as usize]
                 });
             }
             ColumnStyle::Suit(light, colors) => {
                 let colormap = light.colormap(colormaps);
-                fill_rows(rows, low_detail, || {
+                fill_rows(video, rows, low_detail, || {
                     // the byte before the pixels, if rounding puts the first row at -1
                     let at = column.start.wrapping_add(next_row());
                     let color = match pixels.get(at).copied().unwrap_or(0) {
@@ -157,11 +158,12 @@ impl Scene<'_> {
     /// Replaces pixels by darkened ones from the row above or below.
     fn draw_fuzz(&mut self, first: usize, rows: usize, width: usize) {
         let colormap = Light::FUZZ.colormap(&self.assets.colormaps);
+        let stride = self.view.window.stride();
         let next = &mut self.view.fuzz;
         for row in 0..rows {
-            let left = first + row * SCREEN_WIDTH as usize;
+            let left = first + row * stride;
             for at in left..left + width {
-                let behind = at.wrapping_add_signed(FUZZ_ROWS[*next] * SCREEN_WIDTH as isize);
+                let behind = at.wrapping_add_signed(FUZZ_ROWS[*next] * stride as isize);
                 self.video[at] = colormap[self.video[behind] as usize];
             }
             *next = (*next + 1) % FUZZ_ROWS.len();
@@ -195,19 +197,20 @@ impl Scene<'_> {
     }
 }
 
-/// Sets the first pixel of each row, or the first two.
-fn fill_rows<'a>(
-    rows: impl Iterator<Item = &'a mut [u8]>,
+/// Sets the pixel where each row starts, or two of them.
+fn fill_rows(
+    video: &mut [u8],
+    rows: impl Iterator<Item = usize>,
     two: bool,
     mut next_color: impl FnMut() -> u8,
 ) {
     if two {
-        for row in rows {
-            row[..2].fill(next_color());
+        for at in rows {
+            video[at..at + 2].fill(next_color());
         }
     } else {
-        for row in rows {
-            row[0] = next_color();
+        for at in rows {
+            video[at] = next_color();
         }
     }
 }

@@ -79,8 +79,8 @@ pub struct VisibleSprite {
 /// The rows that hide a sprite: in each column the last one above and the first one below what can be
 /// seen of it.
 struct SpriteClips {
-    top: [i16; SCREEN_WIDTH as usize],
-    bottom: [i16; SCREEN_WIDTH as usize],
+    top: Vec<i16>,
+    bottom: Vec<i16>,
 }
 
 impl SpriteClips {
@@ -88,10 +88,10 @@ impl SpriteClips {
     /// anything.
     const OPEN: i16 = -2;
 
-    fn new(top: i16, bottom: i16) -> Self {
+    fn new(columns: i32, top: i16, bottom: i16) -> Self {
         Self {
-            top: [top; SCREEN_WIDTH as usize],
-            bottom: [bottom; SCREEN_WIDTH as usize],
+            top: vec![top; columns as usize],
+            bottom: vec![bottom; columns as usize],
         }
     }
 
@@ -216,7 +216,8 @@ impl Scene<'_> {
     /// Draws a sprite where the walls in front of it leave it to be seen. See-through walls behind it
     /// are drawn first.
     fn draw_sprite(&mut self, sprite: &VisibleSprite, walls: &[WallSegment]) {
-        let mut clips = SpriteClips::new(SpriteClips::OPEN, SpriteClips::OPEN);
+        let columns = self.view.window.columns;
+        let mut clips = SpriteClips::new(columns, SpriteClips::OPEN, SpriteClips::OPEN);
         let picture = &sprite.picture;
         for wall in walls.iter().rev() {
             let first = wall.first.max(picture.columns.first);
@@ -249,9 +250,9 @@ impl Scene<'_> {
                 SpriteClips::close(&mut clips.top[columns], row(top.clip));
             }
         }
-        let height = self.view.window.height as i16;
+        let rows = self.view.window.rows as i16;
         SpriteClips::close(&mut clips.top, |_| -1);
-        SpriteClips::close(&mut clips.bottom, |_| height);
+        SpriteClips::close(&mut clips.bottom, |_| rows);
         self.draw_picture(picture, &clips);
     }
 
@@ -260,7 +261,8 @@ impl Scene<'_> {
         let player = &self.roster.players[self.view.pov.player];
         let sector = self.level.sector_at(self.thinkers[player.mobj()].subsector);
         let light_level = self.view.pov.light_level(sector.light_level, 0);
-        let clips = SpriteClips::new(-1, self.view.window.height as i16);
+        let window = &self.view.window;
+        let clips = SpriteClips::new(window.columns, -1, window.rows as i16);
         let is_invisible = player.shows_power(PowerType::Invisibility);
         let scale = self.view.window.weapon_scale();
         let step = self.view.window.weapon_step();
@@ -277,7 +279,8 @@ impl Scene<'_> {
             else {
                 continue;
             };
-            let middle = Fixed::from_int(SCREEN_HEIGHT / 2) + FRACUNIT / 2;
+            // half a row below the middle
+            let middle = Fixed::from_int(SCREEN_HEIGHT / 2) + FRACUNIT / 2 / window.scale;
             let style = if is_invisible {
                 ColumnStyle::Fuzz
             } else {
