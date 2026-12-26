@@ -1,6 +1,5 @@
 //! Everything that is drawn over the view or instead of it.
 pub mod automap;
-pub mod canvas;
 pub mod cheats;
 pub mod display;
 pub mod finale;
@@ -10,6 +9,7 @@ pub mod melt;
 pub mod menu;
 pub mod menu_items;
 pub mod quit_messages;
+pub mod screenshot;
 pub mod status_bar;
 pub mod status_parts;
 pub mod text;
@@ -24,7 +24,7 @@ use crate::ui::hud::{Hud, start_hud};
 use crate::ui::intermission::Intermission;
 use crate::ui::menu::MenuState;
 use crate::ui::status_bar::StatusBar;
-use crate::ui::text::Font;
+use doom_pictures::font::Font;
 
 pub struct Ui {
     pub font: Font,

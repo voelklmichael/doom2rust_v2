@@ -2,7 +2,7 @@
 use crate::game::GameState;
 use crate::game::flow::FinishedLevel;
 use crate::prelude::*;
-use crate::ui::canvas::Canvas;
+use doom_pictures::canvas::Canvas;
 use doom_sim::cues::Cues;
 use doom_sim::random::RandomState;
 use doom_sim::roster::RosterState;

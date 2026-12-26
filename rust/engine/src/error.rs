@@ -1,12 +1,14 @@
 //! What can go wrong with the game's data files.
 use crate::prelude::String;
 use core::fmt;
+use doom_pictures::error::PictureError;
 use doom_sim::error::MapError;
 use doom_wad::WadError;
 
 pub enum DoomError {
     Wad(WadError),
     Map(MapError),
+    Picture(PictureError),
     /// None of the maps of Doom or Doom II are in the IWAD.
     UnknownIwad,
     /// The IWAD is one of another game with this engine.
@@ -15,18 +17,6 @@ pub enum DoomError {
     SharewareWithFiles,
     /// The IWAD lacks something that the registered game has.
     NotRegistered,
-    /// A texture definition starts after the end of its lump.
-    BadTextureDirectory,
-    /// A texture uses a patch that does not exist.
-    MissingPatch(String),
-    TextureTooLarge(String),
-    /// The name of a sprite lump does not say which frame it shows.
-    BadSpriteLump(usize),
-    BadSprite {
-        sprite: &'static str,
-        frame: char,
-        problem: &'static str,
-    },
     /// The savegame cannot be decoded.
     BadSavegame(postcard::Error),
     /// The demo starts with something that cannot be played.
@@ -36,11 +26,6 @@ pub enum DoomError {
         file: String,
         recovery: String,
         recovered: bool,
-    },
-    /// The last picture of an animation comes before the first.
-    BadAnimation {
-        first: &'static str,
-        last: &'static str,
     },
 }
 
@@ -56,11 +41,18 @@ impl From<MapError> for DoomError {
     }
 }
 
+impl From<PictureError> for DoomError {
+    fn from(error: PictureError) -> Self {
+        Self::Picture(error)
+    }
+}
+
 impl fmt::Display for DoomError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             Self::Wad(error) => error.fmt(f),
             Self::Map(error) => error.fmt(f),
+            Self::Picture(error) => error.fmt(f),
             Self::UnknownIwad => write!(f, "Unknown or invalid IWAD file."),
             Self::OtherGame(game) => write!(
                 f,
@@ -76,24 +68,6 @@ impl fmt::Display for DoomError {
                 )
             }
             Self::NotRegistered => write!(f, "\nThis is not the registered version."),
-            Self::BadTextureDirectory => write!(f, "R_InitTextures: bad texture directory"),
-            Self::MissingPatch(texture) => {
-                write!(f, "R_InitTextures: Missing patch in texture {texture}")
-            }
-            Self::TextureTooLarge(texture) => {
-                write!(f, "R_GenerateLookup: texture {texture} is >64k")
-            }
-            Self::BadSpriteLump(lump) => {
-                write!(
-                    f,
-                    "R_InstallSpriteLump: Bad frame characters in lump {lump}"
-                )
-            }
-            Self::BadSprite {
-                sprite,
-                frame,
-                problem,
-            } => write!(f, "R_InitSprites: Sprite {sprite} frame {frame} {problem}"),
             Self::BadSavegame(e) => write!(f, "Bad savegame: {e}"),
             Self::BadDemo(lump) => write!(f, "Bad demo {lump}"),
             Self::SavegameNotWritten {
@@ -109,9 +83,6 @@ impl fmt::Display for DoomError {
                 "Failed to open savegame file '{file}' for writing.\n\
                  But your game has been saved to '{recovery}' for recovery."
             ),
-            Self::BadAnimation { first, last } => {
-                write!(f, "P_InitPicAnims: bad cycle from {first} to {last}")
-            }
         }
     }
 }

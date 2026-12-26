@@ -1,8 +1,7 @@
 //! The pictures of the things: which lump shows a sprite in a frame, seen from a direction.
-use crate::error::DoomError;
-use crate::prelude::SpriteNum;
-use crate::prelude::*;
+use crate::error::PictureError;
 use core::ops::Range;
+use doom_sim::prelude::*;
 use doom_wad::{Wad, name8};
 
 const MAX_SPRITE_FRAMES: usize = 29;
@@ -50,8 +49,8 @@ impl SpriteBuilder {
         }
     }
 
-    fn error(&self, frame: usize, problem: &'static str) -> DoomError {
-        DoomError::BadSprite {
+    fn error(&self, frame: usize, problem: &'static str) -> PictureError {
+        PictureError::BadSprite {
             sprite: self.name,
             frame: char::from(b'A' + frame as u8),
             problem,
@@ -65,9 +64,9 @@ impl SpriteBuilder {
         frame: usize,
         rotation: usize,
         flipped: bool,
-    ) -> Result<(), DoomError> {
+    ) -> Result<(), PictureError> {
         if frame >= MAX_SPRITE_FRAMES || rotation > 8 {
-            return Err(DoomError::BadSpriteLump(lump));
+            return Err(PictureError::BadSpriteLump(lump));
         }
         self.count = self.count.max(frame + 1);
         let mut entry = self.frames[frame];
@@ -95,7 +94,7 @@ impl SpriteBuilder {
     }
 
     /// The finished sprite; every frame up to the highest must be complete.
-    fn finish(&self) -> Result<SpriteDefinition, DoomError> {
+    fn finish(&self) -> Result<SpriteDefinition, PictureError> {
         let mut sprite_frames = Vec::with_capacity(self.count);
         for (frame, entry) in self.frames[..self.count].iter().enumerate() {
             let rotate = entry
@@ -122,7 +121,7 @@ fn load_sprite(
     lumps: Range<usize>,
     modified: bool,
     name: &'static str,
-) -> Result<SpriteDefinition, DoomError> {
+) -> Result<SpriteDefinition, PictureError> {
     let mut sprite = SpriteBuilder::new(name);
     for number in lumps.clone() {
         let lump_name = wad.lumps[number].name;
@@ -150,7 +149,7 @@ pub fn load_sprites(
     wad: &Wad,
     lumps: Range<usize>,
     modified: bool,
-) -> Result<Vec<SpriteDefinition>, DoomError> {
+) -> Result<Vec<SpriteDefinition>, PictureError> {
     SpriteNum::NAMES
         .iter()
         .map(|name| load_sprite(wad, lumps.clone(), modified, name))

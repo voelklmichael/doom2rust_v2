@@ -1,7 +1,7 @@
 [workspace]
-members = ["wad", "sim", "engine", "cli", "headless", "audio", "sdl", "wasm"]
+members = ["wad", "sim", "pictures", "engine", "cli", "headless", "audio", "sdl", "wasm"]
 # `cargo build` builds what works everywhere; the SDL player needs libsdl2-dev, the wasm crate the wasm32 target
-default-members = ["wad", "sim", "engine", "cli", "headless", "audio"]
+default-members = ["wad", "sim", "pictures", "engine", "cli", "headless", "audio"]
 resolver = "3"
 
 [workspace.package]

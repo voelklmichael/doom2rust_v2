@@ -2,9 +2,9 @@
 use crate::game::GameState;
 use crate::game::controls::*;
 use crate::prelude::*;
-use crate::ui::canvas::Canvas;
 use crate::ui::cheats::{Cheat, type_cheat};
 use alloc::borrow::Cow;
+use doom_pictures::canvas::Canvas;
 use doom_sim::blockmap::MAP_BLOCK_UNITS;
 use doom_sim::level::Level;
 use doom_sim::rules::GameRules;

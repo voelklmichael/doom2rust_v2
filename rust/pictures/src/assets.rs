@@ -1,32 +1,16 @@
 //! Textures, flats, sprites and colour maps from the WAD (C: r_data.c).
-use crate::error::DoomError;
-use crate::host::Host;
-use crate::prelude::*;
-use crate::render::draw::Src;
-use crate::render::sprites::{SpriteDefinition, SpriteFrame, load_sprites};
+use crate::error::PictureError;
+use crate::sprites::{SpriteDefinition, SpriteFrame, load_sprites};
+use doom_sim::prelude::*;
 use doom_sim::surfaces::Surfaces;
+use doom_wad::bytes::{read_i16, read_i32, read_u8};
 use doom_wad::{Lump, Wad, name_key, name8};
 
 /// The bits of a frame without the "full brightness" one.
 const FF_FRAME_MASK: i32 = 0x7fff;
 
-/// Little-endian reads from a lump; bytes past the end read as 0 (vanilla read past the lump).
-fn rd_u8(b: &[u8], at: usize) -> u8 {
-    b.get(at).copied().unwrap_or(0)
-}
-pub fn rd_i16(b: &[u8], at: usize) -> i16 {
-    i16::from_le_bytes([rd_u8(b, at), rd_u8(b, at + 1)])
-}
-pub fn rd_i32(b: &[u8], at: usize) -> i32 {
-    i32::from_le_bytes([
-        rd_u8(b, at),
-        rd_u8(b, at + 1),
-        rd_u8(b, at + 2),
-        rd_u8(b, at + 3),
-    ])
-}
 fn rd_name(b: &[u8], at: usize) -> [u8; 8] {
-    core::array::from_fn(|i| rd_u8(b, at + i))
+    core::array::from_fn(|i| read_u8(b, at + i))
 }
 
 /// A patch on a texture.
@@ -40,9 +24,9 @@ impl TexturePatch {
     /// The columns of a texture of this width that the patch covers, each with the offset of its
     /// posts in the patch.
     fn columns(self, patch: &[u8], width: i32) -> impl Iterator<Item = (usize, usize)> {
-        let end = width.min(self.x + rd_i16(patch, 0) as i32);
+        let end = width.min(self.x + read_i16(patch, 0) as i32);
         (self.x.max(0)..end).map(move |x| {
-            let posts = rd_i32(patch, 8 + 4 * (x - self.x) as usize);
+            let posts = read_i32(patch, 8 + 4 * (x - self.x) as usize);
             (x as usize, posts as usize)
         })
     }
@@ -72,26 +56,26 @@ pub struct Texture {
 
 impl Texture {
     /// Reads a definition from a TEXTURE1 or TEXTURE2 lump.
-    fn parse(definition: &[u8], patch_lumps: &[Option<usize>]) -> Result<Self, DoomError> {
+    fn parse(definition: &[u8], patch_lumps: &[Option<usize>]) -> Result<Self, PictureError> {
         let name = rd_name(definition, 0);
         let mut patches = Vec::new();
-        for i in 0..rd_i16(definition, 20).max(0) as usize {
+        for i in 0..read_i16(definition, 20).max(0) as usize {
             let at = 22 + 10 * i;
             let lump = patch_lumps
-                .get(rd_i16(definition, at + 4) as usize)
+                .get(read_i16(definition, at + 4) as usize)
                 .copied()
                 .flatten()
-                .ok_or_else(|| DoomError::MissingPatch(name8(&name)))?;
+                .ok_or_else(|| PictureError::MissingPatch(name8(&name)))?;
             patches.push(TexturePatch {
-                x: rd_i16(definition, at) as i32,
-                y: rd_i16(definition, at + 2) as i32,
+                x: read_i16(definition, at) as i32,
+                y: read_i16(definition, at + 2) as i32,
                 lump,
             });
         }
         Ok(Self {
             name,
-            width: rd_i16(definition, 12) as i32,
-            height: Fixed::from_map(rd_i16(definition, 14)),
+            width: read_i16(definition, 12) as i32,
+            height: Fixed::from_map(read_i16(definition, 14)),
             patches,
             columns: Vec::new(),
             composite: Vec::new(),
@@ -100,7 +84,8 @@ impl Texture {
     }
 
     /// Works out where each column comes from. Vanilla stops at a column without a patch.
-    fn find_columns(&mut self, wad: &Wad, host: &mut dyn Host) -> Result<(), DoomError> {
+    /// Adds what is odd to `warnings`.
+    fn find_columns(&mut self, wad: &Wad, warnings: &mut Vec<String>) -> Result<(), PictureError> {
         let width = self.width.max(0) as usize;
         let height = (self.height >> FRACBITS).max(0) as usize;
         let mut patch_count = vec![0; width];
@@ -117,15 +102,15 @@ impl Texture {
         }
         for (column, count) in self.columns.iter_mut().zip(patch_count) {
             if count == 0 {
-                host.print(&format!(
-                    "R_GenerateLookup: column without a patch ({})\n",
+                warnings.push(format!(
+                    "R_GenerateLookup: column without a patch ({})",
                     name8(&self.name)
                 ));
                 break;
             }
             if count > 1 {
                 if self.composite_size + height > 0x10000 {
-                    return Err(DoomError::TextureTooLarge(name8(&self.name)));
+                    return Err(PictureError::TextureTooLarge(name8(&self.name)));
                 }
                 *column = Column::Composite {
                     offset: self.composite_size as u16,
@@ -159,13 +144,13 @@ impl Texture {
 fn draw_posts(posts: &[u8], column: &mut [u8], y: i32, height: i32) {
     let mut at = 0;
     while at < posts.len() && posts[at] != 0xff {
-        let length = rd_u8(posts, at + 1) as i32;
+        let length = read_u8(posts, at + 1) as i32;
         let top = y + posts[at] as i32;
         // a post cut off at the top still starts with its first pixel, as in vanilla
         let bottom = (top + length).min(height);
         for (i, row) in (top.max(0)..bottom).enumerate() {
             if let Some(pixel) = column.get_mut(row as usize) {
-                *pixel = rd_u8(posts, at + 3 + i);
+                *pixel = read_u8(posts, at + 3 + i);
             }
         }
         at += length as usize + 4;
@@ -173,23 +158,25 @@ fn draw_posts(posts: &[u8], column: &mut [u8], y: i32, height: i32) {
 }
 
 /// The lumps that the patch numbers in texture definitions stand for.
-fn load_patch_names(wad: &Wad) -> Result<Vec<Option<usize>>, DoomError> {
+fn load_patch_names(wad: &Wad) -> Result<Vec<Option<usize>>, PictureError> {
     let names = wad.read(wad.find("PNAMES")?)?;
-    let count = rd_i32(names, 0).max(0) as usize;
+    let count = read_i32(names, 0).max(0) as usize;
     let lump = |i| wad.number_of(&name8(&rd_name(names, 4 + 8 * i)));
     Ok((0..count).map(lump).collect())
 }
 
-fn load_textures(wad: &Wad) -> Result<Vec<Texture>, DoomError> {
+fn load_textures(wad: &Wad) -> Result<Vec<Texture>, PictureError> {
     let patch_lumps = load_patch_names(wad)?;
     // the shareware game has no TEXTURE2
     let second = wad.number_of("TEXTURE2");
     let mut textures = Vec::new();
     for lump in [Some(wad.find("TEXTURE1")?), second].into_iter().flatten() {
         let data = wad.read(lump)?;
-        for i in 0..rd_i32(data, 0).max(0) as usize {
-            let offset = rd_i32(data, 4 + 4 * i) as usize;
-            let definition = data.get(offset..).ok_or(DoomError::BadTextureDirectory)?;
+        for i in 0..read_i32(data, 0).max(0) as usize {
+            let offset = read_i32(data, 4 + 4 * i) as usize;
+            let definition = data
+                .get(offset..)
+                .ok_or(PictureError::BadTextureDirectory)?;
             textures.push(Texture::parse(definition, &patch_lumps)?);
         }
     }
@@ -202,6 +189,23 @@ pub struct SpriteLump {
     pub width: Fixed,
     pub offset: Fixed,
     pub top_offset: Fixed,
+}
+
+/// Where the pixels of a column are.
+#[derive(Clone, Copy)]
+pub enum Src {
+    /// In a lump.
+    Lump(usize),
+    /// In the composite of a texture.
+    Composite(usize),
+}
+impl Src {
+    pub fn pixels<'a>(self, lumps: &'a [Lump], textures: &'a [Texture]) -> &'a [u8] {
+        match self {
+            Src::Lump(lump) => &lumps[lump].data,
+            Src::Composite(texture) => &textures[texture].composite,
+        }
+    }
 }
 
 /// The pictures of the 3D view.
@@ -221,11 +225,16 @@ pub struct Assets {
 }
 
 impl Assets {
-    /// Loads everything; `modified` says that lumps may take the place of original sprites.
-    pub fn load(wad: &Wad, modified: bool, host: &mut dyn Host) -> Result<Self, DoomError> {
+    /// Loads everything; `modified` says that lumps may take the place of original sprites. Adds what is odd to
+    /// `warnings`.
+    pub fn load(
+        wad: &Wad,
+        modified: bool,
+        warnings: &mut Vec<String>,
+    ) -> Result<Self, PictureError> {
         let mut textures = load_textures(wad)?;
         for texture in &mut textures {
-            texture.find_columns(wad, host)?;
+            texture.find_columns(wad, warnings)?;
         }
         let names = textures.iter().map(|t| (name_key(&t.name), t.height));
         let surfaces = Surfaces::new(wad, names)?;
@@ -236,9 +245,9 @@ impl Assets {
         let sprite_lumps = wad.lumps[sprite_range.clone()]
             .iter()
             .map(|lump| SpriteLump {
-                width: Fixed::from_map(rd_i16(&lump.data, 0)),
-                offset: Fixed::from_map(rd_i16(&lump.data, 4)),
-                top_offset: Fixed::from_map(rd_i16(&lump.data, 6)),
+                width: Fixed::from_map(read_i16(&lump.data, 0)),
+                offset: Fixed::from_map(read_i16(&lump.data, 4)),
+                top_offset: Fixed::from_map(read_i16(&lump.data, 6)),
             });
 
         Ok(Self {

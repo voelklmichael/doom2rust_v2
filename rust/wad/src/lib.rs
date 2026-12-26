@@ -2,6 +2,8 @@
 #![no_std]
 extern crate alloc;
 
+pub mod bytes;
+
 use alloc::collections::BTreeMap;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;

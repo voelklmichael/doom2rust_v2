@@ -2,7 +2,7 @@
 use crate::game::GameState;
 use crate::host::Frame;
 use crate::prelude::*;
-use crate::ui::canvas::Canvas;
+use doom_pictures::canvas::Canvas;
 use doom_sim::math::tables::GAMMATABLE;
 use doom_wad::Wad;
 
@@ -85,6 +85,13 @@ impl VideoState {
                 other.copy_from_slice(first);
             }
         }
+    }
+}
+
+impl GameState {
+    /// The frame to draw on.
+    pub fn canvas(&mut self) -> Canvas<'_> {
+        self.video.canvas(&self.wad)
     }
 }
 

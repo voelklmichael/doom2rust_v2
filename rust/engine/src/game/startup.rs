@@ -11,12 +11,12 @@ use crate::game::main_loop::{start_game_loop, try_run_tics};
 use crate::game::net::{check_net_game, connect_net_game};
 use crate::game::savegame::{self, SAVEGAME_DIR, save_game_file};
 use crate::prelude::*;
-use crate::render::animations::Animations;
 use crate::render::view::init_render;
 use crate::sound::channels::{init_music, play_cues, update_sounds};
 use crate::ui::display::show_frame;
-use crate::ui::text::Font;
 use crate::ui::title::start_title;
+use doom_pictures::animations::Animations;
+use doom_pictures::font::Font;
 use doom_wad::name8;
 
 const PROGRAM: &str = "Doom Generic 0.1";
