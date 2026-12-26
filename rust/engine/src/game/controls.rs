@@ -24,6 +24,7 @@ pub const MOUSE_NEXT_WEAPON: Option<usize> = None;
 pub const KEY_MESSAGE_REFRESH: u8 = KEY_ENTER;
 pub const KEY_DEMO_QUIT: u8 = b'q';
 pub const KEY_SPY: u8 = KEY_F12;
+pub const KEY_VIEW: u8 = b'v';
 pub const KEY_MULTI_MSG: u8 = b't';
 pub const KEY_PREVIOUS_WEAPON: Option<u8> = None;
 pub const KEY_NEXT_WEAPON: Option<u8> = None;

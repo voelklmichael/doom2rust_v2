@@ -1,4 +1,5 @@
 //! Puts the parts of a frame together and shows it (C: d_main.c).
+use crate::config::View;
 use crate::game::GameState;
 use crate::game::main_loop::net_update;
 use crate::prelude::*;
@@ -14,6 +15,8 @@ use crate::ui::video::finish_update;
 
 /// What has to be known of the last frame to draw the next one.
 pub struct Display {
+    /// How levels are shown.
+    pub view: View,
     /// What was shown. None if the next frame melts in, whatever it shows.
     shown: Option<Showing>,
     /// What the palette and the border were made for. None if they have to be made again.
@@ -29,6 +32,7 @@ pub struct Display {
 impl Display {
     pub const fn new() -> Self {
         Self {
+            view: View::FirstPerson,
             shown: Some(Showing::Demoscreen),
             prepared: None,
             border_frames: 0,
@@ -37,6 +41,13 @@ impl Display {
             was_menu_open: false,
             was_view_active: false,
         }
+    }
+
+    pub fn switch_view(&mut self) {
+        self.view = match self.view {
+            View::FirstPerson => View::ThirdPerson,
+            View::ThirdPerson => View::FirstPerson,
+        };
     }
 
     /// Lets the next frame melt in, even if it shows the same as the last one.
@@ -67,6 +78,17 @@ pub fn show_frame(g: &mut GameState) {
         g.display.border_frames = 3;
     }
     let state = g.flow.state;
+    let was_overlay = g.video.is_overlay();
+    if state == Showing::Level && g.display.view == View::ThirdPerson {
+        return show_overlay(g);
+    }
+    g.video.end_overlay();
+    if was_overlay {
+        // nothing of the last frame is left
+        g.display.skip_melting(state);
+        g.display.prepared = None;
+        g.display.was_help_drawn = true;
+    }
     let old = (g.display.shown != Some(state)).then(|| g.video.pixels.clone());
     match state {
         Showing::Level => {
@@ -105,6 +127,27 @@ pub fn show_frame(g: &mut GameState) {
         Some(old) => melt_from(g, old),
         None => finish_update(g),
     }
+}
+
+/// Draws and shows what is seen over a level that the host draws.
+fn show_overlay(g: &mut GameState) {
+    let player = &g.world.roster.players[g.rules.console_player];
+    g.ui.status_bar
+        .update_palette(player, &g.edition, &g.wad, &mut g.video);
+    if g.world.gametic != 0 && !g.config.no_view {
+        // the picture is not shown, but it finds out what the player sees
+        render_player_view(g, g.flow.shown_player);
+    }
+    g.video.start_overlay();
+    let mut canvas = g.video.canvas(&g.wad);
+    g.ui.hud.draw(&mut canvas, &g.ui.font, false);
+    if g.flow.paused {
+        draw_pause(g);
+    }
+    draw_menu(g);
+    net_update(g);
+    g.display.shown = Some(Showing::Level);
+    finish_update(g);
 }
 
 /// Draws the view or the automap, and the status bar and the messages.

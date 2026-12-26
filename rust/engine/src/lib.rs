@@ -14,9 +14,11 @@ mod sha1;
 mod sound;
 mod ui;
 
-pub use config::{Config, DemoFile, WadFile};
+pub use config::{Config, DemoFile, View, WadFile};
+pub use doom_pictures::scene::LevelScene;
 pub use doom_sim::edition::{GameMission, GameVersion};
 pub use doom_sim::rules::Skill;
 pub use engine::Engine;
+pub use game::input::Steer;
 pub use game::keys::*;
 pub use host::{Frame, Host};

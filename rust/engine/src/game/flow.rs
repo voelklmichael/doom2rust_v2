@@ -1,6 +1,6 @@
 //! The flow of the game: levels, what follows on them, saving, and the tics (C: flow.c).
 use crate::error::DoomError;
-use crate::game::controls::KEY_SPY;
+use crate::game::controls::{KEY_SPY, KEY_VIEW};
 use crate::game::exit::fail;
 use crate::game::main_loop::BACKUP_TICS;
 use crate::game::savegame::{self, save_game_file, temp_save_game_file};
@@ -163,7 +163,12 @@ pub fn respond(g: &mut GameState, ev: &Event) -> bool {
             return true;
         }
         if let Event::KeyDown { typed, .. } = *ev {
-            type_cheat(g, typed);
+            if type_cheat(g, typed) {
+                // the key ended a cheat, and that is all it does here
+            } else if typed == KEY_VIEW && g.config.has_third_person {
+                g.display.switch_view();
+                return true;
+            }
         }
         if respond_automap(g, ev) {
             return true;

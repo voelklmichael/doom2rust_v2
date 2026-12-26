@@ -13,8 +13,12 @@ pub struct Frame<'a> {
     /// 640 by 400 pixels, or more with [`Config::scale`](crate::Config::scale) above 2.
     pub width: usize,
     pub height: usize,
-    /// Row by row, `0x00RRGGBB`.
+    /// Row by row, `0x00RRGGBB`. In an overlay the highest byte is 0xff for each pixel to be shown, and pixels
+    /// that are 0 are not there.
     pub pixels: &'a [Pixel],
+    /// The frame only has what is drawn over the level, such as messages and the menu: the host shows the
+    /// level itself, from [`Engine::level`](crate::Engine::level).
+    pub is_overlay: bool,
     /// Hash of the game state; only computed if [`Host::wants_state_hash`] is true, else 0.
     pub state_hash: u64,
 }
