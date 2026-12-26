@@ -25,11 +25,14 @@ import init, { Game } from './pkg/doom_wasm.js';
 const msg = document.getElementById('msg');
 const canvas = document.getElementById('screen');
 const ctx = canvas.getContext('2d');
+const query = new URLSearchParams(location.search);
 
 async function start(wadBytes) {
   await init();
   const audio = new AudioContext();
-  const game = new Game(wadBytes, audio.sampleRate, performance.now());
+  const game = new Game(wadBytes, audio.sampleRate, performance.now(), Number(query.get('scale')) || 1);
+  canvas.width = game.width();
+  canvas.height = game.height();
   document.getElementById('start').style.display = 'none';
   canvas.style.display = 'block';
 
@@ -79,7 +82,7 @@ document.getElementById('wad').addEventListener('change', async (e) => {
 });
 
 // a WAD served next to the page (e.g. ?wad=doom1.wad) starts without the file picker
-const wadUrl = new URLSearchParams(location.search).get('wad');
+const wadUrl = query.get('wad');
 if (wadUrl) {
   const r = await fetch(wadUrl);
   if (r.ok) start(new Uint8Array(await r.arrayBuffer())).catch((err) => { msg.textContent = String(err); });

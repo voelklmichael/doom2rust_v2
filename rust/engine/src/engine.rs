@@ -1,8 +1,7 @@
 //! Public entry point: create the engine on a [`Host`] and tick it.
 use crate::game::GameState;
 use crate::game::startup::{run_frame, start};
-use crate::host::Host;
-use crate::prelude::Pixel;
+use crate::host::{Frame, Host};
 use crate::prelude::*;
 use crate::ui::video::VideoState;
 
@@ -27,8 +26,8 @@ impl Engine {
     pub fn gametic(&self) -> i32 {
         self.g.world.gametic
     }
-    /// The last frame, `DOOMGENERIC_RESX * DOOMGENERIC_RESY` pixels as `0x00RRGGBB`.
-    pub fn screen(&self) -> &[Pixel] {
-        &self.g.video.frame
+    /// The last frame, without the hash of the state.
+    pub fn screen(&self) -> Frame<'_> {
+        self.g.video.shown(self.g.world.gametic, 0)
     }
 }

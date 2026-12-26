@@ -151,9 +151,11 @@ pub fn parse(args: &[String]) -> Result<Config, String> {
     c.no_draw = has("-nodraw");
     c.test_controls = has("-testcontrols");
     c.scale = match arg("-scale") {
-        None | Some("1") => 1,
-        Some("2") => 2,
-        Some(s) => return Err(format!("Unknown scale '{s}' (1 or 2)")),
+        None => 1,
+        Some(s) => match s.parse() {
+            Ok(scale @ 1..=4) => scale,
+            _ => return Err(format!("Unknown scale '{s}' (1 to 4)")),
+        },
     };
     Ok(c)
 }

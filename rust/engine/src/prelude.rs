@@ -33,4 +33,4 @@ pub use crate::play::special_kinds::{LineSpecial, SectorSpecial};
 pub use crate::play::thinkers::{MobjRef, SpecialRef};
 pub use crate::sound::list::{Music, Sfx};
 pub use crate::ui::canvas::{SCREEN_HEIGHT, SCREEN_WIDTH};
-pub use crate::ui::video::{DOOMGENERIC_RESX, Pixel};
+pub use crate::ui::video::Pixel;

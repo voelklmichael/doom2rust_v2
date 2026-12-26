@@ -10,8 +10,8 @@ use sdl2::audio::{AudioCallback, AudioSpecDesired};
 use sdl2::event::Event;
 use sdl2::keyboard::{Keycode, Scancode};
 use sdl2::pixels::PixelFormatEnum;
-use sdl2::render::{Canvas, Texture};
-use sdl2::video::Window;
+use sdl2::render::{Canvas, Texture, TextureCreator};
+use sdl2::video::{Window, WindowContext};
 use std::collections::VecDeque;
 use std::io::Write;
 use std::sync::{Arc, Mutex};
@@ -85,6 +85,7 @@ struct SdlHost {
     start: Instant,
     pump: EventPump,
     canvas: Canvas<Window>,
+    creator: TextureCreator<WindowContext>,
     texture: Texture,
     keys: VecDeque<(bool, u8)>,
     audio: Arc<Mutex<Audio>>,
@@ -176,12 +177,14 @@ impl Host for SdlHost {
         false
     }
     fn present(&mut self, frame: &Frame) {
+        let (width, height) = (frame.width as u32, frame.height as u32);
+        if (self.texture.query().width, self.texture.query().height) != (width, height) {
+            self.texture = frame_texture(&self.creator, width, height).expect("a texture");
+        }
         self.bytes.clear();
         self.bytes
             .extend(frame.pixels.iter().flat_map(|p| p.to_ne_bytes()));
-        let _ = self
-            .texture
-            .update(None, &self.bytes, DOOMGENERIC_RESX as usize * 4);
+        let _ = self.texture.update(None, &self.bytes, frame.width * 4);
         self.canvas.clear();
         let _ = self.canvas.copy(&self.texture, None, None);
         self.canvas.present();
@@ -192,6 +195,17 @@ impl Host for SdlHost {
     fn sfx_playing(&mut self, channel: usize) -> bool {
         self.audio.lock().unwrap().sfx_playing(channel)
     }
+}
+
+/// A texture for frames of this size.
+fn frame_texture(
+    creator: &TextureCreator<WindowContext>,
+    width: u32,
+    height: u32,
+) -> Result<Texture, String> {
+    creator
+        .create_texture_streaming(PixelFormatEnum::ARGB8888, width, height)
+        .map_err(|e| e.to_string())
 }
 
 fn main() -> Result<(), String> {
@@ -209,18 +223,12 @@ fn main() -> Result<(), String> {
         .present_vsync()
         .build()
         .map_err(|e| e.to_string())?;
-    // 640x400 pixels shown at the 4:3 aspect of the original 320x200 mode
+    // the frame is shown at the 4:3 aspect of the original 320x200 mode
     canvas
         .set_logical_size(640, 480)
         .map_err(|e| e.to_string())?;
     let creator = canvas.texture_creator();
-    let texture = creator
-        .create_texture_streaming(
-            PixelFormatEnum::ARGB8888,
-            DOOMGENERIC_RESX as u32,
-            DOOMGENERIC_RESY as u32,
-        )
-        .map_err(|e| e.to_string())?;
+    let texture = frame_texture(&creator, 640, 400)?;
 
     let rate = 44100;
     let audio = Arc::new(Mutex::new(Audio::new(rate)));
@@ -243,6 +251,7 @@ fn main() -> Result<(), String> {
         start: Instant::now(),
         pump: sdl.event_pump()?,
         canvas,
+        creator,
         texture,
         keys: VecDeque::new(),
         audio: audio.clone(),

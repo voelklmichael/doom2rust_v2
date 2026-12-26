@@ -55,7 +55,7 @@ pub struct Config {
     pub no_draw: bool,
     pub test_controls: bool,
     /// How many times finer than on the original screen of 320 by 200 pixels the 3D view is drawn, in both
-    /// directions (`-scale`): 1 is the original picture, 2 the most.
+    /// directions (`-scale`): 1 is the original picture, 4 the most.
     pub scale: usize,
 }
 
