@@ -21,12 +21,6 @@ use core::num::NonZeroU32;
 /// panics.
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub struct MobjRef(NonZeroU32);
-impl MobjRef {
-    /// A number that no other mobj of the level has.
-    pub fn number(self) -> i32 {
-        self.0.get() as i32
-    }
-}
 /// One entry of the thinker list. Specials own their data; mobjs are kept in the arena.
 pub enum Thinker {
     /// Freed during `run_thinkers`, which takes these out at its end.
@@ -119,15 +113,11 @@ impl Thinkers {
         self.mobjs.clear();
         self.generation = (self.generation + 1) & 0xff;
     }
-    /// Stores a mobj that does not think.
-    pub fn store_mobj(&mut self, mobj: Mobj) -> MobjRef {
-        let id = (self.generation << 24) | self.mobjs.len() as u32;
-        self.mobjs.push(mobj);
-        MobjRef(NonZeroU32::MIN.saturating_add(id))
-    }
     /// Adds a mobj at the end of the thinker list.
     pub fn add_mobj(&mut self, mobj: Mobj) -> MobjRef {
-        let mobj = self.store_mobj(mobj);
+        let id = (self.generation << 24) | self.mobjs.len() as u32;
+        self.mobjs.push(mobj);
+        let mobj = MobjRef(NonZeroU32::MIN.saturating_add(id));
         self.thinkers.push(ThinkerSlot {
             serial: 0,
             kind: Thinker::Mobj(mobj),
@@ -237,8 +227,6 @@ pub struct Thinkers {
     /// In the order they act in.
     pub thinkers: Vec<ThinkerSlot>,
     mobjs: Vec<Mobj>,
-    #[deprecated(note = "C compatibility: stands in for vanilla's static `dummy_mobj`")]
-    pub dummy_mobj: Option<MobjRef>,
     /// Generation of the mobjs of this level (the upper 8 bits of the number in a `MobjRef`).
     generation: u32,
     next_serial: u64,
@@ -284,13 +272,11 @@ impl Thinkers {
             .rposition(|s| s.serial == r.0)
             .expect("freed special reference")
     }
-    #[allow(deprecated)]
     pub const fn new() -> Self {
         Self {
             level_time: 0,
             thinkers: Vec::new(),
             mobjs: Vec::new(),
-            dummy_mobj: None,
             generation: 0,
             next_serial: 0,
         }

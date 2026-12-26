@@ -71,10 +71,10 @@ impl Aim {
                 if !g.world[line].flags.intersects(LineFlags::TWO_SIDED) {
                     return false;
                 }
-                let open = g.world.line_opening(line);
-                if open.bottom >= open.top {
+                let opening = g.world.level.line_opening(line);
+                let Some(open) = opening.filter(|open| open.bottom < open.top) else {
                     return false;
-                }
+                };
                 let edges = Edges::new(g.world, line, open);
                 if let Some(bottom) = edges.bottom {
                     self.bottom_slope = self.bottom_slope.max((bottom - self.z) / distance);
@@ -125,8 +125,10 @@ impl Shot {
     }
 
     /// Whether the shot hits the edge of a two-sided line, `frac` along it.
-    fn blocked_by(&self, g: &mut Sim, line: LineRef, frac: Fixed) -> bool {
-        let open = g.world.line_opening(line);
+    fn blocked_by(&self, g: &Sim, line: LineRef, frac: Fixed) -> bool {
+        let Some(open) = g.world.level.line_opening(line) else {
+            return true;
+        };
         let distance = self.range * frac;
         let slope_to = |z: Fixed| (z - self.z) / distance;
         let edges = Edges::new(g.world, line, open);
@@ -156,7 +158,7 @@ impl Shot {
             && (z > front.ceiling_height
                 || line.back_sector.is_some_and(|back| is_sky(&g.world[back])));
         if !hits_sky {
-            spawn_puff(g, x, y, z);
+            spawn_puff(g, x, y, z, self.range == MELEE_RANGE);
         }
         false
     }
@@ -176,7 +178,7 @@ impl Shot {
         if bleeds {
             spawn_blood(g, x, y, z, self.damage);
         } else {
-            spawn_puff(g, x, y, z);
+            spawn_puff(g, x, y, z, self.range == MELEE_RANGE);
         }
         if self.damage != 0 {
             damage_mobj(g, mo, Some(self.shooter), Some(self.shooter), self.damage);
@@ -206,7 +208,6 @@ fn attack_height(thing: &Mobj) -> Fixed {
 }
 
 /// Finds what an attack from `shooter` in direction `angle` would autoaim at.
-#[allow(deprecated)]
 pub fn aim_line_attack(g: &mut Sim, shooter: MobjRef, angle: Angle, range: Fixed) -> AimTarget {
     // the top and the bottom of the screen
     const VIEW_SLOPE: Fixed = Fixed(100 * FRACUNIT.0 / 160);
@@ -221,7 +222,6 @@ pub fn aim_line_attack(g: &mut Sim, shooter: MobjRef, angle: Angle, range: Fixed
             slope: Fixed(0),
         },
     };
-    g.world.movement.attack_range = range;
     let targets = PathTargets::LinesAndThings;
     traverse_ahead(g, shooter, angle, range, targets, |g, hit| {
         aim.traverse(g, hit)
@@ -230,7 +230,6 @@ pub fn aim_line_attack(g: &mut Sim, shooter: MobjRef, angle: Angle, range: Fixed
 }
 
 /// Fires a hitscan attack from `shooter`; does `damage` to the first thing hit.
-#[allow(deprecated)]
 pub fn line_attack(
     g: &mut Sim,
     shooter: MobjRef,
@@ -246,7 +245,6 @@ pub fn line_attack(
         slope,
         damage,
     };
-    g.world.movement.attack_range = range;
     let targets = PathTargets::LinesAndThings;
     traverse_ahead(g, shooter, angle, range, targets, |g, hit| {
         shot.traverse(g, hit)
@@ -265,7 +263,8 @@ pub fn use_lines(g: &mut Sim, player: PlayerRef) {
             use_special_line(g, user, line, is_behind);
             return false;
         }
-        let is_open = g.world.line_opening(line).range > Fixed(0);
+        let opening = g.world.level.line_opening(line);
+        let is_open = opening.is_some_and(|open| open.range > Fixed(0));
         if !is_open {
             start_sound(g, SoundOrigin::Mobj(user), Sfx::Noway);
         }

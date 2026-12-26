@@ -30,23 +30,6 @@ fn check_missile_spawn(g: &mut Sim, mo: MobjRef) {
     }
 }
 
-/// A mobj to stand in for a missing target (position 0/0/0, no flags), like vanilla's static `dummy_mobj`.
-#[allow(deprecated)]
-pub fn or_dummy_mobj(g: &mut Sim, mo: Option<MobjRef>) -> MobjRef {
-    if let Some(mo) = g.world.thinkers.current(mo) {
-        return mo;
-    }
-    let dummy = g.world.thinkers.current(g.world.thinkers.dummy_mobj);
-    let dummy = dummy.unwrap_or_else(|| g.world.thinkers.store_mobj(Mobj::default()));
-    g.world.thinkers.dummy_mobj = Some(dummy);
-    let thing = &mut g.world[dummy];
-    thing.x = Fixed(0);
-    thing.y = Fixed(0);
-    thing.z = Fixed(0);
-    thing.flags = MobjFlags::empty();
-    dummy
-}
-
 /// A missile that leaves `source` at the height of its hands, with its sound.
 fn launch(g: &mut Sim, source: MobjRef, kind: MobjKind) -> MobjRef {
     let Mobj { x, y, z, .. } = g.world[source];

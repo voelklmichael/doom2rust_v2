@@ -83,15 +83,18 @@ fn spread_sound(g: &mut Sim, target: MobjRef, sector: SectorRef, blocks: i32) {
             continue;
         }
         let blocks_sound = line.flags.intersects(LineFlags::SOUND_BLOCK);
-        let other = if line.front_sector == sector {
-            line.back_sector
-        } else {
-            Some(line.front_sector)
+        let Some(back) = line.back_sector else {
+            continue;
         };
-        if g.world.line_opening(r).range <= Fixed(0) {
+        let other = if line.front_sector == sector {
+            back
+        } else {
+            line.front_sector
+        };
+        let opening = g.world.level.line_opening(r);
+        if opening.is_none_or(|open| open.range <= Fixed(0)) {
             continue;
         }
-        let other = other.expect("an open line has two sides");
         if !blocks_sound {
             spread_sound(g, target, other, blocks);
         } else if blocks == 0 {

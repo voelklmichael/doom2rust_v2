@@ -49,9 +49,13 @@ Vanilla reads whatever is in memory behind an array. The port does this instead:
 
 - There is no zone memory, so nothing runs out of it, and no lump is thrown out and loaded again.
 - A removed thing stays readable until the next level. Vanilla reused its memory, so a `target` could suddenly be another
-  thing. A missing target is replaced by a thing at (0, 0, 0), as in vanilla.
-- Intercepts, special lines crossed in one move, and the spots the boss brain spits at have no limit. What vanilla
-  overwrites when there are too many intercepts or special lines is emulated (`play/blockmap.rs`, `play/movement.rs`).
+  thing. Without a target, a Mancubus does not fire, a BFG ball has no rays, the fire of an
+  Arch-vile stays where it is, and a cube of the boss brain disappears (after loading a savegame, which does not keep
+  targets). Vanilla took a thing at (0, 0, 0) instead.
+- Intercepts, special lines crossed in one move, and the spots the boss brain spits at have no limit. Vanilla
+  overwrote other variables when there were too many intercepts or special lines; nothing of that happens here.
+- The smoke of a revenant's missile always looks the same. In vanilla it looked like that of a punch if the last attack of
+  anybody was one.
 - Vanilla's other limits (planes, walls, openings, platforms, scrolling walls, buttons) are kept. Where vanilla ends with
   an error, the port panics with a similar message. More than 32 ranges of solid columns panic too; vanilla wrote past
   the end of the array.
@@ -67,8 +71,6 @@ Vanilla reads whatever is in memory behind an array. The port does this instead:
 - **Tangents** (`render/walls.rs`): vanilla reads the table of 4096 tangents with angles up to 8191. In the C binary the
   second half of the angles reads the table of sines that follows. The port reads the sines there as well (found by the
   `levels` scenario, E1M3, tic 2361).
-- **Smoke of revenant missiles**, the overruns above and the stand-in for missing targets need values that look unused.
-  Their fields are marked `#[deprecated]`.
 
 ## Changes to the C reference
 

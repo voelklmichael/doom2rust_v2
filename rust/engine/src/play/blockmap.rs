@@ -24,8 +24,6 @@ pub enum InterceptTarget {
 
 /// Turns a position in the blockmap into one in blocks, as a fixed-point number.
 const MAP_BLOCK_TO_FRAC: i32 = MAP_BLOCK_SHIFT - FRACBITS;
-/// How many intercepts fit into vanilla's array.
-const MAX_INTERCEPTS_ORIGINAL: usize = 128;
 /// A path is followed through this many blocks at most.
 const MAX_PATH_BLOCKS: usize = 64;
 /// Longer paths are compared with lines at a lower precision, to avoid overflows.
@@ -48,6 +46,21 @@ pub struct LineOpening {
 }
 
 impl Level {
+    /// The gap that `line` leaves between its sectors; `None` if it is a wall with only one.
+    pub fn line_opening(&self, line: LineRef) -> Option<LineOpening> {
+        let line = &self[line];
+        let front = &self[line.front_sector];
+        let back = &self[line.back_sector?];
+        let top = front.ceiling_height.min(back.ceiling_height);
+        let bottom = front.floor_height.max(back.floor_height);
+        Some(LineOpening {
+            top,
+            bottom,
+            range: top - bottom,
+            low_floor: front.floor_height.min(back.floor_height),
+        })
+    }
+
     /// The column of the blockmap that holds `x`, which may be outside of it.
     pub fn block_column(&self, x: Fixed) -> i32 {
         (x - self.blockmap_x) >> MAP_BLOCK_SHIFT
@@ -113,25 +126,6 @@ impl Level {
 }
 
 impl World {
-    /// The opening of `line`. A one-sided line only closes the range: like vanilla, the other
-    /// values are then those of the line looked at before.
-    #[allow(deprecated)]
-    pub fn line_opening(&mut self, line: LineRef) -> LineOpening {
-        let open = &mut self.traversal.opening;
-        let line = &self.level[line];
-        let Some(back) = line.back_sector else {
-            open.range = Fixed(0);
-            return *open;
-        };
-        let front = &self.level[line.front_sector];
-        let back = &self.level[back];
-        open.top = front.ceiling_height.min(back.ceiling_height);
-        open.bottom = front.floor_height.max(back.floor_height);
-        open.low_floor = front.floor_height.min(back.floor_height);
-        open.range = open.top - open.bottom;
-        *open
-    }
-
     /// Takes a thing out of the lists of its sector and its block, before it moves.
     pub fn unlink_mobj(&mut self, mo: MobjRef) {
         let (thinkers, level) = (&mut self.thinkers, &mut self.level);
@@ -292,106 +286,7 @@ fn add_intercept(g: &mut Sim, frac: Fixed, target: InterceptTarget) {
         return;
     }
     let intercept = Intercept { frac, target };
-    let number = g.world.traversal.intercepts.len();
     g.world.traversal.intercepts.push(intercept);
-    if number > MAX_INTERCEPTS_ORIGINAL {
-        intercepts_overrun(g, number - MAX_INTERCEPTS_ORIGINAL - 1, intercept);
-    }
-}
-
-/// A variable that vanilla overwrites when there are too many intercepts.
-#[derive(Copy, Clone)]
-enum Overrun {
-    /// Nothing that matters.
-    Unused,
-    LowFloor,
-    OpenBottom,
-    OpenTop,
-    OpenRange,
-    BulletSlope,
-    PlayerStarts,
-    BmapWidth,
-    BmapOrgX,
-    BmapOrgY,
-    BmapHeight,
-}
-/// What follows `intercepts[]` in vanilla's memory, with the length in bytes.
-const INTERCEPTS_OVERRUN: [(usize, Overrun); 22] = [
-    (4, Overrun::Unused),
-    (4, Overrun::Unused),
-    (4, Overrun::Unused),
-    (4, Overrun::LowFloor),
-    (4, Overrun::OpenBottom),
-    (4, Overrun::OpenTop),
-    (4, Overrun::OpenRange),
-    (4, Overrun::Unused),
-    (120, Overrun::Unused),
-    (8, Overrun::Unused),
-    (4, Overrun::BulletSlope),
-    (4, Overrun::Unused),
-    (4, Overrun::Unused),
-    (4, Overrun::Unused),
-    (40, Overrun::PlayerStarts),
-    (4, Overrun::Unused),
-    (4, Overrun::BmapWidth),
-    (4, Overrun::Unused),
-    (4, Overrun::BmapOrgX),
-    (4, Overrun::BmapOrgY),
-    (4, Overrun::Unused),
-    (4, Overrun::BmapHeight),
-];
-/// Does what vanilla does when it writes an intercept behind the end of its array.
-fn intercepts_overrun(g: &mut Sim, number: usize, intercept: Intercept) {
-    let (is_line, target) = match intercept.target {
-        InterceptTarget::Line(line) => (1, line.0 as i32),
-        InterceptTarget::Thing(thing) => (0, thing.number()),
-    };
-    let address = number * 12;
-    overwrite(g, address, intercept.frac.0);
-    overwrite(g, address + 4, is_line);
-    overwrite(g, address + 8, target);
-}
-#[allow(deprecated)]
-fn overwrite(g: &mut Sim, address: usize, value: i32) {
-    let mut start = 0;
-    let hit = INTERCEPTS_OVERRUN.iter().find_map(|&(length, variable)| {
-        let offset = address - start;
-        start += length;
-        (address < start).then_some((variable, offset))
-    });
-    let Some((variable, offset)) = hit else {
-        return;
-    };
-    let world = &mut *g.world;
-    let opening = &mut world.traversal.opening;
-    match variable {
-        Overrun::Unused => {}
-        Overrun::LowFloor => opening.low_floor = Fixed(value),
-        Overrun::OpenBottom => opening.bottom = Fixed(value),
-        Overrun::OpenTop => opening.top = Fixed(value),
-        Overrun::OpenRange => opening.range = Fixed(value),
-        Overrun::BulletSlope => world.weapons.bullet_slope = Fixed(value),
-        Overrun::BmapWidth => world.level.blockmap_width = value,
-        Overrun::BmapOrgX => world.level.blockmap_x = Fixed(value),
-        Overrun::BmapOrgY => world.level.blockmap_y = Fixed(value),
-        Overrun::BmapHeight => world.level.blockmap_height = value,
-        Overrun::PlayerStarts => {
-            // each start is five numbers of 16 bits
-            let number = offset / 2;
-            for (number, value) in [(number, value as i16), (number + 1, (value >> 16) as i16)] {
-                let Some(start) = world.level.player_starts.get_mut(number / 5) else {
-                    continue;
-                };
-                match number % 5 {
-                    0 => start.x = value,
-                    1 => start.y = value,
-                    2 => start.angle = value as i32,
-                    3 => start.kind = value as i32,
-                    _ => start.options = value as i32,
-                }
-            }
-        }
-    }
 }
 
 /// How a path goes on from block to block along one axis.
@@ -531,22 +426,10 @@ impl Intercept {
 pub struct Traversal {
     intercepts: Vec<Intercept>,
     pub trace: Divline,
-    /// The last line opening; use the value `line_opening` returns instead.
-    #[deprecated(
-        note = "C compatibility: one-sided lines and the intercepts overrun see the previous values"
-    )]
-    opening: LineOpening,
 }
 impl Traversal {
-    #[allow(deprecated)]
     pub const fn new() -> Self {
         Self {
-            opening: LineOpening {
-                top: Fixed(0),
-                bottom: Fixed(0),
-                range: Fixed(0),
-                low_floor: Fixed(0),
-            },
             intercepts: Vec::new(),
             trace: Divline {
                 x: Fixed(0),

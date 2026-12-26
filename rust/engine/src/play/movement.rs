@@ -21,9 +21,6 @@ pub const MAX_RADIUS: Fixed = Fixed::from_int(32);
 /// The highest step that things walk up, and that monsters walk down.
 const MAX_STEP: Fixed = Fixed::from_int(24);
 
-/// How many special lines fit into vanilla's array.
-const MAX_SPECIAL_CROSS_ORIGINAL: usize = 8;
-
 /// A position check: the box tested, and what was found there.
 #[derive(Clone)]
 pub struct Clip {
@@ -129,10 +126,10 @@ fn check_line(g: &mut Sim, clip: &mut Clip, ld: LineRef) -> bool {
     if !clip.touches_line(&g.world.level, ld) {
         return true;
     }
-    let line = &g.world[ld];
-    if line.back_sector.is_none() {
+    let Some(open) = g.world.level.line_opening(ld) else {
         return false;
-    }
+    };
+    let line = &g.world[ld];
     let thing = &g.world[clip.thing];
     if !thing.has(MobjFlags::MISSILE) {
         let mut blocking = LineFlags::BLOCKING;
@@ -144,7 +141,6 @@ fn check_line(g: &mut Sim, clip: &mut Clip, ld: LineRef) -> bool {
         }
     }
     let is_special = line.special != LineSpecial::NONE;
-    let open = g.world.line_opening(ld);
     if open.top < clip.ceiling_z {
         clip.ceiling_z = open.top;
         clip.ceiling_line = Some(ld);
@@ -153,9 +149,6 @@ fn check_line(g: &mut Sim, clip: &mut Clip, ld: LineRef) -> bool {
     clip.dropoff_z = clip.dropoff_z.min(open.low_floor);
     if is_special {
         clip.special_lines.push(ld);
-        if clip.special_lines.len() > MAX_SPECIAL_CROSS_ORIGINAL {
-            special_hit_overrun(g, clip, ld);
-        }
     }
     true
 }
@@ -356,10 +349,11 @@ impl SlideMove {
         let line = hit.line();
         let thing = g.world[self.mo];
         let is_open = if g.world[line].flags.intersects(LineFlags::TWO_SIDED) {
-            let open = g.world.line_opening(line);
-            open.range >= thing.height
-                && open.top - thing.z >= thing.height
-                && open.bottom - thing.z <= MAX_STEP
+            g.world.level.line_opening(line).is_some_and(|open| {
+                open.range >= thing.height
+                    && open.top - thing.z >= thing.height
+                    && open.bottom - thing.z <= MAX_STEP
+            })
         } else {
             // walls do not block from behind
             g.world.level.is_behind_line(thing.x, thing.y, line)
@@ -505,32 +499,7 @@ pub fn change_sector(g: &mut Sim, sector: SectorRef, crunch: bool) -> bool {
     g.world.movement.no_fit
 }
 
-/// Does what vanilla does when it writes a special line behind the end of its array.
-fn special_hit_overrun(g: &mut Sim, clip: &mut Clip, line: LineRef) {
-    /// Where the lines are in vanilla's memory, and the size of one.
-    const LINES_ADDRESS: u32 = 0x1c09c98;
-    const LINE_SIZE: u32 = 0x3e;
-    let address = LINES_ADDRESS.wrapping_add(line.0 as u32 * LINE_SIZE);
-    let edge = Fixed(address as i32);
-    match clip.special_lines.len() {
-        9 => clip.bounds.top = edge,
-        10 => clip.bounds.bottom = edge,
-        11 => clip.bounds.left = edge,
-        12 => clip.bounds.right = edge,
-        13 => g.world.movement.crushes = address != 0,
-        14 => g.world.movement.no_fit = address != 0,
-        count => g.requests.warnings.push(format!(
-            "SpechitOverrun: Warning: unable to emulatean overrun where numspechit={count}"
-        )),
-    }
-}
-
 pub struct Movement {
-    /// Range of the last attack.
-    #[deprecated(
-        note = "C compatibility: A_Tracer's smoke puffs depend on the range of whatever attacked last"
-    )]
-    pub attack_range: Fixed,
     /// Teleports so far; `try_move` stops crossing lines after one.
     teleports: u32,
     /// Whether the sector that moves hurts what does not fit, and whether there was something.
@@ -542,10 +511,8 @@ pub struct Movement {
 }
 
 impl Movement {
-    #[allow(deprecated)]
     pub const fn new() -> Self {
         Self {
-            attack_range: Fixed(0),
             teleports: 0,
             crushes: false,
             no_fit: false,
