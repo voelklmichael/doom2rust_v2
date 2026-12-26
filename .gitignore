@@ -1,3 +1,4 @@
 .oracle-full-stamp
 .claude/worktrees/
 __pycache__/
+rust/textures/
