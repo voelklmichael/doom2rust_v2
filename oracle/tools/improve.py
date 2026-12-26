@@ -5,6 +5,8 @@ Makes whole-episode recordings faster, level by level, and never worse. A level 
 (DG_BOT_EVENTS "start .. sig=") plays the same with the same keys, so every level is improved on its own from its place in the
 existing recording: take a random moment, let the bot play on from there with other settings, keep it when the next level starts
 earlier with every kill and counted item, not more left behind, and a player in about the same shape.
+Doom II: REC0=<recording> ONLY=<10 + map> [OWED=n] [ITEMS=n] for levels where some items can never be taken; DG_WARP and DG_START_HEALTH
+must be set as for the recording.
 AT=from,to: go on only from moments between these tics of the level (with ONLY=<map>), to work on one bad stretch.
 OUTDIR/<map>/<n>.txt: the accepted recordings (keys up to the next level), .json what is known about them. Join them with join.py."""
 import glob, json, os, random, re, subprocess, sys, threading, time
@@ -16,7 +18,7 @@ SP = {'P_RLOOK': [140, 180, 220, 260, 320], 'P_DIV': [4, 5, 6, 7], 'P_LEDGE': [5
       'P_EVADEHP': [400, 1000, 1000], 'P_EVADELOW': [0, 35, 50], 'P_BFG': [0, 300, 500, 800], 'P_TAIL': [0, 200, 600, 1500], 'P_NEARI': [100, 250, 500, 900], 'P_NEARK': [300, 700, 1000, 1500, 2500], 'P_TOUCH': [200, 450, 900, 1500]}
 OWED = {'25': 14, '37': 8, '39': 2, '16': 2, '27': 1}      # usable things the first recordings left behind; all others: none
 AMMO = ('bullets', 'shells', 'cells', 'rockets')
-D2 = 'REC0' in opt      # Doom II: REC0=the recording; levels are 11 (MAP01) .. 42 (MAP32)
+D2 = 'REC0' in opt; OWED = {opt.get('ONLY', ''): int(opt.get('OWED', 0))} if D2 else OWED      # Doom II: REC0=the recording; levels are 11 (MAP01) .. 42 (MAP32)
 def NAME(m): return f'map{int(m) - 10:02d}' if D2 else f'E{m[0]}M{m[1]}'
 def log(*a):
     s = time.strftime('%d %H:%M:%S ') + ' '.join(map(str, a)); print(s, flush=True); open(out + '/log.txt', 'a').write(s + '\n')
@@ -60,8 +62,8 @@ class Level:
         s.last = s.ev[-1][0] if s.ev else s.start; s.ref = b + '.ref'; open(s.ref, 'w').writelines(f'{t} {n}\n' for t, n, _, _ in s.ev)
     def good(s, r):
         if not r or r['result'] != 'exit' or not int(r['next']) or r['owed'] > s.owed or int(r['next']) >= s.next + 400 * (s.owed - r['owed']): return False      # taking along what was left may cost a little
-        if D2 and int(r['untouched']): return False
-        if int(r['kills'].split('/')[0]) < int(r['kills'].split('/')[1]) or len({*r['items'].split('/')}) > 1: return False
+        if D2 and (int(r['untouched']) or int(r['mhp'])): return False      # raised monsters count twice, so look at what is still alive
+        if int(r['kills'].split('/')[0]) < int(r['kills'].split('/')[1]) or int(r['items'].split('/')[0]) < int(opt.get('ITEMS', r['items'].split('/')[1])): return False
         w = s.want
         return (w['health'] - int(r['health'])) + (w['armor'] - int(r['armor'])) / 2 <= max(5, w['slack'] - 15) and all(int(r[a]) >= (.9 if D2 else .6) * w[a] for a in AMMO) and int(r['rw']) == w['weapon']
     def attempt(s):
