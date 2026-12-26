@@ -1,14 +1,14 @@
 //! Launching missiles (C: p_mobj.c).
-use crate::game::random::{play_random, random_difference};
+use crate::math::geometry::point_to_angle2;
 use crate::play::blockmap::approximate_distance;
+use crate::play::cues::{SoundOrigin, start_sound};
 use crate::play::mobj::{Mobj, MobjFlags, explode_missile};
 use crate::play::movement::try_move;
+use crate::play::random::{play_random, random_difference};
 use crate::play::shooting::aim_line_attack;
 use crate::play::sim::Sim;
 use crate::play::spawning::spawn_mobj;
 use crate::prelude::*;
-use crate::render::view::point_to_angle2;
-use crate::sound::channels::{SoundOrigin, start_sound};
 
 /// How far a player's missile looks for a target.
 pub const AIM_RANGE: Fixed = Fixed::from_int(16 * 64);

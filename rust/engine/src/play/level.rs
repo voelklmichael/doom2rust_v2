@@ -244,3 +244,36 @@ pub struct Seg {
     /// None behind a one-sided line.
     pub back_sector: Option<SectorRef>,
 }
+
+impl Node {
+    /// The child on the side of the line where a point is.
+    pub fn side_of(&self, x: Fixed, y: Fixed) -> usize {
+        self.line.is_behind(x, y) as usize
+    }
+}
+
+impl Level {
+    pub fn is_in_front_of_seg(&self, x: Fixed, y: Fixed, seg: SegRef) -> bool {
+        let seg = &self[seg];
+        let (start, end) = (self[seg.v1], self[seg.v2]);
+        let line = Divline {
+            x: start.x,
+            y: start.y,
+            dx: end.x - start.x,
+            dy: end.y - start.y,
+        };
+        !line.is_behind(x, y)
+    }
+
+    pub fn point_in_subsector(&self, x: Fixed, y: Fixed) -> SubsectorRef {
+        // a map with a single subsector has no nodes
+        let Some(mut child) = self.nodes.len().checked_sub(1) else {
+            return SubsectorRef(0);
+        };
+        while child & NF_SUBSECTOR == 0 {
+            let node = &self.nodes[child];
+            child = node.children[node.side_of(x, y)];
+        }
+        SubsectorRef(child & !NF_SUBSECTOR)
+    }
+}

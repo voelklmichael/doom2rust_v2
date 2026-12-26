@@ -1,4 +1,5 @@
 //! Door thinkers and door specials (C: p_doors.c).
+use crate::play::cues::{SoundOrigin, start_sound};
 use crate::play::floors::{Progress, move_ceiling};
 use crate::play::level::Level;
 use crate::play::player::KeyColor;
@@ -6,7 +7,6 @@ use crate::play::sim::Sim;
 use crate::play::surroundings::{TaggedSectors, find_lowest_ceiling_surrounding};
 use crate::play::thinkers::{Thinker, ThinkerState};
 use crate::prelude::*;
-use crate::sound::channels::{SoundOrigin, start_sound};
 use serde::{Deserialize, Serialize};
 
 #[derive(Copy, Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]

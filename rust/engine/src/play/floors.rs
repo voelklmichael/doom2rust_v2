@@ -1,4 +1,5 @@
 //! Floor movers and stair building (C: p_floor.c).
+use crate::play::cues::{SoundOrigin, start_sound};
 use crate::play::level::{Level, Sector};
 use crate::play::movement::change_sector;
 use crate::play::sim::Sim;
@@ -8,7 +9,6 @@ use crate::play::surroundings::{
 };
 use crate::prelude::*;
 use crate::render::assets::Assets;
-use crate::sound::channels::{SoundOrigin, start_sound};
 use serde::{Deserialize, Serialize};
 
 /// Which way a floor, a ceiling or a glowing light is going.

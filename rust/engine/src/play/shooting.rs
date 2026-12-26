@@ -2,6 +2,7 @@
 use crate::play::blockmap::{
     Intercept, InterceptTarget, LineOpening, PathTargets, block_things_iterator, path_traverse,
 };
+use crate::play::cues::{SoundOrigin, start_sound};
 use crate::play::damage::damage_mobj;
 use crate::play::level::Sector;
 use crate::play::sight::check_sight;
@@ -11,7 +12,6 @@ use crate::play::specials::shoot_special_line;
 use crate::play::switches::use_special_line;
 use crate::play::world::World;
 use crate::prelude::*;
-use crate::sound::channels::{SoundOrigin, start_sound};
 
 pub const MELEE_RANGE: Fixed = Fixed::from_int(64);
 pub const MISSILE_RANGE: Fixed = Fixed::from_int(32 * 64);

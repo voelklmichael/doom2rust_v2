@@ -1,13 +1,13 @@
 //! Platforms (lifts) (C: p_plats.c).
-use crate::game::random::play_random;
+use crate::play::cues::{SoundOrigin, start_sound};
 use crate::play::floors::{Progress, move_floor};
+use crate::play::random::play_random;
 use crate::play::sim::Sim;
 use crate::play::surroundings::{
     TaggedSectors, find_highest_floor_surrounding, find_lowest_floor_surrounding,
     find_next_highest_floor,
 };
 use crate::prelude::*;
-use crate::sound::channels::{SoundOrigin, start_sound};
 use serde::{Deserialize, Serialize};
 
 /// What a platform is doing.

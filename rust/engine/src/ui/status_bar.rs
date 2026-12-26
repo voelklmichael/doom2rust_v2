@@ -1,11 +1,11 @@
 //! Status bar: numbers, icons, the face and the palette (C: st_stuff.c).
 use crate::game::GameState;
 use crate::game::edition::Edition;
+use crate::math::geometry::point_to_angle2;
 use crate::play::player::WEAPON_COUNT;
 use crate::play::rules::GameRules;
 use crate::play::world::World;
 use crate::prelude::*;
-use crate::render::view::point_to_angle2;
 use crate::ui::canvas::Canvas;
 use crate::ui::status_parts::{Background, Digits, Icon};
 use crate::ui::video::VideoState;

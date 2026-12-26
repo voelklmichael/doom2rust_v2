@@ -14,11 +14,12 @@ use crate::game::edition::Edition;
 use crate::game::exit::quit;
 use crate::game::savegame::{read_description, save_game_file};
 use crate::host::Host;
+use crate::play::cues::Cues;
 use crate::play::requests::GameAction;
 use crate::play::rules::GameRules;
 use crate::prelude::*;
 use crate::render::view::ViewSize;
-use crate::sound::channels::{Cues, play_cues};
+use crate::sound::channels::play_cues;
 use crate::ui::canvas::Canvas;
 use crate::ui::menu_items::{
     Action, DEFAULT_SKILL_ITEM, ItemKind, LINE_HEIGHT, Menu, MenuId, Setting,

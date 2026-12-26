@@ -1,6 +1,5 @@
 //! Sector/line specials, animated textures, scrollers (C: p_spec.c).
 use crate::error::DoomError;
-use crate::game::random::play_random;
 use crate::play::ceilings::{CeilingKind, start_ceilings, stop_crushers};
 use crate::play::damage::damage_mobj;
 use crate::play::doors::{
@@ -13,6 +12,7 @@ use crate::play::lights::{
     spawn_strobe_flash, start_strobes, turn_lights_off, turn_lights_on,
 };
 use crate::play::platforms::{PlatformKind, start_platforms, stop_platforms};
+use crate::play::random::play_random;
 use crate::play::sim::Sim;
 use crate::play::surroundings::{TaggedSectors, get_next_sector};
 use crate::play::switches::{change_switch_texture, update_buttons};

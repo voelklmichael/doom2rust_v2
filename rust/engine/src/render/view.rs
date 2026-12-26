@@ -3,8 +3,8 @@ use crate::error::DoomError;
 use crate::game::GameState;
 use crate::game::main_loop::net_update;
 use crate::math::fixed::ANGLE_TO_FINE_SHIFT;
-use crate::math::tables::{FINETANGENT, TANTOANGLE, slope_div};
-use crate::play::level::{Level, Node};
+use crate::math::geometry::vector_angle;
+use crate::math::tables::{FINETANGENT, TANTOANGLE};
 use crate::prelude::*;
 use crate::render::assets::Assets;
 use crate::render::draw::Light;
@@ -220,71 +220,6 @@ impl Viewpoint {
     pub fn light_level(&self, sector_light: i32, contrast: i32) -> i32 {
         ((sector_light >> 4) + self.extra_light + contrast).clamp(0, LIGHT_LEVELS - 1)
     }
-}
-
-impl Node {
-    /// The child on the side of the line where a point is.
-    pub fn side_of(&self, x: Fixed, y: Fixed) -> usize {
-        self.line.is_behind(x, y) as usize
-    }
-}
-
-impl Level {
-    pub fn is_in_front_of_seg(&self, x: Fixed, y: Fixed, seg: SegRef) -> bool {
-        let seg = &self[seg];
-        let (start, end) = (self[seg.v1], self[seg.v2]);
-        let line = Divline {
-            x: start.x,
-            y: start.y,
-            dx: end.x - start.x,
-            dy: end.y - start.y,
-        };
-        !line.is_behind(x, y)
-    }
-
-    pub fn point_in_subsector(&self, x: Fixed, y: Fixed) -> SubsectorRef {
-        // a map with a single subsector has no nodes
-        let Some(mut child) = self.nodes.len().checked_sub(1) else {
-            return SubsectorRef(0);
-        };
-        while child & NF_SUBSECTOR == 0 {
-            let node = &self.nodes[child];
-            child = node.children[node.side_of(x, y)];
-        }
-        SubsectorRef(child & !NF_SUBSECTOR)
-    }
-}
-
-/// The direction of the vector `(x, y)`.
-fn vector_angle(x: Fixed, y: Fixed) -> Angle {
-    let zero = Fixed(0);
-    if x == zero && y == zero {
-        return Angle(0);
-    }
-    let (width, height) = (x.abs(), y.abs());
-    // the angle to the nearest axis; one less when it counts down, except to the right, as in vanilla
-    let is_flat = width > height;
-    let (short, long) = if is_flat {
-        (height, width)
-    } else {
-        (width, height)
-    };
-    let angle = TANTOANGLE[slope_div(short.0 as u32, long.0 as u32) as usize];
-    match (x >= zero, y >= zero, is_flat) {
-        (true, true, true) => angle,
-        (true, true, false) => ANG90 - Angle(1) - angle,
-        (false, true, false) => ANG90 + angle,
-        (false, true, true) => ANG180 - Angle(1) - angle,
-        (false, false, true) => ANG180 + angle,
-        (false, false, false) => ANG270 - Angle(1) - angle,
-        (true, false, false) => ANG270 + angle,
-        (true, false, true) => -angle,
-    }
-}
-
-/// Angle from `(x1, y1)` to `(x2, y2)`.
-pub fn point_to_angle2(x1: Fixed, y1: Fixed, x2: Fixed, y2: Fixed) -> Angle {
-    vector_angle(x2 - x1, y2 - y1)
 }
 
 impl Renderer {

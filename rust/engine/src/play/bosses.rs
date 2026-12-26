@@ -1,18 +1,18 @@
 //! What the death of bosses does to a level, and the last boss of Doom 2 (C: p_enemy.c).
 use crate::game::edition::Edition;
-use crate::game::random::{play_random, random_difference};
+use crate::play::cues::{SoundOrigin, mobj_sound, start_sound};
 use crate::play::doors::start_doors;
 use crate::play::floors::start_tagged_floors;
 use crate::play::missiles::spawn_missile;
 use crate::play::mobj::set_mobj_state;
 use crate::play::monsters::{fall, look_for_players};
 use crate::play::movement::teleport_move;
+use crate::play::random::{play_random, random_difference};
 use crate::play::rules::GameRules;
 use crate::play::sim::Sim;
 use crate::play::spawning::{remove_mobj, spawn_mobj};
 use crate::play::thinkers::Thinkers;
 use crate::prelude::*;
-use crate::sound::channels::{SoundOrigin, mobj_sound, start_sound};
 
 /// Whether another thing of the kind of `mo` is still alive.
 fn others_alive(thinkers: &Thinkers, mo: MobjRef) -> bool {

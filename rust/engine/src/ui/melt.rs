@@ -1,5 +1,5 @@
 //! The melting transition from one picture to the next (C: f_wipe.c).
-use crate::game::random::RandomState;
+use crate::play::random::RandomState;
 use crate::prelude::*;
 
 /// The old picture slides down in columns of this width.

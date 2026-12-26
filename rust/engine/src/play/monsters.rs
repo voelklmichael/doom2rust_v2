@@ -1,15 +1,15 @@
 //! What monsters notice, where they walk and when they attack (C: p_enemy.c).
 //! The attacks themselves are in `play/attacks.rs` and `play/bosses.rs`.
-use crate::game::random::{play_random, random_difference};
+use crate::math::geometry::point_to_angle2;
 use crate::play::blockmap::approximate_distance;
+use crate::play::cues::{SoundOrigin, mobj_sound, start_sound};
 use crate::play::mobj::{FLOAT_SPEED, set_mobj_state};
 use crate::play::movement::try_move;
+use crate::play::random::{play_random, random_difference};
 use crate::play::sight::check_sight;
 use crate::play::sim::Sim;
 use crate::play::switches::use_special_line;
 use crate::prelude::*;
-use crate::render::view::point_to_angle2;
-use crate::sound::channels::{SoundOrigin, mobj_sound, start_sound};
 use serde::{Deserialize, Serialize};
 
 /// How far apart two things are when a monster does not care about the difference.

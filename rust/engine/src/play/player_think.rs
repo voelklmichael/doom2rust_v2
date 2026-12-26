@@ -1,6 +1,7 @@
 //! Player movement, view bobbing and per-tic player thinking (C: p_user.c).
 use crate::game::command::{BT_CHANGE, BT_WEAPON_SHIFT};
 use crate::math::fixed::{FINE_ANGLES, FINE_MASK};
+use crate::math::geometry::point_to_angle2;
 use crate::math::tables::FINESINE;
 use crate::play::mobj::set_mobj_state;
 use crate::play::player::VIEW_HEIGHT;
@@ -11,7 +12,6 @@ use crate::play::weapons::move_weapon_sprites;
 use crate::play::world::World;
 use crate::prelude::*;
 use crate::render::draw::Light;
-use crate::render::view::point_to_angle2;
 
 const BT_WEAPON_MASK: u8 = 56;
 /// The colormap that shows everything in inverted gray.

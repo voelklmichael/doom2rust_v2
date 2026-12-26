@@ -29,8 +29,8 @@ pub use crate::play::player::{
 pub use crate::play::roster::PlayerRef;
 pub use crate::play::rules::Skill;
 pub use crate::play::shooting::MELEE_RANGE;
+pub use crate::play::sounds::{Music, Sfx};
 pub use crate::play::special_kinds::{LineSpecial, SectorSpecial};
 pub use crate::play::thinkers::{MobjRef, SpecialRef};
-pub use crate::sound::list::{Music, Sfx};
 pub use crate::ui::canvas::{SCREEN_HEIGHT, SCREEN_WIDTH};
 pub use crate::ui::video::Pixel;

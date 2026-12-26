@@ -1,17 +1,17 @@
 //! Things in the level: what they are, their states and how they fly and fall (C: p_mobj.c).
-use crate::game::random::play_random;
 use crate::play::blockmap::approximate_distance;
+use crate::play::cues::{SoundOrigin, start_sound};
 use crate::play::info::MobjInfo;
 use crate::play::level::MapThing;
 use crate::play::monsters::Heading;
 use crate::play::movement::{check_position, slide_move, try_move};
 use crate::play::player::VIEW_HEIGHT;
+use crate::play::random::play_random;
 use crate::play::sim::Sim;
 use crate::play::spawning::{
     MTF_AMBUSH, SpawnHeight, remove_mobj, spawn_at, spawn_mobj, spawn_on_floor,
 };
 use crate::prelude::*;
-use crate::sound::channels::{SoundOrigin, start_sound};
 use serde::{Deserialize, Serialize};
 
 #[derive(Copy, Clone, Default, Serialize, Deserialize)]
