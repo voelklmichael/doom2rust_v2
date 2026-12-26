@@ -7,13 +7,13 @@ use crate::render::walls::Walls;
 /// The rows of a plane that are seen in a column, from `top` to `bottom`.
 #[derive(Clone, Copy)]
 pub struct Rows {
-    pub top: u8,
-    pub bottom: u8,
+    pub top: u16,
+    pub bottom: u16,
 }
 
 impl Rows {
     const NONE: Rows = Rows {
-        top: 0xff,
+        top: u16::MAX,
         bottom: 0,
     };
 
@@ -44,16 +44,16 @@ pub struct VisiblePlane {
     /// The range of columns that has parts.
     first: i32,
     last: i32,
-    rows: [Rows; SCREEN_WIDTH as usize],
+    rows: Vec<Rows>,
 }
 
 impl VisiblePlane {
-    fn new(surface: Surface, first: i32, last: i32) -> Self {
+    fn new(surface: Surface, columns: i32, first: i32, last: i32) -> Self {
         Self {
             surface,
             first,
             last,
-            rows: [Rows::NONE; SCREEN_WIDTH as usize],
+            rows: vec![Rows::NONE; columns as usize],
         }
     }
 
@@ -73,50 +73,61 @@ impl VisiblePlane {
 
 /// The planes seen in a frame.
 #[derive(Default)]
-pub struct Planes(Vec<VisiblePlane>);
+pub struct Planes {
+    planes: Vec<VisiblePlane>,
+    /// How many columns the view has.
+    columns: i32,
+}
 
 impl Planes {
     /// How many planes vanilla has room for.
     const MAX: usize = 128;
 
-    pub fn clear(&mut self) {
-        self.0.clear();
+    pub fn clear(&mut self, columns: i32) {
+        self.planes.clear();
+        self.columns = columns;
     }
 
     /// The first plane of a surface.
     fn find(&mut self, surface: Surface) -> usize {
-        if let Some(found) = self.0.iter().position(|plane| plane.surface == surface) {
+        if let Some(found) = self
+            .planes
+            .iter()
+            .position(|plane| plane.surface == surface)
+        {
             return found;
         }
-        if self.0.len() == Self::MAX {
+        if self.planes.len() == Self::MAX {
             panic!("R_FindPlane: no more visplanes");
         }
-        self.0.push(VisiblePlane::new(surface, SCREEN_WIDTH, -1));
-        self.0.len() - 1
+        self.planes
+            .push(VisiblePlane::new(surface, self.columns, self.columns, -1));
+        self.planes.len() - 1
     }
 
     /// Makes room for parts in these columns: in `plane`, or in a new one of the same surface if it has
     /// parts there already. Returns the plane that got it.
     pub fn reserve(&mut self, plane: usize, first: i32, last: i32) -> usize {
-        let old = &mut self.0[plane];
+        let old = &mut self.planes[plane];
         if old.is_free(first.max(old.first), last.min(old.last)) {
             old.first = first.min(old.first);
             old.last = last.max(old.last);
             return plane;
         }
         let surface = old.surface;
-        if self.0.len() == Self::MAX {
+        if self.planes.len() == Self::MAX {
             panic!("R_CheckPlane: no more visplanes");
         }
-        self.0.push(VisiblePlane::new(surface, first, last));
-        self.0.len() - 1
+        self.planes
+            .push(VisiblePlane::new(surface, self.columns, first, last));
+        self.planes.len() - 1
     }
 
     pub fn set_rows(&mut self, plane: usize, x: usize, top: i32, bottom: i32) {
         if top <= bottom {
-            self.0[plane].rows[x] = Rows {
-                top: top as u8,
-                bottom: bottom as u8,
+            self.planes[plane].rows[x] = Rows {
+                top: top as u16,
+                bottom: bottom as u16,
             };
         }
     }
@@ -149,7 +160,7 @@ impl Scene<'_> {
             panic!("R_DrawPlanes: opening overflow ({openings})");
         }
         let planes = core::mem::take(&mut self.view.planes);
-        for plane in &planes.0 {
+        for plane in &planes.planes {
             if plane.surface.flat == self.assets.sky_flat {
                 self.draw_sky(plane);
             } else {
@@ -172,7 +183,7 @@ impl Scene<'_> {
             step: (right.cos() / scale, -(right.sin() / scale)),
         };
         // the column where each row that goes on began
-        let mut starts = [0; SCREEN_HEIGHT as usize];
+        let mut starts = vec![0; self.view.window.rows as usize];
         let mut previous = Rows::NONE;
         for (x, rows) in plane.columns().chain([(plane.last + 1, Rows::NONE)]) {
             for y in previous.without(rows) {
@@ -188,7 +199,7 @@ impl Scene<'_> {
     fn draw_flat_row(&mut self, style: &FlatStyle, y: usize, x1: i32, x2: i32) {
         let window = &self.view.window;
         let pov = &self.view.pov;
-        if x2 < x1 || x1 < 0 || x2 >= window.columns || y as i32 > window.height {
+        if x2 < x1 || x1 < 0 || x2 >= window.columns || y as i32 > window.rows {
             panic!("R_MapPlane: {x1}, {x2} at {y}");
         }
         let distance = style.height * window.row_distance[y];

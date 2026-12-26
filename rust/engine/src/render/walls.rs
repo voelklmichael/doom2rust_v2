@@ -33,7 +33,7 @@ impl Walls {
         self.ceiling_clip.clear();
         self.ceiling_clip.resize(columns, -1);
         self.floor_clip.clear();
-        self.floor_clip.resize(columns, window.height as i16);
+        self.floor_clip.resize(columns, window.rows as i16);
         self.wall_segments.clear();
         self.openings.clear();
     }
@@ -200,14 +200,14 @@ impl Renderer {
     /// How large a wall is drawn where it is seen at `angle`. `normal` is the direction from the eye to
     /// the nearest point of its line, which is `distance` away.
     fn wall_scale(&self, angle: Angle, normal: Angle, distance: Fixed) -> Fixed {
-        const LARGEST: Fixed = Fixed::from_int(64);
         let window = &self.window;
+        let largest = Fixed::from_int(64 * window.scale);
         let size = (window.center_x * (ANG90 + angle - normal).sin()) << window.detail_shift;
         let depth = distance * (ANG90 + angle - self.pov.angle).sin();
         if depth.0 > size >> FRACBITS {
-            (size / depth).clamp(Fixed(256), LARGEST)
+            (size / depth).clamp(Fixed(256), largest)
         } else {
-            LARGEST
+            largest
         }
     }
 }
@@ -437,7 +437,7 @@ impl Scene<'_> {
             };
             if let Some(texture) = wall.middle {
                 self.draw_wall_texture(texture, stripe, top, bottom);
-                self.view.walls.ceiling_clip[at] = self.view.window.height as i16;
+                self.view.walls.ceiling_clip[at] = self.view.window.rows as i16;
                 self.view.walls.floor_clip[at] = -1;
                 continue;
             }
@@ -491,7 +491,7 @@ impl Scene<'_> {
     ) -> (Option<Silhouette>, Option<Silhouette>) {
         let everything_above = Silhouette {
             height: Fixed::MIN,
-            clip: Clip::Row(self.view.window.height as i16),
+            clip: Clip::Row(self.view.window.rows as i16),
         };
         let everything_below = Silhouette {
             height: Fixed::MAX,

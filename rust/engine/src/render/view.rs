@@ -26,12 +26,17 @@ pub struct ViewSize {
 /// The place of the view on the screen, and what follows from its size.
 #[derive(Default)]
 pub struct ViewWindow {
+    /// Where it is on a screen of 320 by 200 pixels.
     pub left: i32,
     pub top: i32,
     pub width: i32,
     pub height: i32,
-    /// How many columns are drawn: half the width in low detail.
+    /// How many pixels are drawn for each of those in both directions. Everything below counts the
+    /// pixels that are drawn.
+    pub scale: i32,
+    /// How many columns are drawn: only half as many in low detail.
     pub columns: i32,
+    pub rows: i32,
     /// How far to shift a column to get its pixel: 1 in low detail.
     pub detail_shift: i32,
     /// The middle of the view. `center_x` is also how large something one unit away is.
@@ -78,14 +83,15 @@ fn angle_tables(center_x: Fixed, columns: i32) -> (Vec<i32>, Vec<Angle>) {
 }
 
 impl ViewWindow {
-    fn new(size: &ViewSize) -> Self {
+    fn new(size: &ViewSize, scale: i32) -> Self {
         let (width, height) = if size.blocks == 11 {
             (SCREEN_WIDTH, SCREEN_HEIGHT)
         } else {
             (size.blocks * 32, (size.blocks * 168 / 10) & !7)
         };
         let detail_shift = size.low_detail as i32;
-        let columns = width >> detail_shift;
+        let columns = (width * scale) >> detail_shift;
+        let rows = height * scale;
         let center_x = Fixed::from_int(columns / 2);
 
         let (angle_to_x, x_to_angle) = angle_tables(center_x, columns);
@@ -98,15 +104,17 @@ impl ViewWindow {
             },
             width,
             height,
+            scale,
             columns,
+            rows,
             detail_shift,
             center_x,
-            center_y: Fixed::from_int(height / 2),
+            center_y: Fixed::from_int(rows / 2),
             clip_angle: x_to_angle[0],
-            row_distance: (0..height)
+            row_distance: (0..rows)
                 .map(|y| {
-                    let from_center = Fixed::from_int(y - height / 2) + FRACUNIT / 2;
-                    Fixed::from_int(width / 2) / from_center.abs()
+                    let from_center = Fixed::from_int(y - rows / 2) + FRACUNIT / 2;
+                    Fixed::from_int(width * scale / 2) / from_center.abs()
                 })
                 .collect(),
             column_stretch: x_to_angle[..columns as usize]
@@ -118,10 +126,15 @@ impl ViewWindow {
         }
     }
 
-    /// Where in the frame a pixel of the view is.
+    /// How many pixels a row of the whole picture has.
+    pub fn stride(&self) -> usize {
+        (SCREEN_WIDTH * self.scale) as usize
+    }
+
+    /// Where in the picture a pixel of the view is.
     pub fn offset(&self, column: i32, y: i32) -> usize {
-        let x = self.left + (column << self.detail_shift);
-        ((self.top + y) * SCREEN_WIDTH + x) as usize
+        let x = self.left * self.scale + (column << self.detail_shift);
+        (self.top * self.scale + y) as usize * self.stride() + x as usize
     }
 
     /// How large the weapon is drawn, compared to the full screen.
@@ -136,7 +149,7 @@ impl ViewWindow {
 
     /// The light of something drawn in this size in a sector of this light level.
     pub fn light_at_scale(&self, level: i32, scale: Fixed) -> Light {
-        let scale = ((scale >> 12) as u32).min(47) as i32;
+        let scale = (((scale / self.scale) >> 12) as u32).min(47) as i32;
         Light::of_level(level, scale * (SCREEN_WIDTH / 2) / self.width)
     }
 }
@@ -279,7 +292,7 @@ impl Renderer {
         let Some(size) = self.new_size.take() else {
             return false;
         };
-        self.window = ViewWindow::new(&size);
+        self.window = ViewWindow::new(&size, 1);
         true
     }
 
@@ -287,7 +300,7 @@ impl Renderer {
     fn start_frame(&mut self, pov: Viewpoint) {
         self.pov = pov;
         self.solid.clear(self.window.columns);
-        self.planes.clear();
+        self.planes.clear(self.window.columns);
         self.walls.clear(&self.window);
         self.sprites.clear();
     }

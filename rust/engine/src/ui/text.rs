@@ -215,7 +215,7 @@ pub fn erase_rows(view: &ViewWindow, border: &Border, canvas: &mut Canvas, top: 
         if view_rows.contains(&y) {
             border.show(canvas, y, 0..view.left);
             // in low detail this is too far to the left, as in vanilla
-            let right = view.left + view.columns;
+            let right = view.left + (view.width >> view.detail_shift);
             border.show(canvas, y, right..right + view.left);
         } else {
             border.show(canvas, y, 0..SCREEN_WIDTH);
