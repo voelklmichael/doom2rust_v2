@@ -15,4 +15,6 @@ pub struct LevelScene<'a> {
     pub seen: &'a [usize],
     /// The player wants to see the map.
     pub is_map_open: bool,
+    /// The game goes on: it is not paused, and no menu is open.
+    pub is_running: bool,
 }

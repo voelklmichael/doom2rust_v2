@@ -372,7 +372,7 @@ fn obey_special_buttons(g: &mut GameState, player: usize) {
 }
 
 /// Whether the level stands still: while the game is paused or, without a net game, in the menu.
-fn is_halted(g: &GameState) -> bool {
+pub fn is_halted(g: &GameState) -> bool {
     // the first tic of a level always runs
     let has_begun = g.world.roster.players[g.rules.console_player].view_z != Fixed(1);
     let is_in_menu = !g.rules.netgame && g.ui.menu.is_open() && !g.demo.is_playing();

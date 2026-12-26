@@ -1,0 +1,15 @@
+[package]
+name = "doom-third-person"
+version = "0.0.0"
+publish = false
+edition.workspace = true
+
+[dependencies]
+doom-gl = { path = "../gl" }
+doom-pictures = { path = "../pictures" }
+doom-sim = { path = "../sim" }
+doom-wad = { path = "../wad" }
+glam = "0.30"
+
+[lints]
+workspace = true

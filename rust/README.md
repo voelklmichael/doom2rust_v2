@@ -12,7 +12,9 @@ Doom in safe Rust, made from the C sources of doomgeneric (tag `c-reference`) an
 | `cli/` (`doom-cli`) | Makes the engine's `Config` from a command line. |
 | `headless/` (`doom-headless`) | The runner of the oracle: scripted input, hashes of frames and state (`DG_TICS`, `DG_INPUT`, `DG_TRACE`, `DG_DUMP`). |
 | `audio/` (`doom-audio`) | `no_std` sound for the engine's `SoundCmd`s: a mixer, and a MUS player on an emulated OPL2 (`oplon`) with the `GENMIDI` bank of the WAD. `examples/mus2wav.rs` turns a lump into a WAV. |
-| `sdl/` (`doom-sdl`) | Playable front end with SDL2 (needs libsdl2-dev). |
+| `third_person/` (`doom-third-person`) | The level from above, with a HUD and a mouse that walks and shoots. It only reads the simulation, and does not know the engine. |
+| `gl/` (`doom-gl`) | Drawing with OpenGL 3.3. All unsafe code but one line is in here. |
+| `sdl/` (`doom-sdl`) | The game in a window, with both views (needs libsdl2-dev and OpenGL 3.3). |
 | `wasm/` (`doom-wasm`) | The game in the browser. |
 
 ## Playing
@@ -21,7 +23,19 @@ Doom in safe Rust, made from the C sources of doomgeneric (tag `c-reference`) an
 
 The window can have any size; the picture is shown in 4:3 and all of its rows are equally high.
 
-Arrows move and turn, Ctrl fires, Space uses, Shift runs, Alt (or `,` `.`) strafes, Esc opens the menu. No mouse yet.
+Arrows move and turn, Ctrl fires, Space uses, Shift runs, Alt (or `,` `.`) strafes, Tab shows the map, Esc opens the menu.
+
+V switches between the original view and the one from above at any time; `-third` starts in the latter. There the mouse plays too:
+
+| | |
+|---|---|
+| left button | walk to a spot (held: follow the mouse), attack an enemy, select a weapon in the HUD, start again after death |
+| right button | turn to the mouse and shoot |
+| middle button | drag to turn and tilt the camera, which always looks at the player |
+| wheel | move the camera nearer or farther |
+| Q, E | turn the camera in steps |
+
+`-textures <folder>` shows finer pictures and models in the view from above, if you have some. `-fullscreen` does what it says.
 
 `-scale 2` draws the 3D view with twice as many pixels in both directions, `3` and `4` with even more. The game stays the same, and so do the menus,
 the status bar and the automap. The default is the original picture.
@@ -41,7 +55,10 @@ trait (`engine/src/host.rs`).
 | `ui/` | Title, menu, status bar, automap, messages, intermission, finale |
 | `sound/` | Which sounds play how loud; the front end mixes them |
 
-`wad`, `sim`, `pictures` and `engine` are `no_std` + `alloc` and `forbid(unsafe_code)`.
+`wad`, `sim`, `pictures` and `engine` are `no_std` + `alloc`. All crates but `gl` and `sdl` have `forbid(unsafe_code)`.
+
+A view that the host draws gets a `LevelScene` from `Engine::level`, and can only read it. The engine's frame is then an overlay: messages and
+the menu, and nothing where the level is. What a pointing device wants goes to `Engine::steer`, which turns it into the usual commands.
 
 - `GameState` owns everything. The simulation gets a `Sim`: the `World`, the rules of the game, the
   `cues` for sounds, and `requests` for what others have to do (a new level, a finished one, closing the map).
@@ -64,4 +81,4 @@ trait (`engine/src/host.rs`).
 - A change to a type that `sim/src/saving.rs` stores needs a new `FORMAT`.
 - No `from`, `into` or `try_from` in place of an `as` cast: fix the declared type.
 - Parameters and fields that multiplayer needs stay.
-- No `unsafe`, no new dependencies, no warnings, `cargo fmt`.
+- No `unsafe` outside of `gl/`, no new dependencies, no warnings, `cargo fmt`.

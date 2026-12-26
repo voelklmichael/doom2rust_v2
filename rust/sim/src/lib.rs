@@ -44,6 +44,7 @@ pub mod sounds;
 pub mod spawning;
 pub mod special_kinds;
 pub mod specials;
+pub mod steering;
 pub mod surfaces;
 pub mod surroundings;
 pub mod switches;

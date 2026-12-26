@@ -1,11 +1,12 @@
 //! Public entry point: create the engine on a [`Host`] and tick it.
 use crate::game::GameState;
-use crate::game::input::Steer;
+use crate::game::flow::is_halted;
 use crate::game::startup::{run_frame, start};
 use crate::host::{Frame, Host};
 use crate::prelude::*;
 use crate::ui::video::VideoState;
 use doom_pictures::scene::LevelScene;
+use doom_sim::steering::Steer;
 
 pub struct Engine {
     g: Box<GameState>,
@@ -52,6 +53,7 @@ impl Engine {
             wad: &g.wad,
             seen: &g.renderer.seen_subsectors,
             is_map_open: g.ui.automap.is_active(),
+            is_running: !is_halted(g) && !g.ui.menu.is_open(),
         })
     }
     /// Sets what a pointing device asks the player to do, on top of the keys. It lasts until the next call.
