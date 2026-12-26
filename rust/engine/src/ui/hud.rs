@@ -1,14 +1,14 @@
 //! Heads-up display: messages, chat and level title (C: hu_stuff.c).
 use crate::game::GameState;
 use crate::game::controls::{KEY_MESSAGE_REFRESH, KEY_MULTI_MSG};
-use crate::game::edition::Edition;
-use crate::play::cues::Cues;
-use crate::play::roster::RosterState;
-use crate::play::rules::GameRules;
 use crate::prelude::*;
 use crate::ui::canvas::Canvas;
 use crate::ui::text::{Font, TextLine, ToggledLine, erase_rows};
 use alloc::collections::VecDeque;
+use doom_sim::cues::Cues;
+use doom_sim::edition::Edition;
+use doom_sim::roster::RosterState;
+use doom_sim::rules::GameRules;
 
 const MESSAGE_TICS: i32 = 4 * TICRATE;
 /// Chat to all players starts with this character, chat to one player with his number from 1 on.

@@ -1,11 +1,11 @@
 //! Cheat codes (C: m_cheat.c, st_stuff.c).
 use crate::game::GameState;
-use crate::game::edition::Edition;
-use crate::play::pickups::give_power;
-use crate::play::player::Armor;
-use crate::play::sim::Sim;
-use crate::play::world::World;
 use crate::prelude::*;
+use doom_sim::edition::Edition;
+use doom_sim::pickups::give_power;
+use doom_sim::player::Armor;
+use doom_sim::sim::Sim;
+use doom_sim::world::World;
 
 /// A cheat code and how much of it has been typed.
 pub struct Cheat {

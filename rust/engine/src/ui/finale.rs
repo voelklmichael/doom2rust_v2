@@ -1,13 +1,13 @@
 //! Finale: the text after an episode, its picture, and the cast of Doom II (C: f_finale.c).
 use crate::game::GameState;
-use crate::play::cues::Cues;
-use crate::play::info::MobjKind;
-use crate::play::roster::RosterState;
 use crate::prelude::*;
 use crate::render::assets::rd_i32;
 use crate::ui::canvas::Canvas;
 use crate::ui::text::Font;
-use crate::wad::Patch;
+use doom_sim::cues::Cues;
+use doom_sim::info::MobjKind;
+use doom_sim::roster::RosterState;
+use doom_wad::Patch;
 
 /// Tics until the next character of the text appears.
 const TEXT_SPEED: i32 = 3;

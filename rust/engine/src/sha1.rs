@@ -1,22 +1,20 @@
 //! SHA-1, with which net games will compare the WADs of the players (C: sha1.c, w_checksum.c).
 use crate::prelude::*;
-use crate::wad::{Wad, name8};
+use doom_wad::{Wad, name8};
 
 pub type Sha1Digest = [u8; 20];
 
-impl Wad {
-    /// Identifies the directory: names, files, positions and sizes of all lumps.
-    pub fn checksum(&self) -> Sha1Digest {
-        let mut directory = Vec::new();
-        for lump in &self.lumps {
-            directory.extend(name8(&lump.name).as_bytes());
-            directory.push(0);
-            directory.extend(lump.file.to_be_bytes());
-            directory.extend(lump.position.to_be_bytes());
-            directory.extend(lump.size.to_be_bytes());
-        }
-        sha1(directory)
+/// Identifies the directory: names, files, positions and sizes of all lumps.
+pub fn checksum(wad: &Wad) -> Sha1Digest {
+    let mut directory = Vec::new();
+    for lump in &wad.lumps {
+        directory.extend(name8(&lump.name).as_bytes());
+        directory.push(0);
+        directory.extend(lump.file.to_be_bytes());
+        directory.extend(lump.position.to_be_bytes());
+        directory.extend(lump.size.to_be_bytes());
     }
+    sha1(directory)
 }
 
 fn sha1(mut data: Vec<u8>) -> Sha1Digest {

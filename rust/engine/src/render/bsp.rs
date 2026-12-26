@@ -196,7 +196,7 @@ impl Scene<'_> {
 
     /// Draws the parts of a wall that are not hidden by nearer ones.
     fn draw_seg(&mut self, front: &mut Front, line: SegRef) {
-        let level = &*self.level;
+        let level = self.level;
         let seg = &level[line];
         let (v1, v2) = (level[seg.v1], level[seg.v2]);
         let start = self.view.pov.angle_to(v1.x, v1.y);

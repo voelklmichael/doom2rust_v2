@@ -3,7 +3,7 @@ use crate::config::WadFile;
 use crate::error::DoomError;
 use crate::game::GameState;
 use crate::game::demo::start_recording;
-use crate::game::edition::Edition;
+use crate::game::edition::{identify_edition, program_name};
 use crate::game::exit::fail;
 use crate::game::flow::GameAction;
 use crate::game::flow::init_new;
@@ -17,7 +17,7 @@ use crate::sound::channels::{init_music, play_cues, update_sounds};
 use crate::ui::display::show_frame;
 use crate::ui::text::Font;
 use crate::ui::title::start_title;
-use crate::wad::name8;
+use doom_wad::name8;
 
 const PROGRAM: &str = "Doom Generic 0.1";
 const LICENSE: &str = "\
@@ -94,14 +94,14 @@ pub fn start(g: &mut GameState) {
     let is_shared = g.config.record.is_some()
         || matches!(g.flow.action, Some(GameAction::PlayDemo(_)))
         || g.rules.netgame;
-    if g.edition.is_bfg && is_shared {
+    if g.release.is_bfg && is_shared {
         host_print!(g, "{BFG_EDITION}");
     }
     if let Some(name) = g.config.record.clone() {
         start_recording(g, &name);
     }
     try_run_tics(g);
-    g.host.set_title(g.edition.title);
+    g.host.set_title(g.release.title);
     host_println!(
         g,
         "I_InitGraphics: DOOM screen size: w x h: {} x {}",
@@ -136,10 +136,10 @@ fn load_and_begin(g: &mut GameState) -> Result<(), DoomError> {
     host_println!(g, "V_Init: allocate screens.");
     load_wads(g)?;
     let demo = load_demo(g)?;
-    g.edition.look_at_wads(&g.wad);
+    g.release.look_at_wads(&g.edition, &g.wad);
     g.host.create_dir(SAVEGAME_DIR);
     host_println!(g, "Using {SAVEGAME_DIR} for savegames");
-    g.edition.check_modified(&g.wad)?;
+    g.release.check_modified(g.edition.mode, &g.wad)?;
     print_notices(g);
     host_println!(g, "I_Init: Setting up machine state.");
     init_music(&g.wad, &mut *g.host);
@@ -158,7 +158,7 @@ fn load_and_begin(g: &mut GameState) -> Result<(), DoomError> {
     host_println!(
         g,
         "Emulating the behavior of the '{}' executable.",
-        g.edition.program()
+        program_name(g.edition.version)
     );
     host_println!(g, "HU_Init: Setting up heads up display.");
     g.ui.font = Font::load(&g.wad);
@@ -212,15 +212,17 @@ fn apply_rules(g: &mut GameState) {
 
 fn add_file(g: &mut GameState, file: &WadFile) -> Result<(), DoomError> {
     host_println!(g, " adding {}", file.name);
-    g.wad.add(&file.name, &file.data)
+    Ok(g.wad.add(&file.name, &file.data)?)
 }
 
 /// Loads the IWAD and the other WADs, and works out what game they are.
 fn load_wads(g: &mut GameState) -> Result<(), DoomError> {
     host_println!(g, "W_Init: Init WADfiles.");
     add_file(g, &g.config.iwad.clone())?;
-    g.edition = Edition::identify(&g.wad, &g.config)?;
-    if g.edition.is_bfg {
+    g.edition = identify_edition(&g.wad, &g.config)?;
+    g.release.is_modified = !g.config.pwads.is_empty();
+    g.release.is_bfg = g.wad.has("dmenupic");
+    if g.release.is_bfg {
         host_println!(g, "BFG Edition: Using workarounds as needed.");
     }
     for wad in &g.config.pwads.clone() {
@@ -253,7 +255,7 @@ fn print_notices(g: &mut GameState) {
         host_print!(g, "{MODIFIED_GRAPHICS}");
     }
     print_divider(g);
-    print_centered(g, g.edition.title);
+    print_centered(g, g.release.title);
     print_divider(g);
     host_print!(g, "{LICENSE}");
     print_divider(g);

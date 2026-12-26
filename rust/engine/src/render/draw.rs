@@ -6,8 +6,8 @@ use crate::render::assets::Texture;
 use crate::render::scene::Scene;
 use crate::ui::canvas::Canvas;
 use crate::ui::status_bar::ST_Y;
-use crate::wad::Lump;
 use core::ops::Range;
+use doom_wad::Lump;
 
 /// The number of a colormap, which darkens all colors: 0 is full brightness and 31 almost black.
 /// The one after these inverts the colors, for invulnerability.

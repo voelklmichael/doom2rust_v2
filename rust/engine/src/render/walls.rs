@@ -1,11 +1,11 @@
 //! Drawing walls column by column, and keeping what they hide of the sprites behind (C: r_segs.c).
-use crate::math::tables::{FINESINE, FINETANGENT};
-use crate::play::level::{Sector, Seg, Side, Vertex};
 use crate::prelude::*;
 use crate::render::bsp::Front;
 use crate::render::draw::{Column, ColumnStyle, Light};
 use crate::render::scene::{Renderer, Scene};
 use crate::render::view::ViewWindow;
+use doom_sim::level::{Sector, Seg, Side, Vertex};
+use doom_sim::math::tables::{FINESINE, FINETANGENT};
 
 /// Vanilla draws no more walls than this in a frame.
 const MAX_WALL_SEGMENTS: usize = 256;

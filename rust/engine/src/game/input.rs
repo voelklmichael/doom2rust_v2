@@ -1,13 +1,13 @@
 //! What is held down on the keyboard, the mouse and the joystick, and the commands made from it.
 use crate::game::GameState;
 use crate::game::controls::*;
-use crate::game::edition::Edition;
 use crate::game::main_loop::BACKUP_TICS;
-use crate::play::command::BT_CHANGE;
-use crate::play::command::BT_WEAPON_SHIFT;
-use crate::play::roster::RosterState;
-use crate::play::rules::GameRules;
 use crate::prelude::*;
+use doom_sim::command::BT_CHANGE;
+use doom_sim::command::BT_WEAPON_SHIFT;
+use doom_sim::edition::Edition;
+use doom_sim::roster::RosterState;
+use doom_sim::rules::GameRules;
 
 /// The turn of one tic: normal, fast, and slow for the first tics that a key is held.
 const TURN: i16 = 640;

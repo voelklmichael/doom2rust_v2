@@ -1,14 +1,14 @@
 //! Automap: line/thing drawing, panning, zoom and marks (C: am_map.c).
 use crate::game::GameState;
 use crate::game::controls::*;
-use crate::play::blockmap::MAP_BLOCK_UNITS;
-use crate::play::level::Level;
-use crate::play::rules::GameRules;
-use crate::play::world::World;
 use crate::prelude::*;
 use crate::ui::canvas::Canvas;
 use crate::ui::cheats::{Cheat, type_cheat};
 use alloc::borrow::Cow;
+use doom_sim::blockmap::MAP_BLOCK_UNITS;
+use doom_sim::level::Level;
+use doom_sim::rules::GameRules;
+use doom_sim::world::World;
 
 const FRAME_WIDTH: i32 = SCREEN_WIDTH;
 /// The status bar stays visible.

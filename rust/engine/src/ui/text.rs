@@ -3,7 +3,7 @@ use crate::prelude::*;
 use crate::render::draw::Border;
 use crate::render::view::ViewWindow;
 use crate::ui::canvas::Canvas;
-use crate::wad::{Patch, Wad};
+use doom_wad::{Patch, Wad};
 
 /// The small font of the menus, the messages and the finale: one patch for each character from `!` to `_`.
 pub struct Font {

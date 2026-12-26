@@ -3,7 +3,7 @@ use crate::prelude::*;
 use crate::ui::canvas::Canvas;
 use crate::ui::status_bar::ST_HEIGHT;
 use crate::ui::status_bar::ST_Y;
-use crate::wad::{Patch, Wad};
+use doom_wad::{Patch, Wad};
 
 /// The empty status bar, to erase numbers and icons with.
 pub struct Background(Vec<u8>);

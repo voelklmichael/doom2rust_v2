@@ -1,0 +1,14 @@
+[package]
+name = "doom-sim"
+version = "0.0.0"
+publish = false
+edition.workspace = true
+
+[dependencies]
+doom-wad = { path = "../wad" }
+bitflags = { version = "2", features = ["serde"] }
+# savegames
+serde = { version = "1", default-features = false, features = ["alloc", "derive"] }
+
+[lints]
+workspace = true

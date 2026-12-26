@@ -1,8 +1,8 @@
 //! Animated floors and walls (C: p_spec.c).
 use crate::error::DoomError;
 use crate::render::assets::Assets;
-use crate::wad::Wad;
 use alloc::vec::Vec;
+use doom_wad::Wad;
 
 /// An animated floor or wall: a run of pictures that take turns.
 #[derive(Copy, Clone)]

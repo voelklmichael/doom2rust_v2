@@ -5,13 +5,6 @@ use crate::game::exit::fail;
 use crate::game::main_loop::BACKUP_TICS;
 use crate::game::savegame::{self, save_game_file, temp_save_game_file};
 use crate::game::{GameState, demo};
-use crate::play::level_loading::{Map, set_up_level};
-use crate::play::player_start::revive_player;
-use crate::play::random::RandomState;
-use crate::play::requests::LevelEnd;
-use crate::play::rules::GameRules;
-use crate::play::saving::restore;
-use crate::play::thinkers::tick_play;
 use crate::prelude::*;
 use crate::render::draw::fill_back_screen;
 use crate::ui::automap::{self, respond_automap};
@@ -20,6 +13,13 @@ use crate::ui::cheats::type_cheat;
 use crate::ui::finale::{self, start_finale};
 use crate::ui::intermission::start_intermission;
 use crate::ui::start_level;
+use doom_sim::level_loading::{Map, set_up_level};
+use doom_sim::player_start::revive_player;
+use doom_sim::random::RandomState;
+use doom_sim::requests::LevelEnd;
+use doom_sim::rules::GameRules;
+use doom_sim::saving::restore;
+use doom_sim::thinkers::tick_play;
 
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 /// What the game is showing. The oracle hashes the numbers.

@@ -82,7 +82,7 @@ pub fn start_game_loop(g: &mut GameState) {
 /// Hands the input to the menu and, if it has no use for it, to the game.
 fn process_events(g: &mut GameState) {
     let events = poll_events(g);
-    if g.edition.is_store_demo {
+    if g.release.is_store_demo {
         return;
     }
     for event in events {

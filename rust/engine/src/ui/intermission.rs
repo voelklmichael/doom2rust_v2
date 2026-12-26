@@ -1,13 +1,13 @@
 //! Intermission: the statistics of the finished level and the way to the next one (C: wi_stuff.c).
 use crate::game::GameState;
 use crate::game::flow::FinishedLevel;
-use crate::play::cues::Cues;
-use crate::play::random::RandomState;
-use crate::play::roster::RosterState;
-use crate::play::rules::GameRules;
 use crate::prelude::*;
 use crate::ui::canvas::Canvas;
-use crate::wad::{Patch, Wad};
+use doom_sim::cues::Cues;
+use doom_sim::random::RandomState;
+use doom_sim::roster::RosterState;
+use doom_sim::rules::GameRules;
+use doom_wad::{Patch, Wad};
 
 const TITLE_Y: i32 = 2;
 /// Between the rows of the players.

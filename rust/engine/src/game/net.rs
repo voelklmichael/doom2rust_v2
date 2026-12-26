@@ -7,6 +7,7 @@ use crate::game::main_loop::{TicCommands, start_net_game};
 use crate::game::startup::StartOptions;
 use crate::prelude::*;
 use crate::sha1::Sha1Digest;
+use crate::sha1::checksum;
 use crate::ui::title::change_part;
 
 /// What a player tells a server when joining.
@@ -54,7 +55,7 @@ pub fn connect_net_game(g: &mut GameState) {
         lowres_turn: turns_in_steps(g),
         max_players: MAX_PLAYERS,
         is_freedoom: g.wad.has("FREEDOOM"),
-        wad_checksum: g.wad.checksum(),
+        wad_checksum: checksum(&g.wad),
     };
     g.rules.netgame = join_server(&data);
 }
