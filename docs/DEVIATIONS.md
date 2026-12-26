@@ -1,6 +1,6 @@
 # Deviations from vanilla
 
-Where the Rust port behaves differently from the C reference in `doomgeneric/`, and why. The oracle scenarios are
+Where the Rust port behaves differently from the original C code (doomgeneric, tag `c-reference`), and why. The oracle scenarios were
 bit-identical, so all of this is outside of them. Vanilla bugs that are kept are marked in the code with
 "vanilla bug, kept".
 

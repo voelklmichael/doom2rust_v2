@@ -1,7 +1,7 @@
 # Doom II recordings (medium, no cheats)
 
 Key events for `DG_INPUT` of the plain headless game (`DOOM2.WAD` is not in the repo). Every monster is killed; how they
-were made is in [../BOT.md](../BOT.md). They are the oracle scenarios
+were made is in `oracle/BOT.md` of the tag `c-reference`. They are the oracle scenarios
 `doom2_part1` to `doom2_part3` (`oracle/run.sh playthrough`).
 
 | File | Levels | Time | Kills | Counted items |
@@ -12,8 +12,8 @@ were made is in [../BOT.md](../BOT.md). They are the oracle scenarios
 
 `part2_map12-20.txt` starts with a pistol and 20 health (MAP12); `part3_map21-30.txt` starts with a pistol, 50 bullets and 20 health (MAP21), and only replays with that start:
 
-    DG_WARP=12 DG_START_HEALTH=20 DG_NORENDER=1 DG_TICS=375688 DG_INPUT=part2_map12-20.txt DG_POS=pos.txt doomgeneric_headless -iwad DOOM2.WAD
+    DG_WARP=12 DG_START_HEALTH=20 DG_NORENDER=1 DG_TICS=375688 DG_INPUT=part2_map12-20.txt doom-headless -iwad DOOM2.WAD
 
 These are the best versions of 2026-12-25. MAP12 ends at tic 36366 and MAP13 at tic 81678 (21:34 on MAP13), MAP14 at tic 105834 (11:30 on MAP14), MAP15 at tic 176350 (33:34 on MAP15), MAP31 at tic 191242 (7:05 on MAP31, the secret exit to MAP32), MAP32 at tic 196374 (2:27 on MAP32), MAP16 at tic 222918 (12:38 on MAP16), MAP17 at tic 265890 (20:28 on MAP17; untouched 0, owed 0), MAP18 at tic 291534 (12:13 on MAP18), MAP19 at tic 344382 (25:10 on MAP19, 164/164, 58/58, untouched 0, owed 0, 186 health), 59 health, owed 0; the exit block is reached by a long run-up through the south door after the Keens are dead; 12 pickups are left untouched: (2256,-2784), (1824,-2704), (1792,-2768), (-336,-3392), (1376,-3808), (-624,-208), (-624,-160), (-816,-2704), (-896,-2704), (160,-128), (16,-160), (-416,-288); the reasons were not tested one by one), in the same run. MAP20 ends at tic 375682 (14:54, 51/51, 51/51, untouched 0, owed 0, 177 health). MAP21 to MAP23 are in the part3 run (replay with DG_WARP=21; MAP22 ends at tic 29310, MAP23 at 46650).
 
-`plans_part1.txt` to `plans_part3.txt` hold every plan tried on the way, good or not; the tools are in [../tools/doom2](../tools/doom2/README.md).
+The plans and tools they were made with are in the tag `c-reference`.

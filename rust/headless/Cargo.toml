@@ -5,7 +5,7 @@ publish = false
 edition.workspace = true
 
 [[bin]]
-name = "doomgeneric_headless"
+name = "doom-headless"
 path = "src/main.rs"
 
 [dependencies]
