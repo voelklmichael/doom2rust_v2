@@ -1443,6 +1443,13 @@ static int step_run(long tic)
         for (int i = 0; i < nbarrels; i++) { double q = hypot(FI(barrels[i]->x) - o.a, FI(barrels[i]->y) - o.b); if (barrels[i]->health > 0 && q < bd) { bd = q; bb = barrels[i]; } }
         if (bb && t < 350) { aim_mo = bb; aim_hold = 1; } else next = 1;
         drive(tic, px, py, 0); break; }
+    case 'i': {      // shoot at the line from here with bullets or shells, until its special is used up or its sector moves (or 150 tics)
+        line_t *l = &lines[o.a]; double mx = (FI(l->v1->x) + FI(l->v2->x)) / 2.0, my = (FI(l->v1->y) + FI(l->v2->y)) / 2.0, e = BAM2DEG(ang_to(mx - px, my - py) - mo->angle);
+        int moves = 0; for (int i = 0; i < numsectors; i++) if (l->tag && sectors[i].tag == l->tag && sectors[i].specialdata) moves = 1;
+        emit(tic, 0, KEY_UPARROW); emit(tic, 0, KEY_DOWNARROW); emit(tic, 0, KEY_STRAFE_L); emit(tic, 0, KEY_STRAFE_R);
+        turn_to(tic, e, 0);
+        next = moves || t > 150; emit(tic, !next && bullet_weapon(tic) && fabs(e) < 2, KEY_FIRE);
+        break; }
     case 'k': if (t == 0) for (int i = 0; i < nmons; i++) if (hypot(FI(mons[i].mo->x) - px, FI(mons[i].mo->y) - py) < 400) mons[i].aim_skip = 0;
         aim_update(tic); drive(tic, o.b ? o.a : px, o.b ? o.b : py, 4); next = (t > 40 && !aim_mo) || t > 400; break;
     case 'w': drive(tic, px, py, 0); next = t > 12 && !mo->subsector->sector->specialdata; break;
