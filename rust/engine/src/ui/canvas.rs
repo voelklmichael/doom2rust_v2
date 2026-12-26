@@ -3,7 +3,7 @@ use crate::game::GameState;
 use crate::game::exit::fail;
 use crate::prelude::*;
 use crate::render::assets::rd_i32;
-use crate::wad::{Patch, Wad};
+use doom_wad::{Patch, Wad};
 
 pub const SCREEN_WIDTH: i32 = 320;
 pub const SCREEN_HEIGHT: i32 = 200;

@@ -1,8 +1,5 @@
 //! Everything the 3D view keeps between calls.
 use crate::game::GameState;
-use crate::play::level::Level;
-use crate::play::roster::RosterState;
-use crate::play::thinkers::Thinkers;
 use crate::prelude::Fixed;
 use crate::prelude::*;
 use crate::render::assets::Assets;
@@ -12,7 +9,10 @@ use crate::render::planes::Planes;
 use crate::render::things::VisibleSprite;
 use crate::render::view::{ViewSize, ViewWindow, Viewpoint};
 use crate::render::walls::Walls;
-use crate::wad::Lump;
+use doom_sim::level::Level;
+use doom_sim::roster::RosterState;
+use doom_sim::thinkers::Thinkers;
+use doom_wad::Lump;
 
 /// What drawing the 3D view works on. Things, players and game data can only be read.
 pub struct Scene<'a> {

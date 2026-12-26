@@ -94,7 +94,7 @@ pub fn change_part(g: &mut GameState) {
     }
     g.title.tics = tics;
     g.flow.state = Showing::Demoscreen;
-    let is_missing = g.edition.is_bfg && !g.wad.has(picture);
+    let is_missing = g.release.is_bfg && !g.wad.has(picture);
     g.title.picture = if is_missing { "INTERPIC" } else { picture };
 }
 

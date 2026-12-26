@@ -10,13 +10,10 @@ use crate::game::controls::{
     KEY_MENU_QUICK_SAVE, KEY_MENU_QUIT, KEY_MENU_RIGHT, KEY_MENU_SAVE, KEY_MENU_SCREENSHOT,
     KEY_MENU_SMALLER_VIEW, KEY_MENU_UP, KEY_MENU_VOLUME,
 };
-use crate::game::edition::Edition;
 use crate::game::exit::quit;
 use crate::game::flow::GameAction;
 use crate::game::savegame::{read_description, save_game_file};
 use crate::host::Host;
-use crate::play::cues::Cues;
-use crate::play::rules::GameRules;
 use crate::prelude::*;
 use crate::render::view::ViewSize;
 use crate::sound::channels::play_cues;
@@ -27,7 +24,10 @@ use crate::ui::menu_items::{
 use crate::ui::quit_messages::{DOOM1_MESSAGES, DOOM2_MESSAGES};
 use crate::ui::text::Font;
 use crate::ui::title::start_title;
-use crate::wad::Wad;
+use doom_sim::cues::Cues;
+use doom_sim::edition::Edition;
+use doom_sim::rules::GameRules;
+use doom_wad::Wad;
 
 const TEXT_LINE_HEIGHT: i32 = 12;
 const SKULL_OFFSET: (i32, i32) = (-32, -5);

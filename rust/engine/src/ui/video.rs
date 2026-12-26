@@ -1,10 +1,10 @@
 //! The picture of the game and its colors, and how it gets on the screen (C: video.c).
 use crate::game::GameState;
 use crate::host::Frame;
-use crate::math::tables::GAMMATABLE;
 use crate::prelude::*;
 use crate::ui::canvas::Canvas;
-use crate::wad::Wad;
+use doom_sim::math::tables::GAMMATABLE;
+use doom_wad::Wad;
 
 pub type Pixel = u32;
 

@@ -2,8 +2,8 @@
 use crate::error::DoomError;
 use crate::prelude::SpriteNum;
 use crate::prelude::*;
-use crate::wad::{Wad, name8};
 use core::ops::Range;
+use doom_wad::{Wad, name8};
 
 const MAX_SPRITE_FRAMES: usize = 29;
 

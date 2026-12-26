@@ -5,7 +5,9 @@ Doom in safe Rust, made from the C sources of doomgeneric (tag `c-reference`) an
 
 | crate | what it is |
 |---|---|
-| `engine/` (`doom-engine`) | The game: `no_std` + `alloc`, `forbid(unsafe_code)`, no I/O of its own. |
+| `wad/` (`doom-wad`) | The data files: a directory of named lumps. |
+| `sim/` (`doom-sim`) | The simulation: level, things, monsters, weapons, doors and other movers. Commands of the players go in. It knows no files, clock, screen or sound. |
+| `engine/` (`doom-engine`) | The program around the simulation. No I/O of its own. |
 | `cli/` (`doom-cli`) | Makes the engine's `Config` from a command line. |
 | `headless/` (`doom-headless`) | The runner of the oracle: scripted input, hashes of frames and state (`DG_TICS`, `DG_INPUT`, `DG_TRACE`, `DG_DUMP`). |
 | `audio/` (`doom-audio`) | `no_std` sound for the engine's `SoundCmd`s: a mixer, and a MUS player on an emulated OPL2 (`oplon`) with the `GENMIDI` bank of the WAD. `examples/mus2wav.rs` turns a lump into a WAV. |
@@ -34,11 +36,11 @@ trait (`engine/src/host.rs`).
 | folder | what is in it |
 |---|---|
 | `game/` | Main loop, what the program is showing, demos, input, savegames, which game it is |
-| `play/` | The simulation: level, things, monsters, weapons, doors and other movers |
 | `render/` | The 3D view |
 | `ui/` | Title, menu, status bar, automap, messages, intermission, finale |
 | `sound/` | Which sounds play how loud; the front end mixes them |
-| `math/` | Fixed point, angles, tables, boxes and lines |
+
+`wad`, `sim` and `engine` are `no_std` + `alloc` and `forbid(unsafe_code)`.
 
 - `GameState` owns everything. The simulation gets a `Sim`: the `World`, the rules of the game, the
   `cues` for sounds, and `requests` for what others have to do (a new level, a finished one, closing the map).
@@ -58,7 +60,7 @@ trait (`engine/src/host.rs`).
   - menu, automap, status bar: `ui`; intermission and finale: `finale`; savegames: `saveload`, `saveload2`
 - `oracle/run.sh full 2x` (or `4x`) checks that `-scale` changes nothing but the picture. It runs after changes to `render/`.
 - "Same frames, but other sounds" is a failure too. Do not use `update` to get rid of it.
-- A change to a type that `game/savegame.rs` stores needs a new `FORMAT`.
+- A change to a type that `sim/src/saving.rs` stores needs a new `FORMAT`.
 - No `from`, `into` or `try_from` in place of an `as` cast: fix the declared type.
 - Parameters and fields that multiplayer needs stay.
 - No `unsafe`, no new dependencies, no warnings, `cargo fmt`.

@@ -1,8 +1,8 @@
 //! Savegame files: a header and the state of the simulation, both encoded with `postcard`.
 use crate::error::DoomError;
 use crate::game::GameState;
-use crate::play::saving::{FORMAT, SavedLevel, snapshot};
 use crate::prelude::*;
+use doom_sim::saving::{FORMAT, SavedLevel, snapshot};
 use serde::{Deserialize, Serialize};
 
 const MAGIC: [u8; 4] = *b"D2RS";

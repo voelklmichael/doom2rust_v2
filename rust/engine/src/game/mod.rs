@@ -17,17 +17,11 @@ pub mod startup;
 use crate::config::Config;
 use crate::config::WadFile;
 use crate::game::demo::DemoState;
-use crate::game::edition::Edition;
+use crate::game::edition::Release;
 use crate::game::flow::FlowState;
 use crate::game::input::InputState;
 use crate::game::main_loop::LoopState;
 use crate::host::Host;
-use crate::play::cues::Cues;
-use crate::play::random::RandomState;
-use crate::play::requests::Requests;
-use crate::play::rules::GameRules;
-use crate::play::sim::Sim;
-use crate::play::world::World;
 use crate::prelude::*;
 use crate::render::animations::Animations;
 use crate::render::assets::Assets;
@@ -37,7 +31,14 @@ use crate::ui::Ui;
 use crate::ui::display::Display;
 use crate::ui::title::Title;
 use crate::ui::video::VideoState;
-use crate::wad::Wad;
+use doom_sim::cues::Cues;
+use doom_sim::edition::Edition;
+use doom_sim::random::RandomState;
+use doom_sim::requests::Requests;
+use doom_sim::rules::GameRules;
+use doom_sim::sim::Sim;
+use doom_sim::world::World;
+use doom_wad::Wad;
 
 pub struct GameState {
     pub requests: Requests,
@@ -60,6 +61,7 @@ pub struct GameState {
     pub animations: Animations,
     pub config: Config,
     pub edition: Edition,
+    pub release: Release,
     pub flow: FlowState,
     pub cues: Cues,
     pub audio: Audio,
@@ -89,6 +91,7 @@ impl GameState {
             animations: Animations::default(),
             config: Config::new(WadFile::default()),
             edition: Edition::new(),
+            release: Release::new(),
             flow: FlowState::new(),
             cues: Cues::new(),
             audio: Audio::new(),

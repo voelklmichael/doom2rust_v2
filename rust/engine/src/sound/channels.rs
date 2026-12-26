@@ -4,42 +4,40 @@
 //! channels, as [`SoundCmd`]s to the host.
 use crate::game::GameState;
 use crate::host::{Host, SoundCmd};
-use crate::math::geometry::point_to_angle2;
-use crate::play::cues::{Cue, Placement, SoundOrigin};
-use crate::play::world::World;
 use crate::prelude::*;
-use crate::wad::Wad;
+use doom_sim::cues::{Cue, Placement, SoundOrigin};
+use doom_sim::math::geometry::point_to_angle2;
+use doom_sim::world::World;
+use doom_wad::Wad;
 
-impl Placement {
-    /// Volume and stereo position at this place of a sound with the volume `volume`; None if it cannot
-    /// be heard.
-    fn mix(&self, volume: i32, map: usize) -> Option<(i32, i32)> {
-        let ((sx, sy), (x, y)) = (self.source, self.listener);
-        let adx = (x - sx).abs();
-        let ady = (y - sy).abs();
-        let distance = adx + ady - Fixed(adx.min(ady) >> 1);
-        // The last map of an episode can be heard from everywhere.
-        let boss_map = map == 8;
-        if !boss_map && distance > CLIPPING_DISTANCE {
-            return None;
-        }
-        let angle = point_to_angle2(x, y, sx, sy);
-        let angle = if angle > self.facing {
-            angle - self.facing
-        } else {
-            angle + (Angle(0xffffffff) - self.facing)
-        };
-        let separation = (Fixed(128) - Fixed((STEREO_SWING * angle.sin()) >> FRACBITS)).0;
-        let volume = if distance < CLOSE_DISTANCE {
-            volume
-        } else if boss_map {
-            let distance = distance.min(CLIPPING_DISTANCE);
-            15 + (volume - 15) * ((CLIPPING_DISTANCE - distance) >> FRACBITS) / ATTENUATOR
-        } else {
-            volume * ((CLIPPING_DISTANCE - distance) >> FRACBITS) / ATTENUATOR
-        };
-        (volume > 0).then_some((volume, separation))
+/// Volume and stereo position of a sound at this place with the volume `volume`; None if it cannot
+/// be heard.
+fn mix(place: &Placement, volume: i32, map: usize) -> Option<(i32, i32)> {
+    let ((sx, sy), (x, y)) = (place.source, place.listener);
+    let adx = (x - sx).abs();
+    let ady = (y - sy).abs();
+    let distance = adx + ady - Fixed(adx.min(ady) >> 1);
+    // The last map of an episode can be heard from everywhere.
+    let boss_map = map == 8;
+    if !boss_map && distance > CLIPPING_DISTANCE {
+        return None;
     }
+    let angle = point_to_angle2(x, y, sx, sy);
+    let angle = if angle > place.facing {
+        angle - place.facing
+    } else {
+        angle + (Angle(0xffffffff) - place.facing)
+    };
+    let separation = (Fixed(128) - Fixed((STEREO_SWING * angle.sin()) >> FRACBITS)).0;
+    let volume = if distance < CLOSE_DISTANCE {
+        volume
+    } else if boss_map {
+        let distance = distance.min(CLIPPING_DISTANCE);
+        15 + (volume - 15) * ((CLIPPING_DISTANCE - distance) >> FRACBITS) / ATTENUATOR
+    } else {
+        volume * ((CLIPPING_DISTANCE - distance) >> FRACBITS) / ATTENUATOR
+    };
+    (volume > 0).then_some((volume, separation))
 }
 
 /// Plays everything cued so far.
@@ -130,7 +128,7 @@ impl Audio {
         }
         let (vol, sep) = match placement {
             None => (self.sfx_volume, NORM_SEP),
-            Some(place) => match place.mix(self.sfx_volume, map) {
+            Some(place) => match mix(&place, self.sfx_volume, map) {
                 Some((vol, _)) if place.source == place.listener => (vol, NORM_SEP),
                 Some(mix) => mix,
                 None => return,
@@ -220,7 +218,7 @@ impl Audio {
             let Some(place) = Placement::new(world, listener, playing.origin) else {
                 continue;
             };
-            match place.mix(self.sfx_volume, map) {
+            match mix(&place, self.sfx_volume, map) {
                 Some((vol, sep)) => host.sound(SoundCmd::UpdateSfx { channel, vol, sep }),
                 None => self.stop_channel(channel, host),
             }

@@ -1,6 +1,6 @@
 //! The menus: their items, and what these do (C: m_menu.c).
-use crate::game::edition::Edition;
 use crate::prelude::*;
+use doom_sim::edition::Edition;
 
 pub const LINE_HEIGHT: i32 = 16;
 

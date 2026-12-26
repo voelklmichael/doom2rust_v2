@@ -1,7 +1,7 @@
 [workspace]
-members = ["engine", "cli", "headless", "audio", "sdl", "wasm"]
+members = ["wad", "sim", "engine", "cli", "headless", "audio", "sdl", "wasm"]
 # `cargo build` builds what works everywhere; the SDL player needs libsdl2-dev, the wasm crate the wasm32 target
-default-members = ["engine", "cli", "headless", "audio"]
+default-members = ["wad", "sim", "engine", "cli", "headless", "audio"]
 resolver = "3"
 
 [workspace.package]
@@ -14,6 +14,8 @@ unused_qualifications = "warn"
 [workspace.lints.clippy]
 explicit_iter_loop = "warn"
 manual_let_else = "warn"
+# a constant `new` is there on purpose
+new_without_default = "allow"
 redundant_closure_for_method_calls = "warn"
 redundant_else = "warn"
 semicolon_if_nothing_returned = "warn"

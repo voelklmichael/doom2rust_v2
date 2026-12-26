@@ -1,15 +1,15 @@
 //! Status bar: numbers, icons, the face and the palette (C: st_stuff.c).
 use crate::game::GameState;
-use crate::game::edition::Edition;
-use crate::math::geometry::point_to_angle2;
-use crate::play::player::WEAPON_COUNT;
-use crate::play::rules::GameRules;
-use crate::play::world::World;
 use crate::prelude::*;
 use crate::ui::canvas::Canvas;
 use crate::ui::status_parts::{Background, Digits, Icon};
 use crate::ui::video::VideoState;
-use crate::wad::{Patch, Wad};
+use doom_sim::edition::Edition;
+use doom_sim::math::geometry::point_to_angle2;
+use doom_sim::player::WEAPON_COUNT;
+use doom_sim::rules::GameRules;
+use doom_sim::world::World;
+use doom_wad::{Patch, Wad};
 
 pub const ST_HEIGHT: i32 = 32;
 pub const ST_Y: i32 = SCREEN_HEIGHT - ST_HEIGHT;

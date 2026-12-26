@@ -1,11 +1,11 @@
 //! Textures, flats, sprites and colour maps from the WAD (C: r_data.c).
 use crate::error::DoomError;
 use crate::host::Host;
-use crate::play::surfaces::Surfaces;
 use crate::prelude::*;
 use crate::render::draw::Src;
 use crate::render::sprites::{SpriteDefinition, SpriteFrame, load_sprites};
-use crate::wad::{Lump, Wad, name_key, name8};
+use doom_sim::surfaces::Surfaces;
+use doom_wad::{Lump, Wad, name_key, name8};
 
 /// The bits of a frame without the "full brightness" one.
 const FF_FRAME_MASK: i32 = 0x7fff;
