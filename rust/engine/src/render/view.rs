@@ -5,6 +5,7 @@ use crate::game::main_loop::net_update;
 use crate::math::fixed::ANGLE_TO_FINE_SHIFT;
 use crate::math::geometry::vector_angle;
 use crate::math::tables::{FINETANGENT, TANTOANGLE};
+use crate::play::player::Vision;
 use crate::prelude::*;
 use crate::render::assets::Assets;
 use crate::render::draw::Light;
@@ -162,6 +163,14 @@ impl Light {
         Self::of_level(level, SCREEN_WIDTH / 4 / (distance + 1))
     }
 
+    /// The light in which a power lets one see everything.
+    fn of_vision(vision: Vision) -> Self {
+        match vision {
+            Vision::Inverted => Self::INVERSE,
+            Vision::Bright => Self::NEARLY_FULL,
+        }
+    }
+
     /// The light of a sector, brighter by as many colormaps as `nearness` says.
     fn of_level(level: i32, nearness: i32) -> Self {
         let darkest = (LIGHT_LEVELS - 1 - level) * (2 * DARK_COLORMAPS / LIGHT_LEVELS);
@@ -193,7 +202,7 @@ impl Viewpoint {
             z: player.view_z,
             angle: body.angle,
             extra_light: player.extra_light,
-            fixed_light: player.fixed_light,
+            fixed_light: player.vision.map(Light::of_vision),
         }
     }
 

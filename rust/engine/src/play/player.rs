@@ -1,6 +1,6 @@
 //! What a player is, has and carries.
+use crate::play::thinkers::Thinkers;
 use crate::prelude::*;
-use crate::render::draw::Light;
 use alloc::borrow::Cow;
 use serde::{Deserialize, Serialize};
 
@@ -25,6 +25,15 @@ pub enum PowerType {
     Ironfeet,
     Allmap,
     Infrared,
+}
+
+/// How one sees everything while a power lasts, whatever the light is.
+#[derive(Copy, Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Vision {
+    /// In inverted colors, while invulnerable.
+    Inverted,
+    /// Almost fully lit, with light amplification.
+    Bright,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -67,8 +76,8 @@ pub struct Player {
     #[serde(skip)]
     pub attacker: Option<MobjRef>,
     pub extra_light: i32,
-    /// The light in which the player sees everything, because of a power.
-    pub fixed_light: Option<Light>,
+    /// How a power lets the player see.
+    pub vision: Option<Vision>,
     pub sprites: [PlayerSprite; 2],
     pub did_secret: bool,
 }
@@ -86,6 +95,16 @@ impl Player {
             KeyColor::Red => (Card::Redcard, Card::Redskull),
         };
         self.cards[card] || self.cards[skull]
+    }
+    /// Takes away what lasts only for one level.
+    pub fn finish_level(&mut self, thinkers: &mut Thinkers) {
+        self.powers.fill(0);
+        self.cards.fill(false);
+        thinkers[self.mobj()].flags.remove(MobjFlags::SHADOW);
+        self.extra_light = 0;
+        self.vision = None;
+        self.damage_count = 0;
+        self.bonus_count = 0;
     }
     pub const fn zeroed() -> Self {
         Player {
@@ -127,7 +146,7 @@ impl Player {
             bonus_count: 0,
             attacker: None,
             extra_light: 0,
-            fixed_light: None,
+            vision: None,
             sprites: [PlayerSprite {
                 state: None,
                 tics: 0,

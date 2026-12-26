@@ -170,7 +170,7 @@ pub fn spawn_player(g: &mut Sim, start: MapThing) {
     player.damage_count = 0;
     player.bonus_count = 0;
     player.extra_light = 0;
-    player.fixed_light = None;
+    player.vision = None;
     player.view_height = VIEW_HEIGHT;
     set_up_weapon_sprites(g, p);
     if g.rules.deathmatch != 0 {

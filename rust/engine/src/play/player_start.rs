@@ -6,7 +6,7 @@ use crate::play::level::MapThing;
 use crate::play::movement::check_position;
 use crate::play::pickups::MAX_AMMO;
 use crate::play::random::play_random;
-use crate::play::requests::GameAction;
+use crate::play::requests::LevelEnd;
 use crate::play::sim::Sim;
 use crate::play::spawning::{remove_mobj, spawn_mobj, spawn_player};
 use crate::prelude::*;
@@ -121,7 +121,7 @@ pub fn spawn_deathmatch_player(g: &mut Sim, player: usize) -> Result<(), DoomErr
 /// Brings back a player who died. Without other players, the level starts again.
 pub fn revive_player(g: &mut Sim, player: usize) -> Result<(), DoomError> {
     if !g.rules.netgame {
-        g.requests.action = Some(GameAction::LoadLevel);
+        g.requests.level_end = Some(LevelEnd::Restart);
         return Ok(());
     }
     // the old body is nobody's

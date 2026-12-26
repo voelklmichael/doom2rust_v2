@@ -5,13 +5,13 @@ use crate::math::tables::FINESINE;
 use crate::play::command::{BT_CHANGE, BT_WEAPON_SHIFT};
 use crate::play::mobj::set_mobj_state;
 use crate::play::player::VIEW_HEIGHT;
+use crate::play::player::Vision;
 use crate::play::shooting::use_lines;
 use crate::play::sim::Sim;
 use crate::play::specials::player_in_special_sector;
 use crate::play::weapons::move_weapon_sprites;
 use crate::play::world::World;
 use crate::prelude::*;
-use crate::render::draw::Light;
 
 const BT_WEAPON_MASK: u8 = 56;
 /// The colormap that shows everything in inverted gray.
@@ -48,14 +48,14 @@ impl Player {
         let tics = self.powers[power];
         tics > 4 * 32 || tics & 8 != 0
     }
-    /// The light in which the player sees everything because of a power, if one has this effect.
-    fn power_light(&self) -> Option<Light> {
-        let (power, light) = if self.powers[PowerType::Invulnerability] != 0 {
-            (PowerType::Invulnerability, Light::INVERSE)
+    /// How a power lets the player see, if one has this effect.
+    fn power_vision(&self) -> Option<Vision> {
+        let (power, vision) = if self.powers[PowerType::Invulnerability] != 0 {
+            (PowerType::Invulnerability, Vision::Inverted)
         } else {
-            (PowerType::Infrared, Light::NEARLY_FULL)
+            (PowerType::Infrared, Vision::Bright)
         };
-        self.shows_power(power).then_some(light)
+        self.shows_power(power).then_some(vision)
     }
     /// The weapon of a number key, which may stand for two weapons.
     fn weapon_for_number(&self, number: u8, mode: GameMode) -> WeaponType {
@@ -261,7 +261,7 @@ fn count_down(world: &mut World, player: PlayerRef) {
     if p.bonus_count != 0 {
         p.bonus_count -= 1;
     }
-    p.fixed_light = p.power_light();
+    p.vision = p.power_vision();
     if had_shadow && p.powers[PowerType::Invisibility] == 0 {
         let mo = p.mobj();
         world[mo].flags.remove(MobjFlags::SHADOW);
