@@ -167,8 +167,8 @@ pub fn respond(g: &mut GameState, ev: &Event) -> bool {
         if let Event::KeyDown { typed, .. } = *ev {
             if type_cheat(g, typed) {
                 // the key ended a cheat, and that is all it does here
-            } else if typed == KEY_VIEW && g.config.has_third_person {
-                g.display.switch_view();
+            } else if typed == KEY_VIEW && !g.config.host_views.is_empty() {
+                g.display.switch_view(&g.config.host_views);
                 return true;
             }
         }

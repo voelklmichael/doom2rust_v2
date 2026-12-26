@@ -15,10 +15,11 @@ Doom in safe Rust, made from the C sources of doomgeneric (tag `c-reference`) an
 | `cli/` (`doom-cli`) | Makes the engine's `Config` from a command line. |
 | `headless/` (`doom-headless`) | The runner of the oracle: scripted input, hashes of frames and state (`DG_TICS`, `DG_INPUT`, `DG_TRACE`, `DG_DUMP`). |
 | `audio/` (`doom-audio`) | `no_std` sound for the engine's `SoundCmd`s: a mixer, and a MUS player on an emulated OPL2 (`oplon`) with the `GENMIDI` bank of the WAD. `examples/mus2wav.rs` turns a lump into a WAV. |
-| `level_3d/` (`doom-level-3d`) | What views in 3D need: the level in handy numbers, textures, shapes and models. |
+| `level_3d/` (`doom-level-3d`) | What the two views in 3D share: the level in handy numbers, textures, shapes, and models that move. |
 | `third_person/` (`doom-third-person`) | The level from above, with a HUD and a mouse that walks and shoots. It only reads the simulation, and does not know the engine. |
+| `first_person_3d/` (`doom-first-person-3d`) | The level through the eyes of the player in real 3D, with models for monsters. It only reads the simulation, too. |
 | `gl/` (`doom-gl`) | Drawing with OpenGL 3.3. All unsafe code but one line is in here. |
-| `sdl/` (`doom-sdl`) | The game in a window, with both views (needs libsdl2-dev and OpenGL 3.3). |
+| `sdl/` (`doom-sdl`) | The game in a window, with all three views (needs libsdl2-dev and OpenGL 3.3). |
 | `wasm/` (`doom-wasm`) | The game in the browser. |
 
 ## Playing
@@ -29,7 +30,12 @@ The window can have any size; the picture is shown in 4:3 and all of its rows ar
 
 Arrows move and turn, Ctrl fires, Space uses, Shift runs, Alt (or `,` `.`) strafes, Tab shows the map, Esc opens the menu.
 
-V switches between the original view and the one from above at any time; `-third` starts in the latter. There the mouse plays too:
+V switches at any time from the original view to the one from above (`-third` starts there), to the one with models (`-3d`), and back.
+
+The view with models plays like the original one. It fills wide windows, and monsters move as 3D models if the `-textures` folder
+has them. Everything else is shown with the pictures of the WAD: things, the weapon, the status bar, and monsters without a model.
+
+In the view from above the mouse plays too:
 
 | | |
 |---|---|
@@ -39,7 +45,7 @@ V switches between the original view and the one from above at any time; `-third
 | wheel | move the camera nearer or farther |
 | Q, E | turn the camera in steps |
 
-`-textures <folder>` shows finer pictures and models in the view from above; [third_person/tools](third_person/tools/README.md) builds them. `-fullscreen` does what it says.
+`-textures <folder>` shows finer pictures and models in these two views; [third_person/tools](third_person/tools/README.md) builds them. `-fullscreen` does what it says.
 
 `-scale 2` draws the 3D view with twice as many pixels in both directions, `3` and `4` with even more. The game stays the same, and so do the menus,
 the status bar and the automap. The default is the original picture.

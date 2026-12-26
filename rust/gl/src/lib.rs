@@ -1,5 +1,9 @@
 //! Drawing with OpenGL 3.3, as far as the game needs it: triangles with textures, and flat pictures that fill a part of the
 //! window. All of the unsafe code is in here.
+mod model;
+
+pub use model::{Model, ModelData, Part, Pose};
+
 use glow::HasContext;
 use std::ffi::c_void;
 
@@ -39,6 +43,18 @@ pub struct Style {
     pub hole: Option<[f32; 4]>,
     /// Darkens what cannot be seen from this spot on the ground; see [`Painter::set_sight`].
     pub sight_from: Option<[f32; 2]>,
+    /// Makes it darker the farther away it is, as the original does.
+    pub fades: bool,
+    /// Shows the texture as the sky.
+    pub sky: Option<Sky>,
+}
+
+/// A texture that moves only as the eye turns, like the original sky.
+#[derive(Clone, Copy, Debug)]
+pub struct Sky {
+    pub eye: [f32; 3],
+    /// The size of the picture on a screen of 320 by 200 pixels.
+    pub size: [f32; 2],
 }
 
 impl Style {
@@ -51,6 +67,8 @@ impl Style {
             blend: true,
             hole: None,
             sight_from: None,
+            fades: false,
+            sky: None,
         }
     }
 }
@@ -62,18 +80,17 @@ layout(location = 2) in vec4 color;
 uniform mat4 mvp;
 out vec2 v_uv;
 out vec4 v_color;
-out vec2 v_ground;
+out vec3 v_world;
 void main() {
     gl_Position = mvp * vec4(pos, 1.0);
     v_uv = uv;
     v_color = color;
-    v_ground = pos.xy;
+    v_world = pos;
 }";
 
-const SCENE_PIXELS: &str = "#version 330 core
-in vec2 v_uv;
+const SCENE_PIXELS: &str = "in vec2 v_uv;
 in vec4 v_color;
-in vec2 v_ground;
+in vec3 v_world;
 uniform sampler2D tex;
 // distance to the nearest wall in every direction from the player
 uniform sampler2D sight;
@@ -81,23 +98,58 @@ uniform sampler2D sight;
 uniform vec3 fog;
 // hole around the player: window position, depth and radius (0 = off)
 uniform vec4 hole;
+uniform bool fades;
+// the eye, and the size of the picture of the sky (0 = no sky)
+uniform vec3 eye;
+uniform vec2 sky;
 out vec4 frag;
 void main() {
-    vec4 c = texture(tex, v_uv) * v_color;
+    float ahead = 1.0 / gl_FragCoord.w;
+    if (sky.x > 0.0) {
+        vec3 d = v_world - eye;
+        // it goes four times around, and has row 100 at the height of the eye
+        vec2 at = vec2(atan(d.y, d.x) / 6.28318530718 * 1024.0, 100.0 - 160.0 * d.z / ahead);
+        frag = vec4(textureLod(tex, at / sky, 0.0).rgb, 1.0);
+        return;
+    }
+    vec4 c = texture(tex, v_uv);
+    if (fades) {
+        // the brightest part of the color stands for the light, see `gray`
+        float most = max(max(v_color.r, v_color.g), max(v_color.b, 0.01));
+        c *= vec4(v_color.rgb / most * brightness((most - 0.25) / 0.85, ahead), v_color.a);
+    } else {
+        c *= v_color;
+    }
     if (c.a < 0.1) discard;
     if (hole.w > 0.0 && gl_FragCoord.z < hole.z && distance(gl_FragCoord.xy, hole.xy) < hole.w) {
         ivec2 p = ivec2(gl_FragCoord.xy);
         if ((p.x + 2 * p.y) % 4 != 0) discard;
     }
     if (fog.z > 0.0) {
-        vec2 d = v_ground - fog.xy;
+        vec2 d = v_world.xy - fog.xy;
         float turn = atan(d.y, d.x) / 6.28318530718;
         float wall = texture(sight, vec2(turn, 0.5)).r;
         // the margin keeps the walls themselves and their tops lit
         c.rgb *= mix(1.0, 0.35, smoothstep(wall + 28.0, wall + 52.0, length(d)));
     }
-    frag = c;
+    frag = seen(c);
 }";
+
+/// How bright the original makes something in this light (0 to 1) and at this distance, and how a color is seen.
+const BRIGHTNESS: &str = "
+uniform bool inverted;
+vec4 seen(vec4 c) {
+    return inverted ? vec4(vec3(1.0 - dot(c.rgb, vec3(0.299, 0.587, 0.114))), c.a) : c;
+}
+float brightness(float light, float ahead) {
+    float darker = (15.0 - light * 255.0 / 16.0) * 4.0 - min(1280.0 / (ahead + 16.0), 24.0);
+    return 1.0 - clamp(darker, 0.0, 31.0) / 32.0;
+}
+";
+
+fn with_brightness(pixels: &str) -> String {
+    format!("#version 330 core\n{BRIGHTNESS}{pixels}")
+}
 
 /// Two triangles that fill the viewport.
 const PICTURE_VERTICES: &str = "#version 330 core
@@ -134,6 +186,8 @@ pub struct Painter {
     gl: glow::Context,
     scene: glow::Program,
     picture: glow::Program,
+    model: glow::Program,
+    array: glow::VertexArray,
     buffer: glow::Buffer,
     sight: glow::Texture,
     screen: glow::Texture,
@@ -148,8 +202,9 @@ impl Painter {
     pub unsafe fn new(load: impl FnMut(&str) -> *const c_void) -> Result<Self, String> {
         unsafe {
             let gl = glow::Context::from_loader_function(load);
-            let scene = program(&gl, SCENE_VERTICES, SCENE_PIXELS)?;
+            let scene = program(&gl, SCENE_VERTICES, &with_brightness(SCENE_PIXELS))?;
             let picture = program(&gl, PICTURE_VERTICES, PICTURE_PIXELS)?;
+            let model = model::program(&gl)?;
             let array = gl.create_vertex_array()?;
             gl.bind_vertex_array(Some(array));
             let buffer = gl.create_buffer()?;
@@ -176,6 +231,8 @@ impl Painter {
                 gl,
                 scene,
                 picture,
+                model,
+                array,
                 buffer,
                 sight,
                 screen,
@@ -244,14 +301,13 @@ impl Painter {
         }
     }
 
-    /// Sets how the next triangles are drawn.
-    pub fn set_style(&self, style: &Style) {
+    unsafe fn switch(&self, depth: bool, cull: bool, blend: bool) {
         let gl = &self.gl;
         unsafe {
             for (what, is_on) in [
-                (glow::DEPTH_TEST, style.depth),
-                (glow::CULL_FACE, style.cull),
-                (glow::BLEND, style.blend),
+                (glow::DEPTH_TEST, depth),
+                (glow::CULL_FACE, cull),
+                (glow::BLEND, blend),
             ] {
                 if is_on {
                     gl.enable(what);
@@ -259,6 +315,14 @@ impl Painter {
                     gl.disable(what);
                 }
             }
+        }
+    }
+
+    /// Sets how the next triangles are drawn.
+    pub fn set_style(&self, style: &Style) {
+        let gl = &self.gl;
+        unsafe {
+            self.switch(style.depth, style.cull, style.blend);
             gl.blend_func(glow::SRC_ALPHA, glow::ONE_MINUS_SRC_ALPHA);
             gl.use_program(Some(self.scene));
             let at = |name| gl.get_uniform_location(self.scene, name);
@@ -266,9 +330,25 @@ impl Painter {
             gl.uniform_4_f32_slice(at("hole").as_ref(), &style.hole.unwrap_or([0.0; 4]));
             let fog = style.sight_from.map_or([0.0; 3], |[x, y]| [x, y, 1.0]);
             gl.uniform_3_f32_slice(at("fog").as_ref(), &fog);
+            gl.uniform_1_i32(at("fades").as_ref(), style.fades as i32);
+            let sky = style.sky.map_or([0.0; 2], |sky| sky.size);
+            gl.uniform_2_f32_slice(at("sky").as_ref(), &sky);
+            let eye = style.sky.map_or([0.0; 3], |sky| sky.eye);
+            gl.uniform_3_f32_slice(at("eye").as_ref(), &eye);
             gl.active_texture(glow::TEXTURE1);
             gl.bind_texture(glow::TEXTURE_2D, Some(self.sight));
             gl.active_texture(glow::TEXTURE0);
+        }
+    }
+
+    /// Whether everything but the sky is seen in grays that are inverted, until this is called again.
+    pub fn set_inverted(&self, is_inverted: bool) {
+        for program in [self.scene, self.model] {
+            unsafe {
+                self.gl.use_program(Some(program));
+                let at = self.gl.get_uniform_location(program, "inverted");
+                self.gl.uniform_1_i32(at.as_ref(), is_inverted as i32);
+            }
         }
     }
 

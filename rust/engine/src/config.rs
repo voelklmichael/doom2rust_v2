@@ -29,6 +29,8 @@ pub enum View {
     FirstPerson,
     /// From above. The host draws it.
     ThirdPerson,
+    /// Through the eyes of the player, with models. The host draws it.
+    FirstPerson3d,
 }
 
 #[derive(Clone, Debug)]
@@ -70,8 +72,8 @@ pub struct Config {
     pub scale: usize,
     /// The view at the start.
     pub view: View,
-    /// The host can draw the view of the third person, so the player may switch to it.
-    pub has_third_person: bool,
+    /// The other views that the host can draw. The player may switch to them.
+    pub host_views: Vec<View>,
 }
 
 impl Config {
@@ -101,7 +103,7 @@ impl Config {
             test_controls: false,
             scale: 1,
             view: View::FirstPerson,
-            has_third_person: false,
+            host_views: Vec::new(),
         }
     }
 }

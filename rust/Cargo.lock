@@ -79,6 +79,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "doom-first-person-3d"
+version = "0.0.0"
+dependencies = [
+ "doom-gl",
+ "doom-level-3d",
+ "doom-pictures",
+ "doom-sim",
+ "glam",
+]
+
+[[package]]
 name = "doom-gl"
 version = "0.0.0"
 dependencies = [
@@ -132,6 +143,7 @@ dependencies = [
  "doom-audio",
  "doom-cli",
  "doom-engine",
+ "doom-first-person-3d",
  "doom-gl",
  "doom-third-person",
  "sdl2",

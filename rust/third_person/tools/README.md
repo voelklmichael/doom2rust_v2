@@ -1,4 +1,4 @@
-# Finer pictures and models for the view from above
+# Finer pictures and models for the views in 3D
 
 These scripts build the folder for `-textures`. They need Python 3 with numpy and Pillow. Together they take about two minutes.
 
@@ -23,7 +23,17 @@ In `rust/`, with that folder as `PACKS`:
 | `build_zombie.py` | The zombieman with his animations. |
 | `build_cast.py` | Drafts of ten characters of our own, as glTF. The game does not show them yet. |
 | `build_ghoul.py` | One more, worked out further: the Gallwretch, in the role of the imp. The game does not show it yet. |
+| `build_models.py` | Monsters that move, for the view with models, from rigged characters. |
 
-The last two need no packs: `python3 $T/build_cast.py textures/prototypes`.
+`build_cast.py` and `build_ghoul.py` need no packs: `python3 $T/build_cast.py textures/prototypes`.
+
+## Monsters that move
+
+    python3 $T/build_models.py CHARACTERS textures
+    cargo run --release -p doom-sdl -- -iwad Doom1.WAD -3d -textures textures
+
+`CHARACTERS` is a folder with rigged characters as `.glb`, which are not part of this repo. The table `MONSTERS` in the script says
+which file and which of its animations stand for which monster. To add one, add a line: the game shows any `textures/models/NAME.model`
+whose name is that of the sprites. A monster without one keeps its sprites. The script takes a few seconds for each.
 
 `rust/textures/` is ignored by git, and has to stay out of it: `textures/wad` is data of the game.

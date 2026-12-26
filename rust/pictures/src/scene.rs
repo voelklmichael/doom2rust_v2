@@ -13,6 +13,9 @@ pub struct LevelScene<'a> {
     pub wad: &'a Wad,
     /// The subsectors that the eyes of the player looked into last.
     pub seen: &'a [usize],
+    pub sky_texture: usize,
+    /// The status bar covers the lower part of the original view.
+    pub has_status_bar: bool,
     /// The player wants to see the map.
     pub is_map_open: bool,
     /// The game goes on: it is not paused, and no menu is open.
