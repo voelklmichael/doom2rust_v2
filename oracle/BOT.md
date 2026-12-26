@@ -276,3 +276,9 @@ Per level, in play order:
 `DG_WARP=12 DG_START_HEALTH=20` (environment, read by `doomgeneric_headless.c`, so the plain game and the bot do the same)
 starts on MAP12 on medium skill with a pistol, 50 bullets and 20 health. `episode.py` then begins with that map. A recording of such a
 run only replays with the same two variables set. Doom II is played in three such runs: from MAP01, MAP12 and MAP21.
+
+## Rocket op F<z> (MAP30 pillar shots)
+
+`F<z>` fires one rocket with the rocket launcher (key 5, the BFG is 7) when the feet are at z or higher, and z <= 376. The bot holds the angle at the opening in front of the Boss Brain (aim at (2880,1700), tolerance 0.8 degrees), does not move, holds KEY_FIRE until the rocket ammo falls by one, then the op is done. Time out after 700 tics. Log lines `rocket op F<z> fired at z=...`, `missed` or `timed out`; `brain hp=` is printed to stderr and at the end of the output. Use F320..F328 on the pillar: one rocket takes about 105 of the brain's 250 hp, so three hits are needed.
+
+MAP30 start room: the start room (around (2848,-928)) has no way back. The only teleporter landing is (2880,352) (line 88), and no lift moves the start room. The four shell boxes (2944,-800) and the weapons (2784,-928), (2912,-928) are therefore not owed, provided the bot was full on leaving.
