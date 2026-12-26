@@ -6,11 +6,11 @@ were made is in [../BOT.md](../BOT.md). They are not oracle scenarios yet.
 | File | Levels | Time | Kills | Counted items |
 |---|---|---|---|---|
 | `part1_map01-11.txt` | MAP01 to MAP11, one run | 1:52, 2:54, 4:05, 3:49, 7:35, 9:04, 2:03, 10:00, 19:44, 15:19, 13:39 | 19, 70, 56, 38, 89, 90, 12, 109, 123, 152, 49 (all) | 9, 20, 9, 34, 3, 17, 6, 6, 47, 100, 21 |
-| `part2_map12-15.txt` | MAP12 to MAP15, one run from the MAP12 start | 17:19, 21:34, 11:30, 33:34 | 65/65, 84/84, 72/72, 152/152 | 5/5, 61/61, 3/3, 8/8 |
+| `part2_map12-31.txt` | MAP12 to MAP31, one run from the MAP12 start | 17:19, 21:34, 11:30, 33:34, 7:05 | 65/65, 84/84, 72/72, 152/152, 74/74 | 5/5, 61/61, 3/3, 8/8, 64/64 |
 | `part3_map21-24.txt` | MAP21 to MAP24, one run from the MAP21 start | 8:45, 5:12, 8:14, 24:49 | 84/84, 41/41, 77/77, 100/100 | 18/18, 7/7, 20/20, 49/49 |
 
-`part2_map12-15.txt` starts with a pistol and 20 health (MAP12); `part3_map21-24.txt` starts with a pistol, 50 bullets and 20 health (MAP21), and only replays with that start:
+`part2_map12-31.txt` starts with a pistol and 20 health (MAP12); `part3_map21-24.txt` starts with a pistol, 50 bullets and 20 health (MAP21), and only replays with that start:
 
-    DG_WARP=12 DG_START_HEALTH=20 DG_NORENDER=1 DG_TICS=176356 DG_INPUT=part2_map12-15.txt DG_POS=pos.txt doomgeneric_headless -iwad DOOM2.WAD
+    DG_WARP=12 DG_START_HEALTH=20 DG_NORENDER=1 DG_TICS=191248 DG_INPUT=part2_map12-31.txt DG_POS=pos.txt doomgeneric_headless -iwad DOOM2.WAD
 
-These are the best versions of 2026-12-25. MAP12 ends at tic 36366 and MAP13 at tic 81678 (21:34 on MAP13), MAP14 at tic 105834 (11:30 on MAP14), MAP15 at tic 176350 (33:34 on MAP15; 12 pickups are left untouched: (2256,-2784), (1824,-2704), (1792,-2768), (-336,-3392), (1376,-3808), (-624,-208), (-624,-160), (-816,-2704), (-896,-2704), (160,-128), (16,-160), (-416,-288); the reasons were not tested one by one), in the same run. MAP21 to MAP23 are in the part3 run (replay with DG_WARP=21; MAP22 ends at tic 29310, MAP23 at 46650).
+These are the best versions of 2026-12-25. MAP12 ends at tic 36366 and MAP13 at tic 81678 (21:34 on MAP13), MAP14 at tic 105834 (11:30 on MAP14), MAP15 at tic 176350 (33:34 on MAP15), MAP31 at tic 191242 (7:05 on MAP31, the secret exit to MAP32; 12 pickups are left untouched: (2256,-2784), (1824,-2704), (1792,-2768), (-336,-3392), (1376,-3808), (-624,-208), (-624,-160), (-816,-2704), (-896,-2704), (160,-128), (16,-160), (-416,-288); the reasons were not tested one by one), in the same run. MAP21 to MAP23 are in the part3 run (replay with DG_WARP=21; MAP22 ends at tic 29310, MAP23 at 46650).
