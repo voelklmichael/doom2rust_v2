@@ -3,7 +3,8 @@
 //! Environment (like the C `doomgeneric_headless`): `DG_TICS` tics to run (default 350),
 //! `DG_INPUT` key script, `DG_TRACE` per-frame trace file, `DG_DUMP` final frame as PPM,
 //! `DG_WARP` start on this Doom II map at once (medium skill), `DG_START_HEALTH` health at that start. Only here:
-//! `DG_SOUND` trace file of the sound and music commands.
+//! `DG_SOUND` trace file of the sound and music commands, `DG_NORENDER` leaves out the 3D view: the trace has 0 for
+//! the hash of the picture and is made many times faster.
 use doom_engine::host::SoundCmd;
 use doom_engine::*;
 use doom_engine::{Engine, Frame, Host};
@@ -13,6 +14,7 @@ use std::rc::Rc;
 
 struct Headless {
     now_ms: u32,
+    no_view: bool,
     frames: Rc<Cell<u64>>,
     trace: Option<std::io::LineWriter<std::fs::File>>,
     sound_trace: Option<std::io::LineWriter<std::fs::File>>,
@@ -235,7 +237,11 @@ impl Host for Headless {
             let line = format!(
                 "{} {:016x} {:016x}\n",
                 frame.tic,
-                hash_pixels(frame.pixels),
+                if self.no_view {
+                    0
+                } else {
+                    hash_pixels(frame.pixels)
+                },
                 frame.state_hash
             );
             let _ = t.write_all(line.as_bytes());
@@ -271,6 +277,7 @@ fn main() {
     let mut h = Headless {
         now_ms: 1000,
         frames: frames.clone(),
+        no_view: std::env::var_os("DG_NORENDER").is_some(),
         trace: None,
         sound_trace: None,
         sfx_end: [0; 8],
@@ -308,10 +315,11 @@ fn main() {
             }
         }
     }
-    let config = doom_cli::parse(&args).unwrap_or_else(|e| {
+    let mut config = doom_cli::parse(&args).unwrap_or_else(|e| {
         eprintln!("{}", e);
         std::process::exit(1);
     });
+    config.no_view = h.no_view;
     let mut engine = Engine::new(Box::new(h), config);
     if let (Some(_), Ok(health)) = (warp, std::env::var("DG_START_HEALTH"))
         && !engine.set_health(health.trim().parse().unwrap_or(0))

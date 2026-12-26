@@ -89,7 +89,9 @@ impl VideoState {
 }
 
 pub fn finish_update(g: &mut GameState) {
-    g.video.scale_up();
+    if !g.config.no_view {
+        g.video.scale_up();
+    }
     let state_hash = if g.host.wants_state_hash() {
         crate::game::oracle::oracle_state_hash(g)
     } else {

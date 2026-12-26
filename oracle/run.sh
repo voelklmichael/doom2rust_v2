@@ -1,6 +1,10 @@
 #!/bin/bash
-# Usage: oracle/run.sh <quick|full|superfull|cheat|episodes|playthrough> [c|rust|rust2x|rust3x|rust4x|update|update-sound]
+# Usage: oracle/run.sh play [update]
+#        oracle/run.sh <quick|full|superfull|cheat|episodes|playthrough> [c|rust|rust2x|rust3x|rust4x|update|update-sound]
 #
+#   play   the gameplay of all scenarios but "cheat": the Rust port plays them without drawing the 3D view, which takes less
+#          than a minute for 9 hours of game time. The hashes of the state and the sounds must be the same as in the runs
+#          with pictures (oracle/<s>.play.sha256; "update" makes them anew). Run it for every change
 #   quick  scenario "quick" (first ~900 tics of the recorded run)
 #   doom2  the two Doom II scenarios (also part of full)
 #   full   scenarios "full" (recorded run: E1M1 to death in E1M2),
@@ -48,9 +52,11 @@ case $set_ in
   full) scenarios=$full;;
   episodes) scenarios=$episodes;;
   playthrough) scenarios="doom2_part2 doom2_part3 doom2_part1";;      # the longest first
+  play) scenarios="doom2_part2 doom2_part3 doom2_part1 $episodes quick $full"      # the longest first
+    [ "${2:-}" = update ] && mode=play-update || mode=play; JOBS=${JOBS:-6};;
   superfull) scenarios="$episodes $full";;      # the long ones first: they run beside the short ones
   cheat) scenarios=$(cd oracle && ls e?m?_clear.txt | sed "s/.txt//");;
-  *) echo "quick|full|superfull|cheat|episodes|playthrough" >&2; exit 2;;
+  *) echo "play|quick|full|superfull|cheat|episodes|playthrough" >&2; exit 2;;
 esac
 scenarios=${SCEN:-$scenarios}   # SCEN="levels cheats": run only these scenarios of the set
 wad=${DG_WAD:-$HOME/Downloads/Doom1.WAD}
@@ -66,8 +72,8 @@ if [ "$set_" = full ] && [ -z "${SCEN:-}" ] && [[ "$mode" != update* ]] && [ -z 
   if [ "$age" -lt 3600 ]; then echo "full oracle ran ${age}s ago; use FORCE=1" >&2; exit 2; fi
 fi
 
-make -s -C doomgeneric/doomgeneric -f Makefile.headless >/dev/null 2>&1 || { echo "C build failed" >&2; exit 1; }
-if [[ "$mode" = rust* ]] || [ "$mode" = update-sound ]; then
+[[ "$mode" = play* ]] || make -s -C doomgeneric/doomgeneric -f Makefile.headless >/dev/null 2>&1 || { echo "C build failed" >&2; exit 1; }
+if [[ "$mode" = rust* || "$mode" = play* ]] || [ "$mode" = update-sound ]; then
   # cd so rustup picks up rust/rust-toolchain.toml
   (cd rust && cargo build -q --release 2>/dev/null) || { echo "Rust build failed" >&2; exit 1; }
 fi
@@ -82,7 +88,8 @@ input_for() { case $1 in doom2_part?) ls "$root"/oracle/doom2/"${1#doom2_}"_*.tx
 run() {
   local bin=$root/doomgeneric/doomgeneric/doomgeneric_headless
   local scale=
-  [[ "$1" = rust* ]] && bin=$root/rust/target/release/doomgeneric_headless
+  [[ "$1" = play* ]] && export DG_NORENDER=1
+  [[ "$1" = rust* || "$1" = play* ]] && bin=$root/rust/target/release/doomgeneric_headless
   [[ "$1" = rust?x ]] && scale="-scale ${1:4:1}"
   local d; d=$(mktemp -d -p "$out")
   local start=()      # these runs start on a later map with a pistol and little health
@@ -103,6 +110,16 @@ check() {
   local s=$1
   case $s in doom2_*) [ -f "$wad2" ] || { echo "SKIP $s (no DOOM2.WAD)"; return 0; };; esac
   [ -f "$(wad_for "$s")" ] || { echo "SKIP $s (no $(wad_for "$s"))"; return 0; }
+  if [[ "$mode" = play* ]]; then
+    run "$mode" "$s" "$out/$s.t"
+    local hash; hash=$(cut -d' ' -f1,3 "$out/$s.t" | sha256sum | cut -d' ' -f1)
+    if [ "$mode" = play-update ]; then echo "$hash" > "oracle/$s.play.sha256"; echo "updated oracle/$s.play.sha256"; return 0; fi
+    if [ "$hash" != "$(cat "oracle/$s.play.sha256")" ]; then echo "FAIL $s ($mode): another state"; return 1; fi
+    if [ "$(sha256sum < "$out/$s.t.sound" | cut -d' ' -f1)" != "$(cat "oracle/$s.sound.sha256")" ]; then
+      echo "FAIL $s ($mode): same states, but other sounds"; return 1
+    fi
+    echo "PASS $s ($mode)"; return 0
+  fi
   if [ "$mode" = update ]; then
     run c "$s" "$out/$s.c"; frames "$s" "$out/$s.c" | sha256sum | cut -d' ' -f1 > "oracle/$s.sha256"
     echo "updated oracle/$s.sha256"; return 0

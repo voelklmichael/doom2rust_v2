@@ -53,6 +53,8 @@ pub struct Config {
     pub time_limit: i32,
     pub long_turns: bool,
     pub no_draw: bool,
+    /// Leaves out the 3D view and the pictures handed to the host, which stay black. The game is the same.
+    pub no_view: bool,
     pub test_controls: bool,
     /// How many times finer than on the original screen of 320 by 200 pixels the 3D view is drawn, in both
     /// directions (`-scale`): 1 is the original picture, 4 the most.
@@ -82,6 +84,7 @@ impl Config {
             time_limit: 0,
             long_turns: false,
             no_draw: false,
+            no_view: false,
             test_controls: false,
             scale: 1,
         }
