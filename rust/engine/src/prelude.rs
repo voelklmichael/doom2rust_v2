@@ -6,7 +6,6 @@ pub use alloc::vec::Vec;
 pub use alloc::{format, vec};
 
 pub use crate::game::clock::TICRATE;
-pub use crate::game::command::{BT_ATTACK, BT_SPECIAL, BT_USE, TicCommand};
 pub use crate::game::edition::{GameMission, GameMode, GameVersion};
 pub use crate::game::events::Event;
 pub use crate::game::flow::Showing;
@@ -14,6 +13,7 @@ pub use crate::game::keys::*;
 pub use crate::math::fixed::{ANG45, ANG90, ANG180, ANG270, Angle, FRACBITS, FRACUNIT, Fixed};
 pub use crate::math::geometry::{Bounds, Divline};
 pub use crate::play::ceilings::Ceiling;
+pub use crate::play::command::{BT_ATTACK, BT_SPECIAL, BT_USE, TicCommand};
 pub use crate::play::doors::{Door, DoorKind};
 pub use crate::play::floors::{Direction, FloorKind, FloorMover};
 pub use crate::play::info::{MobjKind, SpriteNum, StateId};

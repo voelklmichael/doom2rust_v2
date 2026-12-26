@@ -1,5 +1,4 @@
 //! Thinker list and per-tic play simulation update (C: p_tick.c).
-use crate::game::GameState;
 use crate::play::ceilings::think_ceiling;
 use crate::play::doors::think_door;
 use crate::play::floors::think_floor;
@@ -9,7 +8,7 @@ use crate::play::lights::{
 use crate::play::mobj::think_mobj;
 use crate::play::platforms::think_platform;
 use crate::play::player_think::player_think;
-use crate::play::sim::{AsSim, Sim};
+use crate::play::sim::Sim;
 use crate::play::spawning::respawn_specials;
 use crate::play::specials::update_specials;
 use crate::prelude::*;
@@ -197,27 +196,16 @@ fn run_thinkers(g: &mut Sim) {
     let thinkers = &mut g.world.thinkers.thinkers;
     thinkers.retain(|slot| !matches!(slot.kind, Thinker::None));
 }
-/// One tic of the level; nothing happens while the game is paused or, without a net game, in the menu.
-pub fn tick_play(g: &mut GameState) {
-    if g.flow.paused {
-        return;
-    }
-    if !g.rules.netgame
-        && g.ui.menu.is_open()
-        && !g.demo.is_playing()
-        && g.world.roster.players[g.rules.console_player].view_z != Fixed(1)
-    {
-        return;
-    }
-    let mut g = g.sim();
+/// One tic of the level.
+pub fn tick_play(g: &mut Sim) {
     for i in 0..MAX_PLAYERS {
         if g.world.roster.in_game[i] {
-            player_think(&mut g, PlayerRef(i));
+            player_think(g, PlayerRef(i));
         }
     }
-    run_thinkers(&mut g);
-    update_specials(&mut g);
-    respawn_specials(&mut g);
+    run_thinkers(g);
+    update_specials(g);
+    respawn_specials(g);
     g.world.thinkers.level_time += 1;
 }
 

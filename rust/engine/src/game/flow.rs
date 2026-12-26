@@ -5,7 +5,7 @@ use crate::game::exit::fail;
 use crate::game::main_loop::BACKUP_TICS;
 use crate::game::savegame::{self, save_game_file, temp_save_game_file};
 use crate::game::{GameState, demo};
-use crate::play::level_loading::set_up_level;
+use crate::play::level_loading::{Map, set_up_level};
 use crate::play::player_start::revive_player;
 use crate::play::random::RandomState;
 use crate::play::requests::GameAction;
@@ -18,6 +18,7 @@ use crate::ui::canvas::save_screen_shot;
 use crate::ui::cheats::type_cheat;
 use crate::ui::finale::{self, start_finale};
 use crate::ui::intermission::start_intermission;
+use crate::ui::start_level;
 
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 /// What the game is showing. The oracle hashes the numbers.
@@ -69,7 +70,10 @@ fn load_level(g: &mut GameState) -> Result<(), DoomError> {
         }
         player.frags.fill(0);
     }
-    set_up_level(g)?;
+    let map = Map::load(&g.wad, &g.assets, &g.rules, g.edition.mode)?;
+    set_up_level(&mut g.sim(), map)?;
+    print_warnings(g);
+    greet_player(g);
     g.flow.shown_player = g.rules.console_player;
     g.requests.action = None;
     g.input.release_all();
@@ -251,7 +255,8 @@ fn prepare_tic(g: &mut GameState) -> Result<(), DoomError> {
     for player in 0..MAX_PLAYERS {
         let roster = &g.world.roster;
         if roster.in_game[player] && roster.players[player].player_state == PlayerState::Reborn {
-            revive_player(g, player)?;
+            revive_player(&mut g.sim(), player)?;
+            greet_player(g);
         }
     }
     while let Some(action) = g.requests.action.take() {
@@ -319,11 +324,33 @@ fn obey_special_buttons(g: &mut GameState, player: usize) {
     }
 }
 
-fn tick_level(g: &mut GameState) {
-    tick_play(g);
+/// Whether the level stands still: while the game is paused or, without a net game, in the menu.
+fn is_halted(g: &GameState) -> bool {
+    // the first tic of a level always runs
+    let has_begun = g.world.roster.players[g.rules.console_player].view_z != Fixed(1);
+    let is_in_menu = !g.rules.netgame && g.ui.menu.is_open() && !g.demo.is_playing();
+    g.flow.paused || is_in_menu && has_begun
+}
+
+/// Shows what the simulation found to be odd.
+fn print_warnings(g: &mut GameState) {
     for warning in core::mem::take(&mut g.requests.warnings) {
         host_eprintln!(g, "{warning}");
     }
+}
+
+/// Starts the status bar and the HUD anew if the player at the screen has a new body.
+fn greet_player(g: &mut GameState) {
+    if core::mem::take(&mut g.requests.player_entered) {
+        start_level(g);
+    }
+}
+
+fn tick_level(g: &mut GameState) {
+    if !is_halted(g) {
+        tick_play(&mut g.sim());
+    }
+    print_warnings(g);
     if core::mem::take(&mut g.requests.stop_automap) && g.ui.automap.is_active() {
         automap::close(g);
     }

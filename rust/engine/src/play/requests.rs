@@ -33,6 +33,8 @@ pub struct Requests {
     pub action: Option<GameAction>,
     /// The console player died: close the automap after this tic.
     pub stop_automap: bool,
+    /// The console player came into the level with a new body: the status bar and the HUD start anew.
+    pub player_entered: bool,
     /// Lines for the error output.
     pub warnings: Vec<String>,
 }
@@ -41,6 +43,7 @@ impl Requests {
         Self {
             action: None,
             stop_automap: false,
+            player_entered: false,
             warnings: Vec::new(),
         }
     }

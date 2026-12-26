@@ -1,6 +1,5 @@
 //! Bringing players into the level at their starts, again and again if they die (C: flow.c).
 use crate::error::DoomError;
-use crate::game::GameState;
 use crate::math::tables::{FINESINE, FINETANGENT};
 use crate::play::cues::{SoundOrigin, start_sound};
 use crate::play::level::MapThing;
@@ -8,7 +7,7 @@ use crate::play::movement::check_position;
 use crate::play::pickups::MAX_AMMO;
 use crate::play::random::play_random;
 use crate::play::requests::GameAction;
-use crate::play::sim::AsSim;
+use crate::play::sim::Sim;
 use crate::play::spawning::{remove_mobj, spawn_mobj, spawn_player};
 use crate::prelude::*;
 
@@ -65,7 +64,7 @@ fn fog_direction(angle: i32) -> Option<(Fixed, Fixed)> {
 }
 
 /// Whether the player can appear at this start. If so, the old body is left behind, and there is fog.
-fn clear_start(g: &mut GameState, player: usize, start: MapThing) -> Result<bool, DoomError> {
+fn clear_start(g: &mut Sim, player: usize, start: MapThing) -> Result<bool, DoomError> {
     let (x, y) = start.position();
     let roster = &g.world.roster;
     let Some(body) = g.world.thinkers.current(roster.players[player].mo) else {
@@ -76,7 +75,7 @@ fn clear_start(g: &mut GameState, player: usize, start: MapThing) -> Result<bool
             other.x == x && other.y == y
         }));
     };
-    if !check_position(&mut g.sim(), body, x, y).0 {
+    if !check_position(g, body, x, y).0 {
         return Ok(false);
     }
 
@@ -85,30 +84,30 @@ fn clear_start(g: &mut GameState, player: usize, start: MapThing) -> Result<bool
     if bodies.len() > MAX_BODIES
         && let Some(oldest) = bodies.pop_front()
     {
-        remove_mobj(&mut g.sim(), oldest);
+        remove_mobj(g, oldest);
     }
 
     let (dx, dy) = fog_direction(start.angle / 45).ok_or(DoomError::BadStartAngle(start.angle))?;
     let subsector = g.world.level.point_in_subsector(x, y);
     let floor = g.world[g.world[subsector].sector].floor_height;
     let (x, y) = (x + FOG_DISTANCE * dx, y + FOG_DISTANCE * dy);
-    let fog = spawn_mobj(&mut g.sim(), x, y, floor, MobjKind::Tfog);
+    let fog = spawn_mobj(g, x, y, floor, MobjKind::Tfog);
     // no sound in the first tic of a level
     if g.world.roster.players[g.rules.console_player].view_z != Fixed(1) {
-        start_sound(&mut g.sim(), SoundOrigin::Mobj(fog), Sfx::Telept);
+        start_sound(g, SoundOrigin::Mobj(fog), Sfx::Telept);
     }
     Ok(true)
 }
 
 /// Puts the player at a random start of a deathmatch.
-pub fn spawn_deathmatch_player(g: &mut GameState, player: usize) -> Result<(), DoomError> {
+pub fn spawn_deathmatch_player(g: &mut Sim, player: usize) -> Result<(), DoomError> {
     let count = g.world.level.deathmatch_starts.len();
     if count < MIN_DEATHMATCH_STARTS {
         return Err(DoomError::FewDeathmatchStarts(count));
     }
     let mut chosen = g.world.level.player_starts[player];
     for _ in 0..DEATHMATCH_TRIES {
-        let number = play_random(&mut g.sim()) as usize % count;
+        let number = play_random(g) as usize % count;
         let start = g.world.level.deathmatch_starts[number];
         if clear_start(g, player, start)? {
             chosen = start.of_player(player);
@@ -120,7 +119,7 @@ pub fn spawn_deathmatch_player(g: &mut GameState, player: usize) -> Result<(), D
 }
 
 /// Brings back a player who died. Without other players, the level starts again.
-pub fn revive_player(g: &mut GameState, player: usize) -> Result<(), DoomError> {
+pub fn revive_player(g: &mut Sim, player: usize) -> Result<(), DoomError> {
     if !g.rules.netgame {
         g.requests.action = Some(GameAction::LoadLevel);
         return Ok(());

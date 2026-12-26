@@ -10,7 +10,7 @@ use crate::error::DoomError;
 use crate::game::GameState;
 use crate::play::level::Level;
 use crate::play::lights::{Glow, LightFlash};
-use crate::play::sim::{AsSim, Sim};
+use crate::play::sim::Sim;
 use crate::play::spawning::remove_mobj;
 use crate::play::thinkers::{Thinker, ThinkerState, Thinkers};
 use crate::prelude::*;
@@ -275,7 +275,7 @@ fn restore_mobjs(g: &mut Sim, mobjs: Vec<Mobj>) {
     // drop the things the level started with
     let old: Vec<MobjRef> = g.world.thinkers.live_mobjs().map(|(r, _)| r).collect();
     for mobj in old {
-        remove_mobj(&mut g.sim(), mobj);
+        remove_mobj(g, mobj);
     }
     g.world.thinkers.clear();
 
