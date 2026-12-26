@@ -2165,12 +2165,13 @@ static ev_t *rep; static int nrep, irep; static long rep_until = -1;
 static void load_replay(const char *path, long until)
 {
     FILE *f = fopen(path, "r"); if (!f) { perror(path); exit(1); }
-    char line[128], d[16], k[32]; long t; rep = malloc(sizeof(ev_t) * 200000);
+    char line[128], d[16], k[32]; long t; int cap = 0;
     while (fgets(line, sizeof line, f)) {
         if (sscanf(line, "%ld %15s %31s", &t, d, k) != 3 || t >= until) continue;
         int key = k[1] ? (!strcmp(k, "up") ? KEY_UPARROW : !strcmp(k, "down") ? KEY_DOWNARROW : !strcmp(k, "left") ? KEY_LEFTARROW :
                   !strcmp(k, "right") ? KEY_RIGHTARROW : !strcmp(k, "fire") ? KEY_FIRE : !strcmp(k, "use") ? KEY_USE :
                   !strcmp(k, "strafel") ? KEY_STRAFE_L : !strcmp(k, "strafer") ? KEY_STRAFE_R : !strcmp(k, "enter") ? KEY_ENTER : !strcmp(k, "shift") ? KEY_RSHIFT : atoi(k)) : k[0];
+        if (nrep >= cap) { cap = cap ? cap * 2 : 1 << 16; rep = realloc(rep, cap * sizeof *rep); if (!rep) { perror("replay"); exit(1); } }
         rep[nrep++] = (ev_t){t, !strcmp(d, "down"), key};
     }
     fclose(f); rep_until = until;
