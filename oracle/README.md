@@ -1,6 +1,6 @@
 # Oracle scenarios
 
-`oracle/run.sh <quick|full|superfull|episodes> [c|rust|rust2x|rust3x|rust4x|update]` runs input scripts (`oracle/<name>.txt`, format in the header of
+`oracle/run.sh <quick|full|superfull|episodes|playthrough> [c|rust|rust2x|rust3x|rust4x|update]` runs input scripts (`oracle/<name>.txt`, format in the header of
 `doomgeneric/doomgeneric/doomgeneric_headless.c`) for `oracle/<name>.tics` tics and compares the sha256 of the
 per-frame trace (frame hash + reduced game-state hash) with `oracle/<name>.sha256` (generated from the C reference).
 `SCEN="levels cheats" oracle/run.sh full rust` runs only some scenarios of the set.
@@ -63,6 +63,10 @@ under 25 s of C time each.
 ## Doom II (need DOOM2.WAD, not in the repo)
 * **doom2_demos**: the attract-mode demos of Doom II (no input).
 * **doom2_viles** (`gen.py doom2_viles`): MAP14 and MAP16, Arch-viles raising the monsters just killed.
+* **doom2_part1** to **doom2_part3** (`oracle/run.sh playthrough`, not in `full`): all 32 levels without cheats on "Hurt me
+  plenty", every monster and every item. Parts 2 and 3 start on MAP12 and MAP21 with a pistol and 20 health (`DG_WARP`,
+  `DG_START_HEALTH`). The recordings are in `oracle/doom2/`.
+  The five tics in `doom2_part2.garbage` are compared without the picture: C draws one pixel there from memory behind a texture.
 
 ## Rust status
 All scenarios are identical to C. `docs/DEVIATIONS.md` lists what differs outside of them.

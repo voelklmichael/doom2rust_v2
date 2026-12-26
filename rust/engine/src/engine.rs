@@ -26,6 +26,18 @@ impl Engine {
     pub fn gametic(&self) -> i32 {
         self.g.world.gametic
     }
+    /// Gives the player at the screen this health, e.g. for a start on a later map with little of it.
+    /// Returns `false` when no level is running yet.
+    pub fn set_health(&mut self, health: i32) -> bool {
+        let player = PlayerRef(self.g.rules.console_player);
+        let world = &mut self.g.world;
+        let Some(mobj) = world.thinkers.get_mut(world.roster[player].mo) else {
+            return false;
+        };
+        mobj.health = health;
+        world.roster[player].health = health;
+        true
+    }
     /// The last frame, without the hash of the state.
     pub fn screen(&self) -> Frame<'_> {
         self.g.video.shown(self.g.world.gametic, 0)

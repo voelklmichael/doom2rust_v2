@@ -1,5 +1,5 @@
 #!/bin/bash
-# Usage: oracle/run.sh <quick|full|superfull|cheat|episodes> [c|rust|rust2x|rust3x|rust4x|update|update-sound]
+# Usage: oracle/run.sh <quick|full|superfull|cheat|episodes|playthrough> [c|rust|rust2x|rust3x|rust4x|update|update-sound]
 #
 #   quick  scenario "quick" (first ~900 tics of the recorded run)
 #   doom2  the two Doom II scenarios (also part of full)
@@ -12,6 +12,8 @@
 #
 #   episodes  whole episodes without cheats on "Hurt me plenty": every monster, every counted item (oracle/BOT.md);
 #          40 to 52 minutes of game time each; all three take about 14 minutes with C and 7 with Rust
+#   playthrough  all 32 levels of Doom II without cheats on "Hurt me plenty", in three runs (oracle/doom2/README.md);
+#          1.5 to 3 hours of game time each: run it only on purpose
 #   superfull  "full" and "episodes" together: the whole check, for big changes
 #   cheat  frozen godmode runs e1m1_clear .. e3m9_clear (every item, kill and exit of all 27 levels; see
 #          oracle/BOT.md). Hours of game time: not part of "full", run them only on purpose
@@ -36,7 +38,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
-set_=${1:?quick|full|superfull|cheat|episodes}
+set_=${1:?quick|full|superfull|cheat|episodes|playthrough}
 mode=${2:-c}
 full="full saveload weapons demos ui levels cheats finale monsters saveload2 doom2_demos doom2_viles"
 episodes=$(cd oracle && ls episode?.txt | sed "s/.txt//")
@@ -45,9 +47,10 @@ case $set_ in
   doom2) scenarios="doom2_demos doom2_viles";;
   full) scenarios=$full;;
   episodes) scenarios=$episodes;;
+  playthrough) scenarios="doom2_part2 doom2_part3 doom2_part1";;      # the longest first
   superfull) scenarios="$episodes $full";;      # the long ones first: they run beside the short ones
   cheat) scenarios=$(cd oracle && ls e?m?_clear.txt | sed "s/.txt//");;
-  *) echo "quick|full|superfull|cheat|episodes" >&2; exit 2;;
+  *) echo "quick|full|superfull|cheat|episodes|playthrough" >&2; exit 2;;
 esac
 scenarios=${SCEN:-$scenarios}   # SCEN="levels cheats": run only these scenarios of the set
 wad=${DG_WAD:-$HOME/Downloads/Doom1.WAD}
@@ -72,6 +75,9 @@ fi
 wad2=${DG_WAD2:-$HOME/Downloads/DOOM2.WAD}
 [ -f "$wad2" ] || wad2=/run/user/1000/doc/2d83d3b0/Downloads/DOOM2.WAD
 
+# the key script of a scenario
+input_for() { case $1 in doom2_part?) ls "$root"/oracle/doom2/"${1#doom2_}"_*.txt;; *) echo "$root/oracle/$1.txt";; esac; }
+
 # run <c|rust|rust2x...> <scenario> <trace file>; runs in a fresh dir: saves/config go to cwd
 run() {
   local bin=$root/doomgeneric/doomgeneric/doomgeneric_headless
@@ -79,8 +85,17 @@ run() {
   [[ "$1" = rust* ]] && bin=$root/rust/target/release/doomgeneric_headless
   [[ "$1" = rust?x ]] && scale="-scale ${1:4:1}"
   local d; d=$(mktemp -d -p "$out")
-  (cd "$d" && DG_TICS=$(cat "$root/oracle/$2.tics") DG_INPUT=$root/oracle/$2.txt DG_TRACE=$3 DG_SOUND=$3.sound \
+  local start=()      # these runs start on a later map with a pistol and little health
+  case $2 in doom2_part2) start=(DG_WARP=12 DG_START_HEALTH=20);; doom2_part3) start=(DG_WARP=21 DG_START_HEALTH=20);; esac
+  (cd "$d" && env "${start[@]}" DG_TICS=$(cat "$root/oracle/$2.tics") DG_INPUT="$(input_for "$2")" DG_TRACE=$3 DG_SOUND=$3.sound \
      "$bin" -iwad "$(wad_for "$2")" $scale >/dev/null 2>&1)
+}
+
+# frames <scenario> <trace>: the trace to compare. On the tics in oracle/<s>.garbage C draws a pixel from memory behind a
+# texture (its colour changes with -mb), so there only the state counts.
+frames() {
+  if [ -f "oracle/$1.garbage" ]; then awk 'NR == FNR { skip[$1]; next } $1 in skip { $2 = "-" } 1' "oracle/$1.garbage" "$2"
+  else cat "$2"; fi
 }
 
 # check <scenario>: one scenario in the current mode; false if it diverges from the C reference
@@ -89,7 +104,7 @@ check() {
   case $s in doom2_*) [ -f "$wad2" ] || { echo "SKIP $s (no DOOM2.WAD)"; return 0; };; esac
   [ -f "$(wad_for "$s")" ] || { echo "SKIP $s (no $(wad_for "$s"))"; return 0; }
   if [ "$mode" = update ]; then
-    run c "$s" "$out/$s.c"; sha256sum < "$out/$s.c" | cut -d' ' -f1 > "oracle/$s.sha256"
+    run c "$s" "$out/$s.c"; frames "$s" "$out/$s.c" | sha256sum | cut -d' ' -f1 > "oracle/$s.sha256"
     echo "updated oracle/$s.sha256"; return 0
   fi
   if [ "$mode" = update-sound ]; then
@@ -104,7 +119,7 @@ check() {
     echo "FAIL $s ($mode)"; return 1
   fi
   run "$mode" "$s" "$out/$s.t"
-  if [ "$(sha256sum < "$out/$s.t" | cut -d' ' -f1)" = "$(cat oracle/$s.sha256)" ]; then
+  if [ "$(frames "$s" "$out/$s.t" | sha256sum | cut -d' ' -f1)" = "$(cat oracle/$s.sha256)" ]; then
     if [ "$mode" = rust ] && [ -f "oracle/$s.sound.sha256" ] &&
        [ "$(sha256sum < "$out/$s.t.sound" | cut -d' ' -f1)" != "$(cat "oracle/$s.sound.sha256")" ]; then
       echo "FAIL $s ($mode): same frames, but other sounds"; return 1
@@ -114,7 +129,7 @@ check() {
   echo "FAIL $s ($mode)"
   if [ "$mode" = rust ]; then
     run c "$s" "$out/$s.c"
-    diff "$out/$s.c" "$out/$s.t" | head -4 | sed 's/^/  /'
+    diff <(frames "$s" "$out/$s.c") <(frames "$s" "$out/$s.t") | head -4 | sed 's/^/  /'
     echo "  first differing frame line: $(cmp "$out/$s.c" "$out/$s.t" 2>&1 | grep -o 'line [0-9]*')"
   fi
   return 1
