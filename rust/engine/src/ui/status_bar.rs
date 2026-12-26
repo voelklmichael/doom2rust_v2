@@ -436,9 +436,6 @@ pub fn draw_status_bar(g: &mut GameState, fullscreen: bool, refresh: bool) {
     if fullscreen && !g.ui.automap.is_active() {
         return;
     }
-    let mut canvas = Canvas {
-        pixels: &mut g.video.pixels,
-        wad: &g.wad,
-    };
+    let mut canvas = g.video.canvas(&g.wad);
     bar.draw(&mut canvas, player, &g.rules, refresh);
 }

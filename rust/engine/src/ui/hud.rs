@@ -297,9 +297,10 @@ pub fn erase_hud(g: &mut GameState) {
     // Only a small view has a border. The automap covers everything.
     let can_erase = !g.ui.automap.is_active() && view.left != 0;
     let line_height = g.ui.font.line_height(&g.wad) + 1;
+    let mut canvas = g.video.canvas(&g.wad);
     let mut erase = |line: &TextLine| {
         if can_erase {
-            erase_rows(view, border, &mut g.video.pixels, line.top(), line_height);
+            erase_rows(view, border, &mut canvas, line.top(), line_height);
         }
     };
     hud.message.fade(&mut erase);

@@ -209,18 +209,16 @@ impl ToggledLine {
 
 /// Shows the border again in `height` rows from `top` on, on both sides of the view or, above and below
 /// it, in the whole row.
-pub fn erase_rows(view: &ViewWindow, border: &Border, video: &mut [u8], top: i32, height: i32) {
+pub fn erase_rows(view: &ViewWindow, border: &Border, canvas: &mut Canvas, top: i32, height: i32) {
     let view_rows = view.top..view.top + view.height;
     for y in top..top + height {
-        let row = (y * SCREEN_WIDTH) as usize;
         if view_rows.contains(&y) {
-            let side = view.left as usize;
-            border.show(video, row..row + side);
+            border.show(canvas, y, 0..view.left);
             // in low detail this is too far to the left, as in vanilla
-            let right = row + side + view.columns as usize;
-            border.show(video, right..right + side);
+            let right = view.left + view.columns;
+            border.show(canvas, y, right..right + view.left);
         } else {
-            border.show(video, row..row + SCREEN_WIDTH as usize);
+            border.show(canvas, y, 0..SCREEN_WIDTH);
         }
     }
 }

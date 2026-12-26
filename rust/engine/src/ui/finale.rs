@@ -101,11 +101,9 @@ impl Finale {
     fn draw_text(&self, canvas: &mut Canvas, font: &Font) {
         let wad = canvas.wad;
         let flat = wad.data_of(self.flat);
-        for (y, row) in canvas.pixels.chunks_mut(SCREEN_WIDTH as usize).enumerate() {
-            let flat_row = &flat[(y % 64) * 64..][..64];
-            for part in row.chunks_mut(64) {
-                part.copy_from_slice(flat_row);
-            }
+        for y in 0..SCREEN_HEIGHT {
+            let flat_row = &flat[(y % 64 * 64) as usize..][..64];
+            canvas.put_row(0, y, &flat_row.repeat(SCREEN_WIDTH as usize / 64));
         }
         let count = (self.tics - 10).max(0) / TEXT_SPEED;
         let text = self.text.bytes().take(count as usize);
@@ -154,9 +152,9 @@ fn draw_column(canvas: &mut Canvas, x: i32, patch: Patch, column: i32) {
     let data = canvas.wad.patch_data(patch);
     let mut post = rd_i32(data, 8 + 4 * column as usize) as usize;
     while data[post] != 0xff {
-        let (first_row, length) = (data[post] as usize, data[post + 1] as usize);
-        for (i, &pixel) in data[post + 3..][..length].iter().enumerate() {
-            canvas.pixels[(first_row + i) * SCREEN_WIDTH as usize + x as usize] = pixel;
+        let (first_row, length) = (data[post] as i32, data[post + 1] as usize);
+        for (y, &pixel) in (first_row..).zip(&data[post + 3..][..length]) {
+            canvas.put(x, y, pixel);
         }
         post += length + 4;
     }
@@ -337,10 +335,7 @@ pub fn draw_finale(g: &mut GameState) {
     let Some(finale) = &mut g.ui.finale else {
         return;
     };
-    let mut canvas = Canvas {
-        pixels: &mut g.video.pixels,
-        wad: &g.wad,
-    };
+    let mut canvas = g.video.canvas(&g.wad);
     match &finale.stage {
         Stage::Text => finale.draw_text(&mut canvas, &g.ui.font),
         Stage::Art => finale.draw_art(&mut canvas, &mut g.cues),

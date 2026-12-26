@@ -7,6 +7,8 @@ const COLUMN_WIDTH: usize = 2;
 const COLUMNS: usize = SCREEN_WIDTH as usize / COLUMN_WIDTH;
 
 pub struct Melt {
+    /// How many pixels a pixel of the screen has in the pictures in both directions.
+    scale: usize,
     old: Vec<u8>,
     new: Vec<u8>,
     /// How far each column of the old picture has slid down. A negative one waits for so many tics.
@@ -14,7 +16,7 @@ pub struct Melt {
 }
 
 impl Melt {
-    pub fn new(old: Vec<u8>, new: Vec<u8>, random: &mut RandomState) -> Self {
+    pub fn new(old: Vec<u8>, new: Vec<u8>, scale: usize, random: &mut RandomState) -> Self {
         // Neighbours start at nearly the same time.
         let mut offset = -(random.show_random() % 16);
         let mut offsets = [offset; COLUMNS];
@@ -26,7 +28,12 @@ impl Melt {
         for _ in COLUMNS..SCREEN_WIDTH as usize {
             random.show_random();
         }
-        Self { old, new, offsets }
+        Self {
+            scale,
+            old,
+            new,
+            offsets,
+        }
     }
 
     /// Moves the picture on `screen` on by `tics`; returns true when nothing is left to move.
@@ -45,9 +52,17 @@ impl Melt {
                 let speed = if *offset < 16 { *offset + 1 } else { 8 };
                 let from = *offset;
                 *offset = (from + speed).min(SCREEN_HEIGHT);
-                copy_column(screen, &self.new, column, (from, from), *offset - from);
-                let rest = SCREEN_HEIGHT - *offset;
-                copy_column(screen, &self.old, column, (0, *offset), rest);
+                let to = *offset;
+                copy_column(
+                    screen,
+                    &self.new,
+                    self.scale,
+                    column,
+                    (from, from),
+                    to - from,
+                );
+                let rest = SCREEN_HEIGHT - to;
+                copy_column(screen, &self.old, self.scale, column, (0, to), rest);
             }
         }
         done
@@ -55,10 +70,19 @@ impl Melt {
 }
 
 /// Copies `rows` rows of a column from row `from` of `source` to row `to` of `screen`.
-fn copy_column(screen: &mut [u8], source: &[u8], column: usize, (from, to): (i32, i32), rows: i32) {
-    let at = |row: i32| (row * SCREEN_WIDTH) as usize + column * COLUMN_WIDTH;
-    for row in 0..rows {
-        let pixels = &source[at(from + row)..][..COLUMN_WIDTH];
-        screen[at(to + row)..][..COLUMN_WIDTH].copy_from_slice(pixels);
+fn copy_column(
+    screen: &mut [u8],
+    source: &[u8],
+    scale: usize,
+    column: usize,
+    (from, to): (i32, i32),
+    rows: i32,
+) {
+    let width = COLUMN_WIDTH * scale;
+    let at = |row: usize| row * SCREEN_WIDTH as usize * scale + column * width;
+    let (from, to) = (from as usize * scale, to as usize * scale);
+    for row in 0..rows as usize * scale {
+        let pixels = &source[at(from + row)..][..width];
+        screen[at(to + row)..][..width].copy_from_slice(pixels);
     }
 }

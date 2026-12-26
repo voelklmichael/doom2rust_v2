@@ -3,13 +3,15 @@ use crate::game::GameState;
 use crate::host::Frame;
 use crate::math::tables::GAMMATABLE;
 use crate::prelude::*;
+use crate::ui::canvas::Canvas;
+use crate::wad::Wad;
 
 pub type Pixel = u32;
 
 pub const DOOMGENERIC_RESX: i32 = 640;
 pub const DOOMGENERIC_RESY: i32 = 400;
 
-/// How often each pixel of the picture is repeated in both directions.
+/// How many pixels a pixel of the screen has in the frame in both directions.
 const SCALE: usize = 2;
 const _: () = assert!(
     DOOMGENERIC_RESX == SCREEN_WIDTH * SCALE as i32
@@ -19,6 +21,8 @@ const _: () = assert!(
 pub struct VideoState {
     /// The picture, as numbers of colors in the palette.
     pub pixels: Vec<u8>,
+    /// How many pixels a pixel of the screen has in the picture in both directions.
+    pub scale: usize,
     /// What each of them looks like, as `0x00RRGGBB`.
     colors: [Pixel; 256],
     /// The last picture that was shown, scaled up and in these colors.
@@ -31,10 +35,16 @@ impl VideoState {
     pub fn new() -> Self {
         Self {
             pixels: vec![0; (SCREEN_WIDTH * SCREEN_HEIGHT) as usize],
+            scale: 1,
             colors: [0; 256],
             frame: vec![0; (DOOMGENERIC_RESX * DOOMGENERIC_RESY) as usize],
             gamma: 0,
         }
+    }
+
+    /// The picture to draw on.
+    pub fn canvas<'a>(&'a mut self, wad: &'a Wad) -> Canvas<'a> {
+        Canvas::new(&mut self.pixels, self.scale, wad)
     }
 
     /// `palette` holds 256 RGB triples.
@@ -48,10 +58,11 @@ impl VideoState {
 
     fn scale_up(&mut self) {
         const WIDTH: usize = DOOMGENERIC_RESX as usize;
-        let rows = self.pixels.chunks(SCREEN_WIDTH as usize);
-        for (row, scaled) in rows.zip(self.frame.chunks_mut(WIDTH * SCALE)) {
+        let repeat = SCALE / self.scale;
+        let rows = self.pixels.chunks(SCREEN_WIDTH as usize * self.scale);
+        for (row, scaled) in rows.zip(self.frame.chunks_mut(WIDTH * repeat)) {
             let (first, others) = scaled.split_at_mut(WIDTH);
-            for (pixels, &color) in first.chunks_mut(SCALE).zip(row) {
+            for (pixels, &color) in first.chunks_mut(repeat).zip(row) {
                 pixels.fill(self.colors[color as usize]);
             }
             for other in others.chunks_mut(WIDTH) {
