@@ -1465,7 +1465,7 @@ static int step_run(long tic)
         int rdy = pl->readyweapon == wp_missile && pl->pendingweapon == wp_nochange;
         if (!rdy && pl->weaponowned[wp_missile] && !weapon_down && pl->pendingweapon == wp_nochange) { weapon_tic = tic; weapon_down = '5'; emit(tic, 1, '5'); }
         if (weapon_down && tic >= weapon_tic + 3) { emit(tic, 0, weapon_down); weapon_down = 0; }
-        if (!rfired && rdy && fabs(e) < 0.8 && FI(mo->z) >= o.a && FI(mo->z) <= 376) { rfired = 1; rfire_t = tic; rammo = pl->ammo[am_misl]; }
+        if (!rfired && rdy && fabs(e) < 1.1 && FI(mo->z) >= o.a && FI(mo->z) <= 376) { rfired = 1; rfire_t = tic; rammo = pl->ammo[am_misl]; }
         if (rfired && pl->ammo[am_misl] < rammo) { emit(tic, 0, KEY_FIRE); next = 1; if (botlog) fprintf(botlog, "# %ld rocket op F%d fired at z=%d, %ld tics after the key, brain hp %d\n", tic, o.a, FI(mo->z), tic - rfire_t, brain_hp()); }
         else if (!rfired && FI(mo->z) > 376) { emit(tic, 0, KEY_FIRE); next = 1; if (botlog) fprintf(botlog, "# %ld rocket op F%d missed: z=%d above 376, brain hp %d\n", tic, o.a, FI(mo->z), brain_hp()); }
         else if (t > 700) { emit(tic, 0, KEY_FIRE); next = 1; if (botlog) fprintf(botlog, "# %ld rocket op F%d timed out\n", tic, o.a); }
