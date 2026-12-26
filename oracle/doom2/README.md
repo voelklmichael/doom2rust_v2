@@ -1,7 +1,8 @@
 # Doom II recordings (medium, no cheats)
 
 Key events for `DG_INPUT` of the plain headless game (`DOOM2.WAD` is not in the repo). Every monster is killed; how they
-were made is in [../BOT.md](../BOT.md). They are not oracle scenarios yet.
+were made is in [../BOT.md](../BOT.md). They are the oracle scenarios
+`doom2_part1` to `doom2_part3` (`oracle/run.sh playthrough`).
 
 | File | Levels | Time | Kills | Counted items |
 |---|---|---|---|---|

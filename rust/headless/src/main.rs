@@ -1,7 +1,8 @@
 //! Headless Doom runner: scripted input, frame hashing and per-frame state hashes for the oracle.
 //!
 //! Environment (like the C `doomgeneric_headless`): `DG_TICS` tics to run (default 350),
-//! `DG_INPUT` key script, `DG_TRACE` per-frame trace file, `DG_DUMP` final frame as PPM. Only here:
+//! `DG_INPUT` key script, `DG_TRACE` per-frame trace file, `DG_DUMP` final frame as PPM,
+//! `DG_WARP` start on this Doom II map at once (medium skill), `DG_START_HEALTH` health at that start. Only here:
 //! `DG_SOUND` trace file of the sound and music commands.
 use doom_engine::host::SoundCmd;
 use doom_engine::*;
@@ -257,7 +258,11 @@ fn dump_screen(frame: &Frame, path: &std::ffi::OsStr) {
 }
 
 fn main() {
-    let args: Vec<String> = std::env::args().collect();
+    let mut args: Vec<String> = std::env::args().collect();
+    let warp = std::env::var("DG_WARP").ok();
+    if let Some(map) = &warp {
+        args.extend(["-warp", map, "-skill", "3"].map(String::from));
+    }
     let max_tics: i32 = match std::env::var("DG_TICS") {
         Ok(v) => v.trim().parse().unwrap_or(0),
         Err(_) => 350,
@@ -308,6 +313,12 @@ fn main() {
         std::process::exit(1);
     });
     let mut engine = Engine::new(Box::new(h), config);
+    if let (Some(_), Ok(health)) = (warp, std::env::var("DG_START_HEALTH"))
+        && !engine.set_health(health.trim().parse().unwrap_or(0))
+    {
+        eprintln!("DG_START_HEALTH: no player yet");
+        std::process::exit(1);
+    }
     while engine.gametic() < max_tics {
         engine.tick();
     }

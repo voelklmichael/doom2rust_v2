@@ -25,6 +25,7 @@ const MAX_STEP: Fixed = Fixed::from_int(24);
 const MAX_SPECIAL_CROSS_ORIGINAL: usize = 8;
 
 /// A position check: the box tested, and what was found there.
+#[derive(Clone)]
 pub struct Clip {
     thing: MobjRef,
     flags: MobjFlags,
@@ -74,6 +75,7 @@ impl Clip {
 }
 
 /// The outcome of `try_move`.
+#[derive(Clone)]
 pub struct Move {
     pub moved: bool,
     /// The thing would fit there at another height.
@@ -250,7 +252,32 @@ pub fn check_position(g: &mut Sim, thing: MobjRef, x: Fixed, y: Fixed) -> (bool,
 }
 
 /// Moves `mo` to `(x, y)` if it can get there, crossing any special lines on the way.
+///
+/// Vanilla bug, kept: a flying skull or a missile that hits something can make a monster start to walk, inside of the
+/// move that is running. What that walk found (whether it can float, the floor, the lines touched) then replaces
+/// what the blocked move itself found.
 pub fn try_move(g: &mut Sim, mo: MobjRef, x: Fixed, y: Fixed) -> Move {
+    let movement = &mut g.world.movement;
+    movement.depth += 1;
+    movement.inner = None;
+    let mut attempt = move_if_free(g, mo, x, y);
+    let movement = &mut g.world.movement;
+    movement.depth -= 1;
+    if let Some(inner) = movement.inner.take()
+        && !attempt.moved
+    {
+        attempt = Move {
+            moved: false,
+            ..*inner
+        };
+    }
+    if movement.depth > 0 {
+        movement.inner = Some(Box::new(attempt.clone()));
+    }
+    attempt
+}
+
+fn move_if_free(g: &mut Sim, mo: MobjRef, x: Fixed, y: Fixed) -> Move {
     let (fits, clip) = check_position(g, mo, x, y);
     let mut attempt = Move {
         moved: false,
@@ -509,6 +536,9 @@ pub struct Movement {
     /// Whether the sector that moves hurts what does not fit, and whether there was something.
     crushes: bool,
     no_fit: bool,
+    /// How many moves are running, one inside of the other, and what the last inner one found.
+    depth: u32,
+    inner: Option<Box<Move>>,
 }
 
 impl Movement {
@@ -519,6 +549,8 @@ impl Movement {
             teleports: 0,
             crushes: false,
             no_fit: false,
+            depth: 0,
+            inner: None,
         }
     }
 }

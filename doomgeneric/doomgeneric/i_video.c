@@ -288,6 +288,7 @@ void I_InitGraphics (void)
 
     /* Allocate screen to draw to */
 	I_VideoBuffer = (byte*)Z_Malloc (SCREENWIDTH * SCREENHEIGHT, PU_STATIC, NULL);  // For DOOM to draw on
+	memset(I_VideoBuffer, 0, SCREENWIDTH * SCREENHEIGHT);  // a start with -warp melts from this picture
 
 	screenvisible = true;
 
