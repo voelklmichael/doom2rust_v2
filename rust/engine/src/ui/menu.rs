@@ -12,10 +12,10 @@ use crate::game::controls::{
 };
 use crate::game::edition::Edition;
 use crate::game::exit::quit;
+use crate::game::flow::GameAction;
 use crate::game::savegame::{read_description, save_game_file};
 use crate::host::Host;
 use crate::play::cues::Cues;
-use crate::play::requests::GameAction;
 use crate::play::rules::GameRules;
 use crate::prelude::*;
 use crate::render::view::ViewSize;
@@ -1025,11 +1025,11 @@ fn carry_out(g: &mut GameState, request: Request) {
     let player = &mut g.world.roster.players[g.rules.console_player];
     match request {
         Request::NewGame { skill, episode } => {
-            g.requests.new_game(skill, episode, 1);
+            g.flow.new_game(skill, episode, 1);
         }
         Request::Load(slot) => {
             let file = save_game_file(slot);
-            g.requests.action = Some(GameAction::LoadGame(file));
+            g.flow.action = Some(GameAction::LoadGame(file));
         }
         Request::Save { slot, description } => g.flow.save_game(slot, &description),
         Request::EndGame => start_title(g),
@@ -1042,7 +1042,7 @@ fn carry_out(g: &mut GameState, request: Request) {
             }
             quit(g)
         }
-        Request::ScreenShot => g.requests.action = Some(GameAction::Screenshot),
+        Request::ScreenShot => g.flow.action = Some(GameAction::Screenshot),
         Request::ResizeView => g.renderer.new_size = Some(menu.view_size()),
         Request::ChangeDetail => {
             g.renderer.new_size = Some(menu.view_size());

@@ -206,7 +206,7 @@ pub fn type_cheat(g: &mut GameState, typed: u8) {
                 return;
             };
             let skill = g.rules.skill;
-            g.requests.new_game(skill, episode, map);
+            g.flow.new_game(skill, episode, map);
             "Changing Level..."
         }
     };

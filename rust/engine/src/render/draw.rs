@@ -8,11 +8,10 @@ use crate::ui::canvas::Canvas;
 use crate::ui::status_bar::ST_Y;
 use crate::wad::Lump;
 use core::ops::Range;
-use serde::{Deserialize, Serialize};
 
 /// The number of a colormap, which darkens all colors: 0 is full brightness and 31 almost black.
 /// The one after these inverts the colors, for invulnerability.
-#[derive(Clone, Copy, Serialize, Deserialize)]
+#[derive(Clone, Copy)]
 pub struct Light(pub usize);
 impl Light {
     pub const FULL: Light = Light(0);

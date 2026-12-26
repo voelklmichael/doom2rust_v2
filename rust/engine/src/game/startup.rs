@@ -5,11 +5,11 @@ use crate::game::GameState;
 use crate::game::demo::start_recording;
 use crate::game::edition::Edition;
 use crate::game::exit::fail;
+use crate::game::flow::GameAction;
 use crate::game::flow::init_new;
 use crate::game::main_loop::{start_game_loop, try_run_tics};
 use crate::game::net::{check_net_game, connect_net_game};
 use crate::game::savegame::{self, SAVEGAME_DIR, save_game_file};
-use crate::play::requests::GameAction;
 use crate::prelude::*;
 use crate::render::animations::Animations;
 use crate::render::view::init_render;
@@ -92,7 +92,7 @@ pub fn start(g: &mut GameState) {
     }
     play_cues(g);
     let is_shared = g.config.record.is_some()
-        || matches!(g.requests.action, Some(GameAction::PlayDemo(_)))
+        || matches!(g.flow.action, Some(GameAction::PlayDemo(_)))
         || g.rules.netgame;
     if g.edition.is_bfg && is_shared {
         host_print!(g, "{BFG_EDITION}");
@@ -166,9 +166,9 @@ fn load_and_begin(g: &mut GameState) -> Result<(), DoomError> {
     g.ui.status_bar.load(&g.wad, g.rules.console_player);
 
     if let Some(lump) = demo {
-        g.requests.play_demo(&lump);
+        g.flow.play_demo(&lump);
     } else if let Some(file) = options.savegame.and_then(|slot| loadable_savegame(g, slot)) {
-        g.requests.action = Some(GameAction::LoadGame(file));
+        g.flow.action = Some(GameAction::LoadGame(file));
     } else if options.is_level || g.rules.netgame {
         init_new(g, options.skill, options.episode, options.map)?;
     } else {

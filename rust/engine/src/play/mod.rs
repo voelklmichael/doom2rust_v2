@@ -26,6 +26,7 @@ pub mod random;
 pub mod requests;
 pub mod roster;
 pub mod rules;
+pub mod saving;
 pub mod shooting;
 pub mod sight;
 pub mod sim;

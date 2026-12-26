@@ -57,7 +57,7 @@ impl Title {
 
 /// Goes back to the title.
 pub fn start_title(g: &mut GameState) {
-    g.requests.action = None;
+    g.flow.action = None;
     g.title.part = None;
     g.title.go_on();
 }
@@ -70,7 +70,7 @@ pub fn change_part(g: &mut GameState) {
     g.world.roster.players[g.rules.console_player].player_state = PlayerState::Live;
     g.flow.is_user_game = false;
     g.flow.paused = false;
-    g.requests.action = None;
+    g.flow.action = None;
 
     let has_fourth_demo = matches!(
         g.edition.version,
@@ -80,7 +80,7 @@ pub fn change_part(g: &mut GameState) {
     let number = g.title.part.map_or(0, |last| (last + 1) % count);
     g.title.part = Some(number);
     let (picture, tics) = match part(number, g.edition.mode) {
-        Part::Demo(lump) => return g.requests.play_demo(lump),
+        Part::Demo(lump) => return g.flow.play_demo(lump),
         Part::Picture(picture, tics) => (picture, tics),
     };
     if picture == "TITLEPIC" {

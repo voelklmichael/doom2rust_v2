@@ -8,9 +8,10 @@ use crate::game::{GameState, demo};
 use crate::play::level_loading::{Map, set_up_level};
 use crate::play::player_start::revive_player;
 use crate::play::random::RandomState;
-use crate::play::requests::GameAction;
+use crate::play::requests::LevelEnd;
 use crate::play::rules::GameRules;
-use crate::play::thinkers::{Thinkers, tick_play};
+use crate::play::saving::restore;
+use crate::play::thinkers::tick_play;
 use crate::prelude::*;
 use crate::render::draw::fill_back_screen;
 use crate::ui::automap::{self, respond_automap};
@@ -28,6 +29,34 @@ pub enum Showing {
     Finale = 2,
     Demoscreen = 3,
 }
+
+/// Something that happens before the next tic.
+pub enum GameAction {
+    /// Starts the current level again.
+    LoadLevel,
+    NewGame {
+        skill: Skill,
+        episode: usize,
+        map: usize,
+    },
+    /// Loads the savegame file of this name.
+    LoadGame(String),
+    SaveGame {
+        slot: usize,
+    },
+    /// Plays the demo in the lump of this name.
+    PlayDemo(String),
+    /// The level is finished, perhaps through its secret exit.
+    Completed {
+        secret: bool,
+    },
+    /// The episode is finished.
+    Victory,
+    /// The intermission is over.
+    NextLevel,
+    Screenshot,
+}
+
 /// The name of the texture that is the sky of the current level.
 fn sky_name(rules: &GameRules, mode: GameMode) -> &'static str {
     if mode == GameMode::Commercial {
@@ -75,7 +104,8 @@ fn load_level(g: &mut GameState) -> Result<(), DoomError> {
     print_warnings(g);
     greet_player(g);
     g.flow.shown_player = g.rules.console_player;
-    g.requests.action = None;
+    g.requests.level_end = None;
+    g.flow.action = None;
     g.input.release_all();
     g.flow.paused = false;
     g.flow.send_save = None;
@@ -118,7 +148,7 @@ pub fn respond(g: &mut GameState, ev: &Event) -> bool {
         spy_on_next_player(g);
         return true;
     }
-    if g.requests.action.is_none()
+    if g.flow.action.is_none()
         && !g.demo.is_single
         && (g.demo.is_playing() || state == Showing::Demoscreen)
     {
@@ -241,7 +271,7 @@ pub fn tick_game(g: &mut GameState, commands: &[TicCommand; MAX_PLAYERS]) {
             match request {
                 Some(finale::Request::Wipe) => g.display.melt(),
                 Some(finale::Request::NextLevel) => {
-                    g.requests.action = Some(GameAction::NextLevel);
+                    g.flow.action = Some(GameAction::NextLevel);
                 }
                 None => {}
             }
@@ -259,10 +289,22 @@ fn prepare_tic(g: &mut GameState) -> Result<(), DoomError> {
             greet_player(g);
         }
     }
-    while let Some(action) = g.requests.action.take() {
+    follow_level_end(g);
+    while let Some(action) = g.flow.action.take() {
         perform(g, action)?;
     }
     Ok(())
+}
+
+/// Plans what follows if the simulation ended the level.
+fn follow_level_end(g: &mut GameState) {
+    match g.requests.level_end.take() {
+        Some(LevelEnd::Restart) => g.flow.action = Some(GameAction::LoadLevel),
+        Some(LevelEnd::Finished { secret }) => {
+            g.flow.action = Some(GameAction::Completed { secret });
+        }
+        None => {}
+    }
 }
 
 /// Tells on players who are faster than normal, one player at a time.
@@ -318,7 +360,7 @@ fn obey_special_buttons(g: &mut GameState, player: usize) {
                 g.flow.save_description = String::from("NET g");
             }
             let slot = ((buttons & BTS_SAVE_MASK) >> BTS_SAVE_SHIFT) as usize;
-            g.requests.action = Some(GameAction::SaveGame { slot });
+            g.flow.action = Some(GameAction::SaveGame { slot });
         }
         _ => {}
     }
@@ -351,6 +393,7 @@ fn tick_level(g: &mut GameState) {
         let level_time = g.world.thinkers.level_time;
         tick_play(&mut g.sim());
         g.animations.show(level_time, &mut g.assets);
+        follow_level_end(g);
     }
     print_warnings(g);
     if core::mem::take(&mut g.requests.stop_automap) && g.ui.automap.is_active() {
@@ -366,19 +409,6 @@ fn tick_level(g: &mut GameState) {
         g.ui.menu.show_messages(),
         &mut g.cues,
     );
-}
-
-impl Player {
-    /// Takes away what lasts only for one level.
-    fn finish_level(&mut self, thinkers: &mut Thinkers) {
-        self.powers.fill(0);
-        self.cards.fill(false);
-        thinkers[self.mobj()].flags.remove(MobjFlags::SHADOW);
-        self.extra_light = 0;
-        self.fixed_light = None;
-        self.damage_count = 0;
-        self.bonus_count = 0;
-    }
 }
 
 /// What follows on a level.
@@ -444,7 +474,7 @@ fn complete_level(g: &mut GameState, secret: bool) {
     }
     let next_map = match level_after(g, secret) {
         After::Victory => {
-            g.requests.action = Some(GameAction::Victory);
+            g.flow.action = Some(GameAction::Victory);
             return;
         }
         After::Level(map) => map,
@@ -500,7 +530,7 @@ fn leave_intermission(g: &mut GameState) {
     if has_text {
         start_finale(g);
     } else {
-        g.requests.action = Some(GameAction::NextLevel);
+        g.flow.action = Some(GameAction::NextLevel);
     }
 }
 
@@ -512,7 +542,7 @@ fn load_game(g: &mut GameState, data: &[u8]) -> Result<(), DoomError> {
     g.world.roster.in_game = header.in_game;
     init_new(g, header.skill, header.episode, header.map)?;
     g.world.thinkers.level_time = header.level_time;
-    savegame::restore(g, save)?;
+    restore(&mut g.sim(), save)?;
     g.renderer.apply_new_size();
     fill_back_screen(g);
     Ok(())
@@ -599,6 +629,8 @@ pub fn init_new(
 }
 
 pub struct FlowState {
+    /// A later action replaces an earlier one.
+    pub action: Option<GameAction>,
     pub state: Showing,
     pub paused: bool,
     /// The next command pauses the game or goes on with it.
@@ -620,6 +652,7 @@ pub struct FlowState {
 impl FlowState {
     pub const fn new() -> Self {
         Self {
+            action: None,
             state: Showing::Level,
             paused: false,
             send_pause: false,
@@ -636,6 +669,16 @@ impl FlowState {
 }
 
 impl FlowState {
+    pub fn new_game(&mut self, skill: Skill, episode: usize, map: usize) {
+        self.action = Some(GameAction::NewGame {
+            skill,
+            episode,
+            map,
+        });
+    }
+    pub fn play_demo(&mut self, lump: &str) {
+        self.action = Some(GameAction::PlayDemo(lump.to_string()));
+    }
     /// What the next command says instead of fire and use, if there is something: pause or save.
     pub fn take_special_buttons(&mut self) -> Option<u8> {
         let pause = core::mem::take(&mut self.send_pause);
