@@ -1438,6 +1438,11 @@ static int step_run(long tic)
         next = (was_air && !air) || t > 120; if (next) release_all(tic);
         break; }
     case 'p': drive(tic, o.a, o.b, 6); next = t > 30; break;
+    case 'a': {      // shoot the barrel at x,y from here
+        mobj_t *bb = NULL; double bd = 48; find_barrels();
+        for (int i = 0; i < nbarrels; i++) { double q = hypot(FI(barrels[i]->x) - o.a, FI(barrels[i]->y) - o.b); if (barrels[i]->health > 0 && q < bd) { bd = q; bb = barrels[i]; } }
+        if (bb && t < 350) { aim_mo = bb; aim_hold = 1; } else next = 1;
+        drive(tic, px, py, 0); break; }
     case 'k': if (t == 0) for (int i = 0; i < nmons; i++) if (hypot(FI(mons[i].mo->x) - px, FI(mons[i].mo->y) - py) < 400) mons[i].aim_skip = 0;
         aim_update(tic); drive(tic, o.b ? o.a : px, o.b ? o.b : py, 4); next = (t > 40 && !aim_mo) || t > 400; break;
     case 'w': drive(tic, px, py, 0); next = t > 12 && !mo->subsector->sector->specialdata; break;
@@ -1679,6 +1684,9 @@ static void plan_goal(long tic)
         }
         if (!got) got = (tcur >= 0 && timed[tcur].state == 1) ? timed_pick(start) : 0;   // a timed run goes on until it succeeds or fails
         int late = nroute || ntimed && (timed[0].tries || timed[0].done);   // behind the timed lift: clear the area before the next lever
+        if (!got && nocheat() && scur < 0) for (int i = 0; i < nsteps && !got; i++)      // standing where a manoeuvre begins: that first, even with only a few monsters left
+            if (!steps[i].done && !steps[i].late && mons_left() <= steps[i].left && !step_useless(i) && hypot(steps[i].x - FI(mo->x), steps[i].y - FI(mo->y)) < 24) {
+                pass_mode = 1; allow_drop = 0; dijkstra(start); goal_kind = G_STEP; goal_idx = i; goal_cell = start; goal_fx = steps[i].x; goal_fy = steps[i].y; got = 1; }
         if (!got && nocheat() && kill_mode() && players[consoleplayer].itemcount >= totalitems && mons_left() && mons_left() <= 3) {      // only a few monsters left: go where they can be seen before trying levers again
             int kc; pass_mode = 1; allow_drop = 0; dijkstra(start); got = nearest_reachable_kill(&kc) || sight_kill();
         }
