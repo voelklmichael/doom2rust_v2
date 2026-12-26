@@ -1,6 +1,6 @@
 //! Animated floors and walls (C: p_spec.c).
-use crate::error::DoomError;
-use crate::render::assets::Assets;
+use crate::assets::Assets;
+use crate::error::PictureError;
 use alloc::vec::Vec;
 use doom_wad::Wad;
 
@@ -17,7 +17,7 @@ struct Anim {
 pub struct Animations(Vec<Anim>);
 
 impl Animations {
-    pub fn load(assets: &Assets, wad: &Wad) -> Result<Self, DoomError> {
+    pub fn load(assets: &Assets, wad: &Wad) -> Result<Self, PictureError> {
         let surfaces = &assets.surfaces;
         let mut animations = Self::default();
         for [first, last] in ANIMATED_FLATS {
@@ -40,9 +40,9 @@ impl Animations {
         is_texture: bool,
         [first, last]: [&'static str; 2],
         pictures: (usize, usize),
-    ) -> Result<(), DoomError> {
+    ) -> Result<(), PictureError> {
         if pictures.1 <= pictures.0 {
-            return Err(DoomError::BadAnimation { first, last });
+            return Err(PictureError::BadAnimation { first, last });
         }
         self.0.push(Anim {
             is_texture,

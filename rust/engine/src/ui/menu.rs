@@ -17,13 +17,13 @@ use crate::host::Host;
 use crate::prelude::*;
 use crate::render::view::ViewSize;
 use crate::sound::channels::play_cues;
-use crate::ui::canvas::Canvas;
 use crate::ui::menu_items::{
     Action, DEFAULT_SKILL_ITEM, ItemKind, LINE_HEIGHT, Menu, MenuId, Setting,
 };
 use crate::ui::quit_messages::{DOOM1_MESSAGES, DOOM2_MESSAGES};
-use crate::ui::text::Font;
 use crate::ui::title::start_title;
+use doom_pictures::canvas::Canvas;
+use doom_pictures::font::Font;
 use doom_sim::cues::Cues;
 use doom_sim::edition::Edition;
 use doom_sim::rules::GameRules;

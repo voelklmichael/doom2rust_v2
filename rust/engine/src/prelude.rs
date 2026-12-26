@@ -4,5 +4,5 @@ pub use doom_sim::prelude::*;
 pub use crate::game::events::Event;
 pub use crate::game::flow::Showing;
 pub use crate::game::keys::*;
-pub use crate::ui::canvas::{SCREEN_HEIGHT, SCREEN_WIDTH};
 pub use crate::ui::video::Pixel;
+pub use doom_pictures::canvas::{SCREEN_HEIGHT, SCREEN_WIDTH};

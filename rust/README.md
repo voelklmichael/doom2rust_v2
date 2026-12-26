@@ -7,6 +7,7 @@ Doom in safe Rust, made from the C sources of doomgeneric (tag `c-reference`) an
 |---|---|
 | `wad/` (`doom-wad`) | The data files: a directory of named lumps. |
 | `sim/` (`doom-sim`) | The simulation: level, things, monsters, weapons, doors and other movers. Commands of the players go in. It knows no files, clock, screen or sound. |
+| `pictures/` (`doom-pictures`) | Textures, flats, sprites and the font, and the canvas for menus and other flat screens. |
 | `engine/` (`doom-engine`) | The program around the simulation. No I/O of its own. |
 | `cli/` (`doom-cli`) | Makes the engine's `Config` from a command line. |
 | `headless/` (`doom-headless`) | The runner of the oracle: scripted input, hashes of frames and state (`DG_TICS`, `DG_INPUT`, `DG_TRACE`, `DG_DUMP`). |
@@ -40,7 +41,7 @@ trait (`engine/src/host.rs`).
 | `ui/` | Title, menu, status bar, automap, messages, intermission, finale |
 | `sound/` | Which sounds play how loud; the front end mixes them |
 
-`wad`, `sim` and `engine` are `no_std` + `alloc` and `forbid(unsafe_code)`.
+`wad`, `sim`, `pictures` and `engine` are `no_std` + `alloc` and `forbid(unsafe_code)`.
 
 - `GameState` owns everything. The simulation gets a `Sim`: the `World`, the rules of the game, the
   `cues` for sounds, and `requests` for what others have to do (a new level, a finished one, closing the map).

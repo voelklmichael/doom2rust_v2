@@ -3,11 +3,11 @@ use crate::error::DoomError;
 use crate::game::GameState;
 use crate::game::main_loop::net_update;
 use crate::prelude::*;
-use crate::render::assets::Assets;
 use crate::render::draw::Light;
 use crate::render::planes::Planes;
 use crate::render::scene::{Renderer, scene};
 use crate::ui::status_bar::ST_HEIGHT;
+use doom_pictures::assets::Assets;
 use doom_sim::math::fixed::ANGLE_TO_FINE_SHIFT;
 use doom_sim::math::geometry::vector_angle;
 use doom_sim::math::tables::{FINETANGENT, TANTOANGLE};
@@ -256,7 +256,11 @@ impl Renderer {
 }
 
 pub fn init_render(g: &mut GameState) -> Result<(), DoomError> {
-    g.assets = Assets::load(&g.wad, g.release.is_modified, g.host.as_mut())?;
+    let mut warnings = Vec::new();
+    g.assets = Assets::load(&g.wad, g.release.is_modified, &mut warnings)?;
+    for warning in warnings {
+        host_println!(g, "{warning}");
+    }
     g.renderer.scale = g.video.scale as i32;
     g.renderer.new_size = Some(g.ui.menu.view_size());
     Ok(())

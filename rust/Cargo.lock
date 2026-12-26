@@ -58,6 +58,7 @@ name = "doom-engine"
 version = "0.0.0"
 dependencies = [
  "bitflags 2.13.2",
+ "doom-pictures",
  "doom-sim",
  "doom-wad",
  "postcard",
@@ -70,6 +71,14 @@ version = "0.0.0"
 dependencies = [
  "doom-cli",
  "doom-engine",
+]
+
+[[package]]
+name = "doom-pictures"
+version = "0.0.0"
+dependencies = [
+ "doom-sim",
+ "doom-wad",
 ]
 
 [[package]]

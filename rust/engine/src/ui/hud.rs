@@ -2,9 +2,10 @@
 use crate::game::GameState;
 use crate::game::controls::{KEY_MESSAGE_REFRESH, KEY_MULTI_MSG};
 use crate::prelude::*;
-use crate::ui::canvas::Canvas;
-use crate::ui::text::{Font, TextLine, ToggledLine, erase_rows};
+use crate::ui::text::{TextLine, ToggledLine, erase_rows};
 use alloc::collections::VecDeque;
+use doom_pictures::canvas::Canvas;
+use doom_pictures::font::Font;
 use doom_sim::cues::Cues;
 use doom_sim::edition::Edition;
 use doom_sim::roster::RosterState;

@@ -1,12 +1,13 @@
 //! Drawing things, and the weapon in front of the view (C: r_things.c).
 use crate::prelude::*;
-use crate::render::assets::{SpriteLump, rd_i16, rd_i32};
-use crate::render::draw::{Column, ColumnStyle, Light, Src};
+use crate::render::draw::{Column, ColumnStyle, Light};
 use crate::render::scene::Scene;
 use crate::render::view::ViewWindow;
 use crate::render::walls::{Clip, WallSegment};
+use doom_pictures::assets::{SpriteLump, Src};
 use doom_sim::info::BRIGHT;
 use doom_sim::mobj::TRANSLATION_SHIFT;
+use doom_wad::bytes::{read_i16, read_i32};
 
 /// Vanilla draws no more things than this in a frame.
 const MAX_SPRITES: usize = 128;
@@ -299,7 +300,7 @@ impl Scene<'_> {
     fn draw_picture(&mut self, picture: &Picture, clips: &SpriteClips) {
         let lump = self.assets.first_sprite_lump + picture.number;
         let patch = &self.lumps[lump].data;
-        let width = rd_i16(patch, 0) as i32;
+        let width = read_i16(patch, 0) as i32;
         let columns = &picture.columns;
         let step = columns.step.abs().sar(self.view.window.detail_shift);
         for x in columns.first..=columns.last {
@@ -312,7 +313,7 @@ impl Scene<'_> {
                 top: clips.top[x as usize] as i32 + 1,
                 bottom: clips.bottom[x as usize] as i32 - 1,
                 source: Src::Lump(lump),
-                start: rd_i32(patch, 8 + 4 * column as usize) as usize,
+                start: read_i32(patch, 8 + 4 * column as usize) as usize,
                 texture_mid: picture.texture_mid,
                 step,
                 style: picture.style,

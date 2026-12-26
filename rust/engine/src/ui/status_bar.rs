@@ -1,9 +1,9 @@
 //! Status bar: numbers, icons, the face and the palette (C: st_stuff.c).
 use crate::game::GameState;
 use crate::prelude::*;
-use crate::ui::canvas::Canvas;
 use crate::ui::status_parts::{Background, Digits, Icon};
 use crate::ui::video::VideoState;
+use doom_pictures::canvas::Canvas;
 use doom_sim::edition::Edition;
 use doom_sim::math::geometry::point_to_angle2;
 use doom_sim::player::WEAPON_COUNT;

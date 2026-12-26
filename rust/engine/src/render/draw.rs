@@ -2,12 +2,11 @@
 use crate::game::GameState;
 use crate::prelude::*;
 use crate::prelude::{FRACBITS, Fixed, GameMode, SCREEN_HEIGHT, SCREEN_WIDTH};
-use crate::render::assets::Texture;
 use crate::render::scene::Scene;
-use crate::ui::canvas::Canvas;
 use crate::ui::status_bar::ST_Y;
 use core::ops::Range;
-use doom_wad::Lump;
+use doom_pictures::assets::Src;
+use doom_pictures::canvas::Canvas;
 
 /// The number of a colormap, which darkens all colors: 0 is full brightness and 31 almost black.
 /// The one after these inverts the colors, for invulnerability.
@@ -27,23 +26,6 @@ impl Light {
         colormaps[self.0 * 256..]
             .first_chunk()
             .expect("a colormap has 256 colors")
-    }
-}
-
-/// Where the pixels of a column are.
-#[derive(Clone, Copy)]
-pub enum Src {
-    /// In a lump.
-    Lump(usize),
-    /// In the composite of a texture.
-    Composite(usize),
-}
-impl Src {
-    pub fn pixels<'a>(self, lumps: &'a [Lump], textures: &'a [Texture]) -> &'a [u8] {
-        match self {
-            Src::Lump(lump) => &lumps[lump].data,
-            Src::Composite(texture) => &textures[texture].composite,
-        }
     }
 }
 

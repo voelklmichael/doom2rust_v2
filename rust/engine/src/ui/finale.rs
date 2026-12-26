@@ -1,13 +1,13 @@
 //! Finale: the text after an episode, its picture, and the cast of Doom II (C: f_finale.c).
 use crate::game::GameState;
 use crate::prelude::*;
-use crate::render::assets::rd_i32;
-use crate::ui::canvas::Canvas;
-use crate::ui::text::Font;
+use doom_pictures::canvas::Canvas;
+use doom_pictures::font::Font;
 use doom_sim::cues::Cues;
 use doom_sim::info::MobjKind;
 use doom_sim::roster::RosterState;
 use doom_wad::Patch;
+use doom_wad::bytes::read_i32;
 
 /// Tics until the next character of the text appears.
 const TEXT_SPEED: i32 = 3;
@@ -150,7 +150,7 @@ impl Finale {
 /// Draws one column of a patch that is as high as the screen.
 fn draw_column(canvas: &mut Canvas, x: i32, patch: Patch, column: i32) {
     let data = canvas.wad.patch_data(patch);
-    let mut post = rd_i32(data, 8 + 4 * column as usize) as usize;
+    let mut post = read_i32(data, 8 + 4 * column as usize) as usize;
     while data[post] != 0xff {
         let (first_row, length) = (data[post] as i32, data[post + 1] as usize);
         for (y, &pixel) in (first_row..).zip(&data[post + 3..][..length]) {
