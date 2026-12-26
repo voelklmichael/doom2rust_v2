@@ -38,7 +38,7 @@ V switches between the original view and the one from above at any time; `-third
 | wheel | move the camera nearer or farther |
 | Q, E | turn the camera in steps |
 
-`-textures <folder>` shows finer pictures and models in the view from above, if you have some. `-fullscreen` does what it says.
+`-textures <folder>` shows finer pictures and models in the view from above; [third_person/tools](third_person/tools/README.md) builds them. `-fullscreen` does what it says.
 
 `-scale 2` draws the 3D view with twice as many pixels in both directions, `3` and `4` with even more. The game stays the same, and so do the menus,
 the status bar and the automap. The default is the original picture.
