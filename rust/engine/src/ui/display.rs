@@ -3,15 +3,14 @@ use crate::config::View;
 use crate::game::GameState;
 use crate::game::main_loop::net_update;
 use crate::prelude::*;
-use crate::ui::finale::draw_finale;
-use crate::ui::hud::erase_hud;
-use crate::ui::melt::Melt;
+use crate::ui::erase_hud;
 use crate::ui::menu::draw_menu;
-use crate::ui::title::draw_title;
+use crate::ui::screens::draw_finale;
 use crate::ui::video::finish_update;
 use crate::ui::view::{
     draw_status_bar, draw_view_border, fill_back_screen, render_player_view, update_palette,
 };
+use doom_menus::melt::Melt;
 
 /// What has to be known of the last frame to draw the next one.
 pub struct Display {
@@ -102,7 +101,7 @@ pub fn show_frame(g: &mut GameState) {
             }
         }
         Showing::Finale => draw_finale(g),
-        Showing::Demoscreen => draw_title(g),
+        Showing::Demoscreen => g.title.draw(&mut g.video.canvas(&g.wad)),
     }
     if state == Showing::Level {
         if g.display.prepared != Some(state) {

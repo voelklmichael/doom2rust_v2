@@ -2,27 +2,20 @@
 pub mod automap;
 pub mod cheats;
 pub mod display;
-pub mod finale;
-pub mod hud;
-pub mod intermission;
-pub mod melt;
 pub mod menu;
-pub mod menu_items;
-pub mod quit_messages;
+pub mod screens;
 pub mod screenshot;
-pub mod text;
-pub mod title;
 pub mod video;
 pub mod view;
 
 use crate::game::GameState;
 use crate::ui::cheats::Cheats;
-use crate::ui::finale::Finale;
-use crate::ui::hud::{Hud, start_hud};
-use crate::ui::intermission::Intermission;
-use crate::ui::menu::MenuState;
 use doom_first_person::automap::Automap;
 use doom_first_person::status_bar::StatusBar;
+use doom_menus::finale::Finale;
+use doom_menus::hud::{Hud, level_title};
+use doom_menus::intermission::Intermission;
+use doom_menus::menu::MenuState;
 use doom_pictures::font::Font;
 
 pub struct Ui {
@@ -55,5 +48,22 @@ impl Ui {
 pub fn start_level(g: &mut GameState) {
     let player = &g.world.roster.players[g.rules.console_player];
     g.ui.status_bar.start(player);
-    start_hud(g);
+    let line_height = g.ui.font.line_height(&g.wad);
+    let title = level_title(&g.rules, &g.edition);
+    g.ui.hud.start(title, line_height);
+}
+
+/// Takes the text of the last frame off the border of the view.
+pub fn erase_hud(g: &mut GameState) {
+    let view = &g.renderer.window;
+    // Only a small view has a border. The automap covers everything.
+    let can_erase = !g.ui.automap.is_active() && view.left != 0;
+    let line_height = g.ui.font.line_height(&g.wad) + 1;
+    let mut canvas = g.video.canvas(&g.wad);
+    g.ui.hud.fade(|line| {
+        if can_erase {
+            let border = &g.renderer.border;
+            border.show_rows(&mut canvas, view, line.top(), line_height);
+        }
+    });
 }

@@ -13,7 +13,7 @@ use crate::game::savegame::{self, SAVEGAME_DIR, save_game_file};
 use crate::prelude::*;
 use crate::sound::channels::{init_music, play_cues, update_sounds};
 use crate::ui::display::show_frame;
-use crate::ui::title::start_title;
+use crate::ui::screens::start_title;
 use crate::ui::view::init_render;
 use doom_pictures::animations::Animations;
 use doom_pictures::font::Font;

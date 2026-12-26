@@ -1,6 +1,4 @@
 //! Intermission: the statistics of the finished level and the way to the next one (C: wi_stuff.c).
-use crate::game::GameState;
-use crate::game::flow::FinishedLevel;
 use crate::prelude::*;
 use doom_pictures::canvas::Canvas;
 use doom_sim::cues::Cues;
@@ -8,6 +6,60 @@ use doom_sim::random::RandomState;
 use doom_sim::roster::RosterState;
 use doom_sim::rules::GameRules;
 use doom_wad::{Patch, Wad};
+
+/// How a level ended, for the intermission.
+#[derive(Copy, Clone)]
+pub struct FinishedLevel {
+    pub episode: usize,
+    pub map: usize,
+    pub next_map: usize,
+    pub secret_exit: bool,
+    /// The player has been on the secret level of this episode.
+    pub did_secret: bool,
+    /// How much there was in the level.
+    pub kills: i32,
+    pub items: i32,
+    pub secrets: i32,
+    /// In tics, as `time`.
+    pub par_time: i32,
+    pub time: i32,
+    pub player: usize,
+    pub players: [PlayerResult; MAX_PLAYERS],
+}
+
+#[derive(Copy, Clone)]
+pub struct PlayerResult {
+    pub in_game: bool,
+    pub kills: i32,
+    pub items: i32,
+    pub secrets: i32,
+    pub frags: [i32; MAX_PLAYERS],
+}
+
+impl FinishedLevel {
+    pub const fn new() -> Self {
+        Self {
+            episode: 1,
+            map: 1,
+            next_map: 1,
+            secret_exit: false,
+            did_secret: false,
+            kills: 0,
+            items: 0,
+            secrets: 0,
+            par_time: 0,
+            time: 0,
+            player: 0,
+            players: [PlayerResult {
+                in_game: false,
+                kills: 0,
+                items: 0,
+                secrets: 0,
+                frags: [0; MAX_PLAYERS],
+            }; MAX_PLAYERS],
+        }
+    }
+}
 
 const TITLE_Y: i32 = 2;
 /// Between the rows of the players.
@@ -610,7 +662,7 @@ pub struct Intermission {
 
 impl Intermission {
     /// `marked` is the state that the last intermission left behind: it shows for one tic.
-    fn new(
+    pub fn new(
         level: &FinishedLevel,
         rules: &GameRules,
         mode: GameMode,
@@ -637,6 +689,11 @@ impl Intermission {
         };
         intermission.restart_animations(random);
         intermission
+    }
+
+    /// Is the next level marked at the moment?
+    pub fn is_marked(&self) -> bool {
+        self.marked
     }
 
     fn restart_animations(&mut self, random: &mut RandomState) {
@@ -860,14 +917,4 @@ fn key_pressed(roster: &mut RosterState) -> bool {
         }
     }
     pressed
-}
-
-/// Starts the intermission for the level that is finished.
-pub fn start_intermission(g: &mut GameState) {
-    let marked = g.ui.intermission.as_ref().is_some_and(|old| old.marked);
-    let level = &g.flow.finished;
-    let mode = g.edition.mode;
-    let random = &mut g.random;
-    let new = Intermission::new(level, &g.rules, mode, &g.wad, random, marked);
-    g.ui.intermission = Some(new);
 }

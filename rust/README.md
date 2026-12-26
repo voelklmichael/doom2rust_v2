@@ -10,7 +10,8 @@ Doom in safe Rust, made from the C sources of doomgeneric (tag `c-reference`) an
 | `pictures/` (`doom-pictures`) | Textures, flats, sprites and the font, and the canvas for menus and other flat screens. |
 | `input/` (`doom-input`) | Keys and other events, which key does what, and codes that are typed. |
 | `first_person/` (`doom-first-person`) | The original view: the 3D picture, the status bar and the automap. |
-| `engine/` (`doom-engine`) | The program around the simulation. No I/O of its own. |
+| `menus/` (`doom-menus`) | What is shown over the level or between levels: menu, messages, title, intermission, finale. What they want from the game they return as requests. |
+| `engine/` (`doom-engine`) | The program: it runs the simulation, hands out the input, and puts frames together. No I/O of its own. |
 | `cli/` (`doom-cli`) | Makes the engine's `Config` from a command line. |
 | `headless/` (`doom-headless`) | The runner of the oracle: scripted input, hashes of frames and state (`DG_TICS`, `DG_INPUT`, `DG_TRACE`, `DG_DUMP`). |
 | `audio/` (`doom-audio`) | `no_std` sound for the engine's `SoundCmd`s: a mixer, and a MUS player on an emulated OPL2 (`oplon`) with the `GENMIDI` bank of the WAD. `examples/mus2wav.rs` turns a lump into a WAV. |
@@ -53,7 +54,7 @@ trait (`engine/src/host.rs`).
 | folder | what is in it |
 |---|---|
 | `game/` | Main loop, what the program is showing, demos, input, savegames, which game it is |
-| `ui/` | Title, menu, messages, intermission, finale, and how a frame is put together |
+| `ui/` | How a frame is put together, what the menu and the other screens cause, cheats |
 | `sound/` | Which sounds play how loud; the front end mixes them |
 
 All crates that `engine` uses are `no_std` + `alloc`, as it is itself. All crates but `gl` and `sdl` have `forbid(unsafe_code)`.
