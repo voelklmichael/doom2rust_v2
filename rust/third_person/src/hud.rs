@@ -1,9 +1,9 @@
 //! Health and armor orbs, the weapon bar and the keys over the view.
-use crate::geometry::Point;
-use crate::level::Level;
-use crate::shapes::{disc, quad, rectangle};
-use crate::textures::{Batches, Key, Textures};
 use doom_gl::{Painter, Style, Vertex, vertex};
+use doom_level_3d::geometry::Point;
+use doom_level_3d::level::Level;
+use doom_level_3d::shapes::{disc, quad, rectangle};
+use doom_level_3d::textures::{Batches, Key, Textures};
 use doom_sim::player::{AmmoType, Armor, Card, Player, WeaponType};
 use glam::Mat4;
 

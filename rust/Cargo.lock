@@ -98,6 +98,16 @@ name = "doom-input"
 version = "0.0.0"
 
 [[package]]
+name = "doom-level-3d"
+version = "0.0.0"
+dependencies = [
+ "doom-gl",
+ "doom-pictures",
+ "doom-sim",
+ "doom-wad",
+]
+
+[[package]]
 name = "doom-menus"
 version = "0.0.0"
 dependencies = [
@@ -141,9 +151,9 @@ name = "doom-third-person"
 version = "0.0.0"
 dependencies = [
  "doom-gl",
+ "doom-level-3d",
  "doom-pictures",
  "doom-sim",
- "doom-wad",
  "glam",
 ]
 

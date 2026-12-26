@@ -1,7 +1,7 @@
 //! The map over the view: north up, the player in the middle, and only what was seen.
-use crate::level::{Level, Line, radians, units};
-use crate::shapes::stroke;
 use doom_gl::Vertex;
+use doom_level_3d::level::{Level, Line, radians, units};
+use doom_level_3d::shapes::stroke;
 use doom_sim::prelude::{LineFlags, PowerType};
 use glam::Mat4;
 use std::f32::consts::PI;
