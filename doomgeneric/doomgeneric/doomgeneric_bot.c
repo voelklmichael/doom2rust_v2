@@ -118,6 +118,7 @@ static int own_door(const line_t *l)
     int s = l->special;
     return (s == 29 || s == 61 || s == 63 || s == 103 || s == 111 || s == 112 || s == 114 || s == 115) && l->tag && l->backsector && l->backsector->tag == l->tag;
 }
+static int brain_hp(void) { for (thinker_t *t = thinkercap.next; t != &thinkercap; t = t->next) if (t->function.acp1 == (actionf_p1)P_MobjThinker && ((mobj_t *)t)->type == MT_BOSSBRAIN) return ((mobj_t *)t)->health; return -1; }      // health of the Boss Brain (MAP30), only for the log
 static int is_d2(void) { return gamemode == commercial; }
 static int lift_spec(int s) { return s == 10 || s == 21 || s == 62 || s == 88 || s == 120 || s == 121 || s == 122 || s == 123; }
 // DG_BOT_SECRET=1: leave through the secret exit
@@ -1454,6 +1455,23 @@ static int step_run(long tic)
         aim_update(tic); drive(tic, o.b ? o.a : px, o.b ? o.b : py, 4); next = (t > 40 && !aim_mo) || t > 400; break;
     case 'w': drive(tic, px, py, 0); next = t > 12 && !mo->subsector->sector->specialdata; break;
     case 'z': drive(tic, px, py, 0); next = t >= o.a; break;
+    case 'F': {     // fire one rocket when the feet are at z or higher (z<=376): no movement, aimed at the opening in front of the Boss Brain, rocket launcher
+        static int rfired, rammo, ract; static long rfire_t;
+        player_t *pl = &players[consoleplayer];
+        if (!ract) { ract = 1; rfired = 0; rammo = pl->ammo[am_misl]; rfire_t = 0; }
+        double e = atan2(1700.0 - mo->y / 65536.0, 2880.0 - mo->x / 65536.0) * 57.29578 - BAM2DEG((int)mo->angle); while (e > 180) e -= 360; while (e < -180) e += 360;
+        emit(tic, 0, KEY_UPARROW); emit(tic, 0, KEY_DOWNARROW); emit(tic, 0, KEY_STRAFE_L); emit(tic, 0, KEY_STRAFE_R);
+        turn_to(tic, e, 0);
+        int rdy = pl->readyweapon == wp_missile && pl->pendingweapon == wp_nochange;
+        if (!rdy && pl->weaponowned[wp_missile] && !weapon_down && pl->pendingweapon == wp_nochange) { weapon_tic = tic; weapon_down = '5'; emit(tic, 1, '5'); }
+        if (weapon_down && tic >= weapon_tic + 3) { emit(tic, 0, weapon_down); weapon_down = 0; }
+        if (!rfired && rdy && fabs(e) < 1.1 && FI(mo->z) >= o.a && FI(mo->z) <= 376) { rfired = 1; rfire_t = tic; rammo = pl->ammo[am_misl]; }
+        if (rfired && pl->ammo[am_misl] < rammo) { emit(tic, 0, KEY_FIRE); next = 1; if (botlog) fprintf(botlog, "# %ld rocket op F%d fired at z=%d, %ld tics after the key, brain hp %d\n", tic, o.a, FI(mo->z), tic - rfire_t, brain_hp()); }
+        else if (!rfired && FI(mo->z) > 376) { emit(tic, 0, KEY_FIRE); next = 1; if (botlog) fprintf(botlog, "# %ld rocket op F%d missed: z=%d above 376, brain hp %d\n", tic, o.a, FI(mo->z), brain_hp()); }
+        else if (t > 700) { emit(tic, 0, KEY_FIRE); next = 1; if (botlog) fprintf(botlog, "# %ld rocket op F%d timed out\n", tic, o.a); }
+        else emit(tic, rfired, KEY_FIRE);
+        if (next) ract = 0;
+        break; }
     case 'f': drive(tic, px, py, 0); next = FI(mo->floorz) >= o.a; break;
     case 'e': drive(tic, px, py, 0); next = FI(mo->floorz) <= o.a; break;
     case 'l': { sector_t *ls = lift_sector_for(&lines[o.a]); drive(tic, px, py, 0); next = !ls || FI(ls->floorheight) <= FI(mo->floorz) + 24 || t > 90; break; }
@@ -2538,6 +2556,7 @@ void Bot_Summary(void)
     player_t *p = &players[consoleplayer];
     fprintf(stderr, "bot: phase=%d done_tic=%ld items %d/%d kills=%d/%d secrets=%d health=%d counted-items=%d/%d\n", phase, done_tic, got, all, p->killcount, totalkills, p->secretcount, p->health, p->itemcount, totalitems);
     for (int i = 0; i < nmons; i++) if (mon_alive(mons[i].mo)) fprintf(stderr, "  alive type=%d at %d,%d z=%d hp=%d\n", mons[i].mo->type, FI(mons[i].mo->x), FI(mons[i].mo->y), FI(mons[i].mo->z), mons[i].mo->health);
+    if (brain_hp() >= 0) fprintf(stderr, "  brain hp=%d\n", brain_hp());
     for (int i = 0; i < nitems; i++) if (!items[i].done && !items[i].extra) fprintf(stderr, "  missed item type=%d at %d,%d\n", items[i].type, items[i].x, items[i].y);
     if (nocheat()) {
         if (phase != 5) { note_end(); save_state(getenv("DG_BOT_STATEOUT")); }
