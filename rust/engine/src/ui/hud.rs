@@ -1,9 +1,9 @@
 //! Heads-up display: messages, chat and level title (C: hu_stuff.c).
 use crate::game::GameState;
-use crate::game::controls::{KEY_MESSAGE_REFRESH, KEY_MULTI_MSG};
 use crate::prelude::*;
-use crate::ui::text::{TextLine, ToggledLine, erase_rows};
+use crate::ui::text::{TextLine, ToggledLine};
 use alloc::collections::VecDeque;
+use doom_input::controls::{KEY_MESSAGE_REFRESH, KEY_MULTI_MSG};
 use doom_pictures::canvas::Canvas;
 use doom_pictures::font::Font;
 use doom_sim::cues::Cues;
@@ -301,7 +301,7 @@ pub fn erase_hud(g: &mut GameState) {
     let mut canvas = g.video.canvas(&g.wad);
     let mut erase = |line: &TextLine| {
         if can_erase {
-            erase_rows(view, border, &mut canvas, line.top(), line_height);
+            border.show_rows(&mut canvas, view, line.top(), line_height);
         }
     };
     hud.message.fade(&mut erase);

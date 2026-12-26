@@ -1,10 +1,10 @@
 //! Demos: the commands of all players, recorded to a file or played back from a lump.
 use crate::error::DoomError;
 use crate::game::GameState;
-use crate::game::controls::KEY_DEMO_QUIT;
 use crate::game::exit::{fail, quit};
 use crate::game::flow::{back_to_one_player, init_new};
 use crate::prelude::*;
+use doom_input::controls::KEY_DEMO_QUIT;
 
 /// Follows on the last command.
 const MARKER: u8 = 0x80;

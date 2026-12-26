@@ -1,7 +1,5 @@
 //! Lines of text on the HUD (C: hu_lib.c).
 use crate::prelude::*;
-use crate::render::draw::Border;
-use crate::render::view::ViewWindow;
 use doom_pictures::canvas::Canvas;
 use doom_pictures::font::Font;
 
@@ -126,21 +124,5 @@ impl ToggledLine {
         }
         self.was_shown = self.shown;
         self.line.fade(erase);
-    }
-}
-
-/// Shows the border again in `height` rows from `top` on, on both sides of the view or, above and below
-/// it, in the whole row.
-pub fn erase_rows(view: &ViewWindow, border: &Border, canvas: &mut Canvas, top: i32, height: i32) {
-    let view_rows = view.top..view.top + view.height;
-    for y in top..top + height {
-        if view_rows.contains(&y) {
-            border.show(canvas, y, 0..view.left);
-            // in low detail this is too far to the left, as in vanilla
-            let right = view.left + (view.width >> view.detail_shift);
-            border.show(canvas, y, right..right + view.left);
-        } else {
-            border.show(canvas, y, 0..SCREEN_WIDTH);
-        }
     }
 }

@@ -1,7 +1,7 @@
 //! What the status bar is made of: numbers and icons on a background (C: st_lib.c).
 use crate::prelude::*;
-use crate::ui::status_bar::ST_HEIGHT;
-use crate::ui::status_bar::ST_Y;
+use crate::status_bar::ST_HEIGHT;
+use crate::status_bar::ST_Y;
 use doom_pictures::canvas::Canvas;
 use doom_wad::{Patch, Wad};
 

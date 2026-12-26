@@ -1,8 +1,8 @@
 //! What is held down on the keyboard, the mouse and the joystick, and the commands made from it.
 use crate::game::GameState;
-use crate::game::controls::*;
 use crate::game::main_loop::BACKUP_TICS;
 use crate::prelude::*;
+use doom_input::controls::*;
 use doom_sim::command::BT_CHANGE;
 use doom_sim::command::BT_WEAPON_SHIFT;
 use doom_sim::edition::Edition;

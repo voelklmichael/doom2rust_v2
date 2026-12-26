@@ -1,0 +1,14 @@
+[package]
+name = "doom-first-person"
+version = "0.0.0"
+publish = false
+edition.workspace = true
+
+[dependencies]
+doom-input = { path = "../input" }
+doom-pictures = { path = "../pictures" }
+doom-sim = { path = "../sim" }
+doom-wad = { path = "../wad" }
+
+[lints]
+workspace = true

@@ -1,9 +1,9 @@
 //! Drawing things, and the weapon in front of the view (C: r_things.c).
+use crate::draw::{Column, ColumnStyle, Light};
 use crate::prelude::*;
-use crate::render::draw::{Column, ColumnStyle, Light};
-use crate::render::scene::Scene;
-use crate::render::view::ViewWindow;
-use crate::render::walls::{Clip, WallSegment};
+use crate::scene::Scene;
+use crate::view::ViewWindow;
+use crate::walls::{Clip, WallSegment};
 use doom_pictures::assets::{SpriteLump, Src};
 use doom_sim::info::BRIGHT;
 use doom_sim::mobj::TRANSLATION_SHIFT;

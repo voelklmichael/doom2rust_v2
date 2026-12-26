@@ -58,11 +58,23 @@ name = "doom-engine"
 version = "0.0.0"
 dependencies = [
  "bitflags 2.13.2",
+ "doom-first-person",
+ "doom-input",
  "doom-pictures",
  "doom-sim",
  "doom-wad",
  "postcard",
  "serde",
+]
+
+[[package]]
+name = "doom-first-person"
+version = "0.0.0"
+dependencies = [
+ "doom-input",
+ "doom-pictures",
+ "doom-sim",
+ "doom-wad",
 ]
 
 [[package]]
@@ -79,6 +91,10 @@ dependencies = [
  "doom-cli",
  "doom-engine",
 ]
+
+[[package]]
+name = "doom-input"
+version = "0.0.0"
 
 [[package]]
 name = "doom-pictures"

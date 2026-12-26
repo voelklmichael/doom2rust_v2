@@ -3,15 +3,15 @@ use crate::config::View;
 use crate::game::GameState;
 use crate::game::main_loop::net_update;
 use crate::prelude::*;
-use crate::render::draw::{draw_view_border, fill_back_screen};
-use crate::render::view::render_player_view;
 use crate::ui::finale::draw_finale;
 use crate::ui::hud::erase_hud;
 use crate::ui::melt::Melt;
 use crate::ui::menu::draw_menu;
-use crate::ui::status_bar::draw_status_bar;
 use crate::ui::title::draw_title;
 use crate::ui::video::finish_update;
+use crate::ui::view::{
+    draw_status_bar, draw_view_border, fill_back_screen, render_player_view, update_palette,
+};
 
 /// What has to be known of the last frame to draw the next one.
 pub struct Display {
@@ -131,9 +131,7 @@ pub fn show_frame(g: &mut GameState) {
 
 /// Draws and shows what is seen over a level that the host draws.
 fn show_overlay(g: &mut GameState) {
-    let player = &g.world.roster.players[g.rules.console_player];
-    g.ui.status_bar
-        .update_palette(player, &g.edition, &g.wad, &mut g.video);
+    update_palette(g);
     if g.world.gametic != 0 && !g.config.no_view {
         // the picture is not shown, but it finds out what the player sees
         render_player_view(g, g.flow.shown_player);

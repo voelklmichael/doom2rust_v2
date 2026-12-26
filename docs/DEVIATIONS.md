@@ -68,7 +68,7 @@ Vanilla reads whatever is in memory behind an array. The port does this instead:
 
 ## Reproduced on purpose
 
-- **Tangents** (`render/walls.rs`): vanilla reads the table of 4096 tangents with angles up to 8191. In the C binary the
+- **Tangents** (`first_person/src/walls.rs`): vanilla reads the table of 4096 tangents with angles up to 8191. In the C binary the
   second half of the angles reads the table of sines that follows. The port reads the sines there as well (found by the
   `levels` scenario, E1M3, tic 2361).
 

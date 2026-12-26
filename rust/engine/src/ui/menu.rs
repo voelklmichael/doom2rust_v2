@@ -3,25 +3,25 @@
 //! The menus are constant tables. [`MenuState`] has what changes; it returns a [`Request`] for what the rest
 //! of the game has to do, and [`respond_menu`] does it.
 use crate::game::GameState;
-use crate::game::controls::{
-    JOY_MENU, KEY_MENU_ABORT, KEY_MENU_ACTIVATE, KEY_MENU_BACK, KEY_MENU_CONFIRM, KEY_MENU_DETAIL,
-    KEY_MENU_DOWN, KEY_MENU_END_GAME, KEY_MENU_FORWARD, KEY_MENU_GAMMA, KEY_MENU_HELP,
-    KEY_MENU_LARGER_VIEW, KEY_MENU_LEFT, KEY_MENU_LOAD, KEY_MENU_MESSAGES, KEY_MENU_QUICK_LOAD,
-    KEY_MENU_QUICK_SAVE, KEY_MENU_QUIT, KEY_MENU_RIGHT, KEY_MENU_SAVE, KEY_MENU_SCREENSHOT,
-    KEY_MENU_SMALLER_VIEW, KEY_MENU_UP, KEY_MENU_VOLUME,
-};
 use crate::game::exit::quit;
 use crate::game::flow::GameAction;
 use crate::game::savegame::{read_description, save_game_file};
 use crate::host::Host;
 use crate::prelude::*;
-use crate::render::view::ViewSize;
 use crate::sound::channels::play_cues;
 use crate::ui::menu_items::{
     Action, DEFAULT_SKILL_ITEM, ItemKind, LINE_HEIGHT, Menu, MenuId, Setting,
 };
 use crate::ui::quit_messages::{DOOM1_MESSAGES, DOOM2_MESSAGES};
 use crate::ui::title::start_title;
+use crate::ui::view::chosen_size;
+use doom_input::controls::{
+    JOY_MENU, KEY_MENU_ABORT, KEY_MENU_ACTIVATE, KEY_MENU_BACK, KEY_MENU_CONFIRM, KEY_MENU_DETAIL,
+    KEY_MENU_DOWN, KEY_MENU_END_GAME, KEY_MENU_FORWARD, KEY_MENU_GAMMA, KEY_MENU_HELP,
+    KEY_MENU_LARGER_VIEW, KEY_MENU_LEFT, KEY_MENU_LOAD, KEY_MENU_MESSAGES, KEY_MENU_QUICK_LOAD,
+    KEY_MENU_QUICK_SAVE, KEY_MENU_QUIT, KEY_MENU_RIGHT, KEY_MENU_SAVE, KEY_MENU_SCREENSHOT,
+    KEY_MENU_SMALLER_VIEW, KEY_MENU_UP, KEY_MENU_VOLUME,
+};
 use doom_pictures::canvas::Canvas;
 use doom_pictures::font::Font;
 use doom_sim::cues::Cues;
@@ -215,11 +215,13 @@ impl MenuState {
         self.help_drawn
     }
 
-    pub fn view_size(&self) -> ViewSize {
-        ViewSize {
-            blocks: self.screen_size + 3,
-            low_detail: self.low_detail,
-        }
+    /// The width of the view, in blocks of 32 pixels; with 11 it takes the place of the status bar too.
+    pub fn view_blocks(&self) -> i32 {
+        self.screen_size + 3
+    }
+
+    pub fn is_low_detail(&self) -> bool {
+        self.low_detail
     }
 
     pub fn show_messages(&self) -> bool {
@@ -1043,9 +1045,9 @@ fn carry_out(g: &mut GameState, request: Request) {
             quit(g)
         }
         Request::ScreenShot => g.flow.action = Some(GameAction::Screenshot),
-        Request::ResizeView => g.renderer.new_size = Some(menu.view_size()),
+        Request::ResizeView => g.renderer.new_size = Some(chosen_size(menu)),
         Request::ChangeDetail => {
-            g.renderer.new_size = Some(menu.view_size());
+            g.renderer.new_size = Some(chosen_size(menu));
             let detail = if menu.low_detail {
                 "Low detail"
             } else {

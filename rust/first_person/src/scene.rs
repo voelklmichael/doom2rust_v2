@@ -1,13 +1,12 @@
 //! Everything the 3D view keeps between calls.
-use crate::game::GameState;
+use crate::bsp::SolidColumns;
+use crate::draw::{Border, Light};
+use crate::planes::Planes;
 use crate::prelude::Fixed;
 use crate::prelude::*;
-use crate::render::bsp::SolidColumns;
-use crate::render::draw::{Border, Light};
-use crate::render::planes::Planes;
-use crate::render::things::VisibleSprite;
-use crate::render::view::{ViewSize, ViewWindow, Viewpoint};
-use crate::render::walls::Walls;
+use crate::things::VisibleSprite;
+use crate::view::{ViewSize, ViewWindow, Viewpoint};
+use crate::walls::Walls;
 use doom_pictures::assets::Assets;
 use doom_sim::level::Level;
 use doom_sim::roster::RosterState;
@@ -24,19 +23,6 @@ pub struct Scene<'a> {
     pub video: &'a mut [u8],
     pub thinkers: &'a Thinkers,
     pub roster: &'a RosterState,
-}
-
-/// The parts of the game state the 3D view works on.
-pub fn scene(g: &mut GameState) -> Scene<'_> {
-    Scene {
-        view: &mut g.renderer,
-        level: &g.world.level,
-        assets: &mut g.assets,
-        lumps: &g.wad.lumps,
-        video: &mut g.video.pixels,
-        thinkers: &g.world.thinkers,
-        roster: &g.world.roster,
-    }
 }
 
 /// Everything that is kept for drawing the 3D view.

@@ -1,8 +1,8 @@
 //! The sky (C: r_sky.c).
+use crate::draw::{Column, ColumnStyle, Light};
+use crate::planes::VisiblePlane;
 use crate::prelude::Fixed;
-use crate::render::draw::{Column, ColumnStyle, Light};
-use crate::render::planes::VisiblePlane;
-use crate::render::scene::Scene;
+use crate::scene::Scene;
 
 impl Scene<'_> {
     /// Draws the sky in the visible parts of a plane.
