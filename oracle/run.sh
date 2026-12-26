@@ -1,5 +1,5 @@
 #!/bin/bash
-# Usage: oracle/run.sh <quick|full|superfull|cheat|episodes> [c|rust|update|update-sound]
+# Usage: oracle/run.sh <quick|full|superfull|cheat|episodes> [c|rust|rust2x|update|update-sound]
 #
 #   quick  scenario "quick" (first ~900 tics of the recorded run)
 #   doom2  the two Doom II scenarios (also part of full)
@@ -21,6 +21,7 @@
 # with oracle/<s>.sha256, which is generated from the C reference.
 #   c       run the C reference (default)
 #   rust    run the Rust port; on mismatch show the first diverging frame vs C
+#   rust2x  run the Rust port with "-scale 2" too: all but the pictures must be the same as without
 #   update  regenerate oracle/<s>.sha256 from C
 #   update-sound  regenerate oracle/<s>.sound.sha256 from the Rust port
 #
@@ -63,7 +64,7 @@ if [ "$set_" = full ] && [ -z "${SCEN:-}" ] && [[ "$mode" != update* ]] && [ -z 
 fi
 
 make -s -C doomgeneric/doomgeneric -f Makefile.headless >/dev/null 2>&1 || { echo "C build failed" >&2; exit 1; }
-if [ "$mode" = rust ] || [ "$mode" = update-sound ]; then
+if [[ "$mode" = rust* ]] || [ "$mode" = update-sound ]; then
   # cd so rustup picks up rust/rust-toolchain.toml
   (cd rust && cargo build -q --release 2>/dev/null) || { echo "Rust build failed" >&2; exit 1; }
 fi
@@ -71,13 +72,15 @@ fi
 wad2=${DG_WAD2:-$HOME/Downloads/DOOM2.WAD}
 [ -f "$wad2" ] || wad2=/run/user/1000/doc/2d83d3b0/Downloads/DOOM2.WAD
 
-# run <c|rust> <scenario> <trace file>; runs in a fresh dir: saves/config go to cwd
+# run <c|rust|rust2x> <scenario> <trace file>; runs in a fresh dir: saves/config go to cwd
 run() {
   local bin=$root/doomgeneric/doomgeneric/doomgeneric_headless
-  [ "$1" = rust ] && bin=$root/rust/target/release/doomgeneric_headless
+  local scale=
+  [[ "$1" = rust* ]] && bin=$root/rust/target/release/doomgeneric_headless
+  [ "$1" = rust2x ] && scale="-scale 2"
   local d; d=$(mktemp -d -p "$out")
   (cd "$d" && DG_TICS=$(cat "$root/oracle/$2.tics") DG_INPUT=$root/oracle/$2.txt DG_TRACE=$3 DG_SOUND=$3.sound \
-     "$bin" -iwad "$(wad_for "$2")" >/dev/null 2>&1)
+     "$bin" -iwad "$(wad_for "$2")" $scale >/dev/null 2>&1)
 }
 
 # check <scenario>: one scenario in the current mode; false if it diverges from the C reference
@@ -92,6 +95,13 @@ check() {
   if [ "$mode" = update-sound ]; then
     run rust "$s" "$out/$s.t"; sha256sum < "$out/$s.t.sound" | cut -d' ' -f1 > "oracle/$s.sound.sha256"
     echo "updated oracle/$s.sound.sha256 ($(wc -l < "$out/$s.t.sound") commands)"; return 0
+  fi
+  if [ "$mode" = rust2x ]; then
+    run rust "$s" "$out/$s.1" & run rust2x "$s" "$out/$s.2"; wait $!
+    # the tic and the hash of the state, without the hash of the picture
+    if [ -s "$out/$s.1" ] && cmp <(cut -d' ' -f1,3 "$out/$s.1") <(cut -d' ' -f1,3 "$out/$s.2") &&
+       cmp "$out/$s.1.sound" "$out/$s.2.sound"; then echo "PASS $s ($mode)"; return 0; fi
+    echo "FAIL $s ($mode)"; return 1
   fi
   run "$mode" "$s" "$out/$s.t"
   if [ "$(sha256sum < "$out/$s.t" | cut -d' ' -f1)" = "$(cat oracle/$s.sha256)" ]; then
@@ -117,5 +127,5 @@ for s in $scenarios; do
 done
 wait
 [ ! -e "$out/failed" ] || rc=1
-[ "$rc" = 0 ] && [[ "$set_" = *full ]] && [ -z "${SCEN:-}" ] && [[ "$mode" != update* ]] && touch .oracle-full-stamp
+[ "$rc" = 0 ] && [[ "$set_" = *full ]] && [ -z "${SCEN:-}" ] && [[ "$mode" = c || "$mode" = rust ]] && touch .oracle-full-stamp
 exit $rc

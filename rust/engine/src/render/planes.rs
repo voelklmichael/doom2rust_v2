@@ -77,15 +77,17 @@ pub struct Planes {
     planes: Vec<VisiblePlane>,
     /// How many columns the view has.
     columns: i32,
+    max: usize,
 }
 
 impl Planes {
     /// How many planes vanilla has room for.
-    const MAX: usize = 128;
+    pub const MAX: usize = 128;
 
-    pub fn clear(&mut self, columns: i32) {
+    pub fn clear(&mut self, columns: i32, max: usize) {
         self.planes.clear();
         self.columns = columns;
+        self.max = max;
     }
 
     /// The first plane of a surface.
@@ -97,7 +99,7 @@ impl Planes {
         {
             return found;
         }
-        if self.planes.len() == Self::MAX {
+        if self.planes.len() == self.max {
             panic!("R_FindPlane: no more visplanes");
         }
         self.planes
@@ -115,7 +117,7 @@ impl Planes {
             return plane;
         }
         let surface = old.surface;
-        if self.planes.len() == Self::MAX {
+        if self.planes.len() == self.max {
             panic!("R_CheckPlane: no more visplanes");
         }
         self.planes
@@ -156,7 +158,7 @@ impl Scene<'_> {
 
     pub fn draw_planes(&mut self) {
         let openings = self.view.walls.openings.len();
-        if openings > Walls::MAX_OPENINGS {
+        if openings > self.view.limit(Walls::MAX_OPENINGS) {
             panic!("R_DrawPlanes: opening overflow ({openings})");
         }
         let planes = core::mem::take(&mut self.view.planes);

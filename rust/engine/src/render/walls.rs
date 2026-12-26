@@ -348,7 +348,7 @@ impl Scene<'_> {
         first: i32,
         last: i32,
     ) {
-        if self.view.walls.wall_segments.len() == MAX_WALL_SEGMENTS {
+        if self.view.walls.wall_segments.len() == self.view.limit(MAX_WALL_SEGMENTS) {
             return;
         }
         if first >= self.view.window.columns || first > last {
