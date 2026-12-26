@@ -1,6 +1,7 @@
 //! Textures, flats, sprites and colour maps from the WAD (C: r_data.c).
 use crate::error::DoomError;
 use crate::host::Host;
+use crate::play::surfaces::Surfaces;
 use crate::prelude::*;
 use crate::render::draw::Src;
 use crate::render::sprites::{SpriteDefinition, SpriteFrame, load_sprites};
@@ -207,12 +208,10 @@ pub struct SpriteLump {
 #[derive(Default)]
 pub struct Assets {
     pub textures: Vec<Texture>,
-    texture_numbers: ::alloc::collections::BTreeMap<[u8; 8], usize>,
+    /// What the rules know of the textures and flats too.
+    pub surfaces: Surfaces,
     /// The texture shown for each texture, which changes for animated ones.
     pub texture_translation: Vec<usize>,
-    first_flat: usize,
-    /// The flat that stands for the open sky.
-    pub sky_flat: usize,
     /// The flat shown for each flat, which changes for animated ones.
     pub flat_translation: Vec<usize>,
     pub first_sprite_lump: usize,
@@ -228,14 +227,9 @@ impl Assets {
         for texture in &mut textures {
             texture.find_columns(wad, host)?;
         }
-        let mut texture_numbers = ::alloc::collections::BTreeMap::new();
-        for (i, texture) in textures.iter().enumerate() {
-            // the first texture with a name wins
-            texture_numbers.entry(name_key(&texture.name)).or_insert(i);
-        }
-
-        let first_flat = wad.find("F_START")? + 1;
-        let flats = wad.find("F_END")? - first_flat;
+        let names = textures.iter().map(|t| (name_key(&t.name), t.height));
+        let surfaces = Surfaces::new(wad, names)?;
+        let flats = wad.find("F_END")? - surfaces.first_flat();
 
         let first_sprite_lump = wad.find("S_START")? + 1;
         let sprite_range = first_sprite_lump..wad.find("S_END")?;
@@ -250,9 +244,7 @@ impl Assets {
         Ok(Self {
             texture_translation: (0..textures.len()).collect(),
             textures,
-            texture_numbers,
-            first_flat,
-            sky_flat: wad.find("F_SKY1")? - first_flat,
+            surfaces,
             flat_translation: (0..flats).collect(),
             first_sprite_lump,
             sprite_lumps: sprite_lumps.collect(),
@@ -261,33 +253,9 @@ impl Assets {
         })
     }
 
-    /// The number of a flat, counted from the first one.
-    pub fn flat(&self, wad: &Wad, name: &str) -> Result<usize, DoomError> {
-        let shown = || String::from_utf8_lossy(&name.as_bytes()[..name.len().min(8)]).into_owned();
-        let lump = wad
-            .number_of(name)
-            .ok_or_else(|| DoomError::MissingFlat(shown()))?;
-        Ok(lump - self.first_flat)
-    }
-
     /// The lump that currently shows a flat.
     pub fn flat_lump(&self, flat: usize) -> usize {
-        self.first_flat + self.flat_translation[flat]
-    }
-
-    /// The number of a texture; names that start with "-" stand for no texture.
-    pub fn check_texture(&self, name: &str) -> Option<usize> {
-        if name.starts_with('-') {
-            return Some(0);
-        }
-        self.texture_numbers
-            .get(&name_key(name.as_bytes()))
-            .copied()
-    }
-
-    pub fn texture(&self, name: &str) -> Result<usize, DoomError> {
-        self.check_texture(name)
-            .ok_or_else(|| DoomError::MissingTexture(name.to_string()))
+        self.surfaces.first_flat() + self.flat_translation[flat]
     }
 
     /// Where the pixels of a texture's column are; the texture repeats every power of two.

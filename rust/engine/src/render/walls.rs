@@ -260,7 +260,7 @@ impl Scene<'_> {
     /// A wall with another sector behind it, which is seen through an opening.
     fn open_wall(&self, side: &Side, front: &Sector, back: &Sector, flags: LineFlags) -> WallParts {
         let eye = self.view.pov.z;
-        let sky = self.assets.sky_flat;
+        let sky = self.assets.surfaces.sky_flat;
         let (back_top, back_bottom) = (back.ceiling_height - eye, back.floor_height - eye);
         let bottom = front.floor_height - eye;
         let top = if front.ceiling_flat == sky && back.ceiling_flat == sky {

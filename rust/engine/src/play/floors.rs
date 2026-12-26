@@ -3,12 +3,12 @@ use crate::play::cues::{SoundOrigin, start_sound};
 use crate::play::level::{Level, Sector};
 use crate::play::movement::change_sector;
 use crate::play::sim::Sim;
+use crate::play::surfaces::Surfaces;
 use crate::play::surroundings::{
     TaggedSectors, find_highest_floor_surrounding, find_lowest_ceiling_surrounding,
     find_lowest_floor_surrounding, find_next_highest_floor,
 };
 use crate::prelude::*;
-use crate::render::assets::Assets;
 use serde::{Deserialize, Serialize};
 
 /// Which way a floor, a ceiling or a glowing light is going.
@@ -173,19 +173,24 @@ pub fn think_floor(g: &mut Sim, r: SpecialRef) {
 }
 
 /// The height of the shortest lower texture around `sector`.
-fn shortest_lower_texture(level: &Level, assets: &Assets, sector: SectorRef) -> Fixed {
+fn shortest_lower_texture(level: &Level, surfaces: &Surfaces, sector: SectorRef) -> Fixed {
     level
         .lines_of(sector)
         .iter()
         .map(|&line| &level[line])
         .filter(|line| line.flags.intersects(LineFlags::TWO_SIDED))
         .flat_map(|line| [line.side(0), line.side(1)])
-        .map(|side| assets.textures[level.sides[side].bottom_texture].height)
+        .map(|side| surfaces.texture_height(level.sides[side].bottom_texture))
         .fold(Fixed::MAX, Fixed::min)
 }
 
 /// Where a new floor mover of this kind in `sector` is headed.
-fn floor_destination(level: &Level, assets: &Assets, sector: SectorRef, kind: FloorKind) -> Fixed {
+fn floor_destination(
+    level: &Level,
+    surfaces: &Surfaces,
+    sector: SectorRef,
+    kind: FloorKind,
+) -> Fixed {
     let height = level[sector].floor_height;
     match kind {
         FloorKind::LowerFloor => find_highest_floor_surrounding(level, sector),
@@ -214,7 +219,7 @@ fn floor_destination(level: &Level, assets: &Assets, sector: SectorRef, kind: Fl
         }
         FloorKind::RaiseFloor24 | FloorKind::RaiseFloor24AndChange => height + 24 * FRACUNIT,
         FloorKind::RaiseFloor512 => height + 512 * FRACUNIT,
-        FloorKind::RaiseToTexture => height + shortest_lower_texture(level, assets, sector),
+        FloorKind::RaiseToTexture => height + shortest_lower_texture(level, surfaces, sector),
         FloorKind::DonutRaise => unreachable!("made by start_donuts"),
     }
 }
@@ -281,7 +286,7 @@ fn start_all(g: &mut Sim, tag: i32, kind: FloorKind, front: Option<SectorRef>) -
     while let Some(sector) = tagged.next_idle(&g.world.level) {
         started = true;
         let level = &g.world.level;
-        let target_height = floor_destination(level, g.assets, sector, kind);
+        let target_height = floor_destination(level, g.surfaces, sector, kind);
         let (texture, new_special) = if kind == FloorKind::LowerAndChange {
             neighbor_model(level, sector, target_height)
         } else {

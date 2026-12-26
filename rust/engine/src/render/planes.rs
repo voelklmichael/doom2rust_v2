@@ -168,7 +168,7 @@ fn exact_path(window: &ViewWindow, pov: &Viewpoint, distance: Fixed, x1: i32) ->
 impl Scene<'_> {
     /// The plane that gets the visible parts of a surface.
     pub fn find_plane(&mut self, mut surface: Surface) -> usize {
-        if surface.flat == self.assets.sky_flat {
+        if surface.flat == self.assets.surfaces.sky_flat {
             // the sky looks the same everywhere
             surface.height = Fixed(0);
             surface.sector_light = 0;
@@ -183,7 +183,7 @@ impl Scene<'_> {
         }
         let planes = core::mem::take(&mut self.view.planes);
         for plane in &planes.planes {
-            if plane.surface.flat == self.assets.sky_flat {
+            if plane.surface.flat == self.assets.surfaces.sky_flat {
                 self.draw_sky(plane);
             } else {
                 self.draw_plane(plane);

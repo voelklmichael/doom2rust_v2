@@ -11,8 +11,8 @@ use crate::play::rules::GameRules;
 use crate::play::sim::Sim;
 use crate::play::spawning::spawn_map_thing;
 use crate::play::specials::spawn_specials;
+use crate::play::surfaces::Surfaces;
 use crate::prelude::*;
-use crate::render::assets::Assets;
 use crate::wad::{Wad, name8};
 
 /// One entry of a map lump; fields are found by their offset.
@@ -59,14 +59,14 @@ fn load_vertexes(lump: &[u8]) -> Vec<Vertex> {
         .collect()
 }
 
-fn load_sectors(lump: &[u8], wad: &Wad, assets: &Assets) -> Result<Vec<Sector>, DoomError> {
+fn load_sectors(lump: &[u8], wad: &Wad, surfaces: &Surfaces) -> Result<Vec<Sector>, DoomError> {
     records(lump, 26)
         .map(|r| {
             Ok(Sector {
                 floor_height: r.fixed(0),
                 ceiling_height: r.fixed(2),
-                floor_flat: assets.flat(wad, &r.name(4))?,
-                ceiling_flat: assets.flat(wad, &r.name(12))?,
+                floor_flat: surfaces.flat(wad, &r.name(4))?,
+                ceiling_flat: surfaces.flat(wad, &r.name(12))?,
                 light_level: r.int(20),
                 special: SectorSpecial(r.int(22)),
                 tag: r.int(24),
@@ -76,15 +76,15 @@ fn load_sectors(lump: &[u8], wad: &Wad, assets: &Assets) -> Result<Vec<Sector>, 
         .collect()
 }
 
-fn load_sides(lump: &[u8], assets: &Assets) -> Result<Vec<Side>, DoomError> {
+fn load_sides(lump: &[u8], surfaces: &Surfaces) -> Result<Vec<Side>, DoomError> {
     records(lump, 30)
         .map(|r| {
             Ok(Side {
                 column_offset: r.fixed(0),
                 row_offset: r.fixed(2),
-                top_texture: assets.texture(&r.name(4))?,
-                bottom_texture: assets.texture(&r.name(12))?,
-                middle_texture: assets.texture(&r.name(20))?,
+                top_texture: surfaces.texture(&r.name(4))?,
+                bottom_texture: surfaces.texture(&r.name(12))?,
+                middle_texture: surfaces.texture(&r.name(20))?,
                 sector: SectorRef(r.index(28)),
             })
         })
@@ -132,7 +132,7 @@ impl Map {
     /// Loads the map that the rules name.
     pub fn load(
         wad: &Wad,
-        assets: &Assets,
+        surfaces: &Surfaces,
         rules: &GameRules,
         mode: GameMode,
     ) -> Result<Self, DoomError> {
@@ -146,9 +146,9 @@ impl Map {
         let mut level = Level::new();
         level.load_block_map(wad.read(map + ML_BLOCKMAP)?);
         level.vertices = load_vertexes(wad.read(map + ML_VERTEXES)?);
-        level.sectors = load_sectors(wad.read(map + ML_SECTORS)?, wad, assets)?;
+        level.sectors = load_sectors(wad.read(map + ML_SECTORS)?, wad, surfaces)?;
         level.sector_count = level.sectors.len();
-        level.sides = load_sides(wad.read(map + ML_SIDEDEFS)?, assets)?;
+        level.sides = load_sides(wad.read(map + ML_SIDEDEFS)?, surfaces)?;
         level.load_lines(wad.read(map + ML_LINEDEFS)?)?;
         level.nodes = load_nodes(wad.read(map + ML_NODES)?);
         level.load_segs(wad.read(map + ML_SEGS)?)?;

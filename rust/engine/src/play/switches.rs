@@ -8,8 +8,8 @@ use crate::play::level::Side;
 use crate::play::platforms::PlatformKind;
 use crate::play::sim::Sim;
 use crate::play::specials::{LineAction, perform};
+use crate::play::surfaces::Surfaces;
 use crate::prelude::*;
-use crate::render::assets::Assets;
 
 /// Tics until a button pops out again.
 const BUTTON_TIME: i32 = 35;
@@ -255,7 +255,7 @@ impl Switches {
         })
     }
     /// Looks up the textures of the switches that this version of the game has.
-    pub fn load(&mut self, assets: &Assets, mode: GameMode) -> Result<(), DoomError> {
+    pub fn load(&mut self, surfaces: &Surfaces, mode: GameMode) -> Result<(), DoomError> {
         let used = match mode {
             GameMode::Commercial => SWITCHES.len(),
             GameMode::Registered | GameMode::Retail => REGISTERED_SWITCHES,
@@ -263,7 +263,7 @@ impl Switches {
         };
         self.textures.clear();
         for name in SWITCHES[..used].as_flattened() {
-            self.textures.push(assets.texture(name)?);
+            self.textures.push(surfaces.texture(name)?);
         }
         Ok(())
     }

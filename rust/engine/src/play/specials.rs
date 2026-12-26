@@ -1,5 +1,4 @@
 //! Sector/line specials, animated textures, scrollers (C: p_spec.c).
-use crate::error::DoomError;
 use crate::play::ceilings::{CeilingKind, start_ceilings, stop_crushers};
 use crate::play::damage::damage_mobj;
 use crate::play::doors::{
@@ -18,16 +17,6 @@ use crate::play::surroundings::{TaggedSectors, get_next_sector};
 use crate::play::switches::{change_switch_texture, update_buttons};
 use crate::play::teleport::teleport;
 use crate::prelude::*;
-use crate::render::assets::Assets;
-use crate::wad::Wad;
-
-/// An animated floor or wall: a run of pictures that take turns.
-#[derive(Copy, Clone)]
-struct Anim {
-    is_texture: bool,
-    first_picture: usize,
-    picture_count: usize,
-}
 
 /// Projectiles trigger nothing and other monsters only teleports, lifts and doors.
 fn may_cross(
@@ -321,23 +310,12 @@ fn burn(g: &mut Sim, player: PlayerRef, damage: i32) {
     damage_mobj(g, g.world.roster[player].mobj(), None, None, damage);
 }
 
-/// What happens to the level each tic: the time limit, animations, scrolling walls and buttons.
+/// What happens to the level each tic: the time limit, scrolling walls and buttons.
 pub fn update_specials(g: &mut Sim) {
     if let Some(tics) = &mut g.world.specials.time_left {
         *tics -= 1;
         if *tics == 0 {
             g.requests.exit_level();
-        }
-    }
-    for anim in &g.world.specials.anims {
-        for i in anim.first_picture..anim.first_picture + anim.picture_count {
-            let frame = (g.world.thinkers.level_time / ANIM_SPEED) as usize;
-            let pic = anim.first_picture + (frame + i) % anim.picture_count;
-            if anim.is_texture {
-                g.assets.texture_translation[i] = pic;
-            } else {
-                g.assets.flat_translation[i] = pic;
-            }
         }
     }
     for &line in &g.world.specials.scrollers {
@@ -446,7 +424,6 @@ pub fn spawn_specials(g: &mut Sim) {
 
 /// What the level does by itself.
 pub struct Specials {
-    anims: Vec<Anim>,
     /// Tics until the time limit of a deathmatch ends the level.
     time_left: Option<i32>,
     /// The lines whose wall scrolls.
@@ -454,79 +431,13 @@ pub struct Specials {
 }
 
 impl Specials {
-    /// Looks up the animated floors and walls that this version of the game has.
-    pub fn load_anims(&mut self, assets: &Assets, wad: &Wad) -> Result<(), DoomError> {
-        self.anims.clear();
-        for [first, last] in ANIMATED_FLATS {
-            if wad.has(first) {
-                let pictures = (assets.flat(wad, first)?, assets.flat(wad, last)?);
-                self.add_anim(false, [first, last], pictures)?;
-            }
-        }
-        for [first, last] in ANIMATED_TEXTURES {
-            if assets.check_texture(first).is_some() {
-                let pictures = (assets.texture(first)?, assets.texture(last)?);
-                self.add_anim(true, [first, last], pictures)?;
-            }
-        }
-        Ok(())
-    }
-    fn add_anim(
-        &mut self,
-        is_texture: bool,
-        [first, last]: [&'static str; 2],
-        pictures: (usize, usize),
-    ) -> Result<(), DoomError> {
-        if pictures.1 <= pictures.0 {
-            return Err(DoomError::BadAnimation { first, last });
-        }
-        self.anims.push(Anim {
-            is_texture,
-            first_picture: pictures.0,
-            picture_count: pictures.1 - pictures.0 + 1,
-        });
-        Ok(())
-    }
     pub const fn new() -> Self {
         Self {
-            anims: Vec::new(),
             time_left: None,
             scrollers: Vec::new(),
         }
     }
 }
-
-/// How long each picture of an animated floor or wall is shown.
-const ANIM_SPEED: i32 = 8;
-
-/// The first and last picture of the animated floors and walls.
-static ANIMATED_FLATS: [[&str; 2]; 9] = [
-    ["NUKAGE1", "NUKAGE3"],
-    ["FWATER1", "FWATER4"],
-    ["SWATER1", "SWATER4"],
-    ["LAVA1", "LAVA4"],
-    ["BLOOD1", "BLOOD3"],
-    ["RROCK05", "RROCK08"],
-    ["SLIME01", "SLIME04"],
-    ["SLIME05", "SLIME08"],
-    ["SLIME09", "SLIME12"],
-];
-
-static ANIMATED_TEXTURES: [[&str; 2]; 13] = [
-    ["BLODGR1", "BLODGR4"],
-    ["SLADRIP1", "SLADRIP3"],
-    ["BLODRIP1", "BLODRIP4"],
-    ["FIREWALA", "FIREWALL"],
-    ["GSTFONT1", "GSTFONT3"],
-    ["FIRELAV3", "FIRELAVA"],
-    ["FIREMAG1", "FIREMAG3"],
-    ["FIREBLU1", "FIREBLU2"],
-    ["ROCKRED1", "ROCKRED3"],
-    ["BFALL1", "BFALL4"],
-    ["SFALL1", "SFALL4"],
-    ["WFALL1", "WFALL4"],
-    ["DBRAIN1", "DBRAIN4"],
-];
 
 /// Vanilla limit of scrolling walls.
 const MAX_LINE_ANIMS: usize = 64;

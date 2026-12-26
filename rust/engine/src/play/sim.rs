@@ -5,7 +5,7 @@ use crate::play::cues::Cues;
 use crate::play::random::RandomState;
 use crate::play::requests::Requests;
 use crate::play::rules::GameRules;
-use crate::render::assets::Assets;
+use crate::play::surfaces::Surfaces;
 
 pub struct Sim<'a> {
     pub world: &'a mut crate::play::world::World,
@@ -13,6 +13,6 @@ pub struct Sim<'a> {
     pub requests: &'a mut Requests,
     pub random: &'a mut RandomState,
     pub edition: &'a Edition,
-    pub assets: &'a mut Assets,
+    pub surfaces: &'a Surfaces,
     pub cues: &'a mut Cues,
 }
