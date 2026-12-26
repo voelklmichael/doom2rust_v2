@@ -108,12 +108,10 @@ impl SpriteClips {
 impl Scene<'_> {
     /// Collects the things in a sector, if this was not done yet in this frame.
     pub fn add_sprites(&mut self, sector: SectorRef) {
-        let valid_count = self.level.valid_count;
-        let sector = &mut self.level[sector];
-        if sector.valid_count == valid_count {
+        if core::mem::replace(&mut self.view.drawn_sectors[sector.0], true) {
             return;
         }
-        sector.valid_count = valid_count;
+        let sector = &self.level[sector];
         let light_level = self.view.pov.light_level(sector.light_level, 0);
         let mut next = sector.things;
         while let Some(thing) = next {

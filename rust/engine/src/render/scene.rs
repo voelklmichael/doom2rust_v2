@@ -17,8 +17,7 @@ use crate::wad::Lump;
 /// What drawing the 3D view works on. Things, players and game data can only be read.
 pub struct Scene<'a> {
     pub view: &'a mut Renderer,
-    /// Mutable only for the "seen on the automap" line flag and the visit marks.
-    pub level: &'a mut Level,
+    pub level: &'a Level,
     /// Mutable for the composite texture cache.
     pub assets: &'a mut Assets,
     pub lumps: &'a [Lump],
@@ -31,7 +30,7 @@ pub struct Scene<'a> {
 pub fn scene(g: &mut GameState) -> Scene<'_> {
     Scene {
         view: &mut g.renderer,
-        level: &mut g.world.level,
+        level: &g.world.level,
         assets: &mut g.assets,
         lumps: &g.wad.lumps,
         video: &mut g.video.pixels,
@@ -59,6 +58,10 @@ pub struct Renderer {
     pub planes: Planes,
     pub walls: Walls,
     pub sprites: Vec<VisibleSprite>,
+    /// Which sectors gave their things to `sprites`.
+    pub drawn_sectors: Vec<bool>,
+    /// The lines that are on the automap from this frame on.
+    pub seen_lines: Vec<LineRef>,
 }
 impl Renderer {
     /// How many of something a frame may have. `vanilla` limits only the original picture, as a finer one
