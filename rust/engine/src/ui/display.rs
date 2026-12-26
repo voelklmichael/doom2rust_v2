@@ -4,7 +4,6 @@ use crate::game::main_loop::net_update;
 use crate::prelude::*;
 use crate::render::draw::{draw_view_border, fill_back_screen};
 use crate::render::view::render_player_view;
-use crate::ui::canvas::Canvas;
 use crate::ui::finale::draw_finale;
 use crate::ui::hud::erase_hud;
 use crate::ui::melt::Melt;
@@ -77,10 +76,7 @@ pub fn show_frame(g: &mut GameState) {
         }
         Showing::Intermission => {
             if let Some(intermission) = &g.ui.intermission {
-                intermission.draw(&mut Canvas {
-                    pixels: &mut g.video.pixels,
-                    wad: &g.wad,
-                });
+                intermission.draw(&mut g.video.canvas(&g.wad));
             }
         }
         Showing::Finale => draw_finale(g),
@@ -115,10 +111,7 @@ pub fn show_frame(g: &mut GameState) {
 fn draw_level(g: &mut GameState, is_melting: bool) {
     erase_hud(g);
     if g.ui.automap.is_active() {
-        let mut canvas = Canvas {
-            pixels: &mut g.video.pixels,
-            wad: &g.wad,
-        };
+        let mut canvas = g.video.canvas(&g.wad);
         let automap = &g.ui.automap;
         automap.draw(&mut canvas, &g.world, &g.rules, g.demo.is_single);
     }
@@ -132,10 +125,7 @@ fn draw_level(g: &mut GameState, is_melting: bool) {
     }
     // drawing the view reacts to input, which can open the automap
     let is_automap = g.ui.automap.is_active();
-    let mut canvas = Canvas {
-        pixels: &mut g.video.pixels,
-        wad: &g.wad,
-    };
+    let mut canvas = g.video.canvas(&g.wad);
     g.ui.hud.draw(&mut canvas, &g.ui.font, is_automap);
 }
 
@@ -169,7 +159,7 @@ fn draw_pause(g: &mut GameState) {
 /// Lets the picture that was just drawn melt in over the old one.
 fn melt_from(g: &mut GameState, old: Vec<u8>) {
     let new = core::mem::replace(&mut g.video.pixels, old.clone());
-    let mut melt = Melt::new(old, new, &mut g.random);
+    let mut melt = Melt::new(old, new, g.video.scale, &mut g.random);
     let mut last = g.time() - 1;
     let mut is_done = false;
     while !is_done {

@@ -217,10 +217,12 @@ fn fill_rows<'a>(
 pub struct Border(Vec<u8>);
 
 impl Border {
-    /// Shows a part of the border on the screen.
-    pub fn show(&self, video: &mut [u8], pixels: Range<usize>) {
+    /// Shows these columns of a row of the border on the screen.
+    pub fn show(&self, canvas: &mut Canvas, y: i32, columns: Range<i32>) {
         if !self.0.is_empty() {
-            video[pixels.clone()].copy_from_slice(&self.0[pixels]);
+            let row = &self.0[(y * SCREEN_WIDTH) as usize..];
+            let colors = &row[columns.start as usize..columns.end as usize];
+            canvas.put_row(columns.start, y, colors);
         }
     }
 }
@@ -245,10 +247,7 @@ pub fn fill_back_screen(g: &mut GameState) {
             border.push(flat.get(at).copied().unwrap_or(0));
         }
     }
-    let mut canvas = Canvas {
-        pixels: border,
-        wad: &g.wad,
-    };
+    let mut canvas = Canvas::new(border, 1, &g.wad);
     let (left, top) = (window.left, window.top);
     let (right, bottom) = (left + window.width, top + window.height);
     for x in (left..right).step_by(8) {
@@ -271,14 +270,17 @@ pub fn draw_view_border(g: &mut GameState) {
     if window.width == SCREEN_WIDTH {
         return;
     }
-    let mut shown = 0;
-    for y in 0..window.height {
-        let left = window.offset(0, y);
-        g.renderer.border.show(&mut g.video.pixels, shown..left);
-        shown = left + window.width as usize;
+    let border = &g.renderer.border;
+    let mut canvas = g.video.canvas(&g.wad);
+    let view_rows = window.top..window.top + window.height;
+    for y in 0..ST_Y {
+        if view_rows.contains(&y) {
+            border.show(&mut canvas, y, 0..window.left);
+            border.show(&mut canvas, y, window.left + window.width..SCREEN_WIDTH);
+        } else {
+            border.show(&mut canvas, y, 0..SCREEN_WIDTH);
+        }
     }
-    let end = (ST_Y * SCREEN_WIDTH) as usize;
-    g.renderer.border.show(&mut g.video.pixels, shown..end);
 }
 
 /// The row that each pixel of the fuzz is taken from: the one below or the one above.

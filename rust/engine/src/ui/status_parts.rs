@@ -15,10 +15,7 @@ impl Background {
     /// Lets `draw` draw the background; the top of the status bar is at 0.
     pub fn paint(&mut self, wad: &Wad, draw: impl FnOnce(&mut Canvas)) {
         self.0.resize((SCREEN_WIDTH * ST_HEIGHT) as usize, 0);
-        draw(&mut Canvas {
-            pixels: &mut self.0,
-            wad,
-        });
+        draw(&mut Canvas::new(&mut self.0, 1, wad));
     }
 
     /// Shows the background in a rectangle of the screen.

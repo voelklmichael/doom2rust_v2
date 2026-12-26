@@ -1072,10 +1072,7 @@ fn carry_out(g: &mut GameState, request: Request) {
 
 /// Draws the menu or the message over the frame.
 pub fn draw_menu(g: &mut GameState) {
-    let mut canvas = Canvas {
-        pixels: &mut g.video.pixels,
-        wad: &g.wad,
-    };
+    let mut canvas = g.video.canvas(&g.wad);
     g.ui.menu.draw(&mut canvas, &g.ui.font, &g.edition);
 }
 

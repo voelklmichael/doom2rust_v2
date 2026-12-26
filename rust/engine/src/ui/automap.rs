@@ -649,12 +649,12 @@ fn clip(mut a: Pixel, mut b: Pixel) -> Option<(Pixel, Pixel)> {
 }
 
 /// Draws a line between two pixels of the frame (Bresenham).
-fn draw_line(pixels: &mut [u8], from: Pixel, to: Pixel, color: u8) {
+fn draw_line(canvas: &mut Canvas, from: Pixel, to: Pixel, color: u8) {
     let Pixel { mut x, mut y } = from;
     let (dx, dy) = (to.x - x, to.y - y);
     let (step_x, step_y) = (if dx < 0 { -1 } else { 1 }, if dy < 0 { -1 } else { 1 });
     let (width, height) = (2 * dx.abs(), 2 * dy.abs());
-    let mut put = |x: i32, y: i32| pixels[(y * FRAME_WIDTH + x) as usize] = color;
+    let mut put = |x: i32, y: i32| canvas.put(x, y, color);
     if width > height {
         let mut error = height - width / 2;
         put(x, y);
@@ -686,7 +686,7 @@ fn draw_line(pixels: &mut [u8], from: Pixel, to: Pixel, color: u8) {
 impl Automap {
     /// Draws the map. In the demo of a single player (`single_demo`) all players of a deathmatch are shown.
     pub fn draw(&self, canvas: &mut Canvas, world: &World, rules: &GameRules, single_demo: bool) {
-        canvas.pixels[..(FRAME_WIDTH * FRAME_HEIGHT) as usize].fill(BACKGROUND);
+        canvas.fill_rows(FRAME_HEIGHT, BACKGROUND);
         if self.grid {
             self.draw_grid(canvas, &world.level);
         }
@@ -695,7 +695,7 @@ impl Automap {
         if self.revealed == Revealed::LinesAndThings {
             self.draw_things(canvas, world);
         }
-        canvas.pixels[(FRAME_WIDTH * (FRAME_HEIGHT + 1) / 2) as usize] = CROSSHAIR_COLOR;
+        canvas.put(FRAME_WIDTH / 2, FRAME_HEIGHT / 2, CROSSHAIR_COLOR);
         self.draw_marks(canvas);
     }
 
@@ -720,7 +720,7 @@ impl Automap {
             return;
         }
         if let Some((from, to)) = clip(self.pixel(a), self.pixel(b)) {
-            draw_line(canvas.pixels, from, to, color);
+            draw_line(canvas, from, to, color);
         }
     }
 

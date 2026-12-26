@@ -8,19 +8,19 @@ use crate::wad::{Patch, Wad};
 pub const SCREEN_WIDTH: i32 = 320;
 pub const SCREEN_HEIGHT: i32 = 200;
 
-/// A buffer as wide as the screen, and the WAD with the patches to draw on it.
+/// A picture as wide as the screen, and the WAD with the patches to draw on it.
 pub struct Canvas<'a> {
-    pub pixels: &'a mut [u8],
+    pixels: &'a mut [u8],
+    /// How many pixels a pixel of the screen has in both directions. Places and sizes are those on the
+    /// screen.
+    scale: usize,
     pub wad: &'a Wad,
 }
 
 impl GameState {
     /// The frame to draw on.
     pub fn canvas(&mut self) -> Canvas<'_> {
-        Canvas {
-            pixels: &mut self.video.pixels,
-            wad: &self.wad,
-        }
+        self.video.canvas(&self.wad)
     }
 }
 
@@ -37,7 +37,42 @@ fn offset(x: i32, y: i32) -> usize {
     (y * SCREEN_WIDTH + x) as usize
 }
 
-impl Canvas<'_> {
+impl<'a> Canvas<'a> {
+    pub fn new(pixels: &'a mut [u8], scale: usize, wad: &'a Wad) -> Self {
+        Self { pixels, scale, wad }
+    }
+
+    /// Sets a pixel of the screen. What lies below the picture is left out.
+    pub fn put(&mut self, x: i32, y: i32, color: u8) {
+        let first = offset(x, y * self.scale as i32) * self.scale;
+        for row in 0..self.scale {
+            let at = first + row * SCREEN_WIDTH as usize * self.scale;
+            if let Some(pixels) = self.pixels.get_mut(at..at + self.scale) {
+                pixels.fill(color);
+            }
+        }
+    }
+
+    /// Sets the pixels to the right of (`x`, `y`).
+    pub fn put_row(&mut self, x: i32, y: i32, colors: &[u8]) {
+        let width = SCREEN_WIDTH as usize * self.scale;
+        let from = x as usize * self.scale;
+        let rows = &mut self.pixels[y as usize * self.scale * width..][..self.scale * width];
+        let (first, others) = rows.split_at_mut(width);
+        let first = &mut first[from..from + colors.len() * self.scale];
+        for (pixels, &color) in first.chunks_mut(self.scale).zip(colors) {
+            pixels.fill(color);
+        }
+        for other in others.chunks_mut(width) {
+            other[from..from + first.len()].copy_from_slice(first);
+        }
+    }
+
+    /// Fills the first `rows` rows.
+    pub fn fill_rows(&mut self, rows: i32, color: u8) {
+        self.pixels[..offset(0, rows) * self.scale * self.scale].fill(color);
+    }
+
     /// Copies a rectangle from `source`, which is as wide as the screen. What lies below the end of
     /// `source` is black.
     pub fn copy_rect(
@@ -54,12 +89,9 @@ impl Canvas<'_> {
         let (width, height) = size;
         for row in 0..height {
             let from = offset(from_x, from_y + row);
-            let to = offset(x, y + row);
-            let target = &mut self.pixels[to..to + width as usize];
-            match source.get(from..from + width as usize) {
-                Some(pixels) => target.copy_from_slice(pixels),
-                None => target.fill(0),
-            }
+            let black = [0; SCREEN_WIDTH as usize];
+            let pixels = source.get(from..from + width as usize);
+            self.put_row(x, y + row, pixels.unwrap_or(&black[..width as usize]));
         }
     }
 
@@ -96,12 +128,9 @@ impl Canvas<'_> {
                 && first_row != 0xff
             {
                 let length = byte_at(data, post + 1) as usize;
-                let mut to = offset(left + column, top + first_row as i32);
                 for i in 0..length {
-                    if let Some(pixel) = self.pixels.get_mut(to) {
-                        *pixel = byte_at(data, post + 3 + i);
-                    }
-                    to += SCREEN_WIDTH as usize;
+                    let row = top + first_row as i32 + i as i32;
+                    self.put(left + column, row, byte_at(data, post + 3 + i));
                 }
                 post += length + 4;
             }
@@ -109,9 +138,12 @@ impl Canvas<'_> {
     }
 }
 
-/// `pixels` as a PCX file.
-fn pcx_file(pixels: &[u8], palette: &[u8]) -> Vec<u8> {
-    let (width, height) = (SCREEN_WIDTH as u16, SCREEN_HEIGHT as u16);
+/// `pixels` as a PCX file; there are `scale` times as many as on the screen in both directions.
+fn pcx_file(pixels: &[u8], scale: usize, palette: &[u8]) -> Vec<u8> {
+    let (width, height) = (
+        SCREEN_WIDTH as u16 * scale as u16,
+        SCREEN_HEIGHT as u16 * scale as u16,
+    );
     let mut file = vec![0; 128];
     // manufacturer, version, run length encoding, bits per pixel
     file[..4].copy_from_slice(&[10, 5, 1, 8]);
@@ -144,6 +176,6 @@ pub fn save_screen_shot(g: &mut GameState) {
         fail(g, "V_ScreenShot: Couldn't create a PCX");
     };
     let palette = g.wad.data_of("PLAYPAL");
-    let file = pcx_file(&g.video.pixels, palette);
+    let file = pcx_file(&g.video.pixels, g.video.scale, palette);
     g.host.write_file(&name, &file);
 }
