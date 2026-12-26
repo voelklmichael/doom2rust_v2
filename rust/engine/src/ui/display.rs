@@ -42,11 +42,13 @@ impl Display {
         }
     }
 
-    pub fn switch_view(&mut self) {
-        self.view = match self.view {
-            View::FirstPerson => View::ThirdPerson,
-            View::ThirdPerson => View::FirstPerson,
+    /// Switches to the next one of the original view and `others`.
+    pub fn switch_view(&mut self, others: &[View]) {
+        let next = match others.iter().position(|&view| view == self.view) {
+            Some(at) => others.get(at + 1),
+            None => others.first(),
         };
+        self.view = next.copied().unwrap_or(View::FirstPerson);
     }
 
     /// Lets the next frame melt in, even if it shows the same as the last one.
@@ -78,7 +80,13 @@ pub fn show_frame(g: &mut GameState) {
     }
     let state = g.flow.state;
     let was_overlay = g.video.is_overlay();
-    if state == Showing::Level && g.display.view == View::ThirdPerson {
+    // the view from above has a map of its own
+    let is_drawn_by_host = match g.display.view {
+        View::FirstPerson => false,
+        View::ThirdPerson => true,
+        View::FirstPerson3d => !g.ui.automap.is_active(),
+    };
+    if state == Showing::Level && is_drawn_by_host {
         return show_overlay(g);
     }
     g.video.end_overlay();
@@ -136,6 +144,9 @@ fn show_overlay(g: &mut GameState) {
         render_player_view(g, g.flow.shown_player);
     }
     g.video.start_overlay();
+    if g.display.view == View::FirstPerson3d {
+        draw_status_bar(g, is_view_fullscreen(g), true);
+    }
     let mut canvas = g.video.canvas(&g.wad);
     g.ui.hud.draw(&mut canvas, &g.ui.font, false);
     if g.flow.paused {
@@ -147,6 +158,11 @@ fn show_overlay(g: &mut GameState) {
     finish_update(g);
 }
 
+/// Whether the view leaves no room for the status bar.
+pub fn is_view_fullscreen(g: &GameState) -> bool {
+    g.renderer.window.height == SCREEN_HEIGHT
+}
+
 /// Draws the view or the automap, and the status bar and the messages.
 fn draw_level(g: &mut GameState, is_melting: bool) {
     erase_hud(g);
@@ -155,7 +171,7 @@ fn draw_level(g: &mut GameState, is_melting: bool) {
         let automap = &g.ui.automap;
         automap.draw(&mut canvas, &g.world, &g.rules, g.demo.is_single);
     }
-    let is_fullscreen = g.renderer.window.height == SCREEN_HEIGHT;
+    let is_fullscreen = is_view_fullscreen(g);
     let was_covered = !is_fullscreen && g.display.was_fullscreen
         || g.display.was_help_drawn && !g.ui.menu.help_drawn();
     draw_status_bar(g, is_fullscreen, is_melting || was_covered);

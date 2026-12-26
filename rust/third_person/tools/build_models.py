@@ -1,0 +1,340 @@
+#!/usr/bin/env python3
+"""Turn rigged characters (.glb) into the models of monsters that the game loads.
+
+Usage: build_models.py CHARACTER_DIR OUTDIR [SPRITE ...]
+
+CHARACTER_DIR is searched for the files in MONSTERS, at any depth; the newest one counts. OUTDIR is the folder for
+-textures; the models go into its folder "models", named after the sprites they stand for. A monster without a model
+keeps its sprites. With SPRITEs only those are made.
+
+A .model file, all little-endian:
+  "DM01", then u32: textures, parts, corners, indices, joints, clips
+  textures: u32 width, u32 height, RGBA pixels, the top row first
+  parts:    u32 detail (0 is the finest), texture, first index, number of indices, 1 if it lets things behind show
+            through, plus 2 if it is seen from behind too
+  corners:  f32 position (3), normal (3), texture coordinates (2); u8 color (4), joints (4), weights (4), glow (4, equal)
+  indices:  u32, three for a triangle
+  clips:    16 bytes name, u32 number of frames
+  frames of all clips in turn: for each joint the three rows of its matrix, 12 f32
+Lengths are in map units, x is forwards, z is up, and the feet are at 0.
+"""
+
+import io
+import json
+import struct
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+FPS = 24
+TEXTURE = 512  # pixels, at most
+FACE = 1024  # the same for heads and for models with few textures
+COARSER = (0.0, 1.0, 2.4)  # for each detail, how near corners may be before they become one, in map units
+COMPONENTS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
+NUMBERS = {5121: "u1", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
+
+TROOPER = {"stand": "Idle", "walk": "Walk", "missile": "Fire", "pain": "Pain", "death": "Death", "gib": "Gib"}
+FIEND = {"stand": "Idle", "walk": "Walk", "melee": "Claw_Swipe", "missile": "Fireball_Throw",
+         "pain": "Flinch_Front", "death": "Death_Back"}
+BRUTE = {"stand": "Idle", "walk": "Charge", "melee": "Bite", "pain": "Flinch", "death": "Death"}
+SKULL = {"stand": "Idle", "walk": "Fly", "missile": "Charge", "pain": "Flinch", "death": "Death"}
+CYBER = {"stand": "Idle", "walk": "Walk", "missile": "Cannon_Fire", "pain": "Flinch_Front", "death": "Death_Back"}
+# sprite: names of the file, height in map units when it stands, clips
+MONSTERS = {
+    "POSS": (("zombieman.glb",), 58, TROOPER),
+    "SPOS": (("shotgunguy.glb",), 58, TROOPER),
+    "TROO": (("fiend.glb",), 62, FIEND),
+    "SARG": (("brute.glb",), 58, BRUTE),
+    "SKUL": (("demon_skull_lod1.glb", "flamingskull.glb"), 46, SKULL),
+    "CYBR": (("demon_mech_foot_lod1.glb", "mechdemon.glb"), 112, CYBER),
+}
+
+
+class Glb:
+    def __init__(self, path):
+        data = path.read_bytes()
+        size = struct.unpack_from("<I", data, 12)[0]
+        self.doc = json.loads(data[20:20 + size])
+        self.bytes = data[28 + size:]
+        self.nodes = self.doc["nodes"]
+        self.parent = {c: i for i, n in enumerate(self.nodes) for c in n.get("children", [])}
+        self.order = []
+        stack = [i for i in range(len(self.nodes)) if i not in self.parent]
+        while stack:
+            i = stack.pop()
+            self.order.append(i)
+            stack += self.nodes[i].get("children", [])
+
+    def view(self, number):
+        v = self.doc["bufferViews"][number]
+        start = v.get("byteOffset", 0)
+        return self.bytes[start:start + v["byteLength"]], v.get("byteStride")
+
+    def array(self, number):
+        a = self.doc["accessors"][number]
+        n, kind = COMPONENTS[a["type"]], np.dtype(NUMBERS[a["componentType"]])
+        data, stride = self.view(a["bufferView"])
+        start, width = a.get("byteOffset", 0), n * kind.itemsize
+        if stride and stride != width:
+            rows = np.frombuffer(data, "u1")[start:]
+            rows = np.lib.stride_tricks.as_strided(rows, (a["count"], width), (stride, 1))
+            out = np.frombuffer(rows.tobytes(), kind)
+        else:
+            out = np.frombuffer(data, kind, a["count"] * n, start)
+        out = out.reshape(a["count"], n)
+        if a.get("normalized"):
+            out = out / np.iinfo(kind).max
+        return out
+
+    def image(self, texture):
+        source = self.doc["textures"][texture["index"]]["source"]
+        data, _ = self.view(self.doc["images"][source]["bufferView"])
+        return source, Image.open(io.BytesIO(data))
+
+    def clip(self, name):
+        for clip in self.doc.get("animations", []):
+            if clip["name"] == name:
+                return clip
+        names = ", ".join(c["name"] for c in self.doc.get("animations", []))
+        sys.exit(f"no clip {name}, only {names}")
+
+    def poses(self, name):
+        """The matrices of all nodes in each frame of a clip: frames, nodes, 4, 4."""
+        channels, length = {}, 0.0
+        for channel in self.clip(name)["channels"] if name else []:
+            sampler = self.clip(name)["samplers"][channel["sampler"]]
+            times = self.array(sampler["input"])[:, 0]
+            values = self.array(sampler["output"]).astype(float)
+            if sampler.get("interpolation") == "CUBICSPLINE":
+                values = values[1::3]
+            length = max(length, times[-1])
+            is_step = sampler.get("interpolation") == "STEP"
+            channels[channel["target"].get("node"), channel["target"]["path"]] = (times, values, is_step)
+        count = max(1, round(length * FPS) + 1)
+        at = np.linspace(0, length, count)
+        out = np.zeros((count, len(self.nodes), 4, 4))
+        for i in self.order:
+            node = self.nodes[i]
+            if "matrix" in node:
+                local = np.broadcast_to(np.array(node["matrix"], float).reshape(4, 4).T, (count, 4, 4))
+            else:
+                part = {}
+                for path, rest in (("translation", (0, 0, 0)), ("rotation", (0, 0, 0, 1)), ("scale", (1, 1, 1))):
+                    rest = np.array(node.get(path, rest), float)
+                    part[path] = sample(channels.get((i, path)), at, path) if (i, path) in channels \
+                        else np.broadcast_to(rest, (count, len(rest)))
+                local = np.zeros((count, 4, 4))
+                local[:, :3, :3] = turn(part["rotation"]) * part["scale"][:, None, :]
+                local[:, :3, 3] = part["translation"]
+                local[:, 3, 3] = 1
+            out[:, i] = out[:, self.parent[i]] @ local if i in self.parent else local
+        return out
+
+
+def sample(channel, at, path):
+    times, values, is_step = channel
+    after = np.clip(np.searchsorted(times, at, side="right"), 1, max(1, len(times) - 1))
+    if len(times) == 1:
+        return np.repeat(values, len(at), 0)
+    a, b = values[after - 1], values[after]
+    t = np.clip((at - times[after - 1]) / (times[after] - times[after - 1]), 0, 1)[:, None]
+    if is_step:
+        t = np.floor(t)
+    if path == "rotation":
+        b = np.where((a * b).sum(1, keepdims=True) < 0, -b, b)
+        q = a + (b - a) * t
+        return q / np.linalg.norm(q, axis=1, keepdims=True)
+    return a + (b - a) * t
+
+
+def turn(q):
+    x, y, z, w = q.T
+    return np.array([
+        [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+    ]).transpose(2, 0, 1)
+
+
+def shown(linear):
+    """Linear light as the numbers of a picture (sRGB)."""
+    c = np.clip(np.asarray(linear, float), 0, 1)
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
+
+
+class Builder:
+    """Collects the parts of a model."""
+
+    def __init__(self, glb):
+        self.glb = glb
+        self.textures, self.numbers = [Image.new("RGBA", (1, 1), (255,) * 4)], {}
+        self.joints = []  # (node, what to apply before it)
+        self.rigid = {}
+        self.corners, self.indices, self.parts, self.count = [], [], {}, 0
+        few = len({m.get("pbrMetallicRoughness", {}).get("baseColorTexture", {}).get("index")
+                   for m in glb.doc["materials"]}) <= 4
+        for node, n in enumerate(glb.nodes):
+            if "mesh" in n:
+                for primitive in glb.doc["meshes"][n["mesh"]]["primitives"]:
+                    self.add(node, primitive, few)
+
+    def texture(self, material, few):
+        """The number of the texture, the factor for its colors, and how much it glows."""
+        surface = material.get("pbrMetallicRoughness", {})
+        base, light = surface.get("baseColorTexture"), material.get("emissiveTexture")
+        factor = np.array(surface.get("baseColorFactor", (1, 1, 1, 1)), float)
+        emissive = np.array(material.get("emissiveFactor", (0, 0, 0)), float)
+        shines = emissive.max() > 0.25
+        # what has a color of its own only shines in places
+        glows = shines and (base is None or factor[:3].max() < 0.5)
+        if glows:
+            base = light and dict(light, alpha=base)
+            factor = np.append(emissive / emissive.max(), factor[3])
+        if base is None:
+            return 0, factor, glows
+        source, image = self.glb.image(base)
+        key = (source, glows)
+        if key not in self.numbers:
+            image = image.convert("RGBA")
+            if glows and base.get("alpha"):
+                image.putalpha(self.glb.image(base["alpha"])[1].convert("RGBA").getchannel("A").resize(image.size))
+            if shines and light and not glows:
+                lit = np.asarray(self.glb.image(light)[1].convert("RGB").resize(image.size)) * emissive
+                pixels = np.array(image)
+                pixels[:, :, :3] = np.minimum(pixels[:, :, :3] + lit, 255)
+                image = Image.fromarray(pixels)
+            most = FACE if few or "head" in material["name"].lower() else TEXTURE
+            if max(image.size) > most:
+                image = image.resize([s * most // max(image.size) for s in image.size], Image.LANCZOS)
+            self.numbers[key] = len(self.textures)
+            self.textures.append(image)
+        return self.numbers[key], factor, glows
+
+    def add(self, node, primitive, few):
+        glb, names = self.glb, primitive["attributes"]
+        material = glb.doc["materials"][primitive["material"]]
+        texture, factor, glows = self.texture(material, few)
+        position = glb.array(names["POSITION"])
+        n = len(position)
+        color = np.ones((n, 4))
+        if "COLOR_0" in names:
+            given = glb.array(names["COLOR_0"])
+            color[:, :given.shape[1]] = given
+        color = color * factor
+        color[:, :3] = shown(color[:, :3])
+        uv = glb.array(names["TEXCOORD_0"]) if "TEXCOORD_0" in names and texture else np.zeros((n, 2))
+        if "skin" in glb.nodes[node]:
+            skin = glb.doc["skins"][glb.nodes[node]["skin"]]
+            inverse = glb.array(skin["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1)
+            number = np.array([self.joint(j, m) for j, m in zip(skin["joints"], inverse)])
+            joints, weights = number[glb.array(names["JOINTS_0"])], glb.array(names["WEIGHTS_0"]).astype(float)
+        else:
+            joints, weights = np.zeros((n, 4), int), np.zeros((n, 4))
+            joints[:, 0], weights[:, 0] = self.joint(node, np.eye(4)), 1
+        weights = weights / weights.sum(1, keepdims=True)
+        whole = np.floor(weights * 255)
+        whole[np.arange(n), weights.argmax(1)] += 255 - whole.sum(1)
+        corner = np.zeros(n, [("f", "<f4", 8), ("b", "u1", 16)])
+        corner["f"] = np.hstack([position, glb.array(names["NORMAL"]), uv])
+        corner["b"] = np.hstack([np.round(np.clip(color, 0, 1) * 255), joints, whole, np.full((n, 4), 255 * glows)])
+        is_clear = material.get("alphaMode") == "BLEND"
+        flags = is_clear + 2 * material.get("doubleSided", False)
+        self.parts.setdefault((flags, texture), []).append(glb.array(primitive["indices"])[:, 0].astype(int) + self.count)
+        self.corners.append(corner)
+        self.count += n
+
+    def joint(self, node, before):
+        key = (node, np.round(before, 5).tobytes())
+        if key not in self.rigid:
+            self.rigid[key] = len(self.joints)
+            self.joints.append((node, before))
+        return self.rigid[key]
+
+    def matrices(self, clip):
+        """Frames, joints, 4, 4: from the corners as stored to where they are, still in metres and with y up."""
+        nodes = [node for node, _ in self.joints]
+        return self.glb.poses(clip)[:, nodes] @ np.array([before for _, before in self.joints])
+
+    def placed(self, matrices):
+        """Where the corners are in one frame."""
+        corners = np.concatenate(self.corners)
+        joints, weights = corners["b"][:, 4:8], corners["b"][:, 8:12] / 255
+        position = np.hstack([corners["f"][:, :3], np.ones((len(corners), 1))])
+        return np.einsum("nk,nkij,nj->ni", weights, matrices[joints], position)[:, :3]
+
+
+def coarser(indices, places, size):
+    """Triangles between fewer corners: all that are in a cube of this size become one of them."""
+    if size == 0:
+        return indices
+    used = np.unique(indices)
+    cubes = np.floor(places[used] / size).astype(int)
+    _, first, cube = np.unique(cubes, axis=0, return_index=True, return_inverse=True)
+    now = np.zeros(len(places), int)
+    now[used] = used[first][cube.ravel()]
+    corners = now[indices].reshape(-1, 3)
+    a, b, c = corners.T
+    corners = corners[(a != b) & (b != c) & (c != a)]
+    _, first = np.unique(np.sort(corners, 1), axis=0, return_index=True)
+    return corners[np.sort(first)].ravel()
+
+
+def build(path, height, clips, out):
+    model = Builder(Glb(path))
+    if len(model.joints) > 256:
+        sys.exit(f"{path.name}: {len(model.joints)} joints, 256 are the most")
+    poses = {name: model.matrices(clip) for name, clip in clips.items()}
+    at_rest = model.placed(poses["stand"][0])
+    # what is as good as invisible, such as a flash that is made small, does not count
+    low, high = np.percentile(at_rest[:, 1], [0.05, 99.95])
+    scale = height / (high - low)
+    # y up and facing z becomes z up and facing x
+    to_map = np.eye(4)
+    to_map[:3, :3] = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]]) * scale
+    to_map[2, 3] = -low * scale
+    pieces = [(kind, np.concatenate(some)) for kind, some in sorted(model.parts.items())]
+    parts = [(detail, kind, coarser(piece, at_rest * scale, size))
+             for detail, size in enumerate(COARSER) for kind, piece in pieces]
+    indices = [piece for _, _, piece in parts]
+    corners = np.concatenate(model.corners)
+    data = [b"DM01", struct.pack("<6I", len(model.textures), len(parts), len(corners),
+                                 sum(map(len, indices)), len(model.joints), len(poses))]
+    for image in model.textures:
+        data += [struct.pack("<2I", *image.size), image.tobytes()]
+    first = 0
+    for detail, (flags, texture), piece in parts:
+        data.append(struct.pack("<5I", detail, texture, first, len(piece), flags))
+        first += len(piece)
+    data += [corners.tobytes(), np.concatenate(indices).astype("<u4").tobytes()]
+    for name, frames in poses.items():
+        data.append(struct.pack("<16sI", name.encode(), len(frames)))
+    data += [(to_map @ frames)[:, :, :3].astype("<f4").tobytes() for frames in poses.values()]
+    data = b"".join(data)
+    out.write_bytes(data)
+    count = [sum(len(piece) for level, _, piece in parts if level == detail) // 3 for detail in range(len(COARSER))]
+    print(f"{out.name}: {path.name}, {' / '.join(map(str, count))} triangles, {len(model.joints)} joints, "
+          f"{len(model.textures)} textures, {len(data) >> 20} MB")
+
+
+def main():
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)
+    folder, out = Path(sys.argv[1]), Path(sys.argv[2]) / "models"
+    wanted = sys.argv[3:] or MONSTERS
+    out.mkdir(parents=True, exist_ok=True)
+    found = {}
+    for path in folder.rglob("*.glb"):
+        found.setdefault(path.name.lower(), []).append(path)
+    for sprite in wanted:
+        names, height, clips = MONSTERS[sprite]
+        files = [path for name in names for path in found.get(name, [])]
+        if files:
+            build(max(files, key=lambda p: p.stat().st_mtime), height, clips, out / f"{sprite}.model")
+        else:
+            print(f"{sprite}: no {' or '.join(names)}")
+
+
+if __name__ == "__main__":
+    main()

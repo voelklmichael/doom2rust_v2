@@ -1,4 +1,5 @@
 //! The picture of the game and its colors, and how it gets on the screen (C: video.c).
+use crate::config::View;
 use crate::game::GameState;
 use crate::host::Frame;
 use crate::prelude::*;
@@ -54,13 +55,13 @@ impl VideoState {
     }
 
     /// The last picture that was shown.
-    pub fn shown(&self, tic: i32, state_hash: u64) -> Frame<'_> {
+    pub fn shown(&self, tic: i32, view: View, state_hash: u64) -> Frame<'_> {
         Frame {
             tic,
             width: SCREEN_WIDTH as usize * self.frame_scale(),
             height: SCREEN_HEIGHT as usize * self.frame_scale(),
             pixels: &self.frame,
-            is_overlay: self.is_overlay(),
+            overlaid: self.is_overlay().then_some(view),
             state_hash,
         }
     }
@@ -134,5 +135,6 @@ pub fn finish_update(g: &mut GameState) {
     } else {
         0
     };
-    g.host.present(&g.video.shown(g.world.gametic, state_hash));
+    g.host
+        .present(&g.video.shown(g.world.gametic, g.display.view, state_hash));
 }

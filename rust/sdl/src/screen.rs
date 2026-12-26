@@ -1,14 +1,16 @@
-//! The window, and what is shown in it: frames of the engine, or the level from above with what the engine draws over it.
+//! The window, and what is shown in it: frames of the engine, or the level in 3D with what the engine draws over it.
 use crate::testing::Shot;
-use doom_engine::{Frame, LevelScene, Steer};
+use doom_engine::{Frame, LevelScene, Steer, View};
+use doom_first_person_3d::FirstPerson3d;
 use doom_gl::{Area, Painter};
 use doom_third_person::{Mouse, ThirdPerson, key_at};
 use sdl2::VideoSubsystem;
 use sdl2::video::{GLContext, GLProfile, Window};
 use std::path::PathBuf;
 
-/// The engine's frame over the level from above.
+/// The engine's frame over the level.
 struct Overlay {
+    view: View,
     size: (usize, usize),
     pixels: Vec<u32>,
 }
@@ -17,6 +19,7 @@ pub struct Screen {
     pub window: Window,
     painter: Painter,
     pub third_person: ThirdPerson,
+    first_person: FirstPerson3d,
     /// The frame that is still to be shown, if the level belongs under it.
     overlay: Option<Overlay>,
     /// Whether the level is shown from above and the mouse plays.
@@ -44,7 +47,8 @@ impl Screen {
         let _ = video.gl_set_swap_interval(1);
         let painter = new_painter(video)?;
         Ok(Self {
-            third_person: ThirdPerson::new(&painter, textures),
+            third_person: ThirdPerson::new(&painter, textures.clone()),
+            first_person: FirstPerson3d::new(&painter, textures),
             window,
             painter,
             overlay: None,
@@ -62,9 +66,10 @@ impl Screen {
     /// Shows a frame, or keeps it until [`Self::show_level`] has drawn the level under it.
     pub fn present(&mut self, frame: &Frame) {
         let size = (frame.width, frame.height);
-        self.is_mouse_used = frame.is_overlay;
-        if frame.is_overlay {
+        self.is_mouse_used = frame.overlaid == Some(View::ThirdPerson);
+        if let Some(view) = frame.overlaid {
             self.overlay = Some(Overlay {
+                view,
                 size,
                 pixels: frame.pixels.to_vec(),
             });
@@ -77,10 +82,10 @@ impl Screen {
         self.finish(frame.tic);
     }
 
-    /// Shows the level from above, if there is a new frame that belongs over it. The mouse steers the player.
+    /// Shows the level, if there is a new frame that belongs over it. From above, the mouse steers the player.
     pub fn show_level(&mut self, scene: &LevelScene, mouse: &mut Mouse) -> Option<Option<Steer>> {
         let overlay = self.overlay.take()?;
-        let steer = if scene.is_running {
+        let steer = if scene.is_running && overlay.view == View::ThirdPerson {
             self.third_person.steer(scene, mouse)
         } else {
             None
@@ -89,9 +94,14 @@ impl Screen {
         self.clear();
         let size = self.size();
         let window = [0.0, 0.0, size.0 as f32, size.1 as f32];
-        self.third_person.draw(&self.painter, scene, window);
+        let area = picture_area(size);
+        if overlay.view == View::ThirdPerson {
+            self.third_person.draw(&self.painter, scene, window);
+        } else {
+            self.first_person.draw(&self.painter, scene, window, area);
+        }
         self.painter
-            .draw_picture(picture_area(size), overlay.size, &overlay.pixels, false);
+            .draw_picture(area, overlay.size, &overlay.pixels, false);
         self.finish(scene.world.gametic);
         Some(steer)
     }

@@ -4,6 +4,7 @@ use crate::game::flow::is_halted;
 use crate::game::startup::{run_frame, start};
 use crate::host::{Frame, Host};
 use crate::prelude::*;
+use crate::ui::display::is_view_fullscreen;
 use crate::ui::video::VideoState;
 use doom_pictures::scene::LevelScene;
 use doom_sim::steering::Steer;
@@ -52,6 +53,8 @@ impl Engine {
             assets: &g.assets,
             wad: &g.wad,
             seen: &g.renderer.seen_subsectors,
+            sky_texture: g.renderer.sky_texture,
+            has_status_bar: !is_view_fullscreen(g),
             is_map_open: g.ui.automap.is_active(),
             is_running: !is_halted(g) && !g.ui.menu.is_open(),
         })
@@ -62,6 +65,8 @@ impl Engine {
     }
     /// The last frame, without the hash of the state.
     pub fn screen(&self) -> Frame<'_> {
-        self.g.video.shown(self.g.world.gametic, 0)
+        self.g
+            .video
+            .shown(self.g.world.gametic, self.g.display.view, 0)
     }
 }

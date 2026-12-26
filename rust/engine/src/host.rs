@@ -3,6 +3,7 @@
 //! The engine is `no_std` and does no I/O of its own: everything it needs from the platform
 //! (files, console, clock, input, video, sound) goes through the [`Host`] trait. Front ends
 //! (headless oracle runner, windowed player) implement it.
+use crate::config::View;
 use crate::prelude::Pixel;
 use alloc::vec::Vec;
 
@@ -17,8 +18,8 @@ pub struct Frame<'a> {
     /// that are 0 are not there.
     pub pixels: &'a [Pixel],
     /// The frame only has what is drawn over the level, such as messages and the menu: the host shows the
-    /// level itself, from [`Engine::level`](crate::Engine::level).
-    pub is_overlay: bool,
+    /// level itself in this view, from [`Engine::level`](crate::Engine::level).
+    pub overlaid: Option<View>,
     /// Hash of the game state; only computed if [`Host::wants_state_hash`] is true, else 0.
     pub state_hash: u64,
 }

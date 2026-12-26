@@ -1,8 +1,8 @@
 //! Playable Doom: a window, keyboard and mouse, sound effects and OPL music.
 //!
-//!     cargo run --release -p doom-sdl -- -iwad Doom1.WAD [-third] [-textures <folder>] [-fullscreen]
+//!     cargo run --release -p doom-sdl -- -iwad Doom1.WAD [-third | -3d] [-textures <folder>] [-fullscreen]
 //!
-//! V switches between the original view and the one from above. In that one, the mouse plays too:
+//! V switches between the original view, the one from above and the one with models. In the one from above, the mouse plays too:
 //! - left button: walk to a spot (held: follow the mouse), attack an enemy, or select a weapon in the HUD
 //! - right button: turn to the mouse and shoot
 //! - middle button: drag to turn and tilt the camera; Q and E turn it too, and the wheel moves it nearer or farther
@@ -281,7 +281,7 @@ impl Host for SdlHost {
 struct Options {
     view: View,
     is_fullscreen: bool,
-    /// Finer pictures and models for the view from above.
+    /// Finer pictures and models for the views in 3D.
     textures: Option<PathBuf>,
 }
 
@@ -291,7 +291,12 @@ impl Options {
             let at = args.iter().position(|arg| arg.eq_ignore_ascii_case(name));
             at.map(|at| (at, args.remove(at)).0)
         };
-        let view = take("-third").map_or(View::FirstPerson, |_| View::ThirdPerson);
+        let mut view = View::FirstPerson;
+        for (name, other) in [("-third", View::ThirdPerson), ("-3d", View::FirstPerson3d)] {
+            if take(name).is_some() {
+                view = other;
+            }
+        }
         let is_fullscreen = take("-fullscreen").is_some();
         let textures = match take("-textures") {
             None => None,
@@ -333,7 +338,7 @@ fn main() -> Result<(), String> {
     let options = Options::take(&mut args)?;
     let mut config = doom_cli::parse(&args)?;
     config.view = options.view;
-    config.has_third_person = true;
+    config.host_views = vec![View::ThirdPerson, View::FirstPerson3d];
 
     let sdl = sdl2::init()?;
     let mut screen = Screen::new(&sdl.video()?, options.textures)?;

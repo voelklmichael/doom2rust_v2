@@ -1,0 +1,15 @@
+[package]
+name = "doom-first-person-3d"
+version = "0.0.0"
+publish = false
+edition.workspace = true
+
+[dependencies]
+doom-gl = { path = "../gl" }
+doom-level-3d = { path = "../level_3d" }
+doom-pictures = { path = "../pictures" }
+doom-sim = { path = "../sim" }
+glam = "0.30"
+
+[lints]
+workspace = true
