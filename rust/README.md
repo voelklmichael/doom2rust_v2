@@ -1,6 +1,6 @@
 # Rust port
 
-Doom in safe Rust, made from the C sources in `../doomgeneric` and frame-identical to them (`../oracle`).
+Doom in safe Rust, made from the C sources of doomgeneric (tag `c-reference`) and frame-identical to them (`../oracle`).
 `../docs/DEVIATIONS.md` lists what differs.
 
 | crate | what it is |
@@ -51,13 +51,13 @@ trait (`engine/src/host.rs`).
 
 - The behaviour stays identical. The order of random numbers, sounds and thinkers matters, and so do the vanilla bugs
   that are kept. What cannot be avoided goes into `../docs/DEVIATIONS.md`.
-- Every commit passes `oracle/run.sh quick rust` and the scenarios that cover it, e.g.
-  `SCEN="levels monsters" oracle/run.sh full rust`; the whole `full rust` runs before a merge, at most once an hour.
+- Every commit passes `oracle/run.sh play` (about a minute). Changes to pictures also pass the scenarios that cover it, e.g.
+  `SCEN="levels monsters" oracle/run.sh full`; the whole `full` runs before a merge, at most once an hour.
   - monsters, movers, lines: `levels`, `monsters`, `demos`, `doom2_viles`
   - weapons, pickups, cheats: `weapons`, `cheats`
   - menu, automap, status bar: `ui`; intermission and finale: `finale`; savegames: `saveload`, `saveload2`
-- `oracle/run.sh full rust2x` (or `rust4x`) checks that `-scale` changes nothing but the picture. It runs after changes to `render/`.
-- "Same frames, but other sounds" is a failure too. Do not use `update-sound` to get rid of it.
+- `oracle/run.sh full 2x` (or `4x`) checks that `-scale` changes nothing but the picture. It runs after changes to `render/`.
+- "Same frames, but other sounds" is a failure too. Do not use `update` to get rid of it.
 - A change to a type that `game/savegame.rs` stores needs a new `FORMAT`.
 - No `from`, `into` or `try_from` in place of an `as` cast: fix the declared type.
 - Parameters and fields that multiplayer needs stay.

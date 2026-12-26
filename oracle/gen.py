@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generates the scripted oracle scenarios (oracle/<name>.txt + .tics).
 Usage: oracle/gen.py [name ...]   (default: all). Deterministic; then run
-`oracle/run.sh <set> update` to regenerate the sha256 from C."""
+`oracle/run.sh <set> update` to regenerate the hashes. "finale" needs the tag c-reference, see real_state."""
 import os, random, sys
 
 D = os.path.dirname(os.path.abspath(__file__))
@@ -216,7 +216,7 @@ def doom2_viles():
     s.write("doom2_viles", t + 20)
 
 def real_state(s, t, sim):
-    """closed loop: run the script so far on the C build and re-seed the simulator with the real position/angle at tic t"""
+    """closed loop: run the script so far on the C build (oracle/probe.sh of the tag c-reference) and re-seed the simulator with the real position/angle at tic t"""
     import subprocess, tempfile
     s.write("_tmp", t)
     pos = tempfile.mktemp()

@@ -1,8 +1,8 @@
 //! Headless Doom runner: scripted input, frame hashing and per-frame state hashes for the oracle.
 //!
-//! Environment (like the C `doomgeneric_headless`): `DG_TICS` tics to run (default 350),
+//! Environment: `DG_TICS` tics to run (default 350),
 //! `DG_INPUT` key script, `DG_TRACE` per-frame trace file, `DG_DUMP` final frame as PPM,
-//! `DG_WARP` start on this Doom II map at once (medium skill), `DG_START_HEALTH` health at that start. Only here:
+//! `DG_WARP` start on this Doom II map at once (medium skill), `DG_START_HEALTH` health at that start.
 //! `DG_SOUND` trace file of the sound and music commands, `DG_NORENDER` leaves out the 3D view: the trace has 0 for
 //! the hash of the picture and is made many times faster.
 use doom_engine::host::SoundCmd;

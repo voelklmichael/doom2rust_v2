@@ -1,2 +1,0 @@
-cd ~/doom_maps/runs/d2; k=$1; dbg/geo.sh 6 $PWD/dbg/n2/t_6_68606_27000.txt 69606 4500 dbg/plans/j$k.txt j/j$k > dbg/m6/j/$k.res
-c=$(sed -n ${k}p dbg/m6/cand); x=$(awk '$1!="#" && $1>=69606 && ($2<44&&$3>1750||$2>650&&$2<700&&$3<1700&&$3>1580) && $3>1590 {print $1-69606,$2,$3; exit}' dbg/m6/j/j$k.log); echo "$k [$c] in=${x:-no} $(grep -o 'kills=[0-9]*\|items=[0-9]*\|untouched=[0-9]*' dbg/m6/j/$k.res | tr '\n' ' ') $(grep -c 'starts' dbg/m6/j/$k.res)"

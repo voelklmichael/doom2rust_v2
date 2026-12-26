@@ -1,31 +1,32 @@
 # Oracle scenarios
 
-`oracle/run.sh <quick|full|superfull|episodes|playthrough> [c|rust|rust2x|rust3x|rust4x|update]` runs input scripts (`oracle/<name>.txt`, format in the header of
-`doomgeneric/doomgeneric/doomgeneric_headless.c`) for `oracle/<name>.tics` tics and compares the sha256 of the
-per-frame trace (frame hash + reduced game-state hash) with `oracle/<name>.sha256` (generated from the C reference).
-`SCEN="levels cheats" oracle/run.sh full rust` runs only some scenarios of the set.
+Key scripts that are played by `doom-headless`. A script (`<name>.txt`) runs for `<name>.tics` tics, and the sha256 of
+what happens has to stay the same:
 
-`run.sh play` plays all of these in the Rust port without drawing the 3D view (`DG_NORENDER=1`): 9 hours of game time in about
-a minute. It compares the states with `<name>.play.sha256`, which was made from runs with pictures that matched C, and the
-sounds with `<name>.sound.sha256`. Run it for every change.
+| file | hash of |
+|---|---|
+| `<name>.sha256` | every frame: tic, hash of the picture, hash of the reduced state of the game |
+| `<name>.play.sha256` | the same without the pictures |
+| `<name>.sound.sha256` | every sound and music command with its time |
 
-`superfull` is `full` plus `episodes`: the three episodes played from start to end without cheats (every monster, every
-counted item, 134 minutes of game time; see [BOT.md](BOT.md)). Use it for big changes, `full` for everything else.
+`oracle/run.sh play` checks states and sounds of all scenarios without drawing the 3D view: 9 hours of game in about a
+minute. Run it for every change. `oracle/run.sh full` draws, and is for changes to pictures; `superfull` and `playthrough` draw
+the long recordings too. `SCEN="levels cheats" oracle/run.sh full` runs only some scenarios of a set, and
+`oracle/diff.sh <name> [commit]` shows the first frame that differs from an older version.
 
-The reduced state (`oracle_state.c` / `game/oracle.rs`) is a small stable subset: game state, map, level time, RNG
+The pictures and states were identical to the original C code, which is in the tag `c-reference`, with the bot that played
+the long recordings, its tools and its plans. The sounds were never compared with C: their hashes find changes, not old mistakes.
+
+The reduced state (`game/oracle.rs`) is a small stable subset: game state, map, level time, RNG
 indices, number of live mobjs, and per player the mobj position/momentum, health, armor, weapons, ammo, powers,
 cards and counters. It deliberately does not walk every mobj, so the engine may store mobjs any way it likes.
 
-Sound is not part of that trace. The Rust runner writes every sound and music command with its time to `DG_SOUND=f`,
-and `run.sh ... rust` compares it with `<name>.sound.sha256`. The C reference has no such trace: the hash is from the
-Rust port itself (`run.sh ... update-sound`), so it finds changes, not old mistakes.
+`run.sh ... 2x` (`3x`, `4x`) runs with and without `-scale 2`. States and sounds have to be the same; the pictures are not compared.
 
-`run.sh ... rust2x` runs the Rust port with and without `-scale 2`, `rust3x` and `rust4x` with 3 and 4. The hashes of the state and the sounds have to be the
-same; the pictures are not compared.
-
-Authoring aids: `DG_EVENTS=f` (map changes, damage, kills, death), `DG_POS=f` (per frame: tic, x, y, angle, health,
-kills, items, secrets of the console player), `DG_DUMP=f.ppm` (last frame). `oracle/probe.sh <scenario> [c|rust]` runs
-one scenario in a scratch dir with all of them (outputs in `$PROBE`, default `/tmp/probe`).
+## Key scripts
+Lines of `<tic> <down|up> <key>`, sorted by tic; `#` starts a comment. An event is delivered before the command for `<tic>` is
+built. `<key>` is a name (up, down, left, right, fire, use, strafel, strafer, enter, escape, tab, space, backspace, shift, ctrl,
+alt, f1 to f12), a single character, or a number (decimal or 0x..). `rust/headless/src/main.rs` lists the environment variables.
 
 ## Recorded / hand written
 | name | tics | covers |
@@ -38,7 +39,8 @@ one scenario in a scratch dir with all of them (outputs in `$PROBE`, default `/t
 | ui | 952 | options/help screens, automap, HUD toggles, quit prompt |
 
 ## Generated (`oracle/gen.py [name...]`, deterministic, seeded)
-`gen.py` writes `<name>.txt/.tics`; afterwards `SCEN="<name>" oracle/run.sh full update` writes the sha256 from C.
+`gen.py` writes `<name>.txt/.tics`; afterwards `SCEN="<name>" oracle/run.sh full update` and `... play update` write the hashes.
+`finale` can only be generated with the tag `c-reference`, as it reads positions from the C program.
 All of them start with a new game (4x enter in the menu), type cheats key by key (3 tics per char), and run
 under 25 s of C time each.
 
@@ -71,15 +73,3 @@ under 25 s of C time each.
   plenty", every monster and every item. Parts 2 and 3 start on MAP12 and MAP21 with a pistol and 20 health (`DG_WARP`,
   `DG_START_HEALTH`). The recordings are in `oracle/doom2/`.
   The five tics in `doom2_part2.garbage` are compared without the picture: C draws one pixel there from memory behind a texture.
-
-## Rust status
-All scenarios are identical to C. `docs/DEVIATIONS.md` lists what differs outside of them.
-
-## Fast authoring: `DG_NORENDER=1`
-The C headless build (and the `DG_BOT` autopilot build) skips all drawing and the per-frame screen hash when
-`DG_NORENDER` is set. Gameplay is bit-identical to a normal run (compare `DG_POS` tic by tic), but the state hash in
-`DG_TRACE` differs (the screen melt and other drawing consume `M_Random`, which is part of the hash), so never use
-it to generate or check `.sha256` files. Speed: a 26300 tic E1M2 run takes 23.5 s normally and 0.14 s with
-`DG_NORENDER`; the E1M2 bot run drops from ~100 s to ~10 s with an identical recorded script. Replaying a recorded
-prefix is therefore as cheap as loading a savegame (use `DG_BOT_REPLAY`/`DG_BOT_FROM` to hand over to the bot at a
-tic); vanilla savegames are not exact anyway (they drop monster targets and the RNG index).
