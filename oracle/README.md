@@ -14,10 +14,11 @@ minute. Run it for every change. `oracle/run.sh full` draws, and is for changes 
 the long recordings too. `SCEN="levels cheats" oracle/run.sh full` runs only some scenarios of a set, and
 `oracle/diff.sh <name> [commit]` shows the first frame that differs from an older version.
 
-The pictures and states were identical to the original C code, which is in the tag `c-reference`, with the bot that played
+The pictures and states were identical to the original C code (since then a pixel changed on seven tics, see
+[DEVIATIONS](../docs/DEVIATIONS.md)), which is in the tag `c-reference`, with the bot that played
 the long recordings, its tools and its plans. The sounds were never compared with C: their hashes find changes, not old mistakes.
 
-The reduced state (`game/oracle.rs`) is a small stable subset: game state, map, level time, RNG
+The reduced state (`engine/src/game/oracle.rs`) is a small stable subset: game state, map, level time, RNG
 indices, number of live mobjs, and per player the mobj position/momentum, health, armor, weapons, ammo, powers,
 cards and counters. It deliberately does not walk every mobj, so the engine may store mobjs any way it likes.
 

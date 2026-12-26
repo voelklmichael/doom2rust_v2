@@ -6,19 +6,19 @@ bit-identical, so all of this is outside of them. Vanilla bugs that are kept are
 
 ## Playing
 
-- **Savegames** (`game/savegame.rs`) have a format of their own (a `D2RS` header and the state of the simulation). Files
+- **Savegames** (`engine/src/game/savegame.rs`, `sim/src/saving.rs`) have a format of their own (a `D2RS` header and the state of the simulation). Files
   from vanilla or from builds with another `FORMAT` show as empty slots. What a savegame keeps and loses is the same as
   in vanilla. There is no limit of 180 KB, a damaged file is rejected before anything is loaded, and descriptions are
   stored as typed.
 - **`-loadgame`** with a slot that is empty or cannot be read says so on the console and starts as without it. Vanilla
   skipped the title and crashed.
-- **Fast monsters** (`play/info.rs`): the speed follows from the skill and `-fast`. Vanilla edited its tables when a game
+- **Fast monsters** (`sim/src/info.rs`): the speed follows from the skill and `-fast`. Vanilla edited its tables when a game
   started, and halved the durations of the demon again at every new game with `-fast`.
 - **`idmus`** with a number that names no track (such as `idmus00`, or characters that are not digits) says "IMPOSSIBLE
   SELECTION". Vanilla looked outside of its table for some of them. So does a number whose music the WAD lacks: versions
   before Ultimate Doom take the digits for a track of Doom II in Doom as well, and vanilla ended with an error.
 - **Shift** counts as held until it is released, even if the front end reports several presses for it.
-- **Intermission** (`ui/intermission.rs`): the players, the mode and the frags stay as they were at the end of the level.
+- **Intermission** (`menus/src/intermission.rs`): the players, the mode and the frags stay as they were at the end of the level.
   Vanilla looks at them in every tic, so a player who leaves vanished from the table, and a net demo that ends there
   showed the table for one player for a moment.
 - **Finale**: the monster that is shown last forgets its shots when the finale starts anew.
@@ -56,21 +56,22 @@ Vanilla reads whatever is in memory behind an array. The port does this instead:
   overwrote other variables when there were too many intercepts or special lines; nothing of that happens here.
 - The smoke of a revenant's missile always looks the same. In vanilla it looked like that of a punch if the last attack of
   anybody was one.
-- Vanilla's other limits (planes, walls, openings, platforms, scrolling walls, buttons) are kept. Where vanilla ends with
-  an error, the port panics with a similar message. More than 32 ranges of solid columns panic too; vanilla wrote past
-  the end of the array.
-- With `-scale 2` or more the limits of the 3D view (planes, walls, openings, sprites, solid columns) do not apply, as a finer
-  picture shows more of them. Things that are too far above or below the view for 32 bits stay where they are; vanilla can
+- The 3D view has no limits for planes, walls, openings, sprites and solid columns. Vanilla left out what was too much, ended
+  with an error ("no more visplanes"), or wrote past the end of an array.
+- Vanilla's limits for platforms, ceilings, scrolling walls and buttons are kept, as they are part of the game. Where vanilla
+  ends with an error, the port panics with a similar message.
+- With `-scale 2` or more, things that are too far above or below the view for 32 bits stay where they are; vanilla can
   show them at the wrong end.
   Floors are exact, while vanilla cuts off so much of its steps that the end of a long row is off by some pixels.
 - Using a door by hand whose sector is moved by something else: vanilla writes into the mover as if it were a door. The
-  port does the same for platforms and ceilings, where this has an effect (`turn_round` in `play/doors.rs`).
+  port does the same for platforms and ceilings, where this has an effect (`turn_round` in `sim/src/doors.rs`).
 
-## Reproduced on purpose
+## Pictures
 
-- **Tangents** (`first_person/src/walls.rs`): vanilla reads the table of 4096 tangents with angles up to 8191. In the C binary the
-  second half of the angles reads the table of sines that follows. The port reads the sines there as well (found by the
-  `levels` scenario, E1M3, tic 2361).
+- **Walls seen edge-on** (`texture_column` in `first_person/src/walls.rs`): rounding can put a column a bit beyond the end of the
+  half turn in front. Vanilla then read past the end of its table of tangents and showed another column of the texture. The
+  port takes the last tangent. Four hashes in `oracle/` were made anew for this. They differ from C in a pixel on these tics:
+  `levels` 2361, `episode1` 3462, `doom2_part2` 179363, 202148, 202151 and 286987, `doom2_part3` 17786.
 
 ## Changes to the C reference
 

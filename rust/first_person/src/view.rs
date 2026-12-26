@@ -1,6 +1,5 @@
 //! The size of the view, where it is seen from, and the order in which it is drawn (C: r_main.c).
 use crate::draw::Light;
-use crate::planes::Planes;
 use crate::prelude::*;
 use crate::scene::Renderer;
 use crate::status_bar::ST_HEIGHT;
@@ -241,8 +240,7 @@ impl Renderer {
     pub fn start_frame(&mut self, pov: Viewpoint, sector_count: usize) {
         self.pov = pov;
         self.solid.clear(self.window.columns);
-        self.planes
-            .clear(self.window.columns, self.limit(Planes::MAX));
+        self.planes.clear(self.window.columns);
         self.walls.clear(&self.window);
         self.sprites.clear();
         self.drawn_sectors.clear();

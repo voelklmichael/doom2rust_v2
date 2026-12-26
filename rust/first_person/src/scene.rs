@@ -52,12 +52,6 @@ pub struct Renderer {
     pub seen_subsectors: Vec<usize>,
 }
 impl Renderer {
-    /// How many of something a frame may have. `vanilla` limits only the original picture, as a finer one
-    /// shows more.
-    pub fn limit(&self, vanilla: usize) -> usize {
-        if self.scale == 1 { vanilla } else { usize::MAX }
-    }
-
     /// The light of something drawn in this size, in a sector of this light level.
     pub fn light(&self, level: i32, scale: Fixed) -> Light {
         self.pov

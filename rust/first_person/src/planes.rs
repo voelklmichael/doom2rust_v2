@@ -3,7 +3,6 @@ use crate::draw::{FlatPath, Light, Span};
 use crate::prelude::*;
 use crate::scene::Scene;
 use crate::view::{ViewWindow, Viewpoint};
-use crate::walls::Walls;
 
 /// The rows of a plane that are seen in a column, from `top` to `bottom`.
 #[derive(Clone, Copy)]
@@ -78,17 +77,12 @@ pub struct Planes {
     planes: Vec<VisiblePlane>,
     /// How many columns the view has.
     columns: i32,
-    max: usize,
 }
 
 impl Planes {
-    /// How many planes vanilla has room for.
-    pub const MAX: usize = 128;
-
-    pub fn clear(&mut self, columns: i32, max: usize) {
+    pub fn clear(&mut self, columns: i32) {
         self.planes.clear();
         self.columns = columns;
-        self.max = max;
     }
 
     /// The first plane of a surface.
@@ -99,9 +93,6 @@ impl Planes {
             .position(|plane| plane.surface == surface)
         {
             return found;
-        }
-        if self.planes.len() == self.max {
-            panic!("R_FindPlane: no more visplanes");
         }
         self.planes
             .push(VisiblePlane::new(surface, self.columns, self.columns, -1));
@@ -118,9 +109,6 @@ impl Planes {
             return plane;
         }
         let surface = old.surface;
-        if self.planes.len() == self.max {
-            panic!("R_CheckPlane: no more visplanes");
-        }
         self.planes
             .push(VisiblePlane::new(surface, self.columns, first, last));
         self.planes.len() - 1
@@ -177,10 +165,6 @@ impl Scene<'_> {
     }
 
     pub fn draw_planes(&mut self) {
-        let openings = self.view.walls.openings.len();
-        if openings > self.view.limit(Walls::MAX_OPENINGS) {
-            panic!("R_DrawPlanes: opening overflow ({openings})");
-        }
         let planes = core::mem::take(&mut self.view.planes);
         for plane in &planes.planes {
             if plane.surface.flat == self.assets.surfaces.sky_flat {

@@ -9,8 +9,6 @@ use doom_sim::info::BRIGHT;
 use doom_sim::mobj::TRANSLATION_SHIFT;
 use doom_wad::bytes::{read_i16, read_i32};
 
-/// Vanilla draws no more things than this in a frame.
-const MAX_SPRITES: usize = 128;
 /// Nearer things are not drawn.
 const MIN_DISTANCE: Fixed = Fixed::from_int(4);
 /// The first colors of the suits of the second to the fourth player: gray, brown and red.
@@ -117,9 +115,7 @@ impl Scene<'_> {
         let mut next = sector.things;
         while let Some(thing) = next {
             let thing = &self.thinkers[thing];
-            if self.view.sprites.len() < self.view.limit(MAX_SPRITES)
-                && let Some(sprite) = self.project_thing(thing, light_level)
-            {
+            if let Some(sprite) = self.project_thing(thing, light_level) {
                 self.view.sprites.push(sprite);
             }
             next = thing.sector_next;

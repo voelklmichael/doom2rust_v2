@@ -5,10 +5,8 @@ use crate::prelude::*;
 use crate::scene::{Renderer, Scene};
 use crate::view::ViewWindow;
 use doom_sim::level::{Sector, Seg, Side, Vertex};
-use doom_sim::math::tables::{FINESINE, FINETANGENT};
+use doom_sim::math::tables::FINETANGENT;
 
-/// Vanilla draws no more walls than this in a frame.
-const MAX_WALL_SEGMENTS: usize = 256;
 /// Marks the columns of a see-through texture that are drawn already.
 const DRAWN: i16 = i16::MAX;
 
@@ -25,9 +23,6 @@ pub struct Walls {
 }
 
 impl Walls {
-    /// How many openings vanilla has room for.
-    pub const MAX_OPENINGS: usize = SCREEN_WIDTH as usize * 64;
-
     pub fn clear(&mut self, window: &ViewWindow) {
         let columns = window.columns as usize;
         self.ceiling_clip.clear();
@@ -171,14 +166,18 @@ struct WallColumns {
 impl WallColumns {
     /// The column of the textures that is seen at an angle from the middle of the view.
     fn texture_column(&self, angle: Angle) -> i32 {
+        // from 0 to a half turn, as the wall is in front; but where it is seen edge-on, rounding can
+        // go a bit beyond either end
         let angle = (self.center_angle + angle).fine();
-        // Vanilla reads past the end of the tangents for half of the angles, into the table that
-        // follows in memory: the sines (docs/DEVIATIONS.md).
-        let tangent = match FINETANGENT.get(angle) {
-            Some(&tangent) => tangent,
-            None => FINESINE[angle - FINETANGENT.len()],
+        let half_turn = FINETANGENT.len();
+        let angle = if angle < half_turn {
+            angle
+        } else if angle < half_turn * 3 / 2 {
+            half_turn - 1
+        } else {
+            0
         };
-        (self.texture_offset - tangent * self.distance) >> FRACBITS
+        (self.texture_offset - FINETANGENT[angle] * self.distance) >> FRACBITS
     }
 }
 
@@ -348,9 +347,6 @@ impl Scene<'_> {
         first: i32,
         last: i32,
     ) {
-        if self.view.walls.wall_segments.len() == self.view.limit(MAX_WALL_SEGMENTS) {
-            return;
-        }
         if first >= self.view.window.columns || first > last {
             panic!("Bad R_RenderWallRange: {first} to {last}");
         }
