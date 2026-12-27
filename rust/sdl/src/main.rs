@@ -230,12 +230,19 @@ impl Host for SdlHost {
     }
     fn fatal(&mut self, msg: &str) -> ! {
         let _ = std::io::stdout().flush();
-        let _ = sdl2::messagebox::show_simple_message_box(
-            sdl2::messagebox::MessageBoxFlag::ERROR,
-            "Doom",
-            msg,
-            &self.shared.borrow().screen.window,
-        );
+        // nobody clicks a box away when a script plays
+        if self.script.is_none() {
+            let window = &mut self.shared.borrow_mut().screen.window;
+            // else the box can be hidden behind the picture
+            let _ = window.set_fullscreen(sdl2::video::FullscreenType::Off);
+            window.set_grab(false);
+            let _ = sdl2::messagebox::show_simple_message_box(
+                sdl2::messagebox::MessageBoxFlag::ERROR,
+                "Doom",
+                msg,
+                &*window,
+            );
+        }
         std::process::exit(1)
     }
     fn quit(&mut self) -> ! {
