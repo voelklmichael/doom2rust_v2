@@ -149,7 +149,7 @@ void main() {
     if (fades) {
         // the brightest part of the color stands for the light, see `gray`
         float most = max(max(v_color.r, v_color.g), max(v_color.b, 0.01));
-        c *= vec4(v_color.rgb / most * brightness((most - 0.25) / 0.85, ahead), v_color.a);
+        c = vec4(darkened(c.rgb * v_color.rgb / most, brightness((most - 0.25) / 0.85, ahead)), c.a * v_color.a);
     } else {
         c *= v_color;
     }
@@ -177,6 +177,13 @@ vec4 seen(vec4 c) {
 float brightness(float light, float ahead) {
     float darker = (15.0 - light * 255.0 / 16.0) * 4.0 - min(1280.0 / (ahead + 16.0), 24.0);
     return 1.0 - clamp(darker, 0.0, 31.0) / 32.0;
+}
+// The original has no dark pink and no very dark red in its palette: they become brown.
+vec3 darkened(vec3 c, float bright) {
+    float red = max(c.r - max(c.g, c.b), 0.0) * clamp(1.0 - 1.5 * max(c.g - c.b, 0.0) / max(c.r - c.g, 0.001), 0.0, 1.0);
+    float sooner = 0.14 * smoothstep(0.1, 0.3, min(c.g, c.b) / max(c.r, 0.001));
+    c += red * (1.0 - smoothstep(0.11, 0.24, c.r * bright - sooner)) * vec3(-0.25, 0.42, 0.06);
+    return c * bright;
 }
 ";
 

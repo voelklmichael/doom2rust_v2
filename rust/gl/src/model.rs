@@ -108,8 +108,8 @@ void main() {
     if (c.a < 0.1) discard;
     float side = dot(normalize(v_normal + vec3(1e-6)), lit_from);
     float around = fades ? brightness(light, 1.0 / gl_FragCoord.w) : 0.25 + 0.85 * light;
-    float lit = around * (0.8 + 0.45 * side);
-    frag = seen(vec4(c.rgb * mix(lit, 1.0, v_glow), c.a));
+    vec3 lit = (fades ? darkened(c.rgb, around) : c.rgb * around) * (0.8 + 0.45 * side);
+    frag = seen(vec4(mix(lit, c.rgb, v_glow), c.a));
 }";
 
 pub unsafe fn program(gl: &glow::Context) -> Result<glow::Program, String> {
