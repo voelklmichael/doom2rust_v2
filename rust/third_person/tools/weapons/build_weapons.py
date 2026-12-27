@@ -1074,10 +1074,13 @@ def flame(kind, seed, size, at):
 # ---------------------------------------------------------------- pictures
 # the size of the view, and the rows below it: with a status bar the middle of the view is higher, and more is seen at its sides
 WIDTH, HEIGHT, BELOW = 1920, 1080, 100
+# those that are nearer to the eye here than in the original are shown smaller, so that they hide as little
+SMALLER = {"chaingun": 0.70, "rocket": 0.66, "plasma": 0.75, "bfg": 0.68}
 
 
-def store(png, out, add=False):
-    """Cut the empty edges off and write the file for the game; `add` is for light that comes on top."""
+def store(png, out, add=False, size=1):
+    """Cut the empty edges off and write the file for the game; `add` is for light that comes on top.
+    With a smaller size, its lower edge stays where it is."""
     im = bpy.data.images.load(png)
     w, h = im.size
     a = np.empty(w * h * 4, np.float32)
@@ -1094,7 +1097,8 @@ def store(png, out, add=False):
     ys, xs = np.where(b.any(1))[0], np.where(b.any(0))[0]
     y0, y1, x0, x1 = (ys[0], ys[-1] + 1, xs[0], xs[-1] + 1) if len(ys) else (0, 1, 0, 1)
     p = (np.clip(a[y0:y1, x0:x1], 0, 1) * 255 + 0.5).astype(np.uint8)
-    np.array([x1 - x0, y1 - y0, x0, y0, w, h], "<u4").tofile(out)
+    left, top = x0 + w / 2 * (1 / size - 1), y0 + len(a) * (1 / size - 1)
+    np.array([x1 - x0, y1 - y0, left, top, w / size, h / size], "<u4").tofile(out)
     with open(out, "ab") as f:
         f.write(p.tobytes())
 
@@ -1181,7 +1185,7 @@ def main():
             sc.view_settings.look = "None" if f else "Medium High Contrast"
             sc.render.filepath = png
             bpy.ops.render.render(write_still=True)
-            store(png, png[:-3] + "rgba", bool(f))
+            store(png, png[:-3] + "rgba", bool(f), SMALLER.get(name, 1))
             print("DONE", name, n, flush=True)
             for o in extra:
                 bpy.data.objects.remove(o)
