@@ -3,6 +3,7 @@ use crate::geometry::{Point, clip, right_of};
 use doom_pictures::scene::LevelScene;
 use doom_sim::info::BRIGHT;
 use doom_sim::level::{Sector, Vertex};
+use doom_sim::player::WeaponType;
 use doom_sim::prelude::{
     Angle, Fixed, LineFlags, Mobj, MobjFlags, MobjKind, MobjRef, NF_SUBSECTOR, Player, SpriteNum,
 };
@@ -104,6 +105,8 @@ pub struct Thing<'a> {
     pub id: MobjRef,
     pub mobj: &'a Mobj,
     pub light: f32,
+    /// What a player has in their hands.
+    pub weapon: Option<WeaponType>,
 }
 
 impl Thing<'_> {
@@ -265,6 +268,7 @@ impl<'a> Level<'a> {
                     } else {
                         self.light_of(sector)
                     },
+                    weapon: (mobj.player).map(|player| world.roster.players[player.0].ready_weapon),
                 });
                 next = mobj.sector_next;
             }

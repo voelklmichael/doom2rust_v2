@@ -31,6 +31,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from looks import LOOKS, Body
+
 FPS = 24
 TEXTURE = 512  # pixels, at most
 FACE = 1024  # the same for heads and for models with few textures
@@ -38,6 +40,7 @@ COARSER = (0.0, 1.0, 2.4)  # for each detail, how near corners may be before the
 COMPONENTS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 NUMBERS = {5121: "u1", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
 
+FLINCH = "flinch: "  # before the name of a clip: its start, thrown back for a moment
 TROOPER = {"stand": "Idle", "walk": "Walk", "missile": "Fire", "pain": "Pain", "death": "Death", "gib": "Gib"}
 FIEND = {"stand": "Idle", "walk": "Walk", "melee": "Claw_Swipe", "missile": "Fireball_Throw",
          "pain": "Flinch_Front", "death": "Death_Back"}
@@ -48,9 +51,21 @@ CACO = {"stand": "Idle", "walk": "Fly", "melee": "Bite", "missile": "Spit", "pai
 HELLION = {"stand": "Idle", "walk": "Walk", "melee": "Claw_Swipe", "missile": "Fireball_Throw",
            "pain": "Flinch_Front", "death": "Death_Back"}
 SPIDER = {"stand": "idle", "walk": "walk", "missile": "attack", "pain": "hurt", "death": "death"}
-MARINE = {"stand": "Rifle_Idle", "walk": "Rifle_Run", "missile": "Rifle_Aim_Shoot", "death": "Death"}
-# he brings all his weapons, but has the rifle in his hands
-LEFT_OUT = {"PLAY": r"(Weapon|Magazine)_(?!rifle$)"}
+MARINE = {
+    "stand": "Rifle_Idle",
+    "walk": "Rifle_Run",
+    "missile": "Rifle_Aim_Shoot",
+    "pain": FLINCH +
+    "Rifle_Idle",
+    "death": "Death",
+     "gib": "Death"}
+# with each other weapon he moves in another way; the numbers are those of WeaponType
+for number, name in {0: "Fist", 1: "Pistol_Ready", 3: "Chaingun", 4: "Rocket", 5: "Plasma", 6: "BFG", 7: "Saw"}.items():
+    shot = {"Fist": "Fist_Punch_Right", "Pistol_Ready": "Pistol_Ready_Shoot", "Saw": "Saw_Attack"}.get(name, f"{name}_Aim_Shoot")
+    MARINE |= {f"stand{number}": f"{name}_Idle", f"walk{number}": f"{name}_Run", f"missile{number}": shot,
+               f"pain{number}": f"{FLINCH}{name}_Idle", f"death{number}": "Death"}
+# he brings some weapons that are not in this game
+LEFT_OUT = {"PLAY": r"Magazine_|Weapon_(ak|smg|sniper|rifle)|Holstered"}
 # they hover above the ground until they die
 FLOATING = {"HEAD"}
 # sprite: names of the file, height in map units when it stands, clips
@@ -180,15 +195,23 @@ def shown(linear):
     return np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
 
 
+class Piece:
+    """Triangles that have the same material. Those with a `clip` cannot be seen in others, such as the blood of the dead."""
+
+    def __init__(self, name, material, kind, corners, three, clip=None):
+        self.name, self.material, self.kind, self.corners, self.three, self.clip = name, material, kind, corners, three, clip
+
+
 class Builder:
     """Collects the parts of a model."""
 
     def __init__(self, glb, left_out=None):
         self.glb = glb
         self.textures, self.numbers = [Image.new("RGBA", (1, 1), (255,) * 4)], {}
-        self.joints = []  # (node, what to apply before it)
+        self.joints = []  # (node, what to apply before it), or a function that says where it is in a clip
         self.rigid = {}
-        self.corners, self.indices, self.parts, self.count = [], [], {}, 0
+        self.pieces = []
+        self.bends = []  # functions of the name of a clip and of where all nodes are in it, that change the latter
         few = len({m.get("pbrMetallicRoughness", {}).get("baseColorTexture", {}).get("index")
                    for m in glb.doc["materials"]}) <= 4
         for node, n in enumerate(glb.nodes):
@@ -268,9 +291,8 @@ class Builder:
         flags = is_clear + 2 * material.get("doubleSided", False)
         # a black shell around everything that draws an outline
         is_ink = material["name"].endswith("_Ink")
-        self.parts.setdefault((flags, texture, is_ink), []).append(glb.array(primitive["indices"])[:, 0].astype(int) + self.count)
-        self.corners.append(corner)
-        self.count += n
+        three = glb.array(primitive["indices"])[:, 0].astype(int).reshape(-1, 3)
+        self.pieces.append(Piece(glb.nodes[node]["name"], material["name"], (flags, texture, is_ink), corner, three))
 
     def joint(self, node, before):
         key = (node, np.round(before, 5).tobytes())
@@ -279,17 +301,56 @@ class Builder:
             self.joints.append((node, before))
         return self.rigid[key]
 
-    def matrices(self, clip):
-        """Frames, joints, 4, 4: from the corners as stored to where they are, still in metres and with y up."""
-        nodes = [node for node, _ in self.joints]
-        return self.glb.poses(clip)[:, nodes] @ np.array([before for _, before in self.joints])
+    def nodes(self, name, clip):
+        """Where all nodes are in each frame. The name is ours, such as "walk", and `clip` that in the file."""
+        nodes = self.glb.poses(clip.removeprefix(FLINCH))
+        for bend in self.bends:
+            nodes = bend(name, nodes)
+        return flinch(self.glb, nodes[:10]) if clip.startswith(FLINCH) else nodes
+
+    def matrices(self, clips):
+        """For each clip frames, joints, 4, 4: from the corners as stored to where they are, still in metres and with y up."""
+        out = {}
+        for name, clip in clips.items():
+            nodes = self.nodes(name, clip)
+            out[name] = np.stack([joint(name, nodes) if callable(joint) else nodes[:, joint[0]] @ joint[1]
+                                  for joint in self.joints], 1)
+        return out
+
+    def tidy(self):
+        """Leaves out what no triangle needs any more."""
+        self.pieces = [piece for piece in self.pieces if len(piece.three)]
+        for piece in self.pieces:
+            used, piece.three = np.unique(piece.three, return_inverse=True)
+            piece.corners, piece.three = piece.corners[used], piece.three.reshape(-1, 3)
+        used = sorted({0} | {piece.kind[1] for piece in self.pieces})
+        self.textures = [self.textures[number] for number in used]
+        for piece in self.pieces:
+            piece.kind = (piece.kind[0], used.index(piece.kind[1]), piece.kind[2])
 
     def placed(self, matrices):
         """Where the corners are in one frame."""
-        corners = np.concatenate(self.corners)
+        corners = np.concatenate([piece.corners for piece in self.pieces])
         joints, weights = corners["b"][:, 4:8], corners["b"][:, 8:12] / 255
         position = np.hstack([corners["f"][:, :3], np.ones((len(corners), 1))])
         return np.einsum("nk,nkij,nj->ni", weights, matrices[joints], position)[:, :3]
+
+
+def flinch(glb, nodes):
+    """The upper body goes back and comes forward again."""
+    nodes, some = nodes.copy(), []
+    stack = [next(i for i, n in enumerate(glb.nodes) if n.get("name") == "Abdomen")]
+    pivot = nodes[:, stack[0], :3, 3].copy()
+    while stack:
+        some.append(stack.pop())
+        stack += glb.nodes[some[-1]].get("children", [])
+    for frame, back in enumerate(0.42 * np.sin(np.linspace(0, np.pi, len(nodes))) ** 0.7):
+        change = np.array([[1, 0, 0], [0, np.cos(back), np.sin(back)], [0, -np.sin(back), np.cos(back)]])
+        limb = nodes[frame, some]
+        limb[:, :3, :3] = change @ limb[:, :3, :3]
+        limb[:, :3, 3] = (limb[:, :3, 3] - pivot[frame]) @ change.T + pivot[frame]
+        nodes[frame, some] = limb
+    return nodes
 
 
 def coarser(indices, places, size):
@@ -310,26 +371,36 @@ def coarser(indices, places, size):
 
 def build(path, height, clips, out):
     model = Builder(Glb(path), LEFT_OUT.get(out.stem))
+    if out.stem in LOOKS:
+        LOOKS[out.stem](Body(model, clips))
+        model.tidy()
     if len(model.joints) > 256:
         sys.exit(f"{path.name}: {len(model.joints)} joints, 256 are the most")
-    poses = {name: model.matrices(clip) for name, clip in clips.items()}
+    poses = model.matrices(clips)
     at_rest = model.placed(poses["stand"][0])
+    clip_of = np.concatenate([[piece.clip or ""] * len(piece.corners) for piece in model.pieces])
     # what is as good as invisible, such as a flash that is made small, does not count
-    low, high = np.percentile(at_rest[:, 1], [0.05, 99.95])
+    low, high = np.percentile(at_rest[clip_of == "", 1], [0.05, 99.95])
     scale = height / (high - low)
+    for clip in set(clip_of) - {""}:
+        at_rest[clip_of == clip] = model.placed(poses[clip][-1])[clip_of == clip]
     if out.stem in FLOATING:
         # the ground is where the dead one lies
-        low = model.placed(poses["death"][-1])[:, 1].min()
+        low = np.percentile(model.placed(poses["death"][-1])[clip_of == "", 1], 0.5)
     # y up and facing z becomes z up and facing x
     to_map = np.eye(4)
     to_map[:3, :3] = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]]) * scale
     to_map[2, 3] = -low * scale
-    pieces = [(kind, np.concatenate(some)) for kind, some in sorted(model.parts.items())]
+    together, first = {}, 0
+    for piece in model.pieces:
+        together.setdefault(piece.kind, []).append(piece.three.ravel() + first)
+        first += len(piece.corners)
+    pieces = [(kind, np.concatenate(some)) for kind, some in sorted(together.items())]
     parts = [(detail, kind, coarser(piece, at_rest * scale, size))
              # the outline would be thinner than a pixel from afar, and fall apart into dots
              for detail, size in enumerate(COARSER) for kind, piece in pieces if not (detail and kind[2])]
     indices = [piece for _, _, piece in parts]
-    corners = np.concatenate(model.corners)
+    corners = np.concatenate([piece.corners for piece in model.pieces])
     data = [b"DM01", struct.pack("<6I", len(model.textures), len(parts), len(corners),
                                  sum(map(len, indices)), len(model.joints), len(poses))]
     for image in model.textures:
