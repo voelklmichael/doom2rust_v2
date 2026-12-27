@@ -114,6 +114,13 @@ impl Monster {
 
     /// The frames that show what a monster is doing. None if only the sprites can show it.
     fn frames(&self, mobj: &Mobj, is_near: bool, time: i32) -> Option<(usize, usize, f32)> {
+        let is_torn = mobj
+            .state
+            .is_some_and(|state| (StateId::PlayXdie1..=StateId::PlayXdie9).contains(&state));
+        if is_torn && !self.clips.contains_key("gib") {
+            // not much is left of this marine, so a whole body would be wrong
+            return None;
+        }
         let (mut action, mut through) = Action::of(mobj)?;
         if mobj.info().see_state.is_none() && self.clips.contains_key("death") {
             // a body that has been lying there since before the level began
