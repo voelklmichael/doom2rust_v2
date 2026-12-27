@@ -15,6 +15,7 @@ doom-audio = { path = "../audio" }
 doom-gl = { path = "../gl" }
 doom-first-person-3d = { path = "../first_person_3d" }
 doom-third-person = { path = "../third_person" }
+doom-xbrz = { path = "../xbrz" }
 sdl2 = "0.37"
 
 # as in the other crates, but one place may say that there is an OpenGL context

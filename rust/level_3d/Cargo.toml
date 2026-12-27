@@ -9,6 +9,7 @@ doom-gl = { path = "../gl" }
 doom-pictures = { path = "../pictures" }
 doom-sim = { path = "../sim" }
 doom-wad = { path = "../wad" }
+doom-xbrz = { path = "../xbrz" }
 
 [lints]
 workspace = true

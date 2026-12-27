@@ -1,8 +1,9 @@
 //! Playable Doom: a window, keyboard and mouse, sound effects and OPL music.
 //!
-//!     cargo run --release -p doom-sdl -- -iwad Doom1.WAD [-third | -3d] [-textures <folder>] [-fullscreen]
+//!     cargo run --release -p doom-sdl -- -iwad Doom1.WAD [-third] [-style original|upscaled|hd] [-textures <folder>] [-fullscreen]
 //!
-//! V switches between the original view, the one from above and the one with models. In the one from above, the mouse plays too:
+//! V switches between the first person and the view from above, and T between the original pictures, upscaled ones, and models
+//! with new pictures. In the view from above, the mouse plays too:
 //! - left button: walk to a spot (held: follow the mouse), attack an enemy, or select a weapon in the HUD
 //! - right button: turn to the mouse and shoot
 //! - middle button: drag to turn and tilt the camera; Q and E turn it too, and the wheel moves it nearer or farther
@@ -12,7 +13,7 @@ mod testing;
 
 use doom_audio::Audio;
 use doom_engine::host::SoundCmd;
-use doom_engine::{Engine, Frame, Host, View};
+use doom_engine::{Art, Engine, Frame, Host, View};
 use doom_third_person::{Button, Mouse};
 use screen::Screen;
 use sdl2::EventPump;
@@ -280,34 +281,52 @@ impl Host for SdlHost {
 /// The options of the window; the others are left for the engine.
 struct Options {
     view: View,
+    art: Art,
     is_fullscreen: bool,
     /// Finer pictures and models for the views in 3D.
     textures: Option<PathBuf>,
 }
 
+/// Removes an option, and returns where it was.
+fn take(args: &mut Vec<String>, name: &str) -> Option<usize> {
+    let at = args.iter().position(|arg| arg.eq_ignore_ascii_case(name))?;
+    args.remove(at);
+    Some(at)
+}
+
+/// Removes an option with what follows it, if anything does.
+fn take_value(args: &mut Vec<String>, name: &str) -> Option<Option<String>> {
+    let at = take(args, name)?;
+    Some((at < args.len()).then(|| args.remove(at)))
+}
+
 impl Options {
     fn take(args: &mut Vec<String>) -> Result<Self, String> {
-        let mut take = |name: &str| {
-            let at = args.iter().position(|arg| arg.eq_ignore_ascii_case(name));
-            at.map(|at| (at, args.remove(at)).0)
+        let view = if take(args, "-third").is_some() {
+            View::ThirdPerson
+        } else {
+            View::FirstPerson
         };
-        let mut view = View::FirstPerson;
-        for (name, other) in [("-third", View::ThirdPerson), ("-3d", View::FirstPerson3d)] {
-            if take(name).is_some() {
-                view = other;
-            }
-        }
-        let is_fullscreen = take("-fullscreen").is_some();
-        let textures = match take("-textures") {
-            None => None,
-            Some(at) if at < args.len() => Some(PathBuf::from(args.remove(at))),
-            Some(_) => return Err("-textures: which folder?".into()),
+        let is_fullscreen = take(args, "-fullscreen").is_some();
+        let textures = match take_value(args, "-textures") {
+            Some(None) => return Err("-textures: which folder?".into()),
+            folder => folder.flatten().map(PathBuf::from),
         };
         if let Some(folder) = textures.as_ref().filter(|folder| !folder.is_dir()) {
             return Err(format!("-textures: no folder {}", folder.display()));
         }
+        let style = take_value(args, "-style").map(Option::unwrap_or_default);
+        let art = match style.map(|style| style.to_ascii_lowercase()).as_deref() {
+            // who has new pictures wants to see them
+            None if textures.is_some() => Art::Hd,
+            None | Some("original") => Art::Original,
+            Some("upscaled") => Art::Upscaled,
+            Some("hd") => Art::Hd,
+            Some(_) => return Err("-style: original, upscaled or hd?".into()),
+        };
         Ok(Self {
             view,
+            art,
             is_fullscreen,
             textures,
         })
@@ -338,7 +357,8 @@ fn main() -> Result<(), String> {
     let options = Options::take(&mut args)?;
     let mut config = doom_cli::parse(&args)?;
     config.view = options.view;
-    config.host_views = vec![View::ThirdPerson, View::FirstPerson3d];
+    config.art = options.art;
+    config.has_host_views = true;
 
     let sdl = sdl2::init()?;
     let mut screen = Screen::new(&sdl.video()?, options.textures)?;

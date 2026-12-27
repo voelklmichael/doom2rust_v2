@@ -19,7 +19,7 @@ use doom_level_3d::models::{self, Models};
 use doom_level_3d::shapes::{gray, stroke};
 use doom_level_3d::sprites::{sprite_of, stand};
 use doom_level_3d::textures::{Batches, Key, Textures};
-use doom_pictures::scene::LevelScene;
+use doom_pictures::scene::{Art, LevelScene};
 use doom_sim::prelude::{MobjFlags, MobjRef, PlayerState};
 use doom_sim::steering::{Steer, SteerPace};
 use glam::{Mat4, Vec3};
@@ -133,6 +133,7 @@ impl ThirdPerson {
     pub fn draw(&mut self, painter: &Painter, scene: &LevelScene, area: Area) {
         painter.set_area(area);
         painter.clear(BACKGROUND);
+        self.textures.art = scene.art;
         let level = Level::new(scene);
         let Some(body) = level.body() else {
             return;
@@ -279,13 +280,15 @@ impl ThirdPerson {
     fn add_thing(&mut self, out: &mut Batches, painter: &Painter, level: &Level, thing: &Thing) {
         let (mobj, position) = (thing.mobj, thing.position());
         let facing = radians(mobj.angle);
-        if let (true, Some(mesh)) = (thing.is_barrel(), &self.models.barrel) {
+        let has_models = self.textures.art == Art::Hd;
+        if let (true, Some(mesh)) = (has_models && thing.is_barrel(), &self.models.barrel) {
             // turned so that they do not all look alike
             let turn = (mobj.x.0 >> 16 ^ mobj.y.0 >> 19) as f32 * FRAC_PI_4;
             models::barrel_model(out, mesh, position, turn, thing.light);
             return;
         }
-        if mobj.sprite == doom_sim::prelude::SpriteNum::Poss
+        if has_models
+            && mobj.sprite == doom_sim::prelude::SpriteNum::Poss
             && let Some(zombie) = &self.models.zombie
             && zombie.draw(out, mobj, position, facing, thing.light, level.time())
         {

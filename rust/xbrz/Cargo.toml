@@ -1,0 +1,8 @@
+[package]
+name = "doom-xbrz"
+version = "0.0.0"
+publish = false
+edition.workspace = true
+
+[lints]
+workspace = true

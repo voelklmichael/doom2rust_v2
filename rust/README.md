@@ -15,11 +15,12 @@ Doom in safe Rust, made from the C sources of doomgeneric (tag `c-reference`) an
 | `cli/` (`doom-cli`) | Makes the engine's `Config` from a command line. |
 | `headless/` (`doom-headless`) | The runner of the oracle: scripted input, hashes of frames and state (`DG_TICS`, `DG_INPUT`, `DG_TRACE`, `DG_DUMP`). |
 | `audio/` (`doom-audio`) | `no_std` sound for the engine's `SoundCmd`s: a mixer, and a MUS player on an emulated OPL2 (`oplon`) with the `GENMIDI` bank of the WAD. `examples/mus2wav.rs` turns a lump into a WAV. |
+| `xbrz/` (`doom-xbrz`) | Makes pixel art larger with smooth edges, by the rules of xBRZ. |
 | `level_3d/` (`doom-level-3d`) | What the two views in 3D share: the level in handy numbers, textures, shapes, and models that move. |
 | `third_person/` (`doom-third-person`) | The level from above, with a HUD and a mouse that walks and shoots. It only reads the simulation, and does not know the engine. |
-| `first_person_3d/` (`doom-first-person-3d`) | The level through the eyes of the player in real 3D, with models for monsters. It only reads the simulation, too. |
+| `first_person_3d/` (`doom-first-person-3d`) | The level through the eyes of the player in real 3D, for the styles other than the original. It only reads the simulation, too. |
 | `gl/` (`doom-gl`) | Drawing with OpenGL 3.3. All unsafe code but one line is in here. |
-| `sdl/` (`doom-sdl`) | The game in a window, with all three views (needs libsdl2-dev and OpenGL 3.3). |
+| `sdl/` (`doom-sdl`) | The game in a window, with both views in all three styles (needs libsdl2-dev and OpenGL 3.3). |
 | `wasm/` (`doom-wasm`) | The game in the browser. |
 
 ## Playing
@@ -30,11 +31,15 @@ The window can have any size; the picture is shown in 4:3 and all of its rows ar
 
 Arrows move and turn, Ctrl fires, Space uses, Shift runs, Alt (or `,` `.`) strafes, Tab shows the map, Esc opens the menu.
 
-V switches at any time from the original view to the one from above (`-third` starts there), to the one with models (`-3d`), and back.
+V switches at any time between the first person and the view from above (`-third` starts there). T switches the style of both:
 
-The view with models plays like the original one. It fills wide windows, and monsters move as 3D models if the `-textures` folder
-has them. The weapons in the hands are finer there too, with more movement, if the folder has pictures of them. Everything else is
-shown with the pictures of the WAD: things, the status bar, and monsters or weapons that the folder does not have.
+| `-style` | |
+|---|---|
+| `original` | The pictures of the WAD with their pixels. In the first person this is the original picture. |
+| `upscaled` | The same pictures, made four times larger with xBRZ: walls, floors, monsters, items, weapons, the status bar and the menus. It needs no other files. |
+| `hd` | Models of monsters, and new pictures of walls, floors and weapons, as far as the `-textures` folder has them. The rest is upscaled. |
+
+The style at the start is `original`, or `hd` with a `-textures` folder. In the last two, the first person fills wide windows.
 
 In the view from above the mouse plays too:
 
@@ -46,9 +51,9 @@ In the view from above the mouse plays too:
 | wheel | move the camera nearer or farther |
 | Q, E | turn the camera in steps |
 
-`-textures <folder>` shows finer pictures and models in these two views; [third_person/tools](third_person/tools/README.md) builds them. `-fullscreen` does what it says.
+`-textures <folder>` has the pictures and models for `hd`; [third_person/tools](third_person/tools/README.md) builds them. `-fullscreen` does what it says.
 
-`-scale 2` draws the 3D view with twice as many pixels in both directions, `3` and `4` with even more. The game stays the same, and so do the menus,
+`-scale 2` draws the original picture of the level with twice as many pixels in both directions, `3` and `4` with even more. The game stays the same, and so do the menus,
 the status bar and the automap. The default is the original picture.
 
 For the browser, `wasm/build.sh` builds `wasm/web/pkg`. Serve `wasm/web` (e.g. `python3 -m http.server -d wasm/web`) and

@@ -11,10 +11,11 @@ use crate::ui::screens::{start_finale, start_intermission};
 use crate::ui::screenshot::save_screen_shot;
 use crate::ui::start_level;
 use crate::ui::view::fill_back_screen;
-use doom_input::controls::{KEY_SPY, KEY_VIEW};
+use doom_input::controls::{KEY_ART, KEY_SPY, KEY_VIEW};
 use doom_menus::finale;
 use doom_menus::hud::PLAYER_NAMES;
 use doom_menus::intermission::{FinishedLevel, PlayerResult};
+use doom_pictures::scene::Art;
 use doom_sim::level_loading::{Map, set_up_level};
 use doom_sim::player_start::revive_player;
 use doom_sim::random::RandomState;
@@ -167,8 +168,16 @@ pub fn respond(g: &mut GameState, ev: &Event) -> bool {
         if let Event::KeyDown { typed, .. } = *ev {
             if type_cheat(g, typed) {
                 // the key ended a cheat, and that is all it does here
-            } else if typed == KEY_VIEW && !g.config.host_views.is_empty() {
-                g.display.switch_view(&g.config.host_views);
+            } else if typed == KEY_VIEW && g.config.has_host_views {
+                g.display.switch_view();
+                return true;
+            } else if typed == KEY_ART && g.config.has_host_views {
+                g.display.art = g.display.art.next();
+                g.ui.hud.announce(match g.display.art {
+                    Art::Original => "Original pictures",
+                    Art::Upscaled => "Upscaled pictures",
+                    Art::Hd => "HD pictures and models",
+                });
                 return true;
             }
         }

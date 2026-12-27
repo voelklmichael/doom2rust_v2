@@ -5,6 +5,7 @@ use doom_gl::{Area, Painter, Style, Texture, Vertex, vertex};
 use doom_level_3d::level::{Level, units};
 use doom_level_3d::shapes::quad;
 use doom_level_3d::textures::{Key, Textures};
+use doom_pictures::scene::Art;
 use doom_sim::info::BRIGHT;
 use doom_sim::player::PowerType;
 use doom_sim::prelude::Mobj;
@@ -32,7 +33,7 @@ pub fn draw(
     let first = level.scene.assets.first_sprite_lump;
     let middle = middle_row(level.scene.has_status_bar);
     let weapon = player.ready_weapon;
-    let has_arms = arms.has(weapon);
+    let has_arms = textures.art == Art::Hd && arms.has(weapon);
     let mut pictures: Vec<(Texture, Vec<Vertex>)> = Vec::new();
     for sprite in &player.sprites {
         let Some(id) = sprite.state else {
