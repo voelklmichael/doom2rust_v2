@@ -7,6 +7,10 @@ use doom_sim::info::StateId;
 use doom_sim::player::WeaponType;
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
+
+/// After how long no further picture is loaded ahead before the next frame.
+const AT_ONCE: Duration = Duration::from_millis(4);
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Phase {
@@ -39,6 +43,20 @@ struct Shot {
     path: PathBuf,
     /// Loaded when it is first needed; none if the file is broken.
     picture: Option<Option<ArmPicture>>,
+}
+
+impl Shot {
+    fn picture(&mut self, painter: &Painter) -> Option<ArmPicture> {
+        *self.picture.get_or_insert_with(|| {
+            let picture = std::fs::read(&self.path)
+                .ok()
+                .and_then(|data| load(painter, &data));
+            if picture.is_none() {
+                eprintln!("{}: cannot be read", self.path.display());
+            }
+            picture
+        })
+    }
 }
 
 pub struct Arms {
@@ -114,16 +132,22 @@ impl Arms {
     ) -> Option<ArmPicture> {
         let shown = self.shown(name(weapon), moment)?;
         let movement = self.movements.get_mut(&(name(weapon), shown.phase))?;
-        let shot = movement.get_mut(&shown.tic)?;
-        *shot.picture.get_or_insert_with(|| {
-            let picture = std::fs::read(&shot.path)
-                .ok()
-                .and_then(|data| load(painter, &data));
-            if picture.is_none() {
-                eprintln!("{}: cannot be read", shot.path.display());
+        movement.get_mut(&shown.tic)?.picture(painter)
+    }
+
+    /// Loads pictures of a weapon that will be needed soon, but not all at once: together they would take too long.
+    pub fn prepare(&mut self, painter: &Painter, weapon: WeaponType) {
+        let start = Instant::now();
+        for phase in [Phase::Ready, Phase::Attack, Phase::Flash] {
+            let movement = self.movements.get_mut(&(name(weapon), phase));
+            let shots = movement.into_iter().flat_map(BTreeMap::values_mut);
+            for shot in shots.filter(|shot| shot.picture.is_none()) {
+                shot.picture(painter);
+                if start.elapsed() > AT_ONCE {
+                    return;
+                }
             }
-            picture
-        })
+        }
     }
 }
 
