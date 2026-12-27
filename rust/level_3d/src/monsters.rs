@@ -18,22 +18,6 @@ const DETAILS: [f32; 2] = [450.0, 1100.0];
 /// How near a monster hits instead of throwing something, if it does both in the same states.
 const REACH: f32 = 84.0;
 
-/// What shows its front to the viewer from everywhere, as in the original.
-const FACING: [SpriteNum; 12] = [
-    SpriteNum::Soul,
-    SpriteNum::Pinv,
-    SpriteNum::Mega,
-    SpriteNum::Pins,
-    SpriteNum::Suit,
-    SpriteNum::Pvis,
-    SpriteNum::Pmap,
-    SpriteNum::Pstr,
-    SpriteNum::Bsku,
-    SpriteNum::Ysku,
-    SpriteNum::Rsku,
-    SpriteNum::Ceye,
-];
-
 struct Monster {
     model: Model,
     /// The parts of each detail, the finest first.
@@ -297,7 +281,11 @@ impl Monsters {
         let away = [look.eye[0] - x, look.eye[1] - y];
         let distance = away[0].hypot(away[1]).max(1.0);
         let detail = DETAILS.iter().filter(|&&far| distance > far).count();
-        let (sin, cos) = if FACING.contains(&thing.mobj.sprite) {
+        // what can be picked up and what hangs shows its front to the viewer from everywhere, as in the original
+        let is_facing = thing.mobj.sprite == SpriteNum::Ceye
+            || thing.mobj.has(MobjFlags::SPECIAL)
+            || thing.mobj.has(MobjFlags::SPAWN_CEILING);
+        let (sin, cos) = if is_facing {
             (away[1] / distance, away[0] / distance)
         } else {
             radians(thing.mobj.angle).sin_cos()
