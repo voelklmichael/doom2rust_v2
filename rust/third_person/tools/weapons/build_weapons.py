@@ -176,8 +176,7 @@ def shotgun():
                 (16, 36, 14, 14),
                 left=True,
                 elbow=(-0.75, -1, -0.45),
-                scale=0.0047,
-            )
+                scale=0.0047, mat="skin")
 
 
 # how the super shotgun is turned while it is loaded, how far its barrels are open, and how its barrels lie then
@@ -230,8 +229,7 @@ def supershotgun():
                 curl((4, 15, 9), (12, 25, 15), (40, 60, 36), (51, 65, 38)),
                 (32, 24, 0, 34),
                 elbow=(0.35, -1, -0.45),
-                scale=0.0047,
-            )
+                scale=0.0047, mat="skin")
         with group("barrels", "gun"):
             for s in (-1, 1):
                 lathe(
@@ -279,8 +277,7 @@ def supershotgun():
                         left=True,
                         elbow=elbow,
                         arm=600,
-                        scale=0.0047,
-                    )
+                        scale=0.0047, mat="skin")
             with group("shells", "barrels"):
                 for s in (-1, 1):
                     lathe(
@@ -307,6 +304,7 @@ def supershotgun():
             (16, 12, 35, 40),
             elbow=(0.85, -0.70, -0.10),
             scale=0.0047,
+            mat="skin",
         )
 
 
