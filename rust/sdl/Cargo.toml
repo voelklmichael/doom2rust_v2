@@ -14,6 +14,7 @@ doom-cli = { path = "../cli" }
 doom-audio = { path = "../audio" }
 doom-gl = { path = "../gl" }
 doom-first-person-3d = { path = "../first_person_3d" }
+doom-level-3d = { path = "../level_3d" }
 doom-third-person = { path = "../third_person" }
 doom-xbrz = { path = "../xbrz" }
 sdl2 = "0.37"

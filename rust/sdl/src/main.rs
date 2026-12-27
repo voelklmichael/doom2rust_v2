@@ -253,7 +253,8 @@ impl Host for SdlHost {
         if self.script.is_some() {
             self.clock
         } else {
-            self.start.elapsed().as_millis() as u32
+            let loading = self.shared.borrow().screen.loading;
+            (self.start.elapsed() - loading).as_millis() as u32
         }
     }
     fn sleep_ms(&mut self, ms: u32) {
