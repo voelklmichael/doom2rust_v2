@@ -4,7 +4,7 @@ Usage: blender -b --factory-startup -P build_items.py -- PACKS OUTDIR [SPRITE ..
 
 PACKS is a folder with the zips of the packs, as they are. OUTDIR is the folder for -textures; the models go into its
 folder "models", named after the sprites they stand for, in the format that build_models.py describes. With SPRITEs only
-those are made. All get the same worn materials, in the colors of the original, and the light is baked into their pictures.
+those are made. All get the colors of the original and signs of use (wear.py), and the light is baked into their pictures.
 
 While a thing is built it looks to -Y and is as large as the pack made it; ITEMS says how wide or high it is in the game.
 """
@@ -24,13 +24,15 @@ import numpy as np
 from mathutils import Matrix as M, Vector as V
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE / "weapons"))
+sys.path[:0] = [str(HERE), str(HERE / "weapons")]
 import shapes
-from shapes import box, finish, lathe, material, tube
+import wear
+from shapes import box, finish, lathe, loft, material, tube
 
 TEXTURE = 512  # pixels
 SAMPLES = 8 if "DRAFT" in os.environ else 32
-MOST = 9000  # triangles
+MOST = 12000  # triangles
+ROUND = 32  # corners of what is round on the weapons
 
 PACKS = {}  # file name: (zip, path in it)
 FOLDER = Path(tempfile.mkdtemp())
@@ -159,7 +161,7 @@ def materials():
     # no worn edges on what comes from the packs: it has so few corners that all of it would count as an edge
     material("green paint", (0.035, 0.22, 0.03), 0.2, 0.36, 0.06, 40, dirt=0.6)
     material("blue paint", (0.02, 0.05, 0.42), 0.2, 0.32, 0.06, 40, dirt=0.6)
-    material("helmet paint", (0.17, 0.135, 0.09), 0.3, 0.40, 0.08, 40, dirt=0.6)
+    material("helmet paint", (0.26, 0.13, 0.05), 0.3, 0.40, 0.08, 40, dirt=0.6)
     material("canvas", (0.20, 0.115, 0.05), 0, 0.85, 0.5, 120, dirt=0.45)
     material("dark canvas", (0.10, 0.055, 0.025), 0, 0.85, 0.5, 120, dirt=0.45)
     material("strap", (0.05, 0.035, 0.02), 0, 0.7, 0.3, 90, dirt=0.4)
@@ -169,13 +171,10 @@ def materials():
     material("rocket", (0.24, 0.15, 0.075), 0.3, 0.42, 0.08, 40, dirt=0.5)
     material("potion", (0.01, 0.03, 0.60), 0, 0.08, dirt=0.4)
     material("glass", (0.30, 0.42, 0.80), 0, 0.05, dirt=0.2)
-    material("dark plate", (0.045, 0.047, 0.052), 0.5, 0.38, 0.06, 50, dirt=0.4)
-    material("bronze plate", (0.27, 0.16, 0.08), 0.5, 0.36, 0.06, 50, dirt=0.4)
-    material("olive plate", (0.10, 0.11, 0.06), 0.4, 0.42, 0.06, 50, dirt=0.4)
-    material("silver plate", (0.42, 0.43, 0.45), 0.5, 0.30, 0.06, 50, dirt=0.4)
     material("orange paint", (0.62, 0.22, 0.02), 0.1, 0.38, 0.06, 40, dirt=0.5)
     material("plate", (0.20, 0.21, 0.23), 0.6, 0.35, 0.06, 50, dirt=0.4)
-    material("glow orange", (1.0, 0.36, 0.05), 0, 0.3, emit=1.0)
+    material("letters", (0.03, 0.10, 0.02), 0, 0.6, dirt=0.3)
+    material("glow cell", (1.0, 0.36, 0.05), 0, 0.3, emit=1.0)
     material("glow green", (0.12, 0.95, 0.15), 0, 0.3, emit=1.0)
 
 
@@ -197,8 +196,14 @@ def stimpack():
 
 def clip():
     o = pack("Gun_Sniper_Ammo.gltf")
-    dye(o, (0.7, 0.7, 0.75))
-    o.data.transform(M.Diagonal((0.62, 1.5, 1, 1)))
+    dye(o, (0.55, 0.55, 0.6))
+    o.data.transform(M.Diagonal((0.85, 2.2, 0.85, 1)))
+    low, high = bounds(o)
+    wide, tall = high.x - low.x, high.z - low.z
+    for i in range(3):
+        at = (low.x + wide * (0.24 + 0.26 * i), (low.y + high.y) / 2)
+        upright([(high.z - 0.1 * tall, 0.10 * wide), (high.z + 0.10 * tall, 0.10 * wide), (high.z + 0.17 * tall, 0.075 * wide),
+                 (high.z + 0.23 * tall, 0.03 * wide), (high.z + 0.24 * tall, 0.0)], "brass", at, 16)
 
 
 def bullets():
@@ -265,9 +270,17 @@ def backpack():
 
 
 def helmet():
-    o = pack("Swat_Head.fbx", {"Swat_Black": "helmet paint", "Swat": "helmet paint", "Visor": "dark"})
+    o = pack("Swat_Head.fbx", {"Swat_Black": "helmet paint", "Swat": "plate", "Visor": "dark"})
     low, high = bounds(o)
-    cut_off(o, (0, 0, low.z + 0.24 * (high.z - low.z)), (0, 0, -1), "dark")
+    size, middle = high - low, (low + high) / 2
+    cut_off(o, (0, 0, low.z + 0.33 * size.z), (0, 0, -1), "dark")
+    # a gray ridge over the top, as in the original, and guards for the cheeks and the nose
+    arc = [(0, middle.y + 0.53 * size.y * math.cos(t), low.z + 0.62 * size.z + 0.40 * size.z * math.sin(t))
+           for t in (math.radians(a) for a in range(0, 181, 15))]
+    tube(arc, 0.075 * size.x, "plate")
+    for side in (-1, 1):
+        box((side * 0.40 * size.x, low.y + 0.20 * size.y, low.z + 0.40 * size.z), (0.16 * size.x, 0.26 * size.y, 0.30 * size.z), "plate", 0.004)
+    box((0, low.y + 0.03 * size.y, low.z + 0.47 * size.z), (0.10 * size.x, 0.08 * size.y, 0.28 * size.z), "plate", 0.004)
 
 
 def key_card(color):
@@ -284,10 +297,29 @@ def flask():
     upright([(0.76, 0.095), (0.88, 0.105), (0.89, 0.09), (0.89, 0.0)], "wood")
 
 
+def words(text, size, at, behind):
+    curve = bpy.data.curves.new("words", "FONT")
+    curve.body, curve.size, curve.extrude, curve.offset = text, size, 0.012, 0.012
+    curve.align_x = curve.align_y = "CENTER"
+    flat = bpy.data.objects.new("words", curve)
+    bpy.context.scene.collection.objects.link(flat)
+    bpy.context.view_layer.update()
+    o = bpy.data.objects.new("words", bpy.data.meshes.new_from_object(flat))
+    bpy.context.scene.collection.objects.link(o)
+    bpy.data.objects.remove(flat)
+    o.location, o.rotation_euler = at, (math.pi / 2, 0, math.pi if behind else 0)
+    finish(o, "letters", smooth=False)
+
+
 def rockets():
     o = pack("Prop_Crate.gltf")
     dye(o, (0.42, 0.27, 0.15), (0.42, 0.27, 0.15))
     o.data.transform(M.Diagonal((2.3, 0.9, 0.9, 1)))
+    low, high = bounds(o)
+    middle = (low + high) / 2
+    for y, side in ((low.y, -1), (high.y, 1)):
+        box((middle.x, y, middle.z), (2.5, 0.06, 0.66), "rocket", 0.01)
+        words("ROCKETS", 0.50, (middle.x, y + side * 0.03, middle.z), side > 0)
 
 
 def cells():
@@ -298,47 +330,110 @@ def cells():
     for y in (low.y, high.y):
         box((0, y, (low.z + high.z) / 2), (1.5, 0.06, 0.62), "black", 0.01)
         for i in range(4):
-            box((0.34 * (i - 1.5), y * 1.03, (low.z + high.z) / 2), (0.20, 0.08, 0.44), "glow orange", 0.03)
+            box((0.34 * (i - 1.5), y * 1.03, (low.z + high.z) / 2), (0.20, 0.08, 0.44), "glow cell", 0.03)
 
 
-def weapon(name, stock="black"):
-    """The one from the hands, without them."""
+def coarse_torus(c, large, small, mat):
+    bpy.ops.mesh.primitive_torus_add(location=c, major_radius=large, minor_radius=small, major_segments=ROUND,
+                                     minor_segments=6, rotation=(math.pi / 2, 0, 0))
+    return finish(bpy.context.object, mat)
+
+
+def weapon(name, stock="black", rest=None, roll=-35):
+    """The one from the hands, without them. `rest` adds what is not to be seen there: the hands hold only the front.
+    `roll` is how far it has fallen over."""
 
     def build():
         import build_weapons
         shapes.MAT["black"] = shapes.MAT[stock]
         build_weapons.hands.hand = lambda *_, **__: None
+        # as round as they have to be at this size
+        build_weapons.ring = lambda c, rx, rz, y, n=64, *more: shapes.ring(c, rx, rz, y, min(n, ROUND), *more)
+        build_weapons.lathe = lambda c, profile, mat, n=96, *more: lathe(c, profile, mat, min(n, ROUND), *more)
+        build_weapons.torus = coarse_torus
         build_weapons.WEAPONS[name][0]()
+        if rest:
+            with shapes.group("rest"):
+                rest(build_weapons.section)
         bpy.context.view_layer.update()
         # it points forward there; here it lies there with its side to the front
         for o in [o for o in bpy.data.objects if o.parent is None]:
-            o.matrix_world = M.Rotation(math.radians(-35), 4, "X") @ M.Rotation(-math.pi / 2, 4, "Z") @ o.matrix_world
+            o.matrix_world = M.Rotation(math.radians(roll), 4, "X") @ M.Rotation(-math.pi / 2, 4, "Z") @ o.matrix_world
 
     return build
 
 
-def gun(name, white, main):
-    """One of the science fiction guns, in other colors."""
-
-    def build():
-        o = pack(name + ".gltf", {"White": white, "Main": main, "Black": "dark plate", "Grey": "plate"})
-        o.data.transform(M.Rotation(math.radians(-35), 4, "X"))
-
-    return build
+# The rest of the weapons, forward is +Y. `section` is a slice: where it is, half its width, its top, its bottom, how square.
+def grip(section, y, top, size=1.0, mat="black"):
+    turned = loft([section(k * 0.62 * size, w * size, 0.17 * size, -0.17 * size, 3)
+                   for k, w in ((0, 0.10), (0.3, 0.115), (0.8, 0.105), (1, 0.12))], mat, 0.01)
+    turned.matrix_world = M.Translation((0, y, top)) @ M.Rotation(math.radians(-105), 4, "X")
 
 
-def chaingun():
-    weapon("chaingun")()
-    bpy.context.view_layer.update()
-    # the hands hold only its barrels; here it needs the rest too
-    places = [o.matrix_world @ V(c) for o in bpy.data.objects if o.type == "MESH" for c in o.bound_box]
-    low, high = V(map(min, *places)), V(map(max, *places))
-    thick, y, z = high.z - low.z, (low.y + high.y) / 2, (low.z + high.z) / 2
-    x = low.x  # the end away from the muzzle
-    box((x - thick * 0.55, y, z), (thick * 1.5, thick * 0.95, thick * 1.05), "dark plate", thick * 0.08)
-    box((x - thick * 0.55, y, z), (thick * 0.7, thick * 1.02, thick * 0.6), "bronze plate", thick * 0.04)
-    box((x - thick * 0.9, y, z - thick * 0.75), (thick * 0.3, thick * 0.35, thick * 0.7), "black", thick * 0.05)
-    box((x - thick * 0.3, y, z + thick * 0.72), (thick * 0.8, thick * 0.18, thick * 0.14), "plate", thick * 0.05)
+def rest_of_launcher(section):
+    middle = (0, -0.74)
+    lathe(middle, [(-1.75, 0.40), (-1.74, 0.53), (-1.62, 0.55), (-1.25, 0.49), (-1.20, 0.462), (-0.35, 0.462), (-0.33, 0.49),
+                   (-0.17, 0.49), (-0.15, 0.462), (0.46, 0.470)], "tubesteel", ROUND, 0.005)
+    lathe(middle, [(-1.70, 0.42), (-1.69, 0.0)], "dark", ROUND)
+    for y in (-1.02, 0.18):
+        coarse_torus((0, y, -0.74), 0.468, 0.022, "steel")
+    box((0, 0.55, -1.27), (0.24, 1.3, 0.16), "gunmetal", 0.03)
+    grip(section, 0.15, -1.30)
+    grip(section, 1.10, -1.30, 0.85)
+    box((0.47, -0.1, -0.52), (0.12, 0.55, 0.16), "gunmetal", 0.03)
+
+
+def rest_of_plasma(section):
+    loft([section(y, w, -0.70 + h, -0.70 - low, 3.2) for y, w, h, low in
+          ((-0.62, 0.30, 0.27, 0.32), (-0.55, 0.36, 0.33, 0.38), (0.05, 0.44, 0.385, 0.42), (0.42, 0.48, 0.405, 0.405))], "olive", 0.01)
+    box((0, -0.12, -0.31), (0.30, 0.55, 0.10), "gunmetal", 0.03)
+    for side in (-1, 1):
+        lathe((side * 0.445, -0.47), [(-0.40, 0.03), (-0.38, 0.052), (0.46, 0.052)], "chrome", 32)
+    loft([section(y, w, -0.70 + h, -0.70 - low, 3) for y, w, h, low in
+          ((-1.50, 0.15, 0.16, 0.62), (-1.44, 0.17, 0.19, 0.64), (-1.05, 0.14, 0.17, 0.36), (-0.60, 0.17, 0.20, 0.24))], "black", 0.01)
+    grip(section, -0.10, -1.06)
+    box((0, 1.35, -1.12), (0.34, 1.0, 0.14), "gunmetal", 0.03)
+
+
+def rest_of_bfg(section):
+    loft([section(y, w, top, low, 4) for y, w, top, low in
+          ((-1.10, 0.42, -0.60, -1.34), (-1.02, 0.50, -0.52, -1.42), (-0.30, 0.66, -0.44, -1.5), (0.46, 0.74, -0.42, -1.5))],
+         "gunmetal", 0.01)
+    for side in (-1, 1):
+        loft([section(y, w, top, -1.3, 3, side * x) for y, w, top, x in
+              ((-0.60, 0.14, -0.50, 0.50), (-0.52, 0.18, -0.42, 0.52), (0.51, 0.20, -0.355, 0.62))], "white", 0.02)
+        box((side * 0.70, -0.05, -0.80), (0.10, 0.42, 0.20), "gunmetal", 0.03)
+        box((side * 0.76, -0.05, -0.80), (0.02, 0.26, 0.07), "red", 0.005)
+    loft([section(y, w, top, low, 3) for y, w, top, low in
+          ((-1.62, 0.26, -0.62, -1.48), (-1.55, 0.29, -0.58, -1.52), (-1.08, 0.27, -0.66, -1.28))], "rubber", 0.01)
+    tube([(0, 0.25, -0.40), (0, 0.18, -0.10), (0, -0.55, -0.10), (0, -0.62, -0.46)], 0.055, "black")
+    grip(section, 0.0, -1.46, 1.1)
+
+
+def rest_of_chaingun(section):
+    lathe((0, -0.70), [(-0.62, 0.30), (-0.60, 0.44), (-0.45, 0.50), (0.38, 0.50), (0.42, 0.46), (0.62, 0.46), (0.64, 0.40)],
+          "gunmetal", ROUND, 0.01)
+    lathe((0, -0.70), [(-1.15, 0.20), (-1.12, 0.29), (-0.66, 0.31), (-0.60, 0.25)], "steel", ROUND, 0.01)
+    box((0.50, -0.05, -0.80), (0.34, 0.75, 0.50), "olive", 0.03)
+    tube([(0, 0.45, -0.22), (0, 0.38, 0.10), (0, -0.40, 0.10), (0, -0.47, -0.22)], 0.06, "black")
+    grip(section, -0.20, -1.14)
+
+
+def rest_of_chainsaw(section):
+    # the bar points up in the hands; on the ground it is level, and one can see that it belongs to the engine
+    start, along = V((0.20, 1.95, -0.55)), V((-0.035, 0.62, 0.40)).normalized()
+    up = V((0.80, along.z * 0.6, -along.y * 0.6))
+    up = (up - along * up.dot(along)).normalized()
+    level = M((along.cross(up), along, up)).to_4x4()
+    shapes.GROUPS["bar"].matrix_basis = M.Translation((0.12, 1.74, -0.78)) @ M.Scale(1.45, 4) @ level @ M.Translation(-start)
+    loft([section(y, w, top, low, 4) for y, w, top, low in
+          ((0.92, 0.24, -0.58, -1.14), (1.02, 0.29, -0.53, -1.2), (1.70, 0.29, -0.52, -1.2), (1.80, 0.24, -0.57, -1.14))], "black", 0.015)
+    for side in (-1, 1):
+        box((side * 0.29, 1.36, -0.98), (0.05, 0.74, 0.30), "gunmetal", 0.03)
+        for i in range(4):
+            box((side * 0.31, 1.15 + 0.14 * i, -0.98), (0.03, 0.05, 0.22), "rubber", 0.008)
+    box((0.12, 1.86, -0.80), (0.16, 0.22, 0.42), "gunmetal", 0.03)
+    tube([(0, 1.02, -0.62), (0, 0.72, -0.52), (0, 0.42, -0.62), (0, 0.38, -0.95), (0, 0.62, -1.12), (0, 1.02, -1.12)], 0.065, "rubber")
 
 
 # sprite: what builds it, and how wide or (negative) high it is in map units
@@ -346,11 +441,11 @@ ITEMS = {
     "CLIP": (clip, -13), "AMMO": (bullets, 26), "SHEL": (shells, 16), "SBOX": (shell_box, 28), "ROCK": (rocket, -27),
     "CELL": (cell, 18), "STIM": (stimpack, 15), "MEDI": (medikit, 27), "BON1": (flask, -17), "BON2": (helmet, -15),
     "ARM1": (armor("green paint"), 31), "ARM2": (armor("blue paint"), 31), "BPAK": (backpack, -27),
-    "BKEY": (key_card((0.05, 0.10, 0.95)), -19), "YKEY": (key_card((0.95, 0.65, 0.05)), -19),
-    "RKEY": (key_card((0.85, 0.03, 0.02)), -19), "SHOT": (weapon("shotgun", "wood"), 60),
-    "SGN2": (weapon("supershotgun"), 52), "MGUN": (chaingun, 56), "LAUN": (gun("Grenade_2", "olive plate", "bronze plate"), 62),
-    "PLAS": (gun("AR_2", "dark plate", "bronze plate"), 54), "BFUG": (gun("Grenade_3", "silver plate", "cross red"), 61),
-    "CSAW": (weapon("chainsaw", "orange paint"), 60),
+    "BKEY": (key_card((0.05, 0.12, 1.7)), -19), "YKEY": (key_card((2.0, 1.25, 0.04)), -19),
+    "RKEY": (key_card((1.6, 0.04, 0.03)), -19), "SHOT": (weapon("shotgun", "wood"), 60),
+    "SGN2": (weapon("supershotgun", "wood", roll=42), 52), "MGUN": (weapon("chaingun", rest=rest_of_chaingun), 54), "LAUN": (weapon("rocket", rest=rest_of_launcher), 60),
+    "PLAS": (weapon("plasma", rest=rest_of_plasma), 52), "BFUG": (weapon("bfg", rest=rest_of_bfg), 58),
+    "CSAW": (weapon("chainsaw", "orange paint", rest_of_chainsaw), 60),
     "BROK": (rockets, 50), "CELP": (cells, 32),
 }
 
@@ -376,6 +471,7 @@ def whole(size):
     o.data.transform(M.Scale(small, 4) @ M.Translation((-middle.x, -middle.y, -low.z)))
     count = sum(len(p.vertices) - 2 for p in o.data.polygons)
     if count > MOST:
+        print(f"{count} triangles, {MOST} are the most")
         fewer = o.modifiers.new("fewer", "DECIMATE")
         fewer.ratio = MOST / count
         bpy.ops.object.modifier_apply(modifier="fewer")
@@ -478,6 +574,8 @@ def main():
         build, size = ITEMS[sprite]
         build()
         o, scale = whole(size)
+        # the color of a key has to be clear in the dark too
+        wear.worn(o, sprite, amount=0.3 if sprite.endswith("KEY") else 1.0)
         store(o, scale, bake(o), out / f"{sprite}.model")
 
 

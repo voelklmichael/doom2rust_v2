@@ -7,13 +7,16 @@ import bpy
 
 # What a material is made of. Others, such as fire, flesh and the magic spheres, stay as they are.
 KINDS = {
-    "metal": ("lamp black", "burnt drum", "base", "iron", "steel", "gunmetal", "lamp brass", "bronze", "chain", "dark plate"),
+    "metal": ("lamp black", "burnt drum", "base", "iron", "steel", "gunmetal", "lamp brass", "bronze", "chain", "dark plate",
+              "plate", "tubesteel", "blued", "brass", "chrome", "barrel", "olive"),
     "noble": ("gold", "copper"),
-    "paint": ("drum", "visor", "case", "box white", "cross red"),
+    "paint": ("drum", "visor", "case", "box white", "cross red", "green paint", "blue paint", "helmet paint",
+              "orange paint", "rocket", "shell",
+              "MI_Props_Batch1", "MI_Props_Batch2", "MI_Props_Crates", "MI_Guns_Batch2"),
     "leather": ("bag", "bag light", "strap", "black", "rubber", "red boots"),
-    "cloth": ("suit", "boots", "cuff", "camo", "green cloth", "vest", "rope"),
+    "cloth": ("suit", "boots", "cuff", "camo", "green cloth", "vest", "rope", "canvas", "dark canvas", "cloth white"),
     "stone": ("green marble", "red marble", "brown rock", "gray rock"),
-    "wood": ("post", "bark", "burnt bark", "heartwood", "wax"),
+    "wood": ("post", "bark", "burnt bark", "heartwood", "wax", "wood"),
     "skin": ("pale skin",),
     "bone": ("blue bone", "yellow bone", "red bone", "warm bone", "old bone", "raw bone"),
 }
@@ -92,7 +95,8 @@ class Coat:
 
 
 # What gives light through dirty glass. Fire does not.
-GLASS = ("glow lamp", "glow white", "glow yellow", "glow red", "glow core", "glow blue", "glow screen", "glow lines", "orb red")
+GLASS = ("glow lamp", "glow white", "glow yellow", "glow red", "glow core", "glow blue", "glow screen", "glow lines", "orb red",
+         "glow green", "glow cell", "potion", "glass")
 IRIS = ("orb", "orb light", "orb purple", "orb rim", "orb red", "glow red")
 
 
