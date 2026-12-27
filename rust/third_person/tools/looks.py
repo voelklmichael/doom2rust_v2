@@ -156,6 +156,34 @@ class Body:
         self.model.pieces.append(type(piece)(piece.name, piece.material, (flags, texture, is_ink),
                                  new, number.reshape(-1, 3), piece.clip))
 
+    def mend(self, material, small):
+        """Where the picture consists of patches with fewer triangles than this, single ones have wrong colors. There the
+        corners get the colors instead, without those that differ much from what is around them."""
+        for piece in [piece for piece in self.model.pieces if piece.material == material and piece.kind[1] and len(piece.three)]:
+            flags, texture, is_ink = piece.kind
+            pixels = np.asarray(self.model.textures[texture], float)[:, :, :3]
+            label = hang_together(piece.corners["f"][:, [0, 1, 2, 6, 7]], piece.three)
+            chosen = np.bincount(label)[label] < small
+            if not chosen.any():
+                continue
+            high, wide = pixels.shape[:2]
+            middle = piece.corners["f"][piece.three, 6:8].mean(1)
+            x, y = (np.floor(middle * (wide, high)).astype(int) % (wide, high)).T
+            _, same = np.unique(np.round(piece.corners["f"][:, :3], 4), axis=0, return_inverse=True)
+            three = same.ravel()[piece.three]
+            color = pixels[y, x]
+            count = np.maximum(np.bincount(three.ravel()), 1)[:, None]
+            for much in (30, 20, None):
+                at_corner = np.stack([np.bincount(three.ravel(), np.repeat(color[:, i], 3)) for i in range(3)], 1) / count
+                around = at_corner[three].mean(1)
+                if much:
+                    color = np.where(abs(color - around).max(1, keepdims=True) > much, around, color)
+            corners, number = np.unique(piece.three[chosen], return_inverse=True)
+            new = piece.corners[corners].copy()
+            new["b"][:, :3] = np.round(new["b"][:, :3] / 255 * at_corner[same.ravel()[corners]])
+            piece.three = piece.three[~chosen]
+            self.model.pieces.append(type(piece)(piece.name, piece.material, (flags, 0, is_ink), new, number.reshape(-1, 3), piece.clip))
+
     def shade(self, material, much=0.4, least=0.3):
         """Darkens the furrows between muscles: what lies deeper than the smoothed body. And what looks down."""
         pieces = [piece for piece in self.model.pieces if piece.material == material and len(piece.three)]
@@ -792,6 +820,13 @@ RED = darker(rgb(230, 25, 18, 0.75, 0.9), (0.95, 0.62, 0.65))
 GORE = ((0.62, 0.03, 0.03), (0.44, 0.02, 0.02), (0.55, 0.10, 0.07), (0.62, 0.32, 0.23))
 
 
+def red_shadows(c):
+    """In the game dark pink becomes brown, as in the original, but deep red stays red."""
+    is_light = step(c[..., :1], 0.25, 0.75)
+    red = 0.88 * np.maximum(c[..., :1], 0) ** 0.55
+    return np.concatenate([red, c[..., 1:] * (0.2 + 0.8 * is_light + 0.12 * step(c[..., :1], 0.7, 1.0))], -1)
+
+
 def narrow(body, legs, arms=0.0):
     """Feet and hands closer together."""
     for side, sign in (("l", -1), ("r", 1)):
@@ -849,6 +884,8 @@ def demon(body):
     body.dye(skin, PINK, lambda part: part.count > 2000)
     body.dye(skin, rgb(215, 190, 145, light=1.9), lambda part: part.count < 600 and part.joint in ("Head", "jaw"))
     body.dye(skin, GRAY, lambda part: part.count < 600 and part.joint not in ("Head", "jaw", ""))
+    body.dye(skin, red_shadows, lambda part: part.count > 2000)
+    body.mend(skin, 200)
     body.dye("Brute_Eye", rgb(255, 217, 25, 1.0, 1.6))
     at = body.start_of("Head")
     body.horn("Head", at + [(0.15, 0.08, 0.06), (0.24, 0.09, 0.07), (0.28, 0.11, 0.12),
