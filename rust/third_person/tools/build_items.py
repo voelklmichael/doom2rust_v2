@@ -180,6 +180,10 @@ def materials():
     material("plate", (0.20, 0.21, 0.23), 0.6, 0.35, 0.06, 50, dirt=0.4)
     material("cell lid", (0.13, 0.14, 0.12), 0.4, 0.45, 0.08, 50, dirt=0.5)
     material("yellow brass", (0.80, 0.42, 0.05), 0.15, 0.35, 0.05, 50, dirt=0.35)
+    material("chest brown", (0.30, 0.17, 0.10), 0, 0.75, 0.15, 25)
+    material("bright steel", (0.62, 0.63, 0.65), 0.6, 0.35, 0.05, 60, dirt=0.3)
+    material("faint letters", (0.20, 0.19, 0.18), 0, 0.8, 0.1, 30)
+    material("ammo letters", (0.60, 0.22, 0.12), 0, 0.7, 0.1, 30)
     material("letters", (0.03, 0.10, 0.02), 0, 0.6, dirt=0.3)
     material("glow cell", (1.0, 0.36, 0.05), 0, 0.3, emit=1.0)
     material("glow white", (1.0, 0.95, 0.75), 0, 0.3, emit=1.0)
@@ -235,14 +239,33 @@ def clip():
             box((middle.x + x * wide, y, middle.z - 0.06 * tall), (0.10 * wide, 0.05 * (high.y - low.y), 0.62 * tall), "rubber", 0.01)
 
 
+def chest(size, lid, paint, frame, clasps, clasp):
+    """With a lid that slopes on all four sides, a frame, clasps and handles."""
+    wide, deep, high = size
+    box((0, 0, high / 2), size, paint, 0.03)
+    o = box((0, 0, (high + lid) / 2), (wide, deep, lid - high), paint, 0.03)
+    for v in o.data.vertices:
+        if v.co.z + o.location.z > (high + lid) / 2:
+            v.co.x -= math.copysign(0.13, v.co.x)
+            v.co.y *= 0.74
+    box((0, 0, high), (wide + 0.03, deep + 0.03, 0.05), frame, 0.008)
+    box((0, 0, 0.03), (wide + 0.03, deep + 0.03, 0.06), frame, 0.008)
+    for x in (-1, 1):
+        for y in (-1, 1):
+            box((x * wide / 2, y * deep / 2, high / 2), (0.07, 0.07, high), frame, 0.01)
+        tube([(x * (wide / 2 + 0.01), -0.20, 0.44), (x * (wide / 2 + 0.07), -0.17, 0.40), (x * (wide / 2 + 0.07), 0.17, 0.40), (x * (wide / 2 + 0.01), 0.20, 0.44)], 0.022, "gunmetal")
+        for at in clasps:
+            box((at, x * (deep / 2 + 0.02), high - 0.02), (0.19, 0.04, 0.24), frame, 0.008)
+            box((at, x * (deep / 2 + 0.04), high), (0.11, 0.05, 0.17), clasp, 0.012)
+
+
 def bullets():
-    o = pack("Prop_Ammo.gltf")
-    dye(o, (0.10, 0.34, 0.08), (0.85, 0.50, 0.12))
-    o.data.transform(M.Diagonal((1, 1, 1.3, 1)) @ M.Rotation(math.pi / 2, 4, "Z"))
-    low, high = bounds(o)
-    for y, side in ((low.y, -1), (high.y, 1)):
-        words("AMMO", 0.17 * (high.x - low.x), ((low.x + high.x) / 2, y + side * \
-              0.01, low.z + 0.34 * (high.z - low.z)), side > 0, "helmet paint")
+    """A green chest with a brown frame and a clasp, as in the original."""
+    chest((1.75, 1.05, 0.72), 1.02, "olive", "helmet paint", (0,), "plate")
+    for side in (-1, 1):
+        y = side * (1.05 / 2 + 0.012)
+        words("AMMO", 0.34, (0, y, 0.35), side > 0, "ammo letters")
+        words("7.62 MM  X 50", 0.12, (0, y, 0.14), side > 0, "ammo letters")
 
 
 def shell(at):
@@ -275,8 +298,8 @@ def shell_box():
             upright([(0.12, 0.085), (0.52, 0.085), (0.54, 0.070), (0.53, 0.0)], "cross red", at)
     for y, side in ((-0.37, -1), (0.37, 1)):
         x = (white[0] + white[1]) / 2
-        words("SHELLS", 0.27, (x, y + side * 0.012, 0.35), side > 0, "strap")
-        words("12 GAUGE  00", 0.095, (x, y + side * 0.012, 0.15), side > 0, "strap")
+        words("SHELLS", 0.27, (x, y + side * 0.012, 0.35), side > 0, "faint letters")
+        words("12 GAUGE  00", 0.095, (x, y + side * 0.012, 0.15), side > 0, "faint letters")
 
 
 def rocket(skin="rocket", fins="olive", ring=1.02, turn=math.pi / 4, reach=0.34):
@@ -430,7 +453,7 @@ def flask():
 
 def words(text, size, at, behind, mat="letters"):
     curve = bpy.data.curves.new("words", "FONT")
-    curve.body, curve.size, curve.extrude, curve.offset = text, size, 0.012, 0.012
+    curve.body, curve.size, curve.extrude, curve.offset, curve.space_character = text, size, 0.012, 0.022 * size, 1.12
     curve.align_x = curve.align_y = "CENTER"
     flat = bpy.data.objects.new("words", curve)
     bpy.context.scene.collection.objects.link(flat)
@@ -443,26 +466,45 @@ def words(text, size, at, behind, mat="letters"):
 
 
 def rockets():
-    o = pack("Prop_Crate.gltf")
-    dye(o, (0.42, 0.27, 0.15), (0.42, 0.27, 0.15))
-    o.data.transform(M.Diagonal((2.3, 0.9, 0.9, 1)))
-    low, high = bounds(o)
-    middle = (low + high) / 2
-    for y, side in ((low.y, -1), (high.y, 1)):
-        box((middle.x, y, middle.z), (2.5, 0.06, 0.66), "rocket", 0.01)
-        words("ROCKETS", 0.50, (middle.x, y + side * 0.03, middle.z), side > 0)
+    """A long brown chest with two clasps and a sign, as in the original."""
+    chest((2.70, 1.15, 0.74), 1.02, "chest brown", "rocket", (-0.80, 0.80), "plate")
+    for side in (-1, 1):
+        y = side * (1.15 / 2 + 0.012)
+        words("UAC ROCKETS", 0.27, (0, y, 0.20), side > 0)
+        # the sign is a ring that is open above and below
+        for half in (-1, 1):
+            arc = [(half * (0.04 + 0.21 * math.cos(t)), y - side * 0.02, 0.485 + 0.125 * math.sin(t)) for t in np.linspace(-1.35, 1.35, 12)]
+            tube(arc, 0.038, "letters")
 
 
 def cells():
-    o = pack("Prop_Crate.gltf")
-    dye(o, (0.20, 0.21, 0.19), (0.20, 0.21, 0.19))
-    o.data.transform(M.Diagonal((1.35, 0.8, 0.9, 1)))
-    low, high = bounds(o)
-    for y in (low.y, high.y):
-        box((0, y, (low.z + high.z) / 2), (1.5, 0.06, 0.62), "black", 0.01)
-        # not all are full
-        for i, full in enumerate((0.46, 0.38, 0.24, 0.32)):
-            box((0.34 * (i - 1.5), y * 1.03, (low.z + high.z) / 2 - 0.24 + full / 2), (0.16, 0.08, full), "glow cell", 0.03)
+    """A dark case with a sloped lid and three lamps on it; the cells glow behind bars. Not all are full."""
+    wide, deep, high, lid = 2.0, 1.05, 0.98, 1.30
+    for z, size in ((0.10, (wide, deep, 0.20)), (0.90, (wide, deep, 0.16))):
+        box((0, 0, z), size, "gunmetal", 0.02)
+    box((0, 0, 0.52), (wide - 0.12, deep - 0.18, 0.72), "black", 0.01)
+    for x in (-1, 1):
+        for y in (-1, 1):
+            box((x * (wide / 2 - 0.07), y * (deep / 2 - 0.05), 0.52), (0.14, 0.10, 0.72), "helmet paint", 0.012)
+    o = box((0, 0, (high + lid) / 2), (wide, deep, lid - high), "gunmetal", 0.03)
+    for v in o.data.vertices:
+        if v.co.z + o.location.z > (high + lid) / 2:
+            v.co.x -= math.copysign(0.20, v.co.x)
+            v.co.y *= 0.62
+    for side in (-1, 1):
+        y = side * deep / 2
+        box((0, y, 0.93), (wide - 0.10, 0.04, 0.05), "helmet paint", 0.008)
+        box((0, y, 0.22), (wide - 0.24, 0.05, 0.06), "plate", 0.012)
+        for i, full in enumerate((0.52, 0.42, 0.24)):
+            x = side * 0.40 * (1.3 - i)
+            tube([(x, y - side * 0.09, 0.24), (x, y - side * 0.09, 0.24 + full)], 0.075, "glow cell")
+        for i in range(5):
+            x = 0.40 * (i - 2) - side * 0.08
+            tube([(x, y - side * 0.02, 0.18), (x, y - side * 0.02, 0.86)], 0.028, "gunmetal")
+        # the lamps, on the slope
+        for x in (-0.42, 0, 0.42):
+            lamp = box((x, side * 0.435, 1.15), (0.22, 0.06, 0.15), "bright steel", 0.02)
+            lamp.rotation_euler = (side * math.radians(32), 0, 0)
 
 
 def coarse_torus(c, large, small, mat):
@@ -571,7 +613,7 @@ def rest_of_chainsaw(_):
 
 # sprite: what builds it, and how wide or (negative) high it is in map units
 ITEMS = {
-    "CLIP": (clip, -11), "AMMO": (bullets, 26), "SHEL": (shells, 15), "SBOX": (shell_box, 31), "ROCK": (rocket, -27), "MISL": (flying_rocket, -14),
+    "CLIP": (clip, -11), "AMMO": (bullets, 28.5), "SHEL": (shells, 15), "SBOX": (shell_box, 31), "ROCK": (rocket, -27), "MISL": (flying_rocket, -14),
     "CELL": (cell, 18), "STIM": (stimpack, 15), "MEDI": (medikit, 27), "BON1": (flask, -17), "BON2": (helmet, -15),
     "ARM1": (armor("green paint"), 31), "ARM2": (armor("blue paint"), 31), "BPAK": (backpack, -27),
     "BKEY": (key_card((0.0008, 0.0013, 0.62)), -17), "YKEY": (key_card((0.56, 0.27, 0.02)), -17),
