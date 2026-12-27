@@ -3,7 +3,7 @@
 `contact_sheets.py` makes the sheets. For each one, give the image model the sheet as the reference image and the prompt below.
 
 - Ask for the same aspect ratio as the sheet, at the largest size the model has (2K or 4K).
-- Save the result as PNG under the same name in `textures/sheets/redrawn/`, e.g. `redrawn/face_1.png`.
+- Save the result as PNG under the same name in `.private/textures/sheets/redrawn/`, e.g. `redrawn/face_1.png`.
 - Start with `face_1`. When it is good, attach it as a second image for `face_2` to `face_6`, so that it stays the same man.
 - A result is good if every picture is still in its place and has its size, and if the background is one flat color.
   Small shifts do not matter.
