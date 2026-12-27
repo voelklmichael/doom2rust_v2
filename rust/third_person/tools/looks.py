@@ -400,8 +400,9 @@ class Body:
 
         self.change_joints(change)
 
-    def burst(self, joints, first, count, size, colors, reach=1.0, seed=2, stay=(), fires=12, clip="death", vanish=False):
-        """These limbs burst into lumps during the death, in a flash of fire. What hangs on the joints in `stay` stays."""
+    def burst(self, joints, first, count, size, colors, reach=1.0, seed=2, stay=(), fires=12, clip="death", vanish=False, pile=0.0):
+        """These limbs burst into lumps during the death, in a flash of fire. What hangs on the joints in `stay` stays. The lumps
+        pile up this high."""
         names = [n.get("name") for n in self.model.glb.nodes]
         kept = {names[i]: names[self.number[joint]] for joint in stay for i in self.below(joint)}
         gone = {names[i]: joints[0] for joint in joints for i in self.below(joint) if names[i] not in kept}
@@ -436,6 +437,9 @@ class Body:
             way = way / np.linalg.norm(way) * np.array([1, 0.6, 1]) + (0, 0.5, 0)
             speed, lands = reach * random.uniform(0.6, 1.7), random.uniform(0.40, 0.75)
             rest = big * 0.12
+            if pile:
+                # the ones that do not fly far lie on top of each other
+                rest += pile * random.uniform(0.0, 1.0) * max(0.0, 1.2 - speed / reach * np.hypot(way[0], way[2]))
 
             def where(now, nodes, way=way, speed=speed, lands=lands, rest=rest, is_fire=is_fire):
                 out = np.zeros((len(nodes), 4, 4))
@@ -1030,6 +1034,10 @@ def marine(body):
     body.pool("Hips", 0.55)
     body.pool("Hips", 1.0, first=0.1, seed=4, clip="gib")
     body.burst(["Hips"], 0.02, 44, 0.13, GORE + GORE + ((0.10, 0.36, 0.08),), 0.50, fires=0, clip="gib")
+    # nothing stays whole, all lies in one heap
+    heap = ((0.40, 0.015, 0.015), (0.10, 0.30, 0.08), (0.26, 0.010, 0.010), (0.55, 0.03, 0.03), (0.30, 0.012, 0.012), (0.62, 0.30, 0.22), (0.08, 0.22, 0.06))
+    for side, seed in (("L", 5), ("R", 8)):
+        body.burst([f"UpperLeg.{side}", f"LowerLeg.{side}", f"Foot.{side}"], 0.06, 48, 0.115, heap, 0.42, seed, fires=0, clip="gib", pile=0.55)
 
 
 # how much darker than the characters the sprites are, for red, green and blue
