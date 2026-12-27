@@ -382,8 +382,8 @@ def whole(size):
     return o, scale / small
 
 
-def bake(o):
-    """The picture of the whole surface in the light of a studio."""
+def bake(o, below=(0.45, 0.45, 0.48), above=(1.5, 1.45, 1.35)):
+    """The picture of the whole surface in the light of a studio, which is `below` and `above` as bright as that."""
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.samples = SAMPLES
@@ -397,8 +397,8 @@ def bake(o):
     height = nodes.new("ShaderNodeSeparateXYZ")
     links.new(place.outputs["Generated"], height.inputs[0])
     ramp = nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].color = (0.45, 0.45, 0.48, 1)
-    ramp.color_ramp.elements[1].color = (1.5, 1.45, 1.35, 1)
+    ramp.color_ramp.elements[0].color = (*below, 1)
+    ramp.color_ramp.elements[1].color = (*above, 1)
     links.new(height.outputs[2], ramp.inputs[0])
     links.new(ramp.outputs[0], nodes["Background"].inputs[0])
 
