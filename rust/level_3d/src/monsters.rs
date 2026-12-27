@@ -1,7 +1,8 @@
 //! Monsters and other things as models, from a folder. `third_person/tools/build_models.py` makes the files of the monsters, and
 //! describes them; `build_props.py` those of what does not walk.
-use crate::level::{Thing, radians};
+use crate::level::{Level, Thing, radians};
 use doom_gl::{Filter, Model, ModelData, Painter, Part, Pose};
+use doom_pictures::scene::LevelScene;
 use doom_sim::info::StateId;
 use doom_sim::player::WeaponType;
 use doom_sim::prelude::{Mobj, MobjFlags, SpriteNum};
@@ -238,7 +239,7 @@ pub struct Look {
     pub brightness: f32,
 }
 
-/// The models, which are loaded when they are first needed.
+/// The models, which both views share. They are loaded when a level begins, or when they are first needed.
 pub struct Monsters {
     folder: Option<PathBuf>,
     loaded: HashMap<&'static str, Option<Monster>>,
@@ -252,6 +253,22 @@ impl Monsters {
         }
     }
 
+    /// Loads the models of all that is in the level, so that nothing stutters when it comes into sight.
+    pub fn prepare(&mut self, painter: &Painter, scene: &LevelScene) {
+        for thing in Level::new(scene).things() {
+            self.of(painter, thing.mobj);
+        }
+    }
+
+    fn of(&mut self, painter: &Painter, mobj: &Mobj) -> Option<&Monster> {
+        let (folder, state) = (self.folder.as_ref()?, mobj.info().spawn_state?);
+        let name = SpriteNum::NAMES[state.info().sprite as usize];
+        self.loaded
+            .entry(name)
+            .or_insert_with(|| load(painter, folder, name))
+            .as_ref()
+    }
+
     /// Draws a monster; false if there is no model for what it is or does. `target` is where its enemy stands.
     pub fn draw(
         &mut self,
@@ -261,15 +278,7 @@ impl Monsters {
         target: Option<&Mobj>,
         time: i32,
     ) -> bool {
-        let (Some(folder), Some(state)) = (&self.folder, thing.mobj.info().spawn_state) else {
-            return false;
-        };
-        let name = SpriteNum::NAMES[state.info().sprite as usize];
-        let monster = self
-            .loaded
-            .entry(name)
-            .or_insert_with(|| load(painter, folder, name));
-        let Some(monster) = monster else {
+        let Some(monster) = self.of(painter, thing.mobj) else {
             return false;
         };
         let position = thing.position();

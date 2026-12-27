@@ -3,11 +3,13 @@ use crate::testing::Shot;
 use doom_engine::{Art, Frame, LevelScene, Steer, View};
 use doom_first_person_3d::FirstPerson3d;
 use doom_gl::{Area, Painter};
+use doom_level_3d::monsters::Monsters;
 use doom_third_person::{Mouse, ThirdPerson, key_at};
 use doom_xbrz::{Border, Enlarger, Pixel};
 use sdl2::VideoSubsystem;
 use sdl2::video::{GLContext, GLProfile, Window};
 use std::path::PathBuf;
+use std::time::{Duration, Instant};
 
 /// The width of the original screen in pixels.
 const WIDTH: usize = 320;
@@ -65,6 +67,9 @@ pub struct Screen {
     painter: Painter,
     pub third_person: ThirdPerson,
     first_person: FirstPerson3d,
+    monsters: Monsters,
+    /// The time it took to load models, which the clock of the game leaves out.
+    pub loading: Duration,
     upscaler: Upscaler,
     /// The last frame, if it was not upscaled.
     picture: Picture,
@@ -96,6 +101,8 @@ impl Screen {
         let _ = video.gl_set_swap_interval(1);
         let painter = new_painter(video)?;
         Ok(Self {
+            monsters: Monsters::new(textures.as_deref()),
+            loading: Duration::ZERO,
             third_person: ThirdPerson::new(&painter, textures.clone()),
             first_person: FirstPerson3d::new(&painter, textures),
             window,
@@ -161,10 +168,16 @@ impl Screen {
         let size = self.size();
         let window = [0.0, 0.0, size.0 as f32, size.1 as f32];
         let area = picture_area(size);
+        let monsters = &mut self.monsters;
+        if scene.art == Art::Hd {
+            let start = Instant::now();
+            monsters.prepare(&self.painter, scene);
+            self.loading += start.elapsed();
+        }
         if view == View::ThirdPerson {
-            self.third_person.draw(&self.painter, scene, window, area);
+            (self.third_person).draw(&self.painter, monsters, scene, window, area);
         } else {
-            self.first_person.draw(&self.painter, scene, window, area);
+            (self.first_person).draw(&self.painter, monsters, scene, window, area);
         }
         if !self.is_upscaled {
             self.draw_picture(false);

@@ -68,7 +68,6 @@ pub struct ThirdPerson {
     pub camera: Camera,
     textures: Textures,
     models: Models,
-    monsters: Monsters,
     discovery: Discovery,
     /// Height of the wall textures without holes, as far as it was asked for.
     solid: HashMap<usize, Option<f32>>,
@@ -84,7 +83,6 @@ impl ThirdPerson {
         Self {
             camera: Camera::new(),
             models: Models::load(folder.as_deref()),
-            monsters: Monsters::new(folder.as_deref()),
             textures: Textures::new(painter, folder),
             discovery: Discovery::default(),
             solid: HashMap::new(),
@@ -139,7 +137,14 @@ impl ThirdPerson {
 
     /// Draws the level, the HUD, the map and what is over them into a part of the window. `picture` is where the original
     /// screen would be.
-    pub fn draw(&mut self, painter: &Painter, scene: &LevelScene, area: Area, picture: Area) {
+    pub fn draw(
+        &mut self,
+        painter: &Painter,
+        monsters: &mut Monsters,
+        scene: &LevelScene,
+        area: Area,
+        picture: Area,
+    ) {
         painter.set_area(area);
         painter.clear(BACKGROUND);
         self.textures.art = scene.art;
@@ -167,7 +172,7 @@ impl ThirdPerson {
         let target = Vec3::new(player[0], player[1], units(body.z) + 32.0);
         let matrix = self.camera.matrix(target, aspect);
         self.draw_level(
-            painter,
+            (painter, monsters),
             &level,
             &lines,
             &things,
@@ -196,7 +201,7 @@ impl ThirdPerson {
 
     fn draw_level(
         &mut self,
-        painter: &Painter,
+        (painter, monsters): (&Painter, &mut Monsters),
         level: &Level,
         lines: &[Line],
         things: &[Thing],
@@ -274,11 +279,7 @@ impl ThirdPerson {
                 ..look
             };
             let enemy = level.scene.world.thinkers.get(thing.mobj.target);
-            if !has_models
-                || !self
-                    .monsters
-                    .draw(painter, &look, thing, enemy, level.time())
-            {
+            if !has_models || !monsters.draw(painter, &look, thing, enemy, level.time()) {
                 self.add_thing(&mut standing, painter, level, thing);
             }
         }

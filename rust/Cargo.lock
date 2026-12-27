@@ -146,6 +146,7 @@ dependencies = [
  "doom-engine",
  "doom-first-person-3d",
  "doom-gl",
+ "doom-level-3d",
  "doom-third-person",
  "doom-xbrz",
  "sdl2",

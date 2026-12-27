@@ -39,7 +39,6 @@ const WIDE: f32 = 48.0;
 pub struct FirstPerson3d {
     textures: Textures,
     models: Models,
-    monsters: Monsters,
     arms: Arms,
     pieces: Pieces,
 }
@@ -49,7 +48,6 @@ impl FirstPerson3d {
     pub fn new(painter: &Painter, folder: Option<PathBuf>) -> Self {
         Self {
             models: Models::load(folder.as_deref()),
-            monsters: Monsters::new(folder.as_deref()),
             arms: Arms::new(folder.as_deref()),
             textures: Textures::new(painter, folder),
             pieces: Pieces::default(),
@@ -57,7 +55,14 @@ impl FirstPerson3d {
     }
 
     /// Draws the level, the weapon and what is over them into a part of the window. `picture` is where the original screen would be.
-    pub fn draw(&mut self, painter: &Painter, scene: &LevelScene, area: Area, picture: Area) {
+    pub fn draw(
+        &mut self,
+        painter: &Painter,
+        monsters: &mut Monsters,
+        scene: &LevelScene,
+        area: Area,
+        picture: Area,
+    ) {
         painter.set_area(area);
         painter.clear([0.0; 3]);
         self.textures.art = scene.art;
@@ -105,7 +110,7 @@ impl FirstPerson3d {
             painter.set_style(&style);
             self.textures.draw(painter, batches);
         }
-        self.draw_things(painter, &level, &lines, &eye);
+        self.draw_things(painter, monsters, &level, &lines, &eye);
 
         let pictures = (&mut self.textures, &mut self.arms);
         weapon::draw(painter, pictures, &level, body, (area, picture));
@@ -160,7 +165,14 @@ impl FirstPerson3d {
         out
     }
 
-    fn draw_things(&mut self, painter: &Painter, level: &Level, lines: &[Line], eye: &Eye) {
+    fn draw_things(
+        &mut self,
+        painter: &Painter,
+        monsters: &mut Monsters,
+        level: &Level,
+        lines: &[Line],
+        eye: &Eye,
+    ) {
         let from = [eye.position.x, eye.position.y];
         let shut = lines.iter().filter(|line| line.is_shut());
         let sight = Sight::new(from, shut.map(|line| (line.a, line.b)));
@@ -195,7 +207,7 @@ impl FirstPerson3d {
         for thing in &things {
             let target = level.scene.world.thinkers.get(thing.mobj.target);
             let time = level.time();
-            if !has_models || !self.monsters.draw(painter, &look, thing, target, time) {
+            if !has_models || !monsters.draw(painter, &look, thing, target, time) {
                 self.add_thing(&mut standing, painter, level, thing, eye);
             }
         }
