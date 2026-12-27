@@ -31,7 +31,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from looks import LOOKS, Body
+from looks import LOOKS, TINTS, Body
 
 FPS = 24
 TEXTURE = 512  # pixels, at most
@@ -66,19 +66,19 @@ for number, name in {0: "Fist", 1: "Pistol_Ready", 3: "Chaingun", 4: "Rocket", 5
                f"pain{number}": f"{FLINCH}{name}_Idle", f"death{number}": "Death"}
 # he brings some weapons that are not in this game
 LEFT_OUT = {"PLAY": r"Magazine_|Weapon_(ak|smg|sniper|rifle)|Holstered"}
-# they hover above the ground until they die
-FLOATING = {"HEAD"}
+# they hover above the ground until they die; this much lower than their clips do
+FLOATING = {"HEAD": 8.5}
 # sprite: names of the file, height in map units when it stands, clips
 MONSTERS = {
-    "POSS": (("zombieman.glb",), 58, TROOPER),
-    "SPOS": (("shotgunguy.glb",), 58, TROOPER),
-    "TROO": (("fiend.glb",), 62, FIEND),
+    "POSS": (("zombieman.glb",), 54, TROOPER),
+    "SPOS": (("shotgunguy.glb",), 54, TROOPER),
+    "TROO": (("fiend.glb",), 54, FIEND),
     "SARG": (("brute.glb",), 58, BRUTE),
     "SKUL": (("demon_skull_lod1.glb", "flamingskull.glb"), 46, SKULL),
-    "CYBR": (("demon_mech_foot_lod1.glb", "mechdemon.glb"), 112, CYBER),
+    "CYBR": (("demon_mech_foot_lod1.glb", "mechdemon.glb"), 107, CYBER),
     "HEAD": (("cacoc.glb",), 70, CACO),
-    "BOSS": (("hellion.glb",), 72, HELLION),
-    "SPID": (("spider.glb",), 120, SPIDER),
+    "BOSS": (("hellion.glb",), 68, HELLION),
+    "SPID": (("spider.glb",), 106, SPIDER),
     "PLAY": (("player.glb",), 56, MARINE),
 }
 
@@ -212,6 +212,8 @@ class Builder:
         self.rigid = {}
         self.pieces = []
         self.bends = []  # functions of the name of a clip and of where all nodes are in it, that change the latter
+        # joints of what lies on the ground from the start
+        self.on_ground = []
         few = len({m.get("pbrMetallicRoughness", {}).get("baseColorTexture", {}).get("index")
                    for m in glb.doc["materials"]}) <= 4
         for node, n in enumerate(glb.nodes):
@@ -374,12 +376,16 @@ def lay_down(model, frames, is_body, ground):
     lowest = np.array([np.percentile(model.placed(frame)[is_body, 1], 1.0) for frame in frames]) - ground
     end = np.linspace(0, 1, len(frames)) ** 3
     frames[:, :, 1, 3] -= np.where(lowest < 0, lowest, lowest[-1] * end if lowest[-1] > 0 else 0)[:, None]
+    # a hair above the floor, else it flickers
+    frames[:, model.on_ground, 1, 3] = ground + 0.01
 
 
 def build(path, height, clips, out):
     model = Builder(Glb(path), LEFT_OUT.get(out.stem))
     if out.stem in LOOKS:
-        LOOKS[out.stem](Body(model, clips))
+        body = Body(model, clips)
+        LOOKS[out.stem](body)
+        body.tint(*TINTS.get(out.stem, (1, 1, 1)))
         model.tidy()
     if len(model.joints) > 256:
         sys.exit(f"{path.name}: {len(model.joints)} joints, 256 are the most")
@@ -394,6 +400,7 @@ def build(path, height, clips, out):
     if out.stem in FLOATING:
         # the ground is where the dead one lies
         low = np.percentile(model.placed(poses["death"][-1])[clip_of == "", 1], 0.5)
+        low += FLOATING[out.stem] / scale
     for name in [name for name in poses if name.startswith(("death", "gib"))]:
         lay_down(model, poses[name], clip_of == "", low)
     # y up and facing z becomes z up and facing x
@@ -404,7 +411,9 @@ def build(path, height, clips, out):
     for piece in model.pieces:
         together.setdefault(piece.kind, []).append(piece.three.ravel() + first)
         first += len(piece.corners)
-    pieces = [(kind, np.concatenate(some)) for kind, some in sorted(together.items())]
+    # what is see-through comes last, else it hides what is behind it
+    order = sorted(together.items(), key=lambda item: (item[0][0] & 1, item[0]))
+    pieces = [(kind, np.concatenate(some)) for kind, some in order]
     parts = [(detail, kind, coarser(piece, at_rest * scale, size))
              # the outline would be thinner than a pixel from afar, and fall apart into dots
              for detail, size in enumerate(COARSER) for kind, piece in pieces if not (detail and kind[2])]
