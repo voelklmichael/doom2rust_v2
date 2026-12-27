@@ -116,6 +116,7 @@ dependencies = [
  "doom-pictures",
  "doom-sim",
  "doom-wad",
+ "doom-xbrz",
 ]
 
 [[package]]
@@ -146,6 +147,7 @@ dependencies = [
  "doom-first-person-3d",
  "doom-gl",
  "doom-third-person",
+ "doom-xbrz",
  "sdl2",
 ]
 
@@ -181,6 +183,10 @@ dependencies = [
  "doom-engine",
  "wasm-bindgen",
 ]
+
+[[package]]
+name = "doom-xbrz"
+version = "0.0.0"
 
 [[package]]
 name = "embedded-io"

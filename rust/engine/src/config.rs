@@ -5,6 +5,7 @@
 use crate::prelude::*;
 use alloc::string::String;
 use alloc::vec::Vec;
+use doom_pictures::scene::Art;
 
 /// A WAD (or single lump file) held in memory. `name` decides how it is read: a name
 /// ending in `wad` is a WAD directory, anything else a single lump named after the file.
@@ -25,12 +26,10 @@ pub struct DemoFile {
 /// From where a level is seen.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum View {
-    /// Through the eyes of the player.
+    /// Through the eyes of the player. The host draws it unless the pictures are the original ones.
     FirstPerson,
     /// From above. The host draws it.
     ThirdPerson,
-    /// Through the eyes of the player, with models. The host draws it.
-    FirstPerson3d,
 }
 
 #[derive(Clone, Debug)]
@@ -72,8 +71,10 @@ pub struct Config {
     pub scale: usize,
     /// The view at the start.
     pub view: View,
-    /// The other views that the host can draw. The player may switch to them.
-    pub host_views: Vec<View>,
+    /// How pictures are shown at the start.
+    pub art: Art,
+    /// The host can draw levels. Then the player may switch the view and the pictures.
+    pub has_host_views: bool,
 }
 
 impl Config {
@@ -103,7 +104,8 @@ impl Config {
             test_controls: false,
             scale: 1,
             view: View::FirstPerson,
-            host_views: Vec::new(),
+            art: Art::Original,
+            has_host_views: false,
         }
     }
 }

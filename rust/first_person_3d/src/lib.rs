@@ -1,5 +1,5 @@
-//! The level through the eyes of the player, but in real 3D: monsters are models where a folder has them, and the rest is as
-//! in the original view. It only reads the level.
+//! The level through the eyes of the player, but in real 3D, with upscaled or finer pictures. In [`Art::Hd`] monsters are models
+//! and weapons have more movement, where a folder has them. It only reads the level.
 mod arms;
 mod eye;
 mod walls;
@@ -16,7 +16,7 @@ use doom_level_3d::pieces::Pieces;
 use doom_level_3d::shapes::{gray, quad, rectangle};
 use doom_level_3d::sprites::{sprite_of, stand};
 use doom_level_3d::textures::{Batches, Key, Textures};
-use doom_pictures::scene::LevelScene;
+use doom_pictures::scene::{Art, LevelScene};
 use doom_sim::player::Vision;
 use doom_sim::prelude::MobjFlags;
 use eye::Eye;
@@ -27,6 +27,9 @@ use walls::Walls;
 
 /// Things this near are always drawn.
 const CLOSE: f32 = 128.0;
+/// How much nearer sprites are than they should be. They face the eye, and so one half of them would often be in the wall that
+/// they are at.
+const NEARER: f32 = 16.0;
 /// Half the width of the widest monsters, roughly.
 const WIDE: f32 = 48.0;
 
@@ -54,6 +57,7 @@ impl FirstPerson3d {
     pub fn draw(&mut self, painter: &Painter, scene: &LevelScene, area: Area, picture: Area) {
         painter.set_area(area);
         painter.clear([0.0; 3]);
+        self.textures.art = scene.art;
         let level = Level::lit_by_shots(scene);
         let Some(body) = level.body() else {
             return;
@@ -179,11 +183,12 @@ impl FirstPerson3d {
             wider: eye::STRETCH,
         };
         let mut standing = Batches::new();
+        let has_models = self.textures.art == Art::Hd;
         for thing in &things {
             let target = level.scene.world.thinkers.get(thing.mobj.target);
             let time = level.time();
-            if !self.monsters.draw(painter, &look, thing, target, time) {
-                self.add_thing(&mut standing, painter, level, thing, eye.yaw);
+            if !has_models || !self.monsters.draw(painter, &look, thing, target, time) {
+                self.add_thing(&mut standing, painter, level, thing, eye);
             }
         }
         painter.set_style(&Style {
@@ -200,22 +205,34 @@ impl FirstPerson3d {
         painter: &Painter,
         level: &Level,
         thing: &Thing,
-        yaw: f32,
+        eye: &Eye,
     ) {
         let (mobj, position) = (thing.mobj, thing.position());
-        if let (true, Some(mesh)) = (thing.is_barrel(), &self.models.barrel) {
+        let is_model = thing.is_barrel() && self.textures.art == Art::Hd;
+        if let (true, Some(mesh)) = (is_model, &self.models.barrel) {
             // turned so that they do not all look alike
             let turn = (mobj.x.0 >> 16 ^ mobj.y.0 >> 19) as f32 * FRAC_PI_4;
             models::barrel_model(out, mesh, position, turn, thing.light);
             return;
         }
-        let sprite = sprite_of(level, mobj, radians(mobj.angle), yaw);
+        let sprite = sprite_of(level, mobj, radians(mobj.angle), eye.yaw);
         let picture = self.textures.get(painter, level, Key::Sprite(sprite.0));
         let color = if mobj.has(MobjFlags::SHADOW) {
             [0.0, 0.0, 0.0, 0.5]
         } else {
             gray(thing.light)
         };
-        stand(out, sprite, picture, position, (yaw, 1.0), color);
+        stand(out, sprite, picture, position, (eye.yaw, 1.0), color);
+        // smaller by as much as it is nearer, it looks the same
+        let from = eye.position.to_array();
+        let far = distance(thing.ground(), [from[0], from[1]]).max(1.0);
+        let part = 1.0 - (NEARER / far).min(0.5);
+        let corners = out.entry(Key::Sprite(sprite.0)).or_default();
+        let start = corners.len().saturating_sub(6);
+        for corner in &mut corners[start..] {
+            for (at, from) in corner.iter_mut().zip(from) {
+                *at = from + (*at - from) * part;
+            }
+        }
     }
 }

@@ -128,6 +128,11 @@ impl Hud {
         }
     }
 
+    /// Shows a message that is not about the game, at once.
+    pub fn announce(&mut self, text: &str) {
+        self.show_message("", text);
+    }
+
     fn show_message(&mut self, sender: &str, text: &str) {
         self.message.line.set_text(sender, text);
         self.message.show();

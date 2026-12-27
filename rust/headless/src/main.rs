@@ -333,11 +333,11 @@ fn main() {
     });
     config.no_view = h.no_view;
     if std::env::var_os("DG_SWITCH").is_some() {
-        config.host_views = vec![View::ThirdPerson];
+        config.has_host_views = true;
     }
     if std::env::var_os("DG_THIRD").is_some() {
         config.view = View::ThirdPerson;
-        config.host_views = vec![View::ThirdPerson];
+        config.has_host_views = true;
     }
     let mut engine = Engine::new(Box::new(h), config);
     if let (Some(_), Ok(health)) = (warp, std::env::var("DG_START_HEALTH"))

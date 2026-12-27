@@ -4,6 +4,7 @@ use crate::game::GameState;
 use crate::host::Frame;
 use crate::prelude::*;
 use doom_pictures::canvas::Canvas;
+use doom_pictures::scene::Art;
 use doom_sim::math::tables::GAMMATABLE;
 use doom_wad::Wad;
 
@@ -55,13 +56,14 @@ impl VideoState {
     }
 
     /// The last picture that was shown.
-    pub fn shown(&self, tic: i32, view: View, state_hash: u64) -> Frame<'_> {
+    pub fn shown(&self, tic: i32, (view, art): (View, Art), state_hash: u64) -> Frame<'_> {
         Frame {
             tic,
             width: SCREEN_WIDTH as usize * self.frame_scale(),
             height: SCREEN_HEIGHT as usize * self.frame_scale(),
             pixels: &self.frame,
             overlaid: self.is_overlay().then_some(view),
+            art,
             state_hash,
         }
     }
@@ -135,6 +137,8 @@ pub fn finish_update(g: &mut GameState) {
     } else {
         0
     };
-    g.host
-        .present(&g.video.shown(g.world.gametic, g.display.view, state_hash));
+    g.host.present(
+        &g.video
+            .shown(g.world.gametic, (g.display.view, g.display.art), state_hash),
+    );
 }

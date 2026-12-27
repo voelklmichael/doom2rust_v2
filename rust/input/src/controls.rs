@@ -25,6 +25,8 @@ pub const KEY_MESSAGE_REFRESH: u8 = KEY_ENTER;
 pub const KEY_DEMO_QUIT: u8 = b'q';
 pub const KEY_SPY: u8 = KEY_F12;
 pub const KEY_VIEW: u8 = b'v';
+/// Switches how pictures are shown. In a net game it is taken by [`KEY_MULTI_MSG`].
+pub const KEY_ART: u8 = b't';
 pub const KEY_MULTI_MSG: u8 = b't';
 pub const KEY_PREVIOUS_WEAPON: Option<u8> = None;
 pub const KEY_NEXT_WEAPON: Option<u8> = None;

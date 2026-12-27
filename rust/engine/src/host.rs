@@ -6,6 +6,7 @@
 use crate::config::View;
 use crate::prelude::Pixel;
 use alloc::vec::Vec;
+use doom_pictures::scene::Art;
 
 /// A finished frame handed to the host.
 pub struct Frame<'a> {
@@ -20,6 +21,8 @@ pub struct Frame<'a> {
     /// The frame only has what is drawn over the level, such as messages and the menu: the host shows the
     /// level itself in this view, from [`Engine::level`](crate::Engine::level).
     pub overlaid: Option<View>,
+    /// How the host should show the pictures in it.
+    pub art: Art,
     /// Hash of the game state; only computed if [`Host::wants_state_hash`] is true, else 0.
     pub state_hash: u64,
 }

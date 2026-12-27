@@ -34,7 +34,7 @@ pub fn stand(
     let right = [yaw.sin(), -yaw.cos()];
     let (x0, x1) = (-picture.left, picture.width - picture.left);
     // the feet of some are below the floor, where they could not be seen
-    let z0 = position[2] + (picture.top - picture.height).max(0.0);
+    let z0 = position[2] + (picture.top - picture.height).max(-picture.margin * stretch);
     let z1 = z0 + picture.height * stretch;
     let (u0, u1) = if is_mirrored { (1.0, 0.0) } else { (0.0, 1.0) };
     let corner = |x: f32, z: f32, uv| {

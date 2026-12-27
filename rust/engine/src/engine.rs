@@ -19,6 +19,7 @@ impl Engine {
         let mut g = Box::new(GameState::new(host));
         g.video = VideoState::new(config.scale);
         g.display.view = config.view;
+        g.display.art = config.art;
         g.config = config;
         start(&mut g);
         Engine { g }
@@ -54,6 +55,7 @@ impl Engine {
             wad: &g.wad,
             seen: &g.renderer.seen_subsectors,
             sky_texture: g.renderer.sky_texture,
+            art: g.display.art,
             has_status_bar: !is_view_fullscreen(g),
             is_map_open: g.ui.automap.is_active(),
             is_running: !is_halted(g) && !g.ui.menu.is_open(),
@@ -65,8 +67,9 @@ impl Engine {
     }
     /// The last frame, without the hash of the state.
     pub fn screen(&self) -> Frame<'_> {
+        let display = &self.g.display;
         self.g
             .video
-            .shown(self.g.world.gametic, self.g.display.view, 0)
+            .shown(self.g.world.gametic, (display.view, display.art), 0)
     }
 }

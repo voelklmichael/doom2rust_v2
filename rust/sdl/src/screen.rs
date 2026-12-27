@@ -1,18 +1,68 @@
 //! The window, and what is shown in it: frames of the engine, or the level in 3D with what the engine draws over it.
 use crate::testing::Shot;
-use doom_engine::{Frame, LevelScene, Steer, View};
+use doom_engine::{Art, Frame, LevelScene, Steer, View};
 use doom_first_person_3d::FirstPerson3d;
 use doom_gl::{Area, Painter};
 use doom_third_person::{Mouse, ThirdPerson, key_at};
+use doom_xbrz::{Border, Enlarger, Pixel};
 use sdl2::VideoSubsystem;
 use sdl2::video::{GLContext, GLProfile, Window};
 use std::path::PathBuf;
 
-/// The engine's frame over the level.
-struct Overlay {
-    view: View,
+/// The width of the original screen in pixels.
+const WIDTH: usize = 320;
+/// How many times larger its pictures are in both directions when they are upscaled.
+const UPSCALED: usize = 4;
+
+/// A frame of the engine.
+#[derive(Default)]
+struct Picture {
     size: (usize, usize),
     pixels: Vec<u32>,
+}
+
+/// Makes frames of the engine larger, with smooth edges.
+struct Upscaler {
+    enlarger: Enlarger,
+    /// The pixels of the original screen in the last frame, and what became of them.
+    last: Vec<Pixel>,
+    large: Picture,
+}
+
+impl Upscaler {
+    fn new() -> Self {
+        Self {
+            enlarger: Enlarger::new(UPSCALED),
+            last: Vec::new(),
+            large: Picture::default(),
+        }
+    }
+
+    fn enlarge(&mut self, frame: &Frame) {
+        let step = frame.width / WIDTH;
+        let is_whole = frame.overlaid.is_none();
+        let rows = frame.pixels.chunks(frame.width).step_by(step);
+        let pixels = rows.flat_map(|row| row.iter().step_by(step));
+        let pixels = pixels.map(|pixel| {
+            let [b, g, r, opacity] = pixel.to_le_bytes();
+            [r, g, b, if is_whole { 0xff } else { opacity }]
+        });
+        let pixels: Vec<Pixel> = pixels.collect();
+        // an overlay is often the same for a while
+        if pixels != self.last {
+            let large = self.enlarger.enlarge(&pixels, WIDTH, Border::Ends);
+            // where one can see through, the colors have to be as much darker
+            let shown = |[r, g, b, opacity]: Pixel| {
+                let [r, g, b] = [r, g, b].map(|part| (part as u32 * opacity as u32 / 0xff) as u8);
+                u32::from_le_bytes([b, g, r, opacity])
+            };
+            self.large = Picture {
+                size: (WIDTH * UPSCALED, pixels.len() / WIDTH * UPSCALED),
+                pixels: large.into_iter().map(shown).collect(),
+            };
+            self.last = pixels;
+        }
+    }
 }
 
 pub struct Screen {
@@ -20,8 +70,12 @@ pub struct Screen {
     painter: Painter,
     pub third_person: ThirdPerson,
     first_person: FirstPerson3d,
-    /// The frame that is still to be shown, if the level belongs under it.
-    overlay: Option<Overlay>,
+    upscaler: Upscaler,
+    /// The last frame, if it was not upscaled.
+    picture: Picture,
+    /// The view of the level that belongs under it and is still to be shown.
+    overlaid: Option<View>,
+    is_upscaled: bool,
     /// Whether the level is shown from above and the mouse plays.
     pub is_mouse_used: bool,
     shot: Option<Shot>,
@@ -51,7 +105,10 @@ impl Screen {
             first_person: FirstPerson3d::new(&painter, textures),
             window,
             painter,
-            overlay: None,
+            upscaler: Upscaler::new(),
+            picture: Picture::default(),
+            overlaid: None,
+            is_upscaled: false,
             is_mouse_used: false,
             shot: Shot::from_environment()?,
             _context: context,
@@ -65,27 +122,38 @@ impl Screen {
 
     /// Shows a frame, or keeps it until [`Self::show_level`] has drawn the level under it.
     pub fn present(&mut self, frame: &Frame) {
-        let size = (frame.width, frame.height);
         self.is_mouse_used = frame.overlaid == Some(View::ThirdPerson);
-        if let Some(view) = frame.overlaid {
-            self.overlay = Some(Overlay {
-                view,
-                size,
-                pixels: frame.pixels.to_vec(),
-            });
-            return;
+        self.overlaid = frame.overlaid;
+        self.is_upscaled = frame.art != Art::Original;
+        if self.is_upscaled {
+            self.upscaler.enlarge(frame);
+        } else {
+            self.picture.size = (frame.width, frame.height);
+            self.picture.pixels.clear();
+            self.picture.pixels.extend_from_slice(frame.pixels);
         }
-        self.overlay = None;
-        self.clear();
+        if self.overlaid.is_none() {
+            self.clear();
+            self.draw_picture(true);
+            self.finish(frame.tic);
+        }
+    }
+
+    /// Draws the last frame, over what is there or as a whole picture.
+    fn draw_picture(&self, is_whole: bool) {
+        let Picture { size, pixels } = if self.is_upscaled {
+            &self.upscaler.large
+        } else {
+            &self.picture
+        };
         let area = picture_area(self.size());
-        self.painter.draw_picture(area, size, frame.pixels, true);
-        self.finish(frame.tic);
+        self.painter.draw_picture(area, *size, pixels, is_whole);
     }
 
     /// Shows the level, if there is a new frame that belongs over it. From above, the mouse steers the player.
     pub fn show_level(&mut self, scene: &LevelScene, mouse: &mut Mouse) -> Option<Option<Steer>> {
-        let overlay = self.overlay.take()?;
-        let steer = if scene.is_running && overlay.view == View::ThirdPerson {
+        let view = self.overlaid.take()?;
+        let steer = if scene.is_running && view == View::ThirdPerson {
             self.third_person.steer(scene, mouse)
         } else {
             None
@@ -95,13 +163,12 @@ impl Screen {
         let size = self.size();
         let window = [0.0, 0.0, size.0 as f32, size.1 as f32];
         let area = picture_area(size);
-        if overlay.view == View::ThirdPerson {
+        if view == View::ThirdPerson {
             self.third_person.draw(&self.painter, scene, window);
         } else {
             self.first_person.draw(&self.painter, scene, window, area);
         }
-        self.painter
-            .draw_picture(area, overlay.size, &overlay.pixels, false);
+        self.draw_picture(false);
         self.finish(scene.world.gametic);
         Some(steer)
     }

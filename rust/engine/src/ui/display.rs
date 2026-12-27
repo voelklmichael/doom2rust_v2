@@ -11,11 +11,13 @@ use crate::ui::view::{
     draw_status_bar, draw_view_border, fill_back_screen, render_player_view, update_palette,
 };
 use doom_menus::melt::Melt;
+use doom_pictures::scene::Art;
 
 /// What has to be known of the last frame to draw the next one.
 pub struct Display {
     /// How levels are shown.
     pub view: View,
+    pub art: Art,
     /// What was shown. None if the next frame melts in, whatever it shows.
     shown: Option<Showing>,
     /// What the palette and the border were made for. None if they have to be made again.
@@ -32,6 +34,7 @@ impl Display {
     pub const fn new() -> Self {
         Self {
             view: View::FirstPerson,
+            art: Art::Original,
             shown: Some(Showing::Demoscreen),
             prepared: None,
             border_frames: 0,
@@ -42,13 +45,12 @@ impl Display {
         }
     }
 
-    /// Switches to the next one of the original view and `others`.
-    pub fn switch_view(&mut self, others: &[View]) {
-        let next = match others.iter().position(|&view| view == self.view) {
-            Some(at) => others.get(at + 1),
-            None => others.first(),
+    /// Switches to the other view.
+    pub fn switch_view(&mut self) {
+        self.view = match self.view {
+            View::FirstPerson => View::ThirdPerson,
+            View::ThirdPerson => View::FirstPerson,
         };
-        self.view = next.copied().unwrap_or(View::FirstPerson);
     }
 
     /// Lets the next frame melt in, even if it shows the same as the last one.
@@ -82,9 +84,8 @@ pub fn show_frame(g: &mut GameState) {
     let was_overlay = g.video.is_overlay();
     // the view from above has a map of its own
     let is_drawn_by_host = match g.display.view {
-        View::FirstPerson => false,
+        View::FirstPerson => g.display.art != Art::Original && !g.ui.automap.is_active(),
         View::ThirdPerson => true,
-        View::FirstPerson3d => !g.ui.automap.is_active(),
     };
     if state == Showing::Level && is_drawn_by_host {
         return show_overlay(g);
@@ -144,7 +145,7 @@ fn show_overlay(g: &mut GameState) {
         render_player_view(g, g.flow.shown_player);
     }
     g.video.start_overlay();
-    if g.display.view == View::FirstPerson3d {
+    if g.display.view == View::FirstPerson {
         draw_status_bar(g, is_view_fullscreen(g), true);
     }
     let mut canvas = g.video.canvas(&g.wad);

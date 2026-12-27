@@ -15,7 +15,7 @@ mod ui;
 
 pub use config::{Config, DemoFile, View, WadFile};
 pub use doom_input::keys::*;
-pub use doom_pictures::scene::LevelScene;
+pub use doom_pictures::scene::{Art, LevelScene};
 pub use doom_sim::edition::{GameMission, GameVersion};
 pub use doom_sim::rules::Skill;
 pub use doom_sim::steering::{Steer, SteerPace};
