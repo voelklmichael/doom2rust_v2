@@ -45,6 +45,8 @@ pub struct Picture {
 
 pub struct Textures {
     pictures: HashMap<(Art, Key), Picture>,
+    /// The mean colors of walls.
+    tones: HashMap<usize, [f32; 3]>,
     /// Which of them are shown.
     pub art: Art,
     enlarger: Enlarger,
@@ -56,6 +58,7 @@ impl Textures {
     pub fn new(painter: &Painter, folder: Option<PathBuf>) -> Self {
         let mut textures = Self {
             pictures: HashMap::new(),
+            tones: HashMap::new(),
             art: Art::Original,
             enlarger: Enlarger::new(UPSCALED),
             folder,
@@ -89,6 +92,18 @@ impl Textures {
     pub fn has_cap(&self) -> bool {
         let texture = |key| self.pictures[&(self.art, key)].texture;
         texture(Key::Cap) != texture(Key::White)
+    }
+
+    /// The mean color of the original `texture` of a wall.
+    pub fn tone(&mut self, level: &Level, texture: usize) -> [f32; 3] {
+        let scene = &level.scene;
+        *self.tones.entry(texture).or_insert_with(|| {
+            let image = Image::of_texture(scene.assets, scene.wad, texture);
+            let pixels = image.rgba.as_chunks::<4>().0;
+            let solid = pixels.iter().filter(|pixel| pixel[3] != 0);
+            let count = solid.clone().count().max(1) as f32;
+            [0, 1, 2].map(|i| solid.clone().map(|p| p[i] as f32).sum::<f32>() / count / 255.0)
+        })
     }
 
     /// The picture, which is loaded when it is first needed.

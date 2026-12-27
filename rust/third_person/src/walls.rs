@@ -19,6 +19,15 @@ const TALL: f32 = 128.0;
 const LOW: f32 = 72.0;
 /// The tops of walls, if there is no picture for them.
 const CAP: [f32; 3] = [0.52, 0.47, 0.40];
+/// How much of the hue of their wall they have. They stay about as bright as `CAP`, so that one sees where the walls are.
+const HUE: f32 = 0.65;
+
+/// The top of a wall that has the mean color `tone`.
+fn cap_color(tone: [f32; 3]) -> [f32; 3] {
+    let brightness = |[r, g, b]: [f32; 3]| 0.3 * r + 0.59 * g + 0.11 * b;
+    let scale = brightness(CAP) / brightness(tone).max(0.08);
+    [0, 1, 2].map(|i| CAP[i] * (1.0 - HUE) + (tone[i] * scale).min(0.8) * HUE)
+}
 
 /// Builds the walls of a level, for a camera above the spot `eye`.
 pub struct Walls<'a> {
@@ -214,7 +223,9 @@ impl Walls<'_> {
         let color = if self.faces.textures.has_cap() {
             [light, light, light, 1.0]
         } else {
-            [CAP[0] * light, CAP[1] * light, CAP[2] * light, 1.0]
+            let tone = self.faces.textures.tone(self.faces.level, paint.1);
+            let [r, g, b] = cap_color(tone);
+            [r * light, g * light, b * light, 1.0]
         };
         let corner = |p: Point, uv| vertex([p[0], p[1], high], uv, color);
         quad(
