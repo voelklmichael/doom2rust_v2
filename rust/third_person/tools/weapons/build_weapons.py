@@ -1072,8 +1072,23 @@ def flame(kind, seed, size, at):
 # ---------------------------------------------------------------- pictures
 # the size of the view, and the rows below it: with a status bar the middle of the view is higher, and more is seen at its sides
 WIDTH, HEIGHT, BELOW = 1920, 1080, 100
-# those that are nearer to the eye here than in the original are shown smaller, so that they hide as little
-SMALLER = {"chaingun": 0.70, "rocket": 0.66, "plasma": 0.75, "bfg": 0.68}
+
+
+def size_of(name, phase, t):
+    """What is nearer to the eye here than in the original is shown smaller, so that it hides as little. There, some also come
+    nearer when they shoot or load."""
+    keys = {
+        "fist": [(0, 0.62), (8, 1), (13, 1), (21, 0.62)],
+        "chainsaw": [(0, 0.88 if phase == "attack" else 0.76)],
+        "pistol": [(2, 0.7), (5, 0.9), (13, 0.9), (18, 0.7)],
+        "shotgun": [(6, 0.6), (15, 1.2), (26, 1.2), (34, 0.6)],
+        "supershotgun": [(7, 0.68), (13, 1), (56, 1), (62, 0.68)],
+        "chaingun": [(0, 0.70)],
+        "rocket": [(0, 0.66)],
+        "plasma": [(0, 0.75)],
+        "bfg": [(0, 0.68)],
+    }.get(name, [(0, 1)])
+    return between(0 if phase == "ready" else t, *((tic, (size,)) for tic, size in keys))[0]
 
 
 def store(png, out, add=False, size=1):
@@ -1183,7 +1198,8 @@ def main():
             sc.view_settings.look = "None" if f else "Medium High Contrast"
             sc.render.filepath = png
             bpy.ops.render.render(write_still=True)
-            store(png, png[:-3] + "rgba", bool(f), SMALLER.get(name, 1))
+            phase, tic = n.split("_")
+            store(png, png[:-3] + "rgba", bool(f), size_of(name, phase, int(tic)))
             print("DONE", name, n, flush=True)
             for o in extra:
                 bpy.data.objects.remove(o)
