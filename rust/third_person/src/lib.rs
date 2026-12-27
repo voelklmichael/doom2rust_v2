@@ -32,6 +32,8 @@ use walls::Walls;
 
 /// Monsters this near are noticed even if they cannot be seen.
 const CLOSE: f32 = 192.0;
+/// Where the light that shows the relief of walls and floors comes from, seen from the middle of the player.
+const LAMP: Vec3 = Vec3::new(0.0, 0.0, 48.0);
 /// How bright what is out of sight is; the same as in the shader for the level.
 const UNSEEN: f32 = 0.35;
 const BACKGROUND: [f32; 3] = [0.02, 0.02, 0.03];
@@ -222,6 +224,7 @@ impl ThirdPerson {
             depth: true,
             blend: false,
             sight_from: Some(sight.from),
+            lamp: Some((target + LAMP).to_array()),
             ..Style::flat(matrix.to_cols_array())
         };
         // walls seen from behind are left out, which opens up the rooms towards the camera

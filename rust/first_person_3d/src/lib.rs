@@ -20,11 +20,13 @@ use doom_pictures::scene::{Art, LevelScene};
 use doom_sim::player::Vision;
 use doom_sim::prelude::MobjFlags;
 use eye::Eye;
-use glam::Mat4;
+use glam::{Mat4, Vec3};
 use std::f32::consts::FRAC_PI_4;
 use std::path::PathBuf;
 use walls::Walls;
 
+/// Where the light that shows the relief of walls comes from, seen from the eye: straight ahead it would not show.
+const LAMP: Vec3 = Vec3::new(0.0, 0.0, 24.0);
 /// Things this near are always drawn.
 const CLOSE: f32 = 128.0;
 /// How much nearer sprites are than they should be. They face the eye, and so one half of them would often be in the wall that
@@ -82,6 +84,7 @@ impl FirstPerson3d {
             cull: true,
             blend: false,
             fades: true,
+            lamp: Some((eye.position + LAMP).to_array()),
             ..Style::flat(matrix)
         };
         let sky = Some(sky.1);

@@ -195,7 +195,7 @@ impl Painter {
                     !part.is_two_sided,
                     part.is_clear || pose.color[3] < 1.0,
                 );
-                gl.bind_texture(glow::TEXTURE_2D, Some(part.texture.0));
+                gl.bind_texture(glow::TEXTURE_2D, Some(part.texture.id));
                 let (count, first) = (part.count as i32, part.first as i32 * 4);
                 gl.draw_elements(glow::TRIANGLES, count, glow::UNSIGNED_INT, first);
             }

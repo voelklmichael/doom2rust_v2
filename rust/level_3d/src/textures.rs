@@ -186,7 +186,7 @@ impl Textures {
             return None;
         }
         Some(Picture {
-            texture: painter.upload(size, pixels, Filter::Smooth),
+            texture: painter.upload(size, pixels, Filter::Relief),
             width: word(2) as f32,
             height: word(3) as f32,
             left: 0.0,
