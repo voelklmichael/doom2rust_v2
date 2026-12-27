@@ -29,6 +29,7 @@ import shapes
 import tones
 import wear
 from shapes import box, finish, lathe, loft, material, tube
+from solid import ball, block, both, melt, rod, surface, without
 
 TEXTURE = 512  # pixels
 SAMPLES = 8 if "DRAFT" in os.environ else 32
@@ -169,7 +170,7 @@ def materials():
     material("cloth white", (0.62, 0.60, 0.55), 0, 0.75, 0.3, 90, dirt=0.35)
     material("box white", (0.68, 0.67, 0.63), 0, 0.42, 0.05, 50, dirt=0.35)
     material("cross red", (0.85, 0.006, 0.006), 0, 0.4, 0.05, 50, dirt=0.10)
-    without_gloss("cross red")
+    without_gloss("cross red", "blue paint")
     material("carton", (0.30, 0.17, 0.055), 0, 0.8, 0.15, 60, dirt=0.4)
     material("glow lemon", (1.0, 0.80, 0.12), 0, 0.3, emit=1.0)
     material("rocket", (0.24, 0.15, 0.075), 0.3, 0.42, 0.08, 40, dirt=0.5)
@@ -178,6 +179,7 @@ def materials():
     material("orange paint", (0.62, 0.22, 0.02), 0.1, 0.38, 0.06, 40, dirt=0.5)
     material("plate", (0.20, 0.21, 0.23), 0.6, 0.35, 0.06, 50, dirt=0.4)
     material("cell lid", (0.13, 0.14, 0.12), 0.4, 0.45, 0.08, 50, dirt=0.5)
+    material("yellow brass", (0.80, 0.42, 0.05), 0.15, 0.35, 0.05, 50, dirt=0.35)
     material("letters", (0.03, 0.10, 0.02), 0, 0.6, dirt=0.3)
     material("glow cell", (1.0, 0.36, 0.05), 0, 0.3, emit=1.0)
     material("glow white", (1.0, 0.95, 0.75), 0, 0.3, emit=1.0)
@@ -245,10 +247,11 @@ def bullets():
 
 def shell(at):
     upright([(0, 0.080), (0.02, 0.080), (0.02, 0.070), (0.17, 0.070)], "shell", at)
-    upright([(0.17, 0.071), (0.27, 0.071), (0.285, 0.060), (0.285, 0.0)], "brass", at)
+    upright([(0.17, 0.071), (0.27, 0.071), (0.285, 0.060), (0.285, 0.0)], "yellow brass", at)
 
 
 def shells():
+    without_gloss("shell", "yellow brass", "cross red")
     for i in range(4):
         shell((0.165 * (i - 1.5), 0.02 * (-1) ** i))
 
@@ -326,18 +329,36 @@ def cell():
 
 
 def armor(paint):
+    """A breastplate with caps on the shoulders, about 2 wide. Where the body was, it is dark."""
+
     def build():
-        o = pack("SpaceSuit_Body.fbx", {"SciFi_Light": paint, "SciFi_Light_Accent": paint, "SciFi_Main": "black",
-                                        "SciFi_MainDark": "gunmetal"})
-        for side in (-1, 1):
-            cut_off(o, (side * 0.23, 0, bounds(o)[1].z), (side, 0, -0.2), "dark")
-        low, high = bounds(o)
-        cut_off(o, (0, 0, low.z + 0.56 * (high.z - low.z)), (0, 0, -1), "dark")
-        cut_off(o, (0, 0, low.z + 0.93 * (high.z - low.z)), (0, 0, 1), "dark")
-        # narrower toward the waist
-        low, high = bounds(o)
-        for v in o.data.vertices:
-            v.co.x *= 1 - 0.28 * min(max((low.z + 0.62 * (high.z - low.z) - v.co.z) / (0.62 * (high.z - low.z)), 0), 1)
+        def trunk(shrink):
+            zs, wide = [0, 0.06, 0.14, 0.42, 0.72, 0.92, 1.06], np.array([0.36, 0.45, 0.44, 0.49, 0.62, 0.62, 0.46]) - shrink
+
+            def far(p):
+                w = np.interp(p[..., 2], zs, wide)
+                return np.maximum((np.hypot(p[..., 0] / w, p[..., 1] / (0.62 * w)) - 1) * 0.62 * w, np.abs(p[..., 2] - 0.53) - 0.53)
+
+            return far
+
+        low, high = (-1.12, -0.62, -0.05), (1.12, 0.62, 1.2)
+        chest = melt(0.03, trunk(0.0), both(ball((0.285, -0.25, 0.72), (0.27, 0.19, 0.18))), both(ball((0.25, 0.24, 0.74), (0.26, 0.13, 0.22))), ball((0, -0.26, 0.28), (0.24, 0.08, 0.17)))
+        neck = ball((0, -0.12, 1.10), (0.30, 0.36, 0.30))
+        furrows = [rod((0, -0.47, 0.60), (0, -0.44, 0.95), 0.035), both(rod((0.0, -0.45, 0.545), (0.34, -0.43, 0.50), 0.035)), both(rod((0.34, -0.43, 0.50), (0.60, -0.20, 0.58), 0.035)),
+                   both(rod((0.29, -0.27, 0.10), (0.33, -0.29, 0.46), 0.030))]
+        surface(without(chest, 0.02, neck, *furrows), low, high, 0.018, paint, 1)
+        surface(lambda p: np.maximum(ball((0, -0.12, 1.10), (0.33, 0.39, 0.33))(p), p[..., 2] - 0.96), low, high, 0.03, "dark", 1)
+        # the caps, which slope outward, with a groove where they begin
+        def cap(more):
+            whole = ball((0.66, 0, 0.72), (0.40 + more, 0.36 + more, 0.36 + more))
+            return lambda p: np.maximum(whole(p), (0.62 - more - p[..., 2]) + 0.22 * (p[..., 0] - 0.62))
+
+        surface(both(without(cap(0.0), 0.012, rod((0.42, -0.42, 0.90), (0.42, 0.42, 0.90), 0.025))), low, high, 0.018, paint, 1)
+        surface(both(lambda p: np.maximum(cap(-0.05)(p), p[..., 2] - 0.70)), low, high, 0.03, "dark", 1)
+        # straps at the sides
+        for z in (0.22, 0.40):
+            band = lambda p, z=z: np.max([trunk(-0.02)(p), np.abs(p[..., 2] - z) - 0.035, 0.30 - np.abs(p[..., 0])], 0)
+            surface(band, low, high, 0.018, "strap", 1)
 
     return build
 
@@ -347,19 +368,26 @@ def backpack():
 
 
 def helmet():
-    o = pack("Swat_Head.fbx", {"Swat_Black": "helmet paint", "Swat": "plate", "Visor": "dark"})
-    o.data.transform(M.Diagonal((1.25, 1, 1, 1)))
-    low, high = bounds(o)
-    size, middle = high - low, (low + high) / 2
-    cut_off(o, (0, 0, low.z + 0.33 * size.z), (0, 0, -1), "dark")
-    # a gray ridge over the top, as in the original, and guards for the cheeks and the nose
-    arc = [(0, middle.y + 0.53 * size.y * math.cos(t), low.z + 0.62 * size.z + 0.40 * size.z * math.sin(t))
-           for t in (math.radians(a) for a in range(0, 181, 15))]
-    tube(arc, 0.075 * size.x, "plate")
+    """Brown, with a broad gray band over the top and guards for the cheeks and the nose."""
+    def dome(more):
+        return melt(0.03, ball((0, 0, 0.54), (0.47 + more, 0.52 + more, 0.44 + more)), lambda p: np.maximum((np.hypot(p[..., 0] / 0.47, p[..., 1] / 0.52) - 1) * 0.47 - more, np.abs(p[..., 2] - 0.27) - 0.27))
+
+    above = lambda z: lambda p: z - p[..., 2]
+    middle = lambda wide: lambda p: np.abs(p[..., 0]) - wide
+    low, high = (-0.62, -0.68, -0.05), (0.62, 0.68, 1.08)
+    surface(lambda p: np.max([dome(0.0)(p), above(0.40)(p)], 0), low, high, 0.016, "helmet paint", 1)
+    surface(lambda p: np.max([dome(0.022)(p), above(0.40)(p), middle(0.12)(p)], 0), low, high, 0.014, "plate", 1)
+    # the lower half is a gray shell, open in front, so that the guards for the cheeks stay
+    opening = block((0, -0.50, 0.14), (0.64, 0.80, 0.52), 0.05)
+    shell = lambda p: np.max([dome(0.014)(p), -dome(-0.05)(p), p[..., 2] - 0.42], 0)
+    lower = without(shell, 0.012, opening, both(ball((0.50, 0.30, 0.0), (0.30, 0.34, 0.12))), rod((-0.7, -0.05, 0.34), (0.7, -0.05, 0.34), 0.014))
+    surface(lower, low, high, 0.014, "plate", 1)
+    surface(rod((0, -0.555, 0.44), (0, -0.565, 0.05), 0.065, 0.050), (-0.2, -0.7, -0.1), (0.2, -0.4, 0.6), 0.014, "plate", 1)
+    surface(both(rod((0.33, -0.43, 0.36), (0.30, -0.47, 0.03), 0.035)), (-0.5, -0.6, -0.1), (0.5, -0.3, 0.5), 0.014, "plate", 1)
+    surface(lambda p: np.maximum(dome(-0.07)(p), 0.03 - p[..., 2]), low, high, 0.03, "dark", 1)
     for side in (-1, 1):
-        box((side * 0.40 * size.x, low.y + 0.20 * size.y, low.z + 0.40 * size.z),
-            (0.16 * size.x, 0.26 * size.y, 0.30 * size.z), "plate", 0.004)
-    box((0, low.y + 0.03 * size.y, low.z + 0.47 * size.z), (0.10 * size.x, 0.08 * size.y, 0.28 * size.z), "plate", 0.004)
+        for y in (-0.30, 0.28):
+            surface(ball((side * 0.43, y, 0.42), 0.03), (side * 0.43 - 0.06, y - 0.06, 0.34), (side * 0.43 + 0.06, y + 0.06, 0.5), 0.010, "gunmetal", 1)
 
 
 def key_card(color):
