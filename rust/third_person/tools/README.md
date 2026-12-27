@@ -20,7 +20,7 @@ In `rust/`, with that folder as `PACKS`:
 | `build_textures.py` | Walls and floors of E1M1, the tops of walls, and the barrel. Everything else keeps the look of the WAD. |
 | `build_cast.py` | Drafts of ten characters of our own, as glTF. The game does not show them yet. |
 | `build_ghoul.py` | One more, worked out further: the Gallwretch, in the role of the imp. The game does not show it yet. |
-| `build_models.py` | Monsters that move, from rigged characters. |
+| `build_models.py` | Monsters that move, and the marine, from rigged characters. It uses `looks.py` and `paint.py`. |
 | `repaint.py` | Paints the zombieman, the shotgun guy and the marine more like their sprites. Run it before `build_models.py`. |
 | `contact_sheets.py` | Sheets of original pictures for an image model to redraw, with [prompts](sheet_prompts.md). |
 | `wall_sheets.py` | The same for all walls and floors, with [prompts](wall_prompts.md), and what puts the redrawn ones together. |
@@ -39,6 +39,8 @@ In `rust/`, with that folder as `PACKS`:
 `CHARACTERS` is a folder with rigged characters as `.glb`, which are not part of this repo. The table `MONSTERS` in the script says
 which file and which of its animations stand for which monster. To add one, add a line: the game shows any `textures/models/NAME.model`
 whose name is that of the sprites. A monster without one keeps its sprites. The script takes a few seconds for each.
+`looks.py` makes them look more like their sprites: it dyes parts or takes them away, bends and resizes limbs, adds horns, and blood
+that only the dead have. Some burst when they die. The marine has clips for each weapon, such as `walk3` for the chaingun.
 A text with the same name as the character, such as `CacoC.txt` for `CacoC.glb`, is its license and goes with the model as `NAME.txt`.
 
 ## Status bar and font

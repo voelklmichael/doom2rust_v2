@@ -3,6 +3,7 @@
 use crate::level::{Thing, radians};
 use doom_gl::{Filter, Model, ModelData, Painter, Part, Pose};
 use doom_sim::info::StateId;
+use doom_sim::player::WeaponType;
 use doom_sim::prelude::{Mobj, MobjFlags, SpriteNum};
 use std::collections::HashMap;
 use std::f32::consts::TAU;
@@ -113,7 +114,14 @@ impl Monster {
     }
 
     /// The frames that show what a monster is doing. None if only the sprites can show it.
-    fn frames(&self, mobj: &Mobj, is_near: bool, time: i32) -> Option<(usize, usize, f32)> {
+    /// The clips of a player are named after their weapon too, if they move differently with it.
+    fn frames(
+        &self,
+        mobj: &Mobj,
+        weapon: Option<WeaponType>,
+        is_near: bool,
+        time: i32,
+    ) -> Option<(usize, usize, f32)> {
         let is_torn = mobj
             .state
             .is_some_and(|state| (StateId::PlayXdie1..=StateId::PlayXdie9).contains(&state));
@@ -135,7 +143,12 @@ impl Monster {
             Action::Death | Action::Raise => &["death"],
             Action::Gib => &["gib", "death"],
         };
-        let clip = names.iter().find_map(|name| self.clips.get(*name))?;
+        let clip = names.iter().find_map(|name| {
+            let with_weapon = weapon.map(|weapon| format!("{name}{}", weapon as usize));
+            with_weapon
+                .and_then(|name| self.clips.get(&name))
+                .or_else(|| self.clips.get(*name))
+        })?;
         let last = (clip.len() - 1) as f32;
         let at = match action {
             // not all in step
@@ -263,7 +276,7 @@ impl Monsters {
             let [tx, ty] = crate::level::ground_of(target);
             (tx - x).hypot(ty - y) < REACH
         });
-        let Some(frames) = monster.frames(thing.mobj, is_near, time) else {
+        let Some(frames) = monster.frames(thing.mobj, thing.weapon, is_near, time) else {
             return false;
         };
         let away = [look.eye[0] - x, look.eye[1] - y];
