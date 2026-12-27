@@ -186,6 +186,10 @@ pub struct Look {
     pub eye: [f32; 3],
     /// How much wider than they are they have to be, if the view shows everything higher than it is.
     pub wider: f32,
+    /// Whether they are darker the farther away they are.
+    pub fades: bool,
+    /// How bright they are, compared with how they would be in this light.
+    pub brightness: f32,
 }
 
 /// The models, which are loaded when they are first needed.
@@ -245,6 +249,7 @@ impl Monsters {
             ],
             frames,
             light: thing.light,
+            fades: look.fades,
             lit_from,
             color: if thing.mobj.has(MobjFlags::SHADOW) {
                 // a spectre, which flickers
@@ -255,7 +260,7 @@ impl Monsters {
                     0.4 + 0.12 * (time as f32 / 9.0 * TAU).sin(),
                 ]
             } else {
-                [1.0; 4]
+                [look.brightness, look.brightness, look.brightness, 1.0]
             },
         };
         let parts = &monster.parts[detail.min(monster.parts.len() - 1)];

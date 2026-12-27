@@ -4,7 +4,7 @@
 Usage: build_ghoul.py OUTDIR
 
 Writes gallwretch.gltf (one skinned body; Idle, Walk, Shoot, Hit, Death),
-gallwretch.mesh (baked frames, laid out like zombie.mesh) and gallwretch.png.
+gallwretch.mesh (baked frames) and gallwretch.png.
 """
 
 import base64

@@ -181,6 +181,8 @@ impl FirstPerson3d {
             matrix: eye.matrix.to_cols_array(),
             eye: eye.position.to_array(),
             wider: eye::STRETCH,
+            fades: true,
+            brightness: 1.0,
         };
         let mut standing = Batches::new();
         let has_models = self.textures.art == Art::Hd;

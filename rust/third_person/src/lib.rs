@@ -16,6 +16,7 @@ use doom_level_3d::faces::Faces;
 use doom_level_3d::geometry::{Point, Sight, distance, is_inside};
 use doom_level_3d::level::{Level, Line, Thing, ground_of, radians, units};
 use doom_level_3d::models::{self, Models};
+use doom_level_3d::monsters::{Look, Monsters};
 use doom_level_3d::shapes::{gray, stroke};
 use doom_level_3d::sprites::{sprite_of, stand};
 use doom_level_3d::textures::{Batches, Key, Textures};
@@ -31,6 +32,8 @@ use walls::Walls;
 
 /// Monsters this near are noticed even if they cannot be seen.
 const CLOSE: f32 = 192.0;
+/// How bright what is out of sight is; the same as in the shader for the level.
+const UNSEEN: f32 = 0.35;
 const BACKGROUND: [f32; 3] = [0.02, 0.02, 0.03];
 
 /// What the mouse does.
@@ -62,6 +65,7 @@ pub struct ThirdPerson {
     pub camera: Camera,
     textures: Textures,
     models: Models,
+    monsters: Monsters,
     discovery: Discovery,
     /// Height of the wall textures without holes, as far as it was asked for.
     solid: HashMap<usize, Option<f32>>,
@@ -77,6 +81,7 @@ impl ThirdPerson {
         Self {
             camera: Camera::new(),
             models: Models::load(folder.as_deref()),
+            monsters: Monsters::new(folder.as_deref()),
             textures: Textures::new(painter, folder),
             discovery: Discovery::default(),
             solid: HashMap::new(),
@@ -204,15 +209,6 @@ impl ThirdPerson {
             eye: self.camera.ground(target),
         }
         .build(lines, &self.discovery.walls, sight.from);
-        let mut standing = Batches::new();
-        for thing in things {
-            self.add_thing(&mut standing, painter, level, thing);
-        }
-        if let Some(at) = self.pilot.destination() {
-            let ring = standing.entry(Key::White).or_default();
-            add_marker(ring, at, target.z - 31.0);
-        }
-
         // the player has to show through the walls in front of them
         let middle = matrix.project_point3(target);
         let hole = [
@@ -245,11 +241,45 @@ impl ThirdPerson {
             (ground, &floors),
             (wall, &walls.open),
             (wall_with_hole, &walls.blocking),
-            (thing, &standing),
         ] {
             painter.set_style(&style);
             self.textures.draw(painter, batches);
         }
+
+        let look = Look {
+            matrix: matrix.to_cols_array(),
+            eye: self.camera.position(target).to_array(),
+            wider: 1.0,
+            fades: false,
+            brightness: 1.0,
+        };
+        let has_models = self.textures.art == Art::Hd;
+        let mut standing = Batches::new();
+        for thing in things {
+            let look = Look {
+                // as dark as the floor there
+                brightness: if sight.reaches(thing.ground()) {
+                    1.0
+                } else {
+                    UNSEEN
+                },
+                ..look
+            };
+            let enemy = level.scene.world.thinkers.get(thing.mobj.target);
+            if !has_models
+                || !self
+                    .monsters
+                    .draw(painter, &look, thing, enemy, level.time())
+            {
+                self.add_thing(&mut standing, painter, level, thing);
+            }
+        }
+        if let Some(at) = self.pilot.destination() {
+            let ring = standing.entry(Key::White).or_default();
+            add_marker(ring, at, target.z - 31.0);
+        }
+        painter.set_style(&thing);
+        self.textures.draw(painter, &standing);
     }
 
     fn floors(&mut self, painter: &Painter, level: &Level) -> Batches {
@@ -285,13 +315,6 @@ impl ThirdPerson {
             // turned so that they do not all look alike
             let turn = (mobj.x.0 >> 16 ^ mobj.y.0 >> 19) as f32 * FRAC_PI_4;
             models::barrel_model(out, mesh, position, turn, thing.light);
-            return;
-        }
-        if has_models
-            && mobj.sprite == doom_sim::prelude::SpriteNum::Poss
-            && let Some(zombie) = &self.models.zombie
-            && zombie.draw(out, mobj, position, facing, thing.light, level.time())
-        {
             return;
         }
         let sprite = sprite_of(level, mobj, facing, self.camera.yaw);

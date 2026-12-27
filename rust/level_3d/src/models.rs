@@ -1,8 +1,7 @@
-//! Things that are more than a flat picture: barrels, and models from a folder.
+//! Barrels, which are more than a flat picture.
 use crate::shapes::{gray, quad};
 use crate::textures::{Batches, Key};
 use doom_gl::vertex;
-use doom_sim::prelude::{Mobj, StateId};
 use std::f32::consts::TAU;
 use std::path::Path;
 
@@ -11,7 +10,6 @@ use std::path::Path;
 pub struct Models {
     /// Position, texture coordinates and shade of each corner.
     pub barrel: Option<Vec<[f32; 6]>>,
-    pub zombie: Option<Zombie>,
 }
 
 impl Models {
@@ -19,19 +17,10 @@ impl Models {
         let Some(folder) = folder.map(|folder| folder.join("props")) else {
             return Self::default();
         };
-        let zombie = std::fs::read(folder.join("zombie.mesh")).ok();
-        let zombie = zombie.and_then(|data| {
-            let zombie = Zombie::parse(&data);
-            if zombie.is_none() {
-                eprintln!("zombie.mesh: not as expected, keeping the sprites");
-            }
-            zombie
-        });
         Self {
             barrel: std::fs::read(folder.join("barrel.mesh"))
                 .ok()
                 .map(|data| corners(&data)),
-            zombie,
         }
     }
 }
@@ -118,117 +107,5 @@ pub fn barrel(out: &mut Batches, side: Key, position: [f32; 3], light: f32) {
                 corner(at(i + 1, radius, z)),
             ]);
         }
-    }
-}
-
-/// What a zombieman is doing.
-#[derive(Copy, Clone, PartialEq, Eq, Debug)]
-enum Clip {
-    Idle,
-    Walk,
-    Shoot,
-    Hit,
-    Death,
-}
-
-/// How long the standing animation takes, in tics.
-const IDLE_TICS: i32 = 70;
-
-/// The clip that shows a zombieman, and how far through it he is (0 to 1); standing has no end and is always 0.
-/// None for other things, and for the states that only the sprites can show: bursting apart, and rising again.
-fn pose(mobj: &Mobj) -> Option<(Clip, f32)> {
-    let state = mobj.state?;
-    // the states of each clip, in order, with their lengths
-    let through = |first: StateId, lengths: &[i32]| {
-        let number = (state as usize).checked_sub(first as usize)?;
-        let length = *lengths.get(number)?;
-        let done = lengths[..number].iter().sum::<i32>() + (length - mobj.tics).clamp(0, length);
-        Some(done as f32 / lengths.iter().sum::<i32>() as f32)
-    };
-    if matches!(state, StateId::PossStnd | StateId::PossStnd2) {
-        Some((Clip::Idle, 0.0))
-    } else if let Some(t) = through(StateId::PossRun1, &[4; 8]) {
-        Some((Clip::Walk, t))
-    } else if let Some(t) = through(StateId::PossAtk1, &[10, 8, 8]) {
-        Some((Clip::Shoot, t))
-    } else if let Some(t) = through(StateId::PossPain, &[3, 3]) {
-        Some((Clip::Hit, t))
-    } else if state == StateId::PossDie5 {
-        Some((Clip::Death, 1.0))
-    } else {
-        through(StateId::PossDie1, &[5; 4]).map(|t| (Clip::Death, t))
-    }
-}
-
-/// The zombieman's animations, baked: every frame is a list of triangle corners.
-pub struct Zombie {
-    /// Position in map units (facing +x, z up) and colour.
-    frames: Vec<[f32; 6]>,
-    corners: usize,
-    /// First frame and number of frames of each [`Clip`], in its order.
-    clips: [(usize, usize); 5],
-}
-
-impl Zombie {
-    /// `u32` corners per frame, `u32` clips (5), the frames of each, then the corners.
-    fn parse(data: &[u8]) -> Option<Self> {
-        let (header, body) = data.split_at_checked(28)?;
-        let word =
-            |i: usize| u32::from_le_bytes(std::array::from_fn(|k| header[4 * i + k])) as usize;
-        let mut first = 0;
-        let clips = std::array::from_fn(|i| {
-            let count = word(2 + i);
-            first += count;
-            (first - count, count)
-        });
-        let per_frame = word(0);
-        let is_whole = body.len() == first * per_frame * 24;
-        (word(1) == 5 && clips.iter().all(|clip| clip.1 > 0) && is_whole).then(|| Self {
-            frames: corners(body),
-            corners: per_frame,
-            clips,
-        })
-    }
-
-    /// The corners of the frame `phase` (0 to 1) of the way through `clip`.
-    fn frame(&self, clip: Clip, phase: f32) -> &[[f32; 6]] {
-        let (first, count) = self.clips[clip as usize];
-        let number = match clip {
-            // these go round
-            Clip::Idle | Clip::Walk => (phase * count as f32) as usize % count,
-            _ => (phase * (count - 1) as f32).round() as usize,
-        };
-        let start = (first + number.min(count - 1)) * self.corners;
-        &self.frames[start..start + self.corners]
-    }
-
-    /// Draws a zombieman; false if the model cannot show what this thing is doing.
-    pub fn draw(
-        &self,
-        out: &mut Batches,
-        mobj: &Mobj,
-        position: [f32; 3],
-        angle: f32,
-        light: f32,
-        time: i32,
-    ) -> bool {
-        let Some((clip, mut phase)) = pose(mobj) else {
-            return false;
-        };
-        if clip == Clip::Idle {
-            // not all in step
-            let tics = time + position[0] as i32 * 23 + position[1] as i32;
-            phase = tics.rem_euclid(IDLE_TICS) as f32 / IDLE_TICS as f32;
-        }
-        let turn = angle.sin_cos();
-        let light = gray(light)[0];
-        let corners = self.frame(clip, phase).iter();
-        out.entry(Key::White)
-            .or_default()
-            .extend(corners.map(|&[x, y, z, r, g, b]| {
-                let c = [light * r, light * g, light * b, 1.0];
-                vertex(placed([x, y, z], position, turn), [0.0, 0.0], c)
-            }));
-        true
     }
 }

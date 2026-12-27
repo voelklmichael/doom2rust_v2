@@ -47,6 +47,8 @@ pub struct Pose {
     pub frames: (usize, usize, f32),
     /// The light where it is, from 0 to 1.
     pub light: f32,
+    /// Makes it darker the farther away it is, as the original does.
+    pub fades: bool,
     /// Where most of the light comes from.
     pub lit_from: [f32; 3],
     pub color: [f32; 4],
@@ -97,6 +99,7 @@ in vec3 v_normal;
 in float v_glow;
 uniform sampler2D tex;
 uniform float light;
+uniform bool fades;
 uniform vec3 lit_from;
 uniform vec4 color;
 out vec4 frag;
@@ -104,7 +107,8 @@ void main() {
     vec4 c = texture(tex, v_uv) * v_color * color;
     if (c.a < 0.1) discard;
     float side = dot(normalize(v_normal + vec3(1e-6)), lit_from);
-    float lit = brightness(light, 1.0 / gl_FragCoord.w) * (0.8 + 0.45 * side);
+    float around = fades ? brightness(light, 1.0 / gl_FragCoord.w) : 0.25 + 0.85 * light;
+    float lit = around * (0.8 + 0.45 * side);
     frag = seen(vec4(c.rgb * mix(lit, 1.0, v_glow), c.a));
 }";
 
@@ -177,6 +181,7 @@ impl Painter {
             gl.uniform_2_i32(at("frames").as_ref(), first as i32, second as i32);
             gl.uniform_1_f32(at("part").as_ref(), part);
             gl.uniform_1_f32(at("light").as_ref(), pose.light);
+            gl.uniform_1_i32(at("fades").as_ref(), pose.fades as i32);
             gl.uniform_3_f32_slice(at("lit_from").as_ref(), &pose.lit_from);
             gl.uniform_4_f32_slice(at("color").as_ref(), &pose.color);
             gl.active_texture(glow::TEXTURE1);

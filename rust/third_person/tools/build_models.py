@@ -241,7 +241,9 @@ class Builder:
         corner["b"] = np.hstack([np.round(np.clip(color, 0, 1) * 255), joints, whole, np.full((n, 4), 255 * glows)])
         is_clear = material.get("alphaMode") == "BLEND"
         flags = is_clear + 2 * material.get("doubleSided", False)
-        self.parts.setdefault((flags, texture), []).append(glb.array(primitive["indices"])[:, 0].astype(int) + self.count)
+        # a black shell around everything that draws an outline
+        is_ink = material["name"].endswith("_Ink")
+        self.parts.setdefault((flags, texture, is_ink), []).append(glb.array(primitive["indices"])[:, 0].astype(int) + self.count)
         self.corners.append(corner)
         self.count += n
 
@@ -296,7 +298,8 @@ def build(path, height, clips, out):
     to_map[2, 3] = -low * scale
     pieces = [(kind, np.concatenate(some)) for kind, some in sorted(model.parts.items())]
     parts = [(detail, kind, coarser(piece, at_rest * scale, size))
-             for detail, size in enumerate(COARSER) for kind, piece in pieces]
+             # the outline would be thinner than a pixel from afar, and fall apart into dots
+             for detail, size in enumerate(COARSER) for kind, piece in pieces if not (detail and kind[2])]
     indices = [piece for _, _, piece in parts]
     corners = np.concatenate(model.corners)
     data = [b"DM01", struct.pack("<6I", len(model.textures), len(parts), len(corners),
@@ -304,7 +307,7 @@ def build(path, height, clips, out):
     for image in model.textures:
         data += [struct.pack("<2I", *image.size), image.tobytes()]
     first = 0
-    for detail, (flags, texture), piece in parts:
+    for detail, (flags, texture, _), piece in parts:
         data.append(struct.pack("<5I", detail, texture, first, len(piece), flags))
         first += len(piece)
     data += [corners.tobytes(), np.concatenate(indices).astype("<u4").tobytes()]
