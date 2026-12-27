@@ -22,6 +22,7 @@ Lengths are in map units, x is forwards, z is up, and the feet are at 0.
 
 import io
 import json
+import re
 import shutil
 import struct
 import sys
@@ -44,6 +45,12 @@ BRUTE = {"stand": "Idle", "walk": "Charge", "melee": "Bite", "pain": "Flinch", "
 SKULL = {"stand": "Idle", "walk": "Fly", "missile": "Charge", "pain": "Flinch", "death": "Death"}
 CYBER = {"stand": "Idle", "walk": "Walk", "missile": "Cannon_Fire", "pain": "Flinch_Front", "death": "Death_Back"}
 CACO = {"stand": "Idle", "walk": "Fly", "melee": "Bite", "missile": "Spit", "pain": "Flinch", "death": "Death"}
+HELLION = {"stand": "Idle", "walk": "Walk", "melee": "Claw_Swipe", "missile": "Fireball_Throw",
+           "pain": "Flinch_Front", "death": "Death_Back"}
+SPIDER = {"stand": "idle", "walk": "walk", "missile": "attack", "pain": "hurt", "death": "death"}
+MARINE = {"stand": "Rifle_Idle", "walk": "Rifle_Run", "missile": "Rifle_Aim_Shoot", "death": "Death"}
+# he brings all his weapons, but has the rifle in his hands
+LEFT_OUT = {"PLAY": r"(Weapon|Magazine)_(?!rifle$)"}
 # they hover above the ground until they die
 FLOATING = {"HEAD"}
 # sprite: names of the file, height in map units when it stands, clips
@@ -55,6 +62,9 @@ MONSTERS = {
     "SKUL": (("demon_skull_lod1.glb", "flamingskull.glb"), 46, SKULL),
     "CYBR": (("demon_mech_foot_lod1.glb", "mechdemon.glb"), 112, CYBER),
     "HEAD": (("cacoc.glb",), 70, CACO),
+    "BOSS": (("hellion.glb",), 72, HELLION),
+    "SPID": (("spider.glb",), 120, SPIDER),
+    "PLAY": (("player.glb",), 56, MARINE),
 }
 
 
@@ -173,7 +183,7 @@ def shown(linear):
 class Builder:
     """Collects the parts of a model."""
 
-    def __init__(self, glb):
+    def __init__(self, glb, left_out=None):
         self.glb = glb
         self.textures, self.numbers = [Image.new("RGBA", (1, 1), (255,) * 4)], {}
         self.joints = []  # (node, what to apply before it)
@@ -182,7 +192,7 @@ class Builder:
         few = len({m.get("pbrMetallicRoughness", {}).get("baseColorTexture", {}).get("index")
                    for m in glb.doc["materials"]}) <= 4
         for node, n in enumerate(glb.nodes):
-            if "mesh" in n:
+            if "mesh" in n and not (left_out and re.match(left_out, n["name"])):
                 for primitive in glb.doc["meshes"][n["mesh"]]["primitives"]:
                     self.add(node, primitive, few)
 
@@ -193,6 +203,10 @@ class Builder:
         factor = np.array(surface.get("baseColorFactor", (1, 1, 1, 1)), float)
         emissive = np.array(material.get("emissiveFactor", (0, 0, 0)), float)
         shines = emissive.max() > 0.25
+        strength = material.get("extensions", {}).get("KHR_materials_emissive_strength", {}).get("emissiveStrength", 1)
+        if shines and strength <= 1 and base and light and self.is_same(base, light):
+            # painted with its light, not a lamp
+            shines, factor = False, np.append(np.ones(3), factor[3])
         # what has a color of its own only shines in places
         glows = shines and (base is None or factor[:3].max() < 0.5)
         if glows:
@@ -217,6 +231,11 @@ class Builder:
             self.numbers[key] = len(self.textures)
             self.textures.append(image)
         return self.numbers[key], factor, glows
+
+    def is_same(self, one, other):
+        """Whether two textures show the same picture."""
+        a, b = (np.asarray(self.glb.image(t)[1].convert("RGB").resize((64, 64)), float) for t in (one, other))
+        return np.abs(a - b).mean() < 4
 
     def add(self, node, primitive, few):
         glb, names = self.glb, primitive["attributes"]
@@ -290,7 +309,7 @@ def coarser(indices, places, size):
 
 
 def build(path, height, clips, out):
-    model = Builder(Glb(path))
+    model = Builder(Glb(path), LEFT_OUT.get(out.stem))
     if len(model.joints) > 256:
         sys.exit(f"{path.name}: {len(model.joints)} joints, 256 are the most")
     poses = {name: model.matrices(clip) for name, clip in clips.items()}

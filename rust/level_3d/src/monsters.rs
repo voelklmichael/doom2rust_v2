@@ -114,7 +114,11 @@ impl Monster {
 
     /// The frames that show what a monster is doing. None if only the sprites can show it.
     fn frames(&self, mobj: &Mobj, is_near: bool, time: i32) -> Option<(usize, usize, f32)> {
-        let (action, through) = Action::of(mobj)?;
+        let (mut action, mut through) = Action::of(mobj)?;
+        if mobj.info().see_state.is_none() && self.clips.contains_key("death") {
+            // a body that has been lying there since before the level began
+            (action, through) = (Action::Death, 1.0);
+        }
         let names: &[&str] = match action {
             Action::Stand => &["stand"],
             Action::Walk => &["walk", "stand"],
@@ -156,9 +160,12 @@ impl Action {
     fn of(mobj: &Mobj) -> Option<(Self, f32)> {
         let info = mobj.info();
         let state = mobj.state?;
+        // a player fires in a state of their own, which comes before the one for monsters
+        let shot = mobj.player.is_some().then_some(StateId::PlayAtk2);
         [
             (Self::Stand, info.spawn_state),
             (Self::Walk, info.see_state),
+            (Self::Attack, shot),
             (Self::Attack, info.missile_state),
             (Self::Attack, info.melee_state),
             (Self::Pain, info.pain_state),

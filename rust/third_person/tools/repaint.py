@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Make the zombieman look more like his sprite: blood on chest, legs, hand and chin, red boots, and eyes that glow red.
+"""Make the soldiers look more like their sprites.
 
-Usage: bloody.py ZOMBIEMAN.glb OUT.glb
+Usage: repaint.py CHARACTER.glb OUT.glb
 
-Paints into the textures of the character, at the places where the blood is on his body. The rest of the file stays as it is.
+The name of the file says who it is, see LOOKS: the zombieman and the shotgun guy get blood and red eyes, the marine (player.glb)
+gets his bright green. It paints into the textures, at places on the body. The rest of the file stays as it is.
 """
 
 import io
@@ -113,7 +114,7 @@ def bleed(color, p, amount, seed):
 
 def painted(path, part, name, paint):
     """The picture of a part with its paint, as a PNG."""
-    glb = Glb(Path(path))
+    glb = Glb(path)
     material = next(m for m in glb.doc["materials"] if m["name"] == name)
     source, image = glb.image(material["pbrMetallicRoughness"]["baseColorTexture"])
     color = (np.asarray(image.convert("RGB").resize((SIZE, SIZE), Image.LANCZOS)) / 255.0) ** 2.2
@@ -127,15 +128,19 @@ def painted(path, part, name, paint):
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
-    glb = Glb(Path(sys.argv[1]))
+    source_file, out = Path(sys.argv[1]), Path(sys.argv[2])
+    if out.resolve() == source_file.resolve():
+        sys.exit("OUT has to be another file")
+    looks = LOOKS[source_file.stem.lower()]
+    glb = Glb(source_file)
     doc = glb.doc
     new = {}
     with ProcessPoolExecutor() as pool:
-        for source, picture in pool.map(painted, [sys.argv[1]] * len(PAINT), *zip(*PAINT)):
+        for source, picture in pool.map(painted, [source_file] * len(looks), *zip(*looks)):
             new[doc["images"][source]["bufferView"]] = picture
             doc["images"][source]["mimeType"] = "image/png"
     for material in doc["materials"]:
-        if material["name"] == "Eye_Glow":
+        if material["name"] == "Eye_Glow" and looks is not MARINE:
             material["pbrMetallicRoughness"]["baseColorFactor"] = [0.45, 0.0, 0.0, 1]
             material["emissiveFactor"] = [1.0, 0.03, 0.01]
     pieces, length = [], 0
@@ -149,7 +154,7 @@ def main():
     text = json.dumps(doc, separators=(",", ":")).encode()
     text += b" " * (-len(text) % 4)
     chunks = struct.pack("<I4s", len(text), b"JSON") + text + struct.pack("<I4s", len(data), b"BIN\0") + data
-    Path(sys.argv[2]).write_bytes(struct.pack("<4sII", b"glTF", 2, 12 + len(chunks)) + chunks)
+    out.write_bytes(struct.pack("<4sII", b"glTF", 2, 12 + len(chunks)) + chunks)
 
 
 # places in metres: x to his left, y up, z to the front
@@ -194,7 +199,64 @@ def head(color, p, out):
     return bleed(color, p, amount, 31)
 
 
-PAINT = (
+def black_chest(color, p, out):
+    amount = np.maximum(stain(p, (0.0, 1.33, 0.2), (0.12, 0.15, 0.4), 51, 2.0), splashes(p, (0, 1.3, 0.2), (0.22, 0.25, 0.4), 52))
+    return bleed(color, p, amount * front(p, out), 51)
+
+
+def black_trousers(color, p, out):
+    # in front and behind
+    amount = np.maximum.reduce([
+        stain(p, (0.12, 0.82, 0.1), (0.075, 0.10, 0.25), 61, 2.0), stain(p, (-0.12, 0.76, 0.1), (0.055, 0.08, 0.25), 62, 2.0),
+        splashes(p, (0, 0.72, 0.05), (0.30, 0.32, 0.3), 63),
+    ])
+    return bleed(color, p, amount, 61)
+
+
+def both_hands(color, p, out):
+    hands = step(np.abs(p[:, 0]) + 0.16 * (noise(p, (16,) * 3, 71) - 0.5), 0.68, 0.71)
+    return bleed(color, p, hands, 71)
+
+
+def red_eyes(color, p, out):
+    aside = np.stack([np.abs(p[:, 0]), p[:, 1]], -1)
+    far = np.sqrt((((aside - np.array([0.0325, 1.658])) / np.array([0.013, 0.007])) ** 2).sum(-1))
+    eye = (step(1.25 - far, 0.0, 0.3) * step(p[:, 2], 0.10, 0.115))[:, None]
+    return head(color * (1 - eye) + np.array([1.0, 0.02, 0.01]) * eye, p, out)
+
+
+def dyed(color, dye, share=1.0):
+    """The cloth in another color; its folds, seams and dirt stay."""
+    gray = color.mean(-1, keepdims=True)
+    return color * (1 - share) + gray * np.array(dye) * share
+
+
+def green_armor(color, p, out):
+    return dyed(color, (0.55, 3.1, 0.42), 0.92)
+
+
+def green_gear(color, p, out):
+    return dyed(color, (0.55, 1.9, 0.40), 0.55)
+
+
+def green_trousers(color, p, out):
+    return dyed(color, (0.42, 2.3, 0.28), 0.90)
+
+
+def tan_boots(color, p, out):
+    return dyed(color, (2.6, 2.3, 1.55), 0.9)
+
+
+def tan_helmet(color, p, out):
+    return np.clip(color * np.array([1.45, 1.30, 1.15]), 0, 1)
+
+
+def light_arms(color, p, out):
+    return np.clip(color * np.array([1.45, 1.35, 1.30]), 0, 1)
+
+
+# whose, which part, which material, how
+ZOMBIEMAN = (
     ("Zombieman_Chest", "Zombieman_Chest_Painted", chest),
     ("Zombieman_Gear", "Zombieman_Gear_Painted", gear),
     ("Zombieman_Legs", "Zombieman_Trousers_Painted", trousers),
@@ -202,6 +264,22 @@ PAINT = (
     ("Zombieman_Body", "Zombieman_Arms_Painted", arms),
     ("Zombieman_Head", "Zombieman_Head_Painted", head),
 )
+SHOTGUNGUY = (
+    ("ShotgunGuy_Chest", "ShotgunGuy_Chest_Painted", black_chest),
+    ("ShotgunGuy_Gear", "ShotgunGuy_Gear_Painted", gear),
+    ("ShotgunGuy_Legs", "ShotgunGuy_Trousers_Painted", black_trousers),
+    ("ShotgunGuy_Body", "ShotgunGuy_Arms_Painted", both_hands),
+    ("ShotgunGuy_Head", "ShotgunGuy_Head_Painted", red_eyes),
+)
+MARINE = (
+    ("Soldier_Chest", "Soldier_Chest_Painted", green_armor),
+    ("Soldier_Gear", "Soldier_Gear_Painted", green_gear),
+    ("Soldier_Legs", "Soldier_Trousers_Painted", green_trousers),
+    ("Soldier_Feet", "Soldier_Boots_Painted", tan_boots),
+    ("Soldier_Head", "Soldier_Helmet_Painted", tan_helmet),
+    ("Soldier_Body", "Soldier_Arms_Painted", light_arms),
+)
+LOOKS = {"zombieman": ZOMBIEMAN, "shotgunguy": SHOTGUNGUY, "player": MARINE}
 
 if __name__ == "__main__":
     main()
