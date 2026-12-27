@@ -29,7 +29,7 @@ import shapes
 import tones
 import wear
 from shapes import box, finish, lathe, loft, material, tube
-from solid import ball, block, both, melt, rod, surface, without
+from solid import ball, block, both, melt, rod, rough, surface, without
 
 TEXTURE = 512  # pixels
 SAMPLES = 8 if "DRAFT" in os.environ else 32
@@ -387,7 +387,30 @@ def armor(paint):
 
 
 def backpack():
-    pack("Backpack.fbx", {"Brown": "strap", "LightGreen": "dark canvas", "Gold": "brass", "Green": "canvas"})
+    """Upright and square, with two straps over the lid, two pouches and a roll below."""
+    wide, deep, high = 2.0, 0.85, 2.45
+    soft = lambda center, size, round, mat, step=0.03: surface(
+        rough(block(center, size, round), 0.012, 5, 2), np.array(center) - np.array(size) / 2 - 0.1, np.array(center) + np.array(size) / 2 + 0.1, step, mat, 1)
+    soft((0, 0, high / 2 + 0.10), (wide, deep, high - 0.20), 0.16, "canvas")
+    # the lid hangs over the front
+    soft((0, -0.03, high - 0.10), (wide + 0.06, deep + 0.12, 0.30), 0.13, "canvas")
+    soft((0, -deep / 2 - 0.02, high - 0.48), (wide - 0.06, 0.14, 0.78), 0.06, "canvas")
+    for x in (-1, 1):
+        # pouches with a flap and a button
+        soft((x * 0.46, -deep / 2 - 0.13, 0.88), (0.80, 0.30, 0.66), 0.09, "canvas")
+        soft((x * 0.46, -deep / 2 - 0.17, 1.10), (0.86, 0.32, 0.26), 0.07, "dark canvas")
+        box((x * 0.46, -deep / 2 - 0.34, 1.03), (0.15, 0.04, 0.17), "gunmetal", 0.015)
+        # straps with buckles
+        tube([(x * 0.40, y, z) for y, z in ((0.30, high + 0.05), (-0.30, high + 0.07), (-deep / 2 - 0.10, high - 0.08), (-deep / 2 - 0.13, high - 0.5), (-deep / 2 - 0.13, high - 1.05))], 0.065, "strap")
+        box((x * 0.40, -deep / 2 - 0.17, high - 0.92), (0.30, 0.06, 0.13), "gunmetal", 0.015)
+        # for the shoulders, above the lid and behind
+        tube([(x * 0.68, y, z) for y, z in ((0.10, high - 0.02), (0.18, high + 0.20), (0.34, high + 0.20), (0.62, high - 0.35), (0.62, 0.9), (0.42, 0.35))], 0.085, "canvas")
+        box((x * 0.68, 0.24, high + 0.17), (0.32, 0.22, 0.09), "strap", 0.02)
+        soft((x * (wide / 2 + 0.05), 0.02, 0.95), (0.24, 0.55, 0.85), 0.09, "dark canvas")
+    # the roll
+    surface(rough(rod((-0.98, -0.06, 0.24), (0.98, -0.06, 0.24), 0.24), 0.012, 5, 4), (-1.35, -0.45, -0.1), (1.35, 0.35, 0.6), 0.03, "dark canvas", 1)
+    for x in (-0.62, 0.62):
+        tube([(x, -0.06 + 0.26 * math.cos(t), 0.24 + 0.26 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 14)], 0.035, "strap")
 
 
 def helmet():
