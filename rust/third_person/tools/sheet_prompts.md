@@ -65,7 +65,7 @@ The prompt of `face_2`, with this in place of "He is lightly hurt":
 
 ## walls_test (1:1)
 
-A test of whether walls can be made this way too. If it works, more sheets follow for the rest of the shareware episode.
+A test of whether walls can be made this way too. The sheets for all walls and floors have [prompts of their own](wall_prompts.md).
 
 > Redraw this contact sheet in high definition. It shows 4 square wall textures of a 1993 sci-fi game in a grid of 2 columns and 2
 > rows on a gray background. Keep every texture exactly in its place, with the same size and straight edges, and keep every panel
