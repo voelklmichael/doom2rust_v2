@@ -473,21 +473,18 @@ def rest_of_chaingun(section):
     grip(section, -0.20, -1.14)
 
 
-def rest_of_chainsaw(section):
+def rest_of_chainsaw(_):
     # the bar points up in the hands; on the ground it is level, and one can see that it belongs to the engine
-    start, along = V((0.20, 1.95, -0.55)), V((-0.035, 0.62, 0.40)).normalized()
+    start, along = V((0.20, 2.28, -0.86)), V((-0.035, 0.62, 0.37)).normalized()
     up = V((0.80, along.z * 0.6, -along.y * 0.6))
     up = (up - along * up.dot(along)).normalized()
     level = M((along.cross(up), along, up)).to_4x4()
-    shapes.GROUPS["bar"].matrix_basis = M.Translation((0.12, 1.74, -0.78)) @ M.Scale(1.45, 4) @ level @ M.Translation(-start)
-    loft([section(y, w, top, low, 4) for y, w, top, low in
-          ((0.92, 0.24, -0.58, -1.14), (1.02, 0.29, -0.53, -1.2), (1.70, 0.29, -0.52, -1.2), (1.80, 0.24, -0.57, -1.14))], "black", 0.015)
+    shapes.GROUPS["bar"].matrix_basis = M.Translation((0.14, 2.36, -1.12)) @ M.Scale(1.45, 4) @ level @ M.Translation(-start)
     for side in (-1, 1):
-        box((side * 0.29, 1.36, -0.98), (0.05, 0.74, 0.30), "gunmetal", 0.03)
+        box((side * 0.25, 1.98, -1.14), (0.05, 0.52, 0.30), "gunmetal", 0.03)
         for i in range(4):
-            box((side * 0.31, 1.15 + 0.14 * i, -0.98), (0.03, 0.05, 0.22), "rubber", 0.008)
-    box((0.12, 1.86, -0.80), (0.16, 0.22, 0.42), "gunmetal", 0.03)
-    tube([(0, 1.02, -0.62), (0, 0.72, -0.52), (0, 0.42, -0.62), (0, 0.38, -0.95), (0, 0.62, -1.12), (0, 1.02, -1.12)], 0.065, "rubber")
+            box((side * 0.27, 1.80 + 0.12 * i, -1.14), (0.03, 0.05, 0.22), "rubber", 0.008)
+    box((0.14, 2.38, -1.12), (0.16, 0.20, 0.40), "gunmetal", 0.03)
 
 
 # sprite: what builds it, and how wide or (negative) high it is in map units
