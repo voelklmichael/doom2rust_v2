@@ -7,7 +7,8 @@ Usage: wall_sheets.py make WAD SHEETS
 `make` writes SHEETS/walls_N.png and floors_N.png with everything that the levels of
 the WAD show, what is used most first, and SHEETS/walls.json with where it is. Many
 walls share pieces: each piece is there once, with what is around it, so that all
-walls with it will match.
+walls with it will match. If there are sheets already, it adds new ones for what they
+do not show yet, for example with DOOM.WAD after those of DOOM1.WAD.
 
 `assemble` takes the redrawn sheets, SHEETS/redrawn or REDRAWN, and puts all walls and
 floors together whose pieces are there: TEXTURES/textures/NAME.rgba and
@@ -31,7 +32,8 @@ from scipy import ndimage
 from extract_assets import Wad, name_of, patch_image
 
 SCALE = 8  # pixels for each of the original, on the sheets and in the results
-SHEET = 2048 // SCALE
+SHEET = 280  # in pixels of the original: two walls fit beside each other. The first sheets have FIRST_SHEET.
+FIRST_SHEET = 256
 GAP = 4  # between the regions of a sheet
 MARGIN = 4  # how much of what is around a region is on the sheet
 LEAST = 16  # smaller regions get more around them
@@ -117,9 +119,13 @@ class Walls:
         return self.textures[name][0] if name in self.textures else self.flat(name)
 
 
-def regions(walls):
-    """Parts of textures that together show every piece."""
+def regions(walls, layout):
+    """Parts of textures that together show every piece that is not on the sheets of the layout."""
     is_shown = np.zeros(walls.firsts, bool)
+    for item in (item for items in layout.values() for item in items if item["name"] in walls.textures):
+        x, y, width, height = item["box"]
+        shown = walls.textures[item["name"]][1][y: y + height, x: x + width]
+        is_shown[shown[shown >= 0]] = True
     for name in walls.walls:
         owner = walls.textures[name][1]
         numbers, first = np.unique(owner, return_index=True)
@@ -167,7 +173,7 @@ class Page:
         if y + height > SHEET:
             return False
         self.tops[x: x + width] = y + height
-        self.items.append({"name": name, "box": box, "at": [int(x + GAP // 2), int(y + GAP // 2)]})
+        self.items.append({"name": name, "box": box, "at": [int(x + GAP // 2), int(y + GAP // 2)], "sheet": SHEET})
         return True
 
 
@@ -183,9 +189,11 @@ def pages(items):
 
 def make(walls, folder):
     folder.mkdir(parents=True, exist_ok=True)
-    parts = [(name, box) for name, box in regions(walls)]
-    floors = [(name, [0, 0, 64, 64]) for name in walls.flats if SAME_DETAIL.get(name) not in walls.flats]
-    layout = {}
+    file = folder / "walls.json"
+    layout = json.loads(file.read_text()) if file.exists() else {}
+    there = {item["name"] for items in layout.values() for item in items}
+    parts = [(name, box) for name, box in regions(walls, layout)]
+    floors = [(name, [0, 0, 64, 64]) for name in walls.flats if name not in there and SAME_DETAIL.get(name) not in walls.flats]
     for kind, items in (("walls", parts), ("floors", floors)):
         # a wide region has to leave room for the margin
         cut = []
@@ -193,7 +201,7 @@ def make(walls, folder):
             most = SHEET - 2 * MARGIN - GAP
             for start in range(0, width, most):
                 cut.append((name, [x + start, y, min(most, width - start), height]))
-        for number, page in enumerate(pages(cut), 1):
+        for number, page in enumerate(pages(cut), 1 + sum(sheet.startswith(kind) for sheet in layout)):
             image = Image.new("RGB", (SHEET * SCALE,) * 2, GRAY)
             for item in page:
                 large = larger(around(walls.original(item["name"]), item["box"]))
@@ -201,7 +209,7 @@ def make(walls, folder):
             image.save(folder / f"{kind}_{number}.png")
             layout[f"{kind}_{number}"] = page
             print(f"{kind}_{number}: {len(page)} regions of {', '.join(dict.fromkeys(i['name'] for i in page))}")
-    (folder / "walls.json").write_text(json.dumps(layout))
+    file.write_text(json.dumps(layout))
 
 
 def gray(pixels):
@@ -264,7 +272,8 @@ def save(path, pixels, opacity):
 
 def cut(walls, path, items):
     """The regions of a redrawn sheet, and those that are hardly like the original."""
-    page = np.asarray(Image.open(path).convert("RGB").resize((SHEET * SCALE,) * 2, Image.Resampling.LANCZOS), float)
+    size = items[0].get("sheet", FIRST_SHEET) * SCALE
+    page = np.asarray(Image.open(path).convert("RGB").resize((size, size), Image.Resampling.LANCZOS), float)
     page = np.pad(page, ((FARTHEST * SCALE,) * 2,) * 2 + ((0, 0),), mode="edge")
     out, doubtful = [], []
     for item in items:
