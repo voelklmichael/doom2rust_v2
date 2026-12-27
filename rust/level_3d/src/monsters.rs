@@ -132,7 +132,8 @@ impl Monster {
         let (mut action, mut through) = Action::of(mobj)?;
         if mobj.info().see_state.is_none() && self.clips.contains_key("death") {
             // a body that has been lying there since before the level began
-            (action, through) = (Action::Death, 1.0);
+            let how = if is_torn { Action::Gib } else { Action::Death };
+            (action, through) = (how, 1.0);
         }
         let names: &[&str] = match action {
             Action::Stand => &["stand"],
