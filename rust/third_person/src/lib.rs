@@ -255,7 +255,9 @@ impl ThirdPerson {
         let look = Look {
             matrix: matrix.to_cols_array(),
             eye: self.camera.position(target).to_array(),
-            wider: 1.0,
+            // sprites stand upright, while a body is foreshortened from above
+            wider: 1.12,
+            higher: 1.3,
             fades: false,
             brightness: 1.0,
         };

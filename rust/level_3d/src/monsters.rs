@@ -229,8 +229,9 @@ pub struct Look {
     /// From the level to the window, column by column.
     pub matrix: [f32; 16],
     pub eye: [f32; 3],
-    /// How much wider than they are they have to be, if the view shows everything higher than it is.
+    /// How much wider and higher than they are those that walk have to be, to look as large as their sprites do in this view.
     pub wider: f32,
+    pub higher: f32,
     /// Whether they are darker the farther away they are.
     pub fades: bool,
     /// How bright they are, compared with how they would be in this light.
@@ -290,14 +291,18 @@ impl Monsters {
         };
         // what does not walk is as wide as its sprite
         let is_alive = thing.mobj.info().see_state.is_some();
-        let wider = if is_alive { look.wider } else { 1.0 };
+        let (wider, higher) = if is_alive {
+            (look.wider, look.higher)
+        } else {
+            (1.0, 1.0)
+        };
         let (sin, cos) = (sin * wider, cos * wider);
         // from above and a bit from where it is seen, so that no visible side is all dark
         let lit_from = [away[0] / distance * 0.6, away[1] / distance * 0.6, 0.8];
         let pose = Pose {
             matrix: look.matrix,
             place: [
-                cos, sin, 0.0, 0.0, -sin, cos, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, x, y, z, 1.0,
+                cos, sin, 0.0, 0.0, -sin, cos, 0.0, 0.0, 0.0, 0.0, higher, 0.0, x, y, z, 1.0,
             ],
             frames,
             light: thing.light,
