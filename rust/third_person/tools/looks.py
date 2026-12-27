@@ -924,6 +924,12 @@ def lost_soul(body):
     keep = (at[faces][:, :, 2] < 0.02).all(1) & (at[faces][:, :, 1] > 1.24).all(1)
     body.add("Embers", at, ball, faces[keep], body.joint_number("head"), np.array(
         [0.95, 0.36, 0.05]) * hot + np.array([0.55, 0.02, 0.01]) * (1 - hot), 255)
+    # high flames, narrow at the top
+    for piece in body.model.pieces:
+        if piece.material.startswith("Skull_Flame"):
+            high = piece.corners["f"][:, 1]
+            piece.corners["f"][:, 0] *= 1 - 0.45 * step(high, 1.5, 2.1)
+            piece.corners["f"][:, 1] = high + 0.45 * np.maximum(high - 1.55, 0)
     # nothing stays of it
     body.freeze("death", 0.30)
     body.burst(["body"], 0.30, 26, 0.10, ((0.52, 0.42, 0.31), (0.38, 0.29, 0.21), (0.80, 0.16, 0.03)), 0.75, fires=26, vanish=True)
@@ -995,15 +1001,16 @@ def cacodemon(body):
     # two large horns, and a smaller one at each side
     is_horn = lambda part: part.size.max() > 0.45 or (abs(part.at[0]) > 0.6 and part.at[1] > 1.55)
     body.drop("CacoParts", lambda part: is_spike(part) and not is_horn(part))
-    body.dye("CacoParts", BONE, is_spike)
+    body.resize("CacoParts", lambda part: is_spike(part) and is_horn(part), 0.85, lambda at: np.hypot(at[:, 0], at[:, 1] - 1.2))
+    body.dye("CacoParts", darker(BONE, (0.8, 0.8, 0.8)), is_spike)
     is_tooth = lambda part: part.joint in ("head", "jaw") and not is_spike(part)
     body.resize("CacoParts", is_tooth, 0.80, lambda at: -abs(at[:, 1] - 1.2))
-    body.dye("CacoParts", rgb(225, 220, 205, light=1.5), is_tooth)
-    body.dye("CacoParts", rgb(10, 25, 210, 0.95, 0.9), lambda part: part.joint.startswith("tongue"))
+    body.dye("CacoParts", rgb(225, 220, 205, light=1.2), is_tooth)
+    body.dye("CacoParts", rgb(12, 24, 170, 0.95, 0.8), lambda part: part.joint.startswith("tongue"))
     # pink lips
     body.dye_where("CacoSkin", lambda at: at[:, 2] + 0.12 * noise(at, (6,) * 3, 5) - \
-                   0.6 * abs(at[:, 1] - 1.35) > 0.46, rgb(205, 95, 92, 0.75, 1.15))
-    body.dye("CacoSkin", RED, lambda part: part.count > 5000)
+                   0.6 * abs(at[:, 1] - 1.35) > 0.46, rgb(205, 88, 85, 0.75, 1.0))
+    body.dye("CacoSkin", darker(RED, (0.92, 0.75, 0.75)), lambda part: part.count > 5000)
     body.double("CacoParts", lambda part: part.joint == "eye", rgb(255, 217, 25, 0.95, 1.5), "missile", 0.0, 1.0)
     for name in list(body.number):
         if name and name.startswith("root") and name.endswith(".1"):
@@ -1011,7 +1018,7 @@ def cacodemon(body):
         if name and name.startswith("arm."):
             body.bend(name, size=0.55)
     # a small green eye with a heavy lid
-    body.dye("CacoParts", lambda c: c * np.array([0.35, 0.75, 0.45]), lambda part: part.joint == "eye")
+    body.dye("CacoParts", lambda c: c * np.array([0.25, 0.52, 0.30]), lambda part: part.joint == "eye")
     body.bend("eye", size=0.86)
     body.bend("lid", (1, 0, 0), 14)
     body.squash(0.62, 1.12, 0.4)
