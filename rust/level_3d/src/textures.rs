@@ -126,10 +126,17 @@ impl Textures {
             Key::White | Key::Cap | Key::Barrel | Key::Lintel => unreachable!("made at the start"),
         };
         let is_sprite = matches!(key, Key::Sprite(_));
-        if self.art == Art::Hd && !is_sprite {
+        if self.art == Art::Hd {
             let name = name8(name).to_ascii_uppercase();
             if let Some(finer) = self.finer(painter, folder, &name) {
-                return finer;
+                // that of a sprite has the same margin as an upscaled one
+                let margin = if is_sprite { MARGIN } else { 0 };
+                return Picture {
+                    left: (image.left + margin as i32) as f32,
+                    top: (image.top + margin as i32) as f32,
+                    margin: margin as f32,
+                    ..finer
+                };
             }
         }
         match self.art {
@@ -172,7 +179,7 @@ impl Textures {
         }
     }
 
-    /// A finer picture for a wall or floor. Its size is the one in map units, so that it lies where the original would.
+    /// A finer picture for a wall, a floor or a sprite. Its size is the one in map units, so that it lies where the original would.
     ///
     /// The file has the width and height in pixels, those in map units, all as `u32`, and then the pixels.
     fn finer(&self, painter: &Painter, folder: &str, name: &str) -> Option<Picture> {

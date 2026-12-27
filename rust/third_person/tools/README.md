@@ -23,6 +23,7 @@ In `rust/`, with that folder as `PACKS`:
 | `build_models.py` | Monsters that move, from rigged characters. |
 | `contact_sheets.py` | Sheets of original pictures for an image model to redraw, with [prompts](sheet_prompts.md). |
 | `wall_sheets.py` | The same for all walls and floors, with [prompts](wall_prompts.md), and what puts the redrawn ones together. |
+| `cut_sheets.py` | Cuts the redrawn sheets into pictures: faces, digits and icons of the status bar, the font, and some items. |
 | `weapons/build_weapons.py` | The weapons in the hands, for the first person. |
 
 `build_cast.py` and `build_ghoul.py` need no packs: `python3 $T/build_cast.py textures/prototypes`.
@@ -35,6 +36,14 @@ In `rust/`, with that folder as `PACKS`:
 `CHARACTERS` is a folder with rigged characters as `.glb`, which are not part of this repo. The table `MONSTERS` in the script says
 which file and which of its animations stand for which monster. To add one, add a line: the game shows any `textures/models/NAME.model`
 whose name is that of the sprites. A monster without one keeps its sprites. The script takes a few seconds for each.
+
+## Status bar and font
+
+    python3 $T/contact_sheets.py DOOM.WAD textures/sheets
+    (redraw the sheets with an image model, into textures/sheets/redrawn)
+    python3 $T/cut_sheets.py DOOM.WAD textures/sheets textures
+
+What is not redrawn stays upscaled. Any picture of the WAD can be replaced by a `textures/sprites/NAME.rgba`.
 
 ## Weapons
 

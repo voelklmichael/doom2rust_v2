@@ -1,5 +1,6 @@
 //! What a view has to know to show a level.
 use crate::assets::Assets;
+use crate::canvas::Drawn;
 use doom_sim::rules::GameRules;
 use doom_sim::world::World;
 use doom_wad::Wad;
@@ -37,6 +38,9 @@ pub struct LevelScene<'a> {
     pub seen: &'a [usize],
     pub sky_texture: usize,
     pub art: Art,
+    /// The pictures over the level, the lowest first: the status bar, messages and the menu. Empty if they are pixels in the
+    /// frame, as in [`Art::Original`].
+    pub overlay: &'a [Drawn],
     /// The status bar covers the lower part of the original view.
     pub has_status_bar: bool,
     /// The player wants to see the map.

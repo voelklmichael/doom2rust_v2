@@ -144,7 +144,7 @@ fn show_overlay(g: &mut GameState) {
         // the picture is not shown, but it finds out what the player sees
         render_player_view(g, g.flow.shown_player);
     }
-    g.video.start_overlay();
+    g.video.start_overlay(g.display.art != Art::Original);
     if g.display.view == View::FirstPerson {
         draw_status_bar(g, is_view_fullscreen(g), true);
     }

@@ -322,6 +322,12 @@ impl StatusBar {
     pub fn draw(&mut self, canvas: &mut Canvas, player: &Player, rules: &GameRules, refresh: bool) {
         let pictures = self.pictures.as_ref().expect("the status bar is loaded");
         let background = &mut self.background;
+        if canvas.is_listing() {
+            canvas.draw(0, ST_Y, pictures.background);
+            if rules.netgame {
+                canvas.draw(FACE_AT.0, ST_Y, pictures.face_background);
+            }
+        }
         if refresh {
             background.paint(canvas.wad, |canvas| {
                 canvas.draw(0, 0, pictures.background);

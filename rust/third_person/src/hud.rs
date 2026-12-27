@@ -157,7 +157,11 @@ impl Hud<'_> {
             let dark = [0.08, 0.07, 0.07, 0.95];
             rectangle(&mut self.shapes, [x + 3.0, SLOT_Y + 3.0], inside, dark);
             // the weapon in hand, or else the best one
-            let mut owned = weapons.iter().filter(|w| player.owned_weapons[w.0]);
+            let wad = self.level.scene.wad;
+            // cheats give weapons that the game does not have
+            let mut owned = weapons
+                .iter()
+                .filter(|w| player.owned_weapons[w.0] && wad.number_of(w.1).is_some());
             let shown = owned
                 .clone()
                 .find(|w| w.0 == player.ready_weapon)

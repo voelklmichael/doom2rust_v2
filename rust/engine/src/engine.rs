@@ -56,6 +56,7 @@ impl Engine {
             seen: &g.renderer.seen_subsectors,
             sky_texture: g.renderer.sky_texture,
             art: g.display.art,
+            overlay: &g.video.pictures,
             has_status_bar: !is_view_fullscreen(g),
             is_map_open: g.ui.automap.is_active(),
             is_running: !is_halted(g) && !g.ui.menu.is_open(),

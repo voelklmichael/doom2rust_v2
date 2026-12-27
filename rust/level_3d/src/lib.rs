@@ -5,6 +5,7 @@ pub mod geometry;
 pub mod level;
 pub mod models;
 pub mod monsters;
+pub mod overlay;
 pub mod pieces;
 pub mod shapes;
 pub mod sprites;

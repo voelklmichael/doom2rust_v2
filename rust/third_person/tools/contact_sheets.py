@@ -34,8 +34,25 @@ SHEETS = {
     "digits": (4, 3, (2048, 1536), GREEN, TALL, 0.75, [*(f"STTNUM{i}" for i in range(10)), "STTPRCNT", "STTMINUS"]),
     "icons": (4, 3, (2048, 1536), MAGENTA, TALL, 0.75,
               [*(f"STKEYS{i}" for i in range(6)), "CLIPA0", "SHELA0", "ROCKA0", "CELLA0", "ARM1A0", "ARM2A0"]),
+    "small_digits": (4, 3, (2048, 1536), GREEN, TALL, 0.75, [f"STYSNUM{i}" for i in range(10)]),
+    "font": (8, 8, (2048, 2048), GREEN, TALL, 0.6, [f"STCFN{i:03}" for i in range(33, 96)]),
+    # the status bar in three parts, below each other
+    "bar": (1, 3, (2048, 2048), GRAY, TALL, 0.95, [f"BAR{i}" for i in range(3)]),
     "walls_test": (2, 2, (2048, 2048), GRAY, 1, 0.94, ["STARTAN3", "BROWN1", "BIGDOOR2", "TEKWALL1"]),
 }
+
+
+# where the parts of the status bar begin and end
+BAR = (0, 104, 236, 320)
+ARMS = 104  # where the weapons are on it
+
+
+def bar(wad, palette):
+    """The status bar with the weapons, in parts."""
+    whole = patch_image(wad.get("STBAR"), palette)[0]
+    arms = patch_image(wad.get("STARMS"), palette)[0]
+    whole.paste(arms, (ARMS, 0), arms)
+    return {f"BAR{i}": whole.crop((a, 0, b, whole.height)) for i, (a, b) in enumerate(zip(BAR, BAR[1:]))}
 
 
 def enlarge(image, size):
@@ -51,16 +68,16 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     playpal = wad.get("PLAYPAL")
     palette = [(*playpal[3 * i: 3 * i + 3], 255) for i in range(256)]
-    walls = dict(textures(wad, palette))
+    composed = {**dict(textures(wad, palette)), **bar(wad, palette)}
 
     layout = {}
     for sheet, (columns, rows, size, background, tall, room, names) in SHEETS.items():
-        pictures = [walls[n] if n in walls else patch_image(wad.get(n), palette)[0] for n in names]
+        pictures = [composed[n] if n in composed else patch_image(wad.get(n), palette)[0] for n in names]
         cell = size[0] // columns, size[1] // rows
         page = Image.new("RGB", size, background)
-        # faces and digits keep their sizes to each other; the others fill their cells
+        # most keep their sizes to each other; the others fill their cells
         fit = [min(cell[0] * room / p.width, cell[1] * room / (p.height * tall)) for p in pictures]
-        if sheet.startswith(("face", "digits")):
+        if sheet not in ("icons", "walls_test"):
             fit = [min(fit)] * len(fit)
         places = {}
         for i, (name, picture, scale) in enumerate(zip(names, pictures, fit)):
