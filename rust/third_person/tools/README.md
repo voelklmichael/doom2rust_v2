@@ -21,6 +21,7 @@ In `rust/`, with that folder as `PACKS`:
 | `build_cast.py` | Drafts of ten characters of our own, as glTF. The game does not show them yet. |
 | `build_ghoul.py` | One more, worked out further: the Gallwretch, in the role of the imp. The game does not show it yet. |
 | `build_models.py` | Monsters that move, from rigged characters. |
+| `bloody.py` | Paints a zombieman like his sprite: blood, red boots, eyes that glow red. Run it before `build_models.py`. |
 | `contact_sheets.py` | Sheets of original pictures for an image model to redraw, with [prompts](sheet_prompts.md). |
 | `wall_sheets.py` | The same for all walls and floors, with [prompts](wall_prompts.md), and what puts the redrawn ones together. |
 | `cut_sheets.py` | Cuts the redrawn sheets into pictures: faces, digits and icons of the status bar, the font, and some items. |
