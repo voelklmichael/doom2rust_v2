@@ -24,6 +24,7 @@ In `rust/`, with that folder as `PACKS`:
 | `contact_sheets.py` | Sheets of original pictures for an image model to redraw, with [prompts](sheet_prompts.md). |
 | `wall_sheets.py` | The same for all walls and floors, with [prompts](wall_prompts.md), and what puts the redrawn ones together. |
 | `cut_sheets.py` | Cuts the redrawn sheets into pictures: faces, digits and icons of the status bar, the font, and some items. |
+| `build_items.py` | Ammunition, medikits, armor, keys and weapons on the ground, as models. |
 | `weapons/build_weapons.py` | The weapons in the hands, for the first person. |
 
 `build_cast.py` and `build_ghoul.py` need no packs: `python3 $T/build_cast.py textures/prototypes`.
@@ -44,6 +45,19 @@ whose name is that of the sprites. A monster without one keeps its sprites. The 
     python3 $T/cut_sheets.py DOOM.WAD textures/sheets textures
 
 What is not redrawn stays upscaled. Any picture of the WAD can be replaced by a `textures/sprites/NAME.rgba`.
+
+## Things to pick up
+
+    blender -b --factory-startup -P $T/build_items.py -- PACKS textures
+
+This takes about five minutes; with the names of sprites at the end, such as `MEDI ARM1`, it makes only those. With `DRAFT=1` in the
+environment the light is rougher and it is much faster. `PACKS` needs these zips by Quaternius, whatever their names are:
+
+- Sci-Fi Essentials Kit (Standard), Modular Sci-Fi Guns, Survival Pack, Ultimate Modular Men
+
+The script gives their models the colors of the original, and adds shapes of its own for what the packs do not have. The table `ITEMS`
+says what stands for which sprite. What it does not make, and what no other script made either, keeps its
+sprites.
 
 ## Weapons
 

@@ -1,0 +1,485 @@
+"""Models of the things to pick up, from Quaternius packs (CC0) and shapes of our own.
+
+Usage: blender -b --factory-startup -P build_items.py -- PACKS OUTDIR [SPRITE ...]
+
+PACKS is a folder with the zips of the packs, as they are. OUTDIR is the folder for -textures; the models go into its
+folder "models", named after the sprites they stand for, in the format that build_models.py describes. With SPRITEs only
+those are made. All get the same worn materials, in the colors of the original, and the light is baked into their pictures.
+
+While a thing is built it looks to -Y and is as large as the pack made it; ITEMS says how wide or high it is in the game.
+"""
+
+import json
+import math
+import os
+import struct
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+import bmesh
+import bpy
+import numpy as np
+from mathutils import Matrix as M, Vector as V
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / "weapons"))
+import shapes
+from shapes import box, finish, lathe, material, tube
+
+TEXTURE = 512  # pixels
+SAMPLES = 8 if "DRAFT" in os.environ else 32
+MOST = 9000  # triangles
+
+PACKS = {}  # file name: (zip, path in it)
+FOLDER = Path(tempfile.mkdtemp())
+
+
+# --- parts from the packs
+def fetch(name):
+    """Unpacks a model, with what belongs to it."""
+    if not PACKS.get(name):
+        sys.exit(f"{name}: in none of the packs")
+    pack, inside = PACKS[name]
+    out = FOLDER / Path(name).stem
+    out.mkdir(exist_ok=True)
+    with zipfile.ZipFile(pack) as z:
+        (out / name).write_bytes(z.read(inside))
+        if name.endswith(".gltf"):
+            doc = json.loads(z.read(inside))
+            for part in doc.get("buffers", []) + doc.get("images", []):
+                uri = part.get("uri", "data:")
+                if not uri.startswith("data:"):
+                    # nothing outside of the folder
+                    (out / Path(uri).name).write_bytes(z.read(f"{Path(inside).parent.as_posix()}/{uri}"))
+    return str(out / name)
+
+
+def pack(name, looks=None):
+    """A model of a pack as one mesh. `looks` gives our material for each of its own."""
+    before = set(bpy.data.objects)
+    if name.endswith(".gltf"):
+        bpy.ops.import_scene.gltf(filepath=fetch(name))
+    else:
+        bpy.ops.import_scene.fbx(filepath=fetch(name))
+    new = [o for o in bpy.data.objects if o not in before]
+    bpy.context.view_layer.update()
+    meshes = [o for o in new if o.type == "MESH"]
+    for o in meshes:
+        world = o.matrix_world.copy()
+        o.modifiers.clear()
+        o.parent = None
+        o.matrix_world = world
+        o.vertex_groups.clear()
+        for slot in o.material_slots:
+            if looks:
+                kind = slot.material.name.split(".")[0]
+                slot.material = shapes.MAT[looks[kind] if isinstance(looks, dict) else looks]
+    for o in new:
+        if o.type != "MESH":
+            bpy.data.objects.remove(o)
+    return join(meshes)
+
+
+def join(objects):
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objects:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objects[0]
+    if len(objects) > 1:
+        bpy.ops.object.join()
+    o = bpy.context.view_layer.objects.active
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    return o
+
+
+def dye(o, plain, bright=None):
+    """Colors the textured parts of a pack: gray becomes `plain`, and what has a color becomes `bright`."""
+    for m in {slot.material for slot in o.material_slots}:
+        nodes, links = m.node_tree.nodes, m.node_tree.links
+        skin = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
+        old = skin.inputs["Base Color"].links[0].from_socket
+        parts = nodes.new("ShaderNodeSeparateColor")
+        parts.mode = "HSV"
+        links.new(old, parts.inputs[0])
+        is_bright = nodes.new("ShaderNodeMapRange")
+        is_bright.inputs[1].default_value, is_bright.inputs[2].default_value = 0.35, 0.55
+        links.new(parts.outputs[1], is_bright.inputs[0])
+
+        def times(color):
+            mix = nodes.new("ShaderNodeMixRGB")
+            mix.blend_type = "MULTIPLY"
+            mix.inputs[0].default_value = 1
+            links.new(parts.outputs[2], mix.inputs[1])
+            mix.inputs[2].default_value = (*color, 1)
+            return mix.outputs[0]
+
+        both = nodes.new("ShaderNodeMixRGB")
+        links.new(is_bright.outputs[0], both.inputs[0])
+        links.new(times(plain), both.inputs[1])
+        links.new(times(bright) if bright else old, both.inputs[2])
+        links.new(both.outputs[0], skin.inputs["Base Color"])
+        for link in list(skin.inputs["Metallic"].links):
+            links.remove(link)
+        skin.inputs["Metallic"].default_value = 0.2
+
+
+def bounds(o):
+    at = [o.matrix_world @ v.co for v in o.data.vertices]
+    return V(map(min, *at)), V(map(max, *at))
+
+
+def cut_off(o, point, normal, fill=None):
+    """Takes away what lies in front of a plane, and closes the hole."""
+    b = bmesh.new()
+    b.from_mesh(o.data)
+    geometry = b.verts[:] + b.edges[:] + b.faces[:]
+    done = bmesh.ops.bisect_plane(b, geom=geometry, plane_co=point, plane_no=normal, clear_outer=True)
+    if fill:
+        edges = [e for e in done["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
+        faces = bmesh.ops.edgeloop_fill(b, edges=edges)["faces"]
+        o.data.materials.append(shapes.MAT[fill])
+        for face in faces:
+            face.material_index = len(o.data.materials) - 1
+    b.to_mesh(o.data)
+    b.free()
+
+
+def upright(profile, mat, at=(0, 0), n=40, bevel=0):
+    """A round body that stands: heights and radiuses."""
+    o = lathe((0, 0), profile, mat, n, bevel)
+    o.matrix_world = M.Translation((*at, 0)) @ M.Rotation(math.pi / 2, 4, "X")
+    return o
+
+
+# --- the things
+def materials():
+    shapes.materials()
+    # no worn edges on what comes from the packs: it has so few corners that all of it would count as an edge
+    material("green paint", (0.035, 0.22, 0.03), 0.2, 0.36, 0.06, 40, dirt=0.6)
+    material("blue paint", (0.02, 0.05, 0.42), 0.2, 0.32, 0.06, 40, dirt=0.6)
+    material("helmet paint", (0.17, 0.135, 0.09), 0.3, 0.40, 0.08, 40, dirt=0.6)
+    material("canvas", (0.20, 0.115, 0.05), 0, 0.85, 0.5, 120, dirt=0.45)
+    material("dark canvas", (0.10, 0.055, 0.025), 0, 0.85, 0.5, 120, dirt=0.45)
+    material("strap", (0.05, 0.035, 0.02), 0, 0.7, 0.3, 90, dirt=0.4)
+    material("cloth white", (0.62, 0.60, 0.55), 0, 0.75, 0.3, 90, dirt=0.35)
+    material("box white", (0.68, 0.67, 0.63), 0, 0.42, 0.05, 50, dirt=0.35)
+    material("cross red", (0.55, 0.012, 0.012), 0, 0.4, 0.05, 50, dirt=0.25)
+    material("rocket", (0.24, 0.15, 0.075), 0.3, 0.42, 0.08, 40, dirt=0.5)
+    material("potion", (0.01, 0.03, 0.60), 0, 0.08, dirt=0.4)
+    material("glass", (0.30, 0.42, 0.80), 0, 0.05, dirt=0.2)
+    material("dark plate", (0.045, 0.047, 0.052), 0.5, 0.38, 0.06, 50, dirt=0.4)
+    material("bronze plate", (0.27, 0.16, 0.08), 0.5, 0.36, 0.06, 50, dirt=0.4)
+    material("olive plate", (0.10, 0.11, 0.06), 0.4, 0.42, 0.06, 50, dirt=0.4)
+    material("silver plate", (0.42, 0.43, 0.45), 0.5, 0.30, 0.06, 50, dirt=0.4)
+    material("orange paint", (0.62, 0.22, 0.02), 0.1, 0.38, 0.06, 40, dirt=0.5)
+    material("plate", (0.20, 0.21, 0.23), 0.6, 0.35, 0.06, 50, dirt=0.4)
+    material("glow orange", (1.0, 0.36, 0.05), 0, 0.3, emit=1.0)
+    material("glow green", (0.12, 0.95, 0.15), 0, 0.3, emit=1.0)
+
+
+def medikit():
+    pack("FirstAidKit_Hard.fbx", {"White": "box white", "Red": "cross red", "LightGrey": "plate", "Grey": "plate"})
+
+
+def stimpack():
+    o = pack("FirstAidKit.fbx", {"Red": "box white", "White": "cloth white", "Black": "strap"})
+    # the cross has the color of the bag there
+    low, high = bounds(o)
+    o.data.materials.append(shapes.MAT["cross red"])
+    for face in o.data.polygons:
+        x, y, z = face.center
+        is_bag = o.data.materials[face.material_index].name == "box white"
+        if is_bag and abs(x) < 0.3 and abs(y) > 0.6 * high.y and abs(z - low.z - 0.42 * (high.z - low.z)) < 0.3:
+            face.material_index = len(o.data.materials) - 1
+
+
+def clip():
+    o = pack("Gun_Sniper_Ammo.gltf")
+    dye(o, (0.7, 0.7, 0.75))
+    o.data.transform(M.Diagonal((0.62, 1.5, 1, 1)))
+
+
+def bullets():
+    o = pack("Prop_Ammo.gltf")
+    dye(o, (0.10, 0.34, 0.08), (0.85, 0.50, 0.12))
+    o.data.transform(M.Rotation(math.pi / 2, 4, "Z"))
+
+
+def shell(at):
+    upright([(0, 0.080), (0.03, 0.080), (0.03, 0.070), (0.16, 0.070)], "brass", at)
+    upright([(0.16, 0.069), (0.50, 0.069), (0.52, 0.055), (0.52, 0.0)], "shell", at)
+
+
+def shells():
+    for i in range(4):
+        shell((0.165 * (i - 1.5), 0.02 * (-1) ** i))
+
+
+def shell_box():
+    o = pack("Prop_Ammo_Small.gltf")
+    dye(o, (0.50, 0.49, 0.46), (0.75, 0.03, 0.02))
+    o.data.transform(M.Diagonal((1.7, 1, 1, 1)))
+
+
+def rocket():
+    upright([(0, 0.13), (0.06, 0.16), (0.10, 0.19), (1.25, 0.19), (1.27, 0.20), (1.33, 0.20), (1.35, 0.19), (1.55, 0.175),
+             (1.75, 0.13), (1.90, 0.07), (1.96, 0.02), (1.965, 0.0)], "rocket", n=48)
+    upright([(-0.06, 0.09), (0.0, 0.11), (0.02, 0.10)], "gunmetal")
+    upright([(1.02, 0.193), (1.10, 0.193)], "cross red", n=48)
+    for i in range(4):
+        fin = shapes.mesh("fin", [(x, y, z) for y in (-0.018, 0.018)
+                                  for x, z in ((0.17, 0.0), (0.34, 0.0), (0.34, 0.30), (0.17, 0.62))],
+                          [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)])
+        finish(fin, "olive", 0.006)
+        fin.rotation_euler = (0, 0, math.pi / 4 + i * math.pi / 2)
+
+
+def cell():
+    o = pack("Prop_Ammo_Closed.gltf")
+    dye(o, (0.35, 0.37, 0.33), (0.35, 0.37, 0.33))
+    o.data.transform(M.Rotation(math.pi / 2, 4, "Z"))
+    low, high = bounds(o)
+    middle = (low.x + high.x) / 2
+    for y in (low.y, high.y):
+        box((middle, y, 0.13), (0.40, 0.02, 0.10), "black", 0.004)
+        for i in range(5):
+            box((middle + 0.07 * (i - 2), y * 1.02, 0.13), (0.040, 0.03, 0.055), "glow green", 0.004)
+
+
+def armor(paint):
+    def build():
+        o = pack("SpaceSuit_Body.fbx", {"SciFi_Light": paint, "SciFi_Light_Accent": paint, "SciFi_Main": "black",
+                                        "SciFi_MainDark": "gunmetal"})
+        for side in (-1, 1):
+            cut_off(o, (side * 0.23, 0, bounds(o)[1].z), (side, 0, -0.2), "dark")
+        low, high = bounds(o)
+        cut_off(o, (0, 0, low.z + 0.40 * (high.z - low.z)), (0, 0, -1), "dark")
+
+    return build
+
+
+def backpack():
+    pack("Backpack.fbx", {"Brown": "strap", "LightGreen": "dark canvas", "Gold": "brass", "Green": "canvas"})
+
+
+def helmet():
+    o = pack("Swat_Head.fbx", {"Swat_Black": "helmet paint", "Swat": "helmet paint", "Visor": "dark"})
+    low, high = bounds(o)
+    cut_off(o, (0, 0, low.z + 0.24 * (high.z - low.z)), (0, 0, -1), "dark")
+
+
+def key_card(color):
+    def build():
+        dye(pack("Prop_KeyCard.gltf"), color, (0.9, 0.7, 0.3))
+
+    return build
+
+
+def flask():
+    upright([(0, 0.0), (0, 0.22), (0.03, 0.29), (0.12, 0.35), (0.24, 0.36), (0.36, 0.31), (0.47, 0.20)],
+            "potion", n=48)
+    upright([(0.47, 0.20), (0.55, 0.125), (0.72, 0.105), (0.74, 0.135), (0.78, 0.135), (0.79, 0.10)], "glass", n=48)
+    upright([(0.76, 0.095), (0.88, 0.105), (0.89, 0.09), (0.89, 0.0)], "wood")
+
+
+def rockets():
+    o = pack("Prop_Crate.gltf")
+    dye(o, (0.42, 0.27, 0.15), (0.42, 0.27, 0.15))
+    o.data.transform(M.Diagonal((2.3, 0.9, 0.9, 1)))
+
+
+def cells():
+    o = pack("Prop_Crate.gltf")
+    dye(o, (0.20, 0.21, 0.19), (0.20, 0.21, 0.19))
+    o.data.transform(M.Diagonal((1.35, 0.8, 0.9, 1)))
+    low, high = bounds(o)
+    for y in (low.y, high.y):
+        box((0, y, (low.z + high.z) / 2), (1.5, 0.06, 0.62), "black", 0.01)
+        for i in range(4):
+            box((0.34 * (i - 1.5), y * 1.03, (low.z + high.z) / 2), (0.20, 0.08, 0.44), "glow orange", 0.03)
+
+
+def weapon(name, stock="black"):
+    """The one from the hands, without them."""
+
+    def build():
+        import build_weapons
+        shapes.MAT["black"] = shapes.MAT[stock]
+        build_weapons.hands.hand = lambda *_, **__: None
+        build_weapons.WEAPONS[name][0]()
+        bpy.context.view_layer.update()
+        # it points forward there; here it lies there with its side to the front
+        for o in [o for o in bpy.data.objects if o.parent is None]:
+            o.matrix_world = M.Rotation(math.radians(-35), 4, "X") @ M.Rotation(-math.pi / 2, 4, "Z") @ o.matrix_world
+
+    return build
+
+
+def gun(name, white, main):
+    """One of the science fiction guns, in other colors."""
+
+    def build():
+        o = pack(name + ".gltf", {"White": white, "Main": main, "Black": "dark plate", "Grey": "plate"})
+        o.data.transform(M.Rotation(math.radians(-35), 4, "X"))
+
+    return build
+
+
+def chaingun():
+    weapon("chaingun")()
+    bpy.context.view_layer.update()
+    # the hands hold only its barrels; here it needs the rest too
+    places = [o.matrix_world @ V(c) for o in bpy.data.objects if o.type == "MESH" for c in o.bound_box]
+    low, high = V(map(min, *places)), V(map(max, *places))
+    thick, y, z = high.z - low.z, (low.y + high.y) / 2, (low.z + high.z) / 2
+    x = low.x  # the end away from the muzzle
+    box((x - thick * 0.55, y, z), (thick * 1.5, thick * 0.95, thick * 1.05), "dark plate", thick * 0.08)
+    box((x - thick * 0.55, y, z), (thick * 0.7, thick * 1.02, thick * 0.6), "bronze plate", thick * 0.04)
+    box((x - thick * 0.9, y, z - thick * 0.75), (thick * 0.3, thick * 0.35, thick * 0.7), "black", thick * 0.05)
+    box((x - thick * 0.3, y, z + thick * 0.72), (thick * 0.8, thick * 0.18, thick * 0.14), "plate", thick * 0.05)
+
+
+# sprite: what builds it, and how wide or (negative) high it is in map units
+ITEMS = {
+    "CLIP": (clip, -13), "AMMO": (bullets, 26), "SHEL": (shells, 16), "SBOX": (shell_box, 28), "ROCK": (rocket, -27),
+    "CELL": (cell, 18), "STIM": (stimpack, 15), "MEDI": (medikit, 27), "BON1": (flask, -17), "BON2": (helmet, -15),
+    "ARM1": (armor("green paint"), 31), "ARM2": (armor("blue paint"), 31), "BPAK": (backpack, -27),
+    "BKEY": (key_card((0.05, 0.10, 0.95)), -19), "YKEY": (key_card((0.95, 0.65, 0.05)), -19),
+    "RKEY": (key_card((0.85, 0.03, 0.02)), -19), "SHOT": (weapon("shotgun", "wood"), 60),
+    "SGN2": (weapon("supershotgun"), 52), "MGUN": (chaingun, 56), "LAUN": (gun("Grenade_2", "olive plate", "bronze plate"), 62),
+    "PLAS": (gun("AR_2", "dark plate", "bronze plate"), 54), "BFUG": (gun("Grenade_3", "silver plate", "cross red"), 61),
+    "CSAW": (weapon("chainsaw", "orange paint"), 60),
+    "BROK": (rockets, 50), "CELP": (cells, 32),
+}
+
+
+# --- from Blender to the game
+def whole(size):
+    """All that was built as one mesh, in map units, standing on the ground."""
+    shapes.freeze()
+    bpy.context.view_layer.update()
+    places = {o: o.matrix_world.copy() for o in bpy.data.objects if o.type == "MESH" and not o.hide_render}
+    for o, place in places.items():
+        o.parent = None
+        o.data = o.data.copy()
+        o.matrix_world = place
+    for o in [o for o in bpy.data.objects if o not in places]:
+        bpy.data.objects.remove(o)
+    o = join(list(bpy.data.objects))
+    low, high = bounds(o)
+    scale = size / (high.x - low.x) if size > 0 else -size / (high.z - low.z)
+    middle = (low + high) / 2
+    # the materials are made for things about as large as a hand is wide, so the baking happens at that size
+    small = 1 / (high - low).length
+    o.data.transform(M.Scale(small, 4) @ M.Translation((-middle.x, -middle.y, -low.z)))
+    count = sum(len(p.vertices) - 2 for p in o.data.polygons)
+    if count > MOST:
+        fewer = o.modifiers.new("fewer", "DECIMATE")
+        fewer.ratio = MOST / count
+        bpy.ops.object.modifier_apply(modifier="fewer")
+    return o, scale / small
+
+
+def bake(o):
+    """The picture of the whole surface in the light of a studio."""
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = SAMPLES
+    scene.cycles.use_denoising = False  # not every build of Blender can, and it leaves the picture black
+    scene.cycles.max_bounces = 3
+    world = bpy.data.worlds.new("studio")
+    scene.world = world
+    world.use_nodes = True
+    nodes, links = world.node_tree.nodes, world.node_tree.links
+    place = nodes.new("ShaderNodeTexCoord")
+    height = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(place.outputs["Generated"], height.inputs[0])
+    ramp = nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (0.45, 0.45, 0.48, 1)
+    ramp.color_ramp.elements[1].color = (1.5, 1.45, 1.35, 1)
+    links.new(height.outputs[2], ramp.inputs[0])
+    links.new(ramp.outputs[0], nodes["Background"].inputs[0])
+
+    bpy.ops.object.select_all(action="DESELECT")
+    o.select_set(True)
+    bpy.context.view_layer.objects.active = o
+    uv = o.data.uv_layers.new(name="baked")
+    # textures of a pack keep using their own
+    old = next((layer.name for layer in o.data.uv_layers if layer.name != "baked"), None)
+    o.data.uv_layers.active = uv
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.quads_convert_to_tris()
+    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.004)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    picture = bpy.data.images.new("baked", TEXTURE, TEXTURE)
+    for m in {slot.material for slot in o.material_slots if slot.material}:
+        nodes, links = m.node_tree.nodes, m.node_tree.links
+        for node in [n for n in nodes if n.type == "TEX_IMAGE" and not n.inputs[0].links]:
+            source = nodes.new("ShaderNodeUVMap")
+            source.uv_map = old
+            links.new(source.outputs[0], node.inputs[0])
+        target = nodes.new("ShaderNodeTexImage")
+        target.image = picture
+        nodes.active = target
+    bpy.ops.object.bake(type="COMBINED", margin=6, use_clear=True)
+    pixels = np.array(picture.pixels[:]).reshape(TEXTURE, TEXTURE, 4)
+    pixels[..., 3] = 1
+    return (np.clip(pixels, 0, 1) * 255).round().astype(np.uint8)[::-1]
+
+
+def store(o, scale, picture, path):
+    mesh = o.data
+    mesh.calc_normals_split()
+    n = len(mesh.loops)
+    corners = np.zeros(n, [("place", "<f4", 8), ("bytes", "u1", 16)])
+    vertices = np.zeros(3 * len(mesh.vertices))
+    mesh.vertices.foreach_get("co", vertices)
+    at = np.zeros(n, int)
+    mesh.loops.foreach_get("vertex_index", at)
+    normals, uv = np.zeros(3 * n), np.zeros(2 * n)
+    mesh.loops.foreach_get("normal", normals)
+    mesh.uv_layers["baked"].data.foreach_get("uv", uv)
+    # what looks to -Y looks to x in the game
+    turn = np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1]])
+    corners["place"][:, :3] = vertices.reshape(-1, 3)[at] @ turn.T * scale
+    corners["place"][:, 3:6] = normals.reshape(-1, 3) @ turn.T
+    corners["place"][:, 6:] = uv.reshape(-1, 2) * (1, -1) + (0, 1)
+    corners["bytes"][:, :4] = 255
+    corners["bytes"][:, 8] = 255
+    glows = [m is not None and m.name.startswith("glow") for m in mesh.materials]
+    for face in mesh.polygons:
+        if glows and glows[face.material_index]:
+            corners["bytes"][face.loop_start: face.loop_start + 3, 12:] = 255
+    corners, indices = np.unique(corners, return_inverse=True)
+    pose = np.eye(4)[:3].astype("<f4")
+    path.write_bytes(b"".join([
+        b"DM01", struct.pack("<6I", 1, 1, len(corners), n, 1, 1),
+        struct.pack("<2I", TEXTURE, TEXTURE), picture.tobytes(), struct.pack("<5I", 0, 0, 0, n, 0),
+        corners.tobytes(), indices.astype("<u4").tobytes(), struct.pack("<16sI", b"stand", 1), pose.tobytes()]))
+    print("DONE", path.name, n // 3, "triangles", path.stat().st_size >> 10, "KB", flush=True)
+
+
+def main():
+    arguments = sys.argv[sys.argv.index("--") + 1:]
+    folder, out = Path(arguments[0]), Path(arguments[1]) / "models"
+    out.mkdir(parents=True, exist_ok=True)
+    for path in sorted(folder.glob("*.zip")):
+        with zipfile.ZipFile(path) as z:
+            for name in z.namelist():
+                PACKS.setdefault(name.split("/")[-1], (path, name))
+    for sprite in arguments[2:] or ITEMS:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        shapes.MAT.clear()
+        shapes.GROUPS.clear()
+        materials()
+        build, size = ITEMS[sprite]
+        build()
+        o, scale = whole(size)
+        store(o, scale, bake(o), out / f"{sprite}.model")
+
+
+if __name__ == "__main__":
+    main()
