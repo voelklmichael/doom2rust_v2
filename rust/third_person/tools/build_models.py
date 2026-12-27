@@ -67,16 +67,16 @@ for number, name in {0: "Fist", 1: "Pistol_Ready", 3: "Chaingun", 4: "Rocket", 5
 # he brings some weapons that are not in this game
 LEFT_OUT = {"PLAY": r"Magazine_|Weapon_(ak|smg|sniper|rifle)|Holstered"}
 # they hover above the ground until they die; this much lower than their clips do
-FLOATING = {"HEAD": 8.5}
+FLOATING = {"HEAD": 9.5}
 # sprite: names of the file, height in map units when it stands, clips
 MONSTERS = {
     "POSS": (("zombieman.glb",), 54, TROOPER),
     "SPOS": (("shotgunguy.glb",), 54, TROOPER),
     "TROO": (("fiend.glb",), 54, FIEND),
     "SARG": (("brute.glb",), 58, BRUTE),
-    "SKUL": (("demon_skull_lod1.glb", "flamingskull.glb"), 46, SKULL),
+    "SKUL": (("demon_skull_lod1.glb", "flamingskull.glb"), 54, SKULL),
     "CYBR": (("demon_mech_foot_lod1.glb", "mechdemon.glb"), 107, CYBER),
-    "HEAD": (("cacoc.glb",), 70, CACO),
+    "HEAD": (("cacoc.glb",), 65, CACO),
     "BOSS": (("hellion.glb",), 68, HELLION),
     "SPID": (("spider.glb",), 106, SPIDER),
     "PLAY": (("player.glb",), 56, MARINE),
