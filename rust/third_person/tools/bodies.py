@@ -12,10 +12,10 @@ from solid import ball, both, melt, moved, rod, rough, surface, without
 
 def materials(spots):
     material("pale skin", (0.72, 0.29, 0.105), 0, 0.5, 0.2, 50, dirt=0.75)
-    spots("pale skin", (0.26, 0.010, 0.008), 7, 0.53, 0.64)
+    spots("pale skin", (0.34, 0.014, 0.008), 7, 0.50, 0.60)
     material("camo", (0.32, 0.235, 0.125), 0, 0.8, 0.6, 60, dirt=0.75)
     spots("camo", (0.022, 0.025, 0.012), 27, 0.46, 0.52)
-    spots("camo", (0.24, 0.010, 0.008), 6, 0.60, 0.66)
+    spots("camo", (0.27, 0.010, 0.007), 6, 0.53, 0.60)
     material("green cloth", (0.075, 0.105, 0.045), 0, 0.75, 0.5, 60, dirt=0.6)
     spots("green cloth", (0.34, 0.014, 0.012), 7, 0.47, 0.54)
     material("vest", (0.23, 0.17, 0.09), 0.1, 0.55, 0.2, 40, dirt=0.65)
@@ -24,7 +24,7 @@ def materials(spots):
     material("fat", (0.70, 0.27, 0.13), 0, 0.4, 0.2, 40, dirt=0.5)
     material("rope", (0.17, 0.115, 0.055), 0, 0.8, 0.3, 40, dirt=0.6)
     material("old blood", (0.105, 0.001, 0.001), 0, 0.3, 0.1, 20, dirt=0.5)
-    material("chain", (0.13, 0.13, 0.135), 0.6, 0.4, 0.1, 6, dirt=0.4)
+    material("chain", (0.26, 0.26, 0.265), 0.6, 0.4, 0.1, 6, dirt=0.5)
 
 
 def part(solid, low, high, mat, bumps=0.25, seed=1, step=0.42):
@@ -60,9 +60,9 @@ def pole(high, *splashes):
 
 
 def chain(low, high, x=0.0):
-    n = max(2, round((high - low) / 2.6))
+    n = max(2, round((high - low) / 3.2))
     for i in range(n):
-        shapes.torus((x, 0, low + (i + 0.5) * (high - low) / n), 1.15, 0.36, "chain", "Y")
+        shapes.torus((x, 0, low + (i + 0.5) * (high - low) / n), 1.55, 0.58, "chain", "Y")
         o = shapes.bpy.context.object
         o.data.transform(M.Diagonal((0.72, 1.32, 1, 1)))
         if i % 2:
@@ -212,6 +212,7 @@ def upside_down(has_both_legs):
             hand((13.4, -1.6, 3.8), (0.1, -0.1, -0.8), 1.6)
             raw((0, -4.0, 20.6), 1.6, ((-2.4, 1), (2.4, 1)))
             head((0.2, -2.2, 14.2), 4.2, 164, 0)
+            run_down([(-4.4, -3.2, 21, 5, 1.0), (-2.6, -4.2, 21, 4, 0.8), (3.0, -4.2, 21, 5, 0.9), (4.8, -3.0, 21, 3, 1.0)])
         else:
             chain(68, 79, -3.0)
             boot((-2.6, 0, 66), (-2.6, -3.4, 68), (-2.2, 0, 60), "strap")
