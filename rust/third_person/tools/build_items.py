@@ -243,21 +243,35 @@ def shell_box():
         words("SHELLS", 0.17 * (high.x - low.x), ((low.x + high.x) / 2, y + side * 0.01, low.z + 0.42 * (high.z - low.z)), side > 0, "strap")
 
 
-def rocket():
+def rocket(skin="rocket", fins="olive", ring=1.02, turn=math.pi / 4, reach=0.34):
     upright([(0, 0.13), (0.06, 0.16), (0.10, 0.19), (1.25, 0.19), (1.27, 0.20), (1.33, 0.20), (1.35, 0.19), (1.55, 0.175),
-             (1.75, 0.13), (1.90, 0.07), (1.96, 0.02), (1.965, 0.0)], "rocket", n=48)
+             (1.75, 0.13), (1.90, 0.07), (1.96, 0.02), (1.965, 0.0)], skin, n=48)
     upright([(-0.06, 0.09), (0.0, 0.11), (0.02, 0.10)], "gunmetal")
-    upright([(1.02, 0.193), (1.10, 0.193)], "cross red", n=48)
+    upright([(ring, 0.193), (ring + 0.08, 0.193)], "cross red", n=48)
     for i in range(4):
         fin = shapes.mesh("fin", [(x, y, z) for y in (-0.018, 0.018)
-                                  for x, z in ((0.17, 0.0), (0.34, 0.0), (0.34, 0.30), (0.17, 0.62))],
+                                  for x, z in ((0.17, 0.0), (reach, 0.0), (reach, 0.30), (0.17, 0.62))],
                           [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)])
-        finish(fin, "olive", 0.006)
-        fin.rotation_euler = (0, 0, math.pi / 4 + i * math.pi / 2)
+        finish(fin, fins, 0.006)
+        fin.rotation_euler = (0, 0, turn + i * math.pi / 2)
     # as stout as in the original
     bpy.context.view_layer.update()
     for o in bpy.data.objects:
         o.matrix_world = M.Diagonal((1.5, 1.5, 1, 1)) @ o.matrix_world
+
+
+def flying_rocket():
+    """The rocket on its way, with its flame."""
+    material("dark hull", (0.27, 0.165, 0.075), 0.2, 0.5)
+    material("glow fire", (1.0, 0.03, 0.01), 0, 0.3, emit=1.0)
+    rocket("dark hull", "dark hull", ring=1.42, turn=0, reach=0.27)
+    upright([(1.80, 0.118), (1.86, 0.094)], "cross red", n=48)
+    upright([(-0.40, 0.09), (-0.24, 0.16), (-0.10, 0.22), (-0.03, 0.15)], "glow fire", n=24)
+    upright([(-0.46, 0.05), (-0.40, 0.105), (-0.38, 0.10)], "glow cell", n=24)
+    upright([(-0.50, 0.0), (-0.46, 0.055), (-0.44, 0.05)], "glow white", n=24)
+    bpy.context.view_layer.update()
+    for o in bpy.data.objects:
+        o.matrix_world = M.Rotation(math.pi / 2, 4, "X") @ o.matrix_world
 
 
 def cell():
@@ -478,7 +492,7 @@ def rest_of_chainsaw(section):
 
 # sprite: what builds it, and how wide or (negative) high it is in map units
 ITEMS = {
-    "CLIP": (clip, -13), "AMMO": (bullets, 26), "SHEL": (shells, 15), "SBOX": (shell_box, 28), "ROCK": (rocket, -27),
+    "CLIP": (clip, -13), "AMMO": (bullets, 26), "SHEL": (shells, 15), "SBOX": (shell_box, 28), "ROCK": (rocket, -27), "MISL": (flying_rocket, -14),
     "CELL": (cell, 18), "STIM": (stimpack, 15), "MEDI": (medikit, 27), "BON1": (flask, -17), "BON2": (helmet, -15),
     "ARM1": (armor("green paint"), 31), "ARM2": (armor("blue paint"), 31), "BPAK": (backpack, -27),
     "BKEY": (key_card((0.01, 0.02, 0.75)), -17), "YKEY": (key_card((0.85, 0.50, 0.03)), -17),
