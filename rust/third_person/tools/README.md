@@ -6,13 +6,14 @@ The sources are free packs by [Quaternius](https://quaternius.com) (CC0). Put th
 
 - Downtown City MegaKit (Standard), Modular SciFi MegaKit (Standard) and Sci-Fi Essentials Kit (Standard)
 
-In `rust/`, with that folder as `PACKS`:
+In `rust/`, with that folder as `PACKS`. `../.private` is ignored by git: everything that comes from the game or from others has to stay there.
 
     T=third_person/tools
-    mkdir -p textures/props
-    python3 $T/extract_assets.py Doom1.WAD textures/wad
-    python3 $T/build_textures.py textures/wad PACKS textures
-    cargo run --release -p doom-sdl -- -iwad Doom1.WAD -third -textures textures
+    X=../.private/textures
+    mkdir -p $X/props
+    python3 $T/extract_assets.py Doom1.WAD $X/wad
+    python3 $T/build_textures.py $X/wad PACKS $X
+    cargo run --release -p doom-sdl -- -iwad Doom1.WAD -third -textures $X
 
 | script | what it makes |
 |---|---|
@@ -30,15 +31,15 @@ In `rust/`, with that folder as `PACKS`:
 | `build_props.py` | Skull keys, power-ups, the barrel, lamps, torches, trees, columns and bodies, as models. It uses `solid.py`, `bodies.py` and `wear.py`. |
 | `weapons/build_weapons.py` | The weapons in the hands, for the first person. |
 
-`build_cast.py` and `build_ghoul.py` need no packs: `python3 $T/build_cast.py textures/prototypes`.
+`build_cast.py` and `build_ghoul.py` need no packs: `python3 $T/build_cast.py $X/prototypes`.
 
 ## Monsters that move
 
-    python3 $T/build_models.py CHARACTERS textures
-    cargo run --release -p doom-sdl -- -iwad Doom1.WAD -textures textures
+    python3 $T/build_models.py CHARACTERS $X
+    cargo run --release -p doom-sdl -- -iwad Doom1.WAD -textures $X
 
 `CHARACTERS` is a folder with rigged characters as `.glb`, which are not part of this repo. The table `MONSTERS` in the script says
-which file and which of its animations stand for which monster. To add one, add a line: the game shows any `textures/models/NAME.model`
+which file and which of its animations stand for which monster. To add one, add a line: the game shows any `models/NAME.model`
 whose name is that of the sprites. A monster without one keeps its sprites. The script takes a few seconds for each.
 `looks.py` makes them look more like their sprites: it dyes parts or takes them away, bends and resizes limbs, adds horns, and blood
 that only the dead have. Some burst when they die. The marine has clips for each weapon, such as `walk3` for the chaingun.
@@ -46,16 +47,16 @@ A text with the same name as the character, such as `CacoC.txt` for `CacoC.glb`,
 
 ## Status bar and font
 
-    python3 $T/contact_sheets.py DOOM.WAD textures/sheets
-    (redraw the sheets with an image model, into textures/sheets/redrawn)
-    python3 $T/cut_sheets.py DOOM.WAD textures/sheets textures
-    python3 $T/effects.py DOOM.WAD textures
+    python3 $T/contact_sheets.py DOOM.WAD $X/sheets
+    (redraw the sheets with an image model, into $X/sheets/redrawn)
+    python3 $T/cut_sheets.py DOOM.WAD $X/sheets $X
+    python3 $T/effects.py DOOM.WAD $X
 
-What is not redrawn stays upscaled. Any picture of the WAD can be replaced by a `textures/sprites/NAME.rgba`.
+What is not redrawn stays upscaled. Any picture of the WAD can be replaced by a `sprites/NAME.rgba`.
 
 ## Things to pick up
 
-    blender -b --factory-startup -P $T/build_items.py -- PACKS textures
+    blender -b --factory-startup -P $T/build_items.py -- PACKS $X
 
 This takes about five minutes; with the names of sprites at the end, such as `MEDI ARM1`, it makes only those. With `DRAFT=1` in the
 environment the light is rougher and it is much faster. `PACKS` needs these zips by Quaternius, whatever their names are:
@@ -70,7 +71,7 @@ sprites.
 
 ## Power-ups and decoration
 
-    blender -b --factory-startup -P $T/build_props.py -- textures
+    blender -b --factory-startup -P $T/build_props.py -- $X
 
 This needs no packs: the script makes all shapes. With the names of sprites at the end, such as `SOUL BAR1`, it makes only those; all
 of them take about twenty minutes, or five if several run at once. The table `PROPS` says what stands for which sprite and how big it is.
@@ -83,10 +84,10 @@ The original weapons are photographs of models. These are too, only that the mod
 [Blender](https://www.blender.org) 4.0; the build from there can use a graphics card, that of Ubuntu cannot. The hands come from the
 [human base meshes](https://download.blender.org/demo/asset-bundles/human-base-meshes/) of Blender: version 1.0.0, unpacked.
 
-    blender -b --factory-startup -P $T/weapons/build_weapons.py -- human_base_meshes_bundle.blend textures/weapons 100 32 \
+    blender -b --factory-startup -P $T/weapons/build_weapons.py -- human_base_meshes_bundle.blend $X/weapons 100 32 \
         fist pistol shotgun chaingun rocket plasma bfg chainsaw supershotgun
 
 This takes about 10 seconds for each of the 160 pictures. A weapon without pictures looks as in the original.
 A name like `shotgun_attack_017` means: the picture of the shotgun from the 17th tic of a shot on, until the next one.
 
-`rust/textures/` is ignored by git, and has to stay out of it: `textures/wad` is data of the game.
+Nothing in `.private/` may get into git: `textures/wad`, for example, is data of the game.

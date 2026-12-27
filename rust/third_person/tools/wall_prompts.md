@@ -1,13 +1,13 @@
 # Prompts for the walls and floors
 
-    python3 $T/wall_sheets.py make DOOM1.WAD textures/sheets
-    python3 $T/wall_sheets.py assemble DOOM1.WAD textures/sheets textures
+    python3 $T/wall_sheets.py make DOOM1.WAD $X/sheets
+    python3 $T/wall_sheets.py assemble DOOM1.WAD $X/sheets $X
 
 `make` writes `walls_1` to `walls_17` and `floors_1` to `floors_6`, what is seen most first. For each sheet, give the image model
 the sheet as the reference image, and the prompt below with the line for that sheet at its end.
 
 - The sheets are square. Ask for 1:1 at the largest size the model has (2K or 4K).
-- Save the result under the same name in `textures/sheets/redrawn/`, e.g. `redrawn/walls_1.png`.
+- Save the result under the same name in `.private/textures/sheets/redrawn/`, e.g. `redrawn/walls_1.png`.
 - Start with `walls_1` and `floors_1`. When they are good, attach them as a second image for the others, with the sentence "The
   second image shows the finished style."
 - `assemble` can run at any time. It takes the sheets that are there, and walls whose pieces are not all there yet keep their look.
