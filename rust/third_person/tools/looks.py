@@ -4,6 +4,8 @@ LOOKS has a function for each sprite. It gets a `Body` and may take parts away, 
 that only the dead have. Places are in metres: x to its left, y up, z to the front.
 """
 
+import re
+
 import numpy as np
 from PIL import Image
 
@@ -128,6 +130,13 @@ class Body:
                     chosen_of[part.piece] = chosen_of.get(part.piece, False) | part.chosen
         for piece, chosen in chosen_of.items():
             self.dye_some(piece, chosen, color)
+
+    def tint(self, *factors):
+        """Makes all but fire, eyes and blood darker, by a factor for red, green and blue."""
+        change = darker(lambda c: c, factors)
+        for piece in list(self.model.pieces):
+            if not re.search("(?i)eye|fire|flame|ember|glow|lens|blood|lump", piece.material + piece.name):
+                self.dye_some(piece, np.ones(len(piece.three), bool), change)
 
     def dye_some(self, piece, chosen, color):
         flags, texture, is_ink = piece.kind
@@ -608,7 +617,7 @@ class Body:
             self.model.textures.append(Image.fromarray(np.round(np.dstack([pixels, np.ones((size, size))]) * 255).astype("u1")))
         return self.dyed[key]
 
-    def wound(self, middle, size, seed, color=(0.50, 0.02, 0.02), first=0.15, thick=0.008):
+    def wound(self, middle, size, seed, color=(0.68, 0.02, 0.02), first=0.15, thick=0.008):
         """Blood on the skin of the dead, around a place. If `first` is None the living have it too."""
         swap, new = {}, []
         for piece in self.model.pieces:
@@ -634,7 +643,7 @@ class Body:
                                    None if first is None else "death"))
         self.model.pieces += new
 
-    def pool(self, joint, size, color=(0.42, 0.015, 0.015), first=0.55, seed=1, clip="death"):
+    def pool(self, joint, size, color=(0.60, 0.015, 0.015), first=0.55, seed=1, clip="death"):
         """A pool on the ground below the place where a joint ends up, spreading at the end of the death."""
         spokes, rings = 48, 5
         angle = np.arange(spokes) / spokes * 2 * np.pi
@@ -668,18 +677,10 @@ class Body:
                 out[:, [0, 1, 2], [0, 1, 2]] = grown[:, None]
             return out
 
+        self.model.on_ground.append(len(self.model.joints))
         self.model.joints.append(where)
-        self.model.pieces.append(
-    type(
-        self.model.pieces[0])(
-            "Pool",
-            "Blood",
-            (1,
-            self.blood_texture(color),
-            False),
-            corner,
-            np.array(three),
-             clip))
+        self.model.pieces.append(type(self.model.pieces[0])(
+            "Pool", "Blood", (1, self.blood_texture(color), False), corner, np.array(three), clip))
 
     def placed_in(self, name, frame, joints_named=("",)):
         """How high the corners of the body, or of what hangs on some joints, are in one frame of a clip."""
@@ -728,6 +729,11 @@ def rgb(red, green, blue, share=0.9, light=1.0):
     return toward((red, green, blue), share, light)
 
 
+def darker(change, factors):
+    """What a change makes, times a factor for red, green and blue."""
+    return lambda c: change(c) * np.array(factors)
+
+
 def but_red(change):
     """Leaves blood as it is."""
     def apply(c):
@@ -743,9 +749,9 @@ def flat(red, green, blue):
 BONE = rgb(219, 222, 224, light=2.0)
 GRAY = rgb(205, 205, 205, light=1.4)
 DARK = rgb(76, 71, 69, light=0.6)
-PINK = rgb(214, 97, 94, 0.65, 1.55)
-RED = rgb(230, 25, 18, 0.75, 0.9)
-GORE = ((0.50, 0.03, 0.03), (0.36, 0.02, 0.02), (0.55, 0.10, 0.07), (0.62, 0.32, 0.23))
+PINK = darker(rgb(214, 97, 94, 0.65, 1.55), (0.92, 0.70, 0.72))
+RED = darker(rgb(230, 25, 18, 0.75, 0.9), (0.95, 0.62, 0.65))
+GORE = ((0.62, 0.03, 0.03), (0.44, 0.02, 0.02), (0.55, 0.10, 0.07), (0.62, 0.32, 0.23))
 
 
 def narrow(body, legs, arms=0.0):
@@ -791,8 +797,8 @@ def imp(body):
     narrow(body, 11, 9)
     body.lower_arm("r", 0.9)
     body.go_limp(LIMP, back=0.24)
-    body.wound((0, 1.5, 0.2), (0.24, 0.34, 0.45), 3)
-    body.pool("spine_02", 0.75)
+    body.wound((0, 1.4, 0.2), (0.30, 0.48, 0.45), 3)
+    body.pool("spine_02", 0.95)
 
 
 def demon(body):
@@ -871,7 +877,7 @@ def raw_waist(body):
     red = np.array([0.52, 0.05, 0.035]) * (0.25 + 0.85 * strand[..., None]) + np.array([0.05, 0.03, 0.02]) * waver[..., None]
     fine = noise(around.reshape(-1, 3), (13.0,) * 3, 33, 4).reshape(len(high), sides) - 0.5
     spine = 1 - 0.35 * np.exp(-((cos[None] / 0.10) ** 2)) * (sin[None] < 0)
-    skin = np.array([0.56, 0.355, 0.205]) * ((1.0 + 0.5 * waver + 0.7 * fine) * spine)[..., None]
+    skin = np.array([0.45, 0.277, 0.140]) * ((1.0 + 0.5 * waver + 0.7 * fine) * spine)[..., None]
     color = (red * is_front[..., None] + skin * (1 - is_front[..., None])).reshape(-1, 3)
     one = np.arange(len(high) - 1)[:, None] * sides + np.arange(sides)
     two = np.arange(len(high) - 1)[:, None] * sides + (np.arange(sides) + 1) % sides
@@ -884,7 +890,7 @@ def raw_waist(body):
 
 def cyberdemon(body):
     parts = "Demon_Parts_PBR"
-    skin = rgb(168, 107, 61, 0.7, 0.95)
+    skin = darker(rgb(168, 107, 61, 0.7, 0.95), (0.80, 0.78, 0.68))
     body.dye(parts, DARK, lambda part: part.joint == "Head" and part.at[1] > 2.0)
     # no thorns on his arm, and no belt
     body.drop(parts, lambda part: part.joint in ("upperarm_r", "lowerarm_r") and part.count == 10)
@@ -927,6 +933,10 @@ def cacodemon(body):
             body.bend(name, size=0.45)
         if name and name.startswith("arm."):
             body.bend(name, size=0.55)
+    # a small green eye with a heavy lid
+    body.dye("CacoParts", lambda c: c * np.array([0.35, 0.75, 0.45]), lambda part: part.joint == "eye")
+    body.bend("eye", size=0.86)
+    body.bend("lid", (1, 0, 0), 14)
     body.squash(0.62, 1.12, 0.4)
     blue = (0.05, 0.08, 0.60)
     body.wound((0, 0.95, 0.5), (0.50, 0.32, 0.5), 3, blue, first=0.3)
@@ -1018,9 +1028,14 @@ def marine(body):
         "4": "rocket_launcher", "5": "plasma_rifle", "6": "bfg9000", "7": "chainsaw"}.items():
         body.carried(f"Weapon_{name}", weapon)
     body.pool("Hips", 0.55)
-    body.pool("Hips", 0.8, first=0.1, seed=4, clip="gib")
-    body.burst(["Hips"], 0.02, 30, 0.10, GORE + ((0.10, 0.36, 0.08),), 0.75, fires=0, clip="gib")
+    body.pool("Hips", 1.0, first=0.1, seed=4, clip="gib")
+    body.burst(["Hips"], 0.02, 44, 0.13, GORE + GORE + ((0.10, 0.36, 0.08),), 0.50, fires=0, clip="gib")
 
+
+# how much darker than the characters the sprites are, for red, green and blue
+TINTS = {
+    "POSS": (0.84, 0.84, 0.80), "SPOS": (1.0, 0.87, 0.75), "TROO": (0.82, 0.88, 0.85), "SPID": (0.95, 0.95, 0.92),
+}
 
 LOOKS = {
     "PLAY": marine,
