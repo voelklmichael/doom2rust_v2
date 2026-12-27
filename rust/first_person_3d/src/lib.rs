@@ -186,6 +186,7 @@ impl FirstPerson3d {
             matrix: eye.matrix.to_cols_array(),
             eye: eye.position.to_array(),
             wider: eye::STRETCH,
+            higher: 1.0,
             fades: true,
             brightness: 1.0,
         };
