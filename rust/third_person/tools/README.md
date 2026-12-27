@@ -24,6 +24,7 @@ In `rust/`, with that folder as `PACKS`:
 | `build_cast.py` | Drafts of ten characters of our own, as glTF. The game does not show them yet. |
 | `build_ghoul.py` | One more, worked out further: the Gallwretch, in the role of the imp. The game does not show it yet. |
 | `build_models.py` | Monsters that move, for the view with models, from rigged characters. |
+| `weapons/build_weapons.py` | The weapons in the hands, for the view with models. |
 
 `build_cast.py` and `build_ghoul.py` need no packs: `python3 $T/build_cast.py textures/prototypes`.
 
@@ -35,5 +36,17 @@ In `rust/`, with that folder as `PACKS`:
 `CHARACTERS` is a folder with rigged characters as `.glb`, which are not part of this repo. The table `MONSTERS` in the script says
 which file and which of its animations stand for which monster. To add one, add a line: the game shows any `textures/models/NAME.model`
 whose name is that of the sprites. A monster without one keeps its sprites. The script takes a few seconds for each.
+
+## Weapons
+
+The original weapons are photographs of models. These are too, only that the models are built by the script. It needs
+[Blender](https://www.blender.org) 4.0; the build from there can use a graphics card, that of Ubuntu cannot. The hands come from the
+[human base meshes](https://download.blender.org/demo/asset-bundles/human-base-meshes/) of Blender: version 1.0.0, unpacked.
+
+    blender -b --factory-startup -P $T/weapons/build_weapons.py -- human_base_meshes_bundle.blend textures/weapons 100 32 \
+        fist pistol shotgun chaingun rocket plasma bfg chainsaw supershotgun
+
+This takes about 10 seconds for each of the 160 pictures. A weapon without pictures looks as in the original.
+A name like `shotgun_attack_017` means: the picture of the shotgun from the 17th tic of a shot on, until the next one.
 
 `rust/textures/` is ignored by git, and has to stay out of it: `textures/wad` is data of the game.

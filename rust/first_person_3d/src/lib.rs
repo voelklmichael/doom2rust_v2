@@ -1,9 +1,11 @@
 //! The level through the eyes of the player, but in real 3D: monsters are models where a folder has them, and the rest is as
 //! in the original view. It only reads the level.
+mod arms;
 mod eye;
 mod walls;
 mod weapon;
 
+use arms::Arms;
 use doom_gl::{Area, Painter, Sky, Style, vertex};
 use doom_level_3d::faces::Faces;
 use doom_level_3d::geometry::{Point, Sight, distance};
@@ -32,6 +34,7 @@ pub struct FirstPerson3d {
     textures: Textures,
     models: Models,
     monsters: Monsters,
+    arms: Arms,
     pieces: Pieces,
 }
 
@@ -41,6 +44,7 @@ impl FirstPerson3d {
         Self {
             models: Models::load(folder.as_deref()),
             monsters: Monsters::new(folder.as_deref()),
+            arms: Arms::new(folder.as_deref()),
             textures: Textures::new(painter, folder),
             pieces: Pieces::default(),
         }
@@ -95,7 +99,8 @@ impl FirstPerson3d {
         }
         self.draw_things(painter, &level, &lines, &eye);
 
-        weapon::draw(painter, &mut self.textures, &level, body, (area, picture));
+        let pictures = (&mut self.textures, &mut self.arms);
+        weapon::draw(painter, pictures, &level, body, (area, picture));
         painter.set_inverted(false);
         if let Some(color) = eye::tint(level.player()) {
             let mut tint = Vec::new();

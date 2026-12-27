@@ -33,7 +33,8 @@ Arrows move and turn, Ctrl fires, Space uses, Shift runs, Alt (or `,` `.`) straf
 V switches at any time from the original view to the one from above (`-third` starts there), to the one with models (`-3d`), and back.
 
 The view with models plays like the original one. It fills wide windows, and monsters move as 3D models if the `-textures` folder
-has them. Everything else is shown with the pictures of the WAD: things, the weapon, the status bar, and monsters without a model.
+has them. The weapons in the hands are finer there too, with more movement, if the folder has pictures of them. Everything else is
+shown with the pictures of the WAD: things, the status bar, and monsters or weapons that the folder does not have.
 
 In the view from above the mouse plays too:
 
