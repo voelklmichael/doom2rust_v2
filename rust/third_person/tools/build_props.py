@@ -54,6 +54,9 @@ def materials():
     spots("drum", (0.24, 0.115, 0.05))
     material("lamp black", (0.010, 0.010, 0.012), 0.2, 0.42, 0.05, 50, dirt=0.3)
     material("burnt drum", (0.050, 0.046, 0.042), 0.2, 0.55, 0.25, 40, dirt=0.5)
+    material("lamp gray", (0.125, 0.125, 0.118), 0.6, 0.30, 0.04, 50, dirt=0.35, stretch=(1, 1, 0.2))
+    material("glow lemon", (1.0, 0.80, 0.12), 0, 0.3, emit=1.2)
+    material("glow bright", (1.0, 0.86, 0.22), 0, 0.3, emit=1.3)
     material("base", (0.11, 0.11, 0.12), 0.5, 0.40, 0.05, 50, dirt=0.4)
     material("gold", (0.92, 0.42, 0.05), 0.45, 0.34, 0.08, 50, dirt=0.6)
     material("copper", (0.48, 0.18, 0.065), 0.45, 0.40, 0.10, 50, dirt=0.6)
@@ -67,7 +70,7 @@ def materials():
     material("glow blue", (0.10, 0.16, 1.0), 0, 0.3, emit=0.9)
     material("bag", (0.010, 0.010, 0.011), 0, 0.5, 0.15, 60, dirt=0.3)
     material("bag light", (0.036, 0.036, 0.040), 0, 0.5, 0.1, 60, dirt=0.3)
-    material("glow pale", (0.24, 0.26, 0.28), 0, 0.3, emit=0.55)
+    material("glow pale", (0.32, 0.34, 0.34), 0, 0.3, emit=0.55)
     material("glow lamp", (0.55, 0.68, 1.0), 0, 0.3, emit=1.0)
     material("green marble", (0.070, 0.088, 0.040), 0, 0.45, 0.10, 30, dirt=0.75)
     spots("green marble", (0.20, 0.21, 0.13), 5, 0.52, 0.72)
@@ -251,7 +254,7 @@ def flame(at, wide, high, colors, seed=0, sparks=0, lean=0.0, wall=None):
     """Tongues of fire, `wide` in the middle; `colors` from the bottom to the top. Up to the height of a `wall` around the origin, they
     stay inside its radius."""
     random = np.random.default_rng(seed)
-    tongues = [ball((0, 0, wide * 0.42), (wide * 0.46, wide * 0.46, wide * 0.44)), rod((0, 0, wide * 0.5), (0, 0, high), wide * (0.27 if sparks > 5 else 0.36), 0.01)]
+    tongues = [ball((0, 0, wide * 0.42), (wide * 0.46, wide * 0.46, wide * 0.44)), rod((0, 0, wide * 0.5), (0, 0, high), wide * 0.36, 0.01)]
     for i in range(7 if sparks else 4):
         turn, up = i * 2.4, random.uniform(*((0.38, 0.66) if sparks > 5 else (0.40, 0.80)))
         x, y = math.cos(turn) * wide * 0.5, math.sin(turn) * wide * 0.5
@@ -260,12 +263,14 @@ def flame(at, wide, high, colors, seed=0, sparks=0, lean=0.0, wall=None):
         turn, up = random.uniform(0, 7), random.uniform(0.75, 1.08)
         tongues.append(ball((math.cos(turn) * wide * 0.24, math.sin(turn) * wide * 0.24, high * up), wide * random.uniform(0.03, 0.06) * np.array([1, 1, 1.8])))
     fire = melt(wide * 0.12, *tongues)
+    lumps = rough(fire, wide * 0.075, 8 / wide, seed)
 
     def bent(p):
         # it sways more the higher it gets
         sway = np.clip(p[..., 2] / high, 0, None) ** 1.5 * wide * (0.16 if sparks else 0.06)
         angle = p[..., 2] / high * 7 + seed
-        d = fire(np.stack([p[..., 0] + sway * np.sin(angle) - lean * np.clip(p[..., 2], 0, None), p[..., 1] + sway * np.cos(angle), p[..., 2]], -1))
+        q = np.stack([p[..., 0] + sway * np.sin(angle) - lean * np.clip(p[..., 2], 0, None), p[..., 1] + sway * np.cos(angle), p[..., 2]], -1)
+        d = lumps(q) if sparks else fire(q)
         if wall:
             outside = np.hypot(p[..., 0] + at[0], p[..., 1] + at[1]) - wall[0]
             d = np.maximum(d, np.minimum(outside, wall[1] - at[2] - p[..., 2]))
@@ -277,6 +282,10 @@ def flame(at, wide, high, colors, seed=0, sparks=0, lean=0.0, wall=None):
     turn = np.arctan2(p[:, 1], p[:, 0] - lean * p[:, 2])
     t = p[:, 2] / high + 0.10 * np.sin(3 * turn + seed) + 0.07 * np.sin(8 * turn + 9 * p[:, 2] / high) + 0.05 * np.sin(17 * turn + 5 * p[:, 2] / wide)
     # hotter in the furrows, where one looks deeper into the fire
+    if sparks:
+        # darker clouds in it
+        q = p / wide
+        t += 0.02 + 0.24 * np.sin(9 * q[:, 0] + 5 * q[:, 2] + seed) * np.sin(8 * q[:, 1] - 6 * q[:, 2]) + 0.16 * np.sin(17 * q[:, 0] - 11 * q[:, 2]) * np.sin(15 * q[:, 1] + 13 * q[:, 2])
     t += (0.12 if sparks > 5 else 0.35) * (np.hypot(p[:, 0] - lean * p[:, 2], p[:, 1]) / (0.5 * wide) - 0.75) * np.clip(1 - p[:, 2] / high, 0, 1)
     tones = np.array([FIRE_COLORS[c] for c in colors])
     at_tone = np.linspace(0.02, 0.9, len(colors))
@@ -298,7 +307,7 @@ def twisted(low, high, r, mat, turns, at=(0, 0), strands=3):
         tube(points, r * 0.62, mat, 8)
 
 
-def candle(at, r, high, fire=True):
+def candle(at, r, high, fire=1.0):
     upright([(0, r), (high * 0.92, r), (high, r * 0.82), (high * 0.96, r * 0.3), (high * 0.96, 0)], "wax", at[:2], 20).location.z = at[2]
     if r > 0.03:
         random = np.random.default_rng(int(1000 * r))
@@ -309,7 +318,7 @@ def candle(at, r, high, fire=True):
             runs += [rod((x, y, at[2] + 0.95 * high), (x, y, at[2] + end), 0.13 * r, 0.10 * r), ball((x, y, at[2] + end), (0.17 * r, 0.17 * r, 0.26 * r))]
         surface(melt(0.06 * r, *runs), (at[0] - 1.5 * r, at[1] - 1.5 * r, at[2]), (at[0] + 1.5 * r, at[1] + 1.5 * r, at[2] + 1.1 * high), 0.055 * r, "wax", 1)
     if fire:
-        flame((at[0], at[1], at[2] + high * 1.0), r * 0.9, r * 2.0, ["white", "yellow", "orange"], 1)
+        flame((at[0], at[1], at[2] + high * 1.0), r * 0.9 * fire, r * 2.0 * fire, ["white", "yellow", "orange"], 1)
 
 
 # --- keys and power-ups
@@ -503,14 +512,14 @@ def barrel():
 
 
 def floor_lamp():
-    upright([(0, 0), (0, 0.48), (0.04, 0.48), (0.08, 0.40), (0.16, 0.30), (0.24, 0.27)], "base", n=48)
+    upright([(0, 0), (0, 0.48), (0.04, 0.48), (0.08, 0.40), (0.16, 0.30), (0.24, 0.27)], "lamp gray", n=48)
     for z in (0.26, 0.36, 0.46):
-        upright([(z, 0.24), (z + 0.01, 0.285), (z + 0.05, 0.285), (z + 0.06, 0.24)], "base", n=48)
-    upright([(0.24, 0.235), (1.72, 0.235)], "lamp black", n=48)
+        upright([(z, 0.24), (z + 0.01, 0.285), (z + 0.05, 0.285), (z + 0.06, 0.24)], "lamp gray", n=48)
+    upright([(0.24, 0.225), (1.72, 0.225)], "lamp gray", n=48)
     upright([(1.70, 0.235), (1.70, 0.255), (1.74, 0.255), (1.74, 0.23)], "steel", n=48)
-    upright([(1.72, 0.247), (1.77, 0.247)], "glow yellow", n=48)
-    upright([(1.77, 0.245), (1.86, 0.245)], "glow white", n=48)
-    upright([(1.86, 0.247), (1.92, 0.247)], "glow yellow", n=48)
+    upright([(1.72, 0.247), (1.77, 0.247)], "glow lemon", n=48)
+    upright([(1.77, 0.245), (1.86, 0.245)], "glow bright", n=48)
+    upright([(1.86, 0.247), (1.92, 0.247)], "glow lemon", n=48)
     upright([(1.90, 0.23), (1.90, 0.262), (1.95, 0.262), (2.0, 0.22), (2.02, 0.0)], "lamp black", n=48)
 
 
@@ -527,9 +536,9 @@ def candelabra():
 
 
 def one_candle():
-    upright([(0, 0.0), (0, 0.32), (0.035, 0.34), (0.045, 0.49), (0.075, 0.50), (0.075, 0.46), (0.06, 0.30), (0.055, 0.0)], "lamp black", n=40)
+    upright([(0, 0.0), (0, 0.32), (0.035, 0.34), (0.045, 0.41), (0.075, 0.42), (0.075, 0.39), (0.06, 0.30), (0.055, 0.0)], "lamp black", n=40)
     upright([(0.05, 0.235), (0.10, 0.225), (0.12, 0.19), (0.12, 0.0)], "wax", n=32)
-    candle((0, 0, 0.08), 0.150, 0.66)
+    candle((0, 0, 0.08), 0.120, 0.76, 0.62)
 
 
 def tech_pillar():
@@ -551,7 +560,7 @@ def tech_pillar():
     for i in range(560):
         a, z = random.uniform(0, 2 * math.pi), random.uniform(1.30, 3.04)
         wide, high = [(0.022, 0.26), (0.10, 0.022), (0.05, 0.05), (0.022, 0.14), (0.07, 0.10)][random.integers(5)]
-        look = random.choice(["glow pale", "box white", "dark", "brass", "steel"], p=[0.13, 0.03, 0.53, 0.09, 0.22])
+        look = random.choice(["glow pale", "box white", "dark", "brass", "steel"], p=[0.30, 0.03, 0.35, 0.08, 0.24])
         o = box((0, 0, 0), (wide, 0.05, high), str(look), 0)
         o.matrix_world = M.Rotation(a, 4, "Z") @ M.Translation((0, -0.365 - random.uniform(0, 0.012), z))
 
@@ -592,7 +601,7 @@ def remains():
 def short_torch(fire):
     def build():
         upright([(0, 0), (0, 0.17), (0.06, 0.17), (0.09, 0.115), (1.55, 0.095), (1.58, 0.125), (1.66, 0.125), (1.66, 0)], "post", n=20)
-        flame((0, 0, 1.22), 0.72, 1.90, fire, 4, 9)
+        flame((0, 0, 1.22), 0.78, 1.62, fire, 4, 9)
 
     return build
 
@@ -768,11 +777,11 @@ def burning_drum():
         hole = [ball((random.normal() * 0.028, 0, random.normal() * 0.011), (random.uniform(0.018, 0.050), 0.026, random.uniform(0.010, 0.024))) for _ in range(4)]
         o = surface(melt(0.006, *hole), (-0.18, -0.05, -0.09), (0.18, 0.05, 0.09), 0.006, "glow ember")
         o.matrix_world = M.Translation(at) @ M.Rotation(a, 4, "Z")
-    fire = ["white", "yellow", "orange", "dark orange"]
+    fire = ["white", "yellow", "yellow", "orange", "dark orange"]
     tongues = [(0, 0, 0.62, 1.10), (-0.24, -0.08, 0.44, 0.70), (0.20, -0.06, 0.46, 1.00), (-0.08, -0.24, 0.46, 0.80), (0.12, -0.24, 0.40, 0.92),
                (-0.10, 0.22, 0.44, 0.84), (0.15, 0.22, 0.42, 0.98), (-0.30, 0.10, 0.34, 0.58), (0.02, -0.10, 0.38, 1.30)]
     for i, (x, y, wide, high) in enumerate(tongues):
-        flame((x, y, 1.06), wide, high, fire, i, 3 if i in (0, 8) else 0, 0.42, (0.43, 1.34))
+        flame((x, y, 1.06), wide, high * 1.12, fire, i, 3 if i in (0, 8) else 0, 0.42, (0.43, 1.34))
 
 
 def black_bag():
@@ -806,7 +815,7 @@ def skulls_on_pole():
     branch([(0, 0, 0), (0.01, 0, 0.6), (-0.01, 0, 1.25), (0.01, 0, 1.70), (0.02, 0, 1.86)], [0.045, 0.045, 0.04, 0.03, 0.004], "blood", 10)
     for z, x, turn, nod in ((0.20, 0.02, 12, 6), (0.52, 0.0, -30, -5), (0.80, -0.04, 24, 10), (1.10, 0.04, -14, -8), (1.44, 0.0, 4, 0)):
         o = skull("raw bone", 0.024)
-        o.matrix_world = M.Translation((x, 0, z)) @ M.Rotation(math.radians(turn), 4, "Z") @ M.Rotation(math.radians(nod), 4, "X") @ M.Scale(0.33, 4)
+        o.matrix_world = M.Translation((x, 0, z)) @ M.Rotation(math.radians(turn), 4, "Z") @ M.Rotation(math.radians(nod), 4, "X") @ M.Scale(0.38, 4)
 
 
 def skull_on_stake():
@@ -930,7 +939,7 @@ PROPS = {
     "PVIS": (goggles, 28, 0), "PMAP": (computer_map, 26, 0),
     "BAR1": (barrel, 23, 0), "COLU": (floor_lamp, -48, 0), "CBRA": (candelabra, -61, 0), "CAND": (one_candle, 16, 0), "ELEC": (tech_pillar, -128, 0),
     "TRED": (tall_torch(RED_FIRE), -96, 0), "TBLU": (tall_torch(BLUE_FIRE), -96, 0), "TGRN": (tall_torch(GREEN_FIRE), -96, 0),
-    "SMRT": (short_torch(RED_FIRE), -73, 0), "SMBT": (short_torch(BLUE_FIRE), -73, 0), "SMGT": (short_torch(GREEN_FIRE), -73, 0),
+    "SMRT": (short_torch(RED_FIRE), -68, 0), "SMBT": (short_torch(BLUE_FIRE), -68, 0), "SMGT": (short_torch(GREEN_FIRE), -68, 0),
     "COL1": (column(3.03, "green marble"), 35, 0), "COL2": (column(2.29, "green marble"), 35, 0), "COL3": (column(3.03, "red marble"), 35, 0),
     "COL4": (column(2.29, "red marble"), 35, 0), "COL5": (column(2.23, "green marble", heart), 35, 0), "COL6": (column(2.25, "red marble", skull_on_top), 35, 0),
     "TRE1": (burnt_tree, -70, 0), "TRE2": (twisted_tree, 124, 0), "SMIT": (spikes("brown rock", BROWN_SPIKES, 2), -47, 0), "SMT2": (spikes("gray rock", GRAY_SPIKES, 5), -47, 0),
@@ -943,7 +952,7 @@ PROPS = {
 
 
 SOOT = {"FCAN": (0.42, 0.66), "TRED": (0.58, 0.68), "TBLU": (0.58, 0.68), "TGRN": (0.58, 0.68), "SMRT": (0.10, 0.42), "SMBT": (0.10, 0.42), "SMGT": (0.10, 0.42), "CAND": (0.62, 0.72)}
-WEAR = {**{name: 1.4 for name in ("TRED", "TBLU", "TGRN", "SMRT", "SMBT", "SMGT", "TLMP", "TLP2", "BSKU", "YSKU", "RSKU")}, "COL3": 0.75, "COL4": 0.75, "COL6": 0.75, "TRE1": 0.6, "TRE2": 0.6, "SMIT": 0.5, "SMT2": 0.5}
+WEAR = {**{name: 1.4 for name in ("TRED", "TBLU", "TGRN", "SMRT", "SMBT", "SMGT", "TLMP", "TLP2", "BSKU", "YSKU", "RSKU")}, "COLU": 0.45, "ELEC": 0.6, "CAND": 0.3, "COL3": 0.75, "COL4": 0.75, "COL6": 0.75, "TRE1": 0.6, "TRE2": 0.6, "SMIT": 0.5, "SMT2": 0.5}
 
 
 # --- from Blender to the game, what build_items.py does not do
@@ -970,9 +979,9 @@ def finish_file(path, lift, fires):
         # the tip sways; whole waves, so that the last frame is the first
         t = 2 * math.pi * np.arange(count) / FRAMES
         wave = lambda *kinds: sum(np.sin(n * t + o + i) / n ** 0.4 for n, o in kinds)
-        poses[:, i + 1, 0, 3] = wide * 0.13 * wave((2, 0), (5, 1), (9, 4))
-        poses[:, i + 1, 1, 3] = wide * 0.13 * wave((3, 2), (5, 5), (8, 0))
-        poses[:, i + 1, 2, 3] = high * 0.075 * wave((3, 1), (7, 3), (11, 2))
+        poses[:, i + 1, 0, 3] = wide * 0.20 * wave((2, 0), (5, 1), (9, 4))
+        poses[:, i + 1, 1, 3] = wide * 0.20 * wave((3, 2), (5, 5), (8, 0))
+        poses[:, i + 1, 2, 3] = high * 0.10 * wave((3, 1), (7, 3), (11, 2))
     is_fire = part["bytes"][:, 4] > 0
     part["bytes"][is_fire, 8] = bottom[is_fire]
     part["bytes"][is_fire, 9] = 255 - part["bytes"][is_fire, 8]

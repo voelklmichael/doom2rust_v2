@@ -10,9 +10,10 @@ KINDS = {
     "metal": ("lamp black", "burnt drum", "base", "iron", "steel", "gunmetal", "lamp brass", "bronze", "chain", "dark plate",
               "plate", "tubesteel", "blued", "brass", "chrome", "barrel", "olive"),
     "noble": ("gold", "copper"),
-    "paint": ("drum", "visor", "case", "box white", "cross red", "green paint", "blue paint", "helmet paint",
+    "paint": ("drum", "visor", "case", "box white", "green paint", "blue paint", "helmet paint",
               "orange paint", "rocket", "shell",
               "MI_Props_Batch1", "MI_Props_Batch2", "MI_Props_Crates", "MI_Guns_Batch2"),
+    "clear paint": ("cross red", "carton"),
     "leather": ("bag", "bag light", "strap", "black", "rubber", "red boots"),
     "cloth": ("suit", "boots", "cuff", "camo", "green cloth", "vest", "rope", "canvas", "dark canvas", "cloth white"),
     "stone": ("green marble", "red marble", "brown rock", "gray rock"),
@@ -21,12 +22,13 @@ KINDS = {
     "bone": ("blue bone", "yellow bone", "red bone", "warm bone", "old bone", "raw bone"),
 }
 # What shows where the surface is rubbed off.
-BARE = {"metal": (0.30, 0.29, 0.28), "noble": (0.95, 0.62, 0.22), "paint": (0.36, 0.34, 0.32), "leather": (0.17, 0.12, 0.085), "stone": (0.36, 0.33, 0.27), "wood": (0.34, 0.20, 0.10)}
+BARE = {"metal": (0.30, 0.29, 0.28), "noble": (0.95, 0.62, 0.22), "paint": (0.36, 0.34, 0.32), "clear paint": (0.36, 0.34, 0.32), "leather": (0.17, 0.12, 0.085), "stone": (0.36, 0.33, 0.27), "wood": (0.34, 0.20, 0.10)}
 # How much of what, from 0 to 1: rust or tarnish, dirt in the corners, dirt from the ground, streaks, edges, scratches, cracks
 AMOUNTS = {
     "metal": (0.55, 0.9, 0.8, 0.6, 0.8, 0.6, 0),
     "noble": (0.35, 1.0, 0.5, 0.5, 0.6, 0.2, 0),
     "paint": (0.55, 0.9, 0.8, 0.8, 0.9, 0.9, 0),
+    "clear paint": (0, 0.6, 0.5, 0.4, 0.3, 0.5, 0),
     "leather": (0, 0.8, 0.8, 0.3, 0.9, 0.8, 0),
     "cloth": (0, 0.8, 1.0, 0.5, 0, 0, 0),
     "stone": (0, 0.9, 0.9, 0.7, 0.4, 0, 0.9),
