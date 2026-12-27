@@ -87,7 +87,7 @@ def pistol():
             0.014,
             "blued",
         )
-        # the grip leans back, and is slim at the top, where the thumb lies
+        # the grip leans back, and is slim at the top, where the hand holds it
         rings = []
         for down, half, back, front in (
             (0.10, 0.030, 0.035, 0.150),
@@ -99,23 +99,15 @@ def pistol():
             flat = ring((0, 0), half, (front - back) / 2, 0, 48, 3)
             rings.append([(x, y0 + (front + back) / 2 + across, z - down) for x, _, across in flat])
         loft(rings, "black", 0.012)
+        # one bare hand, as in the original: its web is below the slide, the thumb lies along the left side
         hands.hand(
-            (0.111, y0 - 0.047, z - 0.360),
-            (0.38, 1, -0.22),
-            (-1, 0.42, 0),
+            (0.055, y0 - 0.10, z - 0.37),
+            (0.45, 0.85, -0.1),
+            (-0.8, 0.6, 0),
             curl((16, 30, 18), (48, 70, 42), (51, 67, 38), (56, 72, 41)),
-            (24, -24, 35, 40),
-            elbow=(0.16, -1, -0.42),
-            scale=0.0047,
-        )
-        hands.hand(
-            (-0.135, y0 + 0.093, z - 0.438),
-            (0.30, 1, -0.22),
-            (1, -0.15, 0.05),
-            curl((39, 45, 27), (39, 45, 27), (39, 45, 27), (43, 50, 30)),
-            (16, -24, 0, 0),
-            left=True,
-            elbow=(-0.45, -1, -0.48),
+            (16, 28, 15, 15, -20),
+            elbow=(-0.45, -1, -0.55),
+            mat="skin",
             scale=0.0047,
         )
 

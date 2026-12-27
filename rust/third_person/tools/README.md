@@ -38,6 +38,7 @@ In `rust/`, with that folder as `PACKS`:
 `CHARACTERS` is a folder with rigged characters as `.glb`, which are not part of this repo. The table `MONSTERS` in the script says
 which file and which of its animations stand for which monster. To add one, add a line: the game shows any `textures/models/NAME.model`
 whose name is that of the sprites. A monster without one keeps its sprites. The script takes a few seconds for each.
+A text with the same name as the character, such as `CacoC.txt` for `CacoC.glb`, is its license and goes with the model as `NAME.txt`.
 
 ## Status bar and font
 

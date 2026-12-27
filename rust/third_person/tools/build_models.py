@@ -5,7 +5,8 @@ Usage: build_models.py CHARACTER_DIR OUTDIR [SPRITE ...]
 
 CHARACTER_DIR is searched for the files in MONSTERS, at any depth; the newest one counts. OUTDIR is the folder for
 -textures; the models go into its folder "models", named after the sprites they stand for. A monster without a model
-keeps its sprites. With SPRITEs only those are made.
+keeps its sprites. With SPRITEs only those are made. A text beside a character with the same name, such as CacoC.txt,
+is its license: it is copied beside the model as SPRITE.txt.
 
 A .model file, all little-endian:
   "DM01", then u32: textures, parts, corners, indices, joints, clips
@@ -21,6 +22,7 @@ Lengths are in map units, x is forwards, z is up, and the feet are at 0.
 
 import io
 import json
+import shutil
 import struct
 import sys
 from pathlib import Path
@@ -41,6 +43,9 @@ FIEND = {"stand": "Idle", "walk": "Walk", "melee": "Claw_Swipe", "missile": "Fir
 BRUTE = {"stand": "Idle", "walk": "Charge", "melee": "Bite", "pain": "Flinch", "death": "Death"}
 SKULL = {"stand": "Idle", "walk": "Fly", "missile": "Charge", "pain": "Flinch", "death": "Death"}
 CYBER = {"stand": "Idle", "walk": "Walk", "missile": "Cannon_Fire", "pain": "Flinch_Front", "death": "Death_Back"}
+CACO = {"stand": "Idle", "walk": "Fly", "melee": "Bite", "missile": "Spit", "pain": "Flinch", "death": "Death"}
+# they hover above the ground until they die
+FLOATING = {"HEAD"}
 # sprite: names of the file, height in map units when it stands, clips
 MONSTERS = {
     "POSS": (("zombieman.glb",), 58, TROOPER),
@@ -49,6 +54,7 @@ MONSTERS = {
     "SARG": (("brute.glb",), 58, BRUTE),
     "SKUL": (("demon_skull_lod1.glb", "flamingskull.glb"), 46, SKULL),
     "CYBR": (("demon_mech_foot_lod1.glb", "mechdemon.glb"), 112, CYBER),
+    "HEAD": (("cacoc.glb",), 70, CACO),
 }
 
 
@@ -292,6 +298,9 @@ def build(path, height, clips, out):
     # what is as good as invisible, such as a flash that is made small, does not count
     low, high = np.percentile(at_rest[:, 1], [0.05, 99.95])
     scale = height / (high - low)
+    if out.stem in FLOATING:
+        # the ground is where the dead one lies
+        low = model.placed(poses["death"][-1])[:, 1].min()
     # y up and facing z becomes z up and facing x
     to_map = np.eye(4)
     to_map[:3, :3] = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]]) * scale
@@ -334,7 +343,10 @@ def main():
         names, height, clips = MONSTERS[sprite]
         files = [path for name in names for path in found.get(name, [])]
         if files:
-            build(max(files, key=lambda p: p.stat().st_mtime), height, clips, out / f"{sprite}.model")
+            path = max(files, key=lambda p: p.stat().st_mtime)
+            build(path, height, clips, out / f"{sprite}.model")
+            if path.with_suffix(".txt").exists():
+                shutil.copyfile(path.with_suffix(".txt"), out / f"{sprite}.txt")
         else:
             print(f"{sprite}: no {' or '.join(names)}")
 
