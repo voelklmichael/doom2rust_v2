@@ -130,6 +130,10 @@ impl Monster {
             // not much is left of this marine, so a whole body would be wrong
             return None;
         }
+        if mobj.info().flags.contains(MobjFlags::MISSILE) && !mobj.has(MobjFlags::MISSILE) {
+            // it explodes, which only the sprites show
+            return None;
+        }
         let (mut action, mut through) = Action::of(mobj)?;
         if mobj.info().see_state.is_none() && self.clips.contains_key("death") {
             // a body that has been lying there since before the level began
