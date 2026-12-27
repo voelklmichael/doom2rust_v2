@@ -43,21 +43,22 @@ impl Camera {
 
     /// The spot on the ground below it.
     pub fn ground(&self, target: Vec3) -> Point {
-        let back = self.distance * self.pitch.cos();
-        [
-            target.x - self.yaw.cos() * back,
-            target.y - self.yaw.sin() * back,
-        ]
+        let eye = self.position(target);
+        [eye.x, eye.y]
     }
 
-    pub fn matrix(&self, target: Vec3, aspect: f32) -> Mat4 {
+    pub fn position(&self, target: Vec3) -> Vec3 {
         let back = Vec3::new(
             -self.yaw.cos() * self.pitch.cos(),
             -self.yaw.sin() * self.pitch.cos(),
             self.pitch.sin(),
         );
+        target + back * self.distance
+    }
+
+    pub fn matrix(&self, target: Vec3, aspect: f32) -> Mat4 {
         Mat4::perspective_rh_gl(35f32.to_radians(), aspect, 16.0, 10000.0)
-            * Mat4::look_at_rh(target + back * self.distance, target, Vec3::Z)
+            * Mat4::look_at_rh(self.position(target), target, Vec3::Z)
     }
 }
 
