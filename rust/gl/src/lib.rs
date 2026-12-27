@@ -5,6 +5,7 @@ mod model;
 pub use model::{Model, ModelData, Part, Pose};
 
 use glow::HasContext;
+use std::cell::Cell;
 use std::ffi::c_void;
 
 /// A corner of a triangle: position, texture coordinates, colour.
@@ -18,7 +19,10 @@ pub fn vertex(p: [f32; 3], uv: [f32; 2], c: [f32; 4]) -> Vertex {
 pub type Area = [f32; 4];
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub struct Texture(glow::Texture);
+pub struct Texture {
+    id: glow::Texture,
+    has_relief: bool,
+}
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Filter {
@@ -26,6 +30,8 @@ pub enum Filter {
     Sharp,
     /// For fine pictures, which are mostly made smaller.
     Smooth,
+    /// The same, for surfaces: what is darker in the picture lies deeper. It shows if the [`Style`] has a lamp.
+    Relief,
 }
 
 /// How triangles are drawn.
@@ -47,6 +53,8 @@ pub struct Style {
     pub fades: bool,
     /// Shows the texture as the sky.
     pub sky: Option<Sky>,
+    /// Where the light comes from that shows the relief of surfaces.
+    pub lamp: Option<[f32; 3]>,
 }
 
 /// A texture that moves only as the eye turns, like the original sky.
@@ -69,6 +77,7 @@ impl Style {
             sight_from: None,
             fades: false,
             sky: None,
+            lamp: None,
         }
     }
 }
@@ -102,7 +111,30 @@ uniform bool fades;
 // the eye, and the size of the picture of the sky (0 = no sky)
 uniform vec3 eye;
 uniform vec2 sky;
+uniform bool has_relief;
+uniform vec3 lamp;
 out vec4 frag;
+float height(vec2 at) {
+    return dot(texture(tex, at).rgb, vec3(0.3, 0.59, 0.11));
+}
+// how much brighter or darker the relief makes a spot of a surface
+float relief() {
+    // the ways along the surface in which the picture goes to the right and down
+    vec3 dx = dFdx(v_world), dy = dFdy(v_world);
+    vec2 du = dFdx(v_uv), dv = dFdy(v_uv);
+    vec3 n = normalize(cross(dx, dy));
+    vec3 right = normalize(cross(dy, n) * du.x + cross(n, dx) * dv.x);
+    vec3 down = normalize(cross(dy, n) * du.y + cross(n, dx) * dv.y);
+    // from pixel to pixel of the picture or of the window, whichever is larger
+    vec2 wide = max(1.5 / vec2(textureSize(tex, 0)), 0.5 * (abs(du) + abs(dv)));
+    float across = height(v_uv + vec2(wide.x, 0.0)) - height(v_uv - vec2(wide.x, 0.0));
+    float along = height(v_uv + vec2(0.0, wide.y)) - height(v_uv - vec2(0.0, wide.y));
+    vec3 to_lamp = normalize(lamp - v_world);
+    if (dot(n, to_lamp) < 0.0) n = -n;
+    vec3 bumpy = normalize(n - 1.6 * (right * across + down * along));
+    float flat_side = dot(n, to_lamp), side = max(dot(bumpy, to_lamp), 0.0);
+    return clamp(1.0 + 0.9 * (side - flat_side) + 0.5 * (pow(side, 24.0) - pow(flat_side, 24.0)), 0.3, 1.8);
+}
 void main() {
     float ahead = 1.0 / gl_FragCoord.w;
     if (sky.x > 0.0) {
@@ -113,6 +145,7 @@ void main() {
         return;
     }
     vec4 c = texture(tex, v_uv);
+    if (has_relief) c.rgb *= relief();
     if (fades) {
         // the brightest part of the color stands for the light, see `gray`
         float most = max(max(v_color.r, v_color.g), max(v_color.b, 0.01));
@@ -191,6 +224,10 @@ pub struct Painter {
     buffer: glow::Buffer,
     sight: glow::Texture,
     screen: glow::Texture,
+    /// Textures stay sharp along floors that are seen at a flat angle.
+    can_be_seen_flat: bool,
+    /// The last style has a lamp.
+    has_lamp: Cell<bool>,
 }
 
 // SAFETY (all `unsafe` blocks below): plain OpenGL calls on the context that `new` was promised, with objects that this
@@ -227,7 +264,11 @@ impl Painter {
             gl.pixel_store_i32(glow::PACK_ALIGNMENT, 1);
             gl.front_face(glow::CCW);
             gl.enable(glow::SCISSOR_TEST);
+            let extensions = gl.supported_extensions();
+            let can_be_seen_flat = extensions.contains("GL_EXT_texture_filter_anisotropic");
             Ok(Self {
+                can_be_seen_flat,
+                has_lamp: Cell::new(false),
                 gl,
                 scene,
                 picture,
@@ -257,13 +298,20 @@ impl Painter {
             );
             match filter {
                 Filter::Sharp => set_filter(gl, glow::NEAREST, glow::NEAREST),
-                Filter::Smooth => {
+                Filter::Smooth | Filter::Relief => {
                     // fine detail shimmers without mipmaps
                     gl.generate_mipmap(glow::TEXTURE_2D);
                     set_filter(gl, glow::LINEAR_MIPMAP_LINEAR, glow::LINEAR);
+                    if self.can_be_seen_flat {
+                        let most = glow::TEXTURE_MAX_ANISOTROPY_EXT;
+                        gl.tex_parameter_f32(glow::TEXTURE_2D, most, 8.0);
+                    }
                 }
             }
-            Texture(texture)
+            Texture {
+                id: texture,
+                has_relief: filter == Filter::Relief,
+            }
         }
     }
 
@@ -335,6 +383,9 @@ impl Painter {
             gl.uniform_2_f32_slice(at("sky").as_ref(), &sky);
             let eye = style.sky.map_or([0.0; 3], |sky| sky.eye);
             gl.uniform_3_f32_slice(at("eye").as_ref(), &eye);
+            self.has_lamp.set(style.lamp.is_some());
+            let lamp = style.lamp.unwrap_or_default();
+            gl.uniform_3_f32_slice(at("lamp").as_ref(), &lamp);
             gl.active_texture(glow::TEXTURE1);
             gl.bind_texture(glow::TEXTURE_2D, Some(self.sight));
             gl.active_texture(glow::TEXTURE0);
@@ -356,7 +407,10 @@ impl Painter {
     pub fn draw(&self, texture: Texture, corners: &[Vertex]) {
         let gl = &self.gl;
         unsafe {
-            gl.bind_texture(glow::TEXTURE_2D, Some(texture.0));
+            gl.bind_texture(glow::TEXTURE_2D, Some(texture.id));
+            let has_relief = texture.has_relief && self.has_lamp.get();
+            let at = gl.get_uniform_location(self.scene, "has_relief");
+            gl.uniform_1_i32(at.as_ref(), has_relief as i32);
             gl.bind_buffer(glow::ARRAY_BUFFER, Some(self.buffer));
             let bytes =
                 std::slice::from_raw_parts(corners.as_ptr().cast::<u8>(), size_of_val(corners));
