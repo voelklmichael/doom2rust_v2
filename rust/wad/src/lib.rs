@@ -64,6 +64,12 @@ pub fn name_key(name: &[u8]) -> [u8; 8] {
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Patch(usize);
 
+impl Patch {
+    pub fn lump(self) -> usize {
+        self.0
+    }
+}
+
 /// A named piece of data.
 pub struct Lump {
     pub name: [u8; 8],

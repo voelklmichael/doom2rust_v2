@@ -3,13 +3,13 @@ use crate::arms::{Arms, Moment};
 use crate::eye::middle_row;
 use doom_gl::{Area, Painter, Style, Texture, Vertex, vertex};
 use doom_level_3d::level::{Level, units};
+use doom_level_3d::overlay::screen_matrix;
 use doom_level_3d::shapes::quad;
 use doom_level_3d::textures::{Key, Textures};
 use doom_pictures::scene::Art;
 use doom_sim::info::BRIGHT;
 use doom_sim::player::PowerType;
 use doom_sim::prelude::Mobj;
-use glam::Mat4;
 
 /// Where the original holds a weapon that rests.
 const REST: [f32; 2] = [1.0, 32.0];
@@ -82,13 +82,7 @@ pub fn draw(
         );
         pictures.push((texture, corners));
     }
-    // the edges of the window on that screen
-    let across = |x: f32| (x - picture[0]) / picture[2] * 320.0;
-    let down = |y: f32| 200.0 - (y - picture[1]) / picture[3] * 200.0;
-    let (left, right) = (across(area[0]), across(area[0] + area[2]));
-    let (bottom, top) = (down(area[1]), down(area[1] + area[3]));
-    let matrix = Mat4::orthographic_rh_gl(left, right, bottom, top, -1.0, 1.0);
-    painter.set_style(&Style::flat(matrix.to_cols_array()));
+    painter.set_style(&Style::flat(screen_matrix(area, picture)));
     for (texture, corners) in &pictures {
         painter.draw(*texture, corners);
     }

@@ -21,7 +21,7 @@ struct Picture {
     pixels: Vec<u32>,
 }
 
-/// Makes frames of the engine larger, with smooth edges.
+/// Makes whole frames of the engine larger, with smooth edges.
 struct Upscaler {
     enlarger: Enlarger,
     /// The pixels of the original screen in the last frame, and what became of them.
@@ -40,22 +40,17 @@ impl Upscaler {
 
     fn enlarge(&mut self, frame: &Frame) {
         let step = frame.width / WIDTH;
-        let is_whole = frame.overlaid.is_none();
         let rows = frame.pixels.chunks(frame.width).step_by(step);
         let pixels = rows.flat_map(|row| row.iter().step_by(step));
         let pixels = pixels.map(|pixel| {
-            let [b, g, r, opacity] = pixel.to_le_bytes();
-            [r, g, b, if is_whole { 0xff } else { opacity }]
+            let [b, g, r, _] = pixel.to_le_bytes();
+            [r, g, b, 0xff]
         });
         let pixels: Vec<Pixel> = pixels.collect();
-        // an overlay is often the same for a while
+        // many are the same for a while
         if pixels != self.last {
             let large = self.enlarger.enlarge(&pixels, WIDTH, Border::Ends);
-            // where one can see through, the colors have to be as much darker
-            let shown = |[r, g, b, opacity]: Pixel| {
-                let [r, g, b] = [r, g, b].map(|part| (part as u32 * opacity as u32 / 0xff) as u8);
-                u32::from_le_bytes([b, g, r, opacity])
-            };
+            let shown = |[r, g, b, opacity]: Pixel| u32::from_le_bytes([b, g, r, opacity]);
             self.large = Picture {
                 size: (WIDTH * UPSCALED, pixels.len() / WIDTH * UPSCALED),
                 pixels: large.into_iter().map(shown).collect(),
@@ -126,7 +121,10 @@ impl Screen {
         self.overlaid = frame.overlaid;
         self.is_upscaled = frame.art != Art::Original;
         if self.is_upscaled {
-            self.upscaler.enlarge(frame);
+            // over a level the view draws everything
+            if self.overlaid.is_none() {
+                self.upscaler.enlarge(frame);
+            }
         } else {
             self.picture.size = (frame.width, frame.height);
             self.picture.pixels.clear();
@@ -164,11 +162,13 @@ impl Screen {
         let window = [0.0, 0.0, size.0 as f32, size.1 as f32];
         let area = picture_area(size);
         if view == View::ThirdPerson {
-            self.third_person.draw(&self.painter, scene, window);
+            self.third_person.draw(&self.painter, scene, window, area);
         } else {
             self.first_person.draw(&self.painter, scene, window, area);
         }
-        self.draw_picture(false);
+        if !self.is_upscaled {
+            self.draw_picture(false);
+        }
         self.finish(scene.world.gametic);
         Some(steer)
     }

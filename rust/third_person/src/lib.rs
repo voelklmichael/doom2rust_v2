@@ -17,6 +17,7 @@ use doom_level_3d::geometry::{Point, Sight, distance, is_inside};
 use doom_level_3d::level::{Level, Line, Thing, ground_of, radians, units};
 use doom_level_3d::models::{self, Models};
 use doom_level_3d::monsters::{Look, Monsters};
+use doom_level_3d::overlay;
 use doom_level_3d::shapes::{gray, stroke};
 use doom_level_3d::sprites::{sprite_of, stand};
 use doom_level_3d::textures::{Batches, Key, Textures};
@@ -136,8 +137,9 @@ impl ThirdPerson {
         self.pilot.steer(&level)
     }
 
-    /// Draws the level, the HUD and the map into a part of the window.
-    pub fn draw(&mut self, painter: &Painter, scene: &LevelScene, area: Area) {
+    /// Draws the level, the HUD, the map and what is over them into a part of the window. `picture` is where the original
+    /// screen would be.
+    pub fn draw(&mut self, painter: &Painter, scene: &LevelScene, area: Area, picture: Area) {
         painter.set_area(area);
         painter.clear(BACKGROUND);
         self.textures.art = scene.art;
@@ -189,6 +191,7 @@ impl ThirdPerson {
             self.textures.draw(painter, &map);
         }
         hud::draw(painter, &mut self.textures, &level, aspect);
+        overlay::draw(painter, &mut self.textures, &level, (area, picture));
     }
 
     fn draw_level(

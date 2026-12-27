@@ -3,7 +3,7 @@ use crate::config::View;
 use crate::game::GameState;
 use crate::host::Frame;
 use crate::prelude::*;
-use doom_pictures::canvas::Canvas;
+use doom_pictures::canvas::{Canvas, Drawn};
 use doom_pictures::scene::Art;
 use doom_sim::math::tables::GAMMATABLE;
 use doom_wad::Wad;
@@ -31,6 +31,9 @@ pub struct VideoState {
     frame: Vec<Pixel>,
     /// While only an overlay is drawn: which pixels are part of it. Else it is empty.
     covered: Vec<bool>,
+    /// What is on the overlay, if the host draws the pictures itself.
+    pub pictures: Vec<Drawn>,
+    is_listing: bool,
     /// How much brighter than normal the colors are, from 0 to 4.
     pub gamma: usize,
 }
@@ -46,6 +49,8 @@ impl VideoState {
             colors: [0; 256],
             frame: vec![0; screen * frame_scale * frame_scale],
             covered: Vec::new(),
+            pictures: Vec::new(),
+            is_listing: false,
             gamma: 0,
         }
     }
@@ -70,17 +75,26 @@ impl VideoState {
 
     /// The picture to draw on.
     pub fn canvas<'a>(&'a mut self, wad: &'a Wad) -> Canvas<'a> {
-        Canvas::new(&mut self.pixels, self.scale, wad).marking(&mut self.covered)
+        let canvas = Canvas::new(&mut self.pixels, self.scale, wad).marking(&mut self.covered);
+        if self.is_listing {
+            canvas.listing(&mut self.pictures)
+        } else {
+            canvas
+        }
     }
 
-    /// Starts an overlay with nothing on it.
-    pub fn start_overlay(&mut self) {
+    /// Starts an overlay with nothing on it. Its pictures are only listed if the host draws them.
+    pub fn start_overlay(&mut self, is_listing: bool) {
+        self.is_listing = is_listing;
+        self.pictures.clear();
         self.covered.clear();
         self.covered.resize(self.pixels.len(), false);
     }
 
     /// Starts a frame that is drawn on what the last one showed.
     pub fn end_overlay(&mut self) {
+        self.is_listing = false;
+        self.pictures.clear();
         self.covered.clear();
     }
 

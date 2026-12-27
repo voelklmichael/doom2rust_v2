@@ -19,7 +19,8 @@ pub struct Frame<'a> {
     /// that are 0 are not there.
     pub pixels: &'a [Pixel],
     /// The frame only has what is drawn over the level, such as messages and the menu: the host shows the
-    /// level itself in this view, from [`Engine::level`](crate::Engine::level).
+    /// level itself in this view, from [`Engine::level`](crate::Engine::level). There it also gets what is drawn over it,
+    /// if `art` is not the original one; these pixels are then empty.
     pub overlaid: Option<View>,
     /// How the host should show the pictures in it.
     pub art: Art,

@@ -1,9 +1,19 @@
 //! Drawing of patches on the frame (C: v_video.c).
+use alloc::vec::Vec;
 use doom_wad::bytes::{read_i32, read_u8};
 use doom_wad::{Patch, Wad};
 
 pub const SCREEN_WIDTH: i32 = 320;
 pub const SCREEN_HEIGHT: i32 = 200;
+
+/// A patch that was drawn, and where its top left corner is on the screen.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Drawn {
+    pub lump: usize,
+    pub left: i32,
+    pub top: i32,
+    pub is_flipped: bool,
+}
 
 /// A picture as wide as the screen, and the WAD with the patches to draw on it.
 pub struct Canvas<'a> {
@@ -13,6 +23,8 @@ pub struct Canvas<'a> {
     /// How many pixels a pixel of the screen has in both directions. Places and sizes are those on the
     /// screen.
     scale: usize,
+    /// Where patches are listed instead of drawn, if they are.
+    list: Option<&'a mut Vec<Drawn>>,
     pub wad: &'a Wad,
 }
 
@@ -31,6 +43,7 @@ impl<'a> Canvas<'a> {
             pixels,
             covered: &mut [],
             scale,
+            list: None,
             wad,
         }
     }
@@ -38,6 +51,18 @@ impl<'a> Canvas<'a> {
     /// Marks the pixels that are drawn on from now on in `covered`, which has one entry for each pixel.
     pub fn marking(self, covered: &'a mut [bool]) -> Self {
         Self { covered, ..self }
+    }
+
+    /// Lists patches in `list` from now on instead of drawing them.
+    pub fn listing(self, list: &'a mut Vec<Drawn>) -> Self {
+        Self {
+            list: Some(list),
+            ..self
+        }
+    }
+
+    pub fn is_listing(&self) -> bool {
+        self.list.is_some()
     }
 
     /// Sets a pixel of the screen. What lies below the picture is left out.
@@ -129,6 +154,15 @@ impl<'a> Canvas<'a> {
             on_screen((left, top), (width, height)),
             "Bad V_DrawPatch x={left} y={top} patch.width={width} patch.height={height}"
         );
+        if let Some(list) = &mut self.list {
+            list.push(Drawn {
+                lump: patch.lump(),
+                left,
+                top,
+                is_flipped: flipped,
+            });
+            return;
+        }
         let data = self.wad.patch_data(patch);
         for column in 0..width {
             let source = if flipped { width - 1 - column } else { column };
