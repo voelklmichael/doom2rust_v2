@@ -104,6 +104,15 @@ class Body:
         for piece, chosen in gone.items():
             piece.three = piece.three[~chosen]
 
+    def copy(self, material, test, shift):
+        """Some parts once more, elsewhere."""
+        for part in [part for part in self.parts(material) if test(part)]:
+            corners, number = np.unique(part.piece.three[part.chosen], return_inverse=True)
+            new = part.piece.corners[corners].copy()
+            new["f"][:, :3] += np.array(shift)
+            self.model.pieces.append(type(part.piece)(
+                part.piece.name, f"{material}_copy", part.piece.kind, new, number.reshape(-1, 3)))
+
     def middle_of(self, material, test):
         """The middle of some parts together."""
         return np.mean([part.at for part in self.parts(material) if test(part)], 0)
@@ -306,17 +315,37 @@ class Body:
             nodes[:, i, :3, 3] = np.einsum("fij,fj->fi", turn, nodes[:, i, :3, 3] - start) + start
             nodes[:, i, :3, :3] = turn @ nodes[:, i, :3, :3]
 
-    def go_limp(self, limbs, thick=0.07):
-        """The limbs of the dead one sink to the ground, and it lies there instead of floating."""
+    def topple(self, degrees, first=0.45, last=0.85):
+        """The dying one falls to its side."""
+        def apply(name, nodes):
+            if not is_in(name, "death"):
+                return nodes
+            nodes = nodes.copy()
+            angle = np.radians(degrees) * step(np.linspace(0, 1, len(nodes)), first, last) ** 2
+            turn = np.tile(np.eye(3), (len(nodes), 1, 1))
+            turn[:, 0, 0], turn[:, 0, 1] = np.cos(angle), -np.sin(angle)
+            turn[:, 1, 0], turn[:, 1, 1] = np.sin(angle), np.cos(angle)
+            middle = nodes[:, self.number["pelvis"], 0, 3].copy()
+            nodes[:, :, :3, 3] = np.einsum("fij,fnj->fni", turn, nodes[:, :, :3, 3])
+            nodes[:, :, :3, :3] = turn[:, None] @ nodes[:, :, :3, :3]
+            nodes[:, :, 0, 3] += (middle - nodes[:, self.number["pelvis"], 0, 3])[:, None]
+            return nodes
+
+        self.model.bends.append(apply)
+
+    def go_limp(self, limbs, thick=0.07, rests_on=("pelvis", "thigh"), back=None):
+        """The limbs of the dead one sink to the ground, and it lies there instead of floating: on what hangs on `rests_on`.
+        If its trunk is arched, `back` is how high the neck comes to lie."""
         ground = np.percentile(self.placed_in("stand", 0), 0.5)
-        # that is where its trunk lies
-        low = np.percentile(self.placed_in("death", -1, ("pelvis", "spine", "clavicle")), 2.0)
+        low = np.percentile(self.placed_in("death", -1, rests_on), 2.0)
 
         def apply(name, nodes):
             if is_in(name, "death"):
                 nodes = nodes.copy()
                 much = step(np.linspace(0, 1, len(nodes)), 0.35, 0.9)
                 nodes[:, :, 1, 3] += (much * (ground - low))[:, None]
+                if back:
+                    self.turn_to(nodes, "spine_01", "neck_01", ground + back, much)
                 for joint, end in limbs:
                     self.turn_to(nodes, joint, end, ground + thick, much)
             return nodes
@@ -362,7 +391,7 @@ class Body:
 
         self.change_joints(change)
 
-    def burst(self, joints, first, count, size, colors, reach=1.0, seed=2, stay=(), fires=12, clip="death"):
+    def burst(self, joints, first, count, size, colors, reach=1.0, seed=2, stay=(), fires=12, clip="death", vanish=False):
         """These limbs burst into lumps during the death, in a flash of fire. What hangs on the joints in `stay` stays."""
         names = [n.get("name") for n in self.model.glb.nodes]
         kept = {names[i]: names[self.number[joint]] for joint in stay for i in self.below(joint)}
@@ -406,7 +435,7 @@ class Body:
                 if is_in(now, clip):
                     through = np.linspace(0, 1, len(nodes))
                     since = (through - first) / (1 - first)
-                    grown = step(since, 0.0, 0.08)
+                    grown = step(since, 0.0, 0.08) * (1 - vanish * step(since, 0.7, 1.0))
                     start = nodes[round(first * (len(nodes) - 1)), middle, :3, 3]
                     if is_fire:
                         grown = grown * (1 - step(since, 0.18, 0.42))
@@ -750,6 +779,7 @@ def imp(body):
     # a red mouth
     body.dye("Fiend_Hide", flat(120, 4, 4), lambda part: part.count >=
              316 and part.joint in ("Head", "jaw") and part.at[1] < 1.85)
+    body.drop("Fiend_Eye", lambda part: abs(part.at[0]) > 0.08)
     body.resize("Fiend_Eye", lambda part: True, 1.5, lambda at: -at[:, 2])
     for skin in ("Fiend_Skin", "Fiend_Head"):
         body.dye(skin, rgb(128, 84, 43, 0.7, 0.9))
@@ -760,7 +790,7 @@ def imp(body):
     body.bend("jaw", degrees=9)
     narrow(body, 11, 9)
     body.lower_arm("r", 0.9)
-    body.go_limp(LIMP)
+    body.go_limp(LIMP, back=0.24)
     body.wound((0, 1.5, 0.2), (0.24, 0.34, 0.45), 3)
     body.pool("spine_02", 0.75)
 
@@ -784,11 +814,13 @@ def demon(body):
         body.bend(f"upperarm_{side}", (1, 0, 0), 8, 0.66)
     body.bend("spine_01", (1, 0, 0), -16)
     # the head sits between the shoulders
-    body.bend("neck_01", shift=(0, -0.16, -0.14))
+    body.bend("neck_01", shift=(0, -0.21, -0.21))
     body.bend("Head", (1, 0, 0), 14, 1.30)
     body.bend("jaw", (1, 0, 0), 12)
     body.stand()
-    body.go_limp([pair for pair in LIMP if pair[0][:-2] in ("thigh", "calf", "upperarm", "lowerarm")], 0.10)
+    body.topple(80)
+    body.go_limp([pair for pair in LIMP if pair[0][:-2] in ("thigh", "calf", "upperarm", "lowerarm")], 0.24,
+                 rests_on=("pelvis", "spine", "Head", "jaw"))
     body.wound(body.start_of("spine_02") + (0, -0.1, 0.35), (0.42, 0.42, 0.5), 3)
     body.pool("spine_02", 0.95)
 
@@ -800,15 +832,20 @@ def lost_soul(body):
     body.dye("Skull_Flame", lambda c: c * np.array([1.0, 0.45, 0.25]))
     body.horn("head", [(0.17, 1.50, 0.02), (0.33, 1.50, 0.02), (0.41, 1.52, 0.04),
               (0.51, 1.60, 0.06)], 0.080, (0.40, 0.32, 0.24), (0.66, 0.57, 0.46), 0.03)
-    # the back of the head is all embers
-    ball, faces = globe(3)
-    lumps = 0.80 + 0.55 * noise(ball, (3.4,) * 3, 11, 3)
-    at = ball * lumps[:, None] * (0.235, 0.27, 0.27) + (0, 1.47, -0.10)
+    # the back of the head is all flames
+    for shift in ((0.0, -0.10, 0.10), (0.05, 0.08, 0.13), (-0.06, -0.02, 0.12)):
+        body.copy("Skull_Flame", lambda part: part.joint.startswith("back_"), shift)
+    ball, faces = globe(4)
+    lumps = 0.72 + 0.70 * noise(ball, (5.0,) * 3, 11, 4)
+    at = ball * lumps[:, None] * (0.215, 0.245, 0.225) + (0, 1.46, -0.10)
     at[:, 1] += 0.10 * np.clip(-ball[:, 2], 0, 1) * np.clip(ball[:, 1], 0, 1)
-    hot = step(noise(ball, (5.0,) * 3, 12), 0.45, 0.75)[:, None]
+    hot = step(noise(ball, (8.0,) * 3, 12), 0.45, 0.62)[:, None]
     keep = (at[faces][:, :, 2] < 0.02).all(1) & (at[faces][:, :, 1] > 1.24).all(1)
     body.add("Embers", at, ball, faces[keep], body.joint_number("head"), np.array(
         [0.95, 0.36, 0.05]) * hot + np.array([0.55, 0.02, 0.01]) * (1 - hot), 255)
+    # nothing stays of it
+    body.freeze("death", 0.30)
+    body.burst(["body"], 0.30, 26, 0.10, ((0.52, 0.42, 0.31), (0.38, 0.29, 0.21), (0.80, 0.16, 0.03)), 0.75, fires=26, vanish=True)
 
 
 def raw_waist(body):
@@ -826,13 +863,15 @@ def raw_waist(body):
         high[:, None] * 2, sides, 1), np.repeat(sin[None], len(high), 0)], -1)
     waver = noise(around.reshape(-1, 3), (2.5,) * 3, 21, 2).reshape(len(high), sides) - 0.5
     strand = np.abs(np.sin((angle[None] + 0.5 * waver) * 13))
-    is_front = step(sin[None] + 0.5 * waver, -0.35, -0.10)
+    is_front = step(sin[None] + 0.5 * waver, -0.35, -0.10) * step(high[:, None] + 0.12 * waver, 1.085, 1.105)
     ridge = 1 + is_front * (0.07 * strand - 0.05)
     deep = np.where(sin[None] > 0, wide[:, 1:2], wide[:, 2:3])
     at = np.stack([wide[:, :1] * cos * ridge, np.repeat(high[:, None], sides, 1), deep * sin * ridge - 0.015], -1).reshape(-1, 3)
     normal = np.stack([np.repeat(cos[None], len(high), 0), 0 * strand, np.repeat(sin[None], len(high), 0)], -1).reshape(-1, 3)
     red = np.array([0.52, 0.05, 0.035]) * (0.25 + 0.85 * strand[..., None]) + np.array([0.05, 0.03, 0.02]) * waver[..., None]
-    skin = np.array([0.60, 0.385, 0.225]) * (1.0 + 0.9 * waver[..., None])
+    fine = noise(around.reshape(-1, 3), (13.0,) * 3, 33, 4).reshape(len(high), sides) - 0.5
+    spine = 1 - 0.35 * np.exp(-((cos[None] / 0.10) ** 2)) * (sin[None] < 0)
+    skin = np.array([0.56, 0.355, 0.205]) * ((1.0 + 0.5 * waver + 0.7 * fine) * spine)[..., None]
     color = (red * is_front[..., None] + skin * (1 - is_front[..., None])).reshape(-1, 3)
     one = np.arange(len(high) - 1)[:, None] * sides + np.arange(sides)
     two = np.arange(len(high) - 1)[:, None] * sides + (np.arange(sides) + 1) % sides
@@ -847,7 +886,8 @@ def cyberdemon(body):
     parts = "Demon_Parts_PBR"
     skin = rgb(168, 107, 61, 0.7, 0.95)
     body.dye(parts, DARK, lambda part: part.joint == "Head" and part.at[1] > 2.0)
-    # no belt
+    # no thorns on his arm, and no belt
+    body.drop(parts, lambda part: part.joint in ("upperarm_r", "lowerarm_r") and part.count == 10)
     body.drop(parts, lambda part: part.joint == "pelvis" and part.at[1] < 1.27)
     body.dye("Demon_Skin", skin)
     body.dye("Head_Hide", skin)
@@ -910,8 +950,8 @@ def baron(body):
     narrow(body, 10, 6)
     for side in "lr":
         body.hand_fire(f"middle_01_{side}", 0.075, (0.02, 0.55, 0.04), (0.45, 1.0, 0.30))
-    body.lower_arm("r", 0.9)
-    body.go_limp(LIMP)
+    body.lower_arm("l", 0.9)
+    body.go_limp(LIMP, back=0.24)
     body.wound((0, 1.45, 0.2), (0.24, 0.32, 0.45), 3)
     body.pool("spine_02", 0.8)
 
@@ -943,6 +983,7 @@ def soldier(body, name):
 def zombieman(body):
     soldier(body, "Zombieman")
     body.dye("Zombieman_Chest_Painted", but_red(rgb(150, 124, 98, 0.85, 1.75)))
+    body.dye_where("Zombieman_Arms_Painted", lambda at: abs(at[:, 0]) < 0.27, but_red(rgb(150, 124, 98, 0.85, 1.6)))
     body.dye("Zombieman_Trousers_Painted", but_red(rgb(119, 92, 71, 0.8, 1.5)))
     body.dye("Zombieman_Gear_Painted", rgb(110, 116, 86, 0.9, 1.7))
     body.pool("Hips", 0.55)
@@ -954,6 +995,7 @@ def shotgun_guy(body):
     body.drop("ShotgunGuy_Head_Painted", lambda part: part.count in (
         236, 212, 44) and (abs(part.at[0]) > 0.085 or part.at[1] > 1.72))
     body.dye("ShotgunGuy_Gear_Painted", rgb(56, 50, 50, 0.92, 0.9))
+    body.dye("ShotgunGuy_Chest_Painted", rgb(56, 50, 50, 0.95, 0.9), lambda part: part.at[1] < 1.05)
     body.dye("ShotgunGuy_Gun_Shotgun_Painted", lambda c: c * 0.5)
     body.pool("Hips", 0.6)
 
@@ -969,7 +1011,8 @@ def marine(body):
     body.dye("Soldier_Helmet_Painted", rgb(158, 134, 108, 0.7, 1.05), lambda part: part.piece.kind[1] and part.at[2] <= 0.13)
     body.dye_where("Soldier_Trousers_Painted", lambda at: at[:, 1] < 0.44, boots)
     body.dye("Soldier_Gear_Painted", boots, lambda part: part.at[1] < 0.62)
-    body.dye_where("Soldier_Arms_Painted", lambda at: abs(at[:, 0]) < 0.27, rgb(75, 159, 63, 0.9, 1.0))
+    body.dye_where("Soldier_Arms_Painted", lambda at: abs(at[:, 0]) < 0.27,
+                   lambda c: flat(62, 132, 52)(c) * (0.75 + 0.6 * c.mean(-1, keepdims=True)))
     body.dye_where("Soldier_Arms_Painted", lambda at: abs(at[:, 0]) > 0.66, rgb(214, 150, 110, 0.8, 1.7))
     for weapon, name in {"": "shotgun", "1": "pistol", "3": "chaingun",
         "4": "rocket_launcher", "5": "plasma_rifle", "6": "bfg9000", "7": "chainsaw"}.items():
