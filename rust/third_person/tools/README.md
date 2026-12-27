@@ -25,6 +25,7 @@ In `rust/`, with that folder as `PACKS`:
 | `wall_sheets.py` | The same for all walls and floors, with [prompts](wall_prompts.md), and what puts the redrawn ones together. |
 | `cut_sheets.py` | Cuts the redrawn sheets into pictures: faces, digits and icons of the status bar, the font, and some items. |
 | `build_items.py` | Ammunition, medikits, armor, keys and weapons on the ground, as models. |
+| `build_props.py` | Skull keys, power-ups, the barrel, lamps, torches, trees, columns and bodies, as models. It uses `solid.py`, `bodies.py` and `wear.py`. |
 | `weapons/build_weapons.py` | The weapons in the hands, for the first person. |
 
 `build_cast.py` and `build_ghoul.py` need no packs: `python3 $T/build_cast.py textures/prototypes`.
@@ -58,6 +59,15 @@ environment the light is rougher and it is much faster. `PACKS` needs these zips
 The script gives their models the colors of the original, and adds shapes of its own for what the packs do not have. The table `ITEMS`
 says what stands for which sprite. What it does not make, and what no other script made either, keeps its
 sprites.
+
+## Power-ups and decoration
+
+    blender -b --factory-startup -P $T/build_props.py -- textures
+
+This needs no packs: the script makes all shapes. With the names of sprites at the end, such as `SOUL BAR1`, it makes only those; all
+of them take about twenty minutes, or five if several run at once. The table `PROPS` says what stands for which sprite and how big it is.
+Fire moves. `wear.py` makes everything look used: rust, dirt, scratches, soot. With `DRAFT=1` in the environment the light is rougher and
+it is faster.
 
 ## Weapons
 

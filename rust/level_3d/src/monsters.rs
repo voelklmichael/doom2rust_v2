@@ -1,4 +1,5 @@
-//! Monsters as models that move, from a folder. `third_person/tools/build_models.py` makes the files, and describes them.
+//! Monsters and other things as models, from a folder. `third_person/tools/build_models.py` makes the files of the monsters, and
+//! describes them; `build_props.py` those of what does not walk.
 use crate::level::{Thing, radians};
 use doom_gl::{Filter, Model, ModelData, Painter, Part, Pose};
 use doom_sim::info::StateId;
@@ -14,6 +15,22 @@ const FPS: f32 = 24.0;
 const DETAILS: [f32; 2] = [450.0, 1100.0];
 /// How near a monster hits instead of throwing something, if it does both in the same states.
 const REACH: f32 = 84.0;
+
+/// What shows its front to the viewer from everywhere, as in the original.
+const FACING: [SpriteNum; 12] = [
+    SpriteNum::Soul,
+    SpriteNum::Pinv,
+    SpriteNum::Mega,
+    SpriteNum::Pins,
+    SpriteNum::Suit,
+    SpriteNum::Pvis,
+    SpriteNum::Pmap,
+    SpriteNum::Pstr,
+    SpriteNum::Bsku,
+    SpriteNum::Ysku,
+    SpriteNum::Rsku,
+    SpriteNum::Ceye,
+];
 
 struct Monster {
     model: Model,
@@ -238,8 +255,15 @@ impl Monsters {
         let away = [look.eye[0] - x, look.eye[1] - y];
         let distance = away[0].hypot(away[1]).max(1.0);
         let detail = DETAILS.iter().filter(|&&far| distance > far).count();
-        let (sin, cos) = radians(thing.mobj.angle).sin_cos();
-        let (sin, cos) = (sin * look.wider, cos * look.wider);
+        let (sin, cos) = if FACING.contains(&thing.mobj.sprite) {
+            (away[1] / distance, away[0] / distance)
+        } else {
+            radians(thing.mobj.angle).sin_cos()
+        };
+        // what does not walk is as wide as its sprite
+        let is_alive = thing.mobj.info().see_state.is_some();
+        let wider = if is_alive { look.wider } else { 1.0 };
+        let (sin, cos) = (sin * wider, cos * wider);
         // from above and a bit from where it is seen, so that no visible side is all dark
         let lit_from = [away[0] / distance * 0.6, away[1] / distance * 0.6, 0.8];
         let pose = Pose {

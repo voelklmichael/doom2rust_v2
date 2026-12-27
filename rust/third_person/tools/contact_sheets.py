@@ -34,6 +34,10 @@ SHEETS = {
     "digits": (4, 3, (2048, 1536), GREEN, TALL, 0.75, [*(f"STTNUM{i}" for i in range(10)), "STTPRCNT", "STTMINUS"]),
     "icons": (4, 3, (2048, 1536), MAGENTA, TALL, 0.75,
               [*(f"STKEYS{i}" for i in range(6)), "CLIPA0", "SHELA0", "ROCKA0", "CELLA0", "ARM1A0", "ARM2A0"]),
+    "things_1": (4, 3, (2048, 1536), MAGENTA, TALL, 0.80,
+                 ["SOULA0", "PINVA0", "PSTRA0", "SUITA0", "PVISA0", "PMAPA0", "BAR1A0", "COLUA0", "CANDA0", "ELECA0", "TRE1A0", "COL1A0"]),
+    "things_2": (4, 3, (2048, 1536), GREEN, TALL, 0.80,
+                 ["PINSA0", "CBRAA0", "TREDA0", "SMRTA0", "TBLUA0", "FCANA0", "TRE2A0", "SMITA0", "COL3A0", "FSKUA0", "COL6A0", "SMT2A0"]),
     "small_digits": (4, 3, (2048, 1536), GREEN, TALL, 0.75, [f"STYSNUM{i}" for i in range(10)]),
     "font": (8, 8, (2048, 2048), GREEN, TALL, 0.6, [f"STCFN{i:03}" for i in range(33, 96)]),
     # the status bar in three parts, below each other
@@ -77,7 +81,7 @@ def main():
         page = Image.new("RGB", size, background)
         # most keep their sizes to each other; the others fill their cells
         fit = [min(cell[0] * room / p.width, cell[1] * room / (p.height * tall)) for p in pictures]
-        if sheet not in ("icons", "walls_test"):
+        if sheet not in ("icons", "walls_test", "things_1", "things_2"):
             fit = [min(fit)] * len(fit)
         places = {}
         for i, (name, picture, scale) in enumerate(zip(names, pictures, fit)):
