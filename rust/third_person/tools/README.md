@@ -25,6 +25,7 @@ In `rust/`, with that folder as `PACKS`. `../.private` is ignored by git: everyt
 | `repaint.py` | Paints the zombieman, the shotgun guy and the marine more like their sprites. Run it before `build_models.py`. |
 | `contact_sheets.py` | Sheets of original pictures for an image model to redraw, with [prompts](sheet_prompts.md). |
 | `wall_sheets.py` | The same for all walls and floors, with [prompts](wall_prompts.md), and what puts the redrawn ones together. |
+| `learn_walls.py` | Fine detail for the walls and floors that nobody has redrawn, learned from those that were. |
 | `cut_sheets.py` | Cuts the redrawn sheets into pictures: faces, digits and icons of the status bar, the font, and some items. |
 | `icons.py` | Pictures for the weapon bar, drawn from the models of the items and the weapons in the hands. |
 | `effects.py` | Finer fire, explosions, plasma, blood and smoke, made from the original pictures. |
