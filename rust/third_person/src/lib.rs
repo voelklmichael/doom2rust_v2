@@ -19,7 +19,7 @@ use doom_level_3d::models::{self, Models};
 use doom_level_3d::monsters::{Look, Monsters};
 use doom_level_3d::overlay;
 use doom_level_3d::shapes::{gray, stroke};
-use doom_level_3d::sprites::{sprite_of, stand};
+use doom_level_3d::sprites::{bring_nearer, is_around, sprite_of, stand};
 use doom_level_3d::textures::{Batches, Key, Textures};
 use doom_pictures::scene::{Art, LevelScene};
 use doom_sim::prelude::{MobjFlags, MobjRef, PlayerState};
@@ -31,6 +31,8 @@ use std::f32::consts::{FRAC_PI_4, TAU};
 use std::path::PathBuf;
 use walls::Walls;
 
+/// How much nearer an explosion is than it should be, so that the wall that was hit does not cut it.
+const NEARER: f32 = 40.0;
 /// Monsters this near are noticed even if they cannot be seen.
 const CLOSE: f32 = 192.0;
 /// Where the light that shows the relief of walls and floors comes from, seen from the middle of the player.
@@ -280,7 +282,7 @@ impl ThirdPerson {
             };
             let enemy = level.scene.world.thinkers.get(thing.mobj.target);
             if !has_models || !monsters.draw(painter, &look, thing, enemy, level.time()) {
-                self.add_thing(&mut standing, painter, level, thing);
+                self.add_thing(&mut standing, painter, level, (thing, &look));
             }
         }
         if let Some(at) = self.pilot.destination() {
@@ -316,7 +318,13 @@ impl ThirdPerson {
         floors
     }
 
-    fn add_thing(&mut self, out: &mut Batches, painter: &Painter, level: &Level, thing: &Thing) {
+    fn add_thing(
+        &mut self,
+        out: &mut Batches,
+        painter: &Painter,
+        level: &Level,
+        (thing, seen): (&Thing, &Look),
+    ) {
         let (mobj, position) = (thing.mobj, thing.position());
         let facing = radians(mobj.angle);
         let has_models = self.textures.art == Art::Hd;
@@ -340,7 +348,18 @@ impl ThirdPerson {
         };
         // stretched to make up for looking down on it
         let look = (self.camera.yaw, 1.0 / self.camera.pitch.cos());
-        stand(out, sprite, picture, position, look, color);
+        let floor = units(mobj.floor_z);
+        stand(out, sprite, picture, (position, floor), look, color);
+        if is_around(picture) {
+            let corners = out.entry(key).or_default();
+            let start = corners.len().saturating_sub(6);
+            let far = Vec3::from(position).distance(Vec3::from(seen.eye));
+            bring_nearer(
+                &mut corners[start..],
+                seen.eye,
+                1.0 - NEARER / far.max(NEARER),
+            );
+        }
     }
 
     /// The lines as they appear to someone standing at `p`.

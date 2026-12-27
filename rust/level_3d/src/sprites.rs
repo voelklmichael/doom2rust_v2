@@ -2,7 +2,7 @@
 use crate::level::Level;
 use crate::shapes::quad;
 use crate::textures::{Batches, Key, Picture};
-use doom_gl::vertex;
+use doom_gl::{Vertex, vertex};
 use doom_sim::prelude::Mobj;
 use std::f32::consts::{PI, TAU};
 
@@ -22,19 +22,37 @@ pub fn sprite_of(level: &Level, mobj: &Mobj, facing: f32, yaw: f32) -> (usize, b
     (lump, frame.flip[rotation])
 }
 
-/// A sprite standing at `position` and facing a camera that looks in the direction `yaw`, `stretch` times as high as it is.
+/// How far the feet of what stands may be below the floor.
+const FEET: f32 = 10.0;
+
+/// Whether a sprite is one of an explosion or the like, which goes far below where the thing is.
+pub fn is_around(picture: Picture) -> bool {
+    picture.height - picture.top > FEET
+}
+
+/// Moves the corners of a sprite to an eye until only a `part` of the way is left. It looks the same, but is in front of more.
+pub fn bring_nearer(corners: &mut [Vertex], eye: [f32; 3], part: f32) {
+    for corner in corners {
+        for (at, eye) in corner.iter_mut().zip(eye) {
+            *at = eye + (*at - eye) * part;
+        }
+    }
+}
+
+/// A sprite standing or flying at `position` over a `floor` and facing a camera that looks in the direction `yaw`, `stretch` times as high as it is.
 pub fn stand(
     out: &mut Batches,
     (lump, is_mirrored): (usize, bool),
     picture: Picture,
-    position: [f32; 3],
+    (position, floor): ([f32; 3], f32),
     (yaw, stretch): (f32, f32),
     color: [f32; 4],
 ) {
     let right = [yaw.sin(), -yaw.cos()];
     let (x0, x1) = (-picture.left, picture.width - picture.left);
     // the feet of some are below the floor, where they could not be seen
-    let z0 = position[2] + (picture.top - picture.height).max(-picture.margin * stretch);
+    let z0 = position[2] + (picture.top - picture.height) * stretch;
+    let z0 = z0.max(floor - picture.margin * stretch);
     let z1 = z0 + picture.height * stretch;
     let (u0, u1) = if is_mirrored { (1.0, 0.0) } else { (0.0, 1.0) };
     let corner = |x: f32, z: f32, uv| {

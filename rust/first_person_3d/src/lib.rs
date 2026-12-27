@@ -15,7 +15,7 @@ use doom_level_3d::monsters::{Look, Monsters};
 use doom_level_3d::overlay;
 use doom_level_3d::pieces::Pieces;
 use doom_level_3d::shapes::{gray, quad, rectangle};
-use doom_level_3d::sprites::{sprite_of, stand};
+use doom_level_3d::sprites::{bring_nearer, is_around, sprite_of, stand};
 use doom_level_3d::textures::{Batches, Key, Textures};
 use doom_pictures::scene::{Art, LevelScene};
 use doom_sim::player::Vision;
@@ -30,6 +30,8 @@ use walls::Walls;
 const LAMP: Vec3 = Vec3::new(0.0, 0.0, 24.0);
 /// Things this near are always drawn.
 const CLOSE: f32 = 128.0;
+/// How much of the way to a sprite is left at least when it is drawn nearer to fit under the ceiling.
+const NEAREST: f32 = 0.7;
 /// How much nearer sprites are than they should be. They face the eye, and so one half of them would often be in the wall that
 /// they are at.
 const NEARER: f32 = 16.0;
@@ -242,17 +244,36 @@ impl FirstPerson3d {
         } else {
             gray(thing.light)
         };
-        stand(out, sprite, picture, position, (eye.yaw, 1.0), color);
+        // an explosion at the floor stays where it is
+        let floor = if is_around(picture) {
+            f32::MIN
+        } else {
+            units(mobj.floor_z)
+        };
+        stand(
+            out,
+            sprite,
+            picture,
+            (position, floor),
+            (eye.yaw, 1.0),
+            color,
+        );
         // smaller by as much as it is nearer, it looks the same
         let from = eye.position.to_array();
         let far = distance(thing.ground(), [from[0], from[1]]).max(1.0);
-        let part = 1.0 - (NEARER / far).min(0.5);
+        let mut part = 1.0 - (NEARER / far).min(0.5);
         let corners = out.entry(Key::Sprite(sprite.0)).or_default();
         let start = corners.len().saturating_sub(6);
-        for corner in &mut corners[start..] {
-            for (at, from) in corner.iter_mut().zip(from) {
-                *at = from + (*at - from) * part;
+        // neither the floor nor the ceiling cuts off a part of an explosion
+        let sector = level.sector_of(mobj.subsector.0);
+        let (floor, ceiling) = (units(sector.floor_height), units(sector.ceiling_height));
+        for corner in &corners[start..] {
+            let height = corner[2] - from[2];
+            let room = if height > 0.0 { ceiling } else { floor } - from[2];
+            if height * room > 0.0 {
+                part = part.min((room / height).max(NEAREST));
             }
         }
+        bring_nearer(&mut corners[start..], from, part);
     }
 }
