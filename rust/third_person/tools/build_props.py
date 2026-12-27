@@ -31,12 +31,15 @@ def materials():
     items.materials()
     for name, color in (("blue", (0.012, 0.035, 0.80)), ("yellow", (0.92, 0.31, 0.025)), ("red", (0.66, 0.008, 0.008))):
         material(f"{name} bone", color, 0, 0.42, 0.06, 40, dirt=0.5)
-    material("orb", (0.004, 0.010, 0.72), 0, 0.32, emit=0.12, dirt=0.35)
+    material("orb", (0.004, 0.010, 0.72), 0, 0.50, emit=0.12, dirt=0.35)
     material("orb rim", (0.002, 0.004, 0.10), 0, 0.30, emit=0.1, dirt=0.2)
     material("orb light", (0.04, 0.12, 0.85), 0, 0.32, emit=0.25, dirt=0.1)
     material("orb red", (0.68, 0.004, 0.006), 0, 0.30, emit=0.25, dirt=0.3)
     material("orb purple", (0.30, 0.006, 0.36), 0, 0.30, emit=0.2, dirt=0.3)
-    material("orb green", (0.010, 0.095, 0.006), 0, 0.32, emit=0.06, dirt=0.4)
+    material("orb green", (0.005, 0.095, 0.006), 0, 0.45, emit=0.06, dirt=0.4)
+    # the light on them is painted (wear.py), and a gloss would make the colors pale
+    for name in ("orb", "orb green"):
+        shapes.MAT[name].node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.0
     material("orb black", (0.002, 0.002, 0.010), 0, 0.08)
     material("glow red", (0.95, 0.012, 0.008), 0, 0.3, emit=1.0)
     material("glow orange", (1.0, 0.22, 0.015), 0, 0.3, emit=0.9)
