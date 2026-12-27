@@ -138,12 +138,14 @@ def mirrored(*places):
     return [(side * x, *rest) for side in (-1, 1) for x, *rest in places]
 
 
-# Soft light on the two faces, as in their pictures: x and z from the middle, half of how wide and high, how strong; for a face of height 1.
+# Soft light on the two faces and the potion, as in their pictures: x and z from the middle, half of how wide and high, how strong; for a face of height 1.
 SHINE = {
     "SOUL": ((0.22, 0.27, 1.0), [(-0.04, 0.315, 0.20, 0.075, 0.7), (-0.17, 0.28, 0.065, 0.10, 0.9), (0.0, 0.32, 0.09, 0.035, 0.7), (0, -0.095, 0.075, 0.028, 0.8), (0, -0.40, 0.07, 0.035, 0.8),
                                  *mirrored((0.225, -0.035, 0.085, 0.035, 0.75), (0.215, -0.25, 0.032, 0.095, 0.7))]),
     "PINV": ((0.045, 0.42, 0.055), [(0, 0.33, 0.33, 0.16, 0.75), (0, 0.14, 0.06, 0.09, 0.6),
                                  *mirrored((0.22, -0.075, 0.095, 0.050, 0.85), (0.30, 0.07, 0.030, 0.055, 0.7), (0.33, -0.15, 0.036, 0.12, 0.7), (0.17, -0.34, 0.036, 0.060, 0.8))]),
+    "BON1": ((0.02, 0.05, 1.0), [(0.20, -0.03, 0.070, 0.050, 0.9), (0.27, -0.16, 0.050, 0.075, 0.7), (-0.02, 0.27, 0.030, 0.090, 0.6), (-0.24, -0.33, 0.07, 0.035, 0.45),
+                                 (0.16, -0.36, 0.10, 0.030, 0.45)]),
 }
 
 
@@ -156,7 +158,8 @@ def shine(c, sprite, tall):
         a, b = c.math("DIVIDE", c.math("SUBTRACT", x, x0), wide), c.math("DIVIDE", c.math("SUBTRACT", z, z0), high)
         return c.math("SQRT", c.math("ADD", c.math("MULTIPLY", a, a), c.math("MULTIPLY", b, b)))
 
-    c.layer(c.math("MULTIPLY", c.step(far(0, 0, 0.44, 0.50), 0.58, 0.93), 0.96), tuple(0.03 * v for v in color))
+    if sprite != "BON1":
+        c.layer(c.math("MULTIPLY", c.step(far(0, 0, 0.44, 0.50), 0.58, 0.93), 0.96), tuple(0.03 * v for v in color))
     for x0, z0, wide, high, strength in places:
         c.layer(c.math("MULTIPLY", c.step(far(x0, z0, wide, high), 1.15, 0.35), strength), color)
     c.layer(c.math("MULTIPLY", c.step(far(-0.17, 0.29, 0.035, 0.040), 1.1, 0.2), 0.9), (0.8, 0.9, 1.0))
@@ -169,7 +172,7 @@ def worn(o, sprite, soot=None, amount=1.0):
     seed = sum(map(ord, sprite)) % 17
     for material in {slot.material for slot in o.material_slots if slot.material}:
         name = material.name.split(".")[0]
-        if sprite in SHINE and name in ("orb", "orb green"):
+        if sprite in SHINE and name in ("orb", "orb green", "potion", "glass"):
             shine(Coat(material), sprite, tall)
         if sprite == "PINS" and name in IRIS:
             iris(Coat(material), tall)

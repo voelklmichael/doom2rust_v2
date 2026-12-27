@@ -289,10 +289,18 @@ def flame(at, wide, high, colors, seed=0, sparks=0, lean=0.0, wall=None):
         # darker clouds in it
         q = p / wide
         t += 0.02 + 0.24 * np.sin(9 * q[:, 0] + 5 * q[:, 2] + seed) * np.sin(8 * q[:, 1] - 6 * q[:, 2]) + 0.16 * np.sin(17 * q[:, 0] - 11 * q[:, 2]) * np.sin(15 * q[:, 1] + 13 * q[:, 2])
+        # bright at the foot only, and in tongues that rise from there
+        t = np.maximum(t, 1.15 * p[:, 2] / high)
+        rise = p[:, 2] / high / (0.06 + 0.42 * (0.5 + 0.5 * np.cos(3 * turn + seed)))
+        t *= np.clip(rise, 0, 1) ** 0.8
     t += (0.12 if sparks > 5 else 0.35) * (np.hypot(p[:, 0] - lean * p[:, 2], p[:, 1]) / (0.5 * wide) - 0.75) * np.clip(1 - p[:, 2] / high, 0, 1)
     tones = np.array([FIRE_COLORS[c] for c in colors])
     at_tone = np.linspace(0.02, 0.9, len(colors))
     rgb = np.stack([np.interp(t, at_tone, tones[:, i]) for i in range(3)], 1)
+    if sparks:
+        # and dark ones on the outside
+        cloud = np.sin(7 * q[:, 0] + 6 * q[:, 2] + 2 * seed) * np.sin(7 * q[:, 1] - 5 * q[:, 2] + 1) + 0.5 * np.sin(15 * q[:, 0] + 12 * q[:, 2]) * np.sin(14 * q[:, 1] - 13 * q[:, 2])
+        rgb *= 1 - 0.75 * (np.clip(1.4 * cloud, 0, 1) * np.clip(4 * t - 0.4, 0, 1))[:, None]
     glow.data.foreach_set("color", np.column_stack([rgb, np.ones(len(rgb))]).ravel())
     o.location = at
     FIRES.append((at, wide, high))
@@ -913,9 +921,9 @@ def tech_lamp(high, head=1.0):
     return build
 
 
-RED_FIRE = ["yellow", "orange", "red", "red", "red", "dark red"]
-BLUE_FIRE = ["blue white", "blue", "blue", "blue", "blue", "dark blue"]
-GREEN_FIRE = ["green white", "green", "green", "dark green", "dark green"]
+RED_FIRE = ["yellow", "orange", "red", "dark red", "red", "dark red", "dark red"]
+BLUE_FIRE = ["blue white", "blue", "blue", "dark blue", "blue", "dark blue", "dark blue"]
+GREEN_FIRE = ["green white", "green", "green", "dark green", "green", "dark green", "dark green"]
 
 def above_ground(solid):
     return lambda p: np.maximum(solid(p), -p[..., 2])
