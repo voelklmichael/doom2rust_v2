@@ -21,6 +21,7 @@ import re
 import struct
 import sys
 from collections import Counter
+from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
@@ -261,39 +262,50 @@ def save(path, pixels, opacity):
     path.write_bytes(struct.pack("<4I", width * SCALE, height * SCALE, width, height) + data.tobytes())
 
 
+def cut(walls, path, items):
+    """The regions of a redrawn sheet, and those that are hardly like the original."""
+    page = np.asarray(Image.open(path).convert("RGB").resize((SHEET * SCALE,) * 2, Image.Resampling.LANCZOS), float)
+    page = np.pad(page, ((FARTHEST * SCALE,) * 2,) * 2 + ((0, 0),), mode="edge")
+    out, doubtful = [], []
+    for item in items:
+        name, box = item["name"], item["box"]
+        whole = walls.original(name)
+        original = np.asarray(larger(around(whole, box)), float)
+        height, width = original.shape[:2]
+        x, y = ((v + FARTHEST) * SCALE for v in item["at"])
+        (down, right), likeness = shift(page[y: y + height, x: x + width], original)
+        if likeness < 0.35:
+            doubtful.append(f"{name} ({likeness:.2f})")
+            down = right = 0
+        region = page[y + down: y + down + height, x + right: x + right + width]
+        out.append(close(fit(region, original), box, whole.shape).round().astype(np.uint8))
+    return out, doubtful
+
+
 def assemble(walls, sheets, out, redrawn):
     layout = json.loads((sheets / "walls.json").read_text())
     detail = np.zeros((walls.firsts, SCALE, SCALE, 3), np.uint8)
     is_there = np.zeros(walls.firsts, bool)
     floors = {}
+    jobs = []
     for sheet, items in layout.items():
         path = next((p for end in ("png", "jpg", "jpeg", "webp") if (p := redrawn / f"{sheet}.{end}").exists()), None)
-        if not path:
-            continue
-        page = np.asarray(Image.open(path).convert("RGB").resize((SHEET * SCALE,) * 2, Image.Resampling.LANCZOS), float)
-        page = np.pad(page, ((FARTHEST * SCALE,) * 2,) * 2 + ((0, 0),), mode="edge")
-        doubtful = []
-        for item in items:
-            name, box = item["name"], item["box"]
-            whole = walls.original(name)
-            original = np.asarray(larger(around(whole, box)), float)
-            height, width = original.shape[:2]
-            x, y = ((v + FARTHEST) * SCALE for v in item["at"])
-            (down, right), likeness = shift(page[y: y + height, x: x + width], original)
-            if likeness < 0.35:
-                doubtful.append(f"{name} ({likeness:.2f})")
-                down = right = 0
-            region = page[y + down: y + down + height, x + right: x + right + width]
-            region = close(fit(region, original), box, whole.shape)
+        if path:
+            jobs.append((walls, path, items))
+    with Pool(6) as pool:
+        sheets_cut = pool.starmap(cut, jobs, 1)
+    for (_, path, items), (parts, doubtful) in zip(jobs, sheets_cut):
+        for item, region in zip(items, parts):
+            name = item["name"]
             if name in walls.textures:
-                left, top, columns, rows = box
+                left, top, columns, rows = item["box"]
                 owner = walls.textures[name][1][top: top + rows, left: left + columns]
                 is_new = (owner >= 0) & ~is_there[owner]
-                detail[owner[is_new]] = blocks(region)[is_new].round()
+                detail[owner[is_new]] = blocks(region)[is_new]
                 is_there[owner[is_new]] = True
             else:
                 floors[name] = region
-        print(f"{sheet}: {len(items)} regions" + (f", hardly like the original: {', '.join(doubtful)}" if doubtful else ""))
+        print(f"{path.stem}: {len(items)} regions" + (f", hardly like the original: {', '.join(doubtful)}" if doubtful else ""))
     for frame, first in SAME_DETAIL.items():
         if first in floors and frame in walls.flats:
             floors[frame] = fit(floors[first], np.asarray(larger(walls.flat(frame)), float))
