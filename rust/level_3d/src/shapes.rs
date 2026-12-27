@@ -43,28 +43,3 @@ pub fn rectangle(out: &mut Vec<Vertex>, [x, y]: Point, [width, height]: Point, c
         ],
     );
 }
-
-/// The part of a disc below `fill` (0 to 1 of its height).
-pub fn disc(out: &mut Vec<Vertex>, centre: Point, radius: f32, fill: f32, c: [f32; 4]) {
-    const STRIPS: usize = 64;
-    let step = 2.0 * radius / STRIPS as f32;
-    let top = -radius + 2.0 * radius * fill.clamp(0.0, 1.0);
-    let half = |y: f32| (radius * radius - y * y).max(0.0).sqrt();
-    for i in 0..STRIPS {
-        let y0 = -radius + step * i as f32;
-        let y1 = (y0 + step).min(top);
-        if y1 <= y0 {
-            break;
-        }
-        let at = |x: f32, y: f32| plain([centre[0] + x, centre[1] + y], 0.0, c);
-        quad(
-            out,
-            [
-                at(-half(y0), y0),
-                at(half(y0), y0),
-                at(half(y1), y1),
-                at(-half(y1), y1),
-            ],
-        );
-    }
-}
