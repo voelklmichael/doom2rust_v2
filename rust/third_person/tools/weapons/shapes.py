@@ -214,7 +214,8 @@ def material(
     big = N.new("ShaderNodeTexNoise")
     big.inputs["Scale"].default_value = 5
     big.inputs["Detail"].default_value = 5
-    L.new(tc.outputs["Object"], big.inputs["Vector"])
+    # the hands are in millimetres: without the scale nothing of this would be seen on them
+    L.new(mp.outputs[0] if name in ("skin", "leather") else tc.outputs["Object"], big.inputs["Vector"])
 
     def ramp(src, a, b_, ca, cb):
         r = N.new("ShaderNodeValToRGB")
@@ -272,6 +273,42 @@ def material(
     MAT[name] = m
 
 
+def hairs(m):
+    """Short dark hairs along the bare arm, but not on the hand."""
+    t = m.node_tree
+    N, L = t.nodes, t.links
+
+    def node(kind, inputs=(), **settings):
+        n = N.new("ShaderNode" + kind)
+        for key, value in settings.items():
+            setattr(n, key, value)
+        for key, value in inputs:
+            if isinstance(value, bpy.types.NodeSocket):
+                L.new(value, n.inputs[key])
+            else:
+                n.inputs[key].default_value = value
+        return n.outputs[0]
+
+    where = N.new("ShaderNodeTexCoord").outputs["Object"]  # millimetres, the arm goes along z
+    waves = node("TexNoise", [("Vector", where), ("Scale", 0.045), ("Detail", 1)])
+    lean = node("VectorMath", [(0, (28, 28, 0)), ("Scale", waves)], operation="SCALE")
+    lean = node("VectorMath", [(0, where), (1, lean)], operation="ADD")
+    thin = node("Mapping", [("Vector", lean), ("Scale", (1.5, 1.5, 0.16))])
+    strand = node("TexNoise", [("Vector", thin), ("Scale", 1), ("Detail", 3), ("Roughness", 0.6)])
+    strand = node("MapRange", [("Value", strand), (1, 0.54), (2, 0.72), (3, 0), (4, 1)])
+    height = node("SeparateXYZ", [("Vector", where)])
+    height = N[-1].outputs["Z"]
+    there = node("MapRange", [("Value", height), (1, 45), (2, 130), (3, 0), (4, 0.55)])
+    amount = node("Math", [(0, strand), (1, there)], operation="MULTIPLY")
+    b = N["Principled BSDF"]
+    skin = b.inputs["Base Color"].links[0].from_socket
+    mix = node("MixRGB", [(0, amount), (1, skin), (2, (0.10, 0.035, 0.012, 1))])
+    L.new(mix, b.inputs["Base Color"])
+    bump = b.inputs["Normal"].links[0].from_node
+    raised = node("Bump", [("Strength", 0.25), ("Distance", 0.01), ("Height", amount), ("Normal", bump.outputs[0])])
+    L.new(raised, b.inputs["Normal"])
+
+
 def materials():
     material("chrome", (0.62, 0.63, 0.66), 1, 0.17, 0.04, 60, dirt=0.30, stretch=(1, 0.15, 1))
     material("steel", (0.30, 0.31, 0.33), 1, 0.30, 0.08, 70, wear=0.8, dirt=0.4)
@@ -309,7 +346,8 @@ def materials():
         detail=9,
         stretch=h,
     )
-    material("skin", (0.50, 0.255, 0.15), 0, 0.45, 0.22, 60, dirt=0.22, stretch=h, detail=9)
+    material("skin", (0.74, 0.33, 0.135), 0, 0.42, 0.35, 45, dirt=0.45, stretch=h, detail=9)
+    hairs(MAT["skin"])
     material("white", (0.56, 0.565, 0.58), 0.15, 0.36, 0.06, 60, dirt=0.45, wear=0.6, wearcolor=(0.10, 0.10, 0.10))
     material("shell", (0.42, 0.015, 0.010), 0, 0.32, 0.10, 40, dirt=0.3)
     material("red", (0.8, 0.02, 0.01), 0, 0.3, emit=1.2)

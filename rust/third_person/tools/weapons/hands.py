@@ -50,14 +50,34 @@ def lengthen(me, arm):
     bm.from_mesh(me)
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > 69], context="VERTS")
     c = V((2, -6, 0))
-    edges = [e for e in bm.edges if e.is_boundary]
-    for i in range(24):
-        new = bmesh.ops.extrude_edge_only(bm, edges=edges)["geom"]
-        edges = [e for e in new if isinstance(e, bmesh.types.BMEdge)]
-        for v in new:
-            if isinstance(v, bmesh.types.BMVert):
-                k = 1 + 0.030 * math.exp(-i / 9)
-                v.co = V((c.x + (v.co.x - c.x) * k, c.y + (v.co.y - c.y) * k, v.co.z + arm / 24))
+    side = (29.5, 23.5)  # half the width and depth of the wrist
+    follows = {}
+    for edge in bm.edges:
+        if edge.is_boundary:
+            loop = edge.link_loops[0]
+            follows[loop.link_loop_next.vert] = loop.vert
+    ring = [next(iter(follows))]
+    while follows[ring[-1]] != ring[0]:
+        ring.append(follows[ring[-1]])
+    points = [((v.co.x - c.x) / side[0], (v.co.y - c.y) / side[1]) for v in ring]
+    turn = sum(x * v - y * u for (x, y), (u, v) in zip(points, points[1:]))
+    even = [math.copysign(2 * math.pi, turn) * i / len(ring) for i in range(len(ring))]
+    off = [math.atan2(y, x) - e for (x, y), e in zip(points, even)]
+    start = math.atan2(sum(map(math.sin, off)), sum(map(math.cos, off)))
+    round_ = [(math.cos(start + e), math.sin(start + e)) for e in even]
+    top, steps = [v.co.z for v in ring], 24
+    for i in range(1, steps + 1):
+        # a strong forearm: much thicker than the wrist, and rounder; the grooves of the wrist end soon
+        t = min(i / steps * arm / 210, 1)
+        t = t * t * (3 - 2 * t)
+        smooth = 1 - 0.7**i
+        new = []
+        for p, q, z in zip(points, round_, top):
+            x, y = (p[k] + (q[k] - p[k]) * smooth for k in (0, 1))
+            new.append(bm.verts.new((c.x + x * side[0] * (1 + 0.62 * t), c.y + y * side[1] * (1 + 0.85 * t), z + arm * i / steps)))
+        for k in range(len(ring)):
+            bm.faces.new((ring[k - 1], ring[k], new[k], new[k - 1]))
+        ring = new
     bm.to_mesh(me)
     bm.free()
 
