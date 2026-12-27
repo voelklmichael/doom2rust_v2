@@ -22,6 +22,7 @@ In `rust/`, with that folder as `PACKS`:
 | `build_ghoul.py` | One more, worked out further: the Gallwretch, in the role of the imp. The game does not show it yet. |
 | `build_models.py` | Monsters that move, from rigged characters. |
 | `contact_sheets.py` | Sheets of original pictures for an image model to redraw, with [prompts](sheet_prompts.md). |
+| `wall_sheets.py` | The same for all walls and floors, with [prompts](wall_prompts.md), and what puts the redrawn ones together. |
 | `weapons/build_weapons.py` | The weapons in the hands, for the first person. |
 
 `build_cast.py` and `build_ghoul.py` need no packs: `python3 $T/build_cast.py textures/prototypes`.
