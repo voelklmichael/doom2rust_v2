@@ -61,7 +61,8 @@ environment the light is rougher and it is much faster. `PACKS` needs these zips
 - Sci-Fi Essentials Kit (Standard), Survival Pack, Ultimate Modular Men
 
 The weapons are those of `weapons/build_weapons.py`, with the parts that the hands hide. The others get the colors of the original, and
-shapes of our own stand in for what the packs do not have. `wear.py` adds dirt, rust and scratches. The table `ITEMS`
+shapes of our own stand in for what the packs do not have. `wear.py` adds dirt, rust and scratches. `tones.py` corrects the pictures so that
+each thing is as bright and as colorful as its sprite. The table `ITEMS`
 says what stands for which sprite. What it does not make, and what no other script made either, keeps its
 sprites.
 
