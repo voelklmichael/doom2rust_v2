@@ -67,7 +67,7 @@ def materials():
     material("glow blue", (0.10, 0.16, 1.0), 0, 0.3, emit=0.9)
     material("bag", (0.010, 0.010, 0.011), 0, 0.5, 0.15, 60, dirt=0.3)
     material("bag light", (0.036, 0.036, 0.040), 0, 0.5, 0.1, 60, dirt=0.3)
-    material("glow pale", (0.80, 0.84, 0.88), 0, 0.3, emit=0.55)
+    material("glow pale", (0.24, 0.26, 0.28), 0, 0.3, emit=0.55)
     material("glow lamp", (0.55, 0.68, 1.0), 0, 0.3, emit=1.0)
     material("green marble", (0.070, 0.088, 0.040), 0, 0.45, 0.10, 30, dirt=0.75)
     spots("green marble", (0.20, 0.21, 0.13), 5, 0.52, 0.72)
@@ -82,10 +82,10 @@ def materials():
     material("eyelid", (0.45, 0.022, 0.024), 0, 0.40, 0.3, 30, dirt=0.6)
     material("eyeball", (0.85, 0.13, 0.10), 0, 0.2, emit=0.2, dirt=0.3)
     material("tan orb", (0.36, 0.215, 0.125), 0, 0.34, emit=0.04, dirt=0.6)
-    material("raw bone", (0.68, 0.29, 0.125), 0, 0.5, 0.35, 40, dirt=0.75)
+    material("raw bone", (0.66, 0.36, 0.19), 0, 0.5, 0.35, 40, dirt=0.75)
     spots("raw bone", (0.36, 0.010, 0.008), 5, 0.50, 0.60)
     material("ember bone", (0.30, 0.008, 0.005), 0, 0.6, 0.3, 40, dirt=0.6, emit=0.12)
-    material("warm bone", (0.62, 0.29, 0.13), 0, 0.45, 0.2, 40, dirt=0.6)
+    material("warm bone", (0.62, 0.40, 0.23), 0, 0.45, 0.2, 40, dirt=0.6)
     material("brain", (0.42, 0.27, 0.19), 0, 0.4, 0.1, 40, dirt=0.8)
     material("soil", (0.13, 0.055, 0.03), 0, 0.75, 0.5, 20, dirt=0.6)
     material("lamp brass", (0.22, 0.135, 0.065), 0.4, 0.42, 0.08, 40, dirt=0.6)
@@ -156,8 +156,8 @@ def spots(name, color, scale=7, start=0.50, end=0.60):
 
 # --- parts
 FIRE_COLORS = {
-    "white": (1.0, 0.88, 0.50), "yellow": (1.0, 0.62, 0.07), "orange": (1.0, 0.25, 0.012), "dark orange": (0.55, 0.075, 0.004), "red": (0.95, 0.025, 0.004), "dark red": (0.33, 0.003, 0.002),
-    "blue white": (0.45, 0.60, 1.0), "blue": (0.03, 0.08, 1.0), "dark blue": (0.004, 0.008, 0.42),
+    "white": (1.0, 0.88, 0.50), "yellow": (1.0, 0.62, 0.07), "orange": (1.0, 0.16, 0.005), "dark orange": (0.55, 0.075, 0.004), "red": (0.90, 0.004, 0.001), "dark red": (0.40, 0.001, 0.001),
+    "blue white": (0.30, 0.42, 1.0), "blue": (0.001, 0.003, 0.95), "dark blue": (0.001, 0.001, 0.45),
     "green white": (0.55, 1.0, 0.45), "green": (0.05, 0.75, 0.06), "dark green": (0.006, 0.22, 0.008),
 }
 FRAMES = 72  # of moving fire, 24 for a second
@@ -551,7 +551,7 @@ def tech_pillar():
     for i in range(560):
         a, z = random.uniform(0, 2 * math.pi), random.uniform(1.30, 3.04)
         wide, high = [(0.022, 0.26), (0.10, 0.022), (0.05, 0.05), (0.022, 0.14), (0.07, 0.10)][random.integers(5)]
-        look = random.choice(["glow pale", "box white", "dark", "brass", "steel"], p=[0.17, 0.11, 0.46, 0.07, 0.19])
+        look = random.choice(["glow pale", "box white", "dark", "brass", "steel"], p=[0.13, 0.03, 0.53, 0.09, 0.22])
         o = box((0, 0, 0), (wide, 0.05, high), str(look), 0)
         o.matrix_world = M.Rotation(a, 4, "Z") @ M.Translation((0, -0.365 - random.uniform(0, 0.012), z))
 
@@ -901,8 +901,8 @@ def tech_lamp(high, head=1.0):
     return build
 
 
-RED_FIRE = ["yellow", "orange", "red", "red", "red", "red", "dark red"]
-BLUE_FIRE = ["blue white", "blue", "blue", "blue", "dark blue", "dark blue"]
+RED_FIRE = ["yellow", "orange", "red", "red", "red", "dark red"]
+BLUE_FIRE = ["blue white", "blue", "blue", "blue", "blue", "dark blue"]
 GREEN_FIRE = ["green white", "green", "green", "dark green", "dark green"]
 
 def above_ground(solid):
@@ -930,7 +930,7 @@ PROPS = {
     "PVIS": (goggles, 28, 0), "PMAP": (computer_map, 26, 0),
     "BAR1": (barrel, 23, 0), "COLU": (floor_lamp, -48, 0), "CBRA": (candelabra, -61, 0), "CAND": (one_candle, 16, 0), "ELEC": (tech_pillar, -128, 0),
     "TRED": (tall_torch(RED_FIRE), -96, 0), "TBLU": (tall_torch(BLUE_FIRE), -96, 0), "TGRN": (tall_torch(GREEN_FIRE), -96, 0),
-    "SMRT": (short_torch(["white", "yellow", "orange", "red", "red", "red", "dark red"]), -73, 0), "SMBT": (short_torch(BLUE_FIRE), -73, 0), "SMGT": (short_torch(GREEN_FIRE), -73, 0),
+    "SMRT": (short_torch(RED_FIRE), -73, 0), "SMBT": (short_torch(BLUE_FIRE), -73, 0), "SMGT": (short_torch(GREEN_FIRE), -73, 0),
     "COL1": (column(3.03, "green marble"), 35, 0), "COL2": (column(2.29, "green marble"), 35, 0), "COL3": (column(3.03, "red marble"), 35, 0),
     "COL4": (column(2.29, "red marble"), 35, 0), "COL5": (column(2.23, "green marble", heart), 35, 0), "COL6": (column(2.25, "red marble", skull_on_top), 35, 0),
     "TRE1": (burnt_tree, -70, 0), "TRE2": (twisted_tree, 124, 0), "SMIT": (spikes("brown rock", BROWN_SPIKES, 2), -47, 0), "SMT2": (spikes("gray rock", GRAY_SPIKES, 5), -47, 0),

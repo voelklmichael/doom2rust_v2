@@ -26,6 +26,7 @@ from mathutils import Matrix as M, Vector as V
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE / "weapons")]
 import shapes
+import tones
 import wear
 from shapes import box, finish, lathe, loft, material, tube
 
@@ -175,11 +176,18 @@ def materials():
     material("plate", (0.20, 0.21, 0.23), 0.6, 0.35, 0.06, 50, dirt=0.4)
     material("letters", (0.03, 0.10, 0.02), 0, 0.6, dirt=0.3)
     material("glow cell", (1.0, 0.36, 0.05), 0, 0.3, emit=1.0)
+    material("glow white", (1.0, 0.95, 0.75), 0, 0.3, emit=1.0)
     material("glow green", (0.12, 0.95, 0.15), 0, 0.3, emit=1.0)
 
 
 def medikit():
-    pack("FirstAidKit_Hard.fbx", {"White": "box white", "Red": "cross red", "LightGrey": "plate", "Grey": "plate"})
+    # the pack has a white cross on red
+    o = pack("FirstAidKit_Hard.fbx", {"White": "box white", "Red": "box white", "LightGrey": "plate", "Grey": "plate"})
+    low, high = bounds(o)
+    size, middle = high - low, (low + high) / 2
+    for y in (low.y, high.y):
+        for x, wide, tall in ((0, 0.11, 0.33), (-0.11, 0.11, 0.11), (0.11, 0.11, 0.11)):
+            box((middle.x + x * size.x, y, low.z + 0.46 * size.z), (wide * size.x, 0.04 * size.x, tall * size.x), "cross red", 0)
 
 
 def stimpack():
@@ -190,7 +198,7 @@ def stimpack():
     for face in o.data.polygons:
         x, y, z = face.center
         is_bag = o.data.materials[face.material_index].name == "box white"
-        if is_bag and abs(x) < 0.3 and abs(y) > 0.6 * high.y and abs(z - low.z - 0.42 * (high.z - low.z)) < 0.3:
+        if is_bag and abs(x) < 0.4 and abs(y) > 0.6 * high.y and abs(z - low.z - 0.42 * (high.z - low.z)) < 0.4:
             face.material_index = len(o.data.materials) - 1
 
 
@@ -209,12 +217,16 @@ def clip():
 def bullets():
     o = pack("Prop_Ammo.gltf")
     dye(o, (0.10, 0.34, 0.08), (0.85, 0.50, 0.12))
-    o.data.transform(M.Rotation(math.pi / 2, 4, "Z"))
+    o.data.transform(M.Diagonal((1, 1, 1.3, 1)) @ M.Rotation(math.pi / 2, 4, "Z"))
+    low, high = bounds(o)
+    for y, side in ((low.y, -1), (high.y, 1)):
+        words("AMMO", 0.17 * (high.x - low.x), ((low.x + high.x) / 2, y + side * \
+              0.01, low.z + 0.34 * (high.z - low.z)), side > 0, "helmet paint")
 
 
 def shell(at):
-    upright([(0, 0.080), (0.03, 0.080), (0.03, 0.070), (0.16, 0.070)], "brass", at)
-    upright([(0.16, 0.069), (0.50, 0.069), (0.52, 0.055), (0.52, 0.0)], "shell", at)
+    upright([(0, 0.080), (0.02, 0.080), (0.02, 0.070), (0.17, 0.070)], "shell", at)
+    upright([(0.17, 0.071), (0.27, 0.071), (0.285, 0.060), (0.285, 0.0)], "brass", at)
 
 
 def shells():
@@ -226,6 +238,9 @@ def shell_box():
     o = pack("Prop_Ammo_Small.gltf")
     dye(o, (0.50, 0.49, 0.46), (0.75, 0.03, 0.02))
     o.data.transform(M.Diagonal((1.7, 1, 1, 1)))
+    low, high = bounds(o)
+    for y, side in ((low.y, -1), (high.y, 1)):
+        words("SHELLS", 0.17 * (high.x - low.x), ((low.x + high.x) / 2, y + side * 0.01, low.z + 0.42 * (high.z - low.z)), side > 0, "strap")
 
 
 def rocket():
@@ -239,6 +254,10 @@ def rocket():
                           [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)])
         finish(fin, "olive", 0.006)
         fin.rotation_euler = (0, 0, math.pi / 4 + i * math.pi / 2)
+    # as stout as in the original
+    bpy.context.view_layer.update()
+    for o in bpy.data.objects:
+        o.matrix_world = M.Diagonal((1.5, 1.5, 1, 1)) @ o.matrix_world
 
 
 def cell():
@@ -260,7 +279,12 @@ def armor(paint):
         for side in (-1, 1):
             cut_off(o, (side * 0.23, 0, bounds(o)[1].z), (side, 0, -0.2), "dark")
         low, high = bounds(o)
-        cut_off(o, (0, 0, low.z + 0.40 * (high.z - low.z)), (0, 0, -1), "dark")
+        cut_off(o, (0, 0, low.z + 0.56 * (high.z - low.z)), (0, 0, -1), "dark")
+        cut_off(o, (0, 0, low.z + 0.93 * (high.z - low.z)), (0, 0, 1), "dark")
+        # narrower toward the waist
+        low, high = bounds(o)
+        for v in o.data.vertices:
+            v.co.x *= 1 - 0.28 * min(max((low.z + 0.62 * (high.z - low.z) - v.co.z) / (0.62 * (high.z - low.z)), 0), 1)
 
     return build
 
@@ -271,6 +295,7 @@ def backpack():
 
 def helmet():
     o = pack("Swat_Head.fbx", {"Swat_Black": "helmet paint", "Swat": "plate", "Visor": "dark"})
+    o.data.transform(M.Diagonal((1.25, 1, 1, 1)))
     low, high = bounds(o)
     size, middle = high - low, (low + high) / 2
     cut_off(o, (0, 0, low.z + 0.33 * size.z), (0, 0, -1), "dark")
@@ -279,13 +304,27 @@ def helmet():
            for t in (math.radians(a) for a in range(0, 181, 15))]
     tube(arc, 0.075 * size.x, "plate")
     for side in (-1, 1):
-        box((side * 0.40 * size.x, low.y + 0.20 * size.y, low.z + 0.40 * size.z), (0.16 * size.x, 0.26 * size.y, 0.30 * size.z), "plate", 0.004)
+        box((side * 0.40 * size.x, low.y + 0.20 * size.y, low.z + 0.40 * size.z),
+            (0.16 * size.x, 0.26 * size.y, 0.30 * size.z), "plate", 0.004)
     box((0, low.y + 0.03 * size.y, low.z + 0.47 * size.z), (0.10 * size.x, 0.08 * size.y, 0.28 * size.z), "plate", 0.004)
 
 
 def key_card(color):
+    """A flat board with a step in its outline, sunk fields and three lamps, as in the original."""
     def build():
-        dye(pack("Prop_KeyCard.gltf"), color, (0.9, 0.7, 0.3))
+        material("key", color, 0, 0.45, 0.03, 40, dirt=0.15)
+        material("key dark", [c * 0.10 for c in color], 0, 0.6, dirt=0.2)
+        outline = [(0, 0), (1, 0), (1, 0.75), (0.80, 0.75), (0.80, 1.35), (0.22, 1.35), (0, 1.15)]
+        n = len(outline)
+        o = shapes.mesh("key", [(x, y, z) for y in (-0.06, 0.06) for x, z in outline],
+                        [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)])
+        finish(o, "key", 0.02)
+        for side in (-1, 1):
+            for x, z, wide, high in ((0.35, 0.90, 0.17, 0.68), (0.62, 0.95, 0.17, 0.60), (0.40, 0.29, 0.26, 0.34),
+                                      (0.64, 0.36, 0.10, 0.44), (0.84, 0.38, 0.15, 0.52)):
+                box((x, side * 0.055, z), (wide, 0.03, high), "key dark", 0.004)
+            for z in (0.30, 0.48, 0.66):
+                box((0.12, side * 0.06, z), (0.07, 0.04, 0.07), "glow white", 0.004)
 
     return build
 
@@ -297,7 +336,7 @@ def flask():
     upright([(0.76, 0.095), (0.88, 0.105), (0.89, 0.09), (0.89, 0.0)], "wood")
 
 
-def words(text, size, at, behind):
+def words(text, size, at, behind, mat="letters"):
     curve = bpy.data.curves.new("words", "FONT")
     curve.body, curve.size, curve.extrude, curve.offset = text, size, 0.012, 0.012
     curve.align_x = curve.align_y = "CENTER"
@@ -308,7 +347,7 @@ def words(text, size, at, behind):
     bpy.context.scene.collection.objects.link(o)
     bpy.data.objects.remove(flat)
     o.location, o.rotation_euler = at, (math.pi / 2, 0, math.pi if behind else 0)
-    finish(o, "letters", smooth=False)
+    finish(o, mat, smooth=False)
 
 
 def rockets():
@@ -329,8 +368,9 @@ def cells():
     low, high = bounds(o)
     for y in (low.y, high.y):
         box((0, y, (low.z + high.z) / 2), (1.5, 0.06, 0.62), "black", 0.01)
-        for i in range(4):
-            box((0.34 * (i - 1.5), y * 1.03, (low.z + high.z) / 2), (0.20, 0.08, 0.44), "glow cell", 0.03)
+        # not all are full
+        for i, full in enumerate((0.46, 0.38, 0.24, 0.32)):
+            box((0.34 * (i - 1.5), y * 1.03, (low.z + high.z) / 2 - 0.24 + full / 2), (0.16, 0.08, full), "glow cell", 0.03)
 
 
 def coarse_torus(c, large, small, mat):
@@ -438,11 +478,11 @@ def rest_of_chainsaw(section):
 
 # sprite: what builds it, and how wide or (negative) high it is in map units
 ITEMS = {
-    "CLIP": (clip, -13), "AMMO": (bullets, 26), "SHEL": (shells, 16), "SBOX": (shell_box, 28), "ROCK": (rocket, -27),
+    "CLIP": (clip, -13), "AMMO": (bullets, 26), "SHEL": (shells, 15), "SBOX": (shell_box, 28), "ROCK": (rocket, -27),
     "CELL": (cell, 18), "STIM": (stimpack, 15), "MEDI": (medikit, 27), "BON1": (flask, -17), "BON2": (helmet, -15),
     "ARM1": (armor("green paint"), 31), "ARM2": (armor("blue paint"), 31), "BPAK": (backpack, -27),
-    "BKEY": (key_card((0.05, 0.12, 1.7)), -19), "YKEY": (key_card((2.0, 1.25, 0.04)), -19),
-    "RKEY": (key_card((1.6, 0.04, 0.03)), -19), "SHOT": (weapon("shotgun", "wood"), 60),
+    "BKEY": (key_card((0.01, 0.02, 0.75)), -17), "YKEY": (key_card((0.85, 0.50, 0.03)), -17),
+    "RKEY": (key_card((0.75, 0.01, 0.01)), -17), "SHOT": (weapon("shotgun", "wood"), 60),
     "SGN2": (weapon("supershotgun", "wood", roll=42), 52), "MGUN": (weapon("chaingun", rest=rest_of_chaingun), 54), "LAUN": (weapon("rocket", rest=rest_of_launcher), 60),
     "PLAS": (weapon("plasma", rest=rest_of_plasma), 52), "BFUG": (weapon("bfg", rest=rest_of_bfg), 58),
     "CSAW": (weapon("chainsaw", "orange paint", rest_of_chainsaw), 60),
@@ -553,7 +593,7 @@ def store(o, scale, picture, path):
     pose = np.eye(4)[:3].astype("<f4")
     path.write_bytes(b"".join([
         b"DM01", struct.pack("<6I", 1, 1, len(corners), n, 1, 1),
-        struct.pack("<2I", TEXTURE, TEXTURE), picture.tobytes(), struct.pack("<5I", 0, 0, 0, n, 0),
+        struct.pack("<2I", TEXTURE, TEXTURE), tones.toned(path.stem, picture).tobytes(), struct.pack("<5I", 0, 0, 0, n, 0),
         corners.tobytes(), indices.astype("<u4").tobytes(), struct.pack("<16sI", b"stand", 1), pose.tobytes()]))
     print("DONE", path.name, n // 3, "triangles", path.stat().st_size >> 10, "KB", flush=True)
 
@@ -574,8 +614,8 @@ def main():
         build, size = ITEMS[sprite]
         build()
         o, scale = whole(size)
-        # the color of a key has to be clear in the dark too
-        wear.worn(o, sprite, amount=0.3 if sprite.endswith("KEY") else 1.0)
+        # the color of a key has to be clear in the dark too, and shells are too small for spots
+        wear.worn(o, sprite, amount=0.3 if sprite.endswith("KEY") or sprite == "SHEL" else 1.0)
         store(o, scale, bake(o), out / f"{sprite}.model")
 
 
