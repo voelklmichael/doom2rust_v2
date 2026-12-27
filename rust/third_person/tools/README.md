@@ -26,6 +26,7 @@ In `rust/`, with that folder as `PACKS`. `../.private` is ignored by git: everyt
 | `contact_sheets.py` | Sheets of original pictures for an image model to redraw, with [prompts](sheet_prompts.md). |
 | `wall_sheets.py` | The same for all walls and floors, with [prompts](wall_prompts.md), and what puts the redrawn ones together. |
 | `cut_sheets.py` | Cuts the redrawn sheets into pictures: faces, digits and icons of the status bar, the font, and some items. |
+| `icons.py` | Pictures for the weapon bar, drawn from the models of the items and the weapons in the hands. |
 | `effects.py` | Finer fire, explosions, plasma, blood and smoke, made from the original pictures. |
 | `build_items.py` | Ammunition, medikits, armor, keys and weapons on the ground, as models. |
 | `build_props.py` | Skull keys, power-ups, the barrel, lamps, torches, trees, columns and bodies, as models. It uses `solid.py`, `bodies.py` and `wear.py`. |
@@ -51,6 +52,7 @@ A text with the same name as the character, such as `CacoC.txt` for `CacoC.glb`,
     (redraw the sheets with an image model, into $X/sheets/redrawn)
     python3 $T/cut_sheets.py DOOM.WAD $X/sheets $X
     python3 $T/effects.py DOOM.WAD $X
+    python3 $T/icons.py $X    # after the models and the weapons
 
 What is not redrawn stays upscaled. Any picture of the WAD can be replaced by a `sprites/NAME.rgba`.
 
