@@ -2,10 +2,11 @@
 use doom_gl::{Painter, Style, Vertex, vertex};
 use doom_level_3d::geometry::Point;
 use doom_level_3d::level::Level;
-use doom_level_3d::shapes::{disc, quad, rectangle};
+use doom_level_3d::shapes::{quad, rectangle};
 use doom_level_3d::textures::{Batches, Key, Textures};
 use doom_sim::player::{AmmoType, Armor, Card, Player, WeaponType};
 use glam::Mat4;
+use std::f32::consts::{FRAC_1_SQRT_2, PI};
 
 /// The HUD is made for a window of this height, and is as wide as the window then is.
 const HEIGHT: f32 = 1080.0;
@@ -70,18 +71,79 @@ pub fn key_at((x, y): (i32, i32), (width, height): (u32, u32)) -> Option<u8> {
         .map(|slot| b'1' + slot as u8)
 }
 
+/// A round shape in strips, up to `top` (-1 to 1), each point in the color that `shade` gives for its place in a circle of
+/// radius 1.
+fn shaded(
+    out: &mut Vec<Vertex>,
+    centre: Point,
+    radius: f32,
+    top: f32,
+    shade: impl Fn(f32, f32) -> [f32; 4],
+) {
+    const STRIPS: usize = 48;
+    const PARTS: usize = 32;
+    let at = |part: usize, y: f32| {
+        // closer together at the edge, where the shade changes most
+        let side = (part as f32 / PARTS as f32 * PI).cos();
+        let x = -side * (1.0 - y * y).max(0.0).sqrt();
+        let place = [centre[0] + x * radius, centre[1] + y * radius, 0.0];
+        vertex(place, [0.0, 0.0], shade(x, y))
+    };
+    let height = |strip: usize| -(strip as f32 / STRIPS as f32 * PI).cos();
+    for strip in 0..STRIPS {
+        let (low, high) = (height(strip), height(strip + 1).min(top));
+        if high <= low {
+            break;
+        }
+        for part in 0..PARTS {
+            quad(
+                out,
+                [
+                    at(part, low),
+                    at(part + 1, low),
+                    at(part + 1, high),
+                    at(part, high),
+                ],
+            );
+        }
+    }
+}
+
+/// A glass ball in a metal ring, filled with something of this color.
 fn orb(out: &mut Vec<Vertex>, centre: Point, fill: f32, [r, g, b]: [f32; 3]) {
-    disc(out, centre, RADIUS + 12.0, 1.0, [0.42, 0.34, 0.20, 1.0]);
-    disc(out, centre, RADIUS + 5.0, 1.0, [0.16, 0.12, 0.08, 1.0]);
-    disc(out, centre, RADIUS, 1.0, [0.06, 0.05, 0.06, 0.92]);
-    disc(out, centre, RADIUS, fill, [r, g, b, 1.0]);
-    // a darker core below and a gleam above make it look round
-    let core = [centre[0], centre[1] - 22.0];
-    disc(out, core, RADIUS * 0.7, fill, [0.0, 0.0, 0.0, 0.10]);
-    let gleam = [centre[0] - 34.0, centre[1] + 48.0];
-    disc(out, gleam, 26.0, 1.0, [1.0, 1.0, 1.0, 0.16]);
-    // a dark plate so that the red digits stand out
-    disc(out, centre, 48.0, 1.0, [0.0, 0.0, 0.0, 0.6]);
+    // the ring is lit from the top left, its inner edge from the other side
+    let metal = |x: f32, y: f32, bright: f32| {
+        let lit = bright * (0.62 + 0.38 * (y - x) * FRAC_1_SQRT_2);
+        [0.62 * lit, 0.48 * lit, 0.27 * lit, 1.0]
+    };
+    shaded(out, centre, RADIUS + 14.0, 1.0, |_, _| {
+        [0.03, 0.02, 0.02, 1.0]
+    });
+    shaded(out, centre, RADIUS + 12.0, 1.0, |x, y| metal(x, y, 1.0));
+    shaded(out, centre, RADIUS + 5.0, 1.0, |x, y| metal(-x, -y, 0.55));
+    // what is seen through the glass: darker behind the digits, so that they stand out, and with a gleam
+    let behind_glass = |x: f32, y: f32, color: [f32; 3]| {
+        let plate = 1.0 - 0.6 * (1.0 - (x * x + y * y) / 0.4).max(0.0).sqrt();
+        let (gx, gy) = ((x + 0.40) / 0.30, (y - 0.52) / 0.24);
+        let gleam = 0.42 * (1.0 - gx * gx - gy * gy).max(0.0);
+        let [r, g, b] = color.map(|c| c * plate * (1.0 - gleam) + gleam);
+        [r, g, b, 1.0]
+    };
+    shaded(out, centre, RADIUS, 1.0, |x, y| {
+        let edge = 0.05 + 0.10 * (x * x + y * y).powi(3);
+        behind_glass(x, y, [edge, 0.9 * edge, edge])
+    });
+    let top = 2.0 * fill.clamp(0.0, 1.0) - 1.0;
+    shaded(out, centre, RADIUS, top, |x, y| {
+        let depth = (1.0 - x * x - y * y).max(0.0).sqrt();
+        // light from the top left, and some that comes through at the bottom right
+        let lit = 0.22 + 0.80 * (0.62 * depth + 0.45 * (y - x) * FRAC_1_SQRT_2).max(0.0);
+        let through = 0.35 * (0.6 * x - 0.8 * y).max(0.0).powi(3);
+        // brighter just below its surface
+        let surface = 0.35 * (1.0 - (top - y) / 0.06).max(0.0);
+        let bright = lit + through + surface;
+        behind_glass(x, y, [r * bright, g * bright, b * bright])
+    });
 }
 
 /// The HUD while it is put together.
@@ -132,10 +194,10 @@ impl Hud<'_> {
     fn orbs(&mut self, player: &Player, width: f32) {
         let (health, armor) = ([ORB, ORB], [width - ORB, ORB]);
         let fill = player.health as f32 / 100.0;
-        orb(&mut self.shapes, health, fill, [0.72, 0.04, 0.04]);
+        orb(&mut self.shapes, health, fill, [0.95, 0.05, 0.04]);
         let color = match player.armor {
-            Some(Armor::Blue) => [0.08, 0.2, 0.75],
-            _ => [0.1, 0.5, 0.14],
+            Some(Armor::Blue) => [0.12, 0.30, 1.0],
+            _ => [0.14, 0.72, 0.2],
         };
         let fill = player.armor_points as f32 / 100.0;
         orb(&mut self.shapes, armor, fill, color);
