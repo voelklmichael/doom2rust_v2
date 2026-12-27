@@ -1033,7 +1033,7 @@ def baron(body):
     is_horn = lambda part: part.joint == "Head" and part.count == 1316
     body.dye("Hellion_Hide", DARK, is_horn)
     body.resize("Hellion_Hide", is_horn, 0.78, lambda at: abs(at[:, 0]))
-    fur = rgb(153, 92, 43, 0.75, 1.0)
+    fur = rgb(150, 92, 46, 0.75, 0.82)
     body.dye_where("Hellion_Skin", lambda at: at[:, 1] < 1.18, fur)
     body.dye_where("Hellion_Skin", lambda at: abs(at[:, 0]) > 1.16 + 0.12 * noise(at, (14,) * 3, 3), rgb(170, 115, 65, 0.85, 1.2))
     for piece in [piece for piece in body.model.pieces if piece.material == "Hellion_Skin" and piece.kind[1] == 1]:
@@ -1043,7 +1043,9 @@ def baron(body):
     body.shade("Hellion_Skin", 0.5, 0.3)
     body.shade("Hellion_Head", 0.5, 0.25)
     body.slim(limbs(0.92, 0.90, 0.95, 1.0))
-    narrow(body, 10, 6)
+    # the right hand hangs lower and would get into the leg
+    body.bend("upperarm_l", (0, 0, 1), -20)
+    narrow(body, 12, 8)
     for side in "lr":
         body.hand_fire(f"middle_01_{side}", 0.075, (0.02, 0.55, 0.04), (0.45, 1.0, 0.30))
     body.lower_arm("l", 0.9)
