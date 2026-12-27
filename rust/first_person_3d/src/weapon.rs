@@ -34,6 +34,9 @@ pub fn draw(
     let middle = middle_row(level.scene.has_status_bar);
     let weapon = player.ready_weapon;
     let has_arms = textures.art == Art::Hd && arms.has(weapon);
+    if textures.art == Art::Hd {
+        arms.prepare(painter, player.pending_weapon.unwrap_or(weapon));
+    }
     let mut pictures: Vec<(Texture, Vec<Vertex>)> = Vec::new();
     for sprite in &player.sprites {
         let Some(id) = sprite.state else {
