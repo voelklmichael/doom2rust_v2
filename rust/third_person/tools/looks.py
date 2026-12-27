@@ -156,6 +156,40 @@ class Body:
         self.model.pieces.append(type(piece)(piece.name, piece.material, (flags, texture, is_ink),
                                  new, number.reshape(-1, 3), piece.clip))
 
+    def shade(self, material, much=0.4, least=0.3):
+        """Darkens the furrows between muscles: what lies deeper than the smoothed body. And what looks down."""
+        pieces = [piece for piece in self.model.pieces if piece.material == material and len(piece.three)]
+        first = np.cumsum([0] + [len(piece.corners) for piece in pieces])
+        at = np.concatenate([piece.corners["f"][:, :3] for piece in pieces]).astype(float)
+        normal = np.concatenate([piece.corners["f"][:, 3:6] for piece in pieces]).astype(float)
+        three = np.concatenate([piece.three + start for piece, start in zip(pieces, first)])
+        _, one, same = np.unique(np.round(at, 4), axis=0, return_index=True, return_inverse=True)
+        same = same.ravel()
+        points, three = at[one], same[three]
+        edges = np.concatenate([three[:, [0, 1]], three[:, [1, 2]], three[:, [2, 0]]])
+        edges = np.concatenate([edges, edges[:, ::-1]])
+        count = np.maximum(np.bincount(edges[:, 0], minlength=len(points)), 1)[:, None]
+
+        def spread(values):
+            return np.stack([np.bincount(edges[:, 0], values[edges[:, 1], i], len(points)) for i in range(values.shape[1])], 1) / count
+
+        out = np.stack([np.bincount(same, normal[:, i], len(points)) for i in range(3)], 1)
+        out /= np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-6)
+        smooth, high = points, np.zeros(len(points))
+        for i in range(1, 41):
+            smooth = spread(smooth)
+            if i in (4, 14, 40):
+                rise = ((points - smooth) * out).sum(1)
+                high += rise / rise.std() / 3
+        high = (high + spread(high[:, None])[:, 0]) / 2
+        light = np.clip(1 - much * np.clip(0.7 - high, 0, None), least, 1)
+        # and what looks down
+        light = (light * (1 - 0.55 * np.clip(-out[:, 1] - 0.05, 0, 1)))[same]
+        for piece, start in zip(pieces, first):
+            part = light[start: start + len(piece.corners), None]
+            # what is dark is also redder
+            piece.corners["b"][:, :3] = np.round(piece.corners["b"][:, :3] * part ** np.array([0.85, 1.0, 1.15]))
+
     # ---- the shape ----
 
     def below(self, joint):
@@ -878,10 +912,10 @@ def raw_waist(body):
     deep = np.where(sin[None] > 0, wide[:, 1:2], wide[:, 2:3])
     at = np.stack([wide[:, :1] * cos * ridge, np.repeat(high[:, None], sides, 1), deep * sin * ridge - 0.015], -1).reshape(-1, 3)
     normal = np.stack([np.repeat(cos[None], len(high), 0), 0 * strand, np.repeat(sin[None], len(high), 0)], -1).reshape(-1, 3)
-    red = np.array([0.52, 0.05, 0.035]) * (0.25 + 0.85 * strand[..., None]) + np.array([0.05, 0.03, 0.02]) * waver[..., None]
+    red = np.array([0.46, 0.04, 0.028]) * (0.10 + 0.90 * strand[..., None] ** 1.5) + np.array([0.05, 0.03, 0.02]) * waver[..., None]
     fine = noise(around.reshape(-1, 3), (13.0,) * 3, 33, 4).reshape(len(high), sides) - 0.5
     spine = 1 - 0.35 * np.exp(-((cos[None] / 0.10) ** 2)) * (sin[None] < 0)
-    skin = np.array([0.45, 0.277, 0.140]) * ((1.0 + 0.5 * waver + 0.7 * fine) * spine)[..., None]
+    skin = np.array([0.46, 0.240, 0.150]) * ((1.0 + 0.5 * waver + 0.7 * fine) * spine)[..., None]
     color = (red * is_front[..., None] + skin * (1 - is_front[..., None])).reshape(-1, 3)
     one = np.arange(len(high) - 1)[:, None] * sides + np.arange(sides)
     two = np.arange(len(high) - 1)[:, None] * sides + (np.arange(sides) + 1) % sides
@@ -894,13 +928,15 @@ def raw_waist(body):
 
 def cyberdemon(body):
     parts = "Demon_Parts_PBR"
-    skin = darker(rgb(168, 107, 61, 0.7, 0.95), (0.80, 0.78, 0.68))
+    skin = darker(rgb(178, 112, 70, 0.75, 1.10), (0.92, 0.84, 0.80))
     body.dye(parts, DARK, lambda part: part.joint == "Head" and part.at[1] > 2.0)
     # no thorns on his arm, and no belt
     body.drop(parts, lambda part: part.joint in ("upperarm_r", "lowerarm_r") and part.count == 10)
     body.drop(parts, lambda part: part.joint == "pelvis" and part.at[1] < 1.27)
     body.dye("Demon_Skin", skin)
     body.dye("Head_Hide", skin)
+    body.shade("Demon_Skin", 0.8, 0.16)
+    body.shade("Head_Hide", 0.6, 0.2)
     body.dye(
     parts, rgb(
         168, 168, 173, 0.6, 1.5), lambda part: part.joint.startswith(
@@ -960,6 +996,8 @@ def baron(body):
         body.dye_some(piece, np.ones(len(piece.three), bool), PINK)
     body.dye("Hellion_Head", PINK)
     body.dye("Hellion_Hide", fur, lambda part: "Fur" in part.piece.name)
+    body.shade("Hellion_Skin", 0.5, 0.3)
+    body.shade("Hellion_Head", 0.5, 0.25)
     body.slim(limbs(0.92, 0.90, 0.95, 1.0))
     narrow(body, 10, 6)
     for side in "lr":
