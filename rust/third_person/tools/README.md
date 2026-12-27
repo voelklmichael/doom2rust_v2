@@ -55,9 +55,10 @@ What is not redrawn stays upscaled. Any picture of the WAD can be replaced by a 
 This takes about five minutes; with the names of sprites at the end, such as `MEDI ARM1`, it makes only those. With `DRAFT=1` in the
 environment the light is rougher and it is much faster. `PACKS` needs these zips by Quaternius, whatever their names are:
 
-- Sci-Fi Essentials Kit (Standard), Modular Sci-Fi Guns, Survival Pack, Ultimate Modular Men
+- Sci-Fi Essentials Kit (Standard), Survival Pack, Ultimate Modular Men
 
-The script gives their models the colors of the original, and adds shapes of its own for what the packs do not have. The table `ITEMS`
+The weapons are those of `weapons/build_weapons.py`, with the parts that the hands hide. The others get the colors of the original, and
+shapes of our own stand in for what the packs do not have. `wear.py` adds dirt, rust and scratches. The table `ITEMS`
 says what stands for which sprite. What it does not make, and what no other script made either, keeps its
 sprites.
 
