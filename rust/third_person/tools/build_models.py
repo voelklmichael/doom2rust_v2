@@ -355,20 +355,39 @@ def flinch(glb, nodes):
     return nodes
 
 
-def coarser(indices, places, size):
-    """Triangles between fewer corners: all that are in a cube of this size become one of them."""
-    if size == 0:
-        return indices
+def patches(indices, count):
+    """For each corner the least number of all corners that triangles connect it with."""
+    least, three = np.arange(count), indices.reshape(-1, 3)
+    while True:
+        before = least.copy()
+        lowest = least[three].min(1)
+        for k in range(3):
+            np.minimum.at(least, three[:, k], lowest)
+        least = least[least]
+        if (before == least).all():
+            return least
+
+
+def coarser(indices, corners, places, groups, size, first_new):
+    """Triangles between fewer corners: all of a group that are in a cube of this size move to the same place. Each patch of the
+    picture keeps corners of its own there, else wrong parts of the picture would show. Gives the triangles and the new corners."""
     used = np.unique(indices)
-    cubes = np.floor(places[used] / size).astype(int)
-    _, first, cube = np.unique(cubes, axis=0, return_index=True, return_inverse=True)
+    # the corners of all pieces decide where a cube has its place, so that the pieces still meet
+    cubes = np.column_stack([np.floor(places / size).astype(int), groups])
+    _, spot, cube = np.unique(cubes, axis=0, return_index=True, return_inverse=True)
+    cube = cube.ravel()
+    patch = np.column_stack([cube, patches(indices, len(places))])[used]
+    _, first, number = np.unique(patch, axis=0, return_index=True, return_inverse=True)
+    new = corners[used[first]].copy()
+    there = corners[spot[cube[used[first]]]]
+    new["f"][:, :6], new["b"][:, 4:12] = there["f"][:, :6], there["b"][:, 4:12]
     now = np.zeros(len(places), int)
-    now[used] = used[first][cube.ravel()]
-    corners = now[indices].reshape(-1, 3)
-    a, b, c = corners.T
-    corners = corners[(a != b) & (b != c) & (c != a)]
-    _, first = np.unique(np.sort(corners, 1), axis=0, return_index=True)
-    return corners[np.sort(first)].ravel()
+    now[used] = number.ravel()
+    three, at = now[indices].reshape(-1, 3), cube[used[first]]
+    a, b, c = at[three].T
+    three = three[(a != b) & (b != c) & (c != a)]
+    _, first = np.unique(np.sort(three, 1), axis=0, return_index=True)
+    return three[np.sort(first)].ravel() + first_new, new
 
 
 def lay_down(model, frames, is_body, ground):
@@ -414,11 +433,22 @@ def build(path, height, clips, out):
     # what is see-through comes last, else it hides what is behind it
     order = sorted(together.items(), key=lambda item: (item[0][0] & 1, item[0]))
     pieces = [(kind, np.concatenate(some)) for kind, some in order]
-    parts = [(detail, kind, coarser(piece, at_rest * scale, size))
-             # the outline would be thinner than a pixel from afar, and fall apart into dots
-             for detail, size in enumerate(COARSER) for kind, piece in pieces if not (detail and kind[2])]
+    corners = [np.concatenate([piece.corners for piece in model.pieces])]
+    # what only shows in some clip does not mix with the body
+    apart = [(piece.clip or "", piece.kind[0] & 1, piece.kind[2]) for piece in model.pieces]
+    groups = np.concatenate([[sorted(set(apart)).index(key)] * len(piece.corners) for key, piece in zip(apart, model.pieces)])
+    parts = []
+    for detail, size in enumerate(COARSER):
+        for kind, piece in pieces:
+            # the outline would be thinner than a pixel from afar, and fall apart into dots
+            if detail and kind[2]:
+                continue
+            if detail:
+                piece, new = coarser(piece, corners[0], at_rest * scale, groups, size, sum(map(len, corners)))
+                corners.append(new)
+            parts.append((detail, kind, piece))
     indices = [piece for _, _, piece in parts]
-    corners = np.concatenate([piece.corners for piece in model.pieces])
+    corners = np.concatenate(corners)
     data = [b"DM01", struct.pack("<6I", len(model.textures), len(parts), len(corners),
                                  sum(map(len, indices)), len(model.joints), len(poses))]
     for image in model.textures:
