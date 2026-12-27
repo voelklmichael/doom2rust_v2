@@ -369,6 +369,13 @@ def coarser(indices, places, size):
     return corners[np.sort(first)].ravel()
 
 
+def lay_down(model, frames, is_body, ground):
+    """The dead one never sinks into the ground, and in the end it lies right on it."""
+    lowest = np.array([np.percentile(model.placed(frame)[is_body, 1], 1.0) for frame in frames]) - ground
+    end = np.linspace(0, 1, len(frames)) ** 3
+    frames[:, :, 1, 3] -= np.where(lowest < 0, lowest, lowest[-1] * end if lowest[-1] > 0 else 0)[:, None]
+
+
 def build(path, height, clips, out):
     model = Builder(Glb(path), LEFT_OUT.get(out.stem))
     if out.stem in LOOKS:
@@ -387,6 +394,8 @@ def build(path, height, clips, out):
     if out.stem in FLOATING:
         # the ground is where the dead one lies
         low = np.percentile(model.placed(poses["death"][-1])[clip_of == "", 1], 0.5)
+    for name in [name for name in poses if name.startswith(("death", "gib"))]:
+        lay_down(model, poses[name], clip_of == "", low)
     # y up and facing z becomes z up and facing x
     to_map = np.eye(4)
     to_map[:3, :3] = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]]) * scale
