@@ -21,9 +21,15 @@ const LOW: f32 = 72.0;
 const CAP: [f32; 3] = [0.52, 0.47, 0.40];
 /// How much of the hue of their wall they have. They stay about as bright as `CAP`, so that one sees where the walls are.
 const HUE: f32 = 0.65;
+/// The top of walls of red and blue fire. Their mean color is a purple that is nowhere in them.
+const FIRE_CAP: [f32; 3] = [0.42, 0.08, 0.06];
 
 /// The top of a wall that has the mean color `tone`.
 fn cap_color(tone: [f32; 3]) -> [f32; 3] {
+    let [red, green, blue] = tone;
+    if red.min(blue) > 2.0 * green {
+        return FIRE_CAP;
+    }
     let brightness = |[r, g, b]: [f32; 3]| 0.3 * r + 0.59 * g + 0.11 * b;
     let scale = brightness(CAP) / brightness(tone).max(0.08);
     [0, 1, 2].map(|i| CAP[i] * (1.0 - HUE) + (tone[i] * scale).min(0.8) * HUE)
