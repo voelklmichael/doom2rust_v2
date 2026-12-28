@@ -13,6 +13,7 @@ pub use hud::key_at;
 use discovery::Discovery;
 use doom_gl::{Area, Painter, Style, vertex};
 use doom_level_3d::faces::Faces;
+use doom_level_3d::files::Files;
 use doom_level_3d::geometry::{Point, Sight, distance, is_inside};
 use doom_level_3d::level::{Level, Line, Thing, ground_of, radians, units};
 use doom_level_3d::models::{self, Models};
@@ -28,7 +29,6 @@ use glam::{Mat4, Vec3};
 use pilot::{Goal, Pilot};
 use std::collections::HashMap;
 use std::f32::consts::{FRAC_PI_4, TAU};
-use std::path::PathBuf;
 use walls::Walls;
 
 /// How much nearer an explosion is than it should be, so that the wall that was hit does not cut it.
@@ -81,10 +81,10 @@ pub struct ThirdPerson {
 
 impl ThirdPerson {
     /// `folder` may hold finer pictures and models, which are used in place of those in the WAD.
-    pub fn new(painter: &Painter, folder: Option<PathBuf>) -> Self {
+    pub fn new(painter: &Painter, folder: Option<Files>) -> Self {
         Self {
             camera: Camera::new(),
-            models: Models::load(folder.as_deref()),
+            models: Models::load(folder.as_ref()),
             textures: Textures::new(painter, folder),
             discovery: Discovery::default(),
             solid: HashMap::new(),

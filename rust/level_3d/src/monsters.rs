@@ -1,5 +1,6 @@
 //! Monsters and other things as models, from a folder. `third_person/tools/build_models.py` makes the files of the monsters, and
 //! describes them; `build_props.py` those of what does not walk.
+use crate::files::Files;
 use crate::level::{Level, Thing, radians};
 use doom_gl::{Filter, Model, ModelData, Painter, Part, Pose};
 use doom_pictures::scene::LevelScene;
@@ -9,7 +10,6 @@ use doom_sim::prelude::{Mobj, MobjFlags, SpriteNum};
 use std::collections::HashMap;
 use std::f32::consts::TAU;
 use std::ops::Range;
-use std::path::{Path, PathBuf};
 
 /// Frames per second in the files.
 const FPS: f32 = 24.0;
@@ -238,14 +238,14 @@ pub struct Look {
 
 /// The models, which both views share. They are loaded when a level begins, or when they are first needed.
 pub struct Monsters {
-    folder: Option<PathBuf>,
+    folder: Option<Files>,
     loaded: HashMap<&'static str, Option<Monster>>,
 }
 
 impl Monsters {
-    pub fn new(folder: Option<&Path>) -> Self {
+    pub fn new(folder: Option<Files>) -> Self {
         Self {
-            folder: folder.map(|folder| folder.join("models")),
+            folder,
             loaded: HashMap::new(),
         }
     }
@@ -332,12 +332,12 @@ impl Monsters {
     }
 }
 
-fn load(painter: &Painter, folder: &Path, name: &str) -> Option<Monster> {
-    let path = folder.join(format!("{}.model", name.to_ascii_uppercase()));
-    let data = std::fs::read(&path).ok()?;
+fn load(painter: &Painter, folder: &Files, name: &str) -> Option<Monster> {
+    let file = format!("{}.model", name.to_ascii_uppercase());
+    let data = folder.read("models", &file)?;
     let monster = Monster::parse(painter, &data);
     if monster.is_none() {
-        eprintln!("{}: not as expected, keeping the sprites", path.display());
+        eprintln!("models/{file}: not as expected, keeping the sprites");
     }
     monster
 }

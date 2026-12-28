@@ -8,6 +8,7 @@ mod weapon;
 use arms::Arms;
 use doom_gl::{Area, Painter, Sky, Style, vertex};
 use doom_level_3d::faces::Faces;
+use doom_level_3d::files::Files;
 use doom_level_3d::geometry::{Point, Sight, distance};
 use doom_level_3d::level::{Level, Line, Thing, radians, units};
 use doom_level_3d::models::{self, Models};
@@ -23,7 +24,6 @@ use doom_sim::prelude::MobjFlags;
 use eye::Eye;
 use glam::{Mat4, Vec3};
 use std::f32::consts::FRAC_PI_4;
-use std::path::PathBuf;
 use walls::Walls;
 
 /// Where the light that shows the relief of walls comes from, seen from the eye: straight ahead it would not show.
@@ -47,10 +47,10 @@ pub struct FirstPerson3d {
 
 impl FirstPerson3d {
     /// `folder` may hold finer pictures and models, which are used in place of those in the WAD.
-    pub fn new(painter: &Painter, folder: Option<PathBuf>) -> Self {
+    pub fn new(painter: &Painter, folder: Option<Files>) -> Self {
         Self {
-            models: Models::load(folder.as_deref()),
-            arms: Arms::new(folder.as_deref()),
+            models: Models::load(folder.as_ref()),
+            arms: Arms::new(folder.clone()),
             textures: Textures::new(painter, folder),
             pieces: Pieces::default(),
         }

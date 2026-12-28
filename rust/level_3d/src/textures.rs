@@ -1,4 +1,5 @@
 //! The pictures of the view as textures: those of the WAD as they are or upscaled, or finer ones from a folder.
+use crate::files::Files;
 use crate::level::Level;
 use doom_gl::{Filter, Painter, Texture, Vertex};
 use doom_pictures::image::Image;
@@ -6,7 +7,6 @@ use doom_pictures::scene::Art;
 use doom_wad::name8;
 use doom_xbrz::{Border, Enlarger, Pixel};
 use std::collections::HashMap;
-use std::path::PathBuf;
 
 /// How many times larger upscaled pictures are in both directions.
 const UPSCALED: usize = 4;
@@ -51,11 +51,11 @@ pub struct Textures {
     pub art: Art,
     enlarger: Enlarger,
     /// Where the finer pictures are, if there are any.
-    folder: Option<PathBuf>,
+    folder: Option<Files>,
 }
 
 impl Textures {
-    pub fn new(painter: &Painter, folder: Option<PathBuf>) -> Self {
+    pub fn new(painter: &Painter, folder: Option<Files>) -> Self {
         let mut textures = Self {
             pictures: HashMap::new(),
             tones: HashMap::new(),
@@ -198,8 +198,8 @@ impl Textures {
     ///
     /// The file has the width and height in pixels, those in map units, all as `u32`, and then the pixels.
     fn finer(&self, painter: &Painter, folder: &str, name: &str) -> Option<Picture> {
-        let path = self.folder.as_ref()?.join(folder);
-        let data = std::fs::read(path.join(format!("{name}.rgba"))).ok()?;
+        let files = self.folder.as_ref()?;
+        let data = files.read(folder, &format!("{name}.rgba"))?;
         let (header, pixels) = data.split_at_checked(16)?;
         let word = |i: usize| u32::from_le_bytes(std::array::from_fn(|k| header[4 * i + k]));
         let size = (word(0) as usize, word(1) as usize);

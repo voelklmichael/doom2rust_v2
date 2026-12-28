@@ -105,14 +105,14 @@ impl SdlHost {
                 } => {
                     let shared = &mut *self.shared.borrow_mut();
                     shared.move_mouse(x, y);
-                    if shared.screen.is_mouse_used && mousestate.middle() {
-                        shared.screen.third_person.camera.drag(xrel, yrel);
+                    if shared.screen.viewer.is_mouse_used && mousestate.middle() {
+                        shared.screen.viewer.third_person.camera.drag(xrel, yrel);
                     }
                 }
                 Event::MouseWheel { y, .. } => {
                     let screen = &mut self.shared.borrow_mut().screen;
-                    if screen.is_mouse_used {
-                        screen.third_person.camera.zoom(y);
+                    if screen.viewer.is_mouse_used {
+                        screen.viewer.third_person.camera.zoom(y);
                     }
                 }
                 _ => {}
@@ -125,16 +125,16 @@ impl SdlHost {
 
     fn press(&mut self, key: u8) {
         if keys::is_movement(key) {
-            self.shared.borrow_mut().screen.third_person.stop();
+            self.shared.borrow_mut().screen.viewer.third_person.stop();
         }
         self.keys.push_back((true, key));
     }
 
     fn turn_camera(&mut self, key: Option<Keycode>) {
         let screen = &mut self.shared.borrow_mut().screen;
-        let camera = &mut screen.third_person.camera;
+        let camera = &mut screen.viewer.third_person.camera;
         match key {
-            _ if !screen.is_mouse_used => {}
+            _ if !screen.viewer.is_mouse_used => {}
             Some(Keycode::Q) => camera.turn(1.0),
             Some(Keycode::E) => camera.turn(-1.0),
             _ => {}
@@ -143,7 +143,7 @@ impl SdlHost {
 
     fn click(&mut self, button: MouseButton, x: i32, y: i32) {
         let shared = &mut *self.shared.borrow_mut();
-        if !shared.screen.is_mouse_used {
+        if !shared.screen.viewer.is_mouse_used {
             return;
         }
         shared.move_mouse(x, y);

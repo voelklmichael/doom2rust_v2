@@ -3,13 +3,17 @@
 //! `NAME_ready_TIC.rgba` is the weapon in rest, `NAME_attack_TIC.rgba` a shot, and `NAME_flash_TIC.rgba` the light of the shot,
 //! on top of the other. Each is shown from that tic on, until the next one.
 use doom_gl::{Filter, Painter, Texture};
+use doom_level_3d::files::Files;
 use doom_sim::info::StateId;
 use doom_sim::player::WeaponType;
 use std::collections::{BTreeMap, HashMap};
-use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+#[cfg(not(target_arch = "wasm32"))]
+use std::time::Duration;
+#[cfg(not(target_arch = "wasm32"))]
+use std::time::Instant;
 
 /// After how long no further picture is loaded ahead before the next frame.
+#[cfg(not(target_arch = "wasm32"))]
 const AT_ONCE: Duration = Duration::from_millis(4);
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -40,19 +44,20 @@ pub struct ArmPicture {
 type Movement = BTreeMap<i32, Shot>;
 
 struct Shot {
-    path: PathBuf,
+    /// The file in the folder of the weapons.
+    file: String,
     /// Loaded when it is first needed; none if the file is broken.
     picture: Option<Option<ArmPicture>>,
 }
 
 impl Shot {
-    fn picture(&mut self, painter: &Painter) -> Option<ArmPicture> {
+    fn picture(&mut self, painter: &Painter, files: Option<&Files>) -> Option<ArmPicture> {
         *self.picture.get_or_insert_with(|| {
-            let picture = std::fs::read(&self.path)
-                .ok()
+            let picture = files
+                .and_then(|files| files.read("weapons", &self.file))
                 .and_then(|data| load(painter, &data));
             if picture.is_none() {
-                eprintln!("{}: cannot be read", self.path.display());
+                eprintln!("weapons/{}: cannot be read", self.file);
             }
             picture
         })
@@ -61,6 +66,7 @@ impl Shot {
 
 pub struct Arms {
     movements: HashMap<(&'static str, Phase), Movement>,
+    files: Option<Files>,
 }
 
 impl Moment {
@@ -88,20 +94,19 @@ impl Moment {
 }
 
 impl Arms {
-    pub fn new(folder: Option<&Path>) -> Self {
+    pub fn new(files: Option<Files>) -> Self {
         let mut movements: HashMap<_, Movement> = HashMap::new();
-        let files = folder.and_then(|folder| std::fs::read_dir(folder.join("weapons")).ok());
-        for file in files.into_iter().flatten().flatten() {
-            let path = file.path();
-            if path.extension().is_some_and(|end| end == "rgba")
-                && let Some((name, moment)) = path.file_stem().and_then(|s| parse(s.to_str()?))
+        let names = files.iter().flat_map(|files| files.names("weapons"));
+        for file in names {
+            if let Some(stem) = file.strip_suffix(".rgba")
+                && let Some((name, moment)) = parse(stem)
             {
                 let picture = None;
                 let movement = movements.entry((name, moment.phase)).or_default();
-                movement.insert(moment.tic, Shot { path, picture });
+                movement.insert(moment.tic, Shot { file, picture });
             }
         }
-        Self { movements }
+        Self { movements, files }
     }
 
     /// Whether there are pictures of this weapon; else it is shown as in the original.
@@ -132,18 +137,26 @@ impl Arms {
     ) -> Option<ArmPicture> {
         let shown = self.shown(name(weapon), moment)?;
         let movement = self.movements.get_mut(&(name(weapon), shown.phase))?;
-        movement.get_mut(&shown.tic)?.picture(painter)
+        movement
+            .get_mut(&shown.tic)?
+            .picture(painter, self.files.as_ref())
     }
 
     /// Loads pictures of a weapon that will be needed soon, but not all at once: together they would take too long.
     pub fn prepare(&mut self, painter: &Painter, weapon: WeaponType) {
+        // the browser has no clock of this kind, and so loads one at a time there
+        #[cfg(not(target_arch = "wasm32"))]
         let start = Instant::now();
         for phase in [Phase::Ready, Phase::Attack, Phase::Flash] {
             let movement = self.movements.get_mut(&(name(weapon), phase));
             let shots = movement.into_iter().flat_map(BTreeMap::values_mut);
             for shot in shots.filter(|shot| shot.picture.is_none()) {
-                shot.picture(painter);
-                if start.elapsed() > AT_ONCE {
+                shot.picture(painter, self.files.as_ref());
+                #[cfg(target_arch = "wasm32")]
+                let is_late = true;
+                #[cfg(not(target_arch = "wasm32"))]
+                let is_late = start.elapsed() > AT_ONCE;
+                if is_late {
                     return;
                 }
             }
@@ -229,7 +242,7 @@ mod tests {
         let mut arms = Arms::new(None);
         for (phase, tic) in [(Phase::Ready, 0), (Phase::Attack, 4), (Phase::Flash, 2)] {
             let shot = Shot {
-                path: PathBuf::new(),
+                file: String::new(),
                 picture: None,
             };
             let movement = arms.movements.entry(("pistol", phase)).or_default();

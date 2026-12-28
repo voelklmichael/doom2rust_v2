@@ -6,6 +6,7 @@ pub use model::{Model, ModelData, Part, Pose};
 
 use glow::HasContext;
 use std::cell::Cell;
+#[cfg(not(target_arch = "wasm32"))]
 use std::ffi::c_void;
 
 /// A corner of a triangle: position, texture coordinates, colour.
@@ -82,7 +83,7 @@ impl Style {
     }
 }
 
-const SCENE_VERTICES: &str = "#version 330 core
+const SCENE_VERTICES: &str = "
 layout(location = 0) in vec3 pos;
 layout(location = 1) in vec2 uv;
 layout(location = 2) in vec4 color;
@@ -188,11 +189,18 @@ vec3 darkened(vec3 c, float bright) {
 ";
 
 fn with_brightness(pixels: &str) -> String {
-    format!("#version 330 core\n{BRIGHTNESS}{pixels}")
+    format!("{BRIGHTNESS}{pixels}")
 }
 
+/// How every shader begins.
+#[cfg(not(target_arch = "wasm32"))]
+const VERSION: &str = "#version 330 core\n";
+#[cfg(target_arch = "wasm32")]
+const VERSION: &str = "#version 300 es\n\
+    precision highp float;\nprecision highp int;\nprecision highp sampler2D;\n";
+
 /// Two triangles that fill the viewport.
-const PICTURE_VERTICES: &str = "#version 330 core
+const PICTURE_VERTICES: &str = "
 out vec2 at;
 void main() {
     vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1);
@@ -200,7 +208,7 @@ void main() {
     gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
 }";
 
-const PICTURE_PIXELS: &str = "#version 330 core
+const PICTURE_PIXELS: &str = "
 in vec2 at;
 uniform sampler2D tex;
 // how often each pixel is repeated in both directions before the picture is smoothly made smaller
@@ -243,9 +251,21 @@ impl Painter {
     /// # Safety
     /// An OpenGL context of version 3.3 or later has to be current as long as the painter is used, and `load` has to
     /// return the addresses of its functions.
+    #[cfg(not(target_arch = "wasm32"))]
     pub unsafe fn new(load: impl FnMut(&str) -> *const c_void) -> Result<Self, String> {
+        // SAFETY: what the caller promised
+        unsafe { Self::with(glow::Context::from_loader_function(load)) }
+    }
+
+    /// The painter for a canvas in the browser.
+    #[cfg(target_arch = "wasm32")]
+    pub fn from_webgl2(context: web_sys::WebGl2RenderingContext) -> Result<Self, String> {
+        // SAFETY: a WebGL context stays usable as long as something holds it, which the painter does
+        unsafe { Self::with(glow::Context::from_webgl2_context(context)) }
+    }
+
+    unsafe fn with(gl: glow::Context) -> Result<Self, String> {
         unsafe {
-            let gl = glow::Context::from_loader_function(load);
             let scene = program(&gl, SCENE_VERTICES, &with_brightness(SCENE_PIXELS))?;
             let picture = program(&gl, PICTURE_VERTICES, PICTURE_PIXELS)?;
             let model = model::program(&gl)?;
@@ -437,7 +457,16 @@ impl Painter {
         opaque: bool,
     ) {
         assert_eq!(pixels.len(), width * height);
-        let bytes: Vec<u8> = pixels.iter().flat_map(|p| p.to_le_bytes()).collect();
+        // WebGL takes red first only
+        let in_order = |p: &u32| {
+            if cfg!(target_arch = "wasm32") {
+                let [b, g, r, a] = p.to_le_bytes();
+                [r, g, b, a]
+            } else {
+                p.to_le_bytes()
+            }
+        };
+        let bytes: Vec<u8> = pixels.iter().flat_map(in_order).collect();
         self.set_area(area);
         let repeat = [area[2] / width as f32, area[3] / height as f32].map(|n| n.ceil().max(1.0));
         let gl = &self.gl;
@@ -453,7 +482,11 @@ impl Painter {
                 gl,
                 size,
                 glow::RGBA8,
-                glow::BGRA,
+                if cfg!(target_arch = "wasm32") {
+                    glow::RGBA
+                } else {
+                    glow::BGRA
+                },
                 glow::UNSIGNED_BYTE,
                 &bytes,
             );
@@ -494,7 +527,7 @@ unsafe fn program(
             (glow::FRAGMENT_SHADER, pixels),
         ] {
             let shader = gl.create_shader(kind)?;
-            gl.shader_source(shader, source);
+            gl.shader_source(shader, &format!("{VERSION}{source}"));
             gl.compile_shader(shader);
             if !gl.get_shader_compile_status(shader) {
                 return Err(gl.get_shader_info_log(shader));

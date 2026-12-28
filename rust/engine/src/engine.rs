@@ -44,6 +44,10 @@ impl Engine {
         world.roster[player].health = health;
         true
     }
+    /// Whether the menu or one of its questions takes the keys.
+    pub fn is_menu_open(&self) -> bool {
+        self.g.ui.menu.is_open()
+    }
     /// The level that is being played, for a view that the host draws.
     pub fn level(&self) -> Option<LevelScene<'_>> {
         let g = &self.g;

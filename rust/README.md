@@ -18,6 +18,7 @@ Doom in safe Rust, made from the C sources of doomgeneric (tag `c-reference`) an
 | `xbrz/` (`doom-xbrz`) | Makes pixel art larger with smooth edges, by the rules of xBRZ. |
 | `level_3d/` (`doom-level-3d`) | What the two views in 3D share: the level in handy numbers, textures, shapes, and models that move. |
 | `third_person/` (`doom-third-person`) | The level from above, with a HUD and a mouse that walks and shoots. It only reads the simulation, and does not know the engine. |
+| `view/` (`doom-view`) | What the window or the canvas shows: the frames of the engine, or a view in 3D with them over it. |
 | `first_person_3d/` (`doom-first-person-3d`) | The level through the eyes of the player in real 3D, for the styles other than the original. It only reads the simulation, too. |
 | `gl/` (`doom-gl`) | Drawing with OpenGL 3.3. All unsafe code but one line is in here. |
 | `sdl/` (`doom-sdl`) | The game in a window, with both views in all three styles (needs libsdl2-dev and OpenGL 3.3). |
@@ -56,8 +57,17 @@ In the view from above the mouse plays too:
 `-scale 2` draws the original picture of the level with twice as many pixels in both directions, `3` and `4` with even more. The game stays the same, and so do the menus,
 the status bar and the automap. The default is the original picture.
 
-For the browser, `wasm/build.sh` builds `wasm/web/pkg`. Serve `wasm/web` (e.g. `python3 -m http.server -d wasm/web`) and
-pick a WAD, or open `index.html?wad=doom1.wad`. `?scale=2` does the same as `-scale 2`.
+### In the browser
+
+`wasm/build.sh` builds `wasm/web/pkg`. Serve `wasm/web` (e.g. `python3 -m http.server -d wasm/web`), open the page, and give it a
+WAD by drag-and-drop or with the button. It plays like the desktop version: both views, all three styles, and the mouse. Also
+W and S walk, A and D strafe, and Q and E turn in the first person; keys count by their place, not by the layout.
+
+For `hd`, give it the `-textures` folder as well, or a zip of it: `wasm/pack.sh <folder> <out.zip>` makes one with only what
+the game uses. The page reads a file when the game asks for it; nothing is uploaded. It needs WebGL2, a keyboard and, for
+`hd`, a computer that has memory to spare; it was tried in Chromium.
+
+`index.html?scale=2` does the same as `-scale 2`.
 
 ## The engine
 
