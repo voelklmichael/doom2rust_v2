@@ -1,7 +1,8 @@
 [workspace]
 members = [
     "wad", "sim", "pictures", "input", "first_person", "menus", "engine", "cli", "headless", "audio",
-    "gl", "xbrz", "level_3d", "third_person", "first_person_3d", "sdl", "wasm",
+    "gl", "xbrz", "level_3d", "third_person", "first_person_3d", "view", "sdl",
+    "wasm",
 ]
 # `cargo build` builds what works everywhere; the SDL player needs libsdl2-dev, the wasm crate the wasm32 target
 default-members = [

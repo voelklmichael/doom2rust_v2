@@ -1,0 +1,16 @@
+[package]
+name = "doom-view"
+version = "0.0.0"
+publish = false
+edition.workspace = true
+
+[dependencies]
+doom-engine = { path = "../engine" }
+doom-first-person-3d = { path = "../first_person_3d" }
+doom-gl = { path = "../gl" }
+doom-level-3d = { path = "../level_3d" }
+doom-third-person = { path = "../third_person" }
+doom-xbrz = { path = "../xbrz" }
+
+[lints]
+workspace = true

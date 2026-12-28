@@ -1,9 +1,9 @@
 //! Barrels, which are more than a flat picture.
+use crate::files::Files;
 use crate::shapes::{gray, quad};
 use crate::textures::{Batches, Key};
 use doom_gl::vertex;
 use std::f32::consts::TAU;
-use std::path::Path;
 
 /// The models, as far as the folder has them.
 #[derive(Default)]
@@ -13,13 +13,10 @@ pub struct Models {
 }
 
 impl Models {
-    pub fn load(folder: Option<&Path>) -> Self {
-        let Some(folder) = folder.map(|folder| folder.join("props")) else {
-            return Self::default();
-        };
+    pub fn load(folder: Option<&Files>) -> Self {
         Self {
-            barrel: std::fs::read(folder.join("barrel.mesh"))
-                .ok()
+            barrel: folder
+                .and_then(|folder| folder.read("props", "barrel.mesh"))
                 .map(|data| corners(&data)),
         }
     }

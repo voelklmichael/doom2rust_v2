@@ -2,92 +2,46 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Doom (Rust, wasm)</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #111; color: #ddd; font: 14px sans-serif; }
-  body { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  canvas { width: min(100vw, 133.33vh); aspect-ratio: 4 / 3; background: #000; image-rendering: pixelated; display: none; }
-  #start { text-align: center; }
-  #msg { color: #f88; margin-top: 1em; white-space: pre-wrap; }
+  html, body { margin: 0; height: 100%; background: #111; color: #ddd; font: 15px/1.5 sans-serif; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; background: #000; display: none; }
+  #start { width: min(36em, 92vw); }
+  #drop { border: 2px dashed #666; border-radius: 8px; padding: 1.5em; }
+  body.over #drop { border-color: #e33; background: #1d1414; }
+  .row { display: flex; gap: .7em; align-items: center; margin: .7em 0; flex-wrap: wrap; }
+  .row b { width: 7em; }
+  button { font: inherit; padding: .35em .9em; cursor: pointer; }
+  button:disabled { cursor: default; }
+  input[type=file] { display: none; }
+  kbd { border: 1px solid #555; border-radius: 3px; padding: 0 .3em; }
+  #msg { color: #f88; white-space: pre-wrap; }
+  .dim { color: #999; }
 </style>
 </head>
 <body>
 <div id="start">
-  <p>Pick a WAD file (e.g. the shareware <code>DOOM1.WAD</code>) to start.<br>
-     Arrows move, Ctrl fire, Space use, Shift run, Alt or , . strafe, Esc menu.</p>
-  <input type="file" id="wad">
+  <h2>Doom</h2>
+  <div id="drop">
+    <div>Drop a WAD file here, and an HD pack if you have one (a zip or the folder).</div>
+    <div class="row"><b>WAD</b><button id="pick-wad">Choose file…</button><span id="wad-name" class="dim">needed</span></div>
+    <div class="row"><b>HD pack</b><button id="pick-zip">Choose zip…</button><button id="pick-folder">Choose folder…</button><span id="pack-name" class="dim">optional</span></div>
+    <input type="file" id="wad" accept=".wad,.WAD">
+    <input type="file" id="zip" accept=".zip">
+    <input type="file" id="folder" webkitdirectory>
+  </div>
+  <div class="row">
+    <button id="play" disabled>Play</button>
+    <label><input type="checkbox" id="third"> third person</label>
+    <label><input type="checkbox" id="full" checked> fullscreen</label>
+  </div>
+  <p class="dim"><kbd>W</kbd><kbd>S</kbd> or arrows move, <kbd>A</kbd><kbd>D</kbd> strafe, <kbd>Q</kbd><kbd>E</kbd> or arrows turn, <kbd>Ctrl</kbd> fire, <kbd>Space</kbd> use, <kbd>Shift</kbd> run, <kbd>Tab</kbd> map, <kbd>Esc</kbd> menu, <kbd>V</kbd> first/third person, <kbd>T</kbd> style. In third person the mouse plays too, and <kbd>Q</kbd><kbd>E</kbd> turn the camera.<br>
+     Your files are read by this page on your computer and go nowhere else.</p>
   <div id="msg"></div>
 </div>
-<canvas id="screen" width="640" height="400"></canvas>
-<script type="module">
-import init, { Game } from './pkg/doom_wasm.js';
-
-const msg = document.getElementById('msg');
-const canvas = document.getElementById('screen');
-const ctx = canvas.getContext('2d');
-const query = new URLSearchParams(location.search);
-
-async function start(wadBytes) {
-  await init();
-  const audio = new AudioContext();
-  const game = new Game(wadBytes, audio.sampleRate, performance.now(), Number(query.get('scale')) || 1);
-  canvas.width = game.width();
-  canvas.height = game.height();
-  document.getElementById('start').style.display = 'none';
-  canvas.style.display = 'block';
-
-  // sound: pull interleaved i16 stereo from the game
-  const sound = game.sound();
-  const node = audio.createScriptProcessor(1024, 0, 2);
-  node.onaudioprocess = (e) => {
-    const n = e.outputBuffer.length;
-    const pcm = sound.render(n);
-    const l = e.outputBuffer.getChannelData(0), r = e.outputBuffer.getChannelData(1);
-    for (let i = 0; i < n; i++) { l[i] = pcm[2 * i] / 32768; r[i] = pcm[2 * i + 1] / 32768; }
-  };
-  node.connect(audio.destination);
-  addEventListener('pointerdown', () => audio.resume());
-  addEventListener('keydown', () => audio.resume());
-
-  const key = (down) => (e) => {
-    if (e.repeat && down) { e.preventDefault(); return; }
-    game.key(e.code, down);
-    e.preventDefault();
-  };
-  addEventListener('keydown', key(true));
-  addEventListener('keyup', key(false));
-
-  const image = ctx.createImageData(game.width(), game.height());
-  function loop(now) {
-    try {
-      if (game.frame(now)) {
-        image.data.set(game.frame_rgba());
-        ctx.putImageData(image, 0, 0);
-      }
-      requestAnimationFrame(loop);
-    } catch (err) {
-      canvas.style.display = 'none';
-      document.getElementById('start').style.display = 'block';
-      msg.textContent = String(err);
-      // the quit sound is still to be heard
-      setTimeout(() => node.disconnect(), err.message === 'quit' ? 1500 : 0);
-    }
-  }
-  requestAnimationFrame(loop);
-}
-
-document.getElementById('wad').addEventListener('change', async (e) => {
-  const f = e.target.files[0];
-  if (f) start(new Uint8Array(await f.arrayBuffer())).catch((err) => { msg.textContent = String(err); });
-});
-
-// a WAD served next to the page (e.g. ?wad=doom1.wad) starts without the file picker
-const wadUrl = query.get('wad');
-if (wadUrl) {
-  const r = await fetch(wadUrl);
-  if (r.ok) start(new Uint8Array(await r.arrayBuffer())).catch((err) => { msg.textContent = String(err); });
-  else msg.textContent = `could not fetch ${wadUrl}`;
-}
-</script>
+<canvas id="screen" tabindex="0"></canvas>
+<script type="module" src="main.js"></script>
 </body>
 </html>

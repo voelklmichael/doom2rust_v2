@@ -94,6 +94,7 @@ name = "doom-gl"
 version = "0.0.0"
 dependencies = [
  "glow",
+ "web-sys",
 ]
 
 [[package]]
@@ -144,11 +145,10 @@ dependencies = [
  "doom-audio",
  "doom-cli",
  "doom-engine",
- "doom-first-person-3d",
  "doom-gl",
  "doom-level-3d",
  "doom-third-person",
- "doom-xbrz",
+ "doom-view",
  "sdl2",
 ]
 
@@ -173,6 +173,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "doom-view"
+version = "0.0.0"
+dependencies = [
+ "doom-engine",
+ "doom-first-person-3d",
+ "doom-gl",
+ "doom-level-3d",
+ "doom-third-person",
+ "doom-xbrz",
+]
+
+[[package]]
 name = "doom-wad"
 version = "0.0.0"
 
@@ -182,7 +194,12 @@ version = "0.0.0"
 dependencies = [
  "doom-audio",
  "doom-engine",
+ "doom-gl",
+ "doom-level-3d",
+ "doom-third-person",
+ "doom-view",
  "wasm-bindgen",
+ "web-sys",
 ]
 
 [[package]]
